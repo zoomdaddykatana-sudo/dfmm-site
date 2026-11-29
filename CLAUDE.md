@@ -56,6 +56,7 @@ Reste à voir à la première occasion réelle (sans travail de code) :
 - Chaque lot : branche de travail repartie de `main`, petits commits, tests, PR, puis validation de Katana. **Ne jamais fusionner sans son accord écrit** (« fusionne la PR n° X »).
 - Une PR fusionnée est en ligne en 1 à 2 minutes (site publié depuis `main`). L'ancienne branche `ccr-08840471-84tqcu` n'est plus publiée ; ne la supprimer, comme toute branche, qu'avec l'accord écrit de Katana.
 - Inscriptions ouvertes depuis le 21/11/2026 ; `version_test` à non. Depuis le 29/11/2026 : `phase_demarrage` à non et `matchs_libres_ouverts` à oui (changés par Katana sur demande écrite) ; ne pas les remettre autrement sans demande écrite.
+- **Ne pas s'arrêter aux transitions** (consigne de Katana du 29/11/2026, pour toutes les sessions) : enchaîner les étapes sans attendre (lecture, code, tests, notes, PR, journal) et ne s'arrêter que lorsqu'il y a une décision à prendre par Katana. Restent des arrêts obligatoires : son « oui » écrit avant une requête SQL sur le vrai projet, et son accord écrit avant une fusion ou une suppression. Pour éviter un arrêt de plus, lui proposer de donner ces accords en une seule fois quand c'est possible (par exemple « oui migration 0027 et fusionne la PR n° 47 »).
 - Tout paramètre de la section 10 du cahier est réglable dans la table `parametres` (Administration > Paramètres) : rien en dur.
 - Après une décision importante : la noter ici (et dans la section 12 du cahier et l'état de référence si besoin), par PR.
 
