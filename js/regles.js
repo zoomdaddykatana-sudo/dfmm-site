@@ -48,6 +48,7 @@ var L = (function () {
     'delai_changement_compte_jours', 'convocation_h', 'attente_h', 'recours_h', 'suspension_max_jours',
     'alerte_facteur', 'alerte_ecart_elim', 'alerte_ecart_score'
   ];
+  var PARAMS_OPTIONNELS = ['publication_finale_vendredi_heure', 'cagnotte_valeur_lot', 'cagnotte_minimum', 'cagnotte_grace_heure', 'cagnotte_delai_verification_h'];
   function regles(params) {
     var R = {}, manquants = [];
     PARAMS_REQUIS.forEach(function (k) {
@@ -55,6 +56,8 @@ var L = (function () {
       if (v === undefined || v === null || v === '') manquants.push(k); else R[k] = v;
     });
     if (manquants.length) throw new Error('Paramètre(s) manquant(s) : ' + manquants.join(', ') + '.');
+    // Réglages ajoutés plus tard (migration 0028) : copiés s'ils existent ; sans eux, l'ancien comportement reste.
+    PARAMS_OPTIONNELS.forEach(function (k) { var v = params[k]; if (v !== undefined && v !== null && v !== '') R[k] = v; });
     return R;
   }
 
@@ -506,7 +509,7 @@ var L = (function () {
     var loti = {}, res = [];
     cl.cats.slice().sort(function (a, b) { return a.prio - b.prio; }).forEach(function (c) {
       var r = { key: c.key, label: c.label, prio: c.prio, lot: !!(lotsDispo && lotsDispo[c.key]), laureats: c.laureats.map(function (j) { return j.mat; }), statutTitre: c.statut, dejaLoti: null, beneficiaire: null, statut: '', explication: '' };
-      if (!r.lot) { r.statut = 'Pas de lot confirmé'; res.push(r); return; }
+      if (!r.lot) { r.statut = 'Lot non débloqué'; res.push(r); return; }
       if (!c.laureats.length) { r.statut = 'Non attribué'; r.explication = 'Aucun joueur éligible.'; res.push(r); return; }
       if (c.laureats.length > 1) { r.statut = 'Non attribué'; r.explication = 'Co-lauréats : le titre est partagé, sans lot.'; res.push(r); return; }
       var laureat = c.laureats[0].mat;
@@ -546,12 +549,17 @@ var L = (function () {
   // de la saison de Delta Force (dernier jour inclus) ; aucun gel avant la fin.
   function coupureFinale(saison) { return validD(saison && saison.fin) ? addDays(saison.fin, 1) + 'T00:00' : null; }
   // Vérification de fin de saison : « verification_finale_h » heures après la fin officielle.
+  // Saison finie un vendredi (décision de Katana du 29/11/2026, note de conception de la cagnotte, section 7) :
+  // publication le dimanche 2 jours après, à partir de « publication_finale_vendredi_heure » (18:00).
+  function finVendredi(saison, R) { return !!(R && R.publication_finale_vendredi_heure && validD(saison && saison.fin) && dow(saison.fin) === 5); }
   function finVerificationFinale(saison, R) {
     var c = coupureFinale(saison);
+    if (c && finVendredi(saison, R)) return addDays(saison.fin, 2) + 'T' + R.publication_finale_vendredi_heure;
     return c ? addMinutes(c, R.verification_finale_h * 60) : null;
   }
   // Publication du classement final : le premier « publication_jour » (dimanche) qui suit la fin de la vérification.
   function publicationFinale(saison, R) {
+    if (finVendredi(saison, R)) return addDays(saison.fin, 2);
     var v = finVerificationFinale(saison, R);
     if (!v) return null;
     var d = v.slice(0, 10);
@@ -565,6 +573,60 @@ var L = (function () {
     while (d < today && guard++ < 500) d = addDays(d, R.periodicite_jours);
     while (out.length < nb && guard++ < 600) { if (validD(saison.fin) && d > saison.fin) break; out.push(d); d = addDays(d, R.periodicite_jours); }
     return out;
+  }
+
+  // ---------- Cagnotte (note de conception du 29/11/2026) ----------
+  // 1 lot = « valeurLot » Ar (réglage cagnotte_valeur_lot) ; lots débloqués un par un dans l'ordre des 11 distinctions.
+  function cagnotte(total, valeurLot) {
+    var v = Number(valeurLot);
+    if (!(v > 0)) throw new Error('Valeur d’un lot invalide.');
+    total = Math.max(0, Math.floor(Number(total) || 0));
+    var n = Math.min(CATS.length, Math.floor(total / v));
+    return { total: total, valeurLot: v, lots: n, reste: total - v * n,
+      items: CATS.map(function (c, i) { var requis = (i + 1) * v;
+        return { key: c.key, label: c.label, prio: c.prio, requis: requis, debloque: i < n, manque: i < n ? 0 : requis - total }; }) };
+  }
+  // Total : montants confirmés (SMS) des dons confirmés, hors dons « hors lots » (payés après la clôture).
+  function totauxCagnotte(contribs) {
+    var t = { lots: 0, horsLots: 0, nb: 0 };
+    (contribs || []).forEach(function (c) {
+      if (!c || c.statut !== 'confirmee') return;
+      var m = Number(c.montant_confirme) || 0; t.nb++;
+      if (c.hors_lots) t.horsLots += m; else t.lots += m;
+    });
+    return t;
+  }
+  function montantDonValide(m, min) {
+    var s = String(m === undefined || m === null ? '' : m).trim();
+    return /^\d+$/.test(s) && Number(s) >= Number(min);
+  }
+  // Référence MVola : chiffres seulement (espaces et caractères invisibles retirés, chiffres « larges » ramenés).
+  function normReference(r) { return String(r || '').normalize('NFKC').replace(/[\s\u200B-\u200D\u2060\uFEFF]/g, ''); }
+  function referenceValide(r) { return /^\d{5,30}$/.test(normReference(r)); }
+  // Clôture : le vendredi à 23 h 59 (heure de Madagascar) qui précède le dimanche de publication du classement final,
+  // c'est-à-dire le premier vendredi à partir de la date de fin (le jour même si la saison finit un vendredi).
+  function clotureCagnotte(saison) {
+    if (!validD(saison && saison.fin)) return null;
+    var d = saison.fin;
+    while (dow(d) !== 5) d = addDays(d, 1);
+    return d + 'T23:59';
+  }
+  // Délai de grâce : déclaration encore acceptée jusqu'au samedi « cagnotte_grace_heure » pour un paiement fait avant la clôture.
+  function finGraceCagnotte(saison, R) {
+    var c = clotureCagnotte(saison);
+    return c && R && R.cagnotte_grace_heure ? addDays(c.slice(0, 10), 1) + 'T' + R.cagnotte_grace_heure : null;
+  }
+  function paiementAvantCloture(paiement, saison) {
+    var c = clotureCagnotte(saison);
+    return !!(c && validDT(paiement) && paiement <= c);
+  }
+  // État à l'instant « t » (heure de Madagascar) : « ouverte », « grace » (après la clôture, avant samedi 12 h) ou « fermee ».
+  function etatCagnotte(saison, t, R) {
+    var c = clotureCagnotte(saison);
+    if (!c) return 'ouverte';
+    if (t <= c) return 'ouverte';
+    var g = finGraceCagnotte(saison, R);
+    return g && t < g ? 'grace' : 'fermee';
   }
 
   // ---------- Messages Participer → Administration ----------
@@ -697,6 +759,8 @@ var L = (function () {
     agreger: agreger, quantile: quantile, classer: classer, valeur: valeur, attribuerLots: attribuerLots, classementDepuisPublication: classementDepuisPublication,
     coupurePour: coupurePour, coupureFinale: coupureFinale, finVerificationFinale: finVerificationFinale, publicationFinale: publicationFinale,
     publicationsPrevues: publicationsPrevues,
+    cagnotte: cagnotte, totauxCagnotte: totauxCagnotte, montantDonValide: montantDonValide, normReference: normReference, referenceValide: referenceValide,
+    clotureCagnotte: clotureCagnotte, finGraceCagnotte: finGraceCagnotte, paiementAvantCloture: paiementAvantCloture, etatCagnotte: etatCagnotte,
     encodeMsg: encodeMsg, decodeMsg: decodeMsg, parseLignes: parseLignes, nombre: nombre,
     minutesMatin: minutesMatin, agendaIcs: agendaIcs, lienGoogleAgenda: lienGoogleAgenda
   };

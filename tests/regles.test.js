@@ -402,3 +402,80 @@ test('match libre : pas de critère de début annoncé (la plage vient du créne
   const lib = L.controlesMatch(match(16, 8, { type: 'Libre', creneau_id: 'L1', fin: '2026-11-21T16:00', envoi: '2026-11-21T16:05', debut_annonce: '' }), ctx, SAISON, R);
   assert.ok(!lib.criteres.some(x => /début annoncé/.test(x.nom))); assert.deepEqual(lib.bloquants, []);
 });
+
+// ---------- Cagnotte (note de conception du 29/11/2026, sections 2, 7 et 9) ----------
+test('cagnotte : total, lots débloqués, reste et « il manque » (0, 500, 34 999, 35 000, 40 000, 385 000, 400 000 Ar)', () => {
+  const v = R.cagnotte_valeur_lot;
+  assert.equal(v, 35000);
+  const c0 = L.cagnotte(0, v);
+  assert.deepEqual([c0.lots, c0.reste], [0, 0]); assert.equal(c0.items[0].manque, 35000); assert.equal(c0.items[10].manque, 385000);
+  assert.deepEqual([L.cagnotte(500, v).lots, L.cagnotte(500, v).reste], [0, 500]);
+  const c1 = L.cagnotte(34999, v); assert.deepEqual([c1.lots, c1.reste, c1.items[0].manque], [0, 34999, 1]);
+  const c2 = L.cagnotte(35000, v); assert.deepEqual([c2.lots, c2.reste], [1, 0]); assert.equal(c2.items[0].debloque, true); assert.equal(c2.items[1].manque, 35000);
+  const c3 = L.cagnotte(40000, v);
+  assert.deepEqual([c3.lots, c3.reste], [1, 5000]);
+  assert.equal(c3.items[0].label, 'MOST Eliminator'); assert.equal(c3.items[0].manque, 0);
+  assert.equal(c3.items[1].label, 'MOST Medic'); assert.equal(c3.items[1].manque, 30000);
+  assert.equal(c3.items[2].label, 'MOST Engineer'); assert.equal(c3.items[2].manque, 65000);
+  const c4 = L.cagnotte(385000, v); assert.deepEqual([c4.lots, c4.reste], [11, 0]); assert.ok(c4.items.every(x => x.debloque));
+  const c5 = L.cagnotte(400000, v); assert.deepEqual([c5.lots, c5.reste], [11, 15000]);
+  assert.deepEqual(c5.items.map(x => x.requis).slice(0, 3), [35000, 70000, 105000]);
+  assert.deepEqual(c5.items.map(x => x.label), L.CATS.map(x => x.label));
+  assert.throws(() => L.cagnotte(1000, 0));
+});
+test('cagnotte : montant minimum 500 Ar, entier ; 499 refusé', () => {
+  const min = R.cagnotte_minimum; assert.equal(min, 500);
+  assert.equal(L.montantDonValide(499, min), false); assert.equal(L.montantDonValide(500, min), true);
+  assert.equal(L.montantDonValide('1000', min), true); assert.equal(L.montantDonValide('500.5', min), false);
+  assert.equal(L.montantDonValide('', min), false); assert.equal(L.montantDonValide(-600, min), false);
+});
+test('cagnotte : seuls les dons confirmés comptent ; montant confirmé (SMS) ; hors lots à part', () => {
+  const t = L.totauxCagnotte([
+    { statut: 'confirmee', montant_declare: 1000, montant_confirme: 800 },
+    { statut: 'declaree', montant_declare: 5000, montant_confirme: null },
+    { statut: 'refusee', montant_declare: 5000, montant_confirme: null },
+    { statut: 'remboursee', montant_declare: 2000, montant_confirme: 2000 },
+    { statut: 'confirmee', montant_declare: 600, montant_confirme: 600, hors_lots: true }
+  ]);
+  assert.deepEqual(t, { lots: 800, horsLots: 600, nb: 2 });
+});
+test('cagnotte : référence MVola, chiffres seulement', () => {
+  assert.equal(L.normReference(' 12 345 678 '), '12345678');
+  assert.equal(L.referenceValide('1234567890'), true);
+  assert.equal(L.referenceValide('12a45678'), false);
+  assert.equal(L.referenceValide(''), false);
+});
+test('cagnotte : clôture et publication finale pour les 7 jours de fin (tableau de la section 7)', () => {
+  const cas = [ // fin, clôture, publication
+    ['2027-01-18', '2027-01-22T23:59', '2027-01-24'],  // lundi : vendredi +4, dimanche +6
+    ['2027-01-19', '2027-01-22T23:59', '2027-01-24'],  // mardi : +3, +5
+    ['2027-01-20', '2027-01-22T23:59', '2027-01-24'],  // mercredi : +2, +4
+    ['2027-01-21', '2027-01-22T23:59', '2027-01-24'],  // jeudi (Aurora) : +1, +3
+    ['2027-01-22', '2027-01-22T23:59', '2027-01-24'],  // vendredi : même jour, +2
+    ['2027-01-23', '2027-01-29T23:59', '2027-01-31'],  // samedi : vendredi suivant, +8
+    ['2027-01-24', '2027-01-29T23:59', '2027-01-31']   // dimanche : vendredi suivant, +7
+  ];
+  for (const [fin, clot, pub] of cas) {
+    const s = { id: 1, nom: 'S', debut: '2026-11-10', fin };
+    assert.equal(L.clotureCagnotte(s), clot, 'clôture, fin ' + fin);
+    assert.equal(L.publicationFinale(s, R), pub, 'publication, fin ' + fin);
+    assert.equal(L.dow(L.clotureCagnotte(s).slice(0, 10)), 5);
+    assert.equal(L.addDays(L.clotureCagnotte(s).slice(0, 10), 2), pub, 'vendredi qui précède le dimanche de publication');
+  }
+  // Fin un vendredi : publication possible le dimanche à partir de 18 h (décision du 29/11/2026)
+  assert.equal(L.finVerificationFinale({ fin: '2027-01-22' }, R), '2027-01-24T18:00');
+  // Sans le réglage (avant la migration 0028) : ancien comportement
+  const ancien = Object.assign({}, R); delete ancien.publication_finale_vendredi_heure;
+  assert.equal(L.publicationFinale({ fin: '2027-01-22' }, ancien), '2027-01-31');
+  assert.equal(L.clotureCagnotte({ nom: 'Sans fin' }), null);
+});
+test('cagnotte : délai de grâce jusqu\'au samedi 12 h pour un paiement fait avant la clôture', () => {
+  const s = { id: 1, nom: 'Aurora', debut: '2026-11-10', fin: '2027-01-21' };
+  assert.equal(L.finGraceCagnotte(s, R), '2027-01-23T12:00');
+  assert.equal(L.etatCagnotte(s, '2027-01-22T23:59', R), 'ouverte');
+  assert.equal(L.etatCagnotte(s, '2027-01-23T00:10', R), 'grace');      // déclaré à 0 h 10…
+  assert.equal(L.paiementAvantCloture('2027-01-22T23:55', s), true);    // … pour un paiement de 23 h 55 : compté
+  assert.equal(L.paiementAvantCloture('2027-01-23T00:05', s), false);   // payé après la clôture : hors lots
+  assert.equal(L.etatCagnotte(s, '2027-01-23T11:59', R), 'grace');
+  assert.equal(L.etatCagnotte(s, '2027-01-23T12:00', R), 'fermee');     // après samedi 12 h : hors lots
+});

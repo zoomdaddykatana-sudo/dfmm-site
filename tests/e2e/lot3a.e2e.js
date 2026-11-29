@@ -20,7 +20,7 @@ const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], com
   // Calendrier des matchs de Katana (migration 0016) : 1re date le mercredi 25/11/2026 sur Ascension, à 16 h 05.
   jours_match: [['2026-11-25', 'Ascension'], ['2026-11-28', 'Ligne de tranchées'], ['2026-12-02', 'Accident de train'], ['2026-12-05', "Canal d'Akh"]]
     .map(([jour, carte], i) => ({ id: 800 + i, jour, debut: jour + 'T13:05:00Z', carte, statut: 'prevu', motif: null })),
-  salles: [], participations: [], evenements: [] };
+  salles: [], participations: [], evenements: [], contributions: [], cagnotte_compteur: [{ id: 1, dernier: 0 }] };
 for (let i = 1; i <= 8; i++) {
   base.membres.push({ id: i, matricule: i, nom_gamer: 'Faux ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' });
   base.periodes.push({ id: 100 + i, membre_id: i, debut: '2026-11-17T21:00:00Z', fin: null });
@@ -259,11 +259,16 @@ srv.listen(8765, async () => {
       if (!/Archivé/.test(await p.textContent('#li-liste'))) throw new Error('pas archivé');
       await p.goto('http://localhost:8765/#admin-matchs'); await p.waitForTimeout(600);
     });
-    await etape('titres et lots : lots confirmés, prévision d’attribution', async () => {
+    await etape('titres et lots : lots débloqués par la cagnotte (75 000 Ar = 2 lots), prévision d’attribution', async () => {
+      // Dons confirmés de la saison active : 75 000 Ar → MOST Eliminator et MOST Medic débloqués (migration 0028).
+      await p.evaluate(() => { const sa = window.FAUSSE_BASE.saisons.find(x => x.active);
+        window.FAUSSE_BASE.contributions.push({ id: 7001, numero: 900, saison_id: sa.id, montant_confirme: 75000, statut: 'confirmee', hors_lots: false, anonyme: true, confirme_le: '2026-11-21T08:00:00Z' }); });
       await p.goto('http://localhost:8765/#admin-lots'); await p.waitForTimeout(800);
-      await p.fill('#lo-d-most_elim', 'Lot test : 10 000 Ar'); await p.check('#lo-c-most_elim'); await p.check('#lo-c-most_med');
+      if (!/Débloqué/.test(await p.textContent('#lo-c-most_elim')) || !/Débloqué/.test(await p.textContent('#lo-c-most_med')) || /Débloqué/.test(await p.textContent('#lo-c-most_ing'))) throw new Error('lots débloqués ' + (await p.textContent('#lo-liste')).slice(0, 300));
+      if (await p.$('input[type="checkbox"][id^="lo-c-"]')) throw new Error('case « confirmé » encore présente');
+      await p.fill('#lo-d-most_elim', 'Lot test : 10 000 Ar');
       await p.click('[data-act="lo-enregistrer"]'); await p.waitForTimeout(800);
-      if (!(await p.isChecked('#lo-c-most_elim'))) throw new Error('lot non enregistré');
+      if (await p.inputValue('#lo-d-most_elim') !== 'Lot test : 10 000 Ar') throw new Error('lot non enregistré');
       const t = await p.textContent('#lo-attr');
       if (!/Prévision/.test(t) || !/Lot test : 10 000 Ar/.test(t) || !/Faux 8/.test(t)) throw new Error(t.slice(0, 400));
       if (!/au plus un lot \(1 lot\(s\) attribué/.test(t)) throw new Error('contrôle : ' + t.slice(-300));
@@ -694,6 +699,109 @@ srv.listen(8765, async () => {
       ({ c, q } = await ouvrir(ANDROID, () => { const mm = window.matchMedia.bind(window); window.matchMedia = s => /display-mode: standalone/.test(s) ? { matches: true, media: s, addEventListener() {}, removeEventListener() {} } : mm(s); }));
       await q.waitForTimeout(4200);
       if (!(await q.isHidden('#inst')) || !(await q.isHidden('#inst-pied'))) throw new Error('proposé dans l’application installée');
+      await c.close();
+    });
+    // ---------- Cagnotte / Don (migration 0028) ----------
+    // Fausse base préparée avant le chargement : saison active, cagnotte ouverte, dons confirmés (12 contributeurs).
+    const cagnotte = async (opts) => {
+      const c = await b.newContext({ viewport: opts.viewport || { width: 1280, height: 900 } });
+      const q = await c.newPage(); q.on('pageerror', e => erreurs.push('page (cagnotte) : ' + e.message)); q.on('dialog', d => d.accept());
+      await q.clock.setFixedTime(new Date('2026-11-22T07:00:00Z'));
+      await q.addInitScript(o => {
+        if (o.visiteur) localStorage.setItem('faux-visiteur', '1');
+        let fb; Object.defineProperty(window, 'FAUSSE_BASE', { configurable: true, get: () => fb, set: v => { fb = v; if (!o.ouverte) return;
+          v.parametres.find(x => x.cle === 'cagnotte_ouverte').valeur = true; v.parametres.find(x => x.cle === 'cagnotte_numero_mvola').valeur = '000000';
+          v.saisons.push({ id: 501, nom: 'Aurora', debut: '2026-11-10', fin: o.fin || '2027-01-21', fin_confirmee: false, active: true, statut: 'en_cours' });
+          v.contributions.push({ id: 6000, numero: 1, saison_id: 501, montant_declare: 40000, montant_confirme: 40000, reference: '9928000001', nom_affiche: 'Rakoto', anonyme: false, statut: 'confirmee', hors_lots: false, confirme_le: '2026-11-20T08:00:00Z' });
+          for (let i = 2; i <= 12; i++) v.contributions.push({ id: 6000 + i, numero: i, saison_id: 501, montant_declare: 500, montant_confirme: 500, reference: '99280000' + (10 + i), nom_affiche: null, anonyme: true, statut: 'confirmee', hors_lots: false, confirme_le: '2026-11-21T08:' + (10 + i) + ':00Z' });
+          v.contributions.push({ id: 6100, numero: 13, saison_id: 501, montant_declare: 2000, reference: '9928000099', numero_expediteur: '0000000000', nom_affiche: 'En attente', anonyme: false, statut: 'declaree', hors_lots: false, declare_le: '2026-11-21T09:00:00Z' });
+          v.cagnotte_compteur[0].dernier = 13; } });
+      }, opts);
+      await q.goto('http://localhost:8765/' + (opts.hash || '#accueil')); await q.waitForTimeout(900);
+      return { c, q };
+    };
+    await etape('cagnotte : fermée par défaut (réglage à non) : bouton et onglet cachés', async () => {
+      const { c, q } = await cagnotte({ visiteur: true, ouverte: false });
+      if (!(await q.isHidden('#btn-don')) || !(await q.isHidden('#nav-cagnotte'))) throw new Error('visible');
+      await q.goto('http://localhost:8765/#cagnotte'); await q.waitForTimeout(400);
+      if (!/ouvrira bientôt/.test(await q.textContent('#cg-zone'))) throw new Error(await q.textContent('#cg-zone'));
+      await c.close();
+    });
+    await etape('cagnotte : page publique (total, reste, 11 lots, « il manque », contributeurs, « Voir plus », aucune référence)', async () => {
+      const { c, q } = await cagnotte({ visiteur: true, ouverte: true, hash: '#cagnotte' });
+      if (!(await q.isVisible('#btn-don')) || (await q.textContent('#btn-don')) !== 'Faire un don') throw new Error('bouton');
+      const t = (await q.textContent('#cg-zone')).replace(/\s+/g, '');
+      for (const x of ['Total réuni 45 500 Ar', 'Reste 10 500 Ar', 'MOST Eliminator Débloqué', 'MOST Medic Il manque 24 500 Ar', 'BEST Tactician Il manque 339 500 Ar', '1 lot = 1 Pass Deluxe (35 000 Ar)', 'date annoncée plus tard', 'Aucun remboursement', 'indépendante de l’éditeur du jeu'])
+        if (t.indexOf(x.replace(/\s+/g, '')) < 0) throw new Error('absent : ' + x + ' | ' + t.slice(0, 500));
+      if (/99280000|0000000000|En attente/.test(t)) throw new Error('référence, numéro ou don non vérifié visible');
+      if ((await q.$$('#cg-contrib tr')).length !== 10) throw new Error('10 lignes attendues');
+      if (!/Anonyme/.test(await q.textContent('#cg-contrib'))) throw new Error('Anonyme absent');
+      if (!/^DON-12/.test((await q.textContent('#cg-contrib tr')).trim())) throw new Error('le plus récent en haut');
+      await q.click('[data-act="cg-plus"]'); await q.waitForTimeout(200);
+      if ((await q.$$('#cg-contrib tr')).length !== 12 || await q.$('[data-act="cg-plus"]')) throw new Error('Voir plus');
+      await q.screenshot({ path: path.join(ICI, 'cagnotte-ordinateur.png'), fullPage: true });
+      await c.close();
+    });
+    await etape('cagnotte : sur téléphone, tableau puis contributeurs, aucun défilement horizontal ; déclaration en 3 écrans', async () => {
+      const { c, q } = await cagnotte({ visiteur: true, ouverte: true, hash: '#cagnotte', viewport: { width: 360, height: 780 } });
+      const large = () => q.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (await large() > 0) throw new Error('défilement horizontal : ' + await large() + ' px');
+      const ordre = await q.evaluate(() => { const a = document.querySelector('.cg-tab').getBoundingClientRect(), b = document.getElementById('cg-contrib').getBoundingClientRect(); return b.top > a.bottom; });
+      if (!ordre) throw new Error('contributeurs pas sous le tableau');
+      await q.screenshot({ path: path.join(ICI, 'cagnotte-telephone.png'), fullPage: true });
+      await q.click('#btn-don'); await q.waitForTimeout(300);
+      if (!/000000/.test(await q.textContent('#don-num')) || !/DFMM/.test(await q.textContent('#modal-b'))) throw new Error('écran 1');
+      if (await large() > 0) throw new Error('défilement horizontal (fenêtre)');
+      await q.click('#modal-f button:has-text("déclarer mon don")'); await q.waitForTimeout(200);
+      if (await q.$('#don-paiement')) throw new Error('heure du paiement demandée avant la clôture');
+      await q.fill('#don-montant', '499'); await q.fill('#don-ref', '9928000201'); await q.fill('#don-nom', 'Essai');
+      await q.click('#modal-f button:has-text("Envoyer")'); await q.waitForTimeout(200);
+      if (!/au moins 500/.test(await q.textContent('#don-err'))) throw new Error('499 accepté');
+      await q.fill('#don-montant', '500'); await q.fill('#don-ref', '9928000001');
+      await q.click('#modal-f button:has-text("Envoyer")'); await q.waitForTimeout(200);
+      if (!/déjà été déclarée/.test(await q.textContent('#don-err'))) throw new Error('référence en double acceptée');
+      await q.fill('#don-ref', '99 2800 0201'); await q.check('#don-anonyme');
+      if (!(await q.isDisabled('#don-nom'))) throw new Error('nom non grisé avec « Anonyme »');
+      await q.click('#modal-f button:has-text("Envoyer")'); await q.waitForTimeout(300);
+      if ((await q.textContent('#don-code')) !== 'DON-14') throw new Error('code ' + await q.textContent('#don-code'));
+      if (!/en attente de vérification \(sous 48 h environ\)/.test(await q.textContent('#modal-b'))) throw new Error('message');
+      const d = await q.evaluate(() => window.FAUSSE_BASE.contributions.find(x => x.numero === 14));
+      if (!d || d.reference !== '9928000201' || !d.anonyme || d.statut !== 'declaree') throw new Error(JSON.stringify(d));
+      await q.click('#modal-f button:has-text("Fermer")'); await q.waitForTimeout(200);
+      if (/DON-14/.test(await q.textContent('#cg-zone'))) throw new Error('don non vérifié affiché');
+      await c.close();
+    });
+    await etape('cagnotte : Administration, compteur, confirmation (montant du SMS), refus avec motif, ajout, affichage public', async () => {
+      const { c, q } = await cagnotte({ visiteur: false, ouverte: true, hash: '#admin-cagnotte' });
+      await q.waitForTimeout(500);
+      if (!/Cagnotte1/.test((await q.textContent('#adm-tabs')).replace(/\s+/g, ''))) throw new Error('compteur ' + await q.textContent('#adm-tabs'));
+      const t = await q.textContent('#cg-adm');
+      if (!/Dons à vérifier \(1\)/.test(t) || !/9928000099/.test(t) || !/Clôture calculée : 22\/01\/2027 à 23 h 59/.test(t)) throw new Error(t.slice(0, 400));
+      await q.click('[data-act="cg-confirmer"]'); await q.waitForTimeout(200);
+      await q.fill('#cg-m', '1500'); await q.click('#modal-f button:has-text("Confirmer le don")'); await q.waitForTimeout(200);
+      if (!/heure du paiement est obligatoire/.test(await q.textContent('#a-err'))) throw new Error('heure non exigée');
+      await q.fill('#cg-h', '2026-11-21T11:55'); await q.click('#modal-f button:has-text("Confirmer le don")'); await q.waitForTimeout(500);
+      const d = await q.evaluate(() => window.FAUSSE_BASE.contributions.find(x => x.numero === 13));
+      if (d.statut !== 'confirmee' || d.montant_confirme !== 1500) throw new Error(JSON.stringify(d));
+      if (/Cagnotte1/.test((await q.textContent('#adm-tabs')).replace(/\s+/g, ''))) throw new Error('compteur non remis à 0');
+      await q.click('[data-act="cg-ajouter"]'); await q.waitForTimeout(200);
+      await q.fill('#cg-m', '35000'); await q.fill('#cg-r', '9928000300'); await q.fill('#cg-h', '2026-11-22T08:00');
+      await q.click('#modal-f button:has-text("Ajouter")'); await q.waitForTimeout(500);
+      if (!/DON-14/.test(await q.textContent('#cg-adm'))) throw new Error('ajout');
+      await q.goto('http://localhost:8765/#cagnotte'); await q.waitForTimeout(500);
+      const pub = (await q.textContent('#cg-zone')).replace(/\s+/g, '');
+      if (pub.indexOf('Totalréuni82000Ar') < 0 || pub.indexOf('MOSTMedicDébloqué') < 0 || pub.indexOf('Reste12000Ar') < 0) throw new Error(pub.slice(0, 300));
+      if (/9928000|0000000000/.test(pub)) throw new Error('référence ou numéro visible');
+      if (!/DON-14Anonyme35000Ar/.test((await q.textContent('#cg-contrib')).replace(/\s+/g, ''))) throw new Error('liste ' + await q.textContent('#cg-contrib'));
+      await c.close();
+    });
+    await etape('cagnotte : après la clôture et le délai de grâce, « Cagnotte fermée », « Rendu à la communauté »', async () => {
+      const { c, q } = await cagnotte({ visiteur: true, ouverte: true, hash: '#cagnotte', fin: '2026-11-18' });
+      if ((await q.textContent('#btn-don')) !== 'Cagnotte fermée') throw new Error('bouton ' + await q.textContent('#btn-don'));
+      const t = (await q.textContent('#cg-zone')).replace(/\s+/g, '');
+      if (t.indexOf('Renduàlacommunauté10500Ar') < 0 || /Reste10500/.test(t)) throw new Error(t.slice(0, 300));
+      await q.click('#btn-don'); await q.waitForTimeout(200);
+      if (!/rendu à la communauté/.test(await q.textContent('#modal-b'))) throw new Error('fenêtre');
       await c.close();
     });
   } catch (e) { process.exitCode = 1; }
