@@ -710,7 +710,7 @@ srv.listen(8765, async () => {
       await q.addInitScript(o => {
         if (o.visiteur) localStorage.setItem('faux-visiteur', '1');
         let fb; Object.defineProperty(window, 'FAUSSE_BASE', { configurable: true, get: () => fb, set: v => { fb = v; if (!o.ouverte) return;
-          v.parametres.find(x => x.cle === 'cagnotte_ouverte').valeur = true; v.parametres.find(x => x.cle === 'cagnotte_numero_mvola').valeur = '000000';
+          v.parametres.find(x => x.cle === 'cagnotte_ouverte').valeur = true; v.parametres.find(x => x.cle === 'cagnotte_numero_mvola').valeur = '000000'; if (!o.sansTitulaire) v.parametres.find(x => x.cle === 'cagnotte_titulaire_mvola').valeur = 'Titulaire Test';
           v.saisons.push({ id: 501, nom: 'Aurora', debut: '2026-11-10', fin: o.fin || '2027-01-21', fin_confirmee: false, active: true, statut: 'en_cours' });
           v.contributions.push({ id: 6000, numero: 1, saison_id: 501, montant_declare: 40000, montant_confirme: 40000, reference: '9928000001', nom_affiche: 'Rakoto', anonyme: false, statut: 'confirmee', hors_lots: false, confirme_le: '2026-11-20T08:00:00Z' });
           for (let i = 2; i <= 12; i++) v.contributions.push({ id: 6000 + i, numero: i, saison_id: 501, montant_declare: 500, montant_confirme: 500, reference: '99280000' + (10 + i), nom_affiche: null, anonyme: true, statut: 'confirmee', hors_lots: false, confirme_le: '2026-11-21T08:' + (10 + i) + ':00Z' });
@@ -724,6 +724,12 @@ srv.listen(8765, async () => {
       const { c, q } = await cagnotte({ visiteur: true, ouverte: false });
       if (!(await q.isHidden('#btn-don')) || !(await q.isHidden('#nav-cagnotte'))) throw new Error('visible');
       await q.goto('http://localhost:8765/#cagnotte'); await q.waitForTimeout(400);
+      if (!/ouvrira bientôt/.test(await q.textContent('#cg-zone'))) throw new Error(await q.textContent('#cg-zone'));
+      await c.close();
+    });
+    await etape('cagnotte : numéro saisi mais titulaire du compte vide : toujours cachée', async () => {
+      const { c, q } = await cagnotte({ visiteur: true, ouverte: true, sansTitulaire: true, hash: '#cagnotte' });
+      if (!(await q.isHidden('#btn-don')) || !(await q.isHidden('#nav-cagnotte'))) throw new Error('visible sans titulaire');
       if (!/ouvrira bientôt/.test(await q.textContent('#cg-zone'))) throw new Error(await q.textContent('#cg-zone'));
       await c.close();
     });
@@ -751,6 +757,7 @@ srv.listen(8765, async () => {
       await q.screenshot({ path: path.join(ICI, 'cagnotte-telephone.png'), fullPage: true });
       await q.click('#btn-don'); await q.waitForTimeout(300);
       if (!/000000/.test(await q.textContent('#don-num')) || !/DFMM/.test(await q.textContent('#modal-b'))) throw new Error('écran 1');
+      if ((await q.textContent('#don-titulaire')) !== 'Titulaire Test' || !/vérifiez que MVola affiche bien ce nom/.test(await q.textContent('#modal-b'))) throw new Error('titulaire du compte');
       if (await large() > 0) throw new Error('défilement horizontal (fenêtre)');
       await q.click('#modal-f button:has-text("déclarer mon don")'); await q.waitForTimeout(200);
       if (await q.$('#don-paiement')) throw new Error('heure du paiement demandée avant la clôture');
