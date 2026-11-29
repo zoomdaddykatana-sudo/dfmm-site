@@ -58,6 +58,13 @@ srv.listen(8765, async () => {
       if (!(await p.isVisible('[data-view="inscription"]'))) throw new Error('#participer ne mène pas à Inscription');
       await p.goto('http://localhost:8765/#admin-saison'); await p.waitForTimeout(500);
     });
+    await etape('règlement : seuil de membres confirmés lu dans la base (seuil progressif)', async () => {
+      const t = await p.evaluate(() => Array.from(document.querySelectorAll('[data-param="seuil_membres_pct"]')).map(e => e.textContent));
+      const r = await p.evaluate(() => Array.from(document.querySelectorAll('[data-requis16]')).map(e => e.textContent));
+      if (t.length !== 3 || t.some(x => x !== '50') || r.join() !== '8') throw new Error(t.join('|') + ' / ' + r.join('|'));
+      const txt = await p.evaluate(() => document.body.textContent);
+      if (!/un match validé garde le seuil du jour de sa validation/.test(txt)) throw new Error('phrase absente');
+    });
     await etape('créer la saison Aurora', async () => {
       await p.click('[data-act="sa-nouvelle"]'); await p.fill('#s-nom', 'Aurora'); await p.fill('#s-debut', '2026-11-10'); await p.fill('#s-fin', '2027-01-21');
       await p.click('#modal-f button:has-text("Enregistrer")'); await p.waitForTimeout(400);

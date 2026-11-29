@@ -559,7 +559,7 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
           <ul>
             <li>Au moins <b>16 participants</b> (8 contre 8).<span class="chg">Mis à jour</span></li>
             <li>Factions HAAVK et GTI équilibrées : même effectif ou un joueur d’écart au maximum, compté sur tous les participants de la capture (inscrits ou non). Au-delà, le match est invalidé. <b>Jamais plus d’un joueur d’écart, sans exception.</b><span class="chg">Mis à jour</span></li>
-            <li>Au moins <b>50 % de membres confirmés</b> parmi les participants, arrondi vers le bas (16 participants : 8 membres au minimum).<span class="chg">Mis à jour</span></li>
+            <li>Au moins <b><span data-param="seuil_membres_pct">…</span> % de membres confirmés</b> parmi les participants, arrondi vers le bas (16 participants : <span data-requis16>…</span> membre(s) au minimum). Ce seuil augmente progressivement ; un match validé garde le seuil du jour de sa validation.<span class="chg">Mis à jour</span></li>
             <li>Les joueurs non inscrits ne bloquent pas le match, mais seuls les membres inscrits reçoivent des points.</li>
             <li>Un joueur ne participe qu’une seule fois au même match, y compris avec deux comptes.</li>
             <li>Le match doit se terminer pendant la saison, au plus tard à sa fin officielle dans le jeu.</li>
@@ -730,7 +730,7 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
           <h2>Ce qui change par rapport au guide PDF</h2>
           <ul>
             <li>Taille minimale d’un match : 16 participants (la mention « 20 participants maximum » était une erreur).</li>
-            <li>Au moins 50 % de membres confirmés par match, arrondi vers le bas.</li>
+            <li>Au moins <span data-param="seuil_membres_pct">…</span> % de membres confirmés par match, arrondi vers le bas. Ce seuil augmente progressivement ; un match validé garde le seuil du jour de sa validation.</li>
             <li>Matchs libres : déclaration au moins 2 h avant, un match par créneau, capture sous 10 minutes (heure d’envoi) ; fermés jusqu’au lancement.</li>
             <li>Égalité parfaite : co-lauréats, titre partagé, lot non attribué.</li>
             <li>Fin de saison : pas de gel ; 48 h de vérification, puis classement final le dimanche qui suit.</li>
@@ -791,7 +791,7 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
           <ol class="rail">
             <li><b>Lecture</b><span>Carte, heure de fin, pseudos et 8 statistiques par joueur.</span></li>
             <li><b>Rattachement</b><span>Pseudo reconnu, à identifier, ou joueur non inscrit.</span></li>
-            <li><b>Contrôles automatiques</b><span>16 participants, écart d’un joueur, 50 % de membres confirmés, heure de fin au plus 1 h après le début, valeurs manquantes, négatives ou en double.</span></li>
+            <li><b>Contrôles automatiques</b><span>16 participants, écart d’un joueur, <span data-param="seuil_membres_pct">…</span> % de membres confirmés (seuil du jour de la validation), heure de fin au plus 1 h après le début, valeurs manquantes, négatives ou en double.</span></li>
             <li><b>Décision</b><span>Validé : il compte. Invalidé : il est retiré pour tous.</span></li>
             <li class="stop"><b>Alerte de performance</b><span>Vérification humaine, jamais de sanction automatique.</span></li>
           </ol>
@@ -1824,6 +1824,13 @@ async function chargerParametres() {
   if (error) { console.warn('Paramètres illisibles :', error.message); return; }
   PARAMS = data || [];
   PARAMS.forEach(p => { PARAM[p.cle] = p.valeur; });
+  afficherParamsTextes();
+}
+// Textes publics qui citent un réglage (par exemple le seuil de membres confirmés) : valeur réelle de la base.
+function afficherParamsTextes() {
+  document.querySelectorAll('[data-param]').forEach(e => { const v = PARAM[e.dataset.param]; if (v !== undefined && v !== null) e.textContent = String(v); });
+  const pct = Number(PARAM.seuil_membres_pct);
+  if (PARAM.seuil_membres_pct !== undefined && !isNaN(pct)) document.querySelectorAll('[data-requis16]').forEach(e => { e.textContent = String(L.membresRequis(16, { seuil_membres_pct: pct })); });
 }
 function rendreBandeau() {
   const b = $('#banner');
@@ -1914,7 +1921,7 @@ async function enregistrerParam(cle) {
   if (error) { toast('Refusé : ' + error.message, true); return; }
   if (!data || !data.length) { toast('Modification refusée : droits insuffisants.', true); return; }
   p.valeur = data[0].valeur; PARAM[cle] = p.valeur;
-  toast('Paramètre enregistré.'); rendreBandeau(); chargerHistorique();
+  toast('Paramètre enregistré.'); rendreBandeau(); afficherParamsTextes(); chargerHistorique();
 }
 async function chargerHistorique() {
   const z = $('#param-hist'); if (!z || !SB) return;
