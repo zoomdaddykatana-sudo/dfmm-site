@@ -3597,7 +3597,8 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'lo2-
 // Public : seulement les dons confirmés (code, nom affiché ou « Anonyme », montant) ; jamais de référence ni de numéro.
 let CAG = null, CAG_ERR = '', CAG_PAGES = 1, CAG_DON = null;
 const fAr = n => fN(n) + ' Ar';
-function cagOuverte() { return PARAM.cagnotte_ouverte === true && /\d/.test(String(PARAM.cagnotte_numero_mvola || '')); }
+// Ouverte seulement avec le numéro MVola de DFMM ET le titulaire du compte (migration 0029), pour éviter une erreur de destinataire.
+function cagOuverte() { return PARAM.cagnotte_ouverte === true && /\d/.test(String(PARAM.cagnotte_numero_mvola || '')) && String(PARAM.cagnotte_titulaire_mvola || '').trim() !== ''; }
 async function chargerCagnotte() {
   if (!SB) return;
   const { data, error } = await SB.rpc('cagnotte_publique');
@@ -3673,6 +3674,8 @@ function donEcran1() {
     (et === 'grace' ? note('La cagnotte est clôturée depuis vendredi 23 h 59. Un paiement fait <b>avant</b> la clôture peut encore être déclaré jusqu’au samedi 12 h (heure du paiement demandée).', 'a') : '')
     + (et === 'fermee' ? note('Cagnotte des lots fermée. Un don reste possible, mais il ne compte pas pour les lots : il est rendu à la communauté (activités, compétitions).', 'a') : '')
     + '<p>Envoyez votre don par MVola au numéro de DFMM :</p><p class="cg-num" id="don-num">' + esc(PARAM.cagnotte_numero_mvola) + '</p>'
+    + '<p>Titulaire du compte : <b id="don-titulaire">' + esc(String(PARAM.cagnotte_titulaire_mvola || '').trim()) + '</b></p>'
+    + note('Avant de confirmer l’envoi, vérifiez que MVola affiche bien ce nom. Si le nom est différent, n’envoyez pas : vérifiez le numéro.', 'a')
     + '<ul><li>Minimum : <b>' + fAr(PARAM.cagnotte_minimum) + '</b>.</li><li>Motif conseillé : <b>DFMM</b> (facultatif).</li><li>Depuis votre téléphone ou dans un Cash Point, à tout moment.</li>'
     + '<li>Gardez le SMS de MVola : il contient la <b>référence</b> à recopier à l’étape suivante.</li></ul>'
     + '<p class="small mute">Aucun remboursement. La LEAGUE UV est indépendante de l’éditeur du jeu.</p>',
@@ -3734,7 +3737,7 @@ async function afficherCagnotteAdmin() {
   const dons = sa ? DONS.filter(d => String(d.saison_id) === String(sa.id)) : DONS;
   const att = dons.filter(d => d.statut === 'declaree'), traites = dons.filter(d => d.statut !== 'declaree').sort((x, y) => String(y.traite_le || y.confirme_le || '').localeCompare(String(x.traite_le || x.confirme_le || '')));
   const v = Number(PARAM.cagnotte_valeur_lot) || 0, tot = L.totauxCagnotte(dons), c = v > 0 ? L.cagnotte(tot.lots, v) : null;
-  const avert = !cagOuverte() ? note('La cagnotte n’est pas visible du public : saisissez le numéro MVola de DFMM dans Paramètres > Cagnotte, puis mettez « Cagnotte ouverte » à oui.', 'a') : '';
+  const avert = !cagOuverte() ? note('La cagnotte n’est pas visible du public : saisissez le numéro MVola de DFMM et le titulaire du compte dans Paramètres > Cagnotte, puis mettez « Cagnotte ouverte » à oui.', 'a') : '';
   const recap = '<div class="panel"><h3>Récapitulatif' + (sa ? ' · ' + esc(sa.nom) : '') + '</h3>'
     + (c ? '<div class="kpis"><div class="kpi"><b>' + fAr(c.total) + '</b><span>Total réuni</span></div><div class="kpi"><b>' + c.lots + ' / 11</b><span>Lots débloqués</span></div><div class="kpi"><b>' + fAr(c.reste) + '</b><span>Reste</span></div><div class="kpi"><b>' + fAr(tot.horsLots) + '</b><span>Hors lots (après la clôture)</span></div><div class="kpi"><b>' + att.length + '</b><span>En attente</span></div></div>' : '')
     + (sa ? '<p class="small mute">Clôture calculée : ' + fDT(L.clotureCagnotte(sa)) + (sa.fin_confirmee ? '' : ' (fin de saison estimée : le public voit « date annoncée plus tard »)') + ' · déclarations encore acceptées jusqu’au ' + (CAG && CAG.fin_grace ? dateLoc(CAG.fin_grace) : '—') + ' pour un paiement fait avant la clôture ; ensuite, dons « hors lots ».</p>' : note('Aucune saison active.', 'a'))

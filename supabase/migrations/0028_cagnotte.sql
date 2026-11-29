@@ -94,7 +94,7 @@ end $$;
 
 create function public.normaliser_reference(p text) returns text
 language sql immutable set search_path = ''
-as $$ select regexp_replace(normalize(coalesce(p, ''), NFKC), '[\s​-‍⁠﻿]', '', 'g') $$;
+as $$ select regexp_replace(normalize(coalesce(p, ''), NFKC), '[\s\u200B-\u200D\u2060\uFEFF]', '', 'g') $$;
 
 -- Lots débloqués par la cagnotte → lots « confirmés » de la saison (onglet Titres et lots), dans l'ordre officiel.
 create function public.synchroniser_lots_cagnotte(p_saison bigint) returns int
