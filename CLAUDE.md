@@ -2,7 +2,7 @@
 
 À lire en entier au début de chaque session. Version courte du 29/11/2026 : l'historique complet (chaque lot, chaque décision datée, détails des migrations et des fonctions) est dans **`docs/HISTORIQUE.md`**. Avant de coder sur une partie, y chercher son nom (lot, migration, fonction, réglage) et lire le passage concerné.
 
-État au 29/11/2026 : toutes les PR fusionnées (dernière : n° 39, pseudos avant publication) ; migrations 0001 à 0023 exécutées dans le vrai projet, chacune avec son test réussi ; toutes les fonctions installées et à jour.
+État au 29/11/2026 : toutes les PR fusionnées (dernière : n° 42, seuil gardé à la validation) ; migrations 0001 à 0024 exécutées dans le vrai projet, chacune avec son test réussi ; toutes les fonctions installées et à jour.
 
 ## 1. Le projet
 
@@ -25,7 +25,8 @@ Ordre de priorité en cas de contradiction : **base Supabase et site → ce CLAU
   - Seuil progressif (29/11/2026) : `seuil_membres_pct` à 0 % au lancement, relevé petit à petit par Katana ; chaque match validé garde le seuil du jour de sa validation (`matchs.seuil_membres_pct`, migration 0024), jamais recalculé.
   - Coupure du provisoire : samedi 16 h selon l'heure d'**envoi** de la capture ; match de Katana compté s'il est validé avant la publication ; classement final : décisions comptées jusqu'à la publication.
   - Matchs de Katana : mercredi et samedi, calendrier automatique, rotation fixe en boucle (Craqué, Ascension, Ligne de tranchées, Accident de train, Canal d'Akh, Faille) ; match reporté = garde sa carte au jour de match suivant ; date annulée = pas de carte. Décision du 29/11 (remplace celle du 23/11) : 16 h 00 = heure affichée au public (réglage `calendrier_heure`), salle ouverte à 15 h 45 (`salle_ouverture_min` = 15, inchangé) avec code et mot de passe sur le site, 16 h 05 = départ seulement si les critères sont remplis (16 joueurs minimum, factions équilibrées, tout le monde prêt). Le règlement garde « début à 16 h 05 » sans expliquer davantage.
-  - Matchs libres : hors rotation, carte libre parmi celles du mode ; déclarés 2 h avant ; fermés (`matchs_libres_ouverts`) jusqu'à la demande écrite de Katana.
+  - Matchs libres : hors rotation, carte libre parmi celles du mode ; déclarés 2 h avant ; **ouverts depuis le 29/11/2026** (`matchs_libres_ouverts` à oui, demande écrite de Katana, réglage changé par lui).
+  - Lots (29/11/2026) : les 5 Pass DELUXE ne sont **pas** confirmés (pas les moyens à la date de fin estimée de la saison) : ne pas les enregistrer comme lots confirmés ; priorité à la promotion de la cagnotte, ne pas trop compter sur les sponsors pour le moment ; le site n'annonce aucun lot non confirmé.
   - Tous les matchs : fin dans `plage_fin_h` après le début annoncé, sinon en attente ; jamais plus d'1 joueur d'écart (sinon invalidé, sans exception) ; joueur grisé (parti) toujours compté.
   - Pas d'API Claude : Katana fait lire les captures dans claude.ai (consigne `PROMPT_CLAUDE`) et colle la réponse.
   - Pas d'e-mail aux joueurs ; mot de passe oublié = lien créé par Katana (Administration > Accès des joueurs), envoyé par Messenger.
@@ -43,16 +44,16 @@ Tous terminés et fusionnés : socle (PR n° 1), calculs (n° 2), inscriptions e
 Reste à voir à la première occasion réelle (sans travail de code) :
 - Prochaine inscription réelle : journal de la fonction `inscription` sans erreur et empreinte de connexion notée (nombres seulement).
 - Premier usage du bouton « Vérifier les pseudos (volsever) » au prochain classement (changements de pseudo dans le contrôle avant publication).
-- Jamais essayés avec un vrai joueur : envoi de capture par un membre dans le vrai stockage, déclaration d'un match libre, changement de pseudo, effacement des données (à faire à la première vraie demande).
+- Jamais essayés avec un vrai joueur : envoi de capture par un membre dans le vrai stockage, déclaration d'un match libre, changement de pseudo, effacement des données (à faire à la première vraie demande ; les trois premiers peuvent être essayés par Katana avec le compte de test, section 5 ; jamais l'effacement sur ce compte).
 
 ## 4. Règles de travail
 
 - **Jamais** de clé secrète, de mot de passe ou de donnée personnelle dans le dépôt, les commits, les PR ou le chat. Côté site : seulement l'URL et la clé publishable (`config.js`). Les clés secrètes (service_role, volsever) sont dans les secrets Supabase, placées par Katana.
 - Toute requête SQL sur le vrai projet est **présentée à Katana avant exécution**, avec le résultat attendu, puis son « oui » écrit, puis le message exact de Supabase rapporté. Jamais d'UPDATE ou de DELETE sans clause WHERE. Aucune suppression de donnée, compte ou fichier réel sans sa confirmation écrite. Aucun changement des réglages de sécurité (inscriptions, confirmation, droits) sans sa confirmation.
-- Ne pas lire les données personnelles réelles : tester avec de faux membres, ne rapporter que des nombres.
+- Ne pas lire les données personnelles réelles : tester avec de faux membres (ou, côté membre, avec le compte de test de la section 5), ne rapporter que des nombres.
 - Chaque lot : branche de travail repartie de `main`, petits commits, tests, PR, puis validation de Katana. **Ne jamais fusionner sans son accord écrit** (« fusionne la PR n° X »).
 - Une PR fusionnée est en ligne en 1 à 2 minutes (site publié depuis `main`). L'ancienne branche `ccr-08840471-84tqcu` n'est plus publiée ; ne la supprimer, comme toute branche, qu'avec l'accord écrit de Katana.
-- Inscriptions ouvertes depuis le 21/11/2026 ; `version_test` à non. Ne pas changer `phase_demarrage` (oui) ni ouvrir les matchs libres (`matchs_libres_ouverts`, non) sans demande écrite.
+- Inscriptions ouvertes depuis le 21/11/2026 ; `version_test` à non. Depuis le 29/11/2026 : `phase_demarrage` à non et `matchs_libres_ouverts` à oui (changés par Katana sur demande écrite) ; ne pas les remettre autrement sans demande écrite.
 - Tout paramètre de la section 10 du cahier est réglable dans la table `parametres` (Administration > Paramètres) : rien en dur.
 - Après une décision importante : la noter ici (et dans la section 12 du cahier et l'état de référence si besoin), par PR.
 
@@ -61,6 +62,7 @@ Reste à voir à la première occasion réelle (sans travail de code) :
 - Site : https://zoomdaddykatana-sudo.github.io/dfmm-site/
 - Supabase : projet `ijpbplzbjohfrqwnvrqv` (forfait gratuit : pause après 1 semaine sans activité, pas de sauvegarde automatique, 1 Go de fichiers). Fonctions : `inscription` et `rappels` (« Verify JWT » **désactivé** ; `rappels` protégée par le mot de passe de `prive.rappels_config`), `pseudo-volsever` et `effacer-donnees` (« Verify JWT » **activé**), `lien-reinitialisation`. Secret rangé : `VOLSEVER_API_KEY`.
 - Migrations : `supabase/migrations/` 0001 à 0024, toutes exécutées par le SQL (0024 le 29/11/2026, test 12/12, nettoyage vérifié) (la liste des migrations de Supabase reste vide, c'est normal). Chaque migration a son test dans `supabase/tests/` (il finit par un message rouge « FIN DU TEST » voulu, qui annule tout). Nouvelle migration = numéro suivant (0025) ; ne pas réutiliser la « migration 0018 » de la branche `claude/busy-mayer-onbzx4`.
+- **Compte de test côté membre** (noté le 29/11/2026 à la demande de Katana) : un vrai joueur de confiance a créé son compte et en a donné l'accès à Katana, avec son accord, pour vérifier le site côté membre (écrans, Mon compte, matchs libres, envoi de capture, etc.). Peut servir pour les tests. Identifiants gardés par **Katana seul** : jamais dans le dépôt, le chat, le journal de liaison ni un document ; c'est Katana qui se connecte avec ce compte (Claude ne s'y connecte pas). C'est un vrai compte : ses actions sont réelles (match déclaré, capture envoyée, message) ; un essai qui ne doit pas compter est annulé ou retiré ensuite, et rien n'est supprimé sans l'accord écrit de Katana.
 - Connecteur « Supabase DFMM » (limité au projet) : seul à utiliser ; le connecteur standard « Supabase » est déconnecté. Une session hors de l'environnement cloud « dfmm-site » ne joint pas la base directement : passer par ce connecteur.
 - Environnement cloud « dfmm-site » : hôtes autorisés `ijpbplzbjohfrqwnvrqv.supabase.co`, `supabase.com`, `volsever.com`, `www.volsever.com`, `gate.volsever.com`, `docs.volsever.com` (la clé volsever n'est jamais dans cet environnement).
 - volsever : `GET https://gate.volsever.com/proxy/api/game/delta-force?id={UID}`, réponse `data.username`, en-tête `X-API-KEY` ; 45 requêtes par jour et 15 par minute (compteur : table `volsever_appels`) ; UID inconnu = 404. « ¬ » est un tag de clan à garder tel quel ; « 么 » des pseudos TDM gardé tel quel.
@@ -91,9 +93,9 @@ Plan de la semaine du 29/11 au 06/12/2026, donné à Katana le 29/11 (une sessio
 |---|---|---|
 | A | Notes à jour (PR n° 39 et rappels terminés) et CLAUDE.md allégé (historique dans `docs/HISTORIQUE.md`) ; état de référence du Drive mis à jour ; journal de liaison créé | **Fait** le 29/11 (PR n° 40) |
 | B | Heure des matchs de Katana : décision du 29/11 (section 2) ; aucun réglage changé ; « salle ouverte vers 15 h 50 » remplacé par « salle ouverte à 15 h 45 » dans le règlement (section 4) et la page Processus (Match de Katana) | **Fait** le 29/11 (PR n° 41, à fusionner) |
-| C | `phase_demarrage` à non quand tous les anciens matchs sont saisis ; sur demande écrite. Le 29/11 : 3 matchs validés avec `seuil_membres_pct` mis à 0 par Katana ; seuil gardé à la validation (PR n° 42, migration 0024 exécutée le 29/11, 3 matchs validés notés à 0 %) ; règlement : chiffre réel du réglage + « Ce seuil augmente progressivement ; un match validé garde le seuil du jour de sa validation. » ; reste : `phase_demarrage` à non (Katana, Administration > Paramètres) | En cours |
-| D | 5 Pass DELUXE enregistrés comme lots confirmés (Administration > Titres et lots) ; sauvegarde de la semaine | À faire (Katana seul) |
-| E | `matchs_libres_ouverts` à oui (demande écrite) et suivi du premier vrai match libre (premier envoi de capture par un membre) | À faire |
+| C | `phase_demarrage` à non quand tous les anciens matchs sont saisis ; sur demande écrite. Le 29/11 : 3 matchs validés avec `seuil_membres_pct` mis à 0 par Katana ; seuil gardé à la validation (PR n° 42, migration 0024 exécutée le 29/11, 3 matchs validés notés à 0 %) ; règlement : chiffre réel du réglage + « Ce seuil augmente progressivement ; un match validé garde le seuil du jour de sa validation. » ; `phase_demarrage` mis à non par Katana (la phrase du seuil est dans la section 5 du règlement) | **Fait** le 29/11 |
+| D | Sauvegarde de la semaine (les 5 Pass DELUXE ne sont pas confirmés : rien à enregistrer, voir section 2) | À faire (Katana seul) |
+| E | `matchs_libres_ouverts` à oui : fait par Katana le 29/11 (Administration > Créneaux affiche « Matchs libres ouverts »). Reste : suivre le premier vrai match libre (déclaration, captures de l'organisateur et des responsables, lecture claude.ai, validation) ; essai possible avec le compte de test (section 5) | En cours |
 | F | Texte « Données personnelles » (durée de conservation des captures à décider), validé puis ajouté au site | À faire |
 | G | Décision : afficher ou non l'espace membre (« Mon compte ») quand Katana est connecté en administrateur (`chargerMonDossier` seulement si non admin) | À décider |
 | H | Double authentification Supabase et GitHub ; ménage des branches déjà fusionnées (accord écrit) | À faire |
@@ -103,4 +105,4 @@ Après le 07/12/2026 : remettre `inscriptions_max_heure_ip` à 3 (accord de Kata
 
 Plus tard : retrait du code mort ; lecture complète des captures (carte, date, mode remplis tout seuls, avertissement si une valeur saisie diffère) ; guide PDF à refaire avant la prochaine saison ; alertes sur le téléphone de Katana prévues par le cahier (différentes des rappels de match) ; code de confirmation par e-mail à l'inscription.
 
-Réglages connus (lus le 23/11/2026, à relire si besoin) : `inscriptions_ouvertes` oui, `version_test` non, `phase_demarrage` oui, `matchs_libres_ouverts` non, `inscriptions_max_heure` 30, `inscriptions_max_heure_ip` 10 (campagne d'inscription du 24/11 au 07/12), `pseudo_delai_h` 144 (voulu).
+Réglages connus (lus le 23/11/2026, mis à jour le 29/11, à relire si besoin) : `inscriptions_ouvertes` oui, `version_test` non, `phase_demarrage` non (29/11), `matchs_libres_ouverts` oui (29/11), `seuil_membres_pct` 0 (29/11), `inscriptions_max_heure` 30, `inscriptions_max_heure_ip` 10 (campagne d'inscription du 24/11 au 07/12), `pseudo_delai_h` 144 (voulu).
