@@ -2,7 +2,7 @@
 
 À lire en entier au début de chaque session. Version courte du 29/11/2026 : l'historique complet (chaque lot, chaque décision datée, détails des migrations et des fonctions) est dans **`docs/HISTORIQUE.md`**. Avant de coder sur une partie, y chercher son nom (lot, migration, fonction, réglage) et lire le passage concerné.
 
-État au 29/11/2026 : toutes les PR fusionnées (dernière : n° 42, seuil gardé à la validation) ; migrations 0001 à 0025 exécutées dans le vrai projet, chacune avec son test réussi ; toutes les fonctions installées et à jour.
+État au 29/11/2026 : toutes les PR fusionnées (dernière : n° 44, rotation sans Canal d'Akh) ; migrations 0001 à 0025 exécutées dans le vrai projet, chacune avec son test réussi ; toutes les fonctions installées et à jour.
 
 ## 1. Le projet
 
@@ -44,7 +44,8 @@ Tous terminés et fusionnés : socle (PR n° 1), calculs (n° 2), inscriptions e
 Reste à voir à la première occasion réelle (sans travail de code) :
 - Prochaine inscription réelle : journal de la fonction `inscription` sans erreur et empreinte de connexion notée (nombres seulement).
 - Premier usage du bouton « Vérifier les pseudos (volsever) » au prochain classement (changements de pseudo dans le contrôle avant publication).
-- Jamais essayés avec un vrai joueur : envoi de capture par un membre dans le vrai stockage, déclaration d'un match libre, changement de pseudo, effacement des données (à faire à la première vraie demande ; les trois premiers peuvent être essayés par Katana avec le compte de test, section 5 ; jamais l'effacement sur ce compte).
+- Essayés le 29/11/2026 avec le compte de test : déclaration d'un match libre (avec carte prévue) et envoi d'une capture dans le vrai stockage, tous deux réussis.
+- Jamais essayés avec un vrai joueur : changement de pseudo (possible avec le compte de test), effacement des données (jamais sur le compte de test ; à la première vraie demande).
 
 ## 4. Règles de travail
 
@@ -83,6 +84,7 @@ Reste à voir à la première occasion réelle (sans travail de code) :
 - Aucune valeur de test dans la vraie base sans nettoyage vérifié ; matricules fictifs (99xxx) et adresses `@test.invalid`.
 - Le lien de réinitialisation doit être écouté dès le chargement de la page.
 - Base imitée en local : le dossier des données doit appartenir à l'utilisateur `postgres` (par exemple `/var/lib/postgresql/…`), sinon `initdb` refuse.
+- Match libre annulé avant que l'envoyeur annule sa capture : le fichier reste dans le stockage (« Annuler pour renvoyer » ne marche plus) ; le supprimer dans Supabase > Storage > captures > dossier du match (il reste un `.emptyFolderPlaceholder`, sans importance), puis noter la capture écartée.
 - Le vrai Supabase interdit l'effacement direct d'un fichier en SQL (`storage.protect_delete`) : dans un test, `set_config('storage.allow_delete_query', 'true', true)` juste avant ; le site passe par le service de stockage.
 
 ## 7. Prochaine étape
@@ -95,7 +97,7 @@ Plan de la semaine du 29/11 au 06/12/2026, donné à Katana le 29/11 (une sessio
 | B | Heure des matchs de Katana : décision du 29/11 (section 2) ; aucun réglage changé ; « salle ouverte vers 15 h 50 » remplacé par « salle ouverte à 15 h 45 » dans le règlement (section 4) et la page Processus (Match de Katana) | **Fait** le 29/11 (PR n° 41, à fusionner) |
 | C | `phase_demarrage` à non quand tous les anciens matchs sont saisis ; sur demande écrite. Le 29/11 : 3 matchs validés avec `seuil_membres_pct` mis à 0 par Katana ; seuil gardé à la validation (PR n° 42, migration 0024 exécutée le 29/11, 3 matchs validés notés à 0 %) ; règlement : chiffre réel du réglage + « Ce seuil augmente progressivement ; un match validé garde le seuil du jour de sa validation. » ; `phase_demarrage` mis à non par Katana (la phrase du seuil est dans la section 5 du règlement) | **Fait** le 29/11 |
 | D | Sauvegarde de la semaine (les 5 Pass DELUXE ne sont pas confirmés : rien à enregistrer, voir section 2) | À faire (Katana seul) |
-| E | `matchs_libres_ouverts` à oui : fait par Katana le 29/11 (Administration > Créneaux affiche « Matchs libres ouverts »). Reste : suivre le premier vrai match libre (déclaration, captures de l'organisateur et des responsables, lecture claude.ai, validation) ; essai possible avec le compte de test (section 5). Avant l'essai, demandé par Katana le 29/11 : carte prévue des matchs libres (migration 0025 exécutée le 29/11, test 22/22 ; PR n° 43) | En cours |
+| E | `matchs_libres_ouverts` à oui : fait par Katana le 29/11 (Administration > Créneaux affiche « Matchs libres ouverts »). Reste : suivre le premier vrai match libre (déclaration, captures de l'organisateur et des responsables, lecture claude.ai, validation) ; essai possible avec le compte de test (section 5). Carte prévue des matchs libres (migration 0025, PR n° 43) et rotation sans Canal d'Akh (PR n° 44) en ligne le 29/11. **Essai fait le 29/11** avec le compte de test : 2 matchs libres d'essai (M-21, M-22) déclarés puis annulés, capture envoyée sur M-22 ; fichier supprimé par Katana (Supabase > Storage > captures > 22), capture notée écartée. Reste : le premier vrai match libre (lecture claude.ai, validation) | En cours |
 | F | Texte « Données personnelles » (durée de conservation des captures à décider), validé puis ajouté au site | À faire |
 | G | Décision : afficher ou non l'espace membre (« Mon compte ») quand Katana est connecté en administrateur (`chargerMonDossier` seulement si non admin) | À décider |
 | H | Double authentification Supabase et GitHub ; ménage des branches déjà fusionnées (accord écrit) | À faire |
@@ -103,6 +105,6 @@ Plan de la semaine du 29/11 au 06/12/2026, donné à Katana le 29/11 (une sessio
 
 Après le 07/12/2026 : remettre `inscriptions_max_heure_ip` à 3 (accord de Katana) ; classement provisoire suivant vers le dimanche 13/12 (tous les 14 jours, coupure le samedi à 16 h).
 
-Plus tard : retrait du code mort ; lecture complète des captures (carte, date, mode remplis tout seuls, avertissement si une valeur saisie diffère) ; guide PDF à refaire avant la prochaine saison ; alertes sur le téléphone de Katana prévues par le cahier (différentes des rappels de match) ; code de confirmation par e-mail à l'inscription.
+Plus tard : bouton « Supprimer les captures » d'un match annulé (Administration > Créneaux ; aujourd'hui seul Supabase > Storage le permet ; lié à l'étape F) ; retrait du code mort ; lecture complète des captures (carte, date, mode remplis tout seuls, avertissement si une valeur saisie diffère) ; guide PDF à refaire avant la prochaine saison ; alertes sur le téléphone de Katana prévues par le cahier (différentes des rappels de match) ; code de confirmation par e-mail à l'inscription.
 
 Réglages connus (lus le 23/11/2026, mis à jour le 29/11, à relire si besoin) : `inscriptions_ouvertes` oui, `version_test` non, `phase_demarrage` non (29/11), `matchs_libres_ouverts` oui (29/11), `seuil_membres_pct` 0 (29/11), `inscriptions_max_heure` 30, `inscriptions_max_heure_ip` 10 (campagne d'inscription du 24/11 au 07/12), `pseudo_delai_h` 144 (voulu).
