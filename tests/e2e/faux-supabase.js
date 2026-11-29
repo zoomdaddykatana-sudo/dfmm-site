@@ -198,6 +198,44 @@
     essai_rappel: () => null,
     rappels_admin: () => ({ actifs: true, tache: true, cle_prete: true, telephones: 2, personnes: 2, en_echec: 0, dernier_reveil: '2026-11-21T07:00:00Z',
       dernier_envoi: '2026-11-21T07:00:05Z', dernier_bilan: { envoyes: 2, echecs: 0, oublies: 0, messages: 1 }, envoyes_7j: 3 }),
+    // ---------- Cagnotte (migration 0028) ----------
+    cagnotte_publique: () => {
+      const sa = (DB.saisons || []).find(x => x.active); if (!sa) return { saison: null };
+      const clot = L.clotureCagnotte(sa), sam = L.addDays(clot.slice(0, 10), 1);
+      const gh = (DB.parametres.find(x => x.cle === 'cagnotte_grace_heure') || {}).valeur || '12:00';
+      const cs = (DB.contributions || []).filter(c => c.saison_id === sa.id && c.statut === 'confirmee');
+      return { saison: { id: sa.id, nom: sa.nom, fin: sa.fin, fin_confirmee: !!sa.fin_confirmee },
+        fin_lots: new Date(sam + 'T00:00:00+03:00').toISOString(), fin_grace: new Date(sam + 'T' + gh + ':00+03:00').toISOString(),
+        total: cs.filter(c => !c.hors_lots).reduce((a, c) => a + c.montant_confirme, 0), hors_lots: cs.filter(c => c.hors_lots).reduce((a, c) => a + c.montant_confirme, 0), non_attribues: 0,
+        contributeurs: cs.slice().sort((a, b) => String(b.confirme_le).localeCompare(String(a.confirme_le)) || b.numero - a.numero)
+          .map(c => ({ code: 'DON-' + c.numero, nom: c.anonyme ? null : c.nom_affiche, montant: c.montant_confirme, hors_lots: !!c.hors_lots })) };
+    },
+    declarer_don: q => {
+      const p = q.p, sa = DB.saisons.find(x => x.active);
+      if (!/^\d+$/.test(String(p.montant)) || Number(p.montant) < 500) throw new Error('Le don minimum est de 500 Ar.');
+      if ((DB.contributions = DB.contributions || []).some(c => c.reference === p.reference)) throw new Error('Cette référence MVola a déjà été déclarée.');
+      const n = (DB.cagnotte_compteur[0].dernier += 1);
+      DB.contributions.push({ id: ++seq, numero: n, saison_id: sa.id, montant_declare: Number(p.montant), reference: p.reference, numero_expediteur: p.numero || null,
+        nom_affiche: p.anonyme ? null : p.nom, anonyme: !!p.anonyme, paiement_declare: null, declare_le: iso(), statut: 'declaree', hors_lots: false, ajout_admin: false });
+      return { code: 'DON-' + n, hors_lots: false };
+    },
+    confirmer_don: p => { const c = DB.contributions.find(x => x.id === p.p_id); if (c.statut !== 'declaree') throw new Error('Ce don n’est plus en attente.');
+      Object.assign(c, { statut: 'confirmee', montant_confirme: p.p_montant, paiement_le: new Date(p.p_paiement + ':00+03:00').toISOString(), confirme_le: iso(), traite_le: iso() }); return null; },
+    refuser_don: p => { const c = DB.contributions.find(x => x.id === p.p_id); Object.assign(c, { statut: 'refusee', motif: p.p_motif, traite_le: iso() }); return null; },
+    rembourser_don: p => { const c = DB.contributions.find(x => x.id === p.p_id); Object.assign(c, { statut: 'remboursee', motif: p.p_motif, traite_le: iso() }); return null; },
+    ajouter_don: q => { const p = q.p, sa = DB.saisons.find(x => x.active), n = (DB.cagnotte_compteur[0].dernier += 1);
+      DB.contributions.push({ id: ++seq, numero: n, saison_id: sa.id, montant_confirme: Number(p.montant), reference: p.reference, nom_affiche: p.nom || null, anonyme: !p.nom,
+        paiement_le: new Date(p.paiement + ':00+03:00').toISOString(), declare_le: iso(), confirme_le: iso(), traite_le: iso(), statut: 'confirmee', hors_lots: false, ajout_admin: true });
+      return 'DON-' + n; },
+    effacer_donnees_cagnotte: () => { throw new Error('À faire après la publication du classement final de la saison.'); },
+    synchroniser_lots_cagnotte: p => {
+      const tot = (DB.contributions || []).filter(c => String(c.saison_id) === String(p.p_saison) && c.statut === 'confirmee' && !c.hors_lots).reduce((a, c) => a + c.montant_confirme, 0);
+      const n = Math.min(11, Math.floor(tot / 35000));
+      L.CATS.forEach((c, i) => { let l = DB.lots.find(x => String(x.saison_id) === String(p.p_saison) && x.categorie === c.key);
+        if (!l) { l = { id: ++seq, saison_id: Number(p.p_saison), categorie: c.key, description: null }; DB.lots.push(l); }
+        l.confirme = i < n; if (i < n && !l.description) l.description = '1 Pass Deluxe'; });
+      return n;
+    },
     identifier_ligne: p => { const l = DB.match_lignes.find(x => x.id === p.p_ligne); l.resolution = p.p_compte ? 'manuel' : 'non_inscrit_confirme'; l.identifie_le = iso(); return null; }
   };
   const client = {

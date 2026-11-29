@@ -63,6 +63,15 @@ p{margin:.5em 0}
 .brand small{display:block;font-size:12px;color:var(--mute);line-height:1.3}
 .saison-chip{font-size:13px;color:var(--mute);border:1px solid var(--line2);padding:4px 10px;white-space:nowrap;clip-path:var(--plate)}
 .saison-chip b{color:var(--green);font-weight:600}
+.top-droite{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn.don-btn{min-height:36px;padding:6px 14px;font-size:14px;white-space:nowrap}
+.btn.don-btn.ferme{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line2);clip-path:none}
+.cg-grid{display:grid;gap:16px;align-items:start}
+@media(min-width:900px){.cg-grid{grid-template-columns:minmax(0,55fr) minmax(0,45fr)}}
+.cg-tab td:last-child{text-align:right;white-space:nowrap}
+.cg-tab tr.cg-tot td{font-weight:800;font-size:17px;color:var(--green)}
+.cg-num{font-family:var(--display);font-style:italic;font-weight:800;font-size:26px;color:var(--green);letter-spacing:.5px;word-break:break-all}
+.cg-code{font-family:var(--display);font-style:italic;font-weight:800;font-size:34px;color:var(--green)}
 @media(max-width:520px){.brand small{display:none}.brand b{font-size:19px}.saison-chip{font-size:12px;padding:3px 8px}.nav a{font-size:14px;padding:8px 10px}.seg button{padding:6px 11px;min-height:38px}}
 .nav{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px) 8px;scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
@@ -297,11 +306,15 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
       <img src="data:image/webp;base64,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" alt="Logo DFMM" width="161" height="176">
       <span><b>LEAGUE UV</b><small>Delta Force Mobile Madagascar</small></span>
     </a>
-    <span class="saison-chip" id="saison-chip" hidden></span>
+    <div class="top-droite">
+      <span class="saison-chip" id="saison-chip" hidden></span>
+      <a class="btn don-btn" href="#cagnotte" id="btn-don" data-act="don-ouvrir" hidden>Faire un don</a>
+    </div>
   </div>
   <nav class="nav" id="nav" aria-label="Navigation principale">
     <a href="#accueil" data-nav="accueil">Accueil</a>
     <a href="#classements" data-nav="classements">Classements</a>
+    <a href="#cagnotte" data-nav="cagnotte" id="nav-cagnotte" hidden>Cagnotte / Don</a>
     <a href="#reglement" data-nav="reglement">Règlement</a>
     <a href="#processus" data-nav="processus">Processus</a>
     <a href="#evenements" data-nav="evenements" id="nav-evenements" hidden>Prochains événements</a>
@@ -411,6 +424,16 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
   </div>
 </section>
 
+<!-- ============ CAGNOTTE / DON (migration 0028) ============ -->
+<section class="view" data-view="cagnotte" hidden>
+  <div class="band">
+    <div class="wrap">
+      <div class="sec-head"><h1>Cagnotte / Don</h1><p>La cagnotte finance les lots de la saison. Tout le monde peut donner, membre ou non, sans compte, par MVola.</p></div>
+      <div id="cg-zone"><p class="mute">Chargement…</p></div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ RÈGLEMENT ============ -->
 <section class="view" data-view="reglement" hidden>
   <div class="band">
@@ -436,6 +459,7 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
         <button type="button" data-goto="r-sanc">11. Intégrité et sanctions</button>
         <button type="button" data-goto="r-conf">12. Confidentialité</button>
         <button type="button" data-goto="r-donnees">13. Données personnelles</button>
+        <button type="button" data-goto="r-cagnotte">14. Cagnotte</button>
         <button type="button" data-goto="r-chg">Ce qui change</button>
       </nav>
       <div>
@@ -652,7 +676,7 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
           <h2><span class="cn">10</span>Récompenses et redistribution</h2>
           <ul>
             <li>Un joueur peut remporter plusieurs titres, mais ne reçoit qu’<b>un seul lot matériel</b> sur toute la distribution. Il ne choisit pas la distinction à laquelle son lot est rattaché.</li>
-            <li>Les lots dépendent des moyens et des partenaires réellement confirmés. Aucun lot n’est annoncé avant confirmation.</li>
+            <li>Les lots sont financés par la cagnotte (chapitre 14) : un lot n’est remis que s’il est débloqué.</li>
           </ul>
           <h3>Ordre obligatoire de priorité</h3>
           <div class="scroll"><table>
@@ -765,6 +789,12 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
             <li><b>Brouillons</b> : 7 jours au plus, sur votre téléphone.</li>
             <li><b>Matricule, pseudos, statistiques, classements publiés</b> : toujours, c’est l’histoire de la ligue.</li>
           </ul>
+          <h3>Cagnotte</h3>
+          <ul>
+            <li><b>Pour un don</b> : montant, référence de la transaction MVola, numéro de l’expéditeur (facultatif), nom affiché ou «&nbsp;Anonyme&nbsp;», heure du paiement.</li>
+            <li><b>Publiés sur la page Cagnotte</b> : le code du don (par exemple DON-12), le nom affiché (ou «&nbsp;Anonyme&nbsp;») et le montant vérifié.</li>
+            <li><b>Jamais publiés</b> : la référence de la transaction et le numéro de l’expéditeur. Ils sont gardés jusqu’à la publication du classement final de la saison, puis effacés.</li>
+          </ul>
           <h3>Demander l’effacement</h3>
           <ul>
             <li><b>Sur le site</b> : Mon compte → «&nbsp;Demander l’effacement de mes données&nbsp;» → cochez la case → «&nbsp;Envoyer la demande&nbsp;». Katana traite la demande.</li>
@@ -773,6 +803,19 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
             <li><b>Gardés</b> : matricule, UID, pseudos, clan, statistiques, apparitions dans les classements publiés, messages et empreintes codées.</li>
             <li>L’effacement est <b>définitif</b>.</li>
           </ul>
+        </article>
+
+        <article class="chap" id="r-cagnotte">
+          <h2><span class="cn">14</span>Cagnotte LEAGUE UV</h2>
+          <p>La cagnotte finance les lots de la saison. Elle est ouverte à tous, membres ou non.<span class="chg">Nouveau</span></p>
+          <p><b>Comment donner.</b> Envoyez au moins 500 Ar par MVola au numéro officiel de DFMM affiché sur la page Cagnotte, avec si possible le motif «&nbsp;DFMM&nbsp;». Déclarez ensuite votre don sur le site : montant, référence de la transaction MVola, nom affiché (ou «&nbsp;Anonyme&nbsp;»). Le numéro de l’expéditeur est facultatif. Vous recevez un code (par exemple DON-12).</p>
+          <p><b>Vérification.</b> Chaque don est vérifié par l’administration sous 48 h environ. Seuls les dons vérifiés apparaissent sur la page et dans le total. Le montant retenu est celui réellement reçu.</p>
+          <p><b>Utilisation.</b> Un lot correspond à un Pass Deluxe, compté 35 000 Ar. Les lots sont débloqués un par un, dans l’ordre officiel des distinctions (MOST Eliminator, MOST Medic, MOST Engineer, MOST Objective, MOST Tactician, BEST Survivor, BEST Eliminator, BEST Medic, BEST Engineer, BEST Objective, BEST Tactician). Le titre est attribué à chaque lauréat ; le Pass seulement si le lot est débloqué.</p>
+          <p><b>Clôture.</b> La cagnotte ferme automatiquement le vendredi à 23 h 59 (heure de Madagascar) qui précède la publication du classement final. Un paiement fait avant la clôture peut encore être déclaré jusqu’au samedi 12 h.</p>
+          <p><b>Reste.</b> L’argent qui ne suffit pas à débloquer un lot, ou qui n’a pas pu être attribué, est rendu à la communauté par des activités ou des compétitions.</p>
+          <p><b>Aucun remboursement.</b></p>
+          <p><b>Confidentialité.</b> La référence de la transaction et le numéro de l’expéditeur ne sont jamais publiés. Ils sont conservés jusqu’à la publication du classement final, puis effacés.</p>
+          <p>La LEAGUE UV est une compétition communautaire indépendante de l’éditeur du jeu.</p>
         </article>
 
         <article class="chap" id="r-chg">
@@ -1102,6 +1145,7 @@ function rendre() {
   rendreChip();
   if (UI.vue === 'accueil') rendreAccueil();
   if (UI.vue === 'classements') rendreClassementsPublic();
+  if (UI.vue === 'cagnotte') rendreCagnotte();
   if (UI.vue === 'admin') rendreAdmin();
   if (UI.vue === 'compte') rendreCompte();
   if (UI.vue === 'inscription') rendreInscription();
@@ -1328,8 +1372,8 @@ function effacerBrouillonUI(b) {
 }
 
 /* ---------------- Administration ---------------- */
-const TABS_ACTIFS = ['parametres', 'inscriptions', 'demandes', 'membres', 'calendrier', 'creneaux', 'matchs', 'classements', 'lots', 'messages', 'actualites', 'litiges', 'sanctions', 'saison', 'acces', 'sauvegarde'];
-const TABS = [['parametres', 'Paramètres'], ['acces', 'Accès des joueurs'], ['inscriptions', 'Inscriptions'], ['demandes', 'Demandes'], ['membres', 'Membres'], ['calendrier', 'Calendrier'], ['creneaux', 'Créneaux'], ['matchs', 'Matchs'], ['classements', 'Classements'], ['lots', 'Titres et lots'], ['journal', 'Journal'], ['messages', 'Messages'], ['actualites', 'Actualités'], ['litiges', 'Litiges'], ['sanctions', 'Sanctions'], ['saison', 'Saison'], ['sauvegarde', 'Sauvegarde']];
+const TABS_ACTIFS = ['parametres', 'inscriptions', 'demandes', 'membres', 'calendrier', 'creneaux', 'matchs', 'classements', 'lots', 'cagnotte', 'messages', 'actualites', 'litiges', 'sanctions', 'saison', 'acces', 'sauvegarde'];
+const TABS = [['parametres', 'Paramètres'], ['acces', 'Accès des joueurs'], ['inscriptions', 'Inscriptions'], ['demandes', 'Demandes'], ['membres', 'Membres'], ['calendrier', 'Calendrier'], ['creneaux', 'Créneaux'], ['matchs', 'Matchs'], ['classements', 'Classements'], ['lots', 'Titres et lots'], ['cagnotte', 'Cagnotte'], ['journal', 'Journal'], ['messages', 'Messages'], ['actualites', 'Actualités'], ['litiges', 'Litiges'], ['sanctions', 'Sanctions'], ['saison', 'Saison'], ['sauvegarde', 'Sauvegarde']];
 const enCours = i => i.statut === 'En attente' || i.statut === 'Précisions demandées';
 function compteurTab(k) {
   if (k === 'inscriptions') return ADM.nbInsc;
@@ -1341,6 +1385,7 @@ function compteurTab(k) {
   if (k === 'sanctions') return ADM.nbContest || 0;
   if (k === 'litiges') return ADM.nbDossiers || 0;
   if (k === 'messages') return ADM.nbMessages || 0;
+  if (k === 'cagnotte') return ADM.nbDons || 0;
   return 0;
 }
 function rendreAdmin() {
@@ -1811,7 +1856,7 @@ const ACTIONS = {
 Object.keys(ACT_MB).forEach(k => { ACTIONS['mb-' + k] = b => ACT_MB[k](b.dataset.id); });
 
 /* ---------------- Navigation et démarrage ---------------- */
-const VUES = ['accueil', 'classements', 'reglement', 'processus', 'evenements', 'inscription', 'compte', 'admin'];
+const VUES = ['accueil', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'inscription', 'compte', 'admin'];
 function router() {
   const h = (location.hash || '').slice(1);
   let vue = h, t = '';
@@ -1827,6 +1872,8 @@ function router() {
   if (chg) window.scrollTo(0, 0);
   // Page Inscription : relit les réglages à chaque ouverture (jamais de copie périmée).
   if (chg && vue === 'inscription' && SB && PRET) chargerParametres().then(() => { rendreBandeau(); if (UI.vue === 'inscription') rendreInscription(); });
+  // Page Cagnotte : total et contributeurs relus à chaque ouverture.
+  if (chg && vue === 'cagnotte' && SB && PRET) chargerCagnotte().then(() => { if (UI.vue === 'cagnotte') rendreCagnotte(); });
 }
 function lierEvenements() {
   window.addEventListener('hashchange', router);
@@ -1840,6 +1887,7 @@ function lierEvenements() {
   });
   const saisie = e => {
     const t = e.target;
+    if (t.id === 'don-anonyme') { const n = $('#don-nom'); if (n) n.disabled = t.checked; return; }
     if (MODE === 'editeur' && ED && t.closest('#modal-b')) { surSaisieEditeur(e); return; }
     if (MODE === 'insc-decision' && t.name === 'dec') { const z = $('#dec-app'); if (z) z.hidden = t.value !== 'Approuver'; return; }
     if (MODE === 'saisie-insc' && t.closest('#si-champs')) { majVisibilite(DEM.inscription.champs, 'm-', $('#si-champs')); return; }
@@ -1880,6 +1928,7 @@ async function chargerParametres() {
 // Textes publics qui citent un réglage (par exemple le seuil de membres confirmés) : valeur réelle de la base.
 function afficherParamsTextes() {
   document.querySelectorAll('[data-param]').forEach(e => { const v = PARAM[e.dataset.param]; if (v !== undefined && v !== null) e.textContent = String(v); });
+  majBoutonDon();
   const pct = Number(PARAM.seuil_membres_pct);
   if (PARAM.seuil_membres_pct !== undefined && !isNaN(pct)) document.querySelectorAll('[data-requis16]').forEach(e => { e.textContent = String(L.membresRequis(16, { seuil_membres_pct: pct })); });
 }
@@ -2013,7 +2062,7 @@ const STATUTS_MB = { en_attente: 'En attente', precisions: 'Précisions demandé
 const matTxt = n => n ? 'DFMM-' + n : '—';
 async function chargerCompteursAdmin() {
   if (!SB) return;
-  const [a, b, c, vs, mt, ct, li, ms, cn] = await Promise.all([
+  const [a, b, c, vs, mt, ct, li, ms, cn, dn] = await Promise.all([
     SB.from('membres').select('id', { count: 'exact', head: true }).in('statut', ['en_attente', 'precisions']),
     SB.from('journal').select('date').eq('type', 'Sauvegarde').order('date', { ascending: false }).limit(1),
     SB.from('demandes').select('id', { count: 'exact', head: true }).eq('statut', 'en_attente'),
@@ -2022,8 +2071,10 @@ async function chargerCompteursAdmin() {
     SB.from('sanctions').select('id', { count: 'exact', head: true }).not('conteste_le', 'is', null).is('decision_recours', null).eq('statut', 'active'),
     SB.from('dossiers').select('id', { count: 'exact', head: true }).eq('statut', 'ouvert'),
     SB.from('messages').select('id', { count: 'exact', head: true }).eq('de_katana', false).is('lu_le', null),
-    SB.from('creneaux').select('id', { count: 'exact', head: true }).is('vu_le', null)
+    SB.from('creneaux').select('id', { count: 'exact', head: true }).is('vu_le', null),
+    SB.from('contributions').select('id', { count: 'exact', head: true }).eq('statut', 'declaree')
   ]);
+  ADM.nbDons = (dn && !dn.error && dn.count) || 0;   // avant la migration 0028 : table absente, compteur à 0
   ADM.nbCreneaux = (cn && cn.count) || 0;
   ADM.nbMessages = (ms && ms.count) || 0;
   ADM.nbDossiers = (li && li.count) || 0;
@@ -2496,7 +2547,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais'];
+const TABLES_SAUVEGARDE = ['parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur'];
 TAB.sauvegarde = {
   shell: () => '<div class="panel"><h3>Sauvegarde hebdomadaire</h3><p>Le forfait gratuit de Supabase ne fait aucune sauvegarde automatique. Téléchargez une sauvegarde complète chaque semaine et gardez-la dans votre Google Drive (dossier DFMM).</p>' + note('Ce fichier contient des données personnelles : ne le partagez jamais. Les images (captures) ne sont pas dedans : elles restent dans Supabase.', 'r') + '<p id="sv-derniere"></p><div class="row-btns"><button class="btn" type="button" data-act="sv2-json">Télécharger la sauvegarde complète</button></div><p id="sv-etat" class="mute small"></p></div>',
   body: () => '',
@@ -2511,6 +2562,8 @@ async function telechargerSauvegarde(b) {
       let rows = [], de = 0;
       for (;;) {
         const { data, error } = await SB.from(t).select('*').range(de, de + 999);
+        // Tables de la cagnotte absentes tant que la migration 0028 n'est pas exécutée : sauvegarde sans elles.
+        if (error && ['contributions', 'cagnotte_compteur'].indexOf(t) >= 0 && /exist|schema cache|introuvable/i.test(error.message)) break;
         if (error) throw new Error(t + ' : ' + error.message);
         rows = rows.concat(data || []);
         if (!data || data.length < 1000) break;
@@ -3457,11 +3510,11 @@ async function afficherMesConvocations() {
 ACTIONS['moi-confirmer'] = async b => { const { error } = await SB.rpc('confirmer_convocation', { p_dossier: Number(b.dataset.id) }); if (error) { toast(erreurRpc(error), true); return; } toast('Réception confirmée.'); afficherMesConvocations(); };
 ACTIONS['moi-ecrire-lit'] = async b => { const t = v('mc-' + b.dataset.id); if (!t) return; const { error } = await SB.rpc('ecrire_litige', { p_dossier: Number(b.dataset.id), p_texte: t }); if (error) { toast(erreurRpc(error), true); return; } oublierBrouillon('litige-' + b.dataset.id); toast('Message envoyé.'); afficherMesConvocations(); };
 
-/* ----- Titres et lots (jamais publiés tant que sponsors et moyens ne sont pas confirmés) ----- */
+/* ----- Titres et lots : lots débloqués par la cagnotte (migration 0028), un par un dans l'ordre officiel ----- */
 let LOTS = [], LOTA = null;
 TAB.lots = {
   shell: () => '<div class="row-btns" style="margin:0 0 12px;align-items:flex-end"><div style="min-width:220px"><label class="lab" for="lo2-s">Saison</label><select id="lo2-s"></select></div></div>'
-    + note('Les lots ne sont jamais publiés : cette page est réservée à l’administration. Un joueur reçoit au plus un lot, dans l’ordre de priorité du cahier ; des co-lauréats gardent le titre sans lot.', 'a')
+    + note('Les lots sont débloqués par la cagnotte, un par un dans l’ordre officiel (page publique « Cagnotte / Don »). L’attribution reste réservée à l’administration. Un joueur reçoit au plus un lot, dans l’ordre de priorité du cahier ; des co-lauréats gardent le titre sans lot.', 'a')
     + '<div id="lo-liste"><p class="mute">Chargement…</p></div><div id="lo-attr"></div>',
   body: () => '',
   charger: afficherLots
@@ -3472,6 +3525,9 @@ async function afficherLots() {
   if (!SA.length) { z.innerHTML = note('Créez d’abord la saison (onglet « Saison »).', 'a'); return; }
   if (!UI.lotSaison || !saisonSB(UI.lotSaison)) UI.lotSaison = (saisonActiveSB() || SA[0]).id;
   $('#lo2-s').innerHTML = optSaisonsSB(UI.lotSaison);
+  // Lots débloqués par la cagnotte → lots « confirmés » de la saison (avant la migration 0028 : aucun lot débloqué).
+  const sy = await SB.rpc('synchroniser_lots_cagnotte', { p_saison: Number(UI.lotSaison) });
+  const cagErr = sy.error ? note('Cagnotte pas encore installée (migration 0028) : aucun lot débloqué.', 'a') : '';
   const [a, b] = await Promise.all([
     SB.from('lots').select('*, membres(matricule, nom_gamer)').eq('saison_id', UI.lotSaison),
     SB.from('publications').select('*').eq('saison_id', UI.lotSaison).eq('type', 'final')
@@ -3479,8 +3535,9 @@ async function afficherLots() {
   if (a.error) { z.innerHTML = note('Lecture impossible : ' + esc(a.error.message), 'r'); return; }
   LOTS = a.data || [];
   const lot = k => LOTS.find(x => x.categorie === k) || {};
-  z.innerHTML = '<div class="panel"><h3>Lots de la saison</h3><p class="mute small">Décrivez chaque lot et cochez « confirmé » quand le sponsor ou les moyens sont sûrs. Seuls les lots confirmés sont attribués.</p><div class="scroll"><table><thead><tr><th>Ordre</th><th>Distinction</th><th>Lot</th><th>Confirmé</th></tr></thead><tbody>'
-    + L.CATS.map(c => '<tr><td>' + c.prio + '</td><td><b>' + esc(c.label) + '</b></td><td><input type="text" id="lo-d-' + c.key + '" value="' + esc(lot(c.key).description || '') + '" aria-label="Lot ' + esc(c.label) + '"></td><td><input type="checkbox" id="lo-c-' + c.key + '"' + (lot(c.key).confirme ? ' checked' : '') + ' aria-label="Lot confirmé ' + esc(c.label) + '"></td></tr>').join('')
+  const nbDeb = LOTS.filter(x => x.confirme).length;
+  z.innerHTML = cagErr + '<div class="panel"><h3>Lots de la saison</h3><p class="mute small">' + nbDeb + ' lot(s) débloqué(s) par la cagnotte (1 lot = 1 Pass Deluxe, ' + fAr(PARAM.cagnotte_valeur_lot || 0) + '). Seuls les lots débloqués sont attribués. Vous pouvez préciser le contenu de chaque lot.</p><div class="scroll"><table><thead><tr><th>Ordre</th><th>Distinction</th><th>Lot</th><th>Cagnotte</th></tr></thead><tbody>'
+    + L.CATS.map(c => '<tr><td>' + c.prio + '</td><td><b>' + esc(c.label) + '</b></td><td><input type="text" id="lo-d-' + c.key + '" value="' + esc(lot(c.key).description || '') + '" aria-label="Lot ' + esc(c.label) + '"></td><td id="lo-c-' + c.key + '">' + (lot(c.key).confirme ? badge('Débloqué', 'g') : '<span class="dim">non débloqué</span>') + '</td></tr>').join('')
     + '</tbody></table></div><div class="row-btns"><button class="btn sm" type="button" data-act="lo-enregistrer">Enregistrer les lots</button></div></div>';
   // Attribution : sur le classement final publié (figé), sinon prévision sur les matchs validés.
   const pub = (b.data || [])[0] || null, sj = saisonJS(saisonSB(UI.lotSaison)), R = reglesSite();
@@ -3502,7 +3559,7 @@ async function afficherLots() {
   const lotis = r.filter(x => x.beneficiaire).map(x => x.beneficiaire), unique = lotis.length === new Set(lotis).size;
   za.innerHTML = '<div class="panel"><h3>Attribution</h3><p class="mute small">' + esc(source) + '</p><div class="scroll"><table><thead><tr><th>Ordre</th><th>Distinction</th><th>Lot</th><th>Titre</th><th>Bénéficiaire du lot</th><th>Statut</th>' + (pub ? '<th>Remise</th>' : '') + '</tr></thead><tbody>'
     + r.map(x => { const l = lot(x.key);
-      return '<tr><td>' + x.prio + '</td><td><b>' + esc(x.label) + '</b></td><td class="small">' + (x.lot ? esc(l.description || 'confirmé') : '<span class="dim">pas de lot confirmé</span>') + '</td>'
+      return '<tr><td>' + x.prio + '</td><td><b>' + esc(x.label) + '</b></td><td class="small">' + (x.lot ? esc(l.description || 'débloqué') : '<span class="dim">non débloqué</span>') + '</td>'
         + '<td class="small">' + (x.laureats.length ? x.laureats.map(m => esc(nom(m)) + ' <span class="dim">' + esc(m) + '</span>').join('<br>') : '<span class="dim">' + esc(x.statutTitre) + '</span>') + '</td>'
         + '<td class="small">' + (x.beneficiaire ? esc(nom(x.beneficiaire)) + ' <span class="dim">' + esc(x.beneficiaire) + '</span>' : '—') + '</td>'
         + '<td>' + badge(x.statut, x.statut.indexOf('Attribué') === 0 ? 'g' : x.statut === 'Non attribué' ? 'r' : 'o') + (x.explication ? '<div class="dim small">' + esc(x.explication) + '</div>' : '') + '</td>'
@@ -3512,17 +3569,18 @@ async function afficherLots() {
     + (pub ? '<div class="row-btns"><button class="btn" type="button" data-act="lo-attribuer">Enregistrer l’attribution</button></div>' + (LOTS.some(x => x.attribue_le) ? '<p class="dim small">Dernière attribution enregistrée le ' + dateLoc(LOTS.filter(x => x.attribue_le).map(x => x.attribue_le).sort().pop()) + '.</p>' : '') : '') + '</div>';
 }
 ACTIONS['lo-enregistrer'] = async () => {
-  const lignes = L.CATS.map(c => ({ saison_id: Number(UI.lotSaison), categorie: c.key, description: v('lo-d-' + c.key) || null, confirme: coche('lo-c-' + c.key) }))
-    .filter(x => x.description || x.confirme || LOTS.some(l => l.categorie === x.categorie));
+  // « confirme » n'est plus coché à la main : il vient de la cagnotte (synchroniser_lots_cagnotte).
+  const lignes = L.CATS.map(c => ({ saison_id: Number(UI.lotSaison), categorie: c.key, description: v('lo-d-' + c.key) || null }))
+    .filter(x => x.description || LOTS.some(l => l.categorie === x.categorie));
   const { error } = await SB.from('lots').upsert(lignes, { onConflict: 'saison_id,categorie' });
   if (error) { toast('Enregistrement impossible : ' + error.message, true); return; }
-  await SB.from('journal').insert({ type: 'Lots', objet: (saisonSB(UI.lotSaison) || {}).nom, decision: 'Lots de la saison mis à jour : ' + lignes.filter(x => x.confirme).length + ' confirmé(s)' });
+  await SB.from('journal').insert({ type: 'Lots', objet: (saisonSB(UI.lotSaison) || {}).nom, decision: 'Description des lots de la saison mise à jour' });
   toast('Lots enregistrés.'); afficherLots();
 };
 ACTIONS['lo-attribuer'] = async () => {
   if (!LOTA || !LOTA.pub) return;
   const res = LOTA.r.filter(x => x.lot).map(x => ({ categorie: x.key, beneficiaire_matricule: x.beneficiaire ? Number(String(x.beneficiaire).replace(/\D/g, '')) : null, statut: x.statut, explication: x.explication }));
-  if (!confirm('Enregistrer l’attribution des ' + res.length + ' lot(s) confirmé(s) ?')) return;
+  if (!confirm('Enregistrer l’attribution des ' + res.length + ' lot(s) débloqué(s) par la cagnotte ?')) return;
   const { data, error } = await SB.rpc('enregistrer_attribution', { p_publication: LOTA.pub.id, p_resultats: res });
   if (error) { toast(erreurRpc(error), true); return; }
   toast('Attribution enregistrée : ' + data + ' lot(s).'); afficherLots();
@@ -3534,6 +3592,228 @@ ACTIONS['lo-remis'] = async b => {
   toast('Lot marqué comme remis.'); afficherLots();
 };
 document.addEventListener('change', e => { if (e.target && e.target.id === 'lo2-s') { UI.lotSaison = e.target.value; afficherLots(); } });
+
+/* ----- Cagnotte / Don (migration 0028, note de conception du 29/11/2026) ----- */
+// Public : seulement les dons confirmés (code, nom affiché ou « Anonyme », montant) ; jamais de référence ni de numéro.
+let CAG = null, CAG_ERR = '', CAG_PAGES = 1, CAG_DON = null;
+const fAr = n => fN(n) + ' Ar';
+function cagOuverte() { return PARAM.cagnotte_ouverte === true && /\d/.test(String(PARAM.cagnotte_numero_mvola || '')); }
+async function chargerCagnotte() {
+  if (!SB) return;
+  const { data, error } = await SB.rpc('cagnotte_publique');
+  if (error) { CAG = null; CAG_ERR = error.message || 'indisponible'; } else { CAG = data || null; CAG_ERR = ''; }
+  majBoutonDon();
+}
+// « ouverte » avant le vendredi 23 h 59, « grace » jusqu'au samedi 12 h, puis « fermee » (instants donnés par la base).
+function etatCag() {
+  if (!CAG || !CAG.saison || !CAG.fin_lots) return 'ouverte';
+  const t = Date.now();
+  if (t < new Date(CAG.fin_lots).getTime()) return 'ouverte';
+  return CAG.fin_grace && t < new Date(CAG.fin_grace).getTime() ? 'grace' : 'fermee';
+}
+function texteCloture() {
+  if (!CAG || !CAG.saison) return 'Clôture : vendredi précédant la publication du classement final (date annoncée plus tard).';
+  if (!CAG.saison.fin_confirmee) return 'Clôture : vendredi précédant la publication du classement final (date annoncée plus tard).';
+  const c = L.clotureCagnotte(CAG.saison);
+  return 'Clôture : ' + fD(c) + ' à 23 h 59 (heure de Madagascar).';
+}
+function majBoutonDon() {
+  const b = $('#btn-don'), n = $('#nav-cagnotte'); if (!b || !n) return;
+  const ouv = cagOuverte();
+  b.hidden = !ouv; n.hidden = !ouv;
+  const ferme = ouv && etatCag() === 'fermee';
+  b.textContent = ferme ? 'Cagnotte fermée' : 'Faire un don';
+  b.classList.toggle('ferme', ferme);
+}
+function rendreCagnotte() {
+  const z = $('#cg-zone'); if (!z) return;
+  if (!PRET) { z.innerHTML = '<p class="mute">Chargement…</p>'; return; }
+  if (!cagOuverte()) { z.innerHTML = note('La cagnotte ouvrira bientôt. Elle financera les lots de la saison.'); return; }
+  if (!CAG) { z.innerHTML = CAG_ERR ? note('Cagnotte indisponible pour le moment. Réessayez plus tard.', 'r') : '<p class="mute">Chargement…</p>'; if (!CAG_ERR) chargerCagnotte().then(() => { if (UI.vue === 'cagnotte' && CAG) rendreCagnotte(); }); return; }
+  if (!CAG.saison) { z.innerHTML = note('Aucune saison en cours : la cagnotte est fermée.'); return; }
+  const v = Number(PARAM.cagnotte_valeur_lot), c = L.cagnotte(CAG.total, v), et = etatCag(), fin = et === 'fermee';
+  const horsLots = Number(CAG.hors_lots) || 0, nonAttr = Number(CAG.non_attribues) || 0;
+  const reste = fin ? c.reste + horsLots + nonAttr * v : c.reste;
+  const tab = '<div class="panel"><h2 style="margin-top:0">Saison ' + esc(CAG.saison.nom) + '</h2><table class="cg-tab"><tbody>'
+    + '<tr class="cg-tot"><td>Total réuni</td><td>' + fAr(c.total) + '</td></tr>'
+    + '<tr><td><b>' + (fin ? 'Rendu à la communauté' : 'Reste') + '</b></td><td><b>' + fAr(reste) + '</b></td></tr>'
+    + (!fin && horsLots ? '<tr><td class="small">Dons faits après la clôture (rendus à la communauté)</td><td class="small">' + fAr(horsLots) + '</td></tr>' : '')
+    + c.items.map(x => '<tr><td>' + x.prio + '. ' + esc(x.label) + '</td><td>' + (x.debloque ? badge('Débloqué', 'g') : 'Il manque ' + fAr(x.manque)) + '</td></tr>').join('')
+    + '</tbody></table><p class="small mute" style="margin-bottom:0">1 lot = 1 Pass Deluxe (' + fAr(v) + '). Le titre est attribué à chaque lauréat ; le Pass seulement si le lot est débloqué.</p></div>';
+  const liste = CAG.contributeurs || [], parPage = Number(PARAM.cagnotte_contributeurs_page) || 10, vus = liste.slice(0, parPage * CAG_PAGES);
+  const contrib = '<div class="panel"><h2 style="margin-top:0">Contributeurs</h2>'
+    + (liste.length ? '<table class="cg-tab" id="cg-contrib"><tbody>' + vus.map(x => '<tr><td><b>' + esc(x.code) + '</b></td><td>' + (x.nom ? esc(x.nom) : '<span class="dim">Anonyme</span>') + (x.hors_lots ? ' <span class="dim small">(communauté)</span>' : '') + '</td><td>' + fAr(x.montant) + '</td></tr>').join('') + '</tbody></table>'
+      + (liste.length > vus.length ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="cg-plus">Voir plus</button></div>' : '')
+      : '<p class="mute">Aucun don vérifié pour le moment. Soyez le premier !</p>') + '</div>';
+  const delai = Number(PARAM.cagnotte_delai_verification_h) || 48;
+  const info = '<div class="panel"><ul class="small" style="margin:0;padding-left:18px">'
+    + '<li>Minimum : ' + fAr(PARAM.cagnotte_minimum) + ' par don, par MVola.</li>'
+    + '<li>Chaque don est vérifié sous ' + delai + ' h environ ; seuls les dons vérifiés apparaissent ici.</li>'
+    + '<li>Aucun remboursement.</li>'
+    + '<li>' + esc(texteCloture()) + ' Un paiement fait avant la clôture peut encore être déclaré jusqu’au samedi 12 h.</li>'
+    + '<li>Le reste (argent qui ne suffit pas à débloquer un lot, ou qui n’a pas pu être attribué) est rendu à la communauté par des activités ou des compétitions.</li>'
+    + '<li>La LEAGUE UV est une compétition communautaire indépendante de l’éditeur du jeu.</li></ul>'
+    + '<div class="row-btns"><button class="btn" type="button" data-act="don-ouvrir">' + (fin ? 'Cagnotte fermée' : 'Faire un don') + '</button></div></div>';
+  z.innerHTML = (et === 'grace' ? note('La cagnotte est clôturée depuis vendredi 23 h 59. Un paiement fait avant la clôture peut encore être déclaré jusqu’au samedi 12 h.', 'a') : '')
+    + (fin ? note('Cagnotte fermée : résultat définitif de la saison.', 'a') : '')
+    + '<div class="cg-grid"><div>' + tab + '</div><div>' + contrib + '</div></div>' + info;
+}
+ACTIONS['cg-plus'] = () => { CAG_PAGES++; rendreCagnotte(); };
+
+// Fenêtre « Faire un don » : 1. comment payer, 2. déclarer, 3. code DON-n.
+ACTIONS['don-ouvrir'] = async () => {
+  if (!SB) { toast('Connexion à la base impossible pour le moment.', true); return; }
+  if (!CAG) await chargerCagnotte();
+  CAG_DON = { montant: '', reference: '', numero: '', nom: '', anonyme: false, paiement: '' };
+  donEcran1();
+};
+function donEcran1() {
+  const et = etatCag();
+  modal('Faire un don · 1/3 : payer par MVola',
+    (et === 'grace' ? note('La cagnotte est clôturée depuis vendredi 23 h 59. Un paiement fait <b>avant</b> la clôture peut encore être déclaré jusqu’au samedi 12 h (heure du paiement demandée).', 'a') : '')
+    + (et === 'fermee' ? note('Cagnotte des lots fermée. Un don reste possible, mais il ne compte pas pour les lots : il est rendu à la communauté (activités, compétitions).', 'a') : '')
+    + '<p>Envoyez votre don par MVola au numéro de DFMM :</p><p class="cg-num" id="don-num">' + esc(PARAM.cagnotte_numero_mvola) + '</p>'
+    + '<ul><li>Minimum : <b>' + fAr(PARAM.cagnotte_minimum) + '</b>.</li><li>Motif conseillé : <b>DFMM</b> (facultatif).</li><li>Depuis votre téléphone ou dans un Cash Point, à tout moment.</li>'
+    + '<li>Gardez le SMS de MVola : il contient la <b>référence</b> à recopier à l’étape suivante.</li></ul>'
+    + '<p class="small mute">Aucun remboursement. La LEAGUE UV est indépendante de l’éditeur du jeu.</p>',
+    [{ label: 'Fermer', cls: 'ghost' }, { label: 'J’ai payé : déclarer mon don', onClick: () => { donEcran2(); } }]);
+}
+function donEcran2() {
+  const et = etatCag(), d = CAG_DON;
+  modal('Faire un don · 2/3 : déclarer le don',
+    '<label class="lab" for="don-montant">Montant envoyé (Ar) <span class="dim">*</span></label><input type="text" inputmode="numeric" id="don-montant" value="' + esc(d.montant) + '" placeholder="' + esc(PARAM.cagnotte_minimum) + '" autocomplete="off">'
+    + '<label class="lab" for="don-ref">Référence MVola (dans le SMS) <span class="dim">*</span></label><input type="text" inputmode="numeric" id="don-ref" value="' + esc(d.reference) + '" autocomplete="off">'
+    + '<label class="lab" for="don-numero">Numéro de l’expéditeur <span class="dim">(facultatif)</span></label><input type="tel" id="don-numero" value="' + esc(d.numero) + '" autocomplete="off"><p class="small dim">En Cash Point, c’est le numéro d’une autre personne : vous pouvez laisser vide.</p>'
+    + '<label class="lab" for="don-nom">Nom affiché <span class="dim">*</span></label><input type="text" id="don-nom" maxlength="40" value="' + esc(d.nom) + '"' + (d.anonyme ? ' disabled' : '') + ' placeholder="Nom ou pseudo">'
+    + '<label class="coche"><input type="checkbox" id="don-anonyme"' + (d.anonyme ? ' checked' : '') + '><span>Anonyme (votre nom n’est pas affiché)</span></label>'
+    + (et === 'grace' ? '<label class="lab" for="don-paiement">Heure du paiement (lue sur le SMS MVola) <span class="dim">*</span></label><input type="datetime-local" id="don-paiement" value="' + esc(d.paiement) + '">' : '')
+    + '<p class="small mute">La référence et le numéro ne sont jamais publiés.</p><div id="don-err" class="err" role="alert"></div>',
+    [{ label: 'Retour', cls: 'ghost', onClick: () => { lireDon(); donEcran1(); } }, { label: 'Envoyer la déclaration', onClick: envoyerDon }]);
+}
+function lireDon() {
+  const d = CAG_DON; d.montant = v('don-montant'); d.reference = v('don-ref'); d.numero = v('don-numero'); d.nom = v('don-nom');
+  d.anonyme = coche('don-anonyme'); d.paiement = v('don-paiement');
+}
+async function envoyerDon() {
+  lireDon();
+  const d = CAG_DON, et = etatCag(), err = m => { $('#don-err').textContent = m; };
+  const montant = d.montant.replace(/[\s.  ]/g, '');
+  if (!L.montantDonValide(montant, PARAM.cagnotte_minimum)) { err('Montant : un nombre entier, au moins ' + fAr(PARAM.cagnotte_minimum) + '.'); return; }
+  if (!L.referenceValide(d.reference)) { err('Référence MVola : recopiez les chiffres de la référence du SMS.'); return; }
+  if (!d.anonyme && !d.nom) { err('Indiquez un nom affiché, ou cochez « Anonyme ».'); return; }
+  if (et === 'grace' && !d.paiement) { err('Indiquez l’heure du paiement lue sur le SMS MVola.'); return; }
+  const { data, error } = await SB.rpc('declarer_don', { p: { montant, reference: L.normReference(d.reference), numero: d.numero, nom: d.anonyme ? '' : d.nom, anonyme: d.anonyme, paiement: d.paiement } });
+  if (error) { err(erreurRpc(error)); return; }
+  donEcran3(data || {});
+}
+function donEcran3(r) {
+  const delai = Number(PARAM.cagnotte_delai_verification_h) || 48;
+  modal('Faire un don · 3/3 : déclaration reçue',
+    '<p>Votre code :</p><p class="cg-code" id="don-code">' + esc(r.code || '') + '</p>'
+    + '<p>Déclaration reçue, en attente de vérification (sous ' + delai + ' h environ). Votre code apparaîtra dans la liste des contributeurs une fois le don vérifié.</p>'
+    + (r.hors_lots ? note('Ce don arrive après la clôture : il ne compte pas pour les lots et sera rendu à la communauté.', 'a') : '')
+    + (SESSION ? '<p class="small mute">Vous recevrez aussi une notification dans « Mon compte » après la vérification.</p>' : '<p class="small mute">Notez votre code. Le site n’envoie ni e-mail ni SMS.</p>'),
+    [{ label: 'Fermer', onClick: () => true }]);
+}
+
+// Administration > Cagnotte : dons à vérifier (du plus ancien au plus récent), confirmer, refuser, ajouter, rembourser.
+let DONS = [];
+TAB.cagnotte = {
+  shell: () => '<div id="cg-adm"><p class="mute">Chargement…</p></div>',
+  body: () => '',
+  charger: afficherCagnotteAdmin
+};
+const ST_DON = { declaree: 'Déclarée', confirmee: 'Confirmée', refusee: 'Refusée', remboursee: 'Remboursée' };
+async function afficherCagnotteAdmin() {
+  const z = $('#cg-adm'); if (!z) return;
+  try { await chargerSaisons(); } catch (e) { z.innerHTML = note('Lecture impossible : ' + esc(e.message), 'r'); return; }
+  const sa = saisonActiveSB();
+  const [a] = await Promise.all([SB.from('contributions').select('*').order('declare_le', { ascending: true }), chargerCagnotte()]);
+  if (a.error) { z.innerHTML = note('Cagnotte pas encore installée : la migration 0028 n’a pas encore été exécutée dans Supabase.', 'a'); return; }
+  DONS = a.data || [];
+  const dons = sa ? DONS.filter(d => String(d.saison_id) === String(sa.id)) : DONS;
+  const att = dons.filter(d => d.statut === 'declaree'), traites = dons.filter(d => d.statut !== 'declaree').sort((x, y) => String(y.traite_le || y.confirme_le || '').localeCompare(String(x.traite_le || x.confirme_le || '')));
+  const v = Number(PARAM.cagnotte_valeur_lot) || 0, tot = L.totauxCagnotte(dons), c = v > 0 ? L.cagnotte(tot.lots, v) : null;
+  const avert = !cagOuverte() ? note('La cagnotte n’est pas visible du public : saisissez le numéro MVola de DFMM dans Paramètres > Cagnotte, puis mettez « Cagnotte ouverte » à oui.', 'a') : '';
+  const recap = '<div class="panel"><h3>Récapitulatif' + (sa ? ' · ' + esc(sa.nom) : '') + '</h3>'
+    + (c ? '<div class="kpis"><div class="kpi"><b>' + fAr(c.total) + '</b><span>Total réuni</span></div><div class="kpi"><b>' + c.lots + ' / 11</b><span>Lots débloqués</span></div><div class="kpi"><b>' + fAr(c.reste) + '</b><span>Reste</span></div><div class="kpi"><b>' + fAr(tot.horsLots) + '</b><span>Hors lots (après la clôture)</span></div><div class="kpi"><b>' + att.length + '</b><span>En attente</span></div></div>' : '')
+    + (sa ? '<p class="small mute">Clôture calculée : ' + fDT(L.clotureCagnotte(sa)) + (sa.fin_confirmee ? '' : ' (fin de saison estimée : le public voit « date annoncée plus tard »)') + ' · déclarations encore acceptées jusqu’au ' + (CAG && CAG.fin_grace ? dateLoc(CAG.fin_grace) : '—') + ' pour un paiement fait avant la clôture ; ensuite, dons « hors lots ».</p>' : note('Aucune saison active.', 'a'))
+    + '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="cg-ajouter">Ajouter un don non déclaré</button></div></div>';
+  const ligneAtt = d => '<tr><td><b>DON-' + d.numero + '</b></td><td>' + fAr(d.montant_declare) + '</td><td class="nowrap">' + esc(d.reference || '—') + '</td><td>' + esc(d.numero_expediteur || '—') + '</td><td>' + (d.anonyme ? '<span class="dim">Anonyme</span>' : esc(d.nom_affiche || '')) + '</td><td class="small">' + dateLoc(d.declare_le) + '</td><td class="small">' + (d.paiement_declare ? dateLoc(d.paiement_declare) : '—') + '</td>'
+    + '<td><div class="row-btns" style="margin:0"><button class="btn sm" type="button" data-act="cg-confirmer" data-id="' + d.id + '">Confirmer</button><button class="btn sm ghost" type="button" data-act="cg-refuser" data-id="' + d.id + '">Refuser</button></div></td></tr>';
+  const enAtt = '<div class="panel"><h3>Dons à vérifier (' + att.length + ')</h3>'
+    + (att.length ? '<p class="small mute">Du plus ancien au plus récent. Vérifiez chaque référence dans vos SMS MVola : le SMS fait foi.</p><div class="scroll"><table><thead><tr><th>Code</th><th>Montant déclaré</th><th>Référence</th><th>Numéro</th><th>Nom affiché</th><th>Déclaré le</th><th>Paiement (déclaré)</th><th></th></tr></thead><tbody>' + att.map(ligneAtt).join('') + '</tbody></table></div>' : '<p class="mute">Aucun don en attente.</p>') + '</div>';
+  const ligneT = d => '<tr><td><b>DON-' + d.numero + '</b></td><td>' + (d.anonyme ? '<span class="dim">Anonyme</span>' : esc(d.nom_affiche || '')) + '</td><td>' + (d.montant_confirme ? fAr(d.montant_confirme) : fAr(d.montant_declare)) + '</td><td>' + badgeStatut(ST_DON[d.statut]) + (d.hors_lots && d.statut === 'confirmee' ? ' ' + badge('Hors lots', 'o') : '') + (d.ajout_admin ? ' <span class="dim small">ajouté</span>' : '') + (d.motif ? '<div class="dim small">' + esc(d.motif) + '</div>' : '') + '</td><td class="small">' + (d.paiement_le ? dateLoc(d.paiement_le) : '—') + '</td>'
+    + '<td>' + (d.statut === 'confirmee' ? '<button class="btn sm ghost" type="button" data-act="cg-rembourser" data-id="' + d.id + '">Rembourser</button>' : '') + '</td></tr>';
+  const histo = '<div class="panel"><h3>Dons traités (' + traites.length + ')</h3>' + (traites.length ? '<div class="scroll"><table><thead><tr><th>Code</th><th>Nom affiché</th><th>Montant</th><th>Statut</th><th>Paiement (SMS)</th><th></th></tr></thead><tbody>' + traites.map(ligneT).join('') + '</tbody></table></div>' : '<p class="mute">Aucun don traité.</p>') + '</div>';
+  const prive = '<div class="panel"><h3>Données privées de la cagnotte</h3><p class="small mute">Après la publication du classement final : efface les références MVola et les numéros des expéditeurs de la saison (code, nom affiché, montants et statut restent).</p><div class="row-btns"><button class="btn sm danger" type="button" data-act="cg-effacer">Effacer les données privées de la cagnotte</button></div></div>';
+  z.innerHTML = avert + recap + enAtt + histo + prive;
+}
+function donAdm(id) { return DONS.find(d => String(d.id) === String(id)); }
+async function apresDonAdm(msg) { toast(msg); await chargerCompteursAdmin(); redessinerOnglets(); afficherCagnotteAdmin(); return true; }
+ACTIONS['cg-confirmer'] = b => {
+  const d = donAdm(b.dataset.id); if (!d) return;
+  modal('Confirmer DON-' + d.numero,
+    note('Cherchez la référence <b>' + esc(d.reference || '') + '</b> dans vos SMS MVola. Le SMS fait foi : corrigez le montant si besoin.', 'a')
+    + '<label class="lab" for="cg-m">Montant reçu, lu sur le SMS (Ar) <span class="dim">*</span></label><input type="text" inputmode="numeric" id="cg-m" value="' + esc(d.montant_declare || '') + '">'
+    + '<label class="lab" for="cg-h">Heure du paiement, lue sur le SMS <span class="dim">*</span></label><input type="datetime-local" id="cg-h" value="' + esc(d.paiement_declare ? L.versLocal(d.paiement_declare) : '') + '">'
+    + '<div id="a-err" class="err" role="alert"></div>',
+    [{ label: 'Annuler', cls: 'ghost' }, { label: 'Confirmer le don', onClick: async () => {
+      const m = v('cg-m').replace(/[\s.  ]/g, ''), h = v('cg-h');
+      if (!/^\d+$/.test(m) || Number(m) <= 0) { $('#a-err').textContent = 'Montant : un nombre entier.'; return; }
+      if (!h) { $('#a-err').textContent = 'L’heure du paiement est obligatoire.'; return; }
+      const { error } = await SB.rpc('confirmer_don', { p_id: d.id, p_montant: Number(m), p_paiement: h });
+      if (error) { $('#a-err').textContent = erreurRpc(error); return; }
+      return apresDonAdm('DON-' + d.numero + ' confirmé.');
+    } }]);
+};
+ACTIONS['cg-refuser'] = b => {
+  const d = donAdm(b.dataset.id); if (!d) return;
+  modal('Refuser DON-' + d.numero, '<p>Le don n’apparaîtra jamais en public.</p>' + formMotif(true),
+    [{ label: 'Annuler', cls: 'ghost' }, { label: 'Refuser', cls: 'danger', onClick: async () => {
+      const motif = v('a-motif'); if (!motif) { $('#a-err').textContent = 'Le motif est obligatoire.'; return; }
+      const { error } = await SB.rpc('refuser_don', { p_id: d.id, p_motif: motif });
+      if (error) { $('#a-err').textContent = erreurRpc(error); return; }
+      return apresDonAdm('DON-' + d.numero + ' refusé.');
+    } }]);
+};
+ACTIONS['cg-rembourser'] = b => {
+  const d = donAdm(b.dataset.id); if (!d) return;
+  modal('Rembourser DON-' + d.numero, note('Exceptionnel : la règle est « aucun remboursement ». Le don sort du total.', 'a') + formMotif(true),
+    [{ label: 'Annuler', cls: 'ghost' }, { label: 'Marquer comme remboursé', cls: 'danger', onClick: async () => {
+      const motif = v('a-motif'); if (!motif) { $('#a-err').textContent = 'Le motif est obligatoire.'; return; }
+      const { error } = await SB.rpc('rembourser_don', { p_id: d.id, p_motif: motif });
+      if (error) { $('#a-err').textContent = erreurRpc(error); return; }
+      return apresDonAdm('DON-' + d.numero + ' marqué comme remboursé.');
+    } }]);
+};
+ACTIONS['cg-ajouter'] = () => {
+  modal('Ajouter un don non déclaré', '<p class="small mute">Quelqu’un a payé sans déclarer : recopiez le SMS MVola. Le don est confirmé tout de suite.</p>'
+    + '<label class="lab" for="cg-m">Montant reçu (Ar) <span class="dim">*</span></label><input type="text" inputmode="numeric" id="cg-m">'
+    + '<label class="lab" for="cg-r">Référence MVola <span class="dim">*</span></label><input type="text" inputmode="numeric" id="cg-r">'
+    + '<label class="lab" for="cg-h">Heure du paiement <span class="dim">*</span></label><input type="datetime-local" id="cg-h">'
+    + '<label class="lab" for="cg-n">Nom affiché <span class="dim">(vide = Anonyme)</span></label><input type="text" id="cg-n" maxlength="40"><div id="a-err" class="err" role="alert"></div>',
+    [{ label: 'Annuler', cls: 'ghost' }, { label: 'Ajouter', onClick: async () => {
+      const m = v('cg-m').replace(/[\s.  ]/g, ''), r = v('cg-r'), h = v('cg-h');
+      if (!/^\d+$/.test(m) || Number(m) <= 0) { $('#a-err').textContent = 'Montant : un nombre entier.'; return; }
+      if (!L.referenceValide(r)) { $('#a-err').textContent = 'Référence MVola : chiffres seulement.'; return; }
+      if (!h) { $('#a-err').textContent = 'L’heure du paiement est obligatoire.'; return; }
+      const { data, error } = await SB.rpc('ajouter_don', { p: { montant: m, reference: L.normReference(r), paiement: h, nom: v('cg-n') } });
+      if (error) { $('#a-err').textContent = erreurRpc(error); return; }
+      return apresDonAdm((data || 'Don') + ' ajouté.');
+    } }]);
+};
+ACTIONS['cg-effacer'] = () => {
+  const sa = saisonActiveSB(); if (!sa) { toast('Aucune saison active.', true); return; }
+  modal('Effacer les données privées · ' + sa.nom, note('Efface les références MVola et les numéros des expéditeurs des dons de la saison. Possible seulement après la publication du classement final. Définitif.', 'a')
+    + '<label class="coche"><input type="checkbox" id="cg-ok"><span>Je confirme l’effacement. Il est définitif.</span></label><div id="a-err" class="err" role="alert"></div>',
+    [{ label: 'Annuler', cls: 'ghost' }, { label: 'Effacer', cls: 'danger', onClick: async () => {
+      if (!coche('cg-ok')) { $('#a-err').textContent = 'Cochez la case pour confirmer.'; return; }
+      const { data, error } = await SB.rpc('effacer_donnees_cagnotte', { p_saison: sa.id });
+      if (error) { $('#a-err').textContent = erreurRpc(error); return; }
+      return apresDonAdm('Données privées effacées : ' + (data || 0) + ' don(s).');
+    } }]);
+};
 
 /* ----- Lot 5 : actualités (membres connectés) et messagerie avec Katana ----- */
 let ACTUS = [], CONV = [];
