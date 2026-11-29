@@ -94,6 +94,8 @@ srv.listen(8765, async () => {
       const n = await p.$$eval('#ed-table tbody tr[data-i]', x => x.length); if (n !== 17) throw new Error(n + ' lignes');
       const fin = await p.inputValue('#e-fin'); if (fin !== '2026-11-18T16:40') throw new Error('fin ' + fin);
       const carte = await p.inputValue('#e-carte'); if (carte !== 'Faille') throw new Error('carte ' + carte);
+      const cartesEd = await p.$$eval('#e-carte option', o => o.map(x => x.value));
+      if (cartesEd.indexOf('Colisée') < 0 || cartesEd.indexOf('Port Zénith') < 0 || cartesEd.indexOf('Craqué') < 0) throw new Error('cartes de l’éditeur : ' + cartesEd.join(', '));
       const r1 = await p.textContent('#res-0'); if (!/DFMM-1/.test(r1)) throw new Error('ligne 1 : ' + r1);
       const r17 = await p.textContent('#res-16'); if (!/identifier/i.test(r17)) throw new Error('ligne 17 : ' + r17);
     });

@@ -525,7 +525,7 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
           <h3>Matchs de Katana</h3>
           <ul>
             <li><b>Calendrier</b> : chaque mercredi et chaque samedi, début à <b>16 h 05</b> (salle ouverte à 15 h 45). Étiquette « Katana ». Sa seule capture suffit.<span class="chg">Mis à jour</span></li>
-            <li><b>Cartes</b> : rotation fixe, en boucle, dans cet ordre : Craqué, Ascension, Ligne de tranchées, Accident de train, Canal d’Akh, Faille. La carte de chaque match est affichée dans « Prochains événements ».<span class="chg">Nouveau</span></li>
+            <li><b>Cartes</b> : rotation fixe, en boucle, dans cet ordre : <span data-param="rotation_cartes">Craqué, Ascension, Ligne de tranchées, Accident de train, Faille</span>. La carte de chaque match est affichée dans « Prochains événements ».<span class="chg">Nouveau</span></li>
             <li><b>Carte manquante</b> : si la carte manque chez des joueurs et que le jeu bloque le démarrage, le match est reporté au jour de match suivant. Il garde sa carte, et la rotation reprend après lui.<span class="chg">Nouveau</span></li>
             <li><b>Date annulée</b> : Katana peut annuler une date. Elle ne prend pas de carte : la rotation continue au match suivant.<span class="chg">Nouveau</span></li>
             <li>Salon personnalisé du mode Victory Unite, rejoint par code. Chat écrit uniquement, sans micro.</li>
@@ -740,7 +740,7 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
             <li>Classement provisoire tous les 14 jours, le dimanche, avec coupure le samedi à 16 h selon l’heure d’envoi de la capture.</li>
             <li>Matchs en attente et litiges : dossier dans le site, convocations, décision sous 48 h, confidentialité.</li>
             <li>Sanctions : tableau-guide, recours de 48 h, aucune sanction publiée.</li>
-            <li>Matchs de Katana : calendrier automatique le mercredi et le samedi à 16 h 05, rotation fixe des 6 cartes, report si la carte manque, date annulable. Code et mot de passe de la salle réservés aux membres actifs non suspendus. Pour tous les matchs : heure de fin au plus 1 h après le début annoncé, joueurs partis comptés dans l’effectif, jamais plus d’un joueur d’écart.</li>
+            <li>Matchs de Katana : calendrier automatique le mercredi et le samedi à 16 h 05, rotation fixe des cartes, report si la carte manque, date annulable. Code et mot de passe de la salle réservés aux membres actifs non suspendus. Pour tous les matchs : heure de fin au plus 1 h après le début annoncé, joueurs partis comptés dans l’effectif, jamais plus d’un joueur d’écart.</li>
             <li>Phase de démarrage : seuls les matchs de Katana comptent avant le lancement.</li>
           </ul>
         </article>
@@ -2762,7 +2762,7 @@ function editeurHtmlSB() {
     h += note('<b>Match libre L-' + ED.cr.id + '</b> · début annoncé le ' + dateLoc(ED.cr.debut) + ' · organisateur ' + n(ED.cr.organisateur_id) + ' · HAAVK ' + n(ED.cr.resp_haavk_id) + ' · GTI ' + n(ED.cr.resp_gti_id)
       + '. L’heure de fin doit tomber dans l’heure qui suit le début annoncé ; chaque capture envoyée plus de ' + PARAM.delai_capture_min + ' min après l’heure de fin est rejetée seule à la validation.' + (ED.cr.statut === 'annule' ? ' <b>Créneau annulé.</b>' : '')); }
   h += '<div class="grid-f"><div><label class="lab" for="e-saison">Saison</label><select id="e-saison"' + d + '>' + optSaisonsSB(ED.saison_id) + '</select></div>'
-    + '<div><label class="lab" for="e-carte">Carte</label><select id="e-carte"' + d + '><option value="">Choisir…</option>' + L.CARTES.concat(ED.carte && L.CARTES.indexOf(ED.carte) < 0 ? [ED.carte] : []).concat(['Autre']).map(c => '<option' + (c === ED.carte ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></div>'
+    + '<div><label class="lab" for="e-carte">Carte</label><select id="e-carte"' + d + '><option value="">Choisir…</option>' + cartesConnues().concat(ED.carte && cartesConnues().indexOf(ED.carte) < 0 ? [ED.carte] : []).concat(['Autre']).map(c => '<option' + (c === ED.carte ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></div>'
     + '<div><label class="lab" for="e-mode">Mode</label><input type="text" id="e-mode" value="' + esc(ED.mode) + '"' + d + '></div>'
     + (ED.type === 'Libre' ? '' : '<div><label class="lab" for="e-debut">Début annoncé (heure de Madagascar' + (ED.jour_id ? ', repris du calendrier' : ', à taper pour un match joué avant le calendrier') + ')</label><input type="datetime-local" id="e-debut" value="' + esc(ED.debut_annonce || '') + '"' + d + '></div>')
     + '<div><label class="lab" for="e-fin">Fin du match (heure lue sur la capture, heure de Madagascar)</label><input type="datetime-local" id="e-fin" value="' + esc(ED.fin) + '"' + d + '></div></div>'
@@ -2862,7 +2862,7 @@ function remplirDepuisLecture(r, sansRedessin) {
     });
     const fin = L.normDT(r.fin || '');
     if (!ED.fin && L.validDT(fin)) { ED.fin = fin; $('#e-fin').value = fin; }
-    if (!ED.carte && r.carte) { const c = L.CARTES.find(x => L.normPseudo(x) === L.normPseudo(r.carte)); ED.carte = c || String(r.carte); $('#e-carte').innerHTML = $('#e-carte').innerHTML + (c ? '' : '<option>' + esc(r.carte) + '</option>'); $('#e-carte').value = ED.carte; }
+    if (!ED.carte && r.carte) { const c = cartesConnues().find(x => L.normPseudo(x) === L.normPseudo(r.carte)); ED.carte = c || String(r.carte); $('#e-carte').innerHTML = $('#e-carte').innerHTML + (c ? '' : '<option>' + esc(r.carte) + '</option>'); $('#e-carte').value = ED.carte; }
     if (!ED.mode && r.mode) { ED.mode = String(r.mode); $('#e-mode').value = ED.mode; }
   }
   ED.lectureR = r; ED.lecture = L.verifierLecture(r, ED.lignes);
@@ -3755,6 +3755,12 @@ async function afficherMesMatchsLibres() {
 const NEUTRE = 'Ce matricule ne peut pas être retenu pour l’instant. Votre demande est transmise à Katana, qui vous répondra.';
 // Carte prévue d'un match libre (migration 0025) : liste du réglage « cartes_matchs_libres ».
 function cartesLibres() { return String(PARAM.cartes_matchs_libres || '').split(',').map(x => x.trim()).filter(Boolean); }
+// Cartes de l'éditeur de match : rotation des matchs de Katana puis cartes des matchs libres (réglages), sans doublon.
+function cartesConnues() {
+  const l = String(PARAM.rotation_cartes || '').split(',').map(x => x.trim()).filter(Boolean).concat(cartesLibres());
+  const u = l.filter((x, i) => l.indexOf(x) === i);
+  return u.length ? u : L.CARTES.slice();
+}
 function selectCartesLibres(id, val) {
   const l = cartesLibres();
   if (val && l.indexOf(val) < 0) l.unshift(val);
