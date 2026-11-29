@@ -183,7 +183,14 @@ var L = (function () {
   }
 
   // Seuil de membres confirmés : pourcentage du total des participants, arrondi vers le bas.
-  function membresRequis(total, R) { return Math.floor(total * R.seuil_membres_pct / 100 + 1e-9); }
+  // Seuil de membres confirmés d'un match : un match validé garde le seuil en vigueur le jour de sa validation
+  // (décision de Katana du 29/11/2026 : relever le réglage ne touche pas les matchs déjà validés) ;
+  // sinon, le réglage du moment.
+  function seuilMembres(match, R) {
+    var s = match && match.statut === 'Validé' ? match.seuil_pct : null;
+    return s === null || s === undefined || s === '' || isNaN(Number(s)) ? R.seuil_membres_pct : Number(s);
+  }
+  function membresRequis(total, R, pct) { return Math.floor(total * (pct === undefined ? R.seuil_membres_pct : pct) / 100 + 1e-9); }
 
   // Plage de l'heure de fin d'un match libre : de l'heure annoncée à « plage_fin_h » heures après.
   function bornesCreneau(cr, R) {
@@ -234,8 +241,9 @@ var L = (function () {
     if (dupM.length) B.push('Même joueur présent plusieurs fois (un seul passage par match, même avec deux comptes) : ' + uniq(dupM).join(', ') + '.');
     // Membres confirmés : seules les lignes qui rapportent des points ; une ligne à identifier ne compte pas avant vérification.
     var membres = lignes.filter(function (l) { return ligneCompte(l, match, ctx).ok; }).length;
-    var requis = membresRequis(total, R);
-    if (total && membres < requis) B.push(membres + ' membre(s) confirmé(s) sur ' + total + ' participants : il en faut au moins ' + requis + ' (' + R.seuil_membres_pct + ' %, arrondi vers le bas).');
+    var pct = seuilMembres(match, R), requis = membresRequis(total, R, pct);
+    var deVal = pct !== R.seuil_membres_pct ? ', seuil du jour de la validation' : '';
+    if (total && membres < requis) B.push(membres + ' membre(s) confirmé(s) sur ' + total + ' participants : il en faut au moins ' + requis + ' (' + pct + ' %, arrondi vers le bas' + deVal + ').');
     var aid = lignes.filter(function (l) { return l.res === 'à identifier'; }).length;
     if (aid) W.push(aid + ' ligne(s) à identifier : le match peut être validé sans elles ; une fois identifiées, elles compteront pour les classements suivants.');
     if (saison && validDT(match.fin)) {
@@ -289,7 +297,7 @@ var L = (function () {
     crit('Aucune valeur négative', neg.length ? 'non' : 'ok', neg.length ? 'ligne(s) ' + uniq(neg).join(', ') : '');
     crit('Aucun pseudo en double', dupP.length ? 'non' : 'ok', uniq(dupP).join(', '));
     crit('Un seul passage par joueur', dupM.length ? 'non' : 'ok', uniq(dupM).join(', '));
-    crit('Au moins ' + R.seuil_membres_pct + ' % de membres confirmés', total && membres < requis ? 'non' : 'ok', membres + ' sur ' + total + ', minimum ' + requis);
+    crit('Au moins ' + pct + ' % de membres confirmés', total && membres < requis ? 'non' : 'ok', membres + ' sur ' + total + ', minimum ' + requis + deVal);
     if (match.demarrage) crit('Capture envoyée au plus ' + R.delai_capture_min + ' min après la fin', 'sans_objet', 'saisie de démarrage');
     else if (match.delai_exception) crit('Capture envoyée au plus ' + R.delai_capture_min + ' min après la fin', 'ok', 'retard accepté');
     else if (!validDT(match.envoi)) crit('Capture envoyée au plus ' + R.delai_capture_min + ' min après la fin', 'non', 'heure d’envoi manquante');
@@ -683,7 +691,7 @@ var L = (function () {
     addDays: addDays, addMinutes: addMinutes, diffMinutes: diffMinutes, dow: dow,
     inPeriods: inPeriods, suspendedAt: suspendedAt, statutAffiche: statutAffiche,
     normUid: normUid, uidValide: uidValide,
-    normPseudo: normPseudo, lev: lev, resoudre: resoudre, ligneCompte: ligneCompte, membresRequis: membresRequis,
+    normPseudo: normPseudo, lev: lev, resoudre: resoudre, ligneCompte: ligneCompte, membresRequis: membresRequis, seuilMembres: seuilMembres,
     bornesCreneau: bornesCreneau, controlesMatch: controlesMatch, motifDepuisControles: motifDepuisControles, verifierLecture: verifierLecture, comparerLectures: comparerLectures, alertesPerformance: alertesPerformance,
     matchDansClassement: matchDansClassement, ligneDansClassement: ligneDansClassement,
     agreger: agreger, quantile: quantile, classer: classer, valeur: valeur, attribuerLots: attribuerLots, classementDepuisPublication: classementDepuisPublication,

@@ -56,6 +56,25 @@ test('seuil de 50 % de membres confirmés, arrondi vers le bas', () => {
   assert.equal(L.membresRequis(15, R), 7);
   assert.equal(L.membresRequis(21, R), 10);
 });
+test('un match validé garde le seuil de membres confirmés du jour de sa validation (décision du 29/11/2026)', () => {
+  // Validé à 0 % avec 2 membres sur 16 : relever le réglage à 50 % ne le bloque pas.
+  const v0 = match(16, 2, { seuil_pct: 0 });
+  assert.equal(L.seuilMembres(v0, R), 0);
+  assert.deepEqual(L.controlesMatch(v0, ctxAvec(16), SAISON, R).bloquants, []);
+  const crit = L.controlesMatch(v0, ctxAvec(16), SAISON, R).criteres.find(c => /membres confirmés/.test(c.nom));
+  assert.equal(crit.etat, 'ok'); assert.match(crit.nom, /Au moins 0 %/); assert.match(crit.detail, /seuil du jour de la validation/);
+  // Validé à 30 % : 4 membres sur 16 suffisent ; 3 bloquent toujours (seuil gardé, pas 0).
+  assert.deepEqual(L.controlesMatch(match(16, 4, { seuil_pct: 30 }), ctxAvec(16), SAISON, R).bloquants, []);
+  assert.match(L.controlesMatch(match(16, 3, { seuil_pct: 30 }), ctxAvec(16), SAISON, R).bloquants.join(), /au moins 4 \(30 %/);
+  // Brouillon ou match ancien sans seuil noté : réglage du moment.
+  assert.match(L.controlesMatch(match(16, 2, { statut: 'Brouillon', seuil_pct: 0 }), ctxAvec(16), SAISON, R).bloquants.join(), /au moins 8 \(50 %/);
+  assert.equal(L.seuilMembres(match(16, 2, { seuil_pct: null }), R), 50);
+  assert.equal(L.seuilMembres(match(16, 2), R), 50);
+  // Réglage baissé à 0 % : un brouillon passe avec 0 membre confirmé.
+  const R0 = L.regles(Object.assign({}, PARAM, { seuil_membres_pct: 0 }));
+  assert.deepEqual(L.controlesMatch(match(16, 0, { statut: 'Brouillon' }), ctxAvec(16), SAISON, R0).bloquants, []);
+  assert.equal(L.membresRequis(16, R, 30), 4);
+});
 test('16 joueurs dont 8 membres confirmés : valide ; 7 membres : bloqué', () => {
   assert.deepEqual(L.controlesMatch(match(16, 8), ctxAvec(16), SAISON, R).bloquants, []);
   const c = L.controlesMatch(match(16, 7), ctxAvec(16), SAISON, R);

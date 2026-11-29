@@ -84,8 +84,9 @@
     decider_match: p => {
       const m = DB.matchs.find(x => x.id === p.p_match);
       const caps = DB.captures.filter(c => c.match_id === m.id);
-      if (p.p_decision === 'valider') { if (!caps.length) throw new Error('Ajoutez au moins une capture avant de valider.'); m.statut = 'valide'; m.valide_le = iso(); caps.forEach(c => { c.statut = 'retenue'; }); }
+      if (p.p_decision === 'valider') { if (!caps.length) throw new Error('Ajoutez au moins une capture avant de valider.'); m.statut = 'valide'; m.valide_le = iso(); const sp = DB.parametres.find(x => x.cle === 'seuil_membres_pct'); m.seuil_membres_pct = sp ? Number(sp.valeur) : 50; caps.forEach(c => { c.statut = 'retenue'; }); }
       else m.statut = { attente: 'attente', refuser: 'refuse', annuler: 'annule', brouillon: 'brouillon' }[p.p_decision];
+      if (p.p_decision === 'brouillon') { m.valide_le = null; m.seuil_membres_pct = null; }
       if (m.statut === 'attente' && !(DB.dossiers || []).some(d => d.match_id === m.id)) (DB.dossiers = DB.dossiers || []).push({ id: ++seq, match_id: m.id, ouvert_le: iso(), statut: 'ouvert', est_litige: null });
       m.motif = p.p_motif; DB.registre.push({ id: ++seq, match_id: m.id, type: 'decision', detail: p.p_decision, date: iso() });
       return null;
