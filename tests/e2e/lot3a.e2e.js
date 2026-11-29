@@ -154,7 +154,29 @@ srv.listen(8765, async () => {
       const t = await p.textContent('#cl-res'); console.log('     ' + t.replace(/\s+/g, ' ').slice(0, 240));
       if (!/1matchscomptés/.test(t.replace(/\s+/g, '')) || !/8joueursclassés/.test(t.replace(/\s+/g, ''))) throw new Error('chiffres');
       if (!/MOST Eliminator/.test(t) || !/Faux 7/.test(t)) throw new Error('catégories');
+      // Pseudos des joueurs en tête (décision du 29/11/2026) : publication bloquée tant qu'ils ne sont pas relus.
+      if (!/à vérifier chez volsever/.test(t)) throw new Error('contrôle des pseudos absent');
+      if (!(await p.isDisabled('[data-act="cl-publier"]'))) throw new Error('publication permise sans vérification des pseudos');
+      if (await p.evaluate(() => (window.APPELS || []).some(a => a[0] === 'fonction:pseudo-volsever'))) throw new Error('le calcul a appelé volsever');
+    });
+    await etape('classement : pseudos des joueurs en tête relus chez volsever', async () => {
+      // Faux volsever : DFMM-8 a changé de pseudo, les autres non.
+      await p.evaluate(() => { window.FAUX_INVOKE = (n, o) => {
+        const id = o && o.body && o.body.verifier_pseudo_classement; if (n !== 'pseudo-volsever' || !id) return { data: null, error: null };
+        const c = window.FAUSSE_BASE.comptes_jeu.find(x => x.id === id), avant = c.pseudo, ch = c.membre_id === 8;
+        if (ch) c.pseudo = 'Huit¬Nouveau';
+        return { data: { pseudo_classement: { compte: id, resultat: 'trouve', avant, apres: c.pseudo, change: ch } }, error: null };
+      }; window.APPELS = []; });
+      await p.click('[data-act="cl-pseudos"]'); await p.waitForTimeout(1200);
+      const n = await p.evaluate(() => window.APPELS.filter(a => a[0] === 'fonction:pseudo-volsever').length);
+      const t = await p.textContent('#cl-res'); console.log('     ' + n + ' appel(s) ; ' + (t.match(/Pseudos des[^.]*\./) || [''])[0].slice(0, 200));
+      if (!n || n > 8) throw new Error(n + ' appels');
+      if (!/vérifiés chez volsever/.test(t) || !/Joueur8 → Huit¬Nouveau/.test(t)) throw new Error('résultat ' + t.slice(0, 300));
+      if (!/Huit¬Nouveau/.test(await p.textContent('#cl-res .cl-grid'))) throw new Error('aperçu pas à jour');
       if (await p.isDisabled('[data-act="cl-publier"]')) throw new Error('bouton bloqué');
+      // Déjà vérifiés : aucun nouvel appel.
+      await p.evaluate(() => { window.APPELS = []; }); await p.click('[data-act="cl-pseudos"]'); await p.waitForTimeout(300);
+      if (await p.evaluate(() => window.APPELS.length)) throw new Error('nouvel appel inutile');
     });
     await etape('classement : publication (cases obligatoires)', async () => {
       await p.click('[data-act="cl-publier"]'); await p.waitForTimeout(300);
@@ -162,6 +184,9 @@ srv.listen(8765, async () => {
       for (const c of ['#cl-v1', '#cl-v2', '#cl-v3']) await p.check(c);
       await p.click('[data-act="cl-publier"]'); await p.waitForTimeout(800);
       const l = await p.textContent('#cl-liste'); if (!/Classement provisoire n°1/.test(l)) throw new Error(l);
+      const ps = await p.evaluate(() => JSON.stringify(window.FAUSSE_BASE.publications[0].contenu.categories.flatMap(c => c.lignes.filter(x => x.mat === 'DFMM-8').map(x => x.pseudos))));
+      if (!/Huit¬Nouveau/.test(ps)) throw new Error('pseudo publié ' + ps);
+      await p.evaluate(() => { window.FAUSSE_BASE.comptes_jeu.find(x => x.membre_id === 8).pseudo = 'Joueur8'; window.FAUX_INVOKE = null; });
     });
     await etape('page publique : classement visible', async () => {
       await p.goto('http://localhost:8765/#classements'); await p.waitForTimeout(700);
@@ -260,6 +285,10 @@ srv.listen(8765, async () => {
       if (/Faux 8/.test(await p.inputValue('#cp-txt'))) throw new Error('Facebook cite DFMM-8');
       await p.click('#modal-f button:has-text("Fermer")'); await p.waitForTimeout(200);
       await p.screenshot({ path: path.join(ICI, 'apercu-hors-concours.png'), fullPage: false });
+      // Joueur hors concours jamais relu chez volsever ; volsever muet ici : publication permise avec un avertissement.
+      await p.evaluate(() => { window.APPELS = []; }); await p.click('[data-act="cl-pseudos"]'); await p.waitForTimeout(800);
+      if (await p.evaluate(() => window.APPELS.some(a => a[0] === 'fonction:pseudo-volsever' && a[1].verifier_pseudo_classement === 18))) throw new Error('HC relu chez volsever');
+      if (await p.isDisabled('[data-act="cl-publier"]')) throw new Error('bouton bloqué après vérification ' + (await p.textContent('#cl-res .chk')).slice(-300));
       for (const c of ['#cl-v1', '#cl-v2', '#cl-v3']) await p.check(c);
       await p.click('[data-act="cl-publier"]'); await p.waitForTimeout(800);
       const pc = await p.evaluate(() => { const x = window.FAUSSE_BASE.publications[0]; if (!x) return null; window.PUB_HC = x.id;
@@ -390,7 +419,7 @@ srv.listen(8765, async () => {
       await carte('Faux Muet').locator('[data-act="ins-reverifier"]').click(); await p.waitForTimeout(900);
       t = await carte('Faux Muet').textContent();
       if (!/UID et pseudo confirmés/.test(t)) throw new Error(t.slice(0, 400));
-      const appel = await p.evaluate(() => (window.APPELS || []).find(a => a[0] === 'fonction:pseudo-volsever'));
+      const appel = await p.evaluate(() => (window.APPELS || []).find(a => a[0] === 'fonction:pseudo-volsever' && a[1] && a[1].reverifier_inscription != null));
       if (!appel || appel[1].reverifier_inscription !== 51) throw new Error(JSON.stringify(appel));
       await p.screenshot({ path: path.join(ICI, 'inscriptions.png'), fullPage: false });
     });
