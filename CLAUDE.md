@@ -17,12 +17,13 @@
 Ordre de priorité en cas de contradiction : **base Supabase et site → ce CLAUDE.md (puis `docs/HISTORIQUE.md`) → cahier (avec sa section 12) → état de référence → le reste.** Une décision écrite de Katana plus récente prime toujours.
 
 - **Cahier « LEAGUE UV — Règles et sanctions »** (Claude Doc, source des règles ; section 12 = décisions prises après le 21/11/2026) : https://claude.ai/code/artifact/ad635088-b995-4405-b9fe-3e8089866423. Le lire avant de coder une règle ; ne jamais inventer de règle ; cahier muet ou contradictoire = demander à Katana.
+- **Journal de liaison** : Google Doc du Drive DFMM « 00 Journal de liaison Claude (Projet ↔ Code) », créé le 29/11/2026 pour faire passer les décisions entre les discussions du projet claude.ai et les sessions Claude Code. **Au début de chaque session : lire les entrées des 7 derniers jours. À la fin, si quelque chose a été décidé, fait ou découvert : ajouter une entrée datée (Décidé, Fait, À faire), sans aucune donnée personnelle.** Une décision de Katana notée là par Claude Projet est à reporter ici par PR.
 - **État de référence** : Google Doc du Drive DFMM « 00 LIRE EN PREMIER — État de référence DFMM » (le plus récent ; copie plus ancienne dans le projet claude.ai `claude/DFMM_Etat_de_reference.md`) : où est chaque information, réglages réels, points à trancher.
 - **Décisions prises après le cahier** : liste complète datée dans `docs/HISTORIQUE.md`, section 2. Les plus utiles au quotidien :
   - Égalité parfaite : co-lauréats, titre partagé, lot non attribué. Suspendus à la date de la coupure : hors médiane, Q1 et titres.
   - Seuil de 50 % : « membre confirmé » = ligne qui rapporte des points (membre actif, non suspendu, compte actif, ligne vérifiée).
   - Coupure du provisoire : samedi 16 h selon l'heure d'**envoi** de la capture ; match de Katana compté s'il est validé avant la publication ; classement final : décisions comptées jusqu'à la publication.
-  - Matchs de Katana : mercredi et samedi, calendrier automatique, rotation fixe en boucle (Craqué, Ascension, Ligne de tranchées, Accident de train, Canal d'Akh, Faille) ; match reporté = garde sa carte au jour de match suivant ; date annulée = pas de carte. Décision du 23/11 : 16 h = heure annoncée au public, 16 h 05 = début technique, salle ouverte à 15 h 45 (textes et réglage `salle_ouverture_min` 15 → 20 **pas encore faits**, voir section 7).
+  - Matchs de Katana : mercredi et samedi, calendrier automatique, rotation fixe en boucle (Craqué, Ascension, Ligne de tranchées, Accident de train, Canal d'Akh, Faille) ; match reporté = garde sa carte au jour de match suivant ; date annulée = pas de carte. Décision du 29/11 (remplace celle du 23/11) : 16 h 00 = heure affichée au public (réglage `calendrier_heure`), salle ouverte à 15 h 45 (`salle_ouverture_min` = 15, inchangé) avec code et mot de passe sur le site, 16 h 05 = départ seulement si les critères sont remplis (16 joueurs minimum, factions équilibrées, tout le monde prêt). Le règlement garde « début à 16 h 05 » sans expliquer davantage.
   - Matchs libres : hors rotation, carte libre parmi celles du mode ; déclarés 2 h avant ; fermés (`matchs_libres_ouverts`) jusqu'à la demande écrite de Katana.
   - Tous les matchs : fin dans `plage_fin_h` après le début annoncé, sinon en attente ; jamais plus d'1 joueur d'écart (sinon invalidé, sans exception) ; joueur grisé (parti) toujours compté.
   - Pas d'API Claude : Katana fait lire les captures dans claude.ai (consigne `PROMPT_CLAUDE`) et colle la réponse.
@@ -87,8 +88,8 @@ Plan de la semaine du 29/11 au 06/12/2026, donné à Katana le 29/11 (une sessio
 
 | Étape | Quoi | État |
 |---|---|---|
-| A | Notes à jour (PR n° 39 et rappels terminés) et CLAUDE.md allégé (historique dans `docs/HISTORIQUE.md`) ; état de référence du Drive mis à jour | En cours le 29/11 |
-| B | Heure des matchs de Katana : le site affiche 16 h 00 (réglage `calendrier_heure` à lire, sur « oui » écrit) ; décision du 23/11 : 16 h 05 début technique, salle à 15 h 45 → textes du règlement (section 4) et de la page Processus, `salle_ouverture_min` 15 → 20 (montré avant, sur « oui » écrit). Avant le match du mercredi 02/12 | À faire |
+| A | Notes à jour (PR n° 39 et rappels terminés) et CLAUDE.md allégé (historique dans `docs/HISTORIQUE.md`) ; état de référence du Drive mis à jour ; journal de liaison créé | **Fait** le 29/11 (PR n° 40) |
+| B | Heure des matchs de Katana : décision du 29/11 (section 2) ; aucun réglage changé ; « salle ouverte vers 15 h 50 » remplacé par « salle ouverte à 15 h 45 » dans le règlement (section 4) et la page Processus (Match de Katana) | **Fait** le 29/11 (PR n° 41, à fusionner) |
 | C | `phase_demarrage` à non quand tous les anciens matchs sont saisis (M-2 en brouillon : 5 membres confirmés sur 16, minimum 8) ; sur demande écrite | À faire |
 | D | 5 Pass DELUXE enregistrés comme lots confirmés (Administration > Titres et lots) ; sauvegarde de la semaine | À faire (Katana seul) |
 | E | `matchs_libres_ouverts` à oui (demande écrite) et suivi du premier vrai match libre (premier envoi de capture par un membre) | À faire |
