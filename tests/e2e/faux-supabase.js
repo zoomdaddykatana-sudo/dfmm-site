@@ -60,7 +60,7 @@
     return { data, error: null, count: data.length };
   };
   const RPC = {
-    est_admin: () => true,
+    est_admin: () => !localStorage.getItem('faux-membre'),   // faux-membre : un membre (non administrateur) est connecté
     definir_hors_concours: p => {
       if (!String(p.p_motif || '').trim()) throw new Error('Le motif est obligatoire.');
       const m = DB.membres.find(x => x.id === p.p_membre); if (!m) throw new Error('Membre introuvable.');
@@ -116,6 +116,23 @@
     marquer_creneaux_vus: () => { DB.creneaux.filter(c => !c.vu_le && c.statut !== 'retenu').forEach(c => { c.vu_le = iso(); }); return null; },
     decider_creneau: p => { const c = DB.creneaux.find(x => x.id === p.p_creneau); c.statut = p.p_decision === 'accepter' ? 'annonce' : 'refuse'; c.vu_le = iso(); if (c.statut === 'annonce') DB.matchs.push({ id: ++seq, saison_id: c.saison_id, type: 'libre', demarrage: false, statut: 'brouillon', creneau_id: c.id, cree_le: iso() }); return null; },
     annuler_creneau: p => { const c = DB.creneaux.find(x => x.id === p.p_creneau); c.statut = 'annule'; c.motif = p.p_motif; DB.matchs.filter(m => m.creneau_id === c.id).forEach(m => { m.statut = 'annule'; }); return null; },
+    // Carte prévue des matchs libres (migration 0025).
+    modifier_carte_prevue: p => { const c = DB.creneaux.find(x => x.id === p.p_creneau); if (!c) throw new Error('Match libre introuvable.'); if (!p.p_carte) throw new Error('Choisissez la carte prévue.'); c.carte_prevue = p.p_carte; return null; },
+    declarer_match_libre: p => {
+      p = p.p; if (!p.carte) throw new Error('Choisissez la carte prévue.');
+      const id = m => (DB.membres.find(x => x.matricule === m) || {}).id, moi = window.FAUX_MOI || 1;
+      const c = { id: ++seq, saison_id: DB.saisons[0].id, organisateur_id: moi, resp_haavk_id: id(p.resp_haavk), resp_gti_id: id(p.resp_gti), debut: p.debut, carte_prevue: p.carte, statut: 'annonce', vu_le: null };
+      DB.creneaux.push(c); const m = { id: ++seq, saison_id: c.saison_id, type: 'libre', demarrage: false, statut: 'brouillon', creneau_id: c.id, cree_le: iso() }; DB.matchs.push(m);
+      return { id: c.id, statut: 'annonce', match: m.id };
+    },
+    liste_matchs_libres: () => {
+      const moi = window.FAUX_MOI || 1, mb = id => { const x = DB.membres.find(m => m.id === id); return x ? { matricule: x.matricule, nom_gamer: x.nom_gamer } : null; };
+      return (DB.creneaux || []).filter(c => c.statut === 'annonce' || c.organisateur_id === moi).map(c => {
+        const mt = DB.matchs.find(m => m.creneau_id === c.id);
+        return { id: c.id, debut: c.debut, statut: c.statut, carte_prevue: c.carte_prevue || null, organisateur: mb(c.organisateur_id), haavk: mb(c.resp_haavk_id), gti: mb(c.resp_gti_id),
+          moi_organisateur: c.organisateur_id === moi, moi_haavk: c.resp_haavk_id === moi, moi_gti: c.resp_gti_id === moi, match_id: mt ? mt.id : null, match_statut: mt ? mt.statut : null, peut_envoyer: false, mes_captures: [] };
+      });
+    },
     noter_lecture: p => { DB.captures.filter(c => p.p_captures.includes(c.id)).forEach(c => { c.lecture = p.p_lecture; }); return null; },
     accepter_capture_retard: p => { const c = DB.captures.find(x => x.id === p.p_capture); c.exception = p.p_motif; c.statut = 'recue'; return null; },
     ecarter_captures: p => { const l = DB.captures.filter(c => c.match_id === p.p_match && p.p_captures.includes(c.id) && c.statut === 'recue'); l.forEach(c => { c.statut = 'ecartee'; c.motif = p.p_motif; }); return l.map(c => c.chemin); },
@@ -134,7 +151,7 @@
       });
       const libres = (DB.creneaux || []).filter(c => c.statut === 'annonce' && new Date(c.debut).getTime() + plage > t).map(c => {
         const sa = (DB.salles || []).find(x => x.creneau_id === c.id), orga = c.organisateur_id === moi, voit = role !== 'suspendu' || false;
-        return { id: c.id, debut: c.debut, organisateur: mb(c.organisateur_id), haavk: mb(c.resp_haavk_id), gti: mb(c.resp_gti_id), moi_organisateur: orga,
+        return { id: c.id, debut: c.debut, carte_prevue: c.carte_prevue || null, organisateur: mb(c.organisateur_id), haavk: mb(c.resp_haavk_id), gti: mb(c.resp_gti_id), moi_organisateur: orga,
           code: voit && sa ? sa.code : null, mot_de_passe: voit && sa ? sa.mot_de_passe : null, salle_saisie: !!sa };
       });
       const evenements = (DB.evenements || []).filter(e => !e.retire_le && new Date(e.fin || new Date(e.debut).getTime() + 86400000).getTime() > t).sort((a, b) => String(a.debut).localeCompare(String(b.debut)));

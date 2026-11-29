@@ -353,17 +353,50 @@ srv.listen(8765, async () => {
         const DB = window.FAUSSE_BASE, s = DB.saisons[0].id;
         DB.creneaux = [
           { id: 700, saison_id: s, organisateur_id: 1, resp_haavk_id: 1, resp_gti_id: 2, debut: '2026-11-21T12:00:00Z', statut: 'annonce', vu_le: null },
-          { id: 701, saison_id: s, organisateur_id: 4, resp_haavk_id: 4, resp_gti_id: 3, debut: '2026-11-23T12:00:00Z', statut: 'retenu', retenu_motif: 'Matricule non autorisé : responsable GTI DFMM-3', vu_le: null }];
+          { id: 701, saison_id: s, organisateur_id: 4, resp_haavk_id: 4, resp_gti_id: 3, debut: '2026-11-23T12:00:00Z', statut: 'retenu', retenu_motif: 'Matricule non autorisé : responsable GTI DFMM-3', carte_prevue: 'Le Mog', vu_le: null }];
         DB.matchs.push({ id: 710, saison_id: s, type: 'libre', demarrage: false, statut: 'brouillon', creneau_id: 700, fin: null, cree_le: '2026-11-20T10:00:00Z' });
         DB.captures.push({ id: 720, match_id: 710, chemin: '710/m1-1.jpg', envoyee_le: '2026-11-21T12:50:00Z', statut: 'recue', envoyeur_id: 1, partie: 'unique' },
                          { id: 721, match_id: 710, chemin: '710/m2-1.jpg', envoyee_le: '2026-11-21T13:20:00Z', statut: 'recue', envoyeur_id: 2, partie: 'unique' });
       });
       await p.goto('http://localhost:8765/#admin-creneaux'); await p.waitForTimeout(900);
       const t = await p.textContent('#cr-liste');
-      if (!/L-700/.test(t) || !/En attente de Katana/.test(t) || !/responsable GTI DFMM-3/.test(t)) throw new Error(t.slice(0, 300));
+      if (!/L-700/.test(t) || !/En attente de Katana/.test(t) || !/responsable GTI DFMM-3/.test(t) || !/carte prévue : Le Mog/.test(t)) throw new Error(t.slice(0, 300));
       if ((await p.evaluate(() => window.FAUSSE_BASE.creneaux[0].vu_le)) === null) throw new Error('alerte non marquée vue');
       await p.click('[data-act="cr-decider"][data-d="accepter"]'); await p.waitForTimeout(700);
       if ((await p.evaluate(() => window.FAUSSE_BASE.creneaux[1].statut)) !== 'annonce') throw new Error('non acceptée');
+    });
+    await etape('match libre : carte prévue (liste du réglage, changement par Katana, déclaration par un membre)', async () => {
+      await p.goto('http://localhost:8765/#admin-creneaux'); await p.waitForTimeout(900);
+      const opts = await p.$$eval('#cr-c-701 option', o => o.map(x => x.value));
+      if (opts.length !== 13 || opts.indexOf('Port Zénith') < 0 || opts.indexOf("Canal d'Akh") >= 0) throw new Error(opts.join(', '));
+      await p.click('details:has(#cr-c-701) summary'); await p.selectOption('#cr-c-701', 'Seuil', { timeout: 3000 }); await p.click('[data-act="cr-carte"][data-id="701"]'); await p.waitForTimeout(600);
+      if ((await p.evaluate(() => window.FAUSSE_BASE.creneaux[1].carte_prevue)) !== 'Seuil') throw new Error('carte non changée');
+      if (!/carte prévue : Seuil/.test(await p.textContent('#cr-liste'))) throw new Error('carte non affichée');
+      // Formulaire de Mon compte, dans une autre fenêtre où un membre est connecté (faux-membre) : carte prévue obligatoire, puis changement.
+      const c2 = await b.newContext();
+      await c2.addInitScript(() => {
+        localStorage.setItem('faux-membre', '1'); window.FAUX_MOI = 4; let v;
+        // La fausse base de cette fenêtre : matchs libres ouverts, le membre DFMM-4 connecté, DFMM-3 responsable GTI.
+        Object.defineProperty(window, 'FAUSSE_BASE', { configurable: true, get: () => v, set: x => {
+          x.parametres.forEach(r => { if (r.cle === 'matchs_libres_ouverts') r.valeur = true; });
+          x.membres.push({ id: 4, matricule: 4, nom_gamer: 'Faux 4', statut: 'actif' }, { id: 3, matricule: 3, nom_gamer: 'Faux 3', statut: 'actif' });
+          x.saisons.push({ id: 1, nom: 'Aurora', active: true }); x.creneaux = []; v = x; } });
+      });
+      const q = await c2.newPage(); q.on('pageerror', e => erreurs.push('page (membre) : ' + e.message));
+      await q.goto('http://localhost:8765/#compte'); await q.waitForTimeout(1200);
+      if (!(await q.$('#ml-carte'))) throw new Error('formulaire absent : ' + ((await q.textContent('main')) || '').replace(/\s+/g, ' ').slice(0, 400));
+      await q.click('#mes-matchs-libres details[data-brouillon="match-libre"] summary');
+      await q.fill('#ml-debut', '2027-01-10T18:00'); await q.fill('#ml-g', '3');
+      await q.click('[data-act="ml-declarer"]'); await q.waitForTimeout(400);
+      if (await q.evaluate(() => window.FAUSSE_BASE.creneaux.length) !== 0) throw new Error('déclaré sans carte prévue');
+      await q.selectOption('#ml-carte', 'Colisée'); await q.click('[data-act="ml-declarer"]'); await q.waitForTimeout(600);
+      const cr = await q.evaluate(() => window.FAUSSE_BASE.creneaux[0]);
+      if (!cr || cr.carte_prevue !== 'Colisée' || cr.organisateur_id !== 4 || cr.resp_gti_id !== 3) throw new Error(JSON.stringify(cr));
+      if (!/carte prévue : Colisée/.test(await q.textContent('#mes-matchs-libres'))) throw new Error((await q.textContent('#mes-matchs-libres')).slice(0, 300));
+      await q.selectOption('#ml-c-' + cr.id, 'Faille'); await q.click('[data-act="ml-carte"][data-id="' + cr.id + '"]'); await q.waitForTimeout(600);
+      if ((await q.evaluate(() => window.FAUSSE_BASE.creneaux[0].carte_prevue)) !== 'Faille') throw new Error('changement par l’organisateur');
+      await q.screenshot({ path: path.join(ICI, 'match-libre-carte-prevue.png'), fullPage: true });
+      await c2.close();
     });
     await etape('match libre : capture en retard signalée, retard accepté', async () => {
       await p.click('#cr-liste .card-l:has-text("L-700") [data-act="m-ouvrir"]'); await p.waitForTimeout(800);
@@ -496,7 +529,7 @@ srv.listen(8765, async () => {
       if (await p.textContent('#ev-nb') !== '2' || !/Vous participez/.test(await p.textContent('#ev-prochain'))) throw new Error(await p.textContent('#ev-prochain'));
       // Match libre L-701 (organisateur DFMM-4, accepté plus haut) : l'organisateur saisit le code.
       await p.fill('#evl-code-701', 'L701'); await p.fill('#evl-mdp-701', 'libre'); await p.click('[data-act="ev-salle-libre"][data-id="701"]'); await p.waitForTimeout(600);
-      t = await p.textContent('#ev-libres'); if (!/L701/.test(t) || !/DFMM-4 Faux 4/.test(t)) throw new Error(t.slice(0, 300));
+      t = await p.textContent('#ev-libres'); if (!/L701/.test(t) || !/DFMM-4 Faux 4/.test(t) || !/carte prévue : Seuil/.test(t)) throw new Error(t.slice(0, 300));
       await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300);
       await p.screenshot({ path: path.join(ICI, 'evenements-telephone.png'), fullPage: true });
       const deborde = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);

@@ -59,7 +59,7 @@ set local role authenticated;
 do $$
 declare n int; x bigint; t text; j jsonb;
 begin
-  begin perform public.declarer_match_libre(jsonb_build_object('debut', to_char(clock_timestamp() + interval '3 hours', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'resp_haavk', 99081, 'resp_gti', 99082));
+  begin perform public.declarer_match_libre(jsonb_build_object('debut', to_char(clock_timestamp() + interval '3 hours', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'carte', 'Ascension', 'resp_haavk', 99081, 'resp_gti', 99082));
     insert into resultats (test, ok, detail) values ('Matchs libres fermés : déclaration refusée', false, 'accepté');
   exception when raise_exception then insert into resultats (test, ok, detail) values ('Matchs libres fermés : déclaration refusée', true, sqlerrm); end;
 end $$;
@@ -81,16 +81,16 @@ set local role authenticated;
 do $$
 declare n int; x bigint; t text; j jsonb;
 begin
-  begin perform public.declarer_match_libre(jsonb_build_object('debut', to_char(clock_timestamp() + interval '1 hour', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'resp_haavk', 99081, 'resp_gti', 99082));
+  begin perform public.declarer_match_libre(jsonb_build_object('debut', to_char(clock_timestamp() + interval '1 hour', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'carte', 'Ascension', 'resp_haavk', 99081, 'resp_gti', 99082));
     insert into resultats (test, ok, detail) values ('Déclaration moins de 2 h avant : refusée', false, 'accepté');
   exception when raise_exception then insert into resultats (test, ok, detail) values ('Déclaration moins de 2 h avant : refusée', true, sqlerrm); end;
-  begin perform public.declarer_match_libre(jsonb_build_object('debut', to_char(clock_timestamp() + interval '3 hours', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'resp_haavk', 99081, 'resp_gti', 99999));
+  begin perform public.declarer_match_libre(jsonb_build_object('debut', to_char(clock_timestamp() + interval '3 hours', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'carte', 'Ascension', 'resp_haavk', 99081, 'resp_gti', 99999));
     insert into resultats (test, ok, detail) values ('Responsable inconnu : refusé', false, 'accepté');
   exception when raise_exception then insert into resultats (test, ok, detail) values ('Responsable inconnu : refusé', true, sqlerrm); end;
-  j := public.declarer_match_libre(jsonb_build_object('debut', to_char(clock_timestamp() + interval '3 hours', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'resp_haavk', 99081, 'resp_gti', 99082));
+  j := public.declarer_match_libre(jsonb_build_object('debut', to_char(clock_timestamp() + interval '3 hours', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'carte', 'Ascension', 'resp_haavk', 99081, 'resp_gti', 99082));
   insert into ids values ('L1', (j->>'id')::bigint), ('M1', (j->>'match')::bigint);
   insert into resultats (test, ok, detail) values ('Déclaration valide : match libre annoncé', j->>'statut' = 'annonce' and j->>'match' is not null, j::text);
-  j := public.declarer_match_libre(jsonb_build_object('debut', to_char(clock_timestamp() + interval '5 hours', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'resp_haavk', 99082, 'resp_gti', 99081));
+  j := public.declarer_match_libre(jsonb_build_object('debut', to_char(clock_timestamp() + interval '5 hours', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'carte', 'Ascension', 'resp_haavk', 99082, 'resp_gti', 99081));
   insert into ids values ('L2', (j->>'id')::bigint);
 end $$;
 reset role;
@@ -101,7 +101,7 @@ set local role authenticated;
 do $$
 declare n int; x bigint; t text; j jsonb;
 begin
-  j := public.declarer_match_libre(jsonb_build_object('debut', to_char(clock_timestamp() + interval '3 hours', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'resp_haavk', 99081, 'resp_gti', 99082));
+  j := public.declarer_match_libre(jsonb_build_object('debut', to_char(clock_timestamp() + interval '3 hours', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'carte', 'Ascension', 'resp_haavk', 99081, 'resp_gti', 99082));
   insert into ids values ('L3', (j->>'id')::bigint);
   insert into resultats (test, ok, detail) values ('Organisateur interdit après capture falsifiée : demande retenue, champ signalé', j->>'statut' = 'retenu' and j->'champs' ? 'organisateur' and j->>'match' is null, j::text);
 end $$;
@@ -113,7 +113,7 @@ set local role authenticated;
 do $$
 declare n int; x bigint; t text; j jsonb;
 begin
-  j := public.declarer_match_libre(jsonb_build_object('debut', to_char(clock_timestamp() + interval '3 hours', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'resp_haavk', 99082, 'resp_gti', 99084));
+  j := public.declarer_match_libre(jsonb_build_object('debut', to_char(clock_timestamp() + interval '3 hours', 'YYYY-MM-DD"T"HH24:MI:SSOF'), 'carte', 'Ascension', 'resp_haavk', 99082, 'resp_gti', 99084));
   insert into ids values ('L4', (j->>'id')::bigint);
   insert into resultats (test, ok, detail) values ('Responsable suspendu : demande retenue, seul ce champ signalé', j->>'statut' = 'retenu' and j->'champs' = '["resp_gti"]'::jsonb, j::text);
 end $$;
