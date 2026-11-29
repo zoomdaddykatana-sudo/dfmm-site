@@ -8,6 +8,9 @@
 // et Katana la valide à la main.
 // Deuxième usage (Katana seulement) : { reverifier_inscription: <n° de candidature> } relit chez volsever
 // l'UID d'une candidature en attente (bouton « Revérifier » dans Administration > Inscriptions).
+// Troisième usage (Katana seulement, migration 0023) : { verifier_pseudo_classement: <n° du compte> } relit chez volsever
+// le pseudo d'un joueur en tête avant la publication d'un classement (bouton « Vérifier les pseudos »).
+// Un pseudo différent remplace l'actuel (fonction noter_pseudo_classement). Un appel par compte.
 import { createClient } from 'npm:@supabase/supabase-js@2.117.3';
 
 // DEBUT-AIDES (JavaScript simple, testé automatiquement par tests/volsever.test.js)
@@ -80,7 +83,7 @@ Deno.serve(async (req) => {
     const { data: qui } = await appelant.auth.getUser();
     if (!qui?.user) return reponse({ erreur: 'Connectez-vous d’abord.' }, 401);
     const corpsDemande = await req.json().catch(() => ({}));
-    const { compte_id, pseudo, reverifier_inscription } = corpsDemande;
+    const { compte_id, pseudo, reverifier_inscription, verifier_pseudo_classement } = corpsDemande;
     const sb = createClient(url, cleServeur, { auth: { persistSession: false } });
 
     // 1 bis. Revérification d'une candidature par Katana
@@ -95,6 +98,18 @@ Deno.serve(async (req) => {
       const { data: verif, error: ev } = await sb.rpc('noter_reverification', { p_admin: qui.user.id, p_membre: cand.id, p_resultat: rv.resultat, p_trouve: rv.pseudo });
       if (ev) return reponse({ erreur: ev.message }, 400);
       return reponse({ verification: verif });
+    }
+
+    // 1 quater. Pseudo d'un joueur en tête, avant la publication d'un classement (Katana)
+    if (verifier_pseudo_classement != null) {
+      const { data: adm } = await sb.from('admins').select('user_id').eq('user_id', qui.user.id).maybeSingle();
+      if (!adm) return reponse({ erreur: 'Accès réservé à l’administrateur.' }, 403);
+      const { data: cpt } = await sb.from('comptes_jeu').select('id, uid, statut').eq('id', Number(verifier_pseudo_classement)).maybeSingle();
+      if (!cpt || cpt.statut === 'remplace') return reponse({ erreur: 'Compte introuvable ou remplacé.' }, 400);
+      const rv = await appelerVolsever(sb, cpt.uid, cpt.id);
+      const { data: res, error: ev } = await sb.rpc('noter_pseudo_classement', { p_admin: qui.user.id, p_compte: cpt.id, p_resultat: rv.resultat, p_trouve: rv.pseudo });
+      if (ev) return reponse({ erreur: ev.message }, 400);
+      return reponse({ pseudo_classement: res });
     }
 
     const tape = String(pseudo ?? '').trim();

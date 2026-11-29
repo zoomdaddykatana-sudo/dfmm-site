@@ -2990,7 +2990,51 @@ function controleClassement(P, agg, cl) {
   }
   const co = cl.cats.filter(c => c.statut === 'Co-lauréats').map(c => c.label);
   if (co.length) items.push([true, 'Égalité parfaite en tête (co-lauréats) : ' + co.join(', ') + '.']);
+  const vp = etatPseudosCl(P, cl);
+  if (vp) items.push(vp);
   return items;
+}
+// Pseudos des joueurs en tête relus chez volsever entre le calcul et la publication (décision de Katana du
+// 29/11/2026 : 1A seulement les joueurs en tête, co-lauréats compris ; 2 un pseudo différent remplace l'actuel ;
+// 3 obligatoire avant de publier, sauf si volsever ne répond pas). Le calcul n'appelle jamais volsever.
+// VP garde les résultats pour une même saison, un même type et une même coupure (jusqu'au rechargement de la page).
+let VP = { cle: '', mats: {} };
+const cleVP = P => P.s.id + '|' + P.type + '|' + P.coupure;
+function matsEnTete(cl) {
+  const l = [];
+  cl.cats.forEach(c => c.laureats.forEach(j => { if (l.indexOf(j.mat) < 0 && !(CX.membres[j.mat] && CX.membres[j.mat].hc)) l.push(j.mat); }));
+  return l;
+}
+function etatPseudosCl(P, cl) {
+  const mats = matsEnTete(cl); if (!mats.length) return null;
+  const r = VP.cle === cleVP(P) ? VP.mats : {}, reste = mats.filter(m => !r[m]);
+  if (reste.length) return [false, 'Pseudos des joueurs en tête à vérifier chez volsever avant de publier : ' + reste.length + ' joueur(s), ' + reste.length + ' appel(s) (bouton « Vérifier les pseudos »).'];
+  const ch = mats.filter(m => r[m].etat === 'change'), muets = mats.filter(m => r[m].etat === 'muet');
+  if (muets.length) return [null, 'Pseudos vérifiés chez volsever, sauf pour ' + muets.map(m => m + (r[m].raison ? ' (' + r[m].raison + ')' : '')).join(', ') + ' : pseudo enregistré gardé, vous pouvez publier ou réessayer.' + (ch.length ? ' Changés : ' + ch.map(m => m + ' ' + r[m].avant + ' → ' + r[m].apres).join(', ') + '.' : '')];
+  return [true, 'Pseudos des ' + mats.length + ' joueur(s) en tête vérifiés chez volsever' + (ch.length ? ' ; changés : ' + ch.map(m => m + ' ' + r[m].avant + ' → ' + r[m].apres).join(', ') + '.' : ', aucun changement.')];
+}
+const RAISON_VS = { introuvable: 'UID introuvable', quota: 'limite d’appels atteinte', delai: 'pas de réponse à temps', erreur: 'volsever indisponible' };
+async function verifierPseudosCl(b) {
+  if (!CLC) { toast('Calculez d’abord le classement.', true); return; }
+  const { P, cl } = CLC, cle = cleVP(P);
+  if (VP.cle !== cle) VP = { cle, mats: {} };
+  // On ne relit que les joueurs pas encore vérifiés, ou sans réponse la dernière fois (économie des appels).
+  const mats = matsEnTete(cl).filter(m => !VP.mats[m] || VP.mats[m].etat === 'muet');
+  if (!mats.length) { toast('Pseudos déjà vérifiés pour ce classement.'); return; }
+  b.disabled = true;
+  for (let i = 0; i < mats.length; i++) {
+    const mat = mats[i], c = CX.comptesList.find(x => x.matricule === mat && x.statut === 'actif');
+    b.textContent = 'Vérification ' + (i + 1) + '/' + mats.length + '…';
+    if (!c) { VP.mats[mat] = { etat: 'muet', raison: 'aucun compte actif' }; continue; }
+    const { data, error } = await SB.functions.invoke('pseudo-volsever', { body: { verifier_pseudo_classement: Number(c.id) } });
+    const x = data && data.pseudo_classement;
+    if (error || !x) { VP.mats[mat] = { etat: 'muet', raison: await erreurFonction(data, error, 'vérification impossible') }; continue; }
+    if (x.resultat !== 'trouve') { VP.mats[mat] = { etat: 'muet', raison: RAISON_VS[x.resultat] || x.resultat }; continue; }
+    VP.mats[mat] = { etat: x.change ? 'change' : 'inchange', avant: x.avant, apres: x.apres };
+  }
+  const n = mats.filter(m => VP.mats[m].etat === 'change').length;
+  toast(n ? n + ' pseudo(s) mis à jour : l’aperçu est recalculé.' : 'Vérification terminée.');
+  await calculerClassement();
 }
 async function calculerClassement() {
   const z = $('#cl-res'), R = reglesSite();
@@ -3008,7 +3052,7 @@ async function calculerClassement() {
   h += '<p class="mute">Aperçu du classement ' + (P.type === 'Final' ? 'final' : 'provisoire n° ' + numero) + ' de ' + esc(P.s.nom) + '.</p>';
   h += '<div class="panel"><h3>Contrôle avant publication</h3><ul class="chk">' + ctl.map(([ok, t]) => '<li class="' + (ok === true ? 'o' : ok === null ? 'w' : 'b') + '">' + esc(t) + '</li>').join('') + '</ul>'
     + '<h3 style="margin-top:12px">Vérifications manuelles</h3><label class="coche"><input type="checkbox" id="cl-v1"><span>Les captures des matchs comptés ont été vérifiées.</span></label><label class="coche"><input type="checkbox" id="cl-v2"><span>Les réclamations en cours ont été traitées ou n’affectent pas ce classement.</span></label><label class="coche"><input type="checkbox" id="cl-v3"><span>La publication ne contient aucune donnée personnelle (seulement noms de gamer, pseudos, matricules et statistiques).</span></label>'
-    + '<div class="row-btns"><button class="btn" type="button" data-act="cl-publier"' + (ctl.some(([ok]) => ok === false) ? ' disabled' : '') + '>Publier ce classement</button><button class="btn ghost" type="button" data-act="cl-facebook">Texte pour Facebook</button></div></div>';
+    + '<div class="row-btns">' + (matsEnTete(cl).length ? '<button class="btn ghost" type="button" data-act="cl-pseudos">Vérifier les pseudos (volsever)</button>' : '') + '<button class="btn" type="button" data-act="cl-publier"' + (ctl.some(([ok]) => ok === false) ? ' disabled' : '') + '>Publier ce classement</button><button class="btn ghost" type="button" data-act="cl-facebook">Texte pour Facebook</button></div></div>';
   const apercu = { type: P.type, seuil: cl.seuil, q1: cl.q1 };
   h += '<div class="cl-grid">' + contenuClassement(P, agg, cl).categories.map(c => carteCl(c, apercu, true)).join('') + '</div>';
   z.innerHTML = h;
@@ -3050,6 +3094,7 @@ function texteFacebook(p) {
 }
 ACTIONS['cl-calculer'] = () => calculerClassement();
 ACTIONS['cl-publier'] = b => publierClassementSB(b);
+ACTIONS['cl-pseudos'] = b => verifierPseudosCl(b);
 ACTIONS['cl-facebook'] = () => {
   if (!CLC || !CLC.agg.nbMatchs) { toast('Aucun classement calculé à résumer.', true); return; }
   const num = PUBS.filter(p => String(p.saison_id) === String(CLC.P.s.id) && p.type === 'Provisoire').length + 1;
