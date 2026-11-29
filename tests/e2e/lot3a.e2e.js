@@ -367,6 +367,33 @@ srv.listen(8765, async () => {
       await p.click('[data-act="cr-decider"][data-d="accepter"]'); await p.waitForTimeout(700);
       if ((await p.evaluate(() => window.FAUSSE_BASE.creneaux[1].statut)) !== 'annonce') throw new Error('non acceptée');
     });
+    await etape('match libre annulé : bouton « Supprimer les captures » (fichiers retirés, captures écartées)', async () => {
+      await p.evaluate(() => {
+        const DB = window.FAUSSE_BASE, s = DB.saisons[0].id;
+        DB.creneaux.push({ id: 702, saison_id: s, organisateur_id: 1, resp_haavk_id: 1, resp_gti_id: 2, debut: '2026-11-19T12:00:00Z', statut: 'annule', carte_prevue: 'Faille', vu_le: '2026-11-19T10:00:00Z' });
+        DB.matchs.push({ id: 711, saison_id: s, type: 'libre', demarrage: false, statut: 'annule', creneau_id: 702, fin: null, cree_le: '2026-11-19T10:00:00Z' });
+        DB.captures.push({ id: 730, match_id: 711, chemin: '711/a.jpg', envoyee_le: '2026-11-19T12:50:00Z', statut: 'recue', envoyeur_id: 1, partie: 'unique' },
+                         { id: 731, match_id: 711, chemin: '711/b.jpg', envoyee_le: '2026-11-19T12:55:00Z', statut: 'annulee', envoyeur_id: 2, partie: 'unique' });
+      });
+      await p.goto('http://localhost:8765/#admin-membres'); await p.waitForTimeout(500);
+      await p.goto('http://localhost:8765/#admin-creneaux'); await p.waitForTimeout(900);
+      if (await p.$('[data-act="cr-suppr-captures"][data-id="710"]')) throw new Error('bouton sur un match non annulé');
+      const bt = await p.$('[data-act="cr-suppr-captures"][data-id="711"]');
+      if (!bt || !/\(1\)/.test(await bt.textContent())) throw new Error('bouton absent ou mauvais nombre');
+      await bt.click(); await p.waitForTimeout(700);
+      const st = await p.evaluate(() => window.FAUSSE_BASE.captures.filter(c => c.match_id === 711).map(c => c.statut).join(','));
+      if (st !== 'ecartee,annulee') throw new Error(st);
+      if (await p.$('[data-act="cr-suppr-captures"][data-id="711"]')) throw new Error('bouton encore affiché');
+    });
+    await etape('données personnelles : lien en bas de page vers le chapitre 13 du règlement', async () => {
+      await p.click('footer [data-act="voir-donnees"]'); await p.waitForTimeout(600);
+      if (!(await p.evaluate(() => location.hash === '#reglement' && !document.querySelector('[data-view="reglement"]').hidden))) throw new Error('règlement non ouvert');
+      const t = await p.textContent('#r-donnees');
+      if (!/13Données personnelles/.test(t) || !/sans limite de durée/.test(t) || !/claude\.ai/.test(t) || !/Demander l’effacement/.test(t)) throw new Error(t.slice(0, 200));
+      const y = await p.evaluate(() => document.getElementById('r-donnees').getBoundingClientRect().top);
+      if (y < -5 || y > 200) throw new Error('chapitre non montré (position ' + y + ')');
+      if (!(await p.$('#toc [data-goto="r-donnees"]'))) throw new Error('absent du sommaire');
+    });
     await etape('match libre : carte prévue (liste du réglage, changement par Katana, déclaration par un membre)', async () => {
       await p.goto('http://localhost:8765/#admin-creneaux'); await p.waitForTimeout(900);
       const opts = await p.$$eval('#cr-c-701 option', o => o.map(x => x.value));
@@ -576,6 +603,7 @@ srv.listen(8765, async () => {
       for (const [k, x] of [['genre', 'Homme'], ['residence', 'Madagascar'], ['zone', 'Ville principale'], ['comprend_mg', 'Oui'], ['parle_mg', 'Oui']]) await p.check('input[name="i-' + k + '"][value="' + x + '"]');
       await p.selectOption('#i-province', { index: 1 });
       for (const k of ['origine_mg', 'acc_dfmm', 'acc_uv', 'acc_donnees', 'acc_approbation']) await p.check('#i-' + k);
+      if (!(await p.$('[data-k="acc_donnees"] [data-act="voir-donnees"]'))) throw new Error('lien « Données personnelles » absent du formulaire');
       await p.fill('#i-mdp', 'secret123'); await p.fill('#i-mdp2', 'secret123'); await p.setInputFiles('#i-capture', path.join(ICI, 'capture.png'));
       await p.evaluate(() => { window.FAUX_INVOKE = n => n === 'inscription' ? { data: { ok: true, code_messenger: 'UV-ABC123' }, error: null } : { data: null, error: null }; });
       await p.click('#f-inscription button[type="submit"]'); await p.waitForTimeout(800);

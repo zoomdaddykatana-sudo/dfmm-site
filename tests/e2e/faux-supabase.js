@@ -117,6 +117,8 @@
     decider_creneau: p => { const c = DB.creneaux.find(x => x.id === p.p_creneau); c.statut = p.p_decision === 'accepter' ? 'annonce' : 'refuse'; c.vu_le = iso(); if (c.statut === 'annonce') DB.matchs.push({ id: ++seq, saison_id: c.saison_id, type: 'libre', demarrage: false, statut: 'brouillon', creneau_id: c.id, cree_le: iso() }); return null; },
     annuler_creneau: p => { const c = DB.creneaux.find(x => x.id === p.p_creneau); c.statut = 'annule'; c.motif = p.p_motif; DB.matchs.filter(m => m.creneau_id === c.id).forEach(m => { m.statut = 'annule'; }); return null; },
     // Carte prévue des matchs libres (migration 0025).
+    captures_match_annule: p => { const m = DB.matchs.find(x => x.id === p.p_match); if (!m || m.statut !== 'annule') throw new Error('Seules les captures d’un match annulé se suppriment.'); return DB.captures.filter(c => c.match_id === m.id && ['recue', 'retenue', 'refusee'].indexOf(c.statut) >= 0).map(c => c.chemin); },
+    noter_captures_match_annule: p => { const l = DB.captures.filter(c => c.match_id === p.p_match && ['recue', 'retenue', 'refusee'].indexOf(c.statut) >= 0); l.forEach(c => { c.statut = 'ecartee'; c.motif = 'Match annulé : capture supprimée'; }); return l.length; },
     modifier_carte_prevue: p => { const c = DB.creneaux.find(x => x.id === p.p_creneau); if (!c) throw new Error('Match libre introuvable.'); if (!p.p_carte) throw new Error('Choisissez la carte prévue.'); c.carte_prevue = p.p_carte; return null; },
     declarer_match_libre: p => {
       p = p.p; if (!p.carte) throw new Error('Choisissez la carte prévue.');

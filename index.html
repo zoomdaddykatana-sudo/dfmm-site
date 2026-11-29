@@ -435,6 +435,7 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
         <button type="button" data-goto="r-lots">10. Récompenses</button>
         <button type="button" data-goto="r-sanc">11. Intégrité et sanctions</button>
         <button type="button" data-goto="r-conf">12. Confidentialité</button>
+        <button type="button" data-goto="r-donnees">13. Données personnelles</button>
         <button type="button" data-goto="r-chg">Ce qui change</button>
       </nav>
       <div>
@@ -726,6 +727,54 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
           </ul>
         </article>
 
+        <article class="chap" id="r-donnees">
+          <h2><span class="cn">13</span>Données personnelles</h2>
+          <p>Ce que la LEAGUE UV garde sur vous, pourquoi, qui peut le voir, combien de temps, et comment demander l’effacement.<span class="chg">Nouveau</span></p>
+          <h3>Ce qui est gardé</h3>
+          <ul>
+            <li><b>Inscription</b> : nom de gamer, nom réel, e-mail, date de naissance, genre, lien Facebook, clan, résidence (pays, province, zone), langue malgache (comprise, parlée, origine), capture de votre profil de jeu, vos acceptations du règlement.</li>
+            <li><b>Comptes de jeu</b> : UID, pseudos et leurs changements, compte actif.</li>
+            <li><b>Matchs</b> : vos statistiques et les captures de fin de match envoyées par l’organisateur, les responsables ou Katana.</li>
+            <li><b>Messages</b> : vos messages avec Katana, vos réclamations, vos demandes (2e compte, pseudo, retrait, effacement) et les messages des litiges.</li>
+            <li><b>Rappels sur le téléphone</b> : seulement si vous les activez, une adresse technique de votre téléphone, donnée par Google, Apple ou Mozilla pour envoyer les rappels. Jamais votre numéro de téléphone.</li>
+            <li><b>Contre les abus</b> : une empreinte codée (illisible) de votre e-mail et de votre lien Facebook, pour empêcher les doubles inscriptions, et une empreinte codée de votre connexion au moment de l’inscription.</li>
+            <li><b>Sur votre téléphone seulement</b> : les brouillons des formulaires, jamais envoyés à la ligue.</li>
+          </ul>
+          <h3>Pourquoi</h3>
+          <ul>
+            <li>Vérifier votre identité et votre compte de jeu, calculer les classements, contrôler les matchs, traiter les litiges, vous répondre et vous envoyer des rappels.</li>
+            <li>Garder les archives de la ligue (résultats et captures des matchs), par exemple pour la présenter un jour à des partenaires.</li>
+            <li>Aucune vente, aucune publicité, aucun e-mail envoyé aux joueurs.</li>
+          </ul>
+          <h3>Qui peut les voir</h3>
+          <ul>
+            <li><b>Tout le monde</b> : nom de gamer, pseudos, matricule, statistiques et classements.</li>
+            <li><b>Vous</b> : vos informations dans «&nbsp;Mon compte&nbsp;», vos messages et les captures que vous avez envoyées.</li>
+            <li><b>Katana seul</b> : tout le reste.</li>
+            <li><b>Les personnes convoquées à un litige</b> : seulement ce qui concerne ce litige.</li>
+            <li><b>Les services techniques</b> : Supabase (base de données et fichiers), GitHub Pages (hébergement du site), volsever (reçoit seulement l’UID, pour lire le pseudo), le service de notifications de votre téléphone, et claude.ai, à qui Katana fait lire les captures de fin de match.</li>
+            <li><b>Sauvegarde</b> : chaque semaine, une copie va dans l’espace privé de Katana.</li>
+          </ul>
+          <h3>Combien de temps</h3>
+          <ul>
+            <li><b>Inscription et comptes de jeu</b> : jusqu’à votre demande d’effacement.</li>
+            <li><b>Captures de fin de match</b> : gardées sans limite de durée, comme archives de la ligue. Celles d’un match annulé sont supprimées ; une capture en double ou écartée peut l’être aussi.</li>
+            <li><b>Messages</b> : gardés, même après un effacement, pour garder la trace des demandes et des décisions.</li>
+            <li><b>Rappels</b> : jusqu’à ce que vous les désactiviez. L’adresse du téléphone est supprimée toute seule si le téléphone ne répond plus ou si vous n’êtes plus membre actif. La liste des rappels envoyés est gardée 30 jours.</li>
+            <li><b>Empreinte de connexion</b> : effacée après 24 h.</li>
+            <li><b>Brouillons</b> : 7 jours au plus, sur votre téléphone.</li>
+            <li><b>Matricule, pseudos, statistiques, classements publiés</b> : toujours, c’est l’histoire de la ligue.</li>
+          </ul>
+          <h3>Demander l’effacement</h3>
+          <ul>
+            <li><b>Sur le site</b> : Mon compte → «&nbsp;Demander l’effacement de mes données&nbsp;» → cochez la case → «&nbsp;Envoyer la demande&nbsp;». Katana traite la demande.</li>
+            <li><b>Si vous ne pouvez plus vous connecter</b> : écrivez à la <a href="https://www.facebook.com/share/1HwLd6ddVX/" target="_blank" rel="noopener">page DFMM</a> par Messenger.</li>
+            <li><b>Effacés</b> : nom réel, date de naissance, genre, résidence, langue, e-mail, lien Facebook et captures de profil. Votre accès au site est fermé.</li>
+            <li><b>Gardés</b> : matricule, UID, pseudos, clan, statistiques, apparitions dans les classements publiés, messages et empreintes codées.</li>
+            <li>L’effacement est <b>définitif</b>.</li>
+          </ul>
+        </article>
+
         <article class="chap" id="r-chg">
           <h2>Ce qui change par rapport au guide PDF</h2>
           <ul>
@@ -901,6 +950,7 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
   <div><b>DFMM</b> — DELTA FORCE MOBILE MADAGASCAR · LEAGUE UV</div>
   <div>Équité · Transparence · Intégrité</div>
   <div>Compétition communautaire indépendante, non affiliée à l’éditeur de Delta Force.</div>
+  <div><a href="#reglement" data-act="voir-donnees">Données personnelles</a></div>
   <button class="btn sm ghost" type="button" id="inst-pied" data-act="inst-montrer" hidden>📲 Installer l’application sur ce téléphone</button>
 </footer>
 
@@ -1155,13 +1205,14 @@ const DEM = {
     { k: 'origine_mg', lab: 'Je suis de nationalité ou d’origine malgache.', t: 'check', req: 1, court: 'Nationalité ou origine malgache' },
     { k: 'acc_dfmm', lab: 'J’ai lu et j’accepte le règlement de la communauté DFMM.', t: 'check', req: 1, court: 'Règlement DFMM accepté' },
     { k: 'acc_uv', lab: 'J’ai lu et j’accepte le règlement de la LEAGUE UV.', t: 'check', req: 1, court: 'Règlement LEAGUE UV accepté' },
-    { k: 'acc_donnees', lab: 'J’accepte que mes informations servent à gérer la communauté et la ligue.', t: 'check', req: 1, court: 'Traitement des données accepté' },
+    { k: 'acc_donnees', lab: 'J’accepte que mes informations servent à gérer la communauté et la ligue.', t: 'check', req: 1, court: 'Traitement des données accepté',
+      apres: '<p class="small"><a href="#reglement" data-act="voir-donnees">Lire « Données personnelles »</a> : ce qui est gardé, pourquoi, qui peut le voir, combien de temps, et comment demander l’effacement.</p>' },
     { k: 'acc_approbation', lab: 'Je comprends que mon inscription doit être approuvée par l’organisation.', t: 'check', req: 1, court: 'Approbation comprise' }
   ], verif: x => x.comprend_mg === 'Non' ? 'Comprendre le malgache est un critère essentiel : cette inscription ne pourrait pas être acceptée.' : (x.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email) ? 'Adresse e-mail invalide.' : (x.uid && !L.uidValide(x.uid) ? 'UID invalide : il ne contient que des chiffres (de 5 à 25).' : '')) }
 };
 function champHtml(f, val, px) {
   px = px || 'f-'; const id = px + f.k, x = val[f.k], etoile = f.req ? ' <span class="dim">*</span>' : '';
-  if (f.t === 'check') return '<div class="fld full" data-k="' + f.k + '"><label class="coche"><input type="checkbox" id="' + id + '"' + (x ? ' checked' : '') + '><span>' + esc(f.lab) + etoile + '</span></label></div>';
+  if (f.t === 'check') return '<div class="fld full" data-k="' + f.k + '"><label class="coche"><input type="checkbox" id="' + id + '"' + (x ? ' checked' : '') + '><span>' + esc(f.lab) + etoile + '</span></label>' + (f.apres || '') + '</div>';
   let h = '<div class="fld' + (f.t === 'radio' || f.t === 'textarea' ? ' full' : '') + '" data-k="' + f.k + '"><label class="lab" for="' + id + '">' + esc(f.lab) + etoile + '</label>';
   if (f.t === 'radio') h += '<div class="choix">' + f.opts.map((o, i) => '<label><input type="radio" name="' + id + '" value="' + esc(o) + '"' + (x === o ? ' checked' : '') + (i === 0 ? ' id="' + id + '"' : '') + '> ' + esc(o) + '</label>').join('') + '</div>';
   else if (f.t === 'select') h += '<select id="' + id + '"><option value="">Choisir…</option>' + f.opts.map(o => '<option' + (x === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>';
@@ -3680,6 +3731,8 @@ async function afficherCreneaux() {
   const l = (data || []).slice().sort((a, b) => (a.statut === 'retenu' ? 0 : 1) - (b.statut === 'retenu' ? 0 : 1));
   z.innerHTML = l.length ? l.map(c => {
     const m = (c.matchs || [])[0], nCap = m ? (m.captures || []).filter(x => x.statut !== 'annulee').length : 0;
+    // Captures dont le fichier est encore dans le stockage (une capture écartée ou annulée n'en a plus).
+    const nFich = m ? (m.captures || []).filter(x => ['recue', 'retenue', 'refusee'].indexOf(x.statut) >= 0).length : 0;
     const passe = new Date(c.debut) < new Date(), finEnvoi = new Date(new Date(c.debut).getTime() + (Number(PARAM.plage_fin_h) * 60 + Number(PARAM.delai_capture_min)) * 60000);
     return '<div class="card-l"><div class="t"><div><b>L-' + c.id + ' · ' + dateLoc(c.debut) + '</b>' + (c.vu_le ? '' : ' ' + badge('Nouveau', 'a'))
       + '<div class="small dim">carte prévue : ' + esc(c.carte_prevue || '—') + ' · organisateur ' + nom(c.organisateur_id) + ' · HAAVK ' + nom(c.resp_haavk_id) + ' · GTI ' + nom(c.resp_gti_id) + '</div></div>' + badgeCr(c.statut) + '</div>'
@@ -3688,7 +3741,8 @@ async function afficherCreneaux() {
       + (m ? '<p class="small">Match M-' + m.id + ' · ' + esc(ST_MATCH[m.statut] || m.statut) + ' · ' + nCap + ' capture(s)' + (c.statut === 'annonce' && passe && new Date() > finEnvoi && !nCap ? ' · <span class="err">aucune capture reçue : à refuser</span>' : '') + '</p>' : '')
       + '<div class="row-btns">' + (m ? '<button class="btn sm ghost" type="button" data-act="m-ouvrir" data-id="' + m.id + '">Ouvrir le match</button>' : '')
       + (c.statut === 'retenu' ? '<button class="btn sm" type="button" data-act="cr-decider" data-d="accepter" data-id="' + c.id + '">Accepter</button><button class="btn sm danger" type="button" data-act="cr-decider" data-d="refuser" data-id="' + c.id + '">Refuser</button>' : '')
-      + ((c.statut === 'annonce' || c.statut === 'retenu') && !(m && m.statut === 'valide') ? '<button class="btn sm ghost" type="button" data-act="cr-annuler" data-id="' + c.id + '">Annuler</button>' : '') + '</div>'
+      + ((c.statut === 'annonce' || c.statut === 'retenu') && !(m && m.statut === 'valide') ? '<button class="btn sm ghost" type="button" data-act="cr-annuler" data-id="' + c.id + '">Annuler</button>' : '')
+      + (m && m.statut === 'annule' && nFich ? '<button class="btn sm danger" type="button" data-act="cr-suppr-captures" data-id="' + m.id + '">Supprimer les captures (' + nFich + ')</button>' : '') + '</div>'
       + ((c.statut === 'annonce' || c.statut === 'retenu') && !(m && m.statut === 'valide') ? '<details><summary class="small">Changer la carte prévue</summary>' + selectCartesLibres('cr-c-' + c.id, c.carte_prevue || '') + '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="cr-carte" data-id="' + c.id + '">Enregistrer la carte prévue</button></div></details>' : '') + '</div>';
   }).join('') : note('Aucun match libre déclaré.');
   if ((data || []).some(c => !c.vu_le && c.statut !== 'retenu')) { await SB.rpc('marquer_creneaux_vus', {}); chargerCompteursAdmin().then(redessinerOnglets); }
@@ -3714,6 +3768,24 @@ ACTIONS['cr-annuler'] = async b => {
   const { error } = await SB.rpc('annuler_creneau', { p_creneau: Number(b.dataset.id), p_motif: motif || null });
   if (error) { toast(erreurRpc(error), true); return; }
   toast('Match libre annulé : l’organisateur et les responsables sont avertis.'); afficherCreneaux();
+};
+// Match annulé : ses captures n'ont pas à être gardées (décision de Katana du 29/11/2026, migration 0026).
+// 1. liste des fichiers, 2. suppression dans le stockage, 3. captures notées « écartées » et registre.
+ACTIONS['cr-suppr-captures'] = async b => {
+  const id = Number(b.dataset.id);
+  const { data, error } = await SB.rpc('captures_match_annule', { p_match: id });
+  if (error) { toast(erreurRpc(error), true); return; }
+  const l = data || [];
+  if (!confirm('Supprimer définitivement ' + l.length + ' capture(s) du match annulé M-' + id + ' ? Le registre du match reste.')) return;
+  if (l.length) { const r = await SB.storage.from('captures').remove(l); if (r.error) { toast('Suppression impossible : ' + r.error.message, true); return; } }
+  const n = await SB.rpc('noter_captures_match_annule', { p_match: id });
+  if (n.error) { toast('Fichiers supprimés, mais captures non notées : ' + erreurRpc(n.error) + '. Recommencez.', true); return; }
+  toast(n.data + ' capture(s) supprimée(s).'); afficherCreneaux();
+};
+// Lien « Données personnelles » (bas de page, inscription) : ouvre le chapitre 13 du règlement.
+ACTIONS['voir-donnees'] = () => {
+  if (location.hash !== '#reglement') { location.hash = 'reglement'; router(); }
+  requestAnimationFrame(() => { const el = document.getElementById('r-donnees'); if (el) el.scrollIntoView({ block: 'start' }); });
 };
 
 /* Mon compte : matchs libres */
