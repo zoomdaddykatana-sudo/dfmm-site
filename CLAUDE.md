@@ -2,7 +2,7 @@
 
 À lire en entier au début de chaque session. Version courte du 29/11/2026 : l'historique complet (chaque lot, chaque décision datée, détails des migrations et des fonctions) est dans **`docs/HISTORIQUE.md`**. Avant de coder sur une partie, y chercher son nom (lot, migration, fonction, réglage) et lire le passage concerné.
 
-État au 29/11/2026 : toutes les PR fusionnées (dernière : n° 44, rotation sans Canal d'Akh) ; migrations 0001 à 0026 exécutées dans le vrai projet, chacune avec son test réussi ; toutes les fonctions installées et à jour.
+État au 29/11/2026 : toutes les PR fusionnées (dernière : n° 46, données personnelles et suppression des captures d'un match annulé) ; migrations 0001 à 0026 exécutées dans le vrai projet, chacune avec son test réussi ; toutes les fonctions installées et à jour.
 
 ## 1. Le projet
 
@@ -99,7 +99,7 @@ Plan de la semaine du 29/11 au 06/12/2026, donné à Katana le 29/11 (une sessio
 | C | `phase_demarrage` à non quand tous les anciens matchs sont saisis ; sur demande écrite. Le 29/11 : 3 matchs validés avec `seuil_membres_pct` mis à 0 par Katana ; seuil gardé à la validation (PR n° 42, migration 0024 exécutée le 29/11, 3 matchs validés notés à 0 %) ; règlement : chiffre réel du réglage + « Ce seuil augmente progressivement ; un match validé garde le seuil du jour de sa validation. » ; `phase_demarrage` mis à non par Katana (la phrase du seuil est dans la section 5 du règlement) | **Fait** le 29/11 |
 | D | Sauvegarde de la semaine (les 5 Pass DELUXE ne sont pas confirmés : rien à enregistrer, voir section 2) | **Fait** le 29/11 (par Katana) |
 | E | `matchs_libres_ouverts` à oui : fait par Katana le 29/11 (Administration > Créneaux affiche « Matchs libres ouverts »). Reste : suivre le premier vrai match libre (déclaration, captures de l'organisateur et des responsables, lecture claude.ai, validation) ; essai possible avec le compte de test (section 5). Carte prévue des matchs libres (migration 0025, PR n° 43) et rotation sans Canal d'Akh (PR n° 44) en ligne le 29/11. **Essai fait le 29/11** avec le compte de test : 2 matchs libres d'essai (M-21, M-22) déclarés puis annulés, capture envoyée sur M-22 ; fichier supprimé par Katana (Supabase > Storage > captures > 22), capture notée écartée. Reste : le premier vrai match libre (lecture claude.ai, validation) | En cours |
-| F | Texte « Données personnelles » validé le 29/11 (section 2) : chapitre 13 du règlement, liens, bouton « Supprimer les captures » d'un match annulé (migration 0026) | PR n° 46 ouverte le 29/11 ; migration 0026 exécutée le 29/11 (test 14/14, nettoyage vérifié) ; reste la fusion (accord écrit) |
+| F | Texte « Données personnelles » validé le 29/11 (section 2) : chapitre 13 du règlement, liens, bouton « Supprimer les captures » d'un match annulé (migration 0026) | **Fait** le 29/11 (PR n° 46 fusionnée ; migration 0026 exécutée, test 14/14, nettoyage vérifié ; chapitre 13 vérifié en ligne par Katana sur son téléphone) |
 | G | Décision : afficher ou non l'espace membre (« Mon compte ») quand Katana est connecté en administrateur (`chargerMonDossier` seulement si non admin) | À décider |
 | H | Double authentification Supabase et GitHub ; ménage des branches déjà fusionnées (accord écrit) | À faire |
 | I | Facultatif : corriger le scénario Make (publications Facebook : heures fixes, filtre de date, erreurs du tableur, affiche obligatoire) avant toute activation | Si place |
