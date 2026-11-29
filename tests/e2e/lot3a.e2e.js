@@ -408,7 +408,7 @@ srv.listen(8765, async () => {
         // La fausse base de cette fenêtre : matchs libres ouverts, le membre DFMM-4 connecté, DFMM-3 responsable GTI.
         Object.defineProperty(window, 'FAUSSE_BASE', { configurable: true, get: () => v, set: x => {
           x.parametres.forEach(r => { if (r.cle === 'matchs_libres_ouverts') r.valeur = true; });
-          x.membres.push({ id: 4, matricule: 4, nom_gamer: 'Faux 4', statut: 'actif' }, { id: 3, matricule: 3, nom_gamer: 'Faux 3', statut: 'actif' });
+          x.membres.push({ id: 4, matricule: 4, nom_gamer: 'Faux 4', statut: 'actif', user_id: 'admin-faux' }, { id: 3, matricule: 3, nom_gamer: 'Faux 3', statut: 'actif' });
           x.saisons.push({ id: 1, nom: 'Aurora', active: true }); x.creneaux = []; v = x; } });
       });
       const q = await c2.newPage(); q.on('pageerror', e => erreurs.push('page (membre) : ' + e.message));
@@ -426,6 +426,42 @@ srv.listen(8765, async () => {
       if ((await q.evaluate(() => window.FAUSSE_BASE.creneaux[0].carte_prevue)) !== 'Faille') throw new Error('changement par l’organisateur');
       await q.screenshot({ path: path.join(ICI, 'match-libre-carte-prevue.png'), fullPage: true });
       await c2.close();
+    });
+    await etape('Mon compte de Katana (administrateur relié à DFMM-6, hors concours) : dossier filtré, sans démarches ni effacement, matchs libres', async () => {
+      // Décision de Katana du 29/11/2026 (étape G, choix A). Fenêtre où l'administrateur est connecté (pas de faux-membre).
+      const c3 = await b.newContext();
+      await c3.addInitScript(() => {
+        window.FAUX_MOI = 6; let v;
+        Object.defineProperty(window, 'FAUSSE_BASE', { configurable: true, get: () => v, set: x => {
+          x.parametres.forEach(r => { if (r.cle === 'matchs_libres_ouverts') r.valeur = true; });
+          const k = x.membres.find(m => m.id === 6); k.user_id = 'admin-faux'; k.hors_concours = true;
+          x.notifications.push({ id: 961, membre_id: 6, texte: 'Match M-5 validé (DFMM-6)', lu: false, cree_le: '2026-11-21T12:00:00Z' },
+            { id: 962, membre_id: 2, texte: 'Notification d’un autre membre', lu: false, cree_le: '2026-11-21T12:00:00Z' });
+          x.demandes.push({ id: 963, membre_id: 2, type: 'compte2', statut: 'en_attente', details: {}, cree_le: '2026-11-21T12:00:00Z' });
+          x.saisons.push({ id: 1, nom: 'Aurora', active: true }); x.creneaux = []; v = x; } });
+      });
+      const q = await c3.newPage(); q.on('pageerror', e => erreurs.push('page (Katana, Mon compte) : ' + e.message));
+      await q.goto('http://localhost:8765/#compte'); await q.waitForTimeout(1200);
+      if (await q.isHidden('#nav-admin')) throw new Error('menu Administration absent');
+      const t = (await q.textContent('#mon-dossier')) || '';
+      if (!/Mon dossier/.test(t) || !/DFMM-6/.test(t) || !/Hors concours/.test(t)) throw new Error('dossier : ' + t.replace(/\s+/g, ' ').slice(0, 300));
+      if (/Mes démarches|Mes demandes|Messages avec Katana|Notification d’un autre membre/.test(t)) throw new Error('partie à cacher affichée : ' + t.replace(/\s+/g, ' ').slice(0, 400));
+      if (await q.$('[data-act="moi-effacement"], [data-act="moi-retrait"], [data-act="moi-compte2"], [data-act="moi-pseudo"], #mes-messages, #mes-sanctions, #mes-convocations')) throw new Error('bouton ou partie à cacher présent');
+      if (!/Match M-5 validé/.test(t)) throw new Error('notification de DFMM-6 absente');
+      if ((await q.textContent('#nav-compte .cpt').catch(() => '')) !== '1') throw new Error('pastille : ' + (await q.textContent('#nav-compte')));
+      await q.click('[data-act="notif-lues"]'); await q.waitForTimeout(500);
+      const lus = await q.evaluate(() => window.FAUSSE_BASE.notifications.filter(n => n.id === 961 || n.id === 962).map(n => n.lu));
+      if (lus[0] !== true || lus[1] !== false) throw new Error('« Tout marquer comme lu » : ' + JSON.stringify(lus));
+      if (await q.$('#nav-compte .cpt')) throw new Error('pastille restée après lecture');
+      if (!(await q.$('#ml-carte'))) throw new Error('formulaire de match libre absent');
+      await q.click('#mes-matchs-libres details[data-brouillon="match-libre"] summary');
+      if ((await q.inputValue('#ml-h')) !== '6') throw new Error('responsable HAAVK proposé : ' + (await q.inputValue('#ml-h')));
+      await q.fill('#ml-debut', '2027-01-10T18:00'); await q.fill('#ml-g', '3'); await q.selectOption('#ml-carte', 'Colisée');
+      await q.click('[data-act="ml-declarer"]'); await q.waitForTimeout(600);
+      const cr = await q.evaluate(() => window.FAUSSE_BASE.creneaux[0]);
+      if (!cr || cr.organisateur_id !== 6 || cr.resp_haavk_id !== 6 || cr.resp_gti_id !== 3) throw new Error(JSON.stringify(cr));
+      await q.screenshot({ path: path.join(ICI, 'mon-compte-katana.png'), fullPage: true });
+      await c3.close();
     });
     await etape('match libre : capture en retard signalée, retard accepté', async () => {
       await p.click('#cr-liste .card-l:has-text("L-700") [data-act="m-ouvrir"]'); await p.waitForTimeout(800);
