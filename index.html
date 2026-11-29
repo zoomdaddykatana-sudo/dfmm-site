@@ -2547,7 +2547,7 @@ async function chargerContexte(saisonId) {
   const [a, b, c, sx, cr] = await Promise.all([
     lireMembresCalcul(),
     SB.from('comptes_jeu').select('id, membre_id, uid, pseudo, statut, comptes_periodes(debut, fin), pseudos_historique(pseudo, debut, fin)'),
-    saisonId ? SB.from('matchs').select('id, saison_id, type, demarrage, carte, mode, fin, debut_annonce, jour_id, statut, motif, notes, valide_le, attente_decide_le, creneau_id, match_lignes(*), captures(id, envoyee_le, statut, exception)').eq('saison_id', saisonId) : Promise.resolve({ data: [] }),
+    saisonId ? SB.from('matchs').select('id, saison_id, type, demarrage, carte, mode, fin, debut_annonce, jour_id, statut, motif, notes, valide_le, seuil_membres_pct, attente_decide_le, creneau_id, match_lignes(*), captures(id, envoyee_le, statut, exception)').eq('saison_id', saisonId) : Promise.resolve({ data: [] }),
     SB.from('sanctions').select('membre_id, type, debut, fin, statut, match_id').in('type', ['suspension', 'retrait_statistiques']),
     saisonId ? SB.from('creneaux').select('id, debut, statut').eq('saison_id', saisonId) : Promise.resolve({ data: [] })
   ]);
@@ -2582,7 +2582,7 @@ function envoiDepuis(caps) {
 function matchJS(m) {
   const e = envoiDepuis(m.captures);
   return { id: 'M-' + m.id, dbid: m.id, saison_id: m.saison_id, type: m.type === 'libre' ? 'Libre' : 'Katana', creneau_id: m.creneau_id || null, demarrage: !!m.demarrage, carte: m.carte || '', mode: m.mode || '', notes: m.notes || '',
-    fin: isoLoc(m.fin), debut_annonce: isoLoc(m.debut_annonce), jour_id: m.jour_id || null, envoi: e.envoi, delai_exception: e.delai_exception, statut: ST_MATCH[m.statut] || m.statut, statut_db: m.statut, motif: m.motif || '', valide_le: isoLoc(m.valide_le), attente_decide_le: isoLoc(m.attente_decide_le),
+    fin: isoLoc(m.fin), debut_annonce: isoLoc(m.debut_annonce), jour_id: m.jour_id || null, envoi: e.envoi, delai_exception: e.delai_exception, statut: ST_MATCH[m.statut] || m.statut, statut_db: m.statut, motif: m.motif || '', valide_le: isoLoc(m.valide_le), seuil_pct: m.seuil_membres_pct ?? null, attente_decide_le: isoLoc(m.attente_decide_le),
     captures: (m.captures || []).filter(capValable).map(x => x.id),
     lignes: (m.match_lignes || []).slice().sort((x, y) => x.rang - y.rang).map(ligneJS) };
 }
@@ -2747,7 +2747,7 @@ function rendreEditeur() {
 }
 function editeurHtmlSB() {
   const d = ED.lock ? ' disabled' : '';
-  let h = (ED.statut !== 'Brouillon' ? note('Match ' + ED.statut.toLowerCase() + (ED.valide_le ? ' le ' + fDT(ED.valide_le) : '') + (ED.motif ? '. Motif : ' + esc(ED.motif) : '') + (ED.lock ? '. Pour le modifier, repassez-le en brouillon.' : '.'), ED.statut === 'Validé' ? '' : 'a') : '');
+  let h = (ED.statut !== 'Brouillon' ? note('Match ' + ED.statut.toLowerCase() + (ED.valide_le ? ' le ' + fDT(ED.valide_le) : '') + (ED.statut === 'Validé' && ED.seuil_pct !== null && ED.seuil_pct !== undefined ? ' (seuil de membres confirmés à la validation : ' + ED.seuil_pct + ' %, gardé même si le réglage change)' : '') + (ED.motif ? '. Motif : ' + esc(ED.motif) : '') + (ED.lock ? '. Pour le modifier, repassez-le en brouillon.' : '.'), ED.statut === 'Validé' ? '' : 'a') : '');
   if (ED.demarrage) h += note('<b>Saisie de démarrage</b> : votre seule capture suffit, sans délai de 10 minutes. Les autres règles s’appliquent.');
   if (ED.type !== 'Libre') h += note(ED.jour_id ? '<b>Match du calendrier</b> : carte et début annoncé repris de la date. L’heure de fin doit tomber au plus ' + esc(PARAM.plage_fin_h) + ' h après le début annoncé, sinon le match est mis en attente.'
     : 'Début annoncé obligatoire : l’heure de fin doit tomber au plus ' + esc(PARAM.plage_fin_h) + ' h après, sinon le match est mis en attente.');
