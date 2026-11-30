@@ -38,7 +38,7 @@ var L = (function () {
     { p: 'Toamasina', v: 'Toamasina' }, { p: 'Toliara', v: 'Toliara' }
   ];
 
-  var CARTES = ['Craqué', 'Ascension', 'Ligne de tranchées', 'Accident de train', "Canal d'Akh", 'Faille'];
+  var CARTES = ['Craqué', 'Ascension', 'Lignes de tranchées', 'Accident de train', 'Faille'];
 
   // ---------- Paramètres (section 10) : tous obligatoires, aucune valeur par défaut ----------
   var PARAMS_REQUIS = [

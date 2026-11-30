@@ -550,7 +550,7 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
           <h3>Matchs de Katana</h3>
           <ul>
             <li><b>Calendrier</b> : chaque mercredi et chaque samedi, début à <b>16 h 05</b> (salle ouverte à 15 h 45). Étiquette « Katana ». Sa seule capture suffit.<span class="chg">Mis à jour</span></li>
-            <li><b>Cartes</b> : rotation fixe, en boucle, dans cet ordre : <span data-param="rotation_cartes">Craqué, Ascension, Ligne de tranchées, Accident de train, Faille</span>. La carte de chaque match est affichée dans « Prochains événements ».<span class="chg">Nouveau</span></li>
+            <li><b>Cartes</b> : rotation fixe, en boucle, dans cet ordre : <span data-param="rotation_cartes">Craqué, Ascension, Lignes de tranchées, Accident de train, Faille</span>. La carte de chaque match est affichée dans « Prochains événements ». Une carte qui ne peut pas être jouée à cause d’un problème du jeu peut être retirée temporairement par Katana : elle est sautée dans la rotation et ne peut pas être choisie pour un match libre.<span data-cartes-indispo></span><span class="chg">Nouveau</span></li>
             <li><b>Carte manquante</b> : si la carte manque chez des joueurs et que le jeu bloque le démarrage, le match est reporté au jour de match suivant. Il garde sa carte, et la rotation reprend après lui.<span class="chg">Nouveau</span></li>
             <li><b>Date annulée</b> : Katana peut annuler une date. Elle ne prend pas de carte : la rotation continue au match suivant.<span class="chg">Nouveau</span></li>
             <li>Salon personnalisé du mode Victory Unite, rejoint par code. Chat écrit uniquement, sans micro.</li>
@@ -1847,6 +1847,7 @@ const ACTIONS = {
   'deconnexion': () => seDeconnecter(),
   'br-effacer': b => effacerBrouillonUI(b),
   'param-enregistrer': b => enregistrerParam(b.dataset.k),
+  'cartes-enregistrer': () => enregistrerCartes(),
   'lien-creer': b => creerLien(b),
   'lien-copier': () => copier($('#l-lien')),
   'sv-json': () => agir(async () => { await telecharger('DFMM_LeagueUV_sauvegarde_' + now().slice(0, 10) + '.json', sauvegardeJSON(), 'application/json'); await majSys({ derniere_sauvegarde: now() }); await noter('Sauvegarde', '', 'Sauvegarde complète téléchargée', ''); }, 'Sauvegarde téléchargée.'),
@@ -1928,6 +1929,7 @@ async function chargerParametres() {
 // Textes publics qui citent un réglage (par exemple le seuil de membres confirmés) : valeur réelle de la base.
 function afficherParamsTextes() {
   document.querySelectorAll('[data-param]').forEach(e => { const v = PARAM[e.dataset.param]; if (v !== undefined && v !== null) e.textContent = String(v); });
+  document.querySelectorAll('[data-cartes-indispo]').forEach(e => { const t = texteCartesIndispo(); e.textContent = t ? ' ' + t : ''; });
   majBoutonDon();
   const pct = Number(PARAM.seuil_membres_pct);
   if (PARAM.seuil_membres_pct !== undefined && !isNaN(pct)) document.querySelectorAll('[data-requis16]').forEach(e => { e.textContent = String(L.membresRequis(16, { seuil_membres_pct: pct })); });
@@ -2012,9 +2014,35 @@ TAB.parametres = {
   body: () => {
     if (!PARAMS.length) return note('Paramètres introuvables : la migration 0001 n’a pas encore été exécutée dans Supabase.', 'r');
     const sections = PARAMS.map(p => p.section).filter((x, i, a) => a.indexOf(x) === i);
-    return note('Chaque changement s’applique tout de suite et reste dans l’historique.') + sections.map(sec => '<div class="panel"><h3>' + esc(sec) + '</h3><div class="scroll"><table><tbody>' + PARAMS.filter(p => p.section === sec).map(p => '<tr><td>' + esc(p.libelle) + '</td><td style="min-width:140px">' + champParam(p) + '</td><td><button class="btn sm" type="button" data-act="param-enregistrer" data-k="' + esc(p.cle) + '">Enregistrer</button></td></tr>').join('') + '</tbody></table></div></div>').join('') + '<div class="panel"><h3>Derniers changements</h3><div id="param-hist" class="mute small">Chargement…</div></div>';
+    return note('Chaque changement s’applique tout de suite et reste dans l’historique.') + panneauCartes() + sections.map(sec => '<div class="panel"><h3>' + esc(sec) + '</h3><div class="scroll"><table><tbody>' + PARAMS.filter(p => p.section === sec && PARAMS_CARTES.indexOf(p.cle) < 0).map(p => '<tr><td>' + esc(p.libelle) + '</td><td style="min-width:140px">' + champParam(p) + '</td><td><button class="btn sm" type="button" data-act="param-enregistrer" data-k="' + esc(p.cle) + '">Enregistrer</button></td></tr>').join('') + '</tbody></table></div></div>').join('') + '<div class="panel"><h3>Derniers changements</h3><div id="param-hist" class="mute small">Chargement…</div></div>';
   }
 };
+// Cartes disponibles (migration 0030) : une case par carte du jeu (cochée = jouable) et un motif facultatif.
+// Ces deux réglages se changent ici, pas dans le tableau des paramètres.
+const PARAMS_CARTES = ['cartes_indisponibles', 'cartes_indisponibles_motif'];
+function panneauCartes() {
+  if (!PARAMS.some(p => p.cle === 'cartes_indisponibles')) return note('Cartes disponibles : la migration 0030 n’a pas encore été exécutée dans Supabase.', 'a');
+  const ind = cartesIndispo();
+  return '<div class="panel" id="cartes-dispo"><h3>Cartes disponibles</h3><p class="small mute">Cochez les cartes jouables. Une carte décochée est sautée dans la rotation des matchs de Katana (les dates à venir sont recalculées tout de suite) et ne peut plus être choisie pour un match libre. L’organisateur d’un match libre déjà déclaré sur cette carte reçoit une notification pour la changer.</p>'
+    + cartesLibres().map((c, i) => '<label class="coche"><input type="checkbox" id="cd-' + i + '" data-carte="' + esc(c) + '"' + (ind.indexOf(c) < 0 ? ' checked' : '') + '><span>' + esc(c) + '</span></label>').join('')
+    + '<label class="lab" for="cd-motif">Motif (facultatif, affiché sur le site)</label><input type="text" id="cd-motif" maxlength="200" value="' + esc(PARAM.cartes_indisponibles_motif || '') + '" placeholder="Exemple : le jeu bug, certaines cartes ne démarrent pas.">'
+    + '<div class="row-btns"><button class="btn sm" type="button" data-act="cartes-enregistrer">Enregistrer les cartes</button></div>'
+    + '<p class="small dim">La liste des cartes du jeu se change plus bas (Matchs, « Cartes du jeu »).</p></div>';
+}
+async function enregistrerCartes() {
+  const ind = Array.from(document.querySelectorAll('#cartes-dispo input[data-carte]')).filter(x => !x.checked).map(x => x.dataset.carte);
+  const motif = v('cd-motif');
+  // Le motif d'abord : la notification envoyée à l'organisateur le reprend.
+  for (const [cle, val] of [['cartes_indisponibles_motif', motif], ['cartes_indisponibles', ind.join(', ')]]) {
+    const { data, error } = await SB.from('parametres').update({ valeur: val }).eq('cle', cle).select();
+    if (error) { toast('Refusé : ' + error.message, true); return; }
+    if (!data || !data.length) { toast('Modification refusée : droits insuffisants.', true); return; }
+    const p = PARAMS.find(x => x.cle === cle); if (p) p.valeur = data[0].valeur; PARAM[cle] = data[0].valeur;
+  }
+  const n = cartesLibres().length - cartesIndispo().length;
+  toast('Cartes enregistrées : ' + n + ' disponible' + (n > 1 ? 's' : '') + ' sur ' + cartesLibres().length + '.');
+  afficherParamsTextes(); chargerHistorique();
+}
 async function enregistrerParam(cle) {
   const p = PARAMS.find(x => x.cle === cle); if (!p) return;
   const val = lireParam(p);
@@ -4031,6 +4059,7 @@ async function afficherCreneaux() {
     const passe = new Date(c.debut) < new Date(), finEnvoi = new Date(new Date(c.debut).getTime() + (Number(PARAM.plage_fin_h) * 60 + Number(PARAM.delai_capture_min)) * 60000);
     return '<div class="card-l"><div class="t"><div><b>L-' + c.id + ' · ' + dateLoc(c.debut) + '</b>' + (c.vu_le ? '' : ' ' + badge('Nouveau', 'a'))
       + '<div class="small dim">carte prévue : ' + esc(c.carte_prevue || '—') + ' · organisateur ' + nom(c.organisateur_id) + ' · HAAVK ' + nom(c.resp_haavk_id) + ' · GTI ' + nom(c.resp_gti_id) + '</div></div>' + badgeCr(c.statut) + '</div>'
+      + avertCarte(c, ' : l’organisateur a reçu une notification pour la changer')
       + (c.statut === 'retenu' ? note('Demande retenue. ' + esc(c.retenu_motif || '') + '. Le joueur a reçu un message neutre. Acceptez-la (le match est enregistré) ou refusez-la.', 'a') : '')
       + (c.motif ? '<p class="small">Motif : ' + esc(c.motif) + '</p>' : '')
       + (m ? '<p class="small">Match M-' + m.id + ' · ' + esc(ST_MATCH[m.statut] || m.statut) + ' · ' + nCap + ' capture(s)' + (c.statut === 'annonce' && passe && new Date() > finEnvoi && !nCap ? ' · <span class="err">aucune capture reçue : à refuser</span>' : '') + '</p>' : '')
@@ -4096,7 +4125,8 @@ async function afficherMesMatchsLibres() {
     const moi = [c.moi_organisateur ? 'organisateur' : '', c.moi_haavk ? 'responsable HAAVK' : '', c.moi_gti ? 'responsable GTI' : ''].filter(Boolean);
     const p = x => matTxt(x.matricule) + ' ' + esc(x.nom_gamer);
     let b = '<div class="card-l"><div class="t"><div><b>' + dateLoc(c.debut) + '</b><div class="small dim">carte prévue : ' + esc(c.carte_prevue || '—') + ' · organisateur ' + p(c.organisateur) + ' · HAAVK ' + p(c.haavk) + ' · GTI ' + p(c.gti) + '</div>'
-      + (moi.length ? '<div class="small">Vous : ' + moi.join(', ') + '</div>' : '') + '</div>' + badgeCr(c.statut) + '</div>';
+      + (moi.length ? '<div class="small">Vous : ' + moi.join(', ') + '</div>' : '') + '</div>' + badgeCr(c.statut) + '</div>'
+      + avertCarte(c, c.moi_organisateur ? ' : choisissez-en une autre avant l’heure de début' : '');
     if (c.statut === 'retenu') b += '<p class="small">Votre demande est transmise à Katana, qui vous répondra.</p>';
     if (c.peut_envoyer) {
       b += note('Envoi des captures ouvert jusqu’au ' + dateLoc(c.fin_envoi) + '. Envoyez la capture de fin <b>au plus tard ' + PARAM.delai_capture_min + ' min après l’heure de fin affichée</b> : une capture en retard est rejetée. Au-delà de 8 joueurs par faction, envoyez le haut puis le bas du tableau.')
@@ -4112,7 +4142,7 @@ async function afficherMesMatchsLibres() {
   if (ouverts && actif) {
     h += '<details class="card-l" data-brouillon="match-libre"><summary><b>Déclarer un match libre</b></summary><p class="small mute">Au moins ' + PARAM.delai_declaration_h + ' h avant l’heure de début. Les deux responsables doivent être membres ; vous pouvez en être un, et une même personne peut l’être des deux factions. Un créneau = un match.</p>'
       + '<label class="lab" for="ml-debut">Date et heure de début (heure de Madagascar)</label><input type="datetime-local" id="ml-debut">'
-      + '<label class="lab" for="ml-carte">Carte prévue</label>' + selectCartesLibres('ml-carte', '') + '<p class="small dim">La carte peut changer le jour du match selon les cartes disponibles pour les joueurs présents. Vous pourrez changer la carte prévue jusqu’à l’heure de début.</p>'
+      + '<label class="lab" for="ml-carte">Carte prévue</label>' + noteCartesIndispo() + selectCartesLibres('ml-carte', '') + '<p class="small dim">La carte peut changer le jour du match selon les cartes disponibles pour les joueurs présents. Vous pourrez changer la carte prévue jusqu’à l’heure de début.</p>'
       + '<label class="lab" for="ml-h">Responsable HAAVK : numéro de matricule (DFMM-…)</label><input type="number" id="ml-h" min="1" inputmode="numeric" value="' + (DOS.m.matricule || '') + '"><div class="err small" id="ml-h-err"></div>'
       + '<label class="lab" for="ml-g">Responsable GTI : numéro de matricule (DFMM-…)</label><input type="number" id="ml-g" min="1" inputmode="numeric"><div class="err small" id="ml-g-err"></div><div class="err small" id="ml-o-err"></div>'
       + '<div class="row-btns"><button class="btn sm" type="button" data-act="ml-declarer">Déclarer le match</button></div></details>';
@@ -4120,18 +4150,35 @@ async function afficherMesMatchsLibres() {
   z.innerHTML = h;
 }
 const NEUTRE = 'Ce matricule ne peut pas être retenu pour l’instant. Votre demande est transmise à Katana, qui vous répondra.';
-// Carte prévue d'un match libre (migration 0025) : liste du réglage « cartes_matchs_libres ».
-function cartesLibres() { return String(PARAM.cartes_matchs_libres || '').split(',').map(x => x.trim()).filter(Boolean); }
+// Cartes du jeu (réglage « cartes_matchs_libres », migrations 0025 et 0030) et cartes indisponibles pour le moment
+// (réglages « cartes_indisponibles » et « cartes_indisponibles_motif », migration 0030).
+const listeCartes = x => String(x || '').split(',').map(y => y.trim()).filter(Boolean);
+function cartesLibres() { return listeCartes(PARAM.cartes_matchs_libres); }
+function cartesIndispo() { return listeCartes(PARAM.cartes_indisponibles); }
+const carteIndispo = c => !!c && cartesIndispo().indexOf(c) >= 0;
+// Message affiché quand au moins une carte est indisponible (texte simple, à passer dans esc).
+function texteCartesIndispo() {
+  const l = cartesIndispo(); if (!l.length) return '';
+  const m = String(PARAM.cartes_indisponibles_motif || '').trim();
+  return 'Certaines cartes sont indisponibles pour le moment : ' + l.join(', ') + '.' + (m ? ' Motif : ' + m : '');
+}
+const noteCartesIndispo = () => texteCartesIndispo() ? note(esc(texteCartesIndispo()), 'a') : '';
+// Avertissement sur un match libre à venir dont la carte prévue est devenue indisponible.
+function avertCarte(c, quoi) {
+  if (!carteIndispo(c.carte_prevue) || ['annonce', 'retenu'].indexOf(c.statut || 'annonce') < 0 || new Date(c.debut) <= new Date()) return '';
+  return note('La carte prévue (' + esc(c.carte_prevue) + ') est indisponible pour le moment' + (quoi || '') + '.', 'a');
+}
 // Cartes de l'éditeur de match : rotation des matchs de Katana puis cartes des matchs libres (réglages), sans doublon.
 function cartesConnues() {
   const l = String(PARAM.rotation_cartes || '').split(',').map(x => x.trim()).filter(Boolean).concat(cartesLibres());
   const u = l.filter((x, i) => l.indexOf(x) === i);
   return u.length ? u : L.CARTES.slice();
 }
+// Choix de la carte prévue : cartes du jeu disponibles seulement ; la carte déjà choisie reste affichée.
 function selectCartesLibres(id, val) {
-  const l = cartesLibres();
+  const l = cartesLibres().filter(x => !carteIndispo(x));
   if (val && l.indexOf(val) < 0) l.unshift(val);
-  return '<select id="' + id + '"><option value="">— Choisir la carte —</option>' + l.map(x => '<option value="' + esc(x) + '"' + (x === val ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>';
+  return '<select id="' + id + '"><option value="">— Choisir la carte —</option>' + l.map(x => '<option value="' + esc(x) + '"' + (x === val ? ' selected' : '') + '>' + esc(x) + (carteIndispo(x) ? ' (indisponible)' : '') + '</option>').join('') + '</select>';
 }
 ACTIONS['ml-declarer'] = async () => {
   ['ml-h-err', 'ml-g-err', 'ml-o-err'].forEach(i => { $('#' + i).textContent = ''; });
@@ -4216,26 +4263,26 @@ function blocSalle(code, mdp, voit, saisie, ouverture) {
 function htmlEvenements(d) {
   const jours = d.jours || [], prochain = jours.find(j => j.statut === 'prevu'), autres = jours.filter(j => j !== prochain);
   const maint = new Date(d.maintenant || Date.now());
-  let h = '<div class="panel" id="ev-ligue"><h2 style="margin-top:0">LEAGUE UV</h2>';
+  let h = '<div class="panel" id="ev-ligue"><h2 style="margin-top:0">LEAGUE UV</h2>' + noteCartesIndispo();
   if (!prochain) h += note('Aucun match de Katana prévu pour l’instant.');
   else {
     const commence = new Date(prochain.debut) <= maint;
     h += '<div class="card-l" id="ev-prochain"><div class="t"><div><div class="small dim">' + (commence ? 'Match en cours' : 'Prochain match de Katana') + '</div><b>' + esc(jourTxt(prochain.debut)) + '</b></div>' + badge('Katana', 'g') + '</div>'
       + (prochain.reporte_de ? note('Match reporté du ' + esc(fD(prochain.reporte_de)) + ' (carte manquante) : il garde sa carte.', 'a') : '')
-      + '<dl class="kv"><dt>Carte</dt><dd><b>' + esc(prochain.carte || '—') + '</b> (rotation)</dd><dt>Salle ouverte</dt><dd>vers ' + esc(ouvertureTxt(prochain.debut, d.salle_ouverture_min)) + '</dd>'
+      + '<dl class="kv"><dt>Carte</dt><dd><b>' + esc(prochain.carte || 'à confirmer') + '</b> (rotation)</dd><dt>Salle ouverte</dt><dd>vers ' + esc(ouvertureTxt(prochain.debut, d.salle_ouverture_min)) + '</dd>'
       + '<dt>Organisateur</dt><dd>Katana</dd><dt>Participants annoncés</dt><dd id="ev-nb">' + Number(prochain.participants || 0) + '</dd></dl>';
     if (prochain.noms) h += '<p class="small"><b>Noms</b> (visibles par vous seulement) : ' + (prochain.noms.length ? prochain.noms.map(x => esc(matTxt(x.matricule) + ' ' + x.nom_gamer)).join(', ') : 'personne pour l’instant') + '</p>';
     if (d.peut_participer && !commence) h += '<div class="row-btns">' + (prochain.moi ? '<span class="res auto">Vous participez</span><button class="btn sm ghost" type="button" data-act="ev-participer" data-id="' + prochain.id + '" data-oui="0">Je ne participe plus</button>' : '<button class="btn sm" type="button" data-act="ev-participer" data-id="' + prochain.id + '" data-oui="1">Je participe</button>') + '</div>';
     h += blocSalle(prochain.code, prochain.mot_de_passe, d.voit_code, prochain.salle_saisie, ouvertureTxt(prochain.debut, d.salle_ouverture_min)) + '</div>';
   }
   if (autres.length) h += '<h3>Dates suivantes</h3><div class="scroll"><table id="ev-dates"><thead><tr><th>Date</th><th>Carte</th><th>État</th></tr></thead><tbody>' + autres.map(j => '<tr><td>' + esc(jourTxt(j.debut)) + '</td><td>' + esc(j.statut === 'annule' ? '—' : (j.carte || '—')) + '</td><td>' + esc(ST_JOUR[j.statut] || j.statut) + (j.motif ? ' <span class="dim">(' + esc(j.motif) + ')</span>' : '') + '</td></tr>').join('') + '</tbody></table></div>';
-  if ((d.rotation || []).length) h += '<p class="small mute">Rotation des cartes des matchs de Katana, en boucle : ' + d.rotation.map(esc).join(' → ') + '. Chaque mercredi et samedi, début à ' + esc(heureLoc('0000-00-00T' + (d.heure || ''))) + '.</p>';
+  if ((d.rotation || []).length) h += '<p class="small mute">Rotation des cartes des matchs de Katana, en boucle : ' + d.rotation.map(x => esc(x) + (carteIndispo(x) ? ' (indisponible pour le moment)' : '')).join(' → ') + '. Chaque mercredi et samedi, début à ' + esc(heureLoc('0000-00-00T' + (d.heure || ''))) + '.</p>';
   h += '</div><div class="panel" id="ev-rappels">' + (RAP.html || '<p class="mute">Chargement…</p>') + '</div><div class="panel" id="ev-libres"><h2 style="margin-top:0">Matchs libres annoncés</h2>';
   const lib = d.libres || [];
   if (!lib.length) h += '<p class="mute">Aucun match libre annoncé.' + (PARAM.matchs_libres_ouverts === true ? '' : ' Les matchs libres ouvriront au lancement de la LEAGUE UV.') + '</p>';
   lib.forEach(c => {
     const per = x => x ? esc(matTxt(x.matricule) + ' ' + x.nom_gamer) : '—';
-    h += '<div class="card-l"><div class="t"><div><b>' + esc(jourTxt(c.debut)) + '</b><div class="small dim">L-' + c.id + ' · carte prévue : ' + esc(c.carte_prevue || 'au choix de l’organisateur') + '</div></div>' + badge('Libre', 'o') + '</div>'
+    h += '<div class="card-l"><div class="t"><div><b>' + esc(jourTxt(c.debut)) + '</b><div class="small dim">L-' + c.id + ' · carte prévue : ' + esc(c.carte_prevue || 'au choix de l’organisateur') + (carteIndispo(c.carte_prevue) ? ' (indisponible pour le moment : elle peut changer)' : '') + '</div></div>' + badge('Libre', 'o') + '</div>'
       + '<dl class="kv"><dt>Organisateur</dt><dd>' + per(c.organisateur) + '</dd><dt>Responsable HAAVK</dt><dd>' + per(c.haavk) + '</dd><dt>Responsable GTI</dt><dd>' + per(c.gti) + '</dd></dl>'
       + blocSalle(c.code, c.mot_de_passe, d.voit_code || c.moi_organisateur, c.salle_saisie, ouvertureTxt(c.debut, d.salle_ouverture_min));
     if (c.moi_organisateur && d.peut_participer) h += '<div class="grid-f"><div><label class="lab" for="evl-code-' + c.id + '">Code de la salle</label><input type="text" id="evl-code-' + c.id + '" value="' + esc(c.code || '') + '" maxlength="100" autocomplete="off"></div>'

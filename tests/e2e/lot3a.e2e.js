@@ -432,6 +432,32 @@ srv.listen(8765, async () => {
       await q.screenshot({ path: path.join(ICI, 'match-libre-carte-prevue.png'), fullPage: true });
       await c2.close();
     });
+    await etape('cartes disponibles : une carte décochée disparaît des choix, avertissements et message avec le motif (migration 0030)', async () => {
+      await p.goto('http://localhost:8765/#admin-parametres'); await p.waitForTimeout(900);
+      const n = await p.$$eval('#cartes-dispo input[data-carte]', l => l.length);
+      if (n !== 12 || await p.$('#p-cartes_indisponibles') || await p.$('#p-cartes_indisponibles_motif')) throw new Error(n + ' case(s) ou réglage en double');
+      await p.uncheck('#cartes-dispo input[data-carte="Seuil"]'); await p.fill('#cd-motif', 'Le jeu bug : certaines cartes ne démarrent pas.');
+      await p.click('[data-act="cartes-enregistrer"]'); await p.waitForTimeout(600);
+      const pr = await p.evaluate(() => window.FAUSSE_BASE.parametres.filter(x => x.cle.startsWith('cartes_indisponibles')).map(x => x.cle + '=' + x.valeur).join(' | '));
+      if (pr !== 'cartes_indisponibles=Seuil | cartes_indisponibles_motif=Le jeu bug : certaines cartes ne démarrent pas.') throw new Error(pr);
+      await p.goto('http://localhost:8765/#admin-creneaux'); await p.waitForTimeout(900);
+      if (!/La carte prévue \(Seuil\) est indisponible pour le moment : l’organisateur a reçu une notification/.test(await p.textContent('#cr-liste'))) throw new Error('avertissement absent');
+      const o = await p.$$eval('#cr-c-701 option', l => l.map(x => x.textContent));
+      if (o.length !== 13 || o.indexOf('Seuil (indisponible)') !== 1 || o.filter(x => /Seuil/.test(x)).length !== 1) throw new Error(o.join(', '));
+      const autre = await p.$$eval('#cr-c-702 option', l => l.map(x => x.value)).catch(() => null);
+      if (autre && autre.indexOf('Seuil') >= 0) throw new Error('Seuil proposé sur un autre match');
+      await p.goto('http://localhost:8765/#evenements'); await p.waitForTimeout(900);
+      if (!/Certaines cartes sont indisponibles pour le moment : Seuil\. Motif : Le jeu bug/.test(await p.textContent('#ev-ligue'))) throw new Error('message absent : ' + (await p.textContent('#ev-ligue')).slice(0, 200));
+      await p.goto('http://localhost:8765/#reglement'); await p.waitForTimeout(400);
+      if (!/sautée dans la rotation.*Certaines cartes sont indisponibles pour le moment : Seuil/.test(await p.textContent('[data-view="reglement"]'))) throw new Error('règlement');
+      await p.goto('http://localhost:8765/#admin-parametres'); await p.waitForTimeout(900);
+      if (await p.isChecked('#cartes-dispo input[data-carte="Seuil"]')) throw new Error('case non gardée');
+      await p.check('#cartes-dispo input[data-carte="Seuil"]'); await p.fill('#cd-motif', ''); await p.click('[data-act="cartes-enregistrer"]'); await p.waitForTimeout(600);
+      if ((await p.evaluate(() => window.FAUSSE_BASE.parametres.find(x => x.cle === 'cartes_indisponibles').valeur)) !== '') throw new Error('non remis');
+      await p.goto('http://localhost:8765/#evenements'); await p.waitForTimeout(900);
+      if (/indisponibles pour le moment/.test(await p.textContent('#ev-ligue'))) throw new Error('message resté');
+      await p.goto('http://localhost:8765/#admin-creneaux'); await p.waitForTimeout(900);   // page attendue par l'étape suivante
+    });
     await etape('Mon compte de Katana (administrateur relié à DFMM-6, hors concours) : dossier filtré, sans démarches ni effacement, matchs libres', async () => {
       // Décision de Katana du 29/11/2026 (étape G, choix A). Fenêtre où l'administrateur est connecté (pas de faux-membre).
       const c3 = await b.newContext();
