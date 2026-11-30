@@ -223,6 +223,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green);b
 .choix label:has(input:checked){border-color:var(--green);background:var(--greenbg)}
 .coche{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer}
 .coche input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--green)}
+.cartes-dispo>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cartes-dispo>summary::-webkit-details-marker{display:none}
+.cartes-dispo[open] .ouv,.cartes-dispo:not([open]) .fer{display:none}
+.cd-table{width:100%;margin:8px 0}.cd-table td:last-child,.cd-table th:last-child{text-align:center;width:90px}
+.cd-table input{width:22px;height:22px;accent-color:var(--green);cursor:pointer}
 input[type=radio]{accent-color:var(--green);width:18px;height:18px}
 .grid-f{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 .err{color:#FF8A86;font-size:14px;margin-top:4px}
@@ -2014,20 +2019,23 @@ TAB.parametres = {
   body: () => {
     if (!PARAMS.length) return note('Paramètres introuvables : la migration 0001 n’a pas encore été exécutée dans Supabase.', 'r');
     const sections = PARAMS.map(p => p.section).filter((x, i, a) => a.indexOf(x) === i);
-    return note('Chaque changement s’applique tout de suite et reste dans l’historique.') + panneauCartes() + sections.map(sec => '<div class="panel"><h3>' + esc(sec) + '</h3><div class="scroll"><table><tbody>' + PARAMS.filter(p => p.section === sec && PARAMS_CARTES.indexOf(p.cle) < 0).map(p => '<tr><td>' + esc(p.libelle) + '</td><td style="min-width:140px">' + champParam(p) + '</td><td><button class="btn sm" type="button" data-act="param-enregistrer" data-k="' + esc(p.cle) + '">Enregistrer</button></td></tr>').join('') + '</tbody></table></div></div>').join('') + '<div class="panel"><h3>Derniers changements</h3><div id="param-hist" class="mute small">Chargement…</div></div>';
+    return note('Chaque changement s’applique tout de suite et reste dans l’historique.') + (PARAMS.some(p => p.cle === 'cartes_indisponibles') ? '' : note('Cartes disponibles : la migration 0030 n’a pas encore été exécutée dans Supabase.', 'a')) + sections.map(sec => '<div class="panel"><h3>' + esc(sec) + '</h3><div class="scroll"><table><tbody>' + PARAMS.filter(p => p.section === sec && p.cle !== 'cartes_indisponibles_motif').map(p => p.cle === 'cartes_indisponibles' ? ligneCartes() : '<tr><td>' + esc(p.libelle) + '</td><td style="min-width:140px">' + champParam(p) + '</td><td><button class="btn sm" type="button" data-act="param-enregistrer" data-k="' + esc(p.cle) + '">Enregistrer</button></td></tr>').join('') + '</tbody></table></div></div>').join('') + '<div class="panel"><h3>Derniers changements</h3><div id="param-hist" class="mute small">Chargement…</div></div>';
   }
 };
-// Cartes disponibles (migration 0030) : une case par carte du jeu (cochée = jouable) et un motif facultatif.
-// Ces deux réglages se changent ici, pas dans le tableau des paramètres.
-const PARAMS_CARTES = ['cartes_indisponibles', 'cartes_indisponibles_motif'];
-function panneauCartes() {
-  if (!PARAMS.some(p => p.cle === 'cartes_indisponibles')) return note('Cartes disponibles : la migration 0030 n’a pas encore été exécutée dans Supabase.', 'a');
+// Cartes disponibles (migration 0030) : une ligne « Cartes disponibles » dans la section Matchs, avec un bouton
+// « Ouvrir » qui déroule le tableau des cartes du jeu, une case par carte (cochée = jouable), et un motif facultatif.
+// Ces deux réglages se changent ici, jamais en texte séparé par des virgules.
+function resumeCartes() { const n = cartesLibres().length, d = n - cartesIndispo().length; return d + ' disponible' + (d > 1 ? 's' : '') + ' sur ' + n; }
+function ligneCartes() {
   const ind = cartesIndispo();
-  return '<div class="panel" id="cartes-dispo"><h3>Cartes disponibles</h3><p class="small mute">Cochez les cartes jouables. Une carte décochée est sautée dans la rotation des matchs de Katana (les dates à venir sont recalculées tout de suite) et ne peut plus être choisie pour un match libre. L’organisateur d’un match libre déjà déclaré sur cette carte reçoit une notification pour la changer.</p>'
-    + cartesLibres().map((c, i) => '<label class="coche"><input type="checkbox" id="cd-' + i + '" data-carte="' + esc(c) + '"' + (ind.indexOf(c) < 0 ? ' checked' : '') + '><span>' + esc(c) + '</span></label>').join('')
+  return '<tr><td colspan="3"><details id="cartes-dispo" class="cartes-dispo"><summary><b>Cartes disponibles</b> <span class="small mute" id="cd-resume">(' + resumeCartes() + ')</span> <span class="btn sm"><span class="ouv">Ouvrir</span><span class="fer">Fermer</span></span></summary>'
+    + '<p class="small mute">Cochez les cartes jouables, puis « Enregistrer les cartes ». Une carte décochée est sautée dans la rotation des matchs de Katana (les dates à venir sont recalculées tout de suite) et ne peut plus être choisie pour un match libre. L’organisateur d’un match libre déjà déclaré sur cette carte reçoit une notification pour la changer.</p>'
+    + '<table class="cd-table"><thead><tr><th>Carte</th><th>Disponible</th></tr></thead><tbody>'
+    + cartesLibres().map((c, i) => '<tr><td><label for="cd-' + i + '">' + esc(c) + '</label></td><td><input type="checkbox" id="cd-' + i + '" data-carte="' + esc(c) + '"' + (ind.indexOf(c) < 0 ? ' checked' : '') + '></td></tr>').join('')
+    + '</tbody></table>'
     + '<label class="lab" for="cd-motif">Motif (facultatif, affiché sur le site)</label><input type="text" id="cd-motif" maxlength="200" value="' + esc(PARAM.cartes_indisponibles_motif || '') + '" placeholder="Exemple : le jeu bug, certaines cartes ne démarrent pas.">'
     + '<div class="row-btns"><button class="btn sm" type="button" data-act="cartes-enregistrer">Enregistrer les cartes</button></div>'
-    + '<p class="small dim">La liste des cartes du jeu se change plus bas (Matchs, « Cartes du jeu »).</p></div>';
+    + '<p class="small dim">La liste des cartes qui existent dans le jeu est la ligne « Cartes du jeu » ci-dessus : à changer seulement si le jeu ajoute ou retire une carte.</p></details></td></tr>';
 }
 async function enregistrerCartes() {
   const ind = Array.from(document.querySelectorAll('#cartes-dispo input[data-carte]')).filter(x => !x.checked).map(x => x.dataset.carte);
@@ -2039,8 +2047,8 @@ async function enregistrerCartes() {
     if (!data || !data.length) { toast('Modification refusée : droits insuffisants.', true); return; }
     const p = PARAMS.find(x => x.cle === cle); if (p) p.valeur = data[0].valeur; PARAM[cle] = data[0].valeur;
   }
-  const n = cartesLibres().length - cartesIndispo().length;
-  toast('Cartes enregistrées : ' + n + ' disponible' + (n > 1 ? 's' : '') + ' sur ' + cartesLibres().length + '.');
+  toast('Cartes enregistrées : ' + resumeCartes() + '.');
+  const r = document.getElementById('cd-resume'); if (r) r.textContent = '(' + resumeCartes() + ')';
   afficherParamsTextes(); chargerHistorique();
 }
 async function enregistrerParam(cle) {
