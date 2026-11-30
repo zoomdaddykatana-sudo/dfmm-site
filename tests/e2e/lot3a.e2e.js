@@ -436,6 +436,9 @@ srv.listen(8765, async () => {
       await p.goto('http://localhost:8765/#admin-parametres'); await p.waitForTimeout(900);
       const n = await p.$$eval('#cartes-dispo input[data-carte]', l => l.length);
       if (n !== 12 || await p.$('#p-cartes_indisponibles') || await p.$('#p-cartes_indisponibles_motif')) throw new Error(n + ' case(s) ou réglage en double');
+      if (await p.isVisible('#cartes-dispo input[data-carte="Seuil"]')) throw new Error('tableau des cartes ouvert sans clic');
+      if (!/Cartes disponibles \(12 disponibles sur 12\) Ouvrir/.test((await p.textContent('#cartes-dispo summary')).replace(/\s+/g, ' ').replace('Fermer', '').trim())) throw new Error(await p.textContent('#cartes-dispo summary'));
+      await p.click('#cartes-dispo summary');
       await p.uncheck('#cartes-dispo input[data-carte="Seuil"]'); await p.fill('#cd-motif', 'Le jeu bug : certaines cartes ne démarrent pas.');
       await p.click('[data-act="cartes-enregistrer"]'); await p.waitForTimeout(600);
       const pr = await p.evaluate(() => window.FAUSSE_BASE.parametres.filter(x => x.cle.startsWith('cartes_indisponibles')).map(x => x.cle + '=' + x.valeur).join(' | '));
@@ -451,6 +454,8 @@ srv.listen(8765, async () => {
       await p.goto('http://localhost:8765/#reglement'); await p.waitForTimeout(400);
       if (!/sautée dans la rotation.*Certaines cartes sont indisponibles pour le moment : Seuil/.test(await p.textContent('[data-view="reglement"]'))) throw new Error('règlement');
       await p.goto('http://localhost:8765/#admin-parametres'); await p.waitForTimeout(900);
+      if (!/11 disponibles sur 12/.test(await p.textContent('#cd-resume'))) throw new Error(await p.textContent('#cd-resume'));
+      await p.click('#cartes-dispo summary');
       if (await p.isChecked('#cartes-dispo input[data-carte="Seuil"]')) throw new Error('case non gardée');
       await p.check('#cartes-dispo input[data-carte="Seuil"]'); await p.fill('#cd-motif', ''); await p.click('[data-act="cartes-enregistrer"]'); await p.waitForTimeout(600);
       if ((await p.evaluate(() => window.FAUSSE_BASE.parametres.find(x => x.cle === 'cartes_indisponibles').valeur)) !== '') throw new Error('non remis');
