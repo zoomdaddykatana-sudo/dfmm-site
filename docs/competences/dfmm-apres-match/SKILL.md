@@ -1,6 +1,6 @@
 ---
 name: "dfmm-apres-match"
-description: "Après un match de la LEAGUE UV (Delta Force Mobile) : lit les captures de fin de match au format du site DFMM, fait les contrôles rapides, calcule les performances remarquables, écrit les titres et le texte (malgache puis français) et prépare la publication Facebook (ligne du tableur « File de publication » en Brouillon, avec l'affiche). Ne valide jamais le match."
+description: "Après un match de la LEAGUE UV (Delta Force Mobile) : lit les captures de fin de match au format du site DFMM, fait les contrôles rapides, calcule les performances remarquables, écrit les titres et le texte (malgache puis français) et fait l'affiche du match (pseudos et titres) et prépare la publication Facebook (ligne du tableur « File de publication » en Brouillon). Ne valide jamais le match."
 ---
 
 # DFMM — Après un match de la LEAGUE UV
@@ -99,15 +99,20 @@ Toujours faire cette étape, sauf si la lecture n'est pas lisible.
 
 Avec les connecteurs Google Drive et Google Sheets. La publication est de **catégorie B** : elle part seulement quand Katana passe la ligne en « Validé ».
 
-1. Ouvrir le tableur Drive « File de publication » (Drive DFMM > 01 Publications). Colonnes : A Date et heure de publication | B Catégorie | C Type | D Texte de la publication | E Lien de l'affiche | F Statut | G Lien de la publication.
-2. **Ne jamais créer de doublon** : si une ligne existe déjà avec le type « Performances » et la date de ce match, la mettre à jour seulement si elle est encore en Brouillon ; sinon ne rien faire et le dire.
-3. Ajouter une ligne en bas :
+1. **Faire l'affiche du match** avec le script de la compétence `scripts/affiche_performances.py` (ne jamais dessiner l'affiche autrement) :
+   - écrire un fichier `donnees.json` : `{"date": "JJ/MM/AAAA", "jour": "Mercredi", "carte": "…", "joueurs": [{"pseudo": "…", "titre": "…"}]}` avec, pour chaque joueur distingué, son pseudo exact et son titre **en français** (le même que dans le texte, sans émoji). « jour » et « carte » sont facultatifs ; 8 joueurs au plus ;
+   - lancer `python3 scripts/affiche_performances.py donnees.json "Affiche performances JJ-MM.png"` ;
+   - montrer l'affiche à Katana. Le design est fixe (validé par Katana le 02/12/2026) : fond noir ; « LEAGUE UV » en grand et en vert ; « PERFORMANCES DU MATCH » en rouge ; la date en blanc ; une case par joueur avec son titre en rouge et son pseudo en blanc ; « DFMM Community · #LeagueUV » en blanc. Le script refuse une couleur pas assez visible sur le noir ;
+   - la ranger dans le dossier Drive « 01 Publications > Affiches (partagées par lien) » (connecteur Google Drive, type image/png, sans conversion). Si l'envoi est impossible, donner le fichier à Katana : « Télécharge l'affiche, puis mets-la dans Drive > 01 Publications > Affiches (partagées par lien) », puis lui demander le lien de l'affiche (Drive > clic droit sur l'affiche > Partager > Copier le lien) avant d'ajouter la ligne du tableur.
+2. Ouvrir le tableur Drive « File de publication » (Drive DFMM > 01 Publications). Colonnes : A Date et heure de publication | B Catégorie | C Type | D Texte de la publication | E Lien de l'affiche | F Statut | G Lien de la publication.
+3. **Ne jamais créer de doublon** : si une ligne existe déjà avec le type « Performances » et la date de ce match, la mettre à jour seulement si elle est encore en Brouillon ; sinon ne rien faire et le dire.
+4. Ajouter une ligne en bas :
    - A : `JJ/MM/AAAA 20:00`, le jour du match (texte simple, heure de Madagascar). Si cette heure est déjà passée : l'heure entière suivante ; après 20 h, le lendemain `08:00`.
    - B : `B` ; C : `Performances` ; D : le texte de l'étape 3 (malgache puis français).
-   - E : lien de l'affiche « Affiche performances.jpg » du dossier Drive « 01 Publications > Affiches (partagées par lien) » (lien de la forme https://drive.google.com/file/d/…/view). Sans affiche, Make ne publie rien : si elle est introuvable, le dire.
+   - E : lien de l'affiche du match « Affiche performances JJ-MM.png » rangée à l'étape 1 (lien de la forme https://drive.google.com/file/d/…/view). Sans affiche, Make ne publie rien : si elle est introuvable, le dire.
    - F : `Brouillon` ; G : vide.
-4. Relire la ligne ajoutée dans le tableur (date, texte, lien, statut).
-5. Ajouter une entrée courte en bas du Google Doc « 00 Journal de liaison Claude (Projet ↔ Code) » : « [date] — Après-match (Claude) », avec Fait (match lu, nombre de joueurs distingués, ligne ajoutée en Brouillon) et À faire. Aucun pseudo, aucune donnée personnelle, aucun UID.
+5. Relire la ligne ajoutée dans le tableur (date, texte, lien, statut).
+6. Ajouter une entrée courte en bas du Google Doc « 00 Journal de liaison Claude (Projet ↔ Code) » : « [date] — Après-match (Claude) », avec Fait (match lu, nombre de joueurs distingués, ligne ajoutée en Brouillon) et À faire. Aucun pseudo, aucune donnée personnelle, aucun UID.
 
 Sans les connecteurs Google : donner le texte prêt à copier et dire à Katana où le coller (nouvelle ligne du tableur, colonnes comme ci-dessus).
 
@@ -117,4 +122,4 @@ Terminer toujours par ces 3 gestes, numérotés :
 
 1. « Copie le bloc de l'étape 1, puis colle-le dans le site : Administration > Matchs > ouvre le match > case « Réponse de claude.ai » > bouton « Lire la réponse ». »
 2. « Regarde les vérifications du match, puis clique sur Valider si tout est bon (ou pose l'exception expliquée plus haut). »
-3. « Relis le texte des performances (surtout le malgache) dans le tableur « File de publication », puis passe la ligne en Validé. Make la publiera à l'heure prévue. Publication de catégorie B : ne la valide que si le match est validé dans le site. »
+3. « Regarde l'affiche, puis relis le texte des performances (surtout le malgache) dans le tableur « File de publication », puis passe la ligne en Validé. Make la publiera à l'heure prévue. Publication de catégorie B : ne la valide que si le match est validé dans le site. »
