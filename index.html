@@ -2858,7 +2858,7 @@ function boutonException(x) {
 }
 function formException(x) {
   return '<div class="exc-f"><label class="lab" for="exc-motif">Motif de l’exception (obligatoire, visible par vous seul)</label>'
-    + '<textarea id="exc-motif" rows="2" maxlength="1000" placeholder="Par exemple : le jeu affiche l’heure de début du match, pas l’heure de fin"></textarea>'
+    + '<textarea id="exc-motif" rows="2" maxlength="1000" placeholder="Par exemple : après un problème de réseau, le jeu affiche l’heure de début du match au lieu de l’heure de fin"></textarea>'
     + '<div class="row-btns"><button class="btn sm" type="button" data-act="ed-exc-ok" data-cle="' + esc(x.cle) + '">Enregistrer l’exception</button><button class="btn sm ghost" type="button" data-act="ed-exc-fermer">Fermer</button></div>'
     + '<p class="err small" id="exc-err" role="alert"></p></div>';
 }
