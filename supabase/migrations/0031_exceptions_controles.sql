@@ -1,7 +1,7 @@
 -- =====================================================================
 -- LEAGUE UV — DFMM · Exceptions sur les contrôles d'un match · migration 0031
 -- Décision de Katana du 02/12/2026 : dans l'éditeur d'un match, chaque ligne des vérifications a un bouton
--- « Exception » ; un motif est obligatoire ; la ligne ne bloque plus la validation ; « Annuler l'exception » revient
+-- « Exception » (sauf l'heure de fin et l'écart entre les factions, « sans exception » confirmé par Katana) ; un motif est obligatoire ; la ligne ne bloque plus la validation ; « Annuler l'exception » revient
 -- en arrière. Seul l'administrateur voit les exceptions et leurs motifs (rien n'est public).
 -- Cause : l'historique du jeu montre l'heure de DÉBUT du match, pas celle de fin ; une capture envoyée
 -- normalement paraissait donc en retard.
@@ -19,7 +19,7 @@ begin;
 create table public.matchs_exceptions (
   id       bigint generated always as identity primary key,
   match_id bigint not null references public.matchs (id) on delete cascade,
-  critere  text not null check (critere ~ '^[a-z_]{1,40}$' and critere <> 'fin'),
+  critere  text not null check (critere ~ '^[a-z_]{1,40}$' and critere not in ('fin', 'ecart')),
   motif    text not null check (length(trim(motif)) between 1 and 1000),
   cree_le  timestamptz not null default now(),
   cree_par uuid default auth.uid(),
@@ -31,7 +31,8 @@ grant select on public.matchs_exceptions to authenticated;
 create policy "admin lit" on public.matchs_exceptions for select to authenticated using ((select public.est_admin()));
 grant select, insert, update, delete on public.matchs_exceptions to service_role;
 
--- Pose (ou remplace) l'exception d'un critère. L'heure de fin ne peut pas en recevoir : elle sert à tous les calculs.
+-- Pose (ou remplace) l'exception d'un critère. L'heure de fin (elle sert à tous les calculs) et l'écart entre les factions
+-- (« jamais plus d'un joueur d'écart, sans exception ») ne peuvent pas en recevoir.
 create function public.poser_exception_match(p_match bigint, p_critere text, p_motif text) returns void
 language plpgsql security definer set search_path = ''
 as $$
@@ -43,6 +44,7 @@ begin
   if v_st not in ('brouillon', 'attente') then raise exception 'Exception possible seulement sur un brouillon ou un match en attente.'; end if;
   if v_c !~ '^[a-z_]{1,40}$' then raise exception 'Critère inconnu.'; end if;
   if v_c = 'fin' then raise exception 'L''heure de fin ne peut pas recevoir d''exception : corrigez-la.'; end if;
+  if v_c = 'ecart' then raise exception 'L''écart entre les factions ne peut pas recevoir d''exception (jamais plus d''un joueur d''écart).'; end if;
   if v_motif is null then raise exception 'Le motif est obligatoire.'; end if;
   if length(v_motif) > 1000 then raise exception 'Motif trop long (1000 caractères au plus).'; end if;
   insert into public.matchs_exceptions (match_id, critere, motif) values (p_match, v_c, v_motif)

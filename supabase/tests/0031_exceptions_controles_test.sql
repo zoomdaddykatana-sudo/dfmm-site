@@ -83,12 +83,15 @@ begin
   insert into resultats (test, ok, detail) values ('Deuxième pose : motif remplacé, pas de doublon', n = 1 and t = 'Motif corrigé', n || ' ligne(s), ' || t);
   select count(*) into n from public.journal where objet = 'M-' || mk and decision = 'Exception accordée : delai';
   insert into resultats (test, ok, detail) values ('Journal : 2 poses notées', n = 2, n || ' ligne(s)');
-  begin perform public.poser_exception_match(mk, 'ecart', '   ');
+  begin perform public.poser_exception_match(mk, 'stats', '   ');
     insert into resultats (test, ok, detail) values ('Motif vide : refusé', false, 'accepté');
   exception when raise_exception then insert into resultats (test, ok, detail) values ('Motif vide : refusé', sqlerrm like '%motif est obligatoire%', sqlerrm); end;
   begin perform public.poser_exception_match(mk, 'fin', 'x');
     insert into resultats (test, ok, detail) values ('Heure de fin : refusée', false, 'accepté');
   exception when raise_exception then insert into resultats (test, ok, detail) values ('Heure de fin : refusée', sqlerrm like '%heure de fin%', sqlerrm); end;
+  begin perform public.poser_exception_match(mk, 'ecart', 'x');
+    insert into resultats (test, ok, detail) values ('Écart des factions : refusé', false, 'accepté');
+  exception when raise_exception then insert into resultats (test, ok, detail) values ('Écart des factions : refusé', sqlerrm like '%écart%', sqlerrm); end;
   begin perform public.poser_exception_match(mk, 'Délai; drop', 'x');
     insert into resultats (test, ok, detail) values ('Critère mal formé : refusé', false, 'accepté');
   exception when raise_exception then insert into resultats (test, ok, detail) values ('Critère mal formé : refusé', sqlerrm like '%inconnu%', sqlerrm); end;
@@ -113,7 +116,7 @@ end $$;
 reset role;
 
 -- ---------- 4. Membre : ne voit pas les exceptions ----------
-insert into public.matchs_exceptions (match_id, critere, motif) values ((select id from ids where nom = 'MK'), 'ecart', 'secret');
+insert into public.matchs_exceptions (match_id, critere, motif) values ((select id from ids where nom = 'MK'), 'stats', 'secret');
 select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-4000-8000-0000000031a1"}', true),
        set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-0000000031a1', true);
 set local role authenticated;

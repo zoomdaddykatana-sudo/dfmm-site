@@ -2848,9 +2848,10 @@ function majControles() {
   const b = $('#ed-valider'); if (b) b.disabled = !!echec;
 }
 // Exceptions (décision de Katana du 02/12/2026) : un bouton à droite de chaque ligne des vérifications, motif obligatoire,
-// enregistré dans la base (matchs_exceptions, administrateur seul) ; l'heure de fin n'en reçoit pas (indispensable aux calculs).
+// enregistré dans la base (matchs_exceptions, administrateur seul) ; ni l'heure de fin (indispensable aux calculs) ni l'écart
+// entre les factions (« sans exception », confirmé le 02/12/2026) n'en reçoivent.
 function boutonException(x) {
-  if (x.cle === 'fin' || ED.lock) return '';
+  if (L.SANS_EXCEPTION.indexOf(x.cle) >= 0 || ED.lock) return '';
   if (x.exception) return '<button class="btn sm ghost" type="button" data-act="ed-exc-retirer" data-cle="' + esc(x.cle) + '">Annuler l’exception</button>';
   if (UI.excOuverte === x.cle) return '';
   return '<button class="btn sm ghost" type="button" data-act="ed-exc" data-cle="' + esc(x.cle) + '"' + (ED.dbid ? '' : ' disabled title="Enregistrez d’abord le match"') + '>Exception</button>';
@@ -2908,7 +2909,13 @@ function surSaisieEditeur(e) {
       $('#res-' + i).innerHTML = resCell(l, false);
     } else if (f === 'pseudo') { l.pseudo = el.value; if (l.res !== 'manuel' && l.res !== 'non inscrit confirmé') { resoudreLigne(l); $('#res-' + i).innerHTML = resCell(l, false); } }
     else if (f === 'faction') l.faction = el.value;
-    else l[f] = el.value === '' ? '' : Number(el.value);
+    else {
+      const nv = el.value === '' ? '' : Number(el.value);
+      // Déjà pris en compte à la frappe : ne pas redessiner les contrôles quand le champ perd la main
+      // (sinon le premier clic sur un bouton des contrôles, par exemple « Exception », serait perdu).
+      if (e.type === 'change' && l[f] === nv) return;
+      l[f] = nv;
+    }
     ED.modifie = true; majControles(); return;
   }
   const id = el.id;

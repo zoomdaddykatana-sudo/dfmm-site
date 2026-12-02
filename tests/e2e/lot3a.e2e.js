@@ -133,22 +133,28 @@ srv.listen(8765, async () => {
     });
     await etape('exception (décision du 02/12/2026) : motif obligatoire, la ligne ne bloque plus, puis annulation', async () => {
       const nb = await p.$$eval('#ed-criteres li', x => x.length), btn = await p.$$eval('#ed-criteres [data-act="ed-exc"]', x => x.length);
-      if (btn !== nb - 1) throw new Error(btn + ' boutons Exception pour ' + nb + ' lignes (toutes sauf l’heure de fin)');
+      if (btn !== nb - 2) throw new Error(btn + ' boutons Exception pour ' + nb + ' lignes (toutes sauf l’heure de fin et l’écart)');
       if (await p.$('#ed-criteres li[data-cle="fin"] [data-act="ed-exc"]')) throw new Error('bouton sur l’heure de fin');
-      await p.click('#ed-criteres li[data-cle="ecart"] [data-act="ed-exc"]'); await p.waitForTimeout(100);
+      if (await p.$('#ed-criteres li[data-cle="ecart"] [data-act="ed-exc"]')) throw new Error('bouton sur l’écart (sans exception)');
+      // L'écart de 3 reste bloquant ; on le corrige, puis on vide une statistique pour essayer le bouton.
+      await p.selectOption('tr[data-i="9"] select[data-f="faction"]', 'HAAVK'); await p.waitForTimeout(200);
+      const avant = await p.inputValue('tr[data-i="0"] input[data-f="score"]');
+      await p.fill('tr[data-i="0"] input[data-f="score"]', ''); await p.dispatchEvent('tr[data-i="0"] input[data-f="score"]', 'input'); await p.waitForTimeout(200);
+      if (!(await p.isDisabled('#ed-valider'))) throw new Error('statistique manquante non bloquante');
+      await p.click('#ed-criteres li[data-cle="stats"] [data-act="ed-exc"]'); await p.waitForTimeout(100);
       await p.click('[data-act="ed-exc-ok"]'); await p.waitForTimeout(200);
       if (!/motif/.test(await p.textContent('#exc-err'))) throw new Error('motif vide accepté');
       await p.fill('#exc-motif', 'Essai : joueur parti avant la fin'); await p.click('[data-act="ed-exc-ok"]'); await p.waitForTimeout(500);
-      const li = await p.textContent('#ed-criteres li[data-cle="ecart"]');
+      const li = await p.textContent('#ed-criteres li[data-cle="stats"]');
       if (!/Exception : Essai : joueur parti avant la fin/.test(li)) throw new Error(li);
-      if (!(await p.$('#ed-criteres li.x[data-cle="ecart"]'))) throw new Error('ligne non marquée « exception »');
+      if (!(await p.$('#ed-criteres li.x[data-cle="stats"]'))) throw new Error('ligne non marquée « exception »');
       if (await p.isDisabled('#ed-valider')) throw new Error('validation encore bloquée');
-      if (!(await p.evaluate(() => (window.FAUSSE_BASE.matchs_exceptions || []).some(x => x.critere === 'ecart')))) throw new Error('exception non enregistrée');
+      if (!(await p.evaluate(() => (window.FAUSSE_BASE.matchs_exceptions || []).some(x => x.critere === 'stats')))) throw new Error('exception non enregistrée');
       await p.locator('#ed-ctrl').screenshot({ path: path.join(ICI, 'exception.png') });
-      await p.click('#ed-criteres li[data-cle="ecart"] [data-act="ed-exc-retirer"]'); await p.waitForTimeout(500);
+      await p.click('#ed-criteres li[data-cle="stats"] [data-act="ed-exc-retirer"]'); await p.waitForTimeout(500);
       if (!(await p.isDisabled('#ed-valider'))) throw new Error('validation possible après l’annulation');
-      if (!(await p.$('#ed-criteres li.b[data-cle="ecart"] [data-act="ed-exc"]'))) throw new Error('ligne non redevenue bloquante');
-      await p.selectOption('tr[data-i="9"] select[data-f="faction"]', 'HAAVK'); await p.waitForTimeout(200);
+      if (!(await p.$('#ed-criteres li.b[data-cle="stats"] [data-act="ed-exc"]'))) throw new Error('ligne non redevenue bloquante');
+      await p.fill('tr[data-i="0"] input[data-f="score"]', avant); await p.dispatchEvent('tr[data-i="0"] input[data-f="score"]', 'input'); await p.waitForTimeout(200);
       if (await p.$('[data-act="ed-motif-auto"]')) throw new Error('bouton du motif encore là');
     });
     await etape('valider le match', async () => {

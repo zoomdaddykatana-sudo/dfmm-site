@@ -85,6 +85,7 @@
       const m = DB.matchs.find(x => x.id === p.p_match); if (!m) throw new Error('Match introuvable.');
       if (!['brouillon', 'attente'].includes(m.statut)) throw new Error('Exception possible seulement sur un brouillon ou un match en attente.');
       if (p.p_critere === 'fin') throw new Error('L’heure de fin ne peut pas recevoir d’exception : corrigez-la.');
+      if (p.p_critere === 'ecart') throw new Error('L’écart entre les factions ne peut pas recevoir d’exception (jamais plus d’un joueur d’écart).');
       if (!String(p.p_motif || '').trim()) throw new Error('Le motif est obligatoire.');
       DB.matchs_exceptions = (DB.matchs_exceptions || []).filter(x => !(x.match_id === m.id && x.critere === p.p_critere));
       DB.matchs_exceptions.push({ id: ++seq, match_id: m.id, critere: p.p_critere, motif: String(p.p_motif).trim(), cree_le: iso() });

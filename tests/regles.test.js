@@ -123,15 +123,19 @@ test('exceptions (décision du 02/12/2026) : un critère non rempli couvert par 
   assert.deepEqual(c1.bloquants, []);
   const d = c1.criteres.find(x => x.cle === 'delai');
   assert.equal(d.etat, 'exception'); assert.equal(d.exception.motif, exc.delai.motif);
-  // Écart de factions, participants, fin hors plage (attente) : chacun levé par sa propre exception, pas par une autre.
+  // Participants, fin hors plage (attente) : chacun levé par sa propre exception, pas par une autre.
+  // Écart entre les factions : jamais d'exception (« sans exception », confirmé par Katana le 02/12/2026).
   const m = match(15, 15, { statut: 'Brouillon' }); m.lignes[1].faction = 'HAAVK';
-  assert.equal(L.controlesMatch(Object.assign({}, m, { exceptions: { ecart: { motif: 'x' } } }), ctxAvec(16), SAISON, R).bloquants.length, 1);
-  assert.deepEqual(L.controlesMatch(Object.assign({}, m, { exceptions: { ecart: { motif: 'x' }, participants: { motif: 'y' } } }), ctxAvec(16), SAISON, R).bloquants, []);
+  assert.equal(L.controlesMatch(Object.assign({}, m, { exceptions: { participants: { motif: 'y' } } }), ctxAvec(16), SAISON, R).bloquants.length, 1);
+  const cE = L.controlesMatch(Object.assign({}, m, { exceptions: { ecart: { motif: 'x' }, participants: { motif: 'y' } } }), ctxAvec(16), SAISON, R);
+  assert.equal(cE.bloquants.length, 1); assert.match(cE.bloquants[0], /Écart/);
+  assert.equal(cE.criteres.find(x => x.cle === 'ecart').etat, 'non'); assert.equal(cE.criteres.find(x => x.cle === 'participants').etat, 'exception');
+  assert.deepEqual(L.SANS_EXCEPTION, ['fin', 'ecart']);
   const hors = match(16, 8, { statut: 'Brouillon', fin: '2026-11-21T16:30', debut_annonce: '2026-11-21T15:00' });
   assert.match(L.controlesMatch(hors, ctxAvec(16), SAISON, R).attente.join(), /en attente/);
   assert.deepEqual(L.controlesMatch(Object.assign({}, hors, { exceptions: { plage: { motif: 'x' } } }), ctxAvec(16), SAISON, R).attente, []);
   // Une exception sur un critère rempli ne change rien ; l'heure de fin manquante reste toujours bloquante.
-  assert.equal(L.controlesMatch(match(16, 8, { exceptions: { ecart: { motif: 'x' } } }), ctxAvec(16), SAISON, R).criteres.find(x => x.cle === 'ecart').etat, 'ok');
+  assert.equal(L.controlesMatch(match(16, 8, { exceptions: { stats: { motif: 'x' } } }), ctxAvec(16), SAISON, R).criteres.find(x => x.cle === 'stats').etat, 'ok');
   const sansFin = L.controlesMatch(match(16, 8, { fin: '', exceptions: { fin: { motif: 'x' } } }), ctxAvec(16), SAISON, R);
   assert.match(sansFin.bloquants.join(), /fin du match manquantes/);
   assert.equal(sansFin.criteres.find(x => x.cle === 'fin').etat, 'non');

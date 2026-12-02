@@ -219,13 +219,15 @@ var L = (function () {
   // criteres : liste complète des critères, chacun { cle, nom, etat: 'ok' | 'non' | 'attente' | 'alerte' | 'exception' | 'sans_objet',
   // detail, exception }. Exceptions (décision de Katana du 02/12/2026) : match.exceptions = { cle: { motif, le } }, posées par
   // l'administrateur avec un motif obligatoire ; un critère non rempli mais couvert par une exception ne bloque plus.
-  // Toutes les lignes peuvent recevoir une exception, sauf l'heure de fin (indispensable à tous les calculs).
+  // Toutes les lignes peuvent recevoir une exception, sauf SANS_EXCEPTION : l'heure de fin (indispensable à tous les calculs)
+  // et l'écart entre les factions (« jamais plus d'un joueur d'écart, sans exception », confirmé par Katana le 02/12/2026).
+  var SANS_EXCEPTION = ['fin', 'ecart'];
   function controlesMatch(match, ctx, saison, R) {
     var EXC = match.exceptions || {};
     var Bk = [], Ak = [], W = [], C = [];
     var bloq = function (cle, msg) { Bk.push([cle, msg]); }, att = function (cle, msg) { Ak.push([cle, msg]); };
     var crit = function (cle, nom, etat, detail) {
-      var e = cle === 'fin' ? null : (EXC[cle] || null);
+      var e = SANS_EXCEPTION.indexOf(cle) >= 0 ? null : (EXC[cle] || null);
       C.push({ cle: cle, nom: nom, etat: e && (etat === 'non' || etat === 'attente' || etat === 'alerte') ? 'exception' : etat, detail: detail || '', exception: e });
     };
     var lignes = match.lignes || [];
@@ -332,8 +334,8 @@ var L = (function () {
       if (bK2 && validDT(match.fin)) crit('plage', nomK, match.fin < bK2.deb || match.fin > bK2.fin ? 'attente' : 'ok', bK2.deb.replace('T', ' ') + ' → ' + bK2.fin.replace('T', ' '));
       else crit('plage', nomK, 'sans_objet', bK2 ? 'heure de fin manquante' : 'début annoncé manquant');
     }
-    // Exceptions : un critère couvert ne bloque plus (l'heure de fin manquante reste bloquante).
-    var libre = function (x) { return x[0] === 'fin' || !EXC[x[0]]; }, msg = function (x) { return x[1]; };
+    // Exceptions : un critère couvert ne bloque plus (heure de fin et écart des factions : jamais d'exception).
+    var libre = function (x) { return SANS_EXCEPTION.indexOf(x[0]) >= 0 || !EXC[x[0]]; }, msg = function (x) { return x[1]; };
     var B = Bk.filter(libre).map(msg), A = Ak.filter(libre).map(msg);
     return { bloquants: B, attente: A, alertes: W, criteres: C, total: total, h: h, g: g, membres: membres, requis: requis };
   }
@@ -769,7 +771,7 @@ var L = (function () {
     addDays: addDays, addMinutes: addMinutes, diffMinutes: diffMinutes, dow: dow,
     inPeriods: inPeriods, suspendedAt: suspendedAt, statutAffiche: statutAffiche,
     normUid: normUid, uidValide: uidValide,
-    normPseudo: normPseudo, lev: lev, resoudre: resoudre, ligneCompte: ligneCompte, membresRequis: membresRequis, seuilMembres: seuilMembres,
+    SANS_EXCEPTION: SANS_EXCEPTION, normPseudo: normPseudo, lev: lev, resoudre: resoudre, ligneCompte: ligneCompte, membresRequis: membresRequis, seuilMembres: seuilMembres,
     bornesCreneau: bornesCreneau, controlesMatch: controlesMatch, motifDepuisControles: motifDepuisControles, verifierLecture: verifierLecture, comparerLectures: comparerLectures, alertesPerformance: alertesPerformance,
     matchDansClassement: matchDansClassement, ligneDansClassement: ligneDansClassement,
     agreger: agreger, quantile: quantile, classer: classer, valeur: valeur, attribuerLots: attribuerLots, classementDepuisPublication: classementDepuisPublication,
