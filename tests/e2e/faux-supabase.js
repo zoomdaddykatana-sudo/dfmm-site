@@ -81,6 +81,24 @@
       (p.lignes || []).forEach((l, i) => { const c = l.compte_id ? DB.comptes_jeu.find(x => x.id === l.compte_id) : null; DB.match_lignes.push(Object.assign({ id: ++seq, match_id: m.id, rang: i + 1, membre_id: c ? c.membre_id : null }, l)); });
       return m.id;
     },
+    poser_exception_match: p => {
+      const m = DB.matchs.find(x => x.id === p.p_match); if (!m) throw new Error('Match introuvable.');
+      if (!['brouillon', 'attente'].includes(m.statut)) throw new Error('Exception possible seulement sur un brouillon ou un match en attente.');
+      if (p.p_critere === 'fin') throw new Error('L’heure de fin ne peut pas recevoir d’exception : corrigez-la.');
+      if (!String(p.p_motif || '').trim()) throw new Error('Le motif est obligatoire.');
+      DB.matchs_exceptions = (DB.matchs_exceptions || []).filter(x => !(x.match_id === m.id && x.critere === p.p_critere));
+      DB.matchs_exceptions.push({ id: ++seq, match_id: m.id, critere: p.p_critere, motif: String(p.p_motif).trim(), cree_le: iso() });
+      DB.journal.push({ id: ++seq, type: 'Match', objet: 'M-' + m.id, decision: 'Exception accordée : ' + p.p_critere, motif: p.p_motif, date: iso() });
+      return null;
+    },
+    retirer_exception_match: p => {
+      const m = DB.matchs.find(x => x.id === p.p_match); if (!m) throw new Error('Match introuvable.');
+      if (!['brouillon', 'attente'].includes(m.statut)) throw new Error('Exception modifiable seulement sur un brouillon ou un match en attente.');
+      const n = (DB.matchs_exceptions || []).length;
+      DB.matchs_exceptions = (DB.matchs_exceptions || []).filter(x => !(x.match_id === m.id && x.critere === p.p_critere));
+      if (DB.matchs_exceptions.length === n) throw new Error('Aucune exception sur ce critère.');
+      return null;
+    },
     decider_match: p => {
       const m = DB.matchs.find(x => x.id === p.p_match);
       const caps = DB.captures.filter(c => c.match_id === m.id);

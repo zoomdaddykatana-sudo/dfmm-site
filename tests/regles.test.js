@@ -112,6 +112,49 @@ test('match libre : fin dans l’heure qui suit l’heure annoncée, sinon en at
   const tard = L.controlesMatch(match(16, 8, { type: 'Libre', creneau_id: 'L1', fin: '2026-11-21T16:01', envoi: '2026-11-21T16:05' }), ctx, SAISON, R);
   assert.deepEqual(tard.bloquants, []); assert.match(tard.attente.join(), /en attente/);
 });
+test('exceptions (décision du 02/12/2026) : un critère non rempli couvert par une exception ne bloque plus', () => {
+  // Cas réel : l'historique du jeu montre l'heure de début ; capture envoyée 35 min après cette heure.
+  const tard = match(16, 8, { statut: 'Brouillon', envoi: '2026-11-21T17:05' });
+  const c0 = L.controlesMatch(tard, ctxAvec(16), SAISON, R);
+  assert.match(c0.bloquants.join(), /35 min/);
+  assert.equal(c0.criteres.find(x => x.cle === 'delai').etat, 'non');
+  const exc = { delai: { motif: 'Le jeu affiche l’heure de début, pas la fin', le: '2026-12-02T17:00' } };
+  const c1 = L.controlesMatch(Object.assign({}, tard, { exceptions: exc }), ctxAvec(16), SAISON, R);
+  assert.deepEqual(c1.bloquants, []);
+  const d = c1.criteres.find(x => x.cle === 'delai');
+  assert.equal(d.etat, 'exception'); assert.equal(d.exception.motif, exc.delai.motif);
+  // Écart de factions, participants, fin hors plage (attente) : chacun levé par sa propre exception, pas par une autre.
+  const m = match(15, 15, { statut: 'Brouillon' }); m.lignes[1].faction = 'HAAVK';
+  assert.equal(L.controlesMatch(Object.assign({}, m, { exceptions: { ecart: { motif: 'x' } } }), ctxAvec(16), SAISON, R).bloquants.length, 1);
+  assert.deepEqual(L.controlesMatch(Object.assign({}, m, { exceptions: { ecart: { motif: 'x' }, participants: { motif: 'y' } } }), ctxAvec(16), SAISON, R).bloquants, []);
+  const hors = match(16, 8, { statut: 'Brouillon', fin: '2026-11-21T16:30', debut_annonce: '2026-11-21T15:00' });
+  assert.match(L.controlesMatch(hors, ctxAvec(16), SAISON, R).attente.join(), /en attente/);
+  assert.deepEqual(L.controlesMatch(Object.assign({}, hors, { exceptions: { plage: { motif: 'x' } } }), ctxAvec(16), SAISON, R).attente, []);
+  // Une exception sur un critère rempli ne change rien ; l'heure de fin manquante reste toujours bloquante.
+  assert.equal(L.controlesMatch(match(16, 8, { exceptions: { ecart: { motif: 'x' } } }), ctxAvec(16), SAISON, R).criteres.find(x => x.cle === 'ecart').etat, 'ok');
+  const sansFin = L.controlesMatch(match(16, 8, { fin: '', exceptions: { fin: { motif: 'x' } } }), ctxAvec(16), SAISON, R);
+  assert.match(sansFin.bloquants.join(), /fin du match manquantes/);
+  assert.equal(sansFin.criteres.find(x => x.cle === 'fin').etat, 'non');
+  // Chaque critère a un nom fixe (clé) pour son exception.
+  L.controlesMatch(tard, ctxAvec(16), SAISON, R).criteres.forEach(x => assert.match(x.cle, /^[a-z_]+$/));
+});
+test('deux comptes d’une même personne dans un match : match valide, statistiques de cette personne non comptées', () => {
+  const ctx = ctxAvec(16); ctx.comptes.C99 = compte('C99', 'DFMM-1');
+  const m = match(16, 10, { statut: 'Brouillon' });
+  Object.assign(m.lignes[8], { mat: 'DFMM-1', cpt: 'C99', res: 'manuel' }); // ligne 9 : deuxième compte de DFMM-1
+  const c = L.controlesMatch(m, ctx, SAISON, R);
+  assert.deepEqual(c.bloquants, []);
+  assert.equal(c.membres, 8); // 10 lignes de membres, les 2 lignes de DFMM-1 ne comptent pas
+  assert.equal(c.criteres.find(x => x.cle === 'passage').etat, 'alerte');
+  assert.match(c.alertes.join(), /Le match reste valide/);
+  assert.equal(L.ligneCompte(m.lignes[0], m, ctx).ok, false);
+  assert.equal(L.ligneCompte(m.lignes[8], m, ctx).ok, false);
+  assert.equal(L.ligneCompte(m.lignes[1], m, ctx).ok, true);
+  // Exception « passage » (par exemple deux personnes différentes) : les deux lignes comptent de nouveau.
+  const m2 = Object.assign({}, m, { exceptions: { passage: { motif: 'deux personnes différentes' } } });
+  assert.equal(L.ligneCompte(m.lignes[0], m2, ctx).ok, true);
+  assert.equal(L.controlesMatch(m2, ctx, SAISON, R).criteres.find(x => x.cle === 'passage').etat, 'exception');
+});
 test('plus de gel des 7 derniers jours : un match du dernier jour de la saison est accepté', () => {
   const c = L.controlesMatch(match(16, 8, { fin: '2027-01-31T16:30', envoi: '2027-01-31T16:35' }), ctxAvec(16), SAISON, R);
   assert.deepEqual(c.bloquants, []);

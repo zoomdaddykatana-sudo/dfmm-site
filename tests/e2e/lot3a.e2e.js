@@ -16,7 +16,7 @@ for (const f of fs.readdirSync(dm).sort()) {
 }
 PARAMS.inscriptions_ouvertes.valeur = true;
 const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], comptes_jeu: [], comptes_periodes: [], pseudos_historique: [],
-  saisons: [], sanctions: [], dossiers: [], convocations: [], messages_litige: [], lots: [], actualites: [], messages: [{ id: 900, membre_id: 2, de_katana: false, texte: 'Bonjour Katana, une question', publication_id: null, cree_le: '2026-11-21T10:00:00Z', lu_le: null }], publications: [], matchs: [], match_lignes: [], captures: [], registre: [], journal: [], demandes: [], notifications: [], volsever_appels: [], parametres_historique: [], membres_prives: [],
+  saisons: [], sanctions: [], dossiers: [], convocations: [], messages_litige: [], lots: [], actualites: [], messages: [{ id: 900, membre_id: 2, de_katana: false, texte: 'Bonjour Katana, une question', publication_id: null, cree_le: '2026-11-21T10:00:00Z', lu_le: null }], publications: [], matchs: [], matchs_exceptions: [], match_lignes: [], captures: [], registre: [], journal: [], demandes: [], notifications: [], volsever_appels: [], parametres_historique: [], membres_prives: [],
   // Calendrier des matchs de Katana (migration 0016) : 1re date le mercredi 25/11/2026 sur Ascension, à 16 h 05.
   jours_match: [['2026-11-25', 'Ascension'], ['2026-11-28', 'Ligne de tranchées'], ['2026-12-02', 'Accident de train'], ['2026-12-05', "Canal d'Akh"]]
     .map(([jour, carte], i) => ({ id: 800 + i, jour, debut: jour + 'T13:05:00Z', carte, statut: 'prevu', motif: null })),
@@ -130,6 +130,24 @@ srv.listen(8765, async () => {
       const motif = await p.inputValue('#e-motif'); if (!/^Critère\(s\) non rempli\(s\) : Écart d’effectif de 3/.test(motif)) throw new Error('motif : ' + motif);
       await p.locator('#ed-ctrl').screenshot({ path: path.join(ICI, 'criteres.png') });
       await p.fill('#e-motif', '');
+    });
+    await etape('exception (décision du 02/12/2026) : motif obligatoire, la ligne ne bloque plus, puis annulation', async () => {
+      const nb = await p.$$eval('#ed-criteres li', x => x.length), btn = await p.$$eval('#ed-criteres [data-act="ed-exc"]', x => x.length);
+      if (btn !== nb - 1) throw new Error(btn + ' boutons Exception pour ' + nb + ' lignes (toutes sauf l’heure de fin)');
+      if (await p.$('#ed-criteres li[data-cle="fin"] [data-act="ed-exc"]')) throw new Error('bouton sur l’heure de fin');
+      await p.click('#ed-criteres li[data-cle="ecart"] [data-act="ed-exc"]'); await p.waitForTimeout(100);
+      await p.click('[data-act="ed-exc-ok"]'); await p.waitForTimeout(200);
+      if (!/motif/.test(await p.textContent('#exc-err'))) throw new Error('motif vide accepté');
+      await p.fill('#exc-motif', 'Essai : joueur parti avant la fin'); await p.click('[data-act="ed-exc-ok"]'); await p.waitForTimeout(500);
+      const li = await p.textContent('#ed-criteres li[data-cle="ecart"]');
+      if (!/Exception : Essai : joueur parti avant la fin/.test(li)) throw new Error(li);
+      if (!(await p.$('#ed-criteres li.x[data-cle="ecart"]'))) throw new Error('ligne non marquée « exception »');
+      if (await p.isDisabled('#ed-valider')) throw new Error('validation encore bloquée');
+      if (!(await p.evaluate(() => (window.FAUSSE_BASE.matchs_exceptions || []).some(x => x.critere === 'ecart')))) throw new Error('exception non enregistrée');
+      await p.locator('#ed-ctrl').screenshot({ path: path.join(ICI, 'exception.png') });
+      await p.click('#ed-criteres li[data-cle="ecart"] [data-act="ed-exc-retirer"]'); await p.waitForTimeout(500);
+      if (!(await p.isDisabled('#ed-valider'))) throw new Error('validation possible après l’annulation');
+      if (!(await p.$('#ed-criteres li.b[data-cle="ecart"] [data-act="ed-exc"]'))) throw new Error('ligne non redevenue bloquante');
       await p.selectOption('tr[data-i="9"] select[data-f="faction"]', 'HAAVK'); await p.waitForTimeout(200);
       if (await p.$('[data-act="ed-motif-auto"]')) throw new Error('bouton du motif encore là');
     });
