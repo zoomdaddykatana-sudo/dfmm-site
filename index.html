@@ -255,6 +255,11 @@ input[type=radio]{accent-color:var(--green);width:18px;height:18px}
 .chk li.o{color:var(--mute)}.chk li.o::before{content:"✓";color:var(--green)}
 .chk li.s{color:var(--mute)}.chk li.s::before{content:"–";color:var(--mute);left:4px}
 .chk.crit li.o{color:var(--ink)}
+.chk li.x{color:var(--ink)}.chk li.x::before{content:"✓";color:var(--steel)}
+.chk.crit .crit-l{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.chk.crit .crit-l>span{min-width:0;flex:1}.chk.crit .crit-l .btn{flex:none}
+.chk .exc-m{color:var(--mute);font-size:13px}
+.chk .exc-f{margin:6px 0 4px}.chk .exc-f textarea{width:100%}
 .kv{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 12px;font-size:15px;margin:6px 0}
 .kv dt{color:var(--mute)}
 .kv dd{margin:0;overflow-wrap:anywhere}
@@ -591,7 +596,7 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
             <li>Factions HAAVK et GTI équilibrées : même effectif ou un joueur d’écart au maximum, compté sur tous les participants de la capture (inscrits ou non). Au-delà, le match est invalidé. <b>Jamais plus d’un joueur d’écart, sans exception.</b><span class="chg">Mis à jour</span></li>
             <li>Au moins <b><span data-param="seuil_membres_pct">…</span> % de membres confirmés</b> parmi les participants, arrondi vers le bas (16 participants : <span data-requis16>…</span> membre(s) au minimum). Ce seuil augmente progressivement ; un match validé garde le seuil du jour de sa validation.<span class="chg">Mis à jour</span></li>
             <li>Les joueurs non inscrits ne bloquent pas le match, mais seuls les membres inscrits reçoivent des points.</li>
-            <li>Un joueur ne participe qu’une seule fois au même match, y compris avec deux comptes.</li>
+            <li>Un joueur ne participe qu’une seule fois au même match, y compris avec deux comptes. S’il joue avec deux comptes qui lui appartiennent, le match n’est pas invalidé : seules ses statistiques ne comptent pas dans ce match.<span class="chg">Mis à jour</span></li>
             <li>Le match doit se terminer pendant la saison, au plus tard à sa fin officielle dans le jeu.</li>
             <li><b>Retard</b> : pour tous les matchs (de Katana et libres), l’heure de fin doit tomber entre l’heure de début annoncée et <b>1 h après</b>. Sinon, le match n’est pas validé.<span class="chg">Nouveau</span></li>
             <li><b>Joueur parti pendant le match</b> (en gris en bas du tableau de la capture) : il est toujours compté dans l’effectif et dans l’écart des factions.<span class="chg">Nouveau</span></li>
@@ -2583,7 +2588,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur'];
+const TABLES_SAUVEGARDE = ['parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions'];
 TAB.sauvegarde = {
   shell: () => '<div class="panel"><h3>Sauvegarde hebdomadaire</h3><p>Le forfait gratuit de Supabase ne fait aucune sauvegarde automatique. Téléchargez une sauvegarde complète chaque semaine et gardez-la dans votre Google Drive (dossier DFMM).</p>' + note('Ce fichier contient des données personnelles : ne le partagez jamais. Les images (captures) ne sont pas dedans : elles restent dans Supabase.', 'r') + '<p id="sv-derniere"></p><div class="row-btns"><button class="btn" type="button" data-act="sv2-json">Télécharger la sauvegarde complète</button></div><p id="sv-etat" class="mute small"></p></div>',
   body: () => '',
@@ -2703,12 +2708,14 @@ async function lireMembresCalcul() {
   return SB.from('membres').select('id, matricule, nom_gamer, statut, periodes(debut, fin)').not('matricule', 'is', null);
 }
 async function chargerContexte(saisonId) {
-  const [a, b, c, sx, cr] = await Promise.all([
+  const [a, b, c, sx, cr, ex] = await Promise.all([
     lireMembresCalcul(),
     SB.from('comptes_jeu').select('id, membre_id, uid, pseudo, statut, comptes_periodes(debut, fin), pseudos_historique(pseudo, debut, fin)'),
     saisonId ? SB.from('matchs').select('id, saison_id, type, demarrage, carte, mode, fin, debut_annonce, jour_id, statut, motif, notes, valide_le, seuil_membres_pct, attente_decide_le, creneau_id, match_lignes(*), captures(id, envoyee_le, statut, exception)').eq('saison_id', saisonId) : Promise.resolve({ data: [] }),
     SB.from('sanctions').select('membre_id, type, debut, fin, statut, match_id').in('type', ['suspension', 'retrait_statistiques']),
-    saisonId ? SB.from('creneaux').select('id, debut, statut').eq('saison_id', saisonId) : Promise.resolve({ data: [] })
+    saisonId ? SB.from('creneaux').select('id, debut, statut').eq('saison_id', saisonId) : Promise.resolve({ data: [] }),
+    // Exceptions sur les contrôles (migration 0031) : lisibles par l'administrateur seul ; table absente = aucune.
+    SB.from('matchs_exceptions').select('match_id, critere, motif, cree_le')
   ]);
   const err = a.error || b.error || c.error; if (err) throw new Error(err.message);
   const per = l => (l || []).map(p => ({ debut: isoLoc(p.debut), fin: p.fin ? isoLoc(p.fin) : '' }));
@@ -2721,10 +2728,17 @@ async function chargerContexte(saisonId) {
   sanc.filter(x => x.type === 'suspension' && CX.parId[x.membre_id]).forEach(x => { CX.membres[CX.parId[x.membre_id]].suspensions.push({ debut: isoLoc(x.debut), fin: isoLoc(x.fin), annulee: x.statut === 'levee' }); });
   // Créneaux des matchs libres (lot 3B) : plage de l'heure de fin et un seul match par créneau.
   ((cr && !cr.error && cr.data) || []).forEach(x => { const d = isoLoc(x.debut); CX.creneaux[x.id] = { id: x.id, date: d.slice(0, 10), debut: d.slice(11, 16), statut: ST_CR[x.statut] || x.statut }; });
+  CX.exceptions = exceptionsParMatch((ex && !ex.error && ex.data) || []);
   CX.matchsList = (c.data || []).map(matchJS);
   const retraits = sanc.filter(x => x.type === 'retrait_statistiques' && x.statut === 'active');
   CX.matchsList.forEach(m => m.lignes.forEach(l => { if (retraits.some(x => x.match_id === m.dbid && CX.parId[x.membre_id] === l.mat)) l.exclue_sanction = true; }));
   return CX;
+}
+// Exceptions accordées par Katana (décision du 02/12/2026) : { match_id: { critere: { motif, le } } }.
+function exceptionsParMatch(rows) {
+  const o = {};
+  rows.forEach(x => { (o[x.match_id] = o[x.match_id] || {})[x.critere] = { motif: x.motif, le: isoLoc(x.cree_le) }; });
+  return o;
 }
 function ligneJS(l) {
   const o = { id: l.id, faction: l.faction || '', pseudo: l.pseudo || '', cpt: l.compte_id ? String(l.compte_id) : '', mat: l.membre_id ? (CX.parId[l.membre_id] || '') : '', res: RES_DB[l.resolution] || 'non inscrit', identifie_le: isoLoc(l.identifie_le) };
@@ -2742,7 +2756,7 @@ function matchJS(m) {
   const e = envoiDepuis(m.captures);
   return { id: 'M-' + m.id, dbid: m.id, saison_id: m.saison_id, type: m.type === 'libre' ? 'Libre' : 'Katana', creneau_id: m.creneau_id || null, demarrage: !!m.demarrage, carte: m.carte || '', mode: m.mode || '', notes: m.notes || '',
     fin: isoLoc(m.fin), debut_annonce: isoLoc(m.debut_annonce), jour_id: m.jour_id || null, envoi: e.envoi, delai_exception: e.delai_exception, statut: ST_MATCH[m.statut] || m.statut, statut_db: m.statut, motif: m.motif || '', valide_le: isoLoc(m.valide_le), seuil_pct: m.seuil_membres_pct ?? null, attente_decide_le: isoLoc(m.attente_decide_le),
-    captures: (m.captures || []).filter(capValable).map(x => x.id),
+    captures: (m.captures || []).filter(capValable).map(x => x.id), exceptions: (CX && CX.exceptions && CX.exceptions[m.id]) || {},
     lignes: (m.match_lignes || []).slice().sort((x, y) => x.rang - y.rang).map(ligneJS) };
 }
 
@@ -2818,10 +2832,12 @@ function majControles() {
   const box = $('#ed-ctrl'); if (!box || !ED) return;
   const R = reglesSite(); if (!R) { box.innerHTML = note('Réglages de la ligue non chargés.', 'r'); return; }
   const c = L.controlesMatch(matchCourant(), CX, saisonJS(saisonSB(ED.saison_id)), R);
-  const ETAT_C = { ok: 'o', non: 'b', attente: 'w', sans_objet: 's' };
+  const ETAT_C = { ok: 'o', non: 'b', attente: 'w', alerte: 'w', exception: 'x', sans_objet: 's' };
   if (ED.lectureR) ED.lecture = L.verifierLecture(ED.lectureR, ED.lignes);
-  const crit = '<ul class="chk crit" id="ed-criteres">' + c.criteres.map(x => '<li class="' + ETAT_C[x.etat] + '">' + esc(x.nom) + (x.detail ? ' <span class="dim">(' + esc(x.detail) + ')</span>' : '')
-    + (x.etat === 'attente' ? ' <span class="dim">— match en attente</span>' : x.etat === 'sans_objet' ? ' <span class="dim">— non exigé</span>' : '') + '</li>').join('') + '</ul>';
+  const crit = '<ul class="chk crit" id="ed-criteres">' + c.criteres.map(x => '<li class="' + ETAT_C[x.etat] + '" data-cle="' + esc(x.cle) + '"><div class="crit-l"><span>' + esc(x.nom) + (x.detail ? ' <span class="dim">(' + esc(x.detail) + ')</span>' : '')
+    + (x.etat === 'attente' ? ' <span class="dim">— match en attente</span>' : x.etat === 'alerte' ? ' <span class="dim">— le match reste valide</span>' : x.etat === 'sans_objet' ? ' <span class="dim">— non exigé</span>' : '')
+    + (x.exception ? '<br><span class="exc-m"><b>Exception</b>' + (x.etat === 'exception' ? '' : ' (critère rempli, sans effet)') + ' : ' + esc(x.exception.motif) + (x.exception.le ? ' <span class="dim">· ' + fDT(x.exception.le) + '</span>' : '') + '</span>' : '')
+    + '</span>' + boutonException(x) + '</div>' + (UI.excOuverte === x.cle ? formException(x) : '') + '</li>').join('') + '</ul>';
   const echec = c.bloquants.length || c.attente.length;
   box.innerHTML = '<b>' + c.total + ' participant(s)</b> · HAAVK ' + c.h + ' · GTI ' + c.g + ' · membres confirmés ' + c.membres + ' (minimum ' + c.requis + ')'
     + (ED.lecture && ED.lecture.problemes.length ? '<h4 style="margin:10px 0 0">Lecture de la capture à corriger</h4>' + chk({ B: ED.lecture.problemes }) : '')
@@ -2831,6 +2847,48 @@ function majControles() {
     + (c.alertes.length ? '<h4 style="margin:10px 0 0">Alertes</h4>' + chk({ W: c.alertes }) : '');
   const b = $('#ed-valider'); if (b) b.disabled = !!echec;
 }
+// Exceptions (décision de Katana du 02/12/2026) : un bouton à droite de chaque ligne des vérifications, motif obligatoire,
+// enregistré dans la base (matchs_exceptions, administrateur seul) ; ni l'heure de fin (indispensable aux calculs) ni l'écart
+// entre les factions (« sans exception », confirmé le 02/12/2026) n'en reçoivent.
+function boutonException(x) {
+  if (L.SANS_EXCEPTION.indexOf(x.cle) >= 0 || ED.lock) return '';
+  if (x.exception) return '<button class="btn sm ghost" type="button" data-act="ed-exc-retirer" data-cle="' + esc(x.cle) + '">Annuler l’exception</button>';
+  if (UI.excOuverte === x.cle) return '';
+  return '<button class="btn sm ghost" type="button" data-act="ed-exc" data-cle="' + esc(x.cle) + '"' + (ED.dbid ? '' : ' disabled title="Enregistrez d’abord le match"') + '>Exception</button>';
+}
+function formException(x) {
+  return '<div class="exc-f"><label class="lab" for="exc-motif">Motif de l’exception (obligatoire, visible par vous seul)</label>'
+    + '<textarea id="exc-motif" rows="2" maxlength="1000" placeholder="Par exemple : le jeu affiche l’heure de début du match, pas l’heure de fin"></textarea>'
+    + '<div class="row-btns"><button class="btn sm" type="button" data-act="ed-exc-ok" data-cle="' + esc(x.cle) + '">Enregistrer l’exception</button><button class="btn sm ghost" type="button" data-act="ed-exc-fermer">Fermer</button></div>'
+    + '<p class="err small" id="exc-err" role="alert"></p></div>';
+}
+async function rechargerExceptions() {
+  const { data, error } = await SB.from('matchs_exceptions').select('match_id, critere, motif, cree_le').eq('match_id', ED.dbid);
+  if (error) throw new Error(error.message);
+  ED.exceptions = exceptionsParMatch(data || [])[ED.dbid] || {};
+  if (CX) { CX.exceptions = CX.exceptions || {}; CX.exceptions[ED.dbid] = ED.exceptions; }
+}
+ACTIONS['ed-exc'] = b => {
+  if (!ED || !ED.dbid) { toast('Enregistrez d’abord le match.', true); return; }
+  UI.excOuverte = b.dataset.cle; majControles(); const z = $('#exc-motif'); if (z) z.focus();
+};
+ACTIONS['ed-exc-fermer'] = () => { UI.excOuverte = null; majControles(); };
+ACTIONS['ed-exc-ok'] = async b => {
+  const motif = v('exc-motif'), err = $('#exc-err');
+  if (!motif) { if (err) err.textContent = 'Écrivez le motif de l’exception.'; const z = $('#exc-motif'); if (z) z.focus(); return; }
+  if (ED.modifie && !(await sauverMatchSB(false))) return;
+  const { error } = await SB.rpc('poser_exception_match', { p_match: ED.dbid, p_critere: b.dataset.cle, p_motif: motif });
+  if (error) { if (err) err.textContent = erreurRpc(error); return; }
+  try { await rechargerExceptions(); } catch (e) { toast('Exception enregistrée, mais relecture impossible : ' + e.message, true); }
+  UI.excOuverte = null; majControles(); toast('Exception enregistrée : cette ligne ne bloque plus la validation.');
+};
+ACTIONS['ed-exc-retirer'] = async b => {
+  if (!confirm('Annuler cette exception ? La ligne redeviendra bloquante si le critère n’est pas rempli.')) return;
+  const { error } = await SB.rpc('retirer_exception_match', { p_match: ED.dbid, p_critere: b.dataset.cle });
+  if (error) { toast(erreurRpc(error), true); return; }
+  try { await rechargerExceptions(); } catch (e) { toast('Exception annulée, mais relecture impossible : ' + e.message, true); }
+  majControles(); toast('Exception annulée.');
+};
 ACTIONS['ed-motif-auto'] = () => {
   const R = reglesSite(), z = $('#e-motif'); if (!R || !z || !ED) return;
   const m = L.motifDepuisControles(L.controlesMatch(matchCourant(), CX, saisonJS(saisonSB(ED.saison_id)), R));
@@ -2851,7 +2909,13 @@ function surSaisieEditeur(e) {
       $('#res-' + i).innerHTML = resCell(l, false);
     } else if (f === 'pseudo') { l.pseudo = el.value; if (l.res !== 'manuel' && l.res !== 'non inscrit confirmé') { resoudreLigne(l); $('#res-' + i).innerHTML = resCell(l, false); } }
     else if (f === 'faction') l.faction = el.value;
-    else l[f] = el.value === '' ? '' : Number(el.value);
+    else {
+      const nv = el.value === '' ? '' : Number(el.value);
+      // Déjà pris en compte à la frappe : ne pas redessiner les contrôles quand le champ perd la main
+      // (sinon le premier clic sur un bouton des contrôles, par exemple « Exception », serait perdu).
+      if (e.type === 'change' && l[f] === nv) return;
+      l[f] = nv;
+    }
     ED.modifie = true; majControles(); return;
   }
   const id = el.id;
@@ -2883,10 +2947,11 @@ async function ouvrirMatch(id, jour) {
     await chargerContexte(m ? m.saison_id : s.id);
     const j = m ? matchJS(m) : null;
     ED = j ? Object.assign(j, { caps: (m.captures || []).filter(x => x.statut !== 'annulee').sort((x, y) => String(x.envoyee_le).localeCompare(String(y.envoyee_le))), reg, cr: m.cr || null })
-           : { dbid: null, saison_id: s.id, carte: (jour && jour.carte) || '', mode: '', fin: '', notes: '', statut: 'Brouillon', motif: '', demarrage: PARAM.phase_demarrage === true, envoi: '', caps: [], reg: [], lignes: [],
+           : { dbid: null, saison_id: s.id, carte: (jour && jour.carte) || '', mode: '', fin: '', notes: '', statut: 'Brouillon', motif: '', demarrage: PARAM.phase_demarrage === true, envoi: '', caps: [], reg: [], lignes: [], exceptions: {},
                debut_annonce: jour ? isoLoc(jour.debut) : '', jour_id: jour ? jour.id : null };
     ED.lock = !(ED.statut === 'Brouillon' || ED.statut === 'En attente');
     if (!ED.lock) ED.lignes.forEach(resoudreLigne);
+    UI.excOuverte = null;
   } catch (e) { toast('Ouverture impossible : ' + e.message, true); return; }
   rendreEditeur();
 }
@@ -2956,7 +3021,7 @@ async function sauverMatchSB(avecMessage) {
   const { data, error } = await SB.rpc('enregistrer_match', { p: docMatchSB() });
   if (error) { if (err) err.textContent = erreurRpc(error); else toast(erreurRpc(error), true); return false; }
   const neuf = !ED.dbid; ED.dbid = data; ED.modifie = false;
-  if (neuf) $('#modal-t').textContent = 'Match M-' + ED.dbid + ' · ' + ED.statut;
+  if (neuf) { $('#modal-t').textContent = 'Match M-' + ED.dbid + ' · ' + ED.statut; majControles(); }
   if (avecMessage) toast('Brouillon enregistré.');
   return true;
 }

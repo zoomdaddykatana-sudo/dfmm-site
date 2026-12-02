@@ -173,6 +173,10 @@ var L = (function () {
     if (!l.mat) return { ok: false, raison: l.res === 'à identifier' ? 'à identifier' : 'joueur non inscrit' };
     var m = ctx.membres[l.mat];
     if (!m) return { ok: false, raison: 'matricule inconnu' };
+    // Même joueur présent plusieurs fois (deux comptes à lui) : le match reste valide, ses statistiques ne comptent pas
+    // dans ce match (règlement, chapitre 11 ; rappel de Katana du 02/12/2026). Exception « passage » : elles comptent.
+    if (!(match.exceptions && match.exceptions.passage) && (match.lignes || []).filter(function (x) { return x.mat === l.mat; }).length > 1)
+      return { ok: false, raison: 'même joueur présent plusieurs fois dans ce match (plusieurs comptes) : ses statistiques ne comptent pas' };
     var t = match.fin;
     if (!validDT(t)) return { ok: false, raison: 'heure de fin manquante' };
     if (!inPeriods(m.periodes, t)) return { ok: false, raison: 'membre hors période active à cette date' };
@@ -212,20 +216,30 @@ var L = (function () {
   // ---------- Contrôles d'un match ----------
   // bloquants : le match ne peut pas être validé ; attente : le match passe « en attente » (Katana tranche) ;
   // alertes : information pour Katana, jamais de sanction automatique.
-  // criteres : liste complète des critères, chacun { nom, etat: 'ok' | 'non' | 'attente' | 'sans_objet', detail }.
+  // criteres : liste complète des critères, chacun { cle, nom, etat: 'ok' | 'non' | 'attente' | 'alerte' | 'exception' | 'sans_objet',
+  // detail, exception }. Exceptions (décision de Katana du 02/12/2026) : match.exceptions = { cle: { motif, le } }, posées par
+  // l'administrateur avec un motif obligatoire ; un critère non rempli mais couvert par une exception ne bloque plus.
+  // Toutes les lignes peuvent recevoir une exception, sauf SANS_EXCEPTION : l'heure de fin (indispensable à tous les calculs)
+  // et l'écart entre les factions (« jamais plus d'un joueur d'écart, sans exception », confirmé par Katana le 02/12/2026).
+  var SANS_EXCEPTION = ['fin', 'ecart'];
   function controlesMatch(match, ctx, saison, R) {
-    var B = [], A = [], W = [], C = [];
-    var crit = function (nom, etat, detail) { C.push({ nom: nom, etat: etat, detail: detail || '' }); };
+    var EXC = match.exceptions || {};
+    var Bk = [], Ak = [], W = [], C = [];
+    var bloq = function (cle, msg) { Bk.push([cle, msg]); }, att = function (cle, msg) { Ak.push([cle, msg]); };
+    var crit = function (cle, nom, etat, detail) {
+      var e = SANS_EXCEPTION.indexOf(cle) >= 0 ? null : (EXC[cle] || null);
+      C.push({ cle: cle, nom: nom, etat: e && (etat === 'non' || etat === 'attente' || etat === 'alerte') ? 'exception' : etat, detail: detail || '', exception: e });
+    };
     var lignes = match.lignes || [];
     var total = lignes.length;
     var h = lignes.filter(function (l) { return l.faction === 'HAAVK'; }).length;
     var g = lignes.filter(function (l) { return l.faction === 'GTI'; }).length;
     var sansF = total - h - g;
-    if (!validDT(match.fin)) B.push('Date et heure de fin du match manquantes.');
-    if (total < R.participants_min) B.push(total + ' participant(s) : il en faut au moins ' + R.participants_min + '.');
-    if (sansF) B.push(sansF + ' ligne(s) sans faction.');
+    if (!validDT(match.fin)) bloq('fin', 'Date et heure de fin du match manquantes.');
+    if (total < R.participants_min) bloq('participants', total + ' participant(s) : il en faut au moins ' + R.participants_min + '.');
+    if (sansF) bloq('faction', sansF + ' ligne(s) sans faction.');
     var ecart = Math.abs(h - g);
-    if (ecart > R.ecart_factions_max) B.push('Écart d’effectif de ' + ecart + ' (HAAVK ' + h + ', GTI ' + g + ') : maximum ' + R.ecart_factions_max + '.');
+    if (ecart > R.ecart_factions_max) bloq('ecart', 'Écart d’effectif de ' + ecart + ' (HAAVK ' + h + ', GTI ' + g + ') : maximum ' + R.ecart_factions_max + '.');
     var manq = [], neg = [];
     lignes.forEach(function (l, i) {
       STATS.forEach(function (s) {
@@ -234,54 +248,55 @@ var L = (function () {
       });
     });
     var uniq = function (a) { return a.filter(function (v, i) { return a.indexOf(v) === i; }); };
-    if (manq.length) B.push('Valeur manquante, ligne(s) ' + uniq(manq).join(', ') + ' (mettre 0 si la valeur est nulle).');
-    if (neg.length) B.push('Valeur négative, ligne(s) ' + uniq(neg).join(', ') + '.');
+    if (manq.length) bloq('stats', 'Valeur manquante, ligne(s) ' + uniq(manq).join(', ') + ' (mettre 0 si la valeur est nulle).');
+    if (neg.length) bloq('negatif', 'Valeur négative, ligne(s) ' + uniq(neg).join(', ') + '.');
     var vus = {}, dupP = [];
     lignes.forEach(function (l) { var k = normPseudo(l.pseudo); if (k) { if (vus[k]) dupP.push(l.pseudo); vus[k] = 1; } });
-    if (dupP.length) B.push('Pseudo en double : ' + uniq(dupP).join(', ') + '.');
+    if (dupP.length) bloq('pseudo_double', 'Pseudo en double : ' + uniq(dupP).join(', ') + '.');
     var vusM = {}, dupM = [];
     lignes.forEach(function (l) { if (l.mat) { if (vusM[l.mat]) dupM.push(l.mat); vusM[l.mat] = 1; } });
-    if (dupM.length) B.push('Même joueur présent plusieurs fois (un seul passage par match, même avec deux comptes) : ' + uniq(dupM).join(', ') + '.');
+    // Deux comptes d'une même personne : le match reste valide, seules ses statistiques ne comptent pas (ligneCompte).
+    if (dupM.length && !EXC.passage) W.push('Même joueur présent plusieurs fois (plusieurs comptes) : ' + uniq(dupM).join(', ') + '. Le match reste valide ; ses statistiques ne comptent pas dans ce match (sanction à décider à part).');
     // Membres confirmés : seules les lignes qui rapportent des points ; une ligne à identifier ne compte pas avant vérification.
     var membres = lignes.filter(function (l) { return ligneCompte(l, match, ctx).ok; }).length;
     var pct = seuilMembres(match, R), requis = membresRequis(total, R, pct);
     var deVal = pct !== R.seuil_membres_pct ? ', seuil du jour de la validation' : '';
-    if (total && membres < requis) B.push(membres + ' membre(s) confirmé(s) sur ' + total + ' participants : il en faut au moins ' + requis + ' (' + pct + ' %, arrondi vers le bas' + deVal + ').');
+    if (total && membres < requis) bloq('membres', membres + ' membre(s) confirmé(s) sur ' + total + ' participants : il en faut au moins ' + requis + ' (' + pct + ' %, arrondi vers le bas' + deVal + ').');
     var aid = lignes.filter(function (l) { return l.res === 'à identifier'; }).length;
     if (aid) W.push(aid + ' ligne(s) à identifier : le match peut être validé sans elles ; une fois identifiées, elles compteront pour les classements suivants.');
     if (saison && validDT(match.fin)) {
-      if (validD(saison.debut) && match.fin.slice(0, 10) < saison.debut) B.push('Match terminé avant le début de la saison (' + saison.debut + ').');
-      if (validD(saison.fin) && match.fin.slice(0, 10) > saison.fin) B.push('Match terminé après la fin de la saison (' + saison.fin + ').');
+      if (validD(saison.debut) && match.fin.slice(0, 10) < saison.debut) bloq('saison', 'Match terminé avant le début de la saison (' + saison.debut + ').');
+      if (validD(saison.fin) && match.fin.slice(0, 10) > saison.fin) bloq('saison', 'Match terminé après la fin de la saison (' + saison.fin + ').');
     }
-    if (!saison) B.push('Aucune saison choisie.');
+    if (!saison) bloq('saison', 'Aucune saison choisie.');
     // Délai d'envoi : pour tous les matchs (Katana compris), sauf la saisie de démarrage.
     if (!match.demarrage && !match.delai_exception) {
-      if (!validDT(match.envoi)) B.push('Heure d’envoi de la capture manquante.');
+      if (!validDT(match.envoi)) bloq('delai', 'Heure d’envoi de la capture manquante.');
       else if (validDT(match.fin)) {
         var d = diffMinutes(match.fin, match.envoi);
-        if (d > R.delai_capture_min) B.push('Capture envoyée ' + d + ' min après la fin du match (maximum ' + R.delai_capture_min + ' min) : rejetée.');
+        if (d > R.delai_capture_min) bloq('delai', 'Capture envoyée ' + d + ' min après la fin du match (maximum ' + R.delai_capture_min + ' min) : rejetée.');
         if (d < 0) W.push('Heure d’envoi antérieure à l’heure de fin lue sur la capture : à vérifier.');
       }
     }
     var autres = (ctx.matchsList || []).filter(function (m) { return m.id !== match.id; });
     if (match.type === 'Libre') {
       var cr = match.creneau_id ? ctx.creneaux[match.creneau_id] : null;
-      if (!cr) B.push('Match libre sans créneau déclaré.');
+      if (!cr) bloq('creneau', 'Match libre sans créneau déclaré.');
       else {
-        if (cr.statut === 'Annulé') B.push('Créneau ' + cr.id + ' annulé.');
+        if (cr.statut === 'Annulé') bloq('creneau', 'Créneau ' + cr.id + ' annulé.');
         if (validDT(match.fin)) {
           var bo = bornesCreneau(cr, R);
-          if (match.fin < bo.deb || match.fin > bo.fin) A.push('Heure de fin hors de la plage du créneau (' + bo.deb.replace('T', ' ') + ' → ' + bo.fin.replace('T', ' ') + ') : match en attente.');
+          if (match.fin < bo.deb || match.fin > bo.fin) att('plage', 'Heure de fin hors de la plage du créneau (' + bo.deb.replace('T', ' ') + ' → ' + bo.fin.replace('T', ' ') + ') : match en attente.');
         }
         var deja = autres.filter(function (m) { return m.creneau_id === cr.id && m.statut === 'Validé'; });
-        if (deja.length) B.push('Un match est déjà validé pour ce créneau (' + deja[0].id + ') : un seul match par créneau.');
+        if (deja.length) bloq('creneau_unique', 'Un match est déjà validé pour ce créneau (' + deja[0].id + ') : un seul match par créneau.');
       }
     } else {
       // Retard (décision de Katana du 22/11/2026, pour tous les matchs) : la fin doit tomber entre le début annoncé
       // et « plage_fin_h » heures après ; sinon match en attente, comme un match libre (choix 1 B). Début annoncé obligatoire.
       var bK = bornesKatana(match, R);
-      if (!bK) B.push('Début annoncé du match manquant (heure de début prévue, par exemple 16:05).');
-      else if (validDT(match.fin) && (match.fin < bK.deb || match.fin > bK.fin)) A.push('Heure de fin hors de la plage du début annoncé (' + bK.deb.replace('T', ' ') + ' → ' + bK.fin.replace('T', ' ') + ') : match en attente.');
+      if (!bK) bloq('debut_annonce', 'Début annoncé du match manquant (heure de début prévue, par exemple 16:05).');
+      else if (validDT(match.fin) && (match.fin < bK.deb || match.fin > bK.fin)) att('plage', 'Heure de fin hors de la plage du début annoncé (' + bK.deb.replace('T', ' ') + ' → ' + bK.fin.replace('T', ' ') + ') : match en attente.');
     }
     lignes.forEach(function (l, i) {
       if (l.mat) { var st = ligneCompte(l, match, ctx); if (!st.ok) W.push('Ligne ' + (i + 1) + ' (' + l.pseudo + ') : non comptée, ' + st.raison + '.'); }
@@ -290,35 +305,38 @@ var L = (function () {
     if (!(match.captures && match.captures.length)) W.push('Aucune capture archivée pour ce match (preuve à conserver).');
     // Liste complète des critères (mêmes contrôles que ci-dessus, présentés un par un).
     var dansSaison = saison && validDT(match.fin) && !(validD(saison.debut) && match.fin.slice(0, 10) < saison.debut) && !(validD(saison.fin) && match.fin.slice(0, 10) > saison.fin);
-    crit('Saison choisie et match terminé pendant la saison', !saison || !validDT(match.fin) ? (saison ? 'sans_objet' : 'non') : (dansSaison ? 'ok' : 'non'),
+    crit('saison', 'Saison choisie et match terminé pendant la saison', !saison || !validDT(match.fin) ? (saison ? 'sans_objet' : 'non') : (dansSaison ? 'ok' : 'non'),
       !saison ? 'aucune saison' : !validDT(match.fin) ? 'heure de fin manquante' : (saison.debut || '?') + ' → ' + (saison.fin || 'en cours'));
-    crit('Date et heure de fin du match', validDT(match.fin) ? 'ok' : 'non', validDT(match.fin) ? match.fin.replace('T', ' ') : 'manquantes');
-    crit('Au moins ' + R.participants_min + ' participants', total >= R.participants_min ? 'ok' : 'non', total + ' participant(s)');
-    crit('Chaque ligne a une faction', sansF ? 'non' : 'ok', sansF ? sansF + ' ligne(s) sans faction' : '');
-    crit('Écart entre les factions de ' + R.ecart_factions_max + ' joueur au plus', ecart > R.ecart_factions_max ? 'non' : 'ok', 'HAAVK ' + h + ', GTI ' + g + ', écart ' + ecart);
-    crit('Statistiques complètes (8 valeurs par ligne)', manq.length ? 'non' : 'ok', manq.length ? 'ligne(s) ' + uniq(manq).join(', ') : '');
-    crit('Aucune valeur négative', neg.length ? 'non' : 'ok', neg.length ? 'ligne(s) ' + uniq(neg).join(', ') : '');
-    crit('Aucun pseudo en double', dupP.length ? 'non' : 'ok', uniq(dupP).join(', '));
-    crit('Un seul passage par joueur', dupM.length ? 'non' : 'ok', uniq(dupM).join(', '));
-    crit('Au moins ' + pct + ' % de membres confirmés', total && membres < requis ? 'non' : 'ok', membres + ' sur ' + total + ', minimum ' + requis + deVal);
-    if (match.demarrage) crit('Capture envoyée au plus ' + R.delai_capture_min + ' min après la fin', 'sans_objet', 'saisie de démarrage');
-    else if (match.delai_exception) crit('Capture envoyée au plus ' + R.delai_capture_min + ' min après la fin', 'ok', 'retard accepté');
-    else if (!validDT(match.envoi)) crit('Capture envoyée au plus ' + R.delai_capture_min + ' min après la fin', 'non', 'heure d’envoi manquante');
-    else if (!validDT(match.fin)) crit('Capture envoyée au plus ' + R.delai_capture_min + ' min après la fin', 'sans_objet', 'heure de fin manquante');
-    else { var dd = diffMinutes(match.fin, match.envoi); crit('Capture envoyée au plus ' + R.delai_capture_min + ' min après la fin', dd > R.delai_capture_min ? 'non' : 'ok', dd + ' min'); }
+    crit('fin', 'Date et heure de fin du match', validDT(match.fin) ? 'ok' : 'non', validDT(match.fin) ? match.fin.replace('T', ' ') : 'manquantes');
+    crit('participants', 'Au moins ' + R.participants_min + ' participants', total >= R.participants_min ? 'ok' : 'non', total + ' participant(s)');
+    crit('faction', 'Chaque ligne a une faction', sansF ? 'non' : 'ok', sansF ? sansF + ' ligne(s) sans faction' : '');
+    crit('ecart', 'Écart entre les factions de ' + R.ecart_factions_max + ' joueur au plus', ecart > R.ecart_factions_max ? 'non' : 'ok', 'HAAVK ' + h + ', GTI ' + g + ', écart ' + ecart);
+    crit('stats', 'Statistiques complètes (8 valeurs par ligne)', manq.length ? 'non' : 'ok', manq.length ? 'ligne(s) ' + uniq(manq).join(', ') : '');
+    crit('negatif', 'Aucune valeur négative', neg.length ? 'non' : 'ok', neg.length ? 'ligne(s) ' + uniq(neg).join(', ') : '');
+    crit('pseudo_double', 'Aucun pseudo en double', dupP.length ? 'non' : 'ok', uniq(dupP).join(', '));
+    crit('passage', 'Un seul passage par joueur (sinon ses statistiques ne comptent pas, le match reste valide)', dupM.length ? 'alerte' : 'ok', dupM.length ? uniq(dupM).join(', ') + ' : statistiques non comptées' : '');
+    crit('membres', 'Au moins ' + pct + ' % de membres confirmés', total && membres < requis ? 'non' : 'ok', membres + ' sur ' + total + ', minimum ' + requis + deVal);
+    if (match.demarrage) crit('delai', 'Capture envoyée au plus ' + R.delai_capture_min + ' min après la fin', 'sans_objet', 'saisie de démarrage');
+    else if (match.delai_exception) crit('delai', 'Capture envoyée au plus ' + R.delai_capture_min + ' min après la fin', 'ok', 'retard accepté');
+    else if (!validDT(match.envoi)) crit('delai', 'Capture envoyée au plus ' + R.delai_capture_min + ' min après la fin', 'non', 'heure d’envoi manquante');
+    else if (!validDT(match.fin)) crit('delai', 'Capture envoyée au plus ' + R.delai_capture_min + ' min après la fin', 'sans_objet', 'heure de fin manquante');
+    else { var dd = diffMinutes(match.fin, match.envoi); crit('delai', 'Capture envoyée au plus ' + R.delai_capture_min + ' min après la fin', dd > R.delai_capture_min ? 'non' : 'ok', dd + ' min'); }
     if (match.type === 'Libre') {
       var crL = match.creneau_id ? ctx.creneaux[match.creneau_id] : null;
-      crit('Créneau déclaré et non annulé', crL && crL.statut !== 'Annulé' ? 'ok' : 'non', crL ? 'créneau ' + crL.id : 'aucun créneau');
-      if (crL && validDT(match.fin)) { var bL = bornesCreneau(crL, R); crit('Fin dans la plage du créneau', match.fin < bL.deb || match.fin > bL.fin ? 'attente' : 'ok', bL.deb.replace('T', ' ') + ' → ' + bL.fin.replace('T', ' ')); }
-      else crit('Fin dans la plage du créneau', 'sans_objet', crL ? 'heure de fin manquante' : 'aucun créneau');
+      crit('creneau', 'Créneau déclaré et non annulé', crL && crL.statut !== 'Annulé' ? 'ok' : 'non', crL ? 'créneau ' + crL.id : 'aucun créneau');
+      if (crL && validDT(match.fin)) { var bL = bornesCreneau(crL, R); crit('plage', 'Fin dans la plage du créneau', match.fin < bL.deb || match.fin > bL.fin ? 'attente' : 'ok', bL.deb.replace('T', ' ') + ' → ' + bL.fin.replace('T', ' ')); }
+      else crit('plage', 'Fin dans la plage du créneau', 'sans_objet', crL ? 'heure de fin manquante' : 'aucun créneau');
       var dejaL = crL ? autres.filter(function (m) { return m.creneau_id === crL.id && m.statut === 'Validé'; }) : [];
-      crit('Un seul match validé par créneau', dejaL.length ? 'non' : 'ok', dejaL.length ? 'déjà validé : ' + dejaL[0].id : '');
+      crit('creneau_unique', 'Un seul match validé par créneau', dejaL.length ? 'non' : 'ok', dejaL.length ? 'déjà validé : ' + dejaL[0].id : '');
     } else {
       var bK2 = bornesKatana(match, R), nomK = 'Fin au plus ' + R.plage_fin_h + ' h après le début annoncé';
-      crit('Début annoncé du match', bK2 ? 'ok' : 'non', bK2 ? bK2.deb.replace('T', ' ') : 'manquant');
-      if (bK2 && validDT(match.fin)) crit(nomK, match.fin < bK2.deb || match.fin > bK2.fin ? 'attente' : 'ok', bK2.deb.replace('T', ' ') + ' → ' + bK2.fin.replace('T', ' '));
-      else crit(nomK, 'sans_objet', bK2 ? 'heure de fin manquante' : 'début annoncé manquant');
+      crit('debut_annonce', 'Début annoncé du match', bK2 ? 'ok' : 'non', bK2 ? bK2.deb.replace('T', ' ') : 'manquant');
+      if (bK2 && validDT(match.fin)) crit('plage', nomK, match.fin < bK2.deb || match.fin > bK2.fin ? 'attente' : 'ok', bK2.deb.replace('T', ' ') + ' → ' + bK2.fin.replace('T', ' '));
+      else crit('plage', nomK, 'sans_objet', bK2 ? 'heure de fin manquante' : 'début annoncé manquant');
     }
+    // Exceptions : un critère couvert ne bloque plus (heure de fin et écart des factions : jamais d'exception).
+    var libre = function (x) { return SANS_EXCEPTION.indexOf(x[0]) >= 0 || !EXC[x[0]]; }, msg = function (x) { return x[1]; };
+    var B = Bk.filter(libre).map(msg), A = Ak.filter(libre).map(msg);
     return { bloquants: B, attente: A, alertes: W, criteres: C, total: total, h: h, g: g, membres: membres, requis: requis };
   }
 
@@ -753,7 +771,7 @@ var L = (function () {
     addDays: addDays, addMinutes: addMinutes, diffMinutes: diffMinutes, dow: dow,
     inPeriods: inPeriods, suspendedAt: suspendedAt, statutAffiche: statutAffiche,
     normUid: normUid, uidValide: uidValide,
-    normPseudo: normPseudo, lev: lev, resoudre: resoudre, ligneCompte: ligneCompte, membresRequis: membresRequis, seuilMembres: seuilMembres,
+    SANS_EXCEPTION: SANS_EXCEPTION, normPseudo: normPseudo, lev: lev, resoudre: resoudre, ligneCompte: ligneCompte, membresRequis: membresRequis, seuilMembres: seuilMembres,
     bornesCreneau: bornesCreneau, controlesMatch: controlesMatch, motifDepuisControles: motifDepuisControles, verifierLecture: verifierLecture, comparerLectures: comparerLectures, alertesPerformance: alertesPerformance,
     matchDansClassement: matchDansClassement, ligneDansClassement: ligneDansClassement,
     agreger: agreger, quantile: quantile, classer: classer, valeur: valeur, attribuerLots: attribuerLots, classementDepuisPublication: classementDepuisPublication,
