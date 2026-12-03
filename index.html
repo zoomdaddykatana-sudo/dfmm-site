@@ -306,6 +306,37 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 .banner.test{border-color:var(--red);background:var(--redbg);color:var(--ink)}
 .nav a .cpt{display:inline-block;min-width:18px;margin-left:5px;padding:0 5px;background:var(--red);color:#fff;font-size:12px;text-align:center;border-radius:9px}
 .notif-nouv{border-left:3px solid var(--red);padding-left:8px}
+/* Sondage permanent des disponibilités (migration 0032) : grille 7 jours x 5 créneaux, téléphone d'abord. */
+.dispo-perm{color:var(--green);font-weight:600;font-size:14px;margin:0 0 8px}
+.dispo-vide{border:1px dashed var(--line2);padding:12px 14px;margin:8px 0 12px}
+.dispo-vide b{font-family:var(--display);font-size:17px}
+.dispo-q{border:0;padding:0;margin:16px 0 0;min-width:0}
+.dispo-q legend{font-family:var(--display);font-weight:700;font-size:17px;padding:0;margin-bottom:4px}
+.dispo-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:14px;color:var(--mute)}
+.dispo-leg span{display:inline-flex;align-items:center;gap:6px}
+.dispo-leg i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid var(--line2);font-style:normal;font-size:13px;color:#fff}
+.dispo-grille{display:grid;grid-template-columns:34px repeat(5,minmax(0,1fr));gap:4px;margin:6px 0;max-width:520px}
+.dispo-grille .dh{font-size:12px;color:var(--mute);text-align:center;align-self:end;line-height:1.2;padding-bottom:2px}
+.dispo-grille .dj{font-size:13px;font-weight:700;align-self:center}
+.dp-c,.dpa-c{min-height:44px;min-width:0;border:1px solid var(--line2);background:transparent;color:#fff;font:inherit;font-size:18px;cursor:pointer;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.dp-c:focus-visible,.dpa-c:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.dp-c.p,.dispo-leg i.p{background:rgba(53,214,111,.22);border-color:var(--green2)}
+.dp-c.i,.dispo-leg i.i{background:var(--green);border-color:var(--green);color:#04110A}
+.dispo-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 12px}
+.dispo-opts .coche{margin:6px 0;min-height:32px;align-items:center}
+.dispo-opts .coche input{margin-top:0}
+.dp-err:not(:empty){border-left:3px solid var(--red);background:var(--redbg);padding:8px 12px;margin-top:12px}
+.dispo-band{padding-block:14px}
+.dispo-bandeau{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;border:1px solid var(--green2);background:var(--greenbg);padding:14px 16px}
+.dispo-bandeau b{font-family:var(--display);font-size:18px}
+.dispo-bandeau p{margin:4px 0 0}
+.dpa-c{font-size:20px;font-weight:700}
+.dpa-c small{font-size:12px;font-weight:600;opacity:.9}
+.dpa-c.on{outline:2px solid #fff;outline-offset:1px}
+.dpa-c.fonce{color:#04110A}
+.dpa-c.zero{color:var(--dim)}
+.dpa-ind{font-size:17px;margin:0 0 10px}
+.dpa-ind b{font-family:var(--display);font-size:24px;color:var(--green)}
 </style>
 </head>
 <body>
@@ -338,6 +369,9 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 
 <!-- ============ ACCUEIL ============ -->
 <section class="view" data-view="accueil">
+  <div class="band dispo-band" id="home-dispo-band" hidden>
+    <div class="wrap"><div class="dispo-bandeau"><div><b>Indique quand tu peux jouer</b><p class="small">Aide Katana à choisir les jours et les heures des matchs LEAGUE UV. Ouvert en permanence. Modifiable à tout moment.</p></div><a class="btn sm" href="#compte" data-act="aller-dispos">Remplir mes disponibilités</a></div></div>
+  </div>
   <div class="band hero">
     <div class="hero-grid">
       <div class="hero-id">
@@ -1192,6 +1226,7 @@ function rendreAccueil() {
   $('#home-board').innerHTML = h;
   $('#home-cal').innerHTML = calHtml();
   afficherActualites();
+  afficherBandeauDispos();
 }
 function reglesSite() { try { return L.regles(PARAM); } catch (e) { return null; } }
 function heureTxt(h) { return String(h).replace(':', ' h ').replace(/ h 00$/, ' h'); }
@@ -1382,8 +1417,8 @@ function effacerBrouillonUI(b) {
 }
 
 /* ---------------- Administration ---------------- */
-const TABS_ACTIFS = ['parametres', 'inscriptions', 'demandes', 'membres', 'calendrier', 'creneaux', 'matchs', 'classements', 'lots', 'cagnotte', 'messages', 'actualites', 'litiges', 'sanctions', 'saison', 'acces', 'sauvegarde'];
-const TABS = [['parametres', 'Paramètres'], ['acces', 'Accès des joueurs'], ['inscriptions', 'Inscriptions'], ['demandes', 'Demandes'], ['membres', 'Membres'], ['calendrier', 'Calendrier'], ['creneaux', 'Créneaux'], ['matchs', 'Matchs'], ['classements', 'Classements'], ['lots', 'Titres et lots'], ['cagnotte', 'Cagnotte'], ['journal', 'Journal'], ['messages', 'Messages'], ['actualites', 'Actualités'], ['litiges', 'Litiges'], ['sanctions', 'Sanctions'], ['saison', 'Saison'], ['sauvegarde', 'Sauvegarde']];
+const TABS_ACTIFS = ['parametres', 'inscriptions', 'demandes', 'membres', 'disponibilites', 'calendrier', 'creneaux', 'matchs', 'classements', 'lots', 'cagnotte', 'messages', 'actualites', 'litiges', 'sanctions', 'saison', 'acces', 'sauvegarde'];
+const TABS = [['parametres', 'Paramètres'], ['acces', 'Accès des joueurs'], ['inscriptions', 'Inscriptions'], ['demandes', 'Demandes'], ['membres', 'Membres'], ['disponibilites', 'Disponibilités'], ['calendrier', 'Calendrier'], ['creneaux', 'Créneaux'], ['matchs', 'Matchs'], ['classements', 'Classements'], ['lots', 'Titres et lots'], ['cagnotte', 'Cagnotte'], ['journal', 'Journal'], ['messages', 'Messages'], ['actualites', 'Actualités'], ['litiges', 'Litiges'], ['sanctions', 'Sanctions'], ['saison', 'Saison'], ['sauvegarde', 'Sauvegarde']];
 const enCours = i => i.statut === 'En attente' || i.statut === 'Précisions demandées';
 function compteurTab(k) {
   if (k === 'inscriptions') return ADM.nbInsc;
@@ -1953,6 +1988,7 @@ function rendreBandeau() {
 }
 async function majSession(session) {
   SESSION = session || null;
+  DISPO = null; DISPO_PROM = null;
   let adm = false;
   if (SB && SESSION) { const { data } = await SB.rpc('est_admin'); adm = data === true; }
   ADMIN = adm;
@@ -1975,8 +2011,8 @@ function rendreCompte() {
   if (SESSION) {
     // Décision de Katana du 29/11/2026 (étape G, choix A) : l'administrateur voit aussi son dossier de joueur
     // (DFMM-6, hors concours, relié à sa connexion administrateur), sans démarches, messages ni effacement.
-    z.innerHTML = '<div class="panel"><h3>Vous êtes connecté</h3><p>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</p><div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + '<button class="btn ghost" type="button" data-act="deconnexion">Se déconnecter</button></div></div>' + '<div id="mon-dossier" class="panel"><p class="mute">Chargement de votre dossier…</p></div>';
-    chargerMonDossier();
+    z.innerHTML = '<div class="panel"><h3>Vous êtes connecté</h3><p>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</p><div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + '<button class="btn ghost" type="button" data-act="deconnexion">Se déconnecter</button></div></div>' + '<div id="mon-dossier" class="panel"><p class="mute">Chargement de votre dossier…</p></div><div id="mes-dispos" class="panel" hidden></div>';
+    chargerMonDossier(); afficherMesDispos();
     return;
   }
   z.innerHTML = (lienPerime ? note('Ce lien n’est plus valable : il a déjà servi, ou un lien plus récent l’a remplacé. Ouvrez seulement le lien le plus récent, une seule fois. Si cela ne marche pas, demandez un nouveau lien à Katana sur Messenger.', 'r') : '') + '<form id="f-connexion" class="panel" novalidate><h3>Se connecter</h3><label class="lab" for="c-email">E-mail</label><input type="email" id="c-email" autocomplete="email"><label class="lab" for="c-mdp">Mot de passe</label><input type="password" id="c-mdp" autocomplete="current-password"><div id="c-err" class="err" role="alert"></div><div class="row-btns"><button class="btn" type="submit">Se connecter</button></div><p class="mute small">Mot de passe oublié ? Écrivez à Katana sur Messenger : il vous enverra un lien pour en choisir un nouveau.</p></form>' + (PARAM.inscriptions_ouvertes === true ? '' : note('Les inscriptions ouvriront au lancement officiel de la LEAGUE UV.'));
@@ -2588,7 +2624,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions'];
+const TABLES_SAUVEGARDE = ['parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites'];
 TAB.sauvegarde = {
   shell: () => '<div class="panel"><h3>Sauvegarde hebdomadaire</h3><p>Le forfait gratuit de Supabase ne fait aucune sauvegarde automatique. Téléchargez une sauvegarde complète chaque semaine et gardez-la dans votre Google Drive (dossier DFMM).</p>' + note('Ce fichier contient des données personnelles : ne le partagez jamais. Les images (captures) ne sont pas dedans : elles restent dans Supabase.', 'r') + '<p id="sv-derniere"></p><div class="row-btns"><button class="btn" type="button" data-act="sv2-json">Télécharger la sauvegarde complète</button></div><p id="sv-etat" class="mute small"></p></div>',
   body: () => '',
@@ -2603,8 +2639,8 @@ async function telechargerSauvegarde(b) {
       let rows = [], de = 0;
       for (;;) {
         const { data, error } = await SB.from(t).select('*').range(de, de + 999);
-        // Tables de la cagnotte absentes tant que la migration 0028 n'est pas exécutée : sauvegarde sans elles.
-        if (error && ['contributions', 'cagnotte_compteur'].indexOf(t) >= 0 && /exist|schema cache|introuvable/i.test(error.message)) break;
+        // Tables de la cagnotte (migration 0028) et des disponibilités (migration 0032) absentes tant que la migration n'est pas exécutée : sauvegarde sans elles.
+        if (error && ['contributions', 'cagnotte_compteur', 'disponibilites'].indexOf(t) >= 0 && /exist|schema cache|introuvable/i.test(error.message)) break;
         if (error) throw new Error(t + ' : ' + error.message);
         rows = rows.concat(data || []);
         if (!data || data.length < 1000) break;
@@ -4304,6 +4340,180 @@ ACTIONS['ml-annuler-cap'] = async b => {
   if (error) { toast(erreurRpc(error), true); return; }
   if (data) await SB.storage.from('captures').remove([data]);
   toast('Capture annulée : envoyez la bonne.'); afficherMesMatchsLibres();
+};
+
+/* ----- Sondage permanent des disponibilités (migration 0032, demande de Katana du 03/12/2026) ----- */
+// Aucune date de clôture : ouvert en permanence. Une seule réponse par membre, modifiable à tout moment (la nouvelle
+// remplace l'ancienne). Réservé aux membres actifs non suspendus ; le suspendu voit le même message que pour ses démarches.
+const DISPO_JOURS = [['lun', 'Lun', 'Lundi'], ['mar', 'Mar', 'Mardi'], ['mer', 'Mer', 'Mercredi'], ['jeu', 'Jeu', 'Jeudi'], ['ven', 'Ven', 'Vendredi'], ['sam', 'Sam', 'Samedi'], ['dim', 'Dim', 'Dimanche']];
+const DISPO_CRENEAUX = [['12-14', '12h–14h'], ['14-16', '14h–16h'], ['17-19', '17h–19h'], ['19-21', '19h–21h'], ['21-23', '21h–23h']];
+const DISPO_OBSTACLES = [['horaires', 'Horaires'], ['connexion', 'Connexion ou forfait'], ['annonce_tardive', 'Annonce trop tardive'], ['matchs_longs', 'Matchs trop longs'], ['niveau', 'Niveau'], ['rien', 'Rien, je joue souvent'], ['autre', 'Autre']];
+const DISPO_PREAVIS = [['jour_meme', 'Le jour même'], ['veille', 'La veille'], ['2_3_jours', '2–3 jours avant']];
+const DISPO_NIV = { possible: 'Possible', ideal: 'Idéal' }, DISPO_SYM = { possible: '✓', ideal: '★' };
+const DISPO_PERM = 'Ouvert en permanence. Modifiable à tout moment.';
+const dispoLib = (liste, k) => (liste.find(x => x[0] === k) || [k, k])[1];
+const dispoCase = k => { const [j, c] = k.split(' '); return dispoLib(DISPO_JOURS.map(x => [x[0], x[2]]), j) + ', ' + dispoLib(DISPO_CRENEAUX, c); };
+let DISPO = null, DISPO_PROM = null, DISPO_GRILLE = {};
+// État du membre connecté (mes_disponibilites) : non_membre, non_actif, suspendu, vide ou rempli. null : migration 0032 absente.
+function lireMesDispos(force) {
+  if (!SB || !SESSION) return Promise.resolve(null);
+  const uid = SESSION.user.id;
+  if (!force && DISPO && DISPO.uid === uid) return Promise.resolve(DISPO);
+  if (!force && DISPO_PROM && DISPO_PROM.uid === uid) return DISPO_PROM;
+  const pr = SB.rpc('mes_disponibilites').then(({ data, error }) => { if (error || !data || !SESSION || SESSION.user.id !== uid) return null; DISPO = Object.assign({ uid }, data); return DISPO; });
+  pr.uid = uid; DISPO_PROM = pr; return pr;
+}
+async function afficherBandeauDispos() {
+  const band = $('#home-dispo-band'); if (!band) return;
+  if (!SESSION) { band.hidden = true; return; }
+  const d = await lireMesDispos(false);
+  band.hidden = !(SESSION && d && d.etat === 'vide');
+}
+ACTIONS['aller-dispos'] = () => { UI.versDispos = true; if (location.hash === '#compte') afficherMesDispos(); else location.hash = '#compte'; };
+async function afficherMesDispos(apres) {
+  const z = $('#mes-dispos'); if (!z) return;
+  const d = await lireMesDispos(true);
+  if (!z.isConnected) return;
+  if (!d || d.etat === 'non_membre' || d.etat === 'non_actif') { z.hidden = true; z.innerHTML = ''; return; }
+  z.hidden = false;
+  z.innerHTML = d.etat === 'suspendu' ? '<h3>Mes disponibilités</h3>' + note(esc(d.message || 'Démarche impossible pendant une suspension.'), 'a') : htmlMesDispos(d);
+  majCompteurDispos();
+  if (apres) apres();
+  if (UI.versDispos) { UI.versDispos = false; z.scrollIntoView({ block: 'start' }); }
+}
+function htmlMesDispos(d) {
+  const l = d.etat === 'rempli' ? d.ligne || {} : null;
+  DISPO_GRILLE = {}; ((l && l.cases) || []).forEach(c => { DISPO_GRILLE[c.jour + ' ' + c.creneau] = c.niveau; });
+  const obs = (l && l.obstacles) || [], pre = (l && l.preavis) || '';
+  const cel = k => { const n = DISPO_GRILLE[k] || ''; return '<button type="button" class="dp-c' + (n ? ' ' + n[0] : '') + '" data-act="dispo-case" data-k="' + k + '" aria-label="' + esc(dispoCase(k) + ' : ' + (DISPO_NIV[n] || 'vide')) + '"><span aria-hidden="true">' + (DISPO_SYM[n] || '') + '</span></button>'; };
+  return '<h3>Mes disponibilités</h3><p class="dispo-perm">' + DISPO_PERM + '</p>'
+    + (l ? '<p class="small mute" id="dp-maj">Mis à jour le ' + dateLoc(l.maj_le) + '</p>'
+      : '<div class="dispo-vide"><b>Indique quand tu peux jouer</b><p class="small" style="margin:4px 0 0">Tes réponses aident Katana à choisir les jours et les heures des matchs LEAGUE UV. Tu n’as encore rien rempli.</p></div>')
+    + '<fieldset class="dispo-q"><legend>1. Quand peux-tu jouer ?</legend><p class="small mute">Heure de Madagascar. Touche une case : une fois = Possible, deux fois = Idéal, trois fois = case vide.</p>'
+    + '<div class="dispo-leg" aria-hidden="true"><span><i></i>Vide</span><span><i class="p">' + DISPO_SYM.possible + '</i>Possible</span><span><i class="i">' + DISPO_SYM.ideal + '</i>Idéal</span></div>'
+    + '<div class="dispo-grille" role="group" aria-label="Grille des disponibilités"><span></span>' + DISPO_CRENEAUX.map(c => '<span class="dh">' + c[1].replace('–', '–<br>') + '</span>').join('')
+    + DISPO_JOURS.map(j => '<span class="dj">' + j[1] + '</span>' + DISPO_CRENEAUX.map(c => cel(j[0] + ' ' + c[0])).join('')).join('') + '</div>'
+    + '<p class="small" id="dp-cpt" aria-live="polite"></p></fieldset>'
+    + '<fieldset class="dispo-q"><legend>2. Qu’est-ce qui t’empêche de jouer plus souvent ?</legend><p class="small mute">Plusieurs choix possibles.</p><div class="dispo-opts">'
+    + DISPO_OBSTACLES.map(o => '<label class="coche"><input type="checkbox" name="dp-obs" value="' + o[0] + '"' + (obs.indexOf(o[0]) >= 0 ? ' checked' : '') + '><span>' + esc(o[1]) + '</span></label>').join('') + '</div></fieldset>'
+    + '<fieldset class="dispo-q"><legend>3. Prévenu combien de temps avant ?</legend><p class="small mute">Un seul choix.</p><div class="dispo-opts">'
+    + DISPO_PREAVIS.map(o => '<label class="coche"><input type="radio" name="dp-pre" value="' + o[0] + '"' + (pre === o[0] ? ' checked' : '') + '><span>' + esc(o[1]) + '</span></label>').join('') + '</div></fieldset>'
+    + '<fieldset class="dispo-q"><legend>4. Autre créneau ou commentaire</legend><label class="lab" for="dp-com">Facultatif, 200 caractères au plus</label><input type="text" id="dp-com" maxlength="200" value="' + esc((l && l.commentaire) || '') + '" placeholder="Exemple : le dimanche matin aussi"></fieldset>'
+    + '<div id="dp-err" class="err dp-err" role="alert"></div><div class="row-btns"><button class="btn" type="button" data-act="dispo-enregistrer">Enregistrer mes disponibilités</button></div><div id="dp-ok" aria-live="polite"></div>';
+}
+function majCompteurDispos() {
+  const z = $('#dp-cpt'); if (!z) return;
+  const v = Object.values(DISPO_GRILLE), i = v.filter(x => x === 'ideal').length, p = v.filter(x => x === 'possible').length, n = i + p;
+  z.textContent = n ? n + (n > 1 ? ' cases cochées' : ' case cochée') + ' : ' + i + (i > 1 ? ' idéales' : ' idéale') + ', ' + p + (p > 1 ? ' possibles' : ' possible') + '.' : 'Aucune case cochée.';
+}
+ACTIONS['dispo-case'] = b => {
+  const k = b.dataset.k, n = { '': 'possible', possible: 'ideal', ideal: '' }[DISPO_GRILLE[k] || ''];
+  if (n) DISPO_GRILLE[k] = n; else delete DISPO_GRILLE[k];
+  b.className = 'dp-c' + (n ? ' ' + n[0] : ''); b.firstChild.textContent = DISPO_SYM[n] || '';
+  b.setAttribute('aria-label', dispoCase(k) + ' : ' + (DISPO_NIV[n] || 'vide'));
+  majCompteurDispos(); const e = $('#dp-err'); if (e) e.textContent = ''; const ok = $('#dp-ok'); if (ok) ok.innerHTML = '';
+};
+ACTIONS['dispo-enregistrer'] = async b => {
+  const err = $('#dp-err'), ok = $('#dp-ok'); err.textContent = ''; ok.innerHTML = '';
+  // Ordre de la grille (lundi d'abord, puis les créneaux dans l'ordre de la journée).
+  const cases = [];
+  DISPO_JOURS.forEach(j => DISPO_CRENEAUX.forEach(c => { const n = DISPO_GRILLE[j[0] + ' ' + c[0]]; if (n) cases.push({ jour: j[0], creneau: c[0], niveau: n }); }));
+  if (!cases.length) { err.textContent = 'Coche au moins une case dans la grille.'; return; }
+  const obstacles = Array.from(document.querySelectorAll('input[name="dp-obs"]:checked')).map(x => x.value);
+  const preavis = radio('dp-pre') || null, commentaire = v('dp-com') || null;
+  b.disabled = true;
+  const { data, error } = await SB.rpc('enregistrer_disponibilites', { p_cases: cases, p_obstacles: obstacles, p_preavis: preavis, p_commentaire: commentaire });
+  b.disabled = false;
+  if (error) { err.textContent = 'Enregistrement impossible : ' + erreurRpc(error); return; }
+  DISPO = { uid: SESSION.user.id, etat: 'rempli', ligne: { cases, obstacles, preavis, commentaire, maj_le: data || new Date().toISOString() } }; DISPO_PROM = null;
+  const z = $('#mes-dispos'); z.innerHTML = htmlMesDispos(DISPO); majCompteurDispos();
+  const o = $('#dp-ok'); o.innerHTML = note('Enregistré. Tu peux modifier à tout moment.'); o.setAttribute('tabindex', '-1'); o.focus({ preventScroll: false });
+  afficherBandeauDispos();
+};
+
+/* Administration > Disponibilités : grille des réponses (membres actifs), listes par case, obstacles, préavis, export CSV. */
+let DPA = null;
+TAB.disponibilites = {
+  shell: () => '<div id="dp-adm"><p class="mute">Chargement…</p></div>',
+  body: () => '',
+  charger: afficherDisposAdmin
+};
+async function afficherDisposAdmin() {
+  const z = $('#dp-adm'); if (!z || !SB) return;
+  const [a, b] = await Promise.all([
+    SB.from('disponibilites').select('membre_id, cases, obstacles, preavis, commentaire, maj_le'),
+    SB.from('membres').select('id, matricule, nom_gamer, statut, comptes_jeu(pseudo, statut)').eq('statut', 'actif')
+  ]);
+  if (!z.isConnected) return;
+  if (a.error) { z.innerHTML = note(/exist|schema cache|introuvable/i.test(a.error.message) ? 'Disponibilités : la migration 0032 n’a pas encore été exécutée dans Supabase.' : 'Lecture impossible : ' + esc(a.error.message), 'r'); return; }
+  if (b.error) { z.innerHTML = note('Lecture impossible : ' + esc(b.error.message), 'r'); return; }
+  const actifs = {};
+  (b.data || []).forEach(m => { const c = (m.comptes_jeu || []).find(x => x.statut === 'actif') || (m.comptes_jeu || []).find(x => x.statut !== 'remplace') || null; actifs[m.id] = { mat: m.matricule, nom: m.nom_gamer, pseudo: c ? c.pseudo : '' }; });
+  const toutes = a.data || [];
+  const lignes = toutes.filter(d => actifs[d.membre_id]).map(d => Object.assign({ m: actifs[d.membre_id] }, d)).sort((x, y) => (x.m.mat || 0) - (y.m.mat || 0));
+  DPA = { lignes, nbActifs: Object.keys(actifs).length, ignorees: toutes.length - lignes.length, sel: DPA && DPA.sel };
+  const cpt = {};
+  lignes.forEach(d => (d.cases || []).forEach(c => { const k = c.jour + ' ' + c.creneau; cpt[k] = cpt[k] || { possible: 0, ideal: 0 }; if (cpt[k][c.niveau] !== undefined) cpt[k][c.niveau]++; }));
+  DPA.cpt = cpt;
+  if (!DPA.sel || !cpt[DPA.sel]) DPA.sel = Object.keys(cpt).sort((x, y) => (cpt[y].possible + cpt[y].ideal) - (cpt[x].possible + cpt[x].ideal) || cpt[y].ideal - cpt[x].ideal)[0] || null;
+  z.innerHTML = htmlDisposAdmin();
+}
+function htmlDisposAdmin() {
+  const { lignes, nbActifs, ignorees, cpt } = DPA, X = lignes.length;
+  const max = Math.max(1, ...Object.values(cpt).map(c => c.possible + c.ideal));
+  const cel = k => {
+    const c = cpt[k] || { possible: 0, ideal: 0 }, t = c.possible + c.ideal, al = t ? 0.12 + 0.68 * t / max : 0;
+    return '<button type="button" class="dpa-c' + (al > 0.5 ? ' fonce' : '') + (t ? '' : ' zero') + (DPA.sel === k ? ' on' : '') + '" data-act="dispo-adm-case" data-k="' + k + '"' + (t ? ' style="background:rgba(53,214,111,' + al.toFixed(2) + ');border-color:var(--green2)"' : '')
+      + ' aria-label="' + esc(dispoCase(k) + ' : ' + t + ' joueur' + (t > 1 ? 's' : '') + ', dont ' + c.possible + ' possible et ' + c.ideal + ' idéal') + '"' + (DPA.sel === k ? ' aria-pressed="true"' : '') + '>'
+      + '<span aria-hidden="true">' + t + '</span><small aria-hidden="true">' + DISPO_SYM.possible + c.possible + ' ' + DISPO_SYM.ideal + c.ideal + '</small></button>';
+  };
+  const compte = (liste, cle) => liste.map(o => [o[1], lignes.filter(d => cle(d, o[0])).length]);
+  const tableau = (titre, col, rows) => '<div class="panel"><h3>' + titre + '</h3><div class="scroll"><table><thead><tr><th>' + col + '</th><th>Réponses</th><th>Part</th></tr></thead><tbody>'
+    + rows.map(([l, n]) => '<tr><td>' + esc(l) + '</td><td class="num"><b>' + n + '</b></td><td class="num small">' + (X ? Math.round(100 * n / X) + ' %' : '—') + '</td></tr>').join('') + '</tbody></table></div></div>';
+  let h = '<div class="panel"><p class="dpa-ind"><b>' + X + '</b> inscrit' + (X > 1 ? 's ont' : ' a') + ' répondu sur <b>' + nbActifs + '</b></p>'
+    + '<p class="small mute">Sondage ouvert en permanence, modifiable à tout moment par chaque membre. Inscrits = membres actifs ; seules leurs réponses sont comptées' + (ignorees ? ' (' + ignorees + ' réponse' + (ignorees > 1 ? 's' : '') + ' de membres qui ne sont plus actifs, non comptée' + (ignorees > 1 ? 's' : '') + ')' : '') + '.</p>'
+    + '<div class="row-btns"><button class="btn sm" type="button" data-act="dispo-csv"' + (X ? '' : ' disabled') + '>Exporter en CSV</button></div></div>';
+  h += '<div class="panel"><h3>Joueurs disponibles par créneau</h3><p class="small mute">Heure de Madagascar. Chaque case : nombre de joueurs disponibles (gros chiffre), puis ' + DISPO_SYM.possible + ' possible et ' + DISPO_SYM.ideal + ' idéal. Plus la case est verte, plus il y a de joueurs. Touchez une case pour voir la liste.</p>'
+    + '<div class="dispo-grille" style="max-width:640px"><span></span>' + DISPO_CRENEAUX.map(c => '<span class="dh">' + c[1].replace('–', '–<br>') + '</span>').join('')
+    + DISPO_JOURS.map(j => '<span class="dj">' + j[1] + '</span>' + DISPO_CRENEAUX.map(c => cel(j[0] + ' ' + c[0])).join('')).join('') + '</div>'
+    + '<div id="dpa-liste">' + htmlListeDispo() + '</div></div>';
+  h += tableau('Ce qui empêche de jouer plus souvent', 'Réponse', compte(DISPO_OBSTACLES, (d, k) => (d.obstacles || []).indexOf(k) >= 0));
+  h += tableau('Prévenu combien de temps avant', 'Délai', compte(DISPO_PREAVIS, (d, k) => d.preavis === k).concat([['Sans réponse', lignes.filter(d => !d.preavis).length]]));
+  const com = lignes.filter(d => d.commentaire);
+  h += '<div class="panel"><h3>Autres créneaux et commentaires</h3>' + (com.length ? '<ul class="taches">' + com.map(d => '<li><span><b>' + matTxt(d.m.mat) + '</b> · ' + esc(d.commentaire) + '</span><span class="dim small nowrap">' + dateLoc(d.maj_le) + '</span></li>').join('') + '</ul>' : '<p class="mute small">Aucun commentaire.</p>') + '</div>';
+  return h;
+}
+function htmlListeDispo() {
+  const k = DPA.sel;
+  if (!k) return '<p class="mute small" style="margin-top:12px">' + (DPA.lignes.length ? 'Touchez une case pour voir la liste des joueurs.' : 'Aucune réponse pour le moment.') + '</p>';
+  const ls = DPA.lignes.map(d => ({ d, n: ((d.cases || []).find(c => c.jour + ' ' + c.creneau === k) || {}).niveau })).filter(x => x.n).sort((x, y) => (x.n === 'ideal' ? 0 : 1) - (y.n === 'ideal' ? 0 : 1) || (x.d.m.mat || 0) - (y.d.m.mat || 0));
+  return '<h3 style="margin-top:14px">' + esc(dispoCase(k)) + ' · ' + ls.length + ' joueur' + (ls.length > 1 ? 's' : '') + '</h3>'
+    + (ls.length ? '<div class="scroll"><table><thead><tr><th>Matricule</th><th>Nom de gamer</th><th>Pseudo</th><th>Statut</th></tr></thead><tbody>'
+      + ls.map(x => '<tr><td class="nowrap">' + matTxt(x.d.m.mat) + '</td><td>' + esc(x.d.m.nom) + '</td><td>' + esc(x.d.m.pseudo || '—') + '</td><td>' + badge(DISPO_NIV[x.n], x.n === 'ideal' ? 'g' : 'o') + '</td></tr>').join('') + '</tbody></table></div>'
+      : '<p class="mute small">Personne n’est disponible sur ce créneau.</p>');
+}
+ACTIONS['dispo-adm-case'] = b => {
+  if (!DPA) return; DPA.sel = b.dataset.k;
+  document.querySelectorAll('#dp-adm .dpa-c').forEach(x => { const on = x.dataset.k === DPA.sel; x.classList.toggle('on', on); if (on) x.setAttribute('aria-pressed', 'true'); else x.removeAttribute('aria-pressed'); });
+  $('#dpa-liste').innerHTML = htmlListeDispo();
+};
+ACTIONS['dispo-csv'] = () => {
+  if (!DPA || !DPA.lignes.length) return;
+  const cols = ['matricule', 'nom_gamer', 'pseudo', 'mis_a_jour'], tete = ['Matricule', 'Nom de gamer', 'Pseudo', 'Mis à jour le'];
+  DISPO_JOURS.forEach(j => DISPO_CRENEAUX.forEach(c => { cols.push(j[0] + ' ' + c[0]); tete.push(j[1] + ' ' + c[1]); }));
+  cols.push('obstacles', 'preavis', 'commentaire'); tete.push('Ce qui empêche de jouer', 'Prévenu avant', 'Commentaire');
+  const rows = DPA.lignes.map(d => {
+    const r = { matricule: matTxt(d.m.mat), nom_gamer: d.m.nom, pseudo: d.m.pseudo, mis_a_jour: dateLoc(d.maj_le),
+      obstacles: (d.obstacles || []).map(o => dispoLib(DISPO_OBSTACLES, o)).join(', '), preavis: d.preavis ? dispoLib(DISPO_PREAVIS, d.preavis) : '', commentaire: d.commentaire || '' };
+    (d.cases || []).forEach(c => { r[c.jour + ' ' + c.creneau] = DISPO_NIV[c.niveau] || ''; });
+    return r;
+  });
+  const t = csv(rows, cols).replace(/^(﻿)[^\r\n]*/, (x, bom) => bom + tete.join(';'));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' })); a.download = 'DFMM_disponibilites_' + now().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  toast('Fichier CSV téléchargé (' + rows.length + ' réponse' + (rows.length > 1 ? 's' : '') + ').');
 };
 
 /* ----- Prochains événements (migration 0016, décisions de Katana du 22/11/2026) ----- */
