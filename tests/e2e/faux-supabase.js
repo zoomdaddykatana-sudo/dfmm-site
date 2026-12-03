@@ -59,6 +59,7 @@
     if (this.one) return data.length ? { data: data[0], error: null } : (this.maybe ? { data: null, error: null } : { data: null, error: { message: 'introuvable' } });
     return { data, error: null, count: data.length };
   };
+  const fauxSuspendu = id => (DB.sanctions || []).some(x => x.membre_id === id && x.type === 'suspension' && x.statut !== 'levee' && new Date(x.debut) <= new Date() && new Date() < new Date(x.fin));
   const RPC = {
     est_admin: () => !localStorage.getItem('faux-membre'),   // faux-membre : un membre (non administrateur) est connecté
     definir_hors_concours: p => {
@@ -254,6 +255,26 @@
         if (!l) { l = { id: ++seq, saison_id: Number(p.p_saison), categorie: c.key, description: null }; DB.lots.push(l); }
         l.confirme = i < n; if (i < n && !l.description) l.description = '1 Pass Deluxe'; });
       return n;
+    },
+    // Sondage des disponibilités (migration 0032) : le membre connecté est celui dont user_id = 'admin-faux'.
+    mes_disponibilites: () => {
+      const m = DB.membres.find(x => x.user_id === 'admin-faux');
+      if (!m) return { etat: 'non_membre' };
+      if (m.statut !== 'actif') return { etat: 'non_actif' };
+      if (fauxSuspendu(m.id)) return { etat: 'suspendu', message: 'Démarche impossible pendant une suspension. Vous pouvez contester la sanction dans « Mon compte » pendant le délai prévu.' };
+      const d = (DB.disponibilites || []).find(x => x.membre_id === m.id);
+      return d ? { etat: 'rempli', ligne: { cases: d.cases, obstacles: d.obstacles, preavis: d.preavis, commentaire: d.commentaire, maj_le: d.maj_le } } : { etat: 'vide' };
+    },
+    enregistrer_disponibilites: p => {
+      const m = DB.membres.find(x => x.user_id === 'admin-faux');
+      if (!m) throw new Error('Aucune fiche membre liée à ce compte.');
+      if (m.statut !== 'actif') throw new Error('Cette démarche est réservée aux membres actifs.');
+      if (fauxSuspendu(m.id)) throw new Error('Démarche impossible pendant une suspension. Vous pouvez contester la sanction dans « Mon compte » pendant le délai prévu.');
+      if (!Array.isArray(p.p_cases) || !p.p_cases.length) throw new Error('Coche au moins une case dans la grille.');
+      const T = DB.disponibilites = DB.disponibilites || [], maj = iso();
+      const v = { membre_id: m.id, cases: p.p_cases, obstacles: (p.p_obstacles || []).slice().sort(), preavis: p.p_preavis || null, commentaire: (p.p_commentaire || '').trim() || null, maj_le: maj };
+      const x = T.find(r => r.membre_id === m.id); if (x) Object.assign(x, v); else T.push(Object.assign({ cree_le: maj }, v));
+      return maj;
     },
     identifier_ligne: p => { const l = DB.match_lignes.find(x => x.id === p.p_ligne); l.resolution = p.p_compte ? 'manuel' : 'non_inscrit_confirme'; l.identifie_le = iso(); return null; }
   };
