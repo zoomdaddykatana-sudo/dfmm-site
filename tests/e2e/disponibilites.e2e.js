@@ -79,7 +79,7 @@ srv.listen(PORT, async () => {
     });
     await etape('Bandeau : le bouton mène à la carte de Mon compte', async () => {
       await p.click('#home-dispo-band [data-act="aller-dispos"]'); await p.waitForTimeout(900);
-      if (!(await p.evaluate(() => location.hash === '#compte'))) throw new Error('page ' + await p.evaluate(() => location.hash));
+      if (!(await p.evaluate(() => location.hash === '#compte-dispos'))) throw new Error('page ' + await p.evaluate(() => location.hash));
       if (!(await p.isVisible('#mes-dispos'))) throw new Error('carte absente');
       const pos = await p.evaluate(() => document.querySelector('#mes-dispos').getBoundingClientRect().top); if (pos < -5 || pos > 200) throw new Error('carte pas en haut de l’écran : ' + pos);
     });
@@ -157,7 +157,7 @@ srv.listen(PORT, async () => {
     });
     await etape('Retour dans Mon compte : la carte remplie reprend la réponse enregistrée (relue dans la base)', async () => {
       const avant = await p.evaluate(() => (window.APPELS || []).filter(a => a[0] === 'mes_disponibilites').length);
-      await p.goto(URL0 + '#compte'); await p.waitForTimeout(900);
+      await p.goto(URL0 + '#compte-dispos'); await p.waitForTimeout(900);
       if ((await p.evaluate(() => (window.APPELS || []).filter(a => a[0] === 'mes_disponibilites').length)) <= avant) throw new Error('base non relue');
       const t = await p.textContent('#mes-dispos');
       if (!/Mis à jour le/.test(t) || /Indique quand tu peux jouer/.test(t) || /Enregistré\./.test(t)) throw new Error(t.slice(0, 200));
@@ -170,7 +170,7 @@ srv.listen(PORT, async () => {
 
     // ---------- Ordinateur : carte vide et carte remplie ----------
     ({ c, p } = await fenetre(ORDINATEUR, 7));
-    await p.goto(URL0 + '#compte'); await p.waitForTimeout(900);
+    await p.goto(URL0 + '#compte-dispos'); await p.waitForTimeout(900);
     await etape('Ordinateur : carte vide', async () => {
       if (!/Indique quand tu peux jouer/.test(await p.textContent('#mes-dispos'))) throw new Error('invitation absente');
       await p.screenshot({ path: path.join(CAPTURES, '06-carte-vide-ordinateur.png'), fullPage: true });
@@ -192,7 +192,7 @@ srv.listen(PORT, async () => {
       if (!(await p.isVisible('#home-dispo-band'))) throw new Error('bandeau caché');
     });
     await etape('Anciens horaires : message dans la carte, seules les cases aux nouveaux horaires restent', async () => {
-      await p.goto(URL0 + '#compte'); await p.waitForTimeout(900);
+      await p.goto(URL0 + '#compte-dispos'); await p.waitForTimeout(900);
       const t = await p.textContent('#dp-anciens');
       if (!/Les horaires ont changé : 12h–14h, 14h–16h, 16h–18h, 18h–20h, 20h–22h\./.test(t) || !/Vérifie ta grille et enregistre de nouveau\./.test(t)) throw new Error(t);
       const tetes = await p.$$eval('#mes-dispos .dispo-grille .dh', x => x.map(e => e.textContent).join(', '));
@@ -215,7 +215,7 @@ srv.listen(PORT, async () => {
 
     // ---------- Membre suspendu : même message bloqué que ses démarches, pas de formulaire ----------
     ({ c, p } = await fenetre(TELEPHONE, 2, "x.sanctions.push({ id: 700, membre_id: 2, type: 'suspension', motif: 'Essai', debut: '2026-12-01T00:00:00Z', fin: '2026-12-10T00:00:00Z', recours_jusqu: '2026-12-03T00:00:00Z', statut: 'active' });"));
-    await p.goto(URL0 + '#compte'); await p.waitForTimeout(900);
+    await p.goto(URL0 + '#compte-dispos'); await p.waitForTimeout(900);
     await etape('Suspendu : message bloqué, ni grille ni bouton ; écriture refusée', async () => {
       const t = await p.textContent('#mes-dispos');
       if (!/Démarche impossible pendant une suspension\. Vous pouvez contester la sanction dans « Mon compte » pendant le délai prévu\./.test(t)) throw new Error(t);
@@ -231,7 +231,7 @@ srv.listen(PORT, async () => {
 
     // ---------- Inscription en attente : ni carte ni bandeau ----------
     ({ c, p } = await fenetre(TELEPHONE, 9));
-    await p.goto(URL0 + '#compte'); await p.waitForTimeout(900);
+    await p.goto(URL0 + '#compte-dispos'); await p.waitForTimeout(900);
     await etape('En attente : ni carte ni bandeau', async () => {
       if (await p.isVisible('#mes-dispos')) throw new Error('carte visible');
       await p.goto(URL0 + '#accueil'); await p.waitForTimeout(700); if (await p.isVisible('#home-dispo-band')) throw new Error('bandeau visible');
