@@ -1694,9 +1694,9 @@ function rendreAccueil() {
   const s = PUB && PUB.saison, R = reglesSite();
   const chip = $('#home-saison'); if (chip) { chip.hidden = !(s && s.nom); if (s && s.nom) chip.textContent = (/^saison/i.test(s.nom) ? '' : 'Saison ') + s.nom + ' · en cours'; }
   const maj = t => String(t || '').replace(/^./, x => x.toUpperCase());
-  if (PARAM.calendrier_heure && JOURS[PARAM.calendrier_jour_1]) $('#home-rdv-t').textContent = maj(JOURS[PARAM.calendrier_jour_1]) + ' et ' + JOURS[PARAM.calendrier_jour_2] + ' · ' + heureTxt(PARAM.calendrier_heure);
+  if (PARAM.calendrier_heure && JOURS[PARAM.calendrier_jour_1]) $('#home-rdv-t').textContent = maj(JOURS[PARAM.calendrier_jour_1]) + ' et ' + JOURS[PARAM.calendrier_jour_2] + ' · ' + heureTxt(PARAM.calendrier_heure).replace(/ /g, '\u00a0');
   const prochaine = s && R ? L.publicationsPrevues(s, now().slice(0, 10), 1, R)[0] : null;
-  $('#home-rdv-cl').textContent = prochaine ? maj(JOURS[R.publication_jour]) + ' ' + fD(prochaine) : 'annoncé plus tard';
+  $('#home-rdv-cl').textContent = prochaine ? maj(fD(prochaine)) : 'annoncé plus tard';
   rendreCarteCagnotte();
   rendreAccueilMembre();
   afficherActualites();
