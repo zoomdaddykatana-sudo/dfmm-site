@@ -830,7 +830,7 @@ srv.listen(8765, async () => {
       await q.click('#cg-zone [data-act="don-ouvrir"]');   // sur téléphone, le bouton de l'en-tête est caché sur la page Cagnotte (refonte du 06/12/2026)
       await q.waitForTimeout(300);
       if (!/000000/.test(await q.textContent('#don-num')) || !/DFMM/.test(await q.textContent('#modal-b'))) throw new Error('écran 1');
-      if ((await q.textContent('#don-titulaire')) !== 'Titulaire Test' || !/vérifiez que MVola affiche bien ce nom/.test(await q.textContent('#modal-b'))) throw new Error('titulaire du compte');
+      if ((await q.textContent('#don-titulaire')) !== 'Titulaire Test' || !/vérifie que MVola affiche bien ce nom/.test(await q.textContent('#modal-b'))) throw new Error('titulaire du compte');
       if (await large() > 0) throw new Error('défilement horizontal (fenêtre)');
       await q.click('#modal-f button:has-text("déclarer mon don")'); await q.waitForTimeout(200);
       if (await q.$('#don-paiement')) throw new Error('heure du paiement demandée avant la clôture');
@@ -847,7 +847,7 @@ srv.listen(8765, async () => {
       if (!/en attente de vérification \(sous 48 h environ\)/.test(await q.textContent('#modal-b'))) throw new Error('message');
       const d = await q.evaluate(() => window.FAUSSE_BASE.contributions.find(x => x.numero === 14));
       if (!d || d.reference !== '9928000201' || !d.anonyme || d.statut !== 'declaree') throw new Error(JSON.stringify(d));
-      await q.click('#modal-f button:has-text("Fermer")'); await q.waitForTimeout(200);
+      await q.click('#modal-f button:has-text("Retour à la cagnotte")'); await q.waitForTimeout(200);
       if (/DON-14/.test(await q.textContent('#cg-zone'))) throw new Error('don non vérifié affiché');
       await c.close();
     });
