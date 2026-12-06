@@ -596,6 +596,58 @@ body:not(.admin) .top-admin{display:none!important}
 .cl-acc.top10 .cl-tab tr.cl-plus{display:table-row}
 .cl-top10{display:block;width:100%;padding:12px 16px;border:0;border-top:1px solid var(--line);background:none;color:var(--green);font-weight:700;text-align:left;cursor:pointer}
 @media(min-width:900px){.cl-tete{flex-direction:row;align-items:flex-end;justify-content:space-between}.cl-tete h1{font-size:52px}.cl-seg{display:flex}.cl-seg button{padding:8px 24px}.cl-accs{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+
+/* Événements (refonte du 06/12/2026) */
+.ev-filtres{display:flex;flex-wrap:nowrap;overflow-x:auto;margin:0 0 16px;scrollbar-width:none}
+.ev-filtres button{flex:none}
+.ev-grille{display:grid;gap:16px;align-items:start}
+.ev-liste{display:grid;gap:10px;min-width:0}
+.ev-cote{display:grid;gap:16px;min-width:0}
+.ev-groupe{font-family:inherit;font-style:normal;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin:8px 0 0}
+.ev-groupe+.ev-carte{margin-top:0}
+.ev-carte{position:relative;background:var(--panel);border:1px solid var(--line)}
+.ev-carte.ev-etat{opacity:.75}
+.ev-tete{display:flex;align-items:center;gap:14px;width:100%;padding:16px;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer}
+.ev-date{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:58px;min-height:72px;border:1px solid var(--line2);color:var(--mute)}
+.ev-k .ev-date{border-color:var(--green);color:var(--green)}
+.ev-k::before{content:"";position:absolute;left:-1px;top:-1px;width:14px;height:14px;border-left:2px solid var(--green);border-top:2px solid var(--green)}
+#ev-rappels h2{font-size:22px}#ev-rappels h3{font-size:17px}
+.ev-date small{font-size:12px;font-weight:700;letter-spacing:.06em}
+.ev-date b{font-family:var(--display);font-style:italic;font-weight:800;font-size:26px;line-height:1.1;color:var(--ink)}
+.ev-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.ev-tx b{font-size:17px;overflow-wrap:anywhere}
+.badge.contour{background:none;border:1px solid var(--green);color:var(--green)}
+.badge.contour.blanc{border-color:var(--ink);color:var(--ink)}
+.ev-puces{display:flex;flex-wrap:wrap;gap:6px}.ev-puces span{border:1px solid var(--line2);padding:3px 8px;font-size:13px}
+.ev-chev{transform:rotate(90deg);transition:transform .15s;color:var(--mute);flex:none}
+.ev-carte.ouvert .ev-chev{transform:rotate(-90deg)}
+.ev-corps{display:none;padding:4px 16px 16px;border-top:1px solid var(--line)}
+.ev-carte.ouvert .ev-corps{display:grid;gap:10px}
+.ev-corps .kv{margin:0}
+.ev-corps .surtitre{margin:10px 0 0}
+.ev-oui::before{content:none}
+.ev-centre{text-align:center;margin:0}
+.ev-salle{position:relative;border:1px solid var(--line);background:var(--bg);padding:14px;display:grid;gap:10px;margin:0}
+.ev-salle-t{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.ev-salle-t .surtitre{margin:0}
+.ev-code{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line2);padding:10px 14px}
+.ev-code>div{display:grid;min-width:0}
+.ev-code .code-salle{font-family:var(--display);font-style:italic;font-weight:800;font-size:24px;overflow-wrap:anywhere}
+.btn-contour.sm{min-height:40px;padding:0 14px;background:none;cursor:pointer;font-size:14px}
+.ev-alerte{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--red);background:var(--redbg);padding:12px 14px;font-size:14px}
+.ev-alerte>span{color:var(--red);flex:none;margin-top:2px}.ev-alerte p{margin:0}
+.ev-rot .surtitre{margin:0 0 10px}
+.ev-cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px 4px;margin-bottom:10px}
+.ev-cm{display:flex;flex-direction:column;gap:4px;font-size:12px;text-align:center;min-width:0;hyphens:auto}
+.ev-cm-img{position:relative;display:block;aspect-ratio:1.6;border:1px solid var(--line2);background:repeating-radial-gradient(circle at 50% 60%,transparent 0 7px,rgba(53,214,111,.22) 7px 8px),var(--panel2)}
+.ev-cm-img .badge{position:absolute;right:0;top:0;font-size:9px;padding:1px 4px;display:inline-flex;align-items:center;gap:2px}
+.ev-cm.indispo>span:last-child{text-decoration:line-through;color:var(--dim)}
+.ev-orga{border:1px dashed var(--line2);padding:20px;display:grid;gap:8px;text-align:left}
+.ev-orga h3{font-size:20px;margin:0}.ev-orga p{margin:0 0 6px}
+.ic-vert{color:var(--green)}
+.ev-visiteur{position:relative;display:grid;gap:10px;justify-items:start;padding:24px;border:1px solid var(--line);background:var(--panel)}
+.ev-visiteur h2{margin:0}.ev-visiteur p{margin:0}
+@media(min-width:900px){.ev-grille{grid-template-columns:minmax(0,1fr) 300px;gap:24px}.ev-tete{padding:18px}}
 </style>
 </head>
 <body>
@@ -1247,8 +1299,8 @@ body:not(.admin) .top-admin{display:none!important}
 <!-- ============ PROCHAINS ÉVÉNEMENTS (membres connectés) ============ -->
 <section class="view" data-view="evenements" hidden>
   <div class="band">
-    <div class="wrap" style="max-width:820px">
-      <div class="sec-head"><h1>Prochains événements</h1><p>Réservé aux membres connectés : matchs de la LEAGUE UV, matchs libres annoncés et événements de la communauté.</p></div>
+    <div class="wrap">
+      <div class="sec-head"><h1>Événements</h1><p>Matchs de la LEAGUE UV, matchs libres annoncés et événements de la communauté.</p></div>
       <div id="ev-zone"></div>
     </div>
   </div>
@@ -1329,7 +1381,7 @@ const S = {}; COLS.forEach(c => { S[c] = []; });
 const ETAT = { charge: {}, erreur: {} };
 const CAP = { db: null, user: null };
 let ADMIN = false, PRET = false, PUB = null, ED = null, MODE = '';
-const UI = { vue: 'accueil', tab: 'parametres', tabRendu: '', grp: 'MOST', archive: '', clOuvert: {}, clTop10: {}, membre: '', rech: '', filtreMb: 'tous', filtreInsc: 'attente', clSaison: '', clType: 'Provisoire', clCoupure: '', lotSaison: '', matchSaison: '', jRech: '', jMax: 100 };
+const UI = { vue: 'accueil', tab: 'parametres', tabRendu: '', grp: 'MOST', evF: 'tout', evOuvert: null, archive: '', clOuvert: {}, clTop10: {}, membre: '', rech: '', filtreMb: 'tous', filtreInsc: 'attente', clSaison: '', clType: 'Provisoire', clCoupure: '', lotSaison: '', matchSaison: '', jRech: '', jMax: 100 };
 
 const capCache = {};
 function cap(nom) {
@@ -2253,6 +2305,7 @@ function router() {
   if (VUES.indexOf(vue) < 0) vue = 'accueil';
   const chg = UI.vue !== vue || UI.sousPrec !== UI.compteSous;
   UI.sousPrec = UI.compteSous;
+  if (chg && vue === 'evenements') UI.evOuvert = null;   // cartes dépliées d'office recalculées à chaque arrivée
   UI.vue = vue;
   if (t && TAB[t] && TABS_ACTIFS.indexOf(t) >= 0 && UI.tab !== t) { UI.tab = t; UI.tabRendu = ''; if (t !== 'membres') UI.membre = ''; }
   $$('.view').forEach(s => { s.hidden = s.dataset.view !== vue; });
@@ -5010,7 +5063,7 @@ async function rendreEvenements() {
   const z = $('#ev-zone'); if (!z) return;
   if (!SB) { z.innerHTML = note('Connexion impossible pour le moment.', 'r'); return; }
   if (!PRET) { z.innerHTML = '<p class="mute">Chargement…</p>'; return; }
-  if (!SESSION) { z.innerHTML = note('Cette rubrique est réservée aux membres connectés. <a href="#compte">Connectez-vous</a>.'); return; }
+  if (!SESSION) { z.innerHTML = '<div class="ev-visiteur carte-coins"><span class="ic-carre">' + icoSvg(ICO_CAL, 28) + '</span><h2>Réservé aux membres</h2><p class="mute">Les dates des matchs, les cartes, le code de la salle et les matchs libres sont visibles une fois connecté.</p><div class="row-btns"><a class="btn" href="#compte">Se connecter</a><a class="btn ghost" href="#inscription">Rejoindre la ligue</a></div></div>'; return; }
   const n = ++EVT_SEQ;
   if (!EVT) z.innerHTML = '<p class="mute">Chargement…</p>';
   const { data, error } = await SB.rpc('prochains_evenements');
@@ -5019,47 +5072,77 @@ async function rendreEvenements() {
   EVT = data; z.innerHTML = htmlEvenements(data);
   majRappels();
 }
+// Événements (refonte du 06/12/2026) : filtres, « Cette semaine » puis « Plus tard », une carte par événement qui se déplie
+// (le prochain match de Katana et les matchs libres que j'organise sont dépliés d'office), rotation des cartes et rappels à côté.
+const ICO_CAL = '<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/>';
+const ICO_CADENAS = '<rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+const JOURS_AB = ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM'], MOIS_AB = ['JANV.', 'FÉVR.', 'MARS', 'AVR.', 'MAI', 'JUIN', 'JUIL.', 'AOÛT', 'SEPT.', 'OCT.', 'NOV.', 'DÉC.'];
+function blocDate(iso, mois) { const l = isoLoc(iso) || ''; const d = l.slice(0, 10); return '<span class="ev-date"><small>' + (L.validD(d) ? (mois ? MOIS_AB[Number(d.slice(5, 7)) - 1] : JOURS_AB[L.dow(d)]) : '') + '</small><b>' + (L.validD(d) ? Number(d.slice(8, 10)) : '—') + '</b></span>'; }
 function blocSalle(code, mdp, voit, saisie, ouverture) {
   if (!voit) return '<p class="mute small">Code et mot de passe de la salle : réservés aux membres actifs non suspendus.</p>';
   if (!code && !mdp) return '<p class="mute small">' + (saisie ? 'Code et mot de passe : pas encore saisis.' : 'Le code et le mot de passe de la salle seront affichés ici' + (ouverture ? ' vers ' + ouverture : '') + ', à la création de la salle.') + '</p>';
-  return '<dl class="kv salle"><dt>Code de la salle</dt><dd><b class="code-salle">' + esc(code || '—') + '</b></dd><dt>Mot de passe</dt><dd><b class="code-salle">' + esc(mdp || '—') + '</b></dd></dl>'
-    + '<p class="small"><b>Ne partagez jamais</b> le code ni le mot de passe <b> hors du lieu prévu</b> (règlement, section 4) : avertissement, puis suspension en cas de récidive.</p>';
+  const champ = (t, x) => '<div class="ev-code"><div><span class="small mute">' + t + '</span><b class="code-salle">' + esc(x || '—') + '</b></div>' + (x ? '<button type="button" class="btn-contour sm" data-act="copier" data-v="' + esc(x) + '">Copier</button>' : '') + '</div>';
+  return '<div class="ev-salle carte-coins"><div class="ev-salle-t"><span class="surtitre">SALLE PERSONNALISÉE</span>' + (ouverture ? '<span class="badge plein">OUVERTE À ' + esc(ouverture.toUpperCase()) + '</span>' : '') + '</div>' + champ('Code de la salle', code) + champ('Mot de passe', mdp) + '</div>'
+    + '<div class="ev-alerte"><span>' + icoSvg(ICO_CADENAS, 18) + '</span><p><b>Ne partage jamais</b> le code ni le mot de passe <b>hors du lieu prévu</b> (règlement, section 4) : avertissement, puis suspension en cas de récidive.</p></div>';
 }
 function htmlEvenements(d) {
-  const jours = d.jours || [], prochain = jours.find(j => j.statut === 'prevu'), autres = jours.filter(j => j !== prochain);
-  const maint = new Date(d.maintenant || Date.now());
-  let h = '<div class="panel" id="ev-ligue"><h2 style="margin-top:0">LEAGUE UV</h2>' + noteCartesIndispo();
-  if (!prochain) h += note('Aucun match de Katana prévu pour l’instant.');
-  else {
-    const commence = new Date(prochain.debut) <= maint;
-    h += '<div class="card-l" id="ev-prochain"><div class="t"><div><div class="small dim">' + (commence ? 'Match en cours' : 'Prochain match de Katana') + '</div><b>' + esc(jourTxt(prochain.debut)) + '</b></div>' + badge('Katana', 'g') + '</div>'
-      + (prochain.reporte_de ? note('Match reporté du ' + esc(fD(prochain.reporte_de)) + ' (carte manquante) : il garde sa carte.', 'a') : '')
-      + '<dl class="kv"><dt>Carte</dt><dd><b>' + esc(prochain.carte || 'à confirmer') + '</b> (rotation)</dd><dt>Salle ouverte</dt><dd>vers ' + esc(ouvertureTxt(prochain.debut, d.salle_ouverture_min)) + '</dd>'
-      + '<dt>Organisateur</dt><dd>Katana</dd><dt>Participants annoncés</dt><dd id="ev-nb">' + Number(prochain.participants || 0) + '</dd></dl>';
-    if (prochain.noms) h += '<p class="small"><b>Noms</b> (visibles par vous seulement) : ' + (prochain.noms.length ? prochain.noms.map(x => esc(matTxt(x.matricule) + ' ' + x.nom_gamer)).join(', ') : 'personne pour l’instant') + '</p>';
-    if (d.peut_participer && !commence) h += '<div class="row-btns">' + (prochain.moi ? '<span class="res auto">Vous participez</span><button class="btn sm ghost" type="button" data-act="ev-participer" data-id="' + prochain.id + '" data-oui="0">Je ne participe plus</button>' : '<button class="btn sm" type="button" data-act="ev-participer" data-id="' + prochain.id + '" data-oui="1">Je participe</button>') + '</div>';
-    h += blocSalle(prochain.code, prochain.mot_de_passe, d.voit_code, prochain.salle_saisie, ouvertureTxt(prochain.debut, d.salle_ouverture_min)) + '</div>';
-  }
-  if (autres.length) h += '<h3>Dates suivantes</h3><div class="scroll"><table id="ev-dates"><thead><tr><th>Date</th><th>Carte</th><th>État</th></tr></thead><tbody>' + autres.map(j => '<tr><td>' + esc(jourTxt(j.debut)) + '</td><td>' + esc(j.statut === 'annule' ? '—' : (j.carte || '—')) + '</td><td>' + esc(ST_JOUR[j.statut] || j.statut) + (j.motif ? ' <span class="dim">(' + esc(j.motif) + ')</span>' : '') + '</td></tr>').join('') + '</tbody></table></div>';
-  if ((d.rotation || []).length) h += '<p class="small mute">Rotation des cartes des matchs de Katana, en boucle : ' + d.rotation.map(x => esc(x) + (carteIndispo(x) ? ' (indisponible pour le moment)' : '')).join(' → ') + '. Chaque mercredi et samedi, début à ' + esc(heureLoc('0000-00-00T' + (d.heure || ''))) + '.</p>';
-  h += '</div><div class="panel" id="ev-rappels">' + (RAP.html || '<p class="mute">Chargement…</p>') + '</div><div class="panel" id="ev-libres"><h2 style="margin-top:0">Matchs libres annoncés</h2>';
-  const lib = d.libres || [];
-  if (!lib.length) h += '<p class="mute">Aucun match libre annoncé.' + (PARAM.matchs_libres_ouverts === true ? '' : ' Les matchs libres ouvriront au lancement de la LEAGUE UV.') + '</p>';
-  lib.forEach(c => {
-    const per = x => x ? esc(matTxt(x.matricule) + ' ' + x.nom_gamer) : '—';
-    h += '<div class="card-l"><div class="t"><div><b>' + esc(jourTxt(c.debut)) + '</b><div class="small dim">L-' + c.id + ' · carte prévue : ' + esc(c.carte_prevue || 'au choix de l’organisateur') + (carteIndispo(c.carte_prevue) ? ' (indisponible pour le moment : elle peut changer)' : '') + '</div></div>' + badge('Libre', 'o') + '</div>'
-      + '<dl class="kv"><dt>Organisateur</dt><dd>' + per(c.organisateur) + '</dd><dt>Responsable HAAVK</dt><dd>' + per(c.haavk) + '</dd><dt>Responsable GTI</dt><dd>' + per(c.gti) + '</dd></dl>'
-      + blocSalle(c.code, c.mot_de_passe, d.voit_code || c.moi_organisateur, c.salle_saisie, ouvertureTxt(c.debut, d.salle_ouverture_min));
-    if (c.moi_organisateur && d.peut_participer) h += '<div class="grid-f"><div><label class="lab" for="evl-code-' + c.id + '">Code de la salle</label><input type="text" id="evl-code-' + c.id + '" value="' + esc(c.code || '') + '" maxlength="100" autocomplete="off"></div>'
-      + '<div><label class="lab" for="evl-mdp-' + c.id + '">Mot de passe</label><input type="text" id="evl-mdp-' + c.id + '" value="' + esc(c.mot_de_passe || '') + '" maxlength="100" autocomplete="off"></div></div>'
-      + '<div class="row-btns"><button class="btn sm" type="button" data-act="ev-salle-libre" data-id="' + c.id + '">Enregistrer le code</button></div><p class="dim small">Vous êtes l’organisateur : saisissez le code et le mot de passe vers la création de la salle, environ ' + Number(d.salle_ouverture_min || 15) + ' min avant le début. Les vider les efface.</p>';
-    h += '</div>';
+  const jours = d.jours || [], prochain = jours.find(j => j.statut === 'prevu');
+  const maint = new Date(d.maintenant || Date.now()), semaine = maint.getTime() + 7 * 86400000;
+  const heureK = heureLoc('0000-00-00T' + (d.heure || ''));
+  if (!UI.evOuvert) { UI.evOuvert = {}; if (prochain) UI.evOuvert['k' + prochain.id] = true; (d.libres || []).forEach(c => { if (c.moi_organisateur) UI.evOuvert['l' + c.id] = true; }); }
+  const per = x => x ? esc(matTxt(x.matricule) + ' ' + x.nom_gamer) : '—';
+  const items = [];
+  jours.forEach(j => {
+    const commence = j === prochain && new Date(j.debut) <= maint, etat = j.statut !== 'prevu';
+    let corps = '';
+    if (j === prochain) {
+      corps += '<p class="surtitre">' + (commence ? 'Match en cours' : 'Prochain match de Katana') + ' · ' + esc(jourTxt(j.debut)) + '</p>';
+      if (j.reporte_de) corps += note('Match reporté du ' + esc(fD(j.reporte_de)) + ' (carte manquante) : il garde sa carte.', 'a');
+      if (d.peut_participer && !commence) corps += j.moi ? '<button class="btn btn-xl ev-oui" type="button" data-act="ev-participer" data-id="' + j.id + '" data-oui="0">✓ Je participe</button><p class="small mute ev-centre"><span class="res auto">Vous participez</span> · touche encore pour annuler (« Je ne participe plus »)</p>' : '<button class="btn btn-xl" type="button" data-act="ev-participer" data-id="' + j.id + '" data-oui="1">Je participe</button>';
+      corps += '<p class="small ev-centre"><b><span id="ev-nb">' + Number(j.participants || 0) + '</span> participant' + (Number(j.participants || 0) > 1 ? 's' : '') + '</b> <span class="mute">· noms visibles par Katana seulement</span></p>';
+      if (j.noms) corps += '<p class="small"><b>Noms</b> (visibles par vous seulement) : ' + (j.noms.length ? j.noms.map(x => esc(matTxt(x.matricule) + ' ' + x.nom_gamer)).join(', ') : 'personne pour l’instant') + '</p>';
+      corps += '<dl class="kv"><dt>Carte</dt><dd><b>' + esc(j.carte || 'à confirmer') + '</b> (rotation)</dd><dt>Salle ouverte</dt><dd>vers ' + esc(ouvertureTxt(j.debut, d.salle_ouverture_min)) + '</dd><dt>Organisateur</dt><dd>Katana</dd></dl>';
+      corps += blocSalle(j.code, j.mot_de_passe, d.voit_code, j.salle_saisie, ouvertureTxt(j.debut, d.salle_ouverture_min));
+      corps += '<p class="small mute">Télécharge la carte avant d’entrer dans la salle. Carte manquante dans le jeu : match reporté au jour de match suivant, avec la même carte.</p>';
+    } else corps = '<dl class="kv"><dt>Date</dt><dd>' + esc(jourTxt(j.debut)) + '</dd><dt>Carte</dt><dd>' + esc(j.statut === 'annule' ? '—' : (j.carte || '—')) + ' (rotation)</dd><dt>État</dt><dd>' + esc(ST_JOUR[j.statut] || j.statut) + (j.motif ? ' (' + esc(j.motif) + ')' : '') + '</dd></dl>';
+    items.push({ cle: 'k' + j.id, t: new Date(j.debut).getTime(), type: 'ligue', id: j === prochain ? 'ev-prochain' : '', etat,
+      tete: blocDate(j.debut) + '<span class="ev-tx">' + (etat ? badge(ST_JOUR[j.statut] || j.statut, j.statut === 'annule' ? 'r' : 'o') : '<span class="badge plein">LEAGUE UV</span>') + '<b>Match de Katana · ' + esc(heureLoc(isoLoc(j.debut)).replace(/ h 00$/, ' h')) + '</b><span class="mute small">Carte ' + esc(j.statut === 'annule' ? '—' : (j.carte || 'à confirmer')) + (j === prochain && d.voit_code && j.code ? ' · code de la salle ' + esc(j.code) : '') + (j.motif ? ' · ' + esc(j.motif) : '') + '</span></span>', corps });
   });
-  h += '</div><div class="panel" id="ev-communaute"><h2 style="margin-top:0">Événements communautaires</h2>';
-  const ev = d.evenements || [];
-  h += ev.length ? ev.map(e => '<div class="card-l"><div class="t"><div><b>' + esc(e.titre) + '</b><div class="small dim">' + esc(jourTxt(e.debut)) + (e.fin ? ' → ' + esc(jourTxt(e.fin)) : '') + '</div></div></div>' + (e.description ? '<p style="white-space:pre-line">' + esc(e.description) + '</p>' : '') + '</div>').join('') : '<p class="mute">Aucun événement communautaire annoncé.</p>';
-  return h + '</div>';
+  (d.libres || []).forEach(c => {
+    let corps = '<p class="small dim">L-' + c.id + ' · carte prévue : ' + esc(c.carte_prevue || 'au choix de l’organisateur') + (carteIndispo(c.carte_prevue) ? ' (indisponible pour le moment : elle peut changer)' : '') + '</p>'
+      + '<dl class="kv"><dt>Début</dt><dd>' + esc(jourTxt(c.debut)) + '</dd><dt>Organisateur</dt><dd>' + per(c.organisateur) + '</dd><dt>Responsable HAAVK</dt><dd>' + per(c.haavk) + '</dd><dt>Responsable GTI</dt><dd>' + per(c.gti) + '</dd></dl>'
+      + blocSalle(c.code, c.mot_de_passe, d.voit_code || c.moi_organisateur, c.salle_saisie, ouvertureTxt(c.debut, d.salle_ouverture_min));
+    if (c.moi_organisateur && d.peut_participer) corps += '<div class="grid-f"><div><label class="lab" for="evl-code-' + c.id + '">Code de la salle</label><input type="text" id="evl-code-' + c.id + '" value="' + esc(c.code || '') + '" maxlength="100" autocomplete="off"></div>'
+      + '<div><label class="lab" for="evl-mdp-' + c.id + '">Mot de passe</label><input type="text" id="evl-mdp-' + c.id + '" value="' + esc(c.mot_de_passe || '') + '" maxlength="100" autocomplete="off"></div></div>'
+      + '<div class="row-btns"><button class="btn sm" type="button" data-act="ev-salle-libre" data-id="' + c.id + '">Enregistrer le code</button></div><p class="dim small">Tu es l’organisateur : saisis le code et le mot de passe vers la création de la salle, environ ' + Number(d.salle_ouverture_min || 15) + ' min avant le début. Les vider les efface.</p>';
+    const nomP = x => x ? esc(x.nom_gamer) : '—';
+    items.push({ cle: 'l' + c.id, t: new Date(c.debut).getTime(), type: 'libres',
+      tete: blocDate(c.debut) + '<span class="ev-tx"><span class="badge contour">MATCH LIBRE</span><b>' + esc(heureLoc(isoLoc(c.debut))) + ' · organisé par ' + nomP(c.organisateur) + '</b><span class="mute small">Carte prévue : ' + esc(c.carte_prevue || 'au choix') + '</span><span class="ev-puces"><span>HAAVK · ' + nomP(c.haavk) + '</span><span>GTI · ' + nomP(c.gti) + '</span></span></span>', corps });
+  });
+  (d.evenements || []).forEach(e => {
+    items.push({ cle: 'e' + (e.id || e.titre), t: new Date(e.debut).getTime(), type: 'communaute',
+      tete: blocDate(e.debut, true) + '<span class="ev-tx"><span class="badge contour blanc">COMMUNAUTÉ</span><b>' + esc(e.titre) + '</b><span class="mute small">' + esc(jourTxt(e.debut)) + (e.fin ? ' → ' + esc(jourTxt(e.fin)) : '') + '</span></span>',
+      corps: e.description ? '<p style="white-space:pre-line;margin:0">' + esc(e.description) + '</p>' : '<p class="mute small" style="margin:0">Pas de description.</p>' });
+  });
+  items.sort((x, y) => x.t - y.t);
+  const vus = items.filter(x => UI.evF === 'tout' || x.type === UI.evF);
+  const carte = x => '<section class="ev-carte' + (x.type === 'ligue' && !x.etat ? ' ev-k' : '') + (x.etat ? ' ev-etat' : '') + (UI.evOuvert[x.cle] ? ' ouvert' : '') + '"' + (x.id ? ' id="' + x.id + '"' : '') + ' data-cle="' + esc(x.cle) + '"><button type="button" class="ev-tete" data-act="ev-ouvrir" data-cle="' + esc(x.cle) + '" aria-expanded="' + !!UI.evOuvert[x.cle] + '">' + x.tete + ICO_CHEV.replace('class="chev"', 'class="chev ev-chev"') + '</button><div class="ev-corps">' + x.corps + '</div></section>';
+  const groupe = (t, l) => l.length ? '<h2 class="ev-groupe">' + t + '</h2>' + l.map(carte).join('') : '';
+  const FILTRES = [['tout', 'Tout'], ['ligue', 'LEAGUE UV'], ['libres', 'Matchs libres'], ['communaute', 'Communauté']];
+  let h = '<div class="seg ev-filtres" role="tablist">' + FILTRES.map(f => '<button type="button" data-act="ev-filtre" data-f="' + f[0] + '" class="' + (UI.evF === f[0] ? 'on' : '') + '" aria-selected="' + (UI.evF === f[0]) + '">' + f[1] + '</button>').join('') + '</div>';
+  h += '<div class="ev-grille"><div id="ev-ligue" class="ev-liste">' + noteCartesIndispo();
+  h += vus.length ? groupe('Cette semaine', vus.filter(x => x.t <= semaine)) + groupe('Plus tard', vus.filter(x => x.t > semaine))
+    : '<p class="mute">' + (UI.evF === 'libres' ? 'Aucun match libre annoncé.' + (PARAM.matchs_libres_ouverts === true ? '' : ' Les matchs libres ouvriront au lancement de la LEAGUE UV.') : UI.evF === 'communaute' ? 'Aucun événement communautaire annoncé.' : UI.evF === 'ligue' ? 'Aucun match de Katana prévu pour l’instant.' : 'Aucun événement annoncé pour l’instant.') + '</p>';
+  h += '</div><aside class="ev-cote">';
+  if ((d.rotation || []).length) h += '<div class="panel ev-rot"><p class="surtitre">ROTATION DES MATCHS DE KATANA</p><div class="ev-cartes">' + d.rotation.map(x => '<div class="ev-cm' + (carteIndispo(x) ? ' indispo' : '') + '"><span class="ev-cm-img">' + (carteIndispo(x) ? '<span class="badge r">' + icoSvg(ICO_CADENAS, 11) + ' INDISPONIBLE</span>' : '') + '</span><span>' + esc(x) + '</span></div>').join('') + '</div>'
+    + '<p class="small mute">En boucle : ' + d.rotation.map(x => esc(x) + (carteIndispo(x) ? ' (indisponible pour le moment)' : '')).join(' → ') + '. Chaque mercredi et samedi, début à ' + esc(heureK) + '. Une carte indisponible est sautée.</p></div>';
+  if (d.peut_participer) h += '<div class="ev-orga"><span class="ic-vert">' + icoSvg(ICO_CAL, 28) + '</span><h3>Tu veux organiser un match ?</h3><p class="mute">Déclare un match libre au moins 2 h avant, depuis Mon compte. Katana est averti ; le match apparaît ici, avec les responsables de chaque faction.</p><a class="btn-contour" href="#compte">Déclarer un match libre</a></div>';
+  h += '<div class="panel" id="ev-rappels">' + (RAP.html || '<p class="mute">Chargement…</p>') + '</div></aside></div>';
+  return h;
 }
+ACTIONS['ev-ouvrir'] = b => { const k = b.dataset.cle; UI.evOuvert[k] = !UI.evOuvert[k]; const c = b.closest('.ev-carte'); c.classList.toggle('ouvert', UI.evOuvert[k]); b.setAttribute('aria-expanded', UI.evOuvert[k]); };
+ACTIONS['ev-filtre'] = b => { UI.evF = b.dataset.f; if (EVT) { const z = $('#ev-zone'); z.innerHTML = htmlEvenements(EVT); majRappels(); } };
+ACTIONS['copier'] = async b => { try { await navigator.clipboard.writeText(b.dataset.v); toast('Copié.'); } catch (e) { toast('Copie impossible : recopie-le à la main.', true); } };
 ACTIONS['ev-participer'] = async b => {
   b.disabled = true;
   const { error } = await SB.rpc('participer', { p_jour: Number(b.dataset.id), p_oui: b.dataset.oui === '1' });

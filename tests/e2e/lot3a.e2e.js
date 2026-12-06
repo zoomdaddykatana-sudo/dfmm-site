@@ -631,7 +631,7 @@ srv.listen(8765, async () => {
       await p.evaluate(() => { window.FAUSSE_BASE.participations.push({ jour_id: 800, membre_id: 3, cree_le: '2026-11-22T06:00:00Z' }); });
       await p.goto('http://localhost:8765/#evenements'); await p.waitForTimeout(800);
       const t = await p.textContent('#ev-zone');
-      for (const x of ['Prochain match de Katana', 'mercredi 25 novembre 2026 à 16 h 05', 'Ascension', 'vers 15 h 50', '4242', 'DFMM-3 Faux 3', 'Craqué → Ascension', 'Tournoi de Noël', 'Matchs libres annoncés'])
+      for (const x of ['Prochain match de Katana', 'mercredi 25 novembre 2026 à 16 h 05', 'Ascension', 'vers 15 h 50', '4242', 'DFMM-3 Faux 3', 'Craqué → Ascension', 'Tournoi de Noël', 'MATCH LIBRE'])
         if (t.indexOf(x) < 0) throw new Error('absent : ' + x + ' — ' + t.slice(0, 300));
       if (await p.$('[data-act="ev-participer"]')) throw new Error('« Je participe » affiché à Katana (pas membre)');
     });
@@ -659,7 +659,7 @@ srv.listen(8765, async () => {
       if (await p.textContent('#ev-nb') !== '2' || !/Vous participez/.test(await p.textContent('#ev-prochain'))) throw new Error(await p.textContent('#ev-prochain'));
       // Match libre L-701 (organisateur DFMM-4, accepté plus haut) : l'organisateur saisit le code.
       await p.fill('#evl-code-701', 'L701'); await p.fill('#evl-mdp-701', 'libre'); await p.click('[data-act="ev-salle-libre"][data-id="701"]'); await p.waitForTimeout(600);
-      t = await p.textContent('#ev-libres'); if (!/L701/.test(t) || !/DFMM-4 Faux 4/.test(t) || !/carte prévue : Seuil/.test(t)) throw new Error(t.slice(0, 300));
+      t = await p.textContent('#ev-zone'); if (!/L701/.test(t) || !/DFMM-4 Faux 4/.test(t) || !/carte prévue : Seuil/.test(t)) throw new Error(t.slice(0, 300));
       await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300);
       await p.screenshot({ path: path.join(ICI, 'evenements-telephone.png'), fullPage: true });
       const deborde = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
