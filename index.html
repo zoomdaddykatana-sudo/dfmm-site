@@ -504,6 +504,98 @@ body:not(.admin) .top-admin{display:none!important}
 .cx-pied{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);text-align:center;display:grid;gap:10px}
 .cx-pied p{margin:0}
 .btn-contour{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--green);color:var(--green);font-weight:700;text-decoration:none}
+
+/* Mon compte en cartes (refonte du 06/12/2026) */
+.cm-tete{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 calc(-1 * max(4vw,16px)) 16px;padding:18px max(4vw,16px) 20px;border-bottom:1px solid var(--line)}
+.cm-tete h1{font-size:34px;margin:2px 0 10px;overflow-wrap:anywhere}
+.cm-puces{display:flex;flex-wrap:wrap;gap:8px}
+.puce-mat{border:1px solid var(--green);color:var(--green);font-weight:700;font-size:14px;padding:5px 10px}
+.puce-st{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--mute);font-weight:600;font-size:14px;padding:5px 10px}
+.puce-st.st-actif{color:var(--green);background:var(--greenbg)}
+.puce-st.st-actif::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+.puce-st.st-suspendu,.puce-st.st-en_attente,.puce-st.st-precisions{color:var(--red);background:var(--redbg)}
+.cm-cloche{position:relative;min-height:44px;padding:8px 12px}
+.cm-cloche .cpt{display:inline-block;min-width:18px;padding:0 5px;background:var(--red);color:#fff;font-size:12px;text-align:center;border-radius:9px}
+.cm-grille{display:grid;gap:16px;align-items:start}
+.cm-col{display:grid;gap:16px}
+.cm-col>:empty{display:none}
+#compte-wrap{max-width:560px}#compte-wrap.cm-moyen{max-width:820px}#compte-wrap.cm-large{max-width:1100px}
+#cm-dispo-etat{justify-self:start;margin-top:4px}#cm-dispo-etat:empty{display:none}
+@media(max-width:899px){.cm-cloche{display:none}}
+.cm-carte{position:relative;display:block;background:var(--panel);border:1px solid var(--line)}
+.cm-carte>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.cm-carte>header h2{font-size:22px;margin:0}
+.cm-carte.coins::before{content:"";position:absolute;left:-1px;top:-1px;width:14px;height:14px;border-left:2px solid var(--green);border-top:2px solid var(--green)}
+.cm-lien{font-size:14px;font-weight:600;text-decoration:none}
+.cm-corps{padding:14px 16px}
+.cm-corps:empty{display:none}
+.cm-ligne{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 16px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;text-decoration:none;cursor:pointer;font-size:15px}
+.cm-carte>header+.cm-ligne{border-top:0}
+.cm-ligne:hover{background:var(--panel2)}
+.cm-ligne.statique{cursor:default}.cm-ligne.statique:hover{background:none}
+.cm-ligne>span:first-child{display:flex;align-items:center;gap:12px}
+.cm-d{display:flex;align-items:center;gap:8px;color:var(--mute);flex:none}
+.cm-d .cpt{display:inline-block;min-width:20px;padding:1px 6px;background:var(--red);color:#fff;font-size:12px;text-align:center;border-radius:10px}
+.cm-cpt{display:flex;align-items:center;gap:12px}
+.cm-av{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--panel2);color:var(--mute)}
+.badge.plein{background:var(--green);color:#04110A}
+.cm-stats{display:grid;grid-template-columns:1fr 1fr}
+.cm-stats>div{padding:16px;display:flex;flex-direction:column;gap:2px}
+.cm-stats>div+div{border-left:1px solid var(--line)}
+.cm-stats b{font-family:var(--display);font-style:italic;font-weight:800;font-size:30px;line-height:1.1}
+.cm-stats b.vert{color:var(--green)}
+.cm-stats span{font-size:13px;color:var(--mute)}
+.cm-stats span.blanc{color:var(--ink);font-weight:700}
+.cm-pied-c{margin:0;padding:10px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.cm-dispo{display:flex;align-items:center;gap:14px;padding:16px;color:var(--ink);text-decoration:none}
+.cm-dispo>span:nth-child(2){display:grid;gap:2px;flex:1}
+.cm-dispo b{font-family:var(--display);font-style:italic;font-size:20px}
+.cm-dispo .chev{color:var(--mute)}
+.cm-liens{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:4px 2px;font-size:15px}
+.cm-liens a,.cm-liens .lien{color:var(--mute);text-decoration:none}
+.cm-liens .lien.fort{color:var(--ink);font-weight:700}
+.cm-retour{display:inline-block;margin-bottom:8px;font-weight:600;text-decoration:none}
+.cm-sous-t{font-size:30px;margin-bottom:14px}
+#mes-matchs-libres>h3:first-child,#mes-messages>h3:first-child,#compte-zone #mes-dispos>h3:first-child{display:none}
+#mes-sanctions:not(:empty),#mes-convocations:not(:empty){background:var(--panel);border:1px solid var(--line);padding:4px 16px 14px}
+@media(min-width:900px){.cm-grille{grid-template-columns:minmax(0,55fr) minmax(0,45fr);gap:24px}.cm-col{gap:24px}.cm-tete h1{font-size:48px}.cm-tete{align-items:center}}
+
+/* Classements (refonte du 06/12/2026) */
+.cl-tete{display:flex;flex-direction:column;gap:14px;margin-bottom:12px}
+.cl-tete h1{font-size:34px;margin:0 0 8px}
+.cl-pub{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;font-size:14px}
+.cl-autre{color:var(--green);font-weight:600}
+.cl-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0;border:1px solid var(--line2)}
+.cl-seg button{border:0;border-left:1px solid var(--line2);min-height:46px;padding:8px 6px;font-size:15px}
+.cl-seg button:first-child{border-left:0}
+.cl-expl{margin:0 0 14px;padding:12px 14px;border:1px solid var(--green);background:var(--greenbg);font-size:14px}
+.cl-accs{display:grid;gap:10px;align-items:start}
+.cl-acc{background:var(--panel);border:1px solid var(--line)}
+.cl-acc-t{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer}
+.cl-ico{color:var(--green);flex:none;display:flex}
+.cl-acc-n{flex:1;min-width:0;display:grid;gap:2px}
+.cl-acc-n b{font-size:18px}
+.cl-res{font-size:14px;overflow-wrap:anywhere}
+.cl-moi{color:var(--green);font-weight:700}
+.cl-chev{transform:rotate(90deg);transition:transform .15s;color:var(--mute);flex:none}
+.cl-acc.ouvert .cl-chev{transform:rotate(-90deg)}
+.cl-acc-c{display:none;border-top:1px solid var(--line)}
+.cl-acc.ouvert .cl-acc-c{display:block}
+.cl-def{margin:0;padding:8px 16px;font-size:12px;color:var(--dim)}
+.cl-tab{width:100%;border-collapse:collapse;font-size:15px}
+.cl-tab td{padding:11px 16px;border-top:1px solid var(--line);vertical-align:middle}
+.cl-tab td:first-child{width:44px}
+.cl-tab .rk{display:inline;min-width:0;height:auto;padding:0;background:none;clip-path:none;font-size:18px;color:var(--mute)}
+.cl-tab tr.lead1 td{background:none}.cl-tab tr.lead1 .rk{background:none;color:var(--ink)}
+#cl-meta{margin-top:16px}
+.cl-tab tr.cl-moi-l td{background:var(--greenbg)}
+.cl-tab tr.lead1 .rk,.cl-tab tr.lead1 b{color:var(--ink)}
+.cl-tab tr.lead1 .num{font-weight:800}
+.cl-tab tr.cl-moi-l td{background:var(--greenbg)}.cl-tab tr.cl-moi-l b{color:var(--green)}
+.cl-tab tr.cl-plus{display:none}
+.cl-acc.top10 .cl-tab tr.cl-plus{display:table-row}
+.cl-top10{display:block;width:100%;padding:12px 16px;border:0;border-top:1px solid var(--line);background:none;color:var(--green);font-weight:700;text-align:left;cursor:pointer}
+@media(min-width:900px){.cl-tete{flex-direction:row;align-items:flex-end;justify-content:space-between}.cl-tete h1{font-size:52px}.cl-seg{display:flex}.cl-seg button{padding:8px 24px}.cl-accs{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
 </style>
 </head>
 <body>
@@ -530,7 +622,7 @@ body:not(.admin) .top-admin{display:none!important}
       <a class="btn ghost top-connexion" href="#compte" id="top-connexion">Se connecter</a>
       <a class="btn top-rejoindre" href="#inscription" id="top-rejoindre">Rejoindre</a>
       <a class="btn ghost top-moi" href="#compte" id="top-moi"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="lb">Mon compte</span></a>
-      <a class="top-cloche" href="#compte" id="top-cloche" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="pt" hidden></span></a>
+      <a class="top-cloche" href="#compte-notifs" id="top-cloche" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="pt" hidden></span></a>
     </div>
   </div>
 </header>
@@ -607,16 +699,19 @@ body:not(.admin) .top-admin{display:none!important}
 <section class="view" data-view="classements" hidden>
   <div class="band">
     <div class="wrap">
-      <div class="sec-head"><h1>Classements</h1><p id="cl-meta">Aucun classement publié pour le moment.</p></div>
-      <div id="cl-archives"></div>
-      <div class="seg" id="cl-seg">
-        <button type="button" data-grp="tous" class="on">Tout</button>
-        <button type="button" data-grp="MOST">MOST</button>
-        <button type="button" data-grp="SURV">BEST Survivor</button>
-        <button type="button" data-grp="BEST">BEST</button>
+      <div class="cl-tete">
+        <div><h1>Classements</h1><p class="cl-pub" id="cl-pub"></p></div>
+        <div class="seg cl-seg" id="cl-seg" role="tablist">
+          <button type="button" data-grp="MOST" class="on">MOST</button>
+          <button type="button" data-grp="SURV">BEST Survivor</button>
+          <button type="button" data-grp="BEST">BEST</button>
+        </div>
       </div>
-      <div id="cl-body" class="cl-grid"></div>
-      <p class="mute small" style="margin-top:16px">Seuls les matchs validés par l’organisation sont comptés. Les moyennes sont affichées arrondies, mais le classement compare toujours les valeurs exactes. En cas d’égalité parfaite après les trois critères : co-lauréats, titre partagé, et le lot de la catégorie n’est pas attribué.</p>
+      <div id="cl-archives" hidden></div>
+      <p class="cl-expl" id="cl-expl"></p>
+      <div id="cl-body" class="cl-accs"></div>
+      <p class="mute small" id="cl-meta">Aucun classement publié pour le moment.</p>
+      <p class="mute small" style="margin-top:10px">Seuls les matchs validés par l’organisation sont comptés. Les moyennes sont affichées arrondies, mais le classement compare toujours les valeurs exactes. En cas d’égalité parfaite après les trois critères : co-lauréats, titre partagé, et le lot de la catégorie n’est pas attribué.</p>
     </div>
   </div>
 </section>
@@ -1162,7 +1257,7 @@ body:not(.admin) .top-admin{display:none!important}
 <!-- ============ COMPTE ============ -->
 <section class="view" data-view="compte" hidden>
   <div class="band">
-    <div class="wrap" style="max-width:560px">
+    <div class="wrap" id="compte-wrap">
       <div class="sec-head" id="compte-tete" hidden><h1>Mon compte</h1></div>
       <div id="compte-zone"></div>
     </div>
@@ -1234,7 +1329,7 @@ const S = {}; COLS.forEach(c => { S[c] = []; });
 const ETAT = { charge: {}, erreur: {} };
 const CAP = { db: null, user: null };
 let ADMIN = false, PRET = false, PUB = null, ED = null, MODE = '';
-const UI = { vue: 'accueil', tab: 'parametres', tabRendu: '', grp: 'tous', archive: '', membre: '', rech: '', filtreMb: 'tous', filtreInsc: 'attente', clSaison: '', clType: 'Provisoire', clCoupure: '', lotSaison: '', matchSaison: '', jRech: '', jMax: 100 };
+const UI = { vue: 'accueil', tab: 'parametres', tabRendu: '', grp: 'MOST', archive: '', clOuvert: {}, clTop10: {}, membre: '', rech: '', filtreMb: 'tous', filtreInsc: 'attente', clSaison: '', clType: 'Provisoire', clCoupure: '', lotSaison: '', matchSaison: '', jRech: '', jMax: 100 };
 
 const capCache = {};
 function cap(nom) {
@@ -1473,14 +1568,49 @@ function carteCl(c, p, toutes) {
 }
 // « 12 joueur(s) classé(s) + 1 hors concours » (anciennes publications : pas de nb_hc).
 function nbClasses(p, mot) { return p.nb_joueurs + ' joueur(s)' + (mot ? ' ' + mot : '') + (p.nb_hc ? ' + ' + p.nb_hc + ' hors concours' : ''); }
+// Classements (refonte du 06/12/2026) : un onglet par groupe (MOST, BEST Survivor, BEST), un titre dépliable par distinction :
+// fermé, il montre la place du membre connecté (en vert) ou, pour un visiteur, le joueur en tête ; ouvert, le top 3 puis « Voir le top 10 ».
+const ICO_FAM = { elim: 'Eliminator', med: 'Medic', ing: 'Engineer', obj: 'Objective', tac: 'Tactician', morts: 'Survivor' };
+const GRP_EXPL = { MOST: () => 'MOST = total de la saison. Récompense l’assiduité.', SURV: p => 'BEST Survivor = morts par match · au moins ' + p.seuil + ' match(s) et score moyen ≥ ' + fN(p.q1, 2) + '.', BEST: p => 'BEST = moyenne par match · au moins ' + p.seuil + ' match(s).' };
+function rangTxt(l) { return l.hc ? 'HC' : l.rang + (l.rang === 1 ? 'er' : 'e') + (l.egal ? '=' : ''); }
+function accCl(c, p, mat) {
+  const nbL = (c.laureats || []).length, k = c.key, ouvert = !!UI.clOuvert[k], top10 = !!UI.clTop10[k];
+  const titre = c.kind === 'SURV' ? c.label : c.label.replace(/^(MOST|BEST) /, '');
+  const moi = mat ? (c.lignes || []).find(l => l.mat === mat) : null, tete = (c.lignes || []).find(l => !l.hc);
+  const resume = moi ? '<span class="cl-moi">' + rangTxt(moi) + '</span> ' + esc(moi.nom) + ' <span class="mute">· ' + fV(c.kind, moi.val) + '</span>'
+    : mat ? '<span class="mute">Pas encore classé' + (tete ? ' · en tête : ' + esc(tete.nom) : '') + '</span>'
+    : tete ? '<span class="cl-moi">1er</span> ' + esc(tete.nom) + ' <span class="mute">· ' + fV(c.kind, tete.val) + '</span>' : '<span class="mute">Aucun joueur éligible</span>';
+  let h = '<section class="cl-acc' + (ouvert ? ' ouvert' : '') + '" data-k="' + esc(k) + '"><button type="button" class="cl-acc-t" data-act="cl-ouvrir" data-k="' + esc(k) + '" aria-expanded="' + ouvert + '"><span class="cl-ico">' + icoSvg(ICO_DIST[ICO_FAM[(L.CATS.find(x => x.key === c.key) || {}).fam]] || ICO_DIST.Eliminator, 26) + '</span><span class="cl-acc-n"><b>' + esc(titre) + '</b><span class="cl-res">' + resume + '</span></span>' + ICO_CHEV.replace('class="chev"', 'class="chev cl-chev"') + '</button><div class="cl-acc-c">';
+  const lignes = (c.lignes || []).slice(0, 10);
+  const info = !nbL ? 'Aucun joueur éligible.' : nbL > 1 ? 'Égalité parfaite en tête : ' + nbL + ' co-lauréats, titre partagé.' : '';
+  h += '<p class="cl-def">' + esc(defCat(c, p)) + (info ? ' · ' + esc(info) : '') + '</p>';
+  if (lignes.length) {
+    h += '<table class="cl-tab"><tbody>' + lignes.map((l, i) => {
+      const ps = (l.pseudos || []).filter(x => x && x !== l.nom);
+      const rk = l.hc ? '<span class="rk hc" title="Hors concours : figure à titre indicatif, sans titre ni lot">HC</span>' : '<span class="rk">' + l.rang + (l.egal ? '=' : '') + '</span>';
+      return '<tr class="' + [l.hc ? 'hc' : l.rang === 1 && nbL ? 'lead1' : '', i >= 3 ? 'cl-plus' : '', mat && l.mat === mat ? 'cl-moi-l' : ''].join(' ').trim() + '"><td>' + rk + '</td><td><b>' + esc(l.nom) + '</b><div class="dim small">' + esc(l.mat) + ' · ' + l.n + ' match(s)' + (l.hc ? ' · hors concours' : '') + (ps.length ? ' · ' + esc(ps.join(', ')) : '') + '</div></td><td class="num">' + fV(c.kind, l.val) + '</td></tr>';
+    }).join('') + '</tbody></table>';
+    if (lignes.length > 3) h += '<button type="button" class="cl-top10" data-act="cl-top10" data-k="' + esc(k) + '">' + (top10 ? 'Voir seulement le top 3' : 'Voir le top 10') + '</button>';
+    if (lignes.some(l => l.hc)) h += '<p class="dim small cl-def">HC : hors concours, à titre indicatif (ni titre ni lot).</p>';
+  }
+  return h + '</div></section>';
+}
 function rendreClassementsPublic() {
   const p = pubAffichee();
   $('#cl-meta').innerHTML = p ? esc(libPub(p)) + '. Matchs terminés avant le ' + fDT(p.coupure) + ' : ' + p.nb_matchs + ' match(s), ' + nbClasses(p, 'classé(s)') + '.' + (p.type !== 'Final' ? ' Réclamations en privé jusqu’au ' + fDT(p.recours_jusqu) + '.' : '') : 'Aucun classement publié pour le moment. Le premier classement provisoire sera publié un dimanche, après les premiers matchs validés.';
   const arch = PUBS.slice();
+  $('#cl-pub').innerHTML = p ? '<span class="badge plein">' + (p.type === 'Final' ? 'FINAL' : 'PROVISOIRE') + '</span> <span class="mute">Publié le ' + (p.publie_le ? fD(p.publie_le) : '—') + '</span>' + (arch.length > 1 ? ' <button type="button" class="lien cl-autre" data-act="cl-archives">Afficher un autre classement</button>' : '') : '';
   $('#cl-archives').innerHTML = arch.length > 1 ? '<label class="lab" for="cl-arch">Afficher un autre classement</label><select id="cl-arch" style="max-width:420px;margin-bottom:14px"><option value="">Dernier classement publié</option>' + arch.map(a => '<option value="' + esc(a.id) + '"' + (UI.archive === a.id ? ' selected' : '') + '>' + esc(libPub(a)) + '</option>').join('') + '</select>' : '';
-  $$('#cl-seg button').forEach(b => b.classList.toggle('on', b.dataset.grp === UI.grp));
+  if (UI.archive && arch.length > 1) $('#cl-archives').hidden = false;
+  $$('#cl-seg button').forEach(b => { b.classList.toggle('on', b.dataset.grp === UI.grp); b.setAttribute('aria-selected', b.dataset.grp === UI.grp); });
+  const mat = SESSION && MOI && MOI.matricule ? matTxt(MOI.matricule) : '';
+  $('#cl-expl').innerHTML = p ? esc(GRP_EXPL[UI.grp](p)) + ' ' + (mat ? 'Ta place s’affiche en vert sur chaque titre ; ouvre un titre pour voir le top 3.' : 'Ouvre un titre pour voir le top 3.') : '';
+  $('#cl-expl').hidden = !p;
   if (!p) { $('#cl-body').innerHTML = '<div class="cl-card"><div class="vide-cl">Les classements apparaîtront ici après la première publication.</div></div>'; return; }
-  $('#cl-body').innerHTML = (p.categories || []).filter(c => UI.grp === 'tous' || c.kind === UI.grp).map(c => carteCl(c, p, false)).join('');
+  const cats = (p.categories || []).filter(c => c.kind === UI.grp);
+  if (!Object.keys(UI.clOuvert).length && cats[0]) UI.clOuvert[cats[0].key] = true;   // premier titre ouvert à l'arrivée
+  $('#cl-body').innerHTML = cats.map(c => accCl(c, p, mat)).join('');
+  $$('#cl-body .cl-acc').forEach(x => x.classList.toggle('top10', !!UI.clTop10[x.dataset.k]));
 }
 
 /* ---------------- Formulaire d’inscription ---------------- */
@@ -2117,9 +2247,12 @@ function router() {
   const h = (location.hash || '').slice(1);
   let vue = h, t = '';
   if (h.indexOf('admin-') === 0) { vue = 'admin'; t = h.slice(6); }
+  UI.compteSous = '';
+  if (h.indexOf('compte-') === 0) { vue = 'compte'; UI.compteSous = h.slice(7); }
   if (vue === 'participer') vue = 'inscription';   // ancienne adresse de la page retirée : on garde la redirection
   if (VUES.indexOf(vue) < 0) vue = 'accueil';
-  const chg = UI.vue !== vue;
+  const chg = UI.vue !== vue || UI.sousPrec !== UI.compteSous;
+  UI.sousPrec = UI.compteSous;
   UI.vue = vue;
   if (t && TAB[t] && TABS_ACTIFS.indexOf(t) >= 0 && UI.tab !== t) { UI.tab = t; UI.tabRendu = ''; if (t !== 'membres') UI.membre = ''; }
   $$('.view').forEach(s => { s.hidden = s.dataset.view !== vue; });
@@ -2215,6 +2348,7 @@ async function majSession(session) {
 }
 function rendreCompte() {
   const z = $('#compte-zone');
+  $('#compte-wrap').className = 'wrap';
   const tete = $('#compte-tete'); if (tete) tete.hidden = !SESSION;
   if (!SB) { z.innerHTML = note('Connexion impossible pour le moment.', 'r'); return; }
   if (!PRET) { z.innerHTML = '<p class="mute">Chargement…</p>'; return; }
@@ -2226,8 +2360,12 @@ function rendreCompte() {
   if (SESSION) {
     // Décision de Katana du 29/11/2026 (étape G, choix A) : l'administrateur voit aussi son dossier de joueur
     // (DFMM-6, hors concours, relié à sa connexion administrateur), sans démarches, messages ni effacement.
-    z.innerHTML = '<div class="panel"><h3>Vous êtes connecté</h3><p>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</p><div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + '<button class="btn ghost" type="button" data-act="deconnexion">Se déconnecter</button></div></div>' + '<div id="mon-dossier" class="panel"><p class="mute">Chargement de votre dossier…</p></div><div id="mes-dispos" class="panel" hidden></div>';
-    chargerMonDossier(); afficherMesDispos();
+    const sous = SOUS_COMPTE[UI.compteSous] ? UI.compteSous : '';
+    if (tete) tete.hidden = true;
+    $('#compte-wrap').className = 'wrap ' + (sous ? 'cm-moyen' : 'cm-large');
+    z.innerHTML = sous ? '<a class="cm-retour" href="#compte">‹ Mon compte</a><h1 class="cm-sous-t">' + esc(SOUS_COMPTE[sous]) + '</h1><div id="mon-dossier" data-sous="' + sous + '"><p class="mute">Chargement…</p></div>' + (sous === 'dispos' ? '<div id="mes-dispos" class="panel" hidden></div>' : '')
+      : '<div id="mon-dossier"><p class="mute">Chargement de ton dossier…</p></div>';
+    chargerMonDossier(); if (sous === 'dispos') afficherMesDispos();
     return;
   }
   z.innerHTML = (lienPerime ? note('Ce lien n’est plus valable : il a déjà servi, ou un lien plus récent l’a remplacé. Ouvrez seulement le lien le plus récent, une seule fois. Si cela ne marche pas, demandez un nouveau lien à Katana sur Messenger.', 'r') : '') + '<div class="cx-tete"><img src="' + ($('.brand img') || {}).src + '" alt="" width="72" height="79"><h1>Content de te revoir</h1><p class="mute">Connecte-toi à ton espace membre</p></div>'
@@ -2432,6 +2570,9 @@ function insVerifierPage(n) {
   if (!m && n === 2 && !$('#i-capture').files[0]) m = 'Ajoute la capture de ton profil de jeu.';
   return m;
 }
+ACTIONS['cl-ouvrir'] = b => { const k = b.dataset.k; UI.clOuvert[k] = !UI.clOuvert[k]; const s2 = b.closest('.cl-acc'); s2.classList.toggle('ouvert', UI.clOuvert[k]); b.setAttribute('aria-expanded', UI.clOuvert[k]); };
+ACTIONS['cl-top10'] = b => { const k = b.dataset.k; UI.clTop10[k] = !UI.clTop10[k]; const s2 = b.closest('.cl-acc'); s2.classList.toggle('top10', UI.clTop10[k]); b.textContent = UI.clTop10[k] ? 'Voir seulement le top 3' : 'Voir le top 10'; };
+ACTIONS['cl-archives'] = () => { const a = $('#cl-archives'); a.hidden = !a.hidden; if (!a.hidden) $('#cl-arch').focus(); };
 ACTIONS['voir-mdp'] = b => { const i = $('#c-mdp'); if (!i) return; i.type = i.type === 'password' ? 'text' : 'password'; b.setAttribute('aria-label', i.type === 'password' ? 'Afficher le mot de passe' : 'Cacher le mot de passe'); };
 ACTIONS['ins-page'] = b => insAller(Number(b.dataset.p));
 ACTIONS['ins-suite'] = () => { const f = $('#f-inscription'), n = Number(f.dataset.page || 1), m = insVerifierPage(n); if (m) { $('#i-err').textContent = m; return; } insAller(n + 1); };
@@ -2508,7 +2649,7 @@ async function majPastilleCompte() {
   if (UI.vue !== 'accueil') chargerActualites().then(majPastilleActus);
   if (!SESSION) { MOI = null; etiquetteNav(lien, 'Mon compte', 0); return; }
   let n = 0;
-  if (SB && !MOI) { const r = await SB.from('membres').select('id, matricule, nom_gamer, statut, hors_concours, comptes_jeu(pseudo, statut)').eq('user_id', SESSION.user.id).maybeSingle(); MOI = (r && r.data) || null; }
+  if (SB && !MOI) { const r = await SB.from('membres').select('id, matricule, nom_gamer, statut, hors_concours, comptes_jeu(pseudo, statut)').eq('user_id', SESSION.user.id).maybeSingle(); MOI = (r && r.data) || null; if (MOI && UI.vue === 'classements') rendreClassementsPublic(); }
   if (SB && !ADMIN) {
     const [r, mg] = await Promise.all([SB.from('notifications').select('id', { count: 'exact', head: true }).eq('lu', false), SB.from('messages').select('id', { count: 'exact', head: true }).eq('de_katana', true).is('lu_le', null)]);
     n = (r.count || 0) + ((mg && mg.count) || 0);
@@ -2537,6 +2678,69 @@ function historiquePseudos(c) {
   const anciens = (c.pseudos_historique || []).filter(h => h.fin).sort((a, b) => String(b.fin).localeCompare(String(a.fin)));
   return anciens.length ? anciens.map(h => esc(h.pseudo) + ' (jusqu’au ' + fDc(L.versLocal(h.fin)) + ')').join(', ') : '—';
 }
+// Mon compte en cartes (refonte du 06/12/2026, maquettes validées le 30/11). Les démarches, contrôles et appels à la base
+// sont inchangés : seule la mise en page change. Sous-écrans : #compte-dispos, #compte-messages, #compte-notifs, #compte-infos.
+const ICO_CHEV = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const SOUS_COMPTE = { dispos: 'Mes disponibilités', messages: 'Messages avec Katana', notifs: 'Notifications', infos: 'Mes informations' };
+const ligneCm = (attr, txt, droite, badgeN) => '<a class="cm-ligne" ' + attr + '><span>' + txt + '</span><span class="cm-d">' + (droite ? '<span class="dim small">' + droite + '</span>' : '') + (badgeN ? (String(badgeN)[0] === '<' ? badgeN : '<span class="cpt">' + badgeN + '</span>') : '') + ICO_CHEV + '</span></a>';
+const boutonCm = (act, txt, droite) => '<button class="cm-ligne" type="button" data-act="' + act + '"><span>' + txt + '</span><span class="cm-d">' + (droite ? '<span class="dim small">' + droite + '</span>' : '') + ICO_CHEV + '</span></button>';
+// « Ma saison » : lue dans le classement publié (public) : matchs validés et meilleure place.
+function maSaison(m) {
+  const p = PUB && PUB.pub, mat = matTxt(m.matricule);
+  if (!p || !p.categories) return '<div class="cm-corps"><p class="mute small" style="margin:0">Aucun classement publié pour le moment. Ta saison apparaîtra ici au premier classement provisoire.</p></div>';
+  let n = 0, best = null;
+  p.categories.forEach(c => { const cat = L.CATS.find(x => x.key === c.key); (c.lignes || []).forEach(l => { if (l.mat !== mat) return; n = Math.max(n, Number(l.n) || 0); if (!l.hc && l.rang && (!best || l.rang < best.rang)) best = { rang: l.rang, egal: l.egal, titre: cat ? cat.label : c.key }; }); });
+  const hc = m.hors_concours === true;
+  return '<div class="cm-stats"><div><b>' + n + '</b><span>matchs validés</span></div><div><b class="vert">' + (hc ? 'HC' : best ? best.rang + (best.rang === 1 ? 'er' : 'e') + (best.egal ? '=' : '') : '—') + '</b>' + (best && !hc ? '<span class="blanc">en ' + esc(best.titre) + '</span>' : '') + '<span>' + (hc ? 'hors concours' : 'ma meilleure place') + '</span></div></div>'
+    + '<p class="cm-pied-c">' + esc(p.type === 'Final' ? 'Classement final' : 'Classement provisoire du ' + fD(p.publie_le) + ' · deviendra définitif au classement final') + '</p>';
+}
+function carteCm(titre, corps, droite, cls) { return '<section class="cm-carte' + (cls ? ' ' + cls : '') + '"><header><h2>' + titre + '</h2>' + (droite || '') + '</header>' + corps + '</section>'; }
+function htmlMonDossier(m) {
+  const cpts = m.comptes_jeu || [], motif = esc((m.decision || {}).motif || '');
+  const etat = { en_attente: ['Ton inscription est en attente de vérification par Katana' + (delaiTraitement() ? ' (délai : ' + delaiTraitement() + ' après l’envoi de ton code Messenger)' : '') + '.', ''], precisions: ['Katana demande des précisions : ' + motif + '. Réponds-lui sur Messenger.', 'a'], refuse: ['Ton inscription n’a pas été acceptée. Motif : ' + motif + '.', 'r'], actif: ['', ''], retire: ['Tu as quitté la ligue. Pour revenir, demande ta réintégration à Katana sur Messenger : tu garderas ton matricule.', ''], exclu: ['Ton accès à la ligue est fermé.', 'r'] }[m.statut] || ['', ''];
+  const pseudo = ((cpts.find(x => x.statut === 'actif') || cpts[0] || {}).pseudo) || m.nom_gamer;
+  let h = '<div class="cm-tete grid-fond"><div><p class="mute" style="margin:0">Salut,</p><h1>' + esc(pseudo) + '</h1><div class="cm-puces">' + (m.matricule ? '<span class="puce-mat">' + matTxt(m.matricule) + '</span>' : '') + '<span class="puce-st st-' + esc(m.statut) + '">' + esc(STATUTS_MB[m.statut] || m.statut) + '</span>' + (m.hors_concours === true ? '<span class="puce-st">Hors concours</span>' : '') + '<span class="puce-st st-suspendu" id="cm-susp" hidden>Suspendu</span></div></div>'
+    + '<a class="btn ghost cm-cloche" href="#compte-notifs"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="pc-seul">Notifications</span>' + (DOS.notif.some(n => !n.lu) ? '<span class="cpt">' + DOS.notif.filter(n => !n.lu).length + '</span>' : '') + '</a></div>';
+  if (etat[0]) h += note(etat[0], etat[1]);
+  const codeM = (un(m.membres_prives) || {}).code_messenger;
+  if (codeM && (m.statut === 'en_attente' || m.statut === 'precisions')) h += blocCodeMessenger(codeM);
+  if (ADMIN) h += '<p class="mute small">Compte administrateur : les démarches (2e compte, compte actif, pseudo, retrait), les messages à Katana et l’effacement des données ne sont pas proposés ici.</p>';
+  // Colonne 1 : matchs libres, messagerie, demandes, décisions et convocations.
+  let c1 = carteCm('Mes matchs libres', '<div id="mes-matchs-libres" class="cm-corps"></div>' + (ADMIN ? '' : ligneCm('href="#compte-messages"', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg> Messagerie avec Katana', '', '<span id="cm-msg-n"></span>')), '', 'coins');
+  if (DOS.dem.length) c1 += carteCm('Mes demandes', DOS.dem.map(d => '<div class="cm-ligne statique"><span>' + esc(TYPES_DEM[d.type] || d.type) + '<span class="dim small" style="display:block">' + dateLoc(d.cree_le) + (d.motif_decision ? ' · ' + esc(d.motif_decision) : '') + '</span></span>' + badgeStatut(STATUTS_DEM[d.statut]) + '</div>').join(''));
+  c1 += (ADMIN ? '' : '<div id="mes-sanctions"></div><div id="mes-convocations"></div>');
+  // Colonne 2 : ma saison, disponibilités, comptes de jeu.
+  let c2 = m.statut === 'actif' || m.matricule ? carteCm('Ma saison', maSaison(m), '<a href="#classements" class="cm-lien">Classements</a>') : '';
+  c2 += m.statut === 'actif' ? '<a class="cm-carte cm-dispo" href="#compte-dispos" id="cm-dispo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 14h18M9 4v16M15 4v16"/></svg><span><b>Mes disponibilités</b><span class="small mute">Quand tu peux jouer · modifiable à tout moment</span><span id="cm-dispo-etat"></span></span>' + ICO_CHEV + '</a>' : '';
+  let comptes = cpts.map(x => '<div class="cm-ligne statique"><span class="cm-cpt"><span class="cm-av"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><span><b>' + esc(x.pseudo) + '</b><span class="dim small" style="display:block">UID ' + esc(x.uid) + (historiquePseudos(x) !== '—' ? ' · anciens pseudos : ' + historiquePseudos(x) : '') + '</span></span></span>' + badge((STATUTS_CPT[x.statut] || x.statut).toUpperCase(), x.statut === 'actif' ? 'g plein' : 'o') + '</div>').join('');
+  if (m.statut === 'actif' && !ADMIN) {
+    const encours = t => DOS.dem.some(d => d.type === t && (d.statut === 'en_attente' || d.statut === 'precisions'));
+    const nb = cpts.filter(x => x.statut !== 'remplace').length, pause = cpts.filter(x => x.statut === 'en_pause');
+    const R = reglesSite();
+    const prochain = R && m.dernier_changement_compte ? new Date(new Date(m.dernier_changement_compte).getTime() + R.delai_changement_compte_jours * 86400000) : null;
+    const attente = prochain && prochain > new Date();
+    comptes += (cpts.some(x => x.statut !== 'remplace') ? boutonCm('moi-pseudo', 'Déclarer un nouveau pseudo') : '')
+      + (R && nb < R.comptes_max && !encours('compte2') ? boutonCm('moi-compte2', 'Ajouter un 2e compte') : '')
+      + (pause.length && !encours('compte_actif') && !attente ? boutonCm('moi-actif', 'Changer de compte actif', R ? 'délai ' + R.delai_changement_compte_jours + ' jours' : '') : '')
+      + (attente ? '<p class="cm-pied-c">Prochain changement de compte actif possible le ' + fDT(L.versLocal(prochain.toISOString())) + '.</p>' : '');
+  }
+  if (cpts.length) c2 += carteCm('Mes comptes de jeu', comptes);
+  h += '<div class="cm-grille"><div class="cm-col">' + c1 + '</div><div class="cm-col">' + c2
+    + '<nav class="cm-liens"><a href="#compte-infos">Mes informations</a>' + (m.statut === 'actif' && !ADMIN ? '<button type="button" class="lien" data-act="moi-retrait">Demander mon retrait</button>' : '') + '<button type="button" class="lien fort" data-act="deconnexion">Déconnexion</button></nav></div></div>';
+  return h;
+}
+// Sous-écran « Mes informations » : fiche, connexion, effacement des données.
+function htmlMesInfos(m) {
+  let h = carteCm('Mon dossier', '<div class="cm-corps"><dl class="kv"><dt>Nom de gamer</dt><dd>' + esc(m.nom_gamer) + '</dd><dt>Matricule</dt><dd>' + matTxt(m.matricule) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_MB[m.statut] || m.statut) + '</dd>' + (m.hors_concours === true ? '<dt>Classement</dt><dd>Hors concours : « HC » à la place du rang, ni titre ni lot.</dd>' : '') + '<dt>Connexion</dt><dd>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</dd></dl></div>');
+  h += '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + '<button class="btn ghost" type="button" data-act="deconnexion">Se déconnecter</button>'
+    + (!ADMIN && !m.donnees_effacees && !DOS.dem.some(d => d.type === 'effacement' && (d.statut === 'en_attente' || d.statut === 'precisions')) ? '<button class="btn ghost" type="button" data-act="moi-effacement">Demander l’effacement de mes données</button>' : '') + '</div>'
+    + '<p class="small"><a href="#reglement" data-act="voir-donnees">Données personnelles</a> : ce qui est gardé, pourquoi, qui peut le voir, combien de temps.</p>';
+  return h;
+}
+function htmlMesNotifs() {
+  const nonLues = DOS.notif.filter(n => !n.lu).length;
+  return DOS.notif.length ? '<ul class="taches">' + DOS.notif.map(n => '<li class="' + (n.lu ? '' : 'notif-nouv') + '"><span>' + esc(n.texte) + '</span><span class="dim small nowrap">' + dateLoc(n.cree_le) + '</span></li>').join('') + '</ul>' + (nonLues ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="notif-lues">Tout marquer comme lu</button></div>' : '') : '<p class="mute">Aucune notification.</p>';
+}
 async function chargerMonDossier() {
   const z = $('#mon-dossier'); if (!z || !SB || !SESSION) return;
   // Toujours filtré sur la fiche de la personne connectée : l'administrateur, lui, a le droit de lire
@@ -2545,41 +2749,27 @@ async function chargerMonDossier() {
   if (!z.isConnected) return;
   if (a.error) { z.innerHTML = note('Lecture impossible : ' + esc(a.error.message), 'r'); return; }
   const m = a.data;
-  if (!m) { if (ADMIN) { z.hidden = true; DOS = null; return; } z.innerHTML = '<p class="mute">Aucune inscription n’est liée à ce compte.</p>'; return; }
+  if (!m) { DOS = null; z.innerHTML = '<div class="panel"><h3>Tu es connecté</h3><p>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</p>' + (ADMIN ? '' : '<p class="mute">Aucune inscription n’est liée à ce compte.</p>') + '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + '<button class="btn ghost" type="button" data-act="deconnexion">Se déconnecter</button></div></div>'; return; }
   const [b, c] = await Promise.all([
     ADMIN ? Promise.resolve({ data: [] }) : SB.from('demandes').select('id, type, statut, motif_decision, cree_le, decide_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20),
     SB.from('notifications').select('id, texte, lu, cree_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20)
   ]);
   if (!z.isConnected) return;
   DOS = { m, dem: b.data || [], notif: c.data || [] };
-  const motif = esc((m.decision || {}).motif || '');
-  const etat = { en_attente: ['Votre inscription est en attente de vérification par Katana' + (delaiTraitement() ? ' (délai : ' + delaiTraitement() + ' après l’envoi de votre code Messenger)' : '') + '.', ''], precisions: ['Katana demande des précisions : ' + motif + '. Répondez-lui sur Messenger.', 'a'], refuse: ['Votre inscription n’a pas été acceptée. Motif : ' + motif + '.', 'r'], actif: ['', ''], retire: ['Vous avez quitté la ligue. Pour revenir, demandez votre réintégration à Katana sur Messenger : vous garderez votre matricule.', ''], exclu: ['Votre accès à la ligue est fermé.', 'r'] }[m.statut] || ['', ''];
-  const cpts = m.comptes_jeu || [];
-  let h = '<h3>Mon dossier</h3><dl class="kv"><dt>Nom de gamer</dt><dd>' + esc(m.nom_gamer) + '</dd><dt>Matricule</dt><dd>' + matTxt(m.matricule) + '</dd>' + (m.hors_concours === true ? '<dt>Classement</dt><dd>Hors concours : « HC » à la place du rang, ni titre ni lot.</dd>' : '') + '</dl>' + (etat[0] ? note(etat[0], etat[1]) : '');
-  if (ADMIN) h += '<p class="mute small">Compte administrateur : les démarches (2e compte, compte actif, pseudo, retrait), les messages à Katana et l’effacement des données ne sont pas proposés ici.</p>';
-  const codeM = (un(m.membres_prives) || {}).code_messenger;
-  if (codeM && (m.statut === 'en_attente' || m.statut === 'precisions')) h += blocCodeMessenger(codeM);
-  if (cpts.length) h += '<h3 style="margin-top:12px">Mes comptes de jeu</h3><div class="scroll"><table><thead><tr><th>Pseudo</th><th>UID</th><th>Statut</th><th>Anciens pseudos</th></tr></thead><tbody>' + cpts.map(x => '<tr><td><b>' + esc(x.pseudo) + '</b></td><td>' + esc(x.uid) + '</td><td>' + (STATUTS_CPT[x.statut] || x.statut) + '</td><td class="small">' + historiquePseudos(x) + '</td></tr>').join('') + '</tbody></table></div>';
-  if (m.statut === 'actif' && !ADMIN) {
-    const encours = t => DOS.dem.some(d => d.type === t && (d.statut === 'en_attente' || d.statut === 'precisions'));
-    const nb = cpts.filter(x => x.statut !== 'remplace').length, pause = cpts.filter(x => x.statut === 'en_pause');
-    const R = reglesSite();
-    const prochain = R && m.dernier_changement_compte ? new Date(new Date(m.dernier_changement_compte).getTime() + R.delai_changement_compte_jours * 86400000) : null;
-    const attente = prochain && prochain > new Date();
-    h += '<h3 style="margin-top:12px">Mes démarches</h3><div class="row-btns">'
-      + (R && nb < R.comptes_max && !encours('compte2') ? '<button class="btn sm" type="button" data-act="moi-compte2">Ajouter un 2e compte</button>' : '')
-      + (pause.length && !encours('compte_actif') && !attente ? '<button class="btn sm" type="button" data-act="moi-actif">Changer de compte actif</button>' : '')
-      + (cpts.some(x => x.statut !== 'remplace') ? '<button class="btn sm" type="button" data-act="moi-pseudo">Déclarer un nouveau pseudo</button>' : '')
-      + '<button class="btn sm ghost" type="button" data-act="moi-retrait">Demander mon retrait</button></div>'
-      + (attente ? '<p class="mute small">Prochain changement de compte actif possible le ' + fDT(L.versLocal(prochain.toISOString())) + '.</p>' : '');
-  }
-  if (!ADMIN && !m.donnees_effacees && !DOS.dem.some(d => d.type === 'effacement' && (d.statut === 'en_attente' || d.statut === 'precisions'))) h += '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="moi-effacement">Demander l’effacement de mes données</button></div>';
-  const nonLues = DOS.notif.filter(n => !n.lu).length;
-  h += '<h3 style="margin-top:12px">Notifications</h3>' + (DOS.notif.length ? '<ul class="taches">' + DOS.notif.map(n => '<li class="' + (n.lu ? '' : 'notif-nouv') + '"><span>' + esc(n.texte) + '</span><span class="dim small nowrap">' + dateLoc(n.cree_le) + '</span></li>').join('') + '</ul>' + (nonLues ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="notif-lues">Tout marquer comme lu</button></div>' : '') : '<p class="mute small">Aucune notification.</p>');
-  h += '<div id="mes-matchs-libres"></div>' + (ADMIN ? '' : '<div id="mes-messages"></div><div id="mes-sanctions"></div><div id="mes-convocations"></div>');
-  if (DOS.dem.length) h += '<h3 style="margin-top:12px">Mes demandes</h3><div class="scroll"><table><thead><tr><th>Demande</th><th>Déposée le</th><th>État</th><th>Réponse</th></tr></thead><tbody>' + DOS.dem.map(d => '<tr><td>' + esc(TYPES_DEM[d.type] || d.type) + '</td><td class="nowrap small">' + dateLoc(d.cree_le) + '</td><td>' + badgeStatut(STATUTS_DEM[d.statut]) + '</td><td class="small">' + esc(d.motif_decision || '') + '</td></tr>').join('') + '</tbody></table></div>';
-  z.innerHTML = h;
-  afficherMesSanctions(); afficherMesConvocations(); afficherMesMessages(); afficherMesMatchsLibres();
+  const sous = z.dataset.sous || '';
+  if (sous === 'infos') { z.innerHTML = htmlMesInfos(m); return; }
+  if (sous === 'notifs') { z.innerHTML = htmlMesNotifs(); return; }
+  if (sous === 'messages') { z.innerHTML = ADMIN ? note('Compte administrateur : pas de messagerie avec toi-même.') : '<div id="mes-messages" class="panel"></div>'; afficherMesMessages(); return; }
+  if (sous === 'dispos') { z.innerHTML = ''; z.hidden = true; return; }
+  z.innerHTML = htmlMonDossier(m);
+  afficherMesSanctions(); afficherMesConvocations(); afficherMesMatchsLibres(); majCarteCompte();
+}
+// Pastilles de la page Mon compte : messages de Katana non lus, état des disponibilités, suspension en cours.
+async function majCarteCompte() {
+  const e = $('#cm-dispo-etat');
+  if (e) { const d = await lireMesDispos(false); if (!d || d.etat === 'non_membre' || d.etat === 'non_actif') { const c = $('#cm-dispo'); if (c) c.hidden = true; } else { const s2 = $('#cm-susp'); if (s2 && d.etat === 'suspendu') s2.hidden = false; e.innerHTML = d.etat === 'suspendu' ? badge('INDISPONIBLE', 'o') : d.etat === 'vide' ? badge('À REMPLIR', 'r') : dispoAnciens(d.ligne) ? badge('À REFAIRE', 'r') : badge('À JOUR', 'g'); } }
+  const mn = $('#cm-msg-n');
+  if (mn && SB && !ADMIN) { const r = await SB.from('messages').select('id', { count: 'exact', head: true }).eq('de_katana', true).is('lu_le', null); const n = (r && r.count) || 0; mn.outerHTML = n ? '<span class="cpt">' + n + '</span>' : ''; }
 }
 function erreurRpc(error) { return error ? String(error.message || error).replace(/^.*?: /, '') : ''; }
 function moiCompte2() {
@@ -4659,7 +4849,7 @@ async function afficherBandeauDispos() {
   const d = await lireMesDispos(false);
   band.hidden = !(SESSION && d && (d.etat === 'vide' || (d.etat === 'rempli' && dispoAnciens(d.ligne))));
 }
-ACTIONS['aller-dispos'] = () => { UI.versDispos = true; if (location.hash === '#compte') afficherMesDispos(); else location.hash = '#compte'; };
+ACTIONS['aller-dispos'] = () => { if (location.hash === '#compte-dispos') afficherMesDispos(); else location.hash = '#compte-dispos'; };
 async function afficherMesDispos(apres) {
   const z = $('#mes-dispos'); if (!z) return;
   const d = await lireMesDispos(true);

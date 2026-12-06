@@ -504,15 +504,20 @@ srv.listen(8765, async () => {
       await q.goto('http://localhost:8765/#compte'); await q.waitForTimeout(1200);
       if (await q.isHidden('#nav-admin')) throw new Error('menu Administration absent');
       const t = (await q.textContent('#mon-dossier')) || '';
-      if (!/Mon dossier/.test(t) || !/DFMM-6/.test(t) || !/Hors concours/.test(t)) throw new Error('dossier : ' + t.replace(/\s+/g, ' ').slice(0, 300));
+      if (!/DFMM-6/.test(t) || !/Hors concours/.test(t)) throw new Error('dossier : ' + t.replace(/\s+/g, ' ').slice(0, 300));
       if (/Mes démarches|Mes demandes|Messages avec Katana|Notification d’un autre membre/.test(t)) throw new Error('partie à cacher affichée : ' + t.replace(/\s+/g, ' ').slice(0, 400));
       if (await q.$('[data-act="moi-effacement"], [data-act="moi-retrait"], [data-act="moi-compte2"], [data-act="moi-pseudo"], #mes-messages, #mes-sanctions, #mes-convocations')) throw new Error('bouton ou partie à cacher présent');
-      if (!/Match M-5 validé/.test(t)) throw new Error('notification de DFMM-6 absente');
+      // Refonte du 06/12/2026 : fiche dans « Mes informations », notifications dans leur propre écran.
+      await q.goto('http://localhost:8765/#compte-infos'); await q.waitForTimeout(900);
+      if (!/Mon dossier/.test(await q.textContent('#mon-dossier')) || await q.$('[data-act="moi-effacement"]')) throw new Error('Mes informations : ' + (await q.textContent('#mon-dossier')).slice(0, 300));
+      await q.goto('http://localhost:8765/#compte-notifs'); await q.waitForTimeout(900);
+      if (!/Match M-5 validé/.test(await q.textContent('#mon-dossier')) || /autre membre/.test(await q.textContent('#mon-dossier'))) throw new Error('notification de DFMM-6 absente');
       if ((await q.textContent('#nav-compte .cpt').catch(() => '')) !== '1') throw new Error('pastille : ' + (await q.textContent('#nav-compte')));
       await q.click('[data-act="notif-lues"]'); await q.waitForTimeout(500);
       const lus = await q.evaluate(() => window.FAUSSE_BASE.notifications.filter(n => n.id === 961 || n.id === 962).map(n => n.lu));
       if (lus[0] !== true || lus[1] !== false) throw new Error('« Tout marquer comme lu » : ' + JSON.stringify(lus));
       if (await q.$('#nav-compte .cpt')) throw new Error('pastille restée après lecture');
+      await q.goto('http://localhost:8765/#compte'); await q.waitForTimeout(1200);
       if (!(await q.$('#ml-carte'))) throw new Error('formulaire de match libre absent');
       await q.click('#mes-matchs-libres details[data-brouillon="match-libre"] summary');
       if ((await q.inputValue('#ml-h')) !== '6') throw new Error('responsable HAAVK proposé : ' + (await q.inputValue('#ml-h')));
