@@ -72,13 +72,7 @@ p{margin:.5em 0}
 .cg-tab tr.cg-tot td{font-weight:800;font-size:17px;color:var(--green)}
 .cg-num{font-family:var(--display);font-style:italic;font-weight:800;font-size:26px;color:var(--green);letter-spacing:.5px;word-break:break-all}
 .cg-code{font-family:var(--display);font-style:italic;font-weight:800;font-size:34px;color:var(--green)}
-@media(max-width:520px){.brand small{display:none}.brand b{font-size:19px}.saison-chip{font-size:12px;padding:3px 8px}.nav a{font-size:14px;padding:8px 10px}.seg button{padding:6px 11px;min-height:38px}}
-.nav{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px) 8px;scrollbar-width:none}
-.nav::-webkit-scrollbar{display:none}
-.nav a{flex:none;text-decoration:none;color:var(--mute);font-weight:600;font-size:15px;padding:8px 12px;border-bottom:2px solid transparent}
-.nav a:hover{color:var(--ink)}
-.nav a.on{color:var(--ink);border-bottom-color:var(--green)}
-.nav a.adm{color:var(--green)}
+@media(max-width:520px){.brand small{display:none}.brand b{font-size:19px}.saison-chip{font-size:12px;padding:3px 8px}.seg button{padding:6px 11px;min-height:38px}}
 .banner{margin:12px max(4vw,16px) 0;padding:10px 14px;border:1px solid var(--line2);background:var(--panel);color:var(--mute);font-size:14px}
 
 /* Boutons */
@@ -337,6 +331,53 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 .dpa-c.zero{color:var(--dim)}
 .dpa-ind{font-size:17px;margin:0 0 10px}
 .dpa-ind b{font-family:var(--display);font-size:24px;color:var(--green)}
+
+/* Menu (refonte du 06/12/2026, maquettes validées par Katana le 30/11) :
+   téléphone = barre fixe en bas (Accueil, Classements, Cagnotte, Événements, Mon compte) ;
+   ordinateur = menu en haut, à côté du logo. */
+.top-in{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px)}
+.saison-chip{display:none}
+.nav a{text-decoration:none;color:var(--mute);font-weight:600;position:relative}
+.nav a:hover{color:var(--ink)}
+.nav a .cpt{position:absolute;top:4px;left:calc(50% + 6px);margin:0}
+.top-droite .btn{min-height:40px;padding:8px 14px;font-size:14px;white-space:nowrap}
+.top-moi .ico{width:18px;height:18px}
+.top-cloche{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line2);color:var(--ink)}
+.top-cloche .pt{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+body:not(.connecte) .top-moi,body:not(.connecte) .top-cloche,body.connecte .top-connexion,body.connecte .top-rejoindre{display:none!important}
+body:not(.admin) .top-admin{display:none!important}
+@media(max-width:899px){
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}   /* sinon la barre du bas resterait accrochée à l'en-tête */
+  .brand small{display:none}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:calc(68px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#0B100E;border-top:1px solid var(--line2)}
+  .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;border-top:2px solid transparent;margin-top:-1px}
+  .nav a.on{color:var(--green);border-top-color:var(--green)}
+  .nav a[data-nav="accueil"]{order:1}.nav a[data-nav="classements"]{order:2}.nav a[data-nav="cagnotte"]{order:3}.nav a[data-nav="evenements"]{order:4}.nav a[data-nav="compte"]{order:5}
+  .nav a[data-nav="reglement"],.nav a[data-nav="admin"]{display:none}
+  .top-rejoindre,.top-moi{display:none!important}
+  /* Un seul bouton à droite : « Se connecter » ou la cloche sur l'Accueil et Mon compte, « Faire un don » ailleurs. */
+  body.vue-accueil .don-btn,body.vue-compte .don-btn,body.vue-cagnotte .don-btn,body.vue-admin .don-btn{display:none!important}
+  body:not(.vue-accueil):not(.vue-compte) .top-connexion,body:not(.vue-accueil):not(.vue-compte) .top-cloche{display:none!important}
+  body.vue-compte:not(.connecte) .top-connexion{display:none!important}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .inst{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+}
+@media(min-width:900px){
+  .top-in{gap:28px}
+  .nav{display:flex;gap:4px;margin-right:auto;align-self:stretch}
+  .nav .ico{display:none}
+  .nav a{display:flex;align-items:center;padding:0 14px;font-size:15px;border-bottom:2px solid transparent;margin-bottom:-11px;padding-bottom:9px}
+  .nav a.on{color:var(--ink);border-bottom-color:var(--green)}
+  .nav a.adm{color:var(--green)}
+  .nav a[data-nav="compte"]{display:none}
+  .nav a .cpt{position:static;margin-left:6px}
+  .brand small{display:none}
+  .top-droite{flex-wrap:nowrap}
+  body:not(.connecte) .don-btn{display:none!important}
+  .top-moi{max-width:220px}.top-moi .lb{overflow:hidden;text-overflow:ellipsis}
+  .top-cloche{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -347,21 +388,25 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
       <img src="data:image/webp;base64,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" alt="Logo DFMM" width="161" height="176">
       <span><b>LEAGUE UV</b><small>Delta Force Mobile Madagascar</small></span>
     </a>
+    <nav class="nav" id="nav" aria-label="Navigation principale">
+      <a href="#accueil" data-nav="accueil"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg><span class="lb">Accueil</span></a>
+      <a href="#classements" data-nav="classements"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg><span class="lb">Classements</span></a>
+      <a href="#evenements" data-nav="evenements" id="nav-evenements"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span class="lb">Événements</span></a>
+      <a href="#cagnotte" data-nav="cagnotte" id="nav-cagnotte" hidden><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v12H3zM12 8v12M3 12h18"/></svg><span class="lb">Cagnotte</span></a>
+      <a href="#reglement" data-nav="reglement"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg><span class="lb">Règlement</span></a>
+      <a href="#compte" data-nav="compte" id="nav-compte"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="lb">Mon compte</span></a>
+      <a href="#admin" data-nav="admin" class="adm" id="nav-admin" hidden><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span class="lb">Administration</span></a>
+    </nav>
     <div class="top-droite">
       <span class="saison-chip" id="saison-chip" hidden></span>
       <a class="btn don-btn" href="#cagnotte" id="btn-don" data-act="don-ouvrir" hidden>Faire un don</a>
+      <a class="btn ghost top-admin" href="#admin" id="top-admin" hidden>Admin</a>
+      <a class="btn ghost top-connexion" href="#compte" id="top-connexion">Se connecter</a>
+      <a class="btn top-rejoindre" href="#inscription" id="top-rejoindre">Rejoindre</a>
+      <a class="btn ghost top-moi" href="#compte" id="top-moi"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="lb">Mon compte</span></a>
+      <a class="top-cloche" href="#compte" id="top-cloche" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="pt" hidden></span></a>
     </div>
   </div>
-  <nav class="nav" id="nav" aria-label="Navigation principale">
-    <a href="#accueil" data-nav="accueil">Accueil</a>
-    <a href="#classements" data-nav="classements">Classements</a>
-    <a href="#cagnotte" data-nav="cagnotte" id="nav-cagnotte" hidden>Cagnotte / Don</a>
-    <a href="#reglement" data-nav="reglement">Règlement</a>
-    <a href="#processus" data-nav="processus">Processus</a>
-    <a href="#evenements" data-nav="evenements" id="nav-evenements" hidden>Prochains événements</a>
-    <a href="#compte" data-nav="compte" id="nav-compte">Connexion</a>
-    <a href="#admin" data-nav="admin" class="adm" id="nav-admin" hidden>Administration</a>
-  </nav>
 </header>
 <div id="banner" class="banner" hidden></div>
 
@@ -1037,7 +1082,7 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
   <div><b>DFMM</b> — DELTA FORCE MOBILE MADAGASCAR · LEAGUE UV</div>
   <div>Équité · Transparence · Intégrité</div>
   <div>Compétition communautaire indépendante, non affiliée à l’éditeur de Delta Force.</div>
-  <div><a href="#reglement" data-act="voir-donnees">Données personnelles</a></div>
+  <div class="foot-liens"><a href="#reglement">Règlement</a> · <a href="#processus">Processus</a> · <a href="#reglement" data-act="voir-donnees">Données personnelles</a></div>
   <button class="btn sm ghost" type="button" id="inst-pied" data-act="inst-montrer" hidden>📲 Installer l’application sur ce téléphone</button>
 </footer>
 
@@ -1913,7 +1958,8 @@ function router() {
   UI.vue = vue;
   if (t && TAB[t] && TABS_ACTIFS.indexOf(t) >= 0 && UI.tab !== t) { UI.tab = t; UI.tabRendu = ''; if (t !== 'membres') UI.membre = ''; }
   $$('.view').forEach(s => { s.hidden = s.dataset.view !== vue; });
-  $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === vue));
+  $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === vue || (vue === 'processus' && a.dataset.nav === 'reglement') || (vue === 'inscription' && a.dataset.nav === 'compte')));
+  VUES.forEach(x => document.body.classList.toggle('vue-' + x, x === vue));
   rendre();
   if (chg) window.scrollTo(0, 0);
   // Page Inscription : relit les réglages à chaque ouverture (jamais de copie périmée).
@@ -1957,6 +2003,8 @@ const RETOUR_LIEN = (() => { const h = new URLSearchParams((location.hash || '')
 const SB = (window.supabase && CFG) ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabasePublishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
 const PARAM = {};
 let PARAMS = [], SESSION = null, RECUP = RETOUR_LIEN.recup;
+// Membre relié à la connexion (en-tête, accueil des membres) : lu une fois par session.
+let MOI = null;
 // Écoute branchée tout de suite, pour ne pas manquer le signal « réinitialisation ».
 if (SB) SB.auth.onAuthStateChange((evt, session) => {
   if (evt === 'PASSWORD_RECOVERY') { RECUP = true; if (PRET) location.hash = '#compte'; }
@@ -1988,13 +2036,14 @@ function rendreBandeau() {
 }
 async function majSession(session) {
   SESSION = session || null;
+  MOI = null;
   DISPO = null; DISPO_PROM = null;
   let adm = false;
   if (SB && SESSION) { const { data } = await SB.rpc('est_admin'); adm = data === true; }
   ADMIN = adm;
   if (ADMIN) await chargerCompteursAdmin();
-  $('#nav-admin').hidden = !ADMIN;
-  $('#nav-evenements').hidden = !SESSION;
+  $('#nav-admin').hidden = !ADMIN; $('#top-admin').hidden = !ADMIN;
+  document.body.classList.toggle('connecte', !!SESSION); document.body.classList.toggle('admin', ADMIN);
   await majPastilleCompte();
   UI.tabRendu = '';
   rendre();
@@ -2236,8 +2285,9 @@ const dateLoc = iso => iso ? fDT(L.versLocal(iso)) : '—';
 async function majPastilleCompte() {
   const lien = $('#nav-compte');
   if (UI.vue !== 'accueil') chargerActualites().then(majPastilleActus);
-  if (!SESSION) { lien.textContent = 'Connexion'; return; }
+  if (!SESSION) { MOI = null; etiquetteNav(lien, 'Mon compte', 0); return; }
   let n = 0;
+  if (SB && !MOI) { const r = await SB.from('membres').select('id, matricule, nom_gamer, statut, hors_concours, comptes_jeu(pseudo, statut)').eq('user_id', SESSION.user.id).maybeSingle(); MOI = (r && r.data) || null; }
   if (SB && !ADMIN) {
     const [r, mg] = await Promise.all([SB.from('notifications').select('id', { count: 'exact', head: true }).eq('lu', false), SB.from('messages').select('id', { count: 'exact', head: true }).eq('de_katana', true).is('lu_le', null)]);
     n = (r.count || 0) + ((mg && mg.count) || 0);
@@ -2246,7 +2296,21 @@ async function majPastilleCompte() {
     const { data: moi } = await SB.from('membres').select('id').eq('user_id', SESSION.user.id).maybeSingle();
     if (moi) { const r = await SB.from('notifications').select('id', { count: 'exact', head: true }).eq('membre_id', moi.id).eq('lu', false); n = r.count || 0; }
   }
-  lien.innerHTML = 'Mon compte' + (n ? '<span class="cpt" aria-label="' + n + ' notification(s) non lue(s)">' + n + '</span>' : '');
+  etiquetteNav(lien, 'Mon compte', n, 'notification(s) non lue(s)');
+  etiquetteNav($('#top-moi'), pseudoMoi() || 'Mon compte', n, 'notification(s) non lue(s)');
+  const cl = $('#top-cloche'); if (cl) { cl.querySelector('.pt').hidden = !n; cl.setAttribute('aria-label', 'Notifications' + (n ? ' : ' + n + ' non lue(s)' : '')); }
+}
+function pseudoMoi() {
+  if (!MOI) return '';
+  const c = (MOI.comptes_jeu || []).find(x => x.statut === 'actif') || (MOI.comptes_jeu || [])[0];
+  return (c && c.pseudo) || MOI.nom_gamer || '';
+}
+// Libellé d'une entrée du menu (l'icône est gardée) et pastille rouge du nombre de nouveautés.
+function etiquetteNav(a, texte, n, quoi) {
+  if (!a) return;
+  const lb = a.querySelector('.lb'); if (lb) lb.textContent = texte; else a.textContent = texte;
+  const old = a.querySelector('.cpt'); if (old) old.remove();
+  if (n) a.insertAdjacentHTML('beforeend', '<span class="cpt" aria-label="' + n + ' ' + esc(quoi || '') + '">' + n + '</span>');
 }
 function historiquePseudos(c) {
   const anciens = (c.pseudos_historique || []).filter(h => h.fin).sort((a, b) => String(b.fin).localeCompare(String(a.fin)));
@@ -3978,7 +4042,7 @@ async function afficherActualites() {
 function majPastilleActus() {
   const l = document.querySelector('[data-nav="accueil"]'); if (!l) return;
   const n = UI.vue === 'accueil' ? 0 : ACTUS.filter(a => a.publie_le > lireVu()).length;
-  l.innerHTML = 'Accueil' + (n ? '<span class="cpt" aria-label="' + n + ' actualité(s) nouvelle(s)">' + n + '</span>' : '');
+  etiquetteNav(l, 'Accueil', n, 'actualité(s) nouvelle(s)');
 }
 
 /* Administration : actualités */
