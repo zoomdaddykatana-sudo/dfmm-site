@@ -679,8 +679,10 @@ srv.listen(8765, async () => {
       await p.goto('http://localhost:8765/#inscription'); await p.reload(); await p.waitForTimeout(800);
       const lien = await p.getAttribute('#f-inscription a[href*="facebook.com"]', 'href');
       if (lien !== 'https://www.facebook.com/share/1HwLd6ddVX/') throw new Error('lien : ' + lien);
-      await p.fill('#i-nom_reel', 'Faux Nom'); await p.fill('#i-email', 'faux@test.invalid'); await p.check('#i-genre');
-      await p.check('input[name="i-residence"][value="Madagascar"]'); await p.check('#i-acc_dfmm'); await p.fill('#i-mdp', 'secret123');
+      // Inscription en 4 étapes (refonte du 06/12/2026) : `page(n)` affiche directement l'étape n.
+      const page = n => p.evaluate(n => { const b = document.createElement('button'); b.dataset.act = 'ins-page'; b.dataset.p = n; document.body.appendChild(b); b.click(); b.remove(); }, n);
+      await p.fill('#i-nom_reel', 'Faux Nom'); await p.fill('#i-email', 'faux@test.invalid'); await p.check('#i-genre'); await p.fill('#i-mdp', 'secret123');
+      await page(3); await p.check('input[name="i-residence"][value="Madagascar"]'); await page(4); await p.check('#i-acc_dfmm');
       await p.reload(); await p.waitForTimeout(800);
       const r = await p.evaluate(() => ({ nom: document.getElementById('i-nom_reel').value, mail: document.getElementById('i-email').value, genre: document.getElementById('i-genre').checked,
         prov: !document.querySelector('.fld[data-k="province"]').hidden, acc: document.getElementById('i-acc_dfmm').checked, mdp: document.getElementById('i-mdp').value,
@@ -695,12 +697,22 @@ srv.listen(8765, async () => {
       if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) throw new Error('la page déborde sur téléphone');
       await p.setViewportSize({ width: 1280, height: 900 });
       // Envoi réussi : brouillon effacé, code Messenger avec le lien vers la page DFMM.
-      for (const [k, x] of [['nom_gamer', 'Faux'], ['email', 'faux@test.invalid'], ['date_naissance', '2000-01-01'], ['facebook', 'https://facebook.com/faux'], ['pseudo', 'Faux'], ['uid', '99123456']]) await p.fill('#i-' + k, x);
-      for (const [k, x] of [['genre', 'Homme'], ['residence', 'Madagascar'], ['zone', 'Ville principale'], ['comprend_mg', 'Oui'], ['parle_mg', 'Oui']]) await p.check('input[name="i-' + k + '"][value="' + x + '"]');
-      await p.selectOption('#i-province', { index: 1 });
-      for (const k of ['origine_mg', 'acc_dfmm', 'acc_uv', 'acc_donnees', 'acc_approbation']) await p.check('#i-' + k);
+      // Étape 1 : « Continuer » refusé tant qu'un champ obligatoire manque.
+      await p.click('#i-suite'); await p.waitForTimeout(150);
+      if (!/À compléter/.test(await p.textContent('#i-err')) || (await p.getAttribute('#f-inscription', 'data-page')) !== '1') throw new Error('étape 1 incomplète acceptée');
+      for (const [k, x] of [['nom_gamer', 'Faux'], ['email', 'faux@test.invalid'], ['date_naissance', '2000-01-01'], ['facebook', 'https://facebook.com/faux']]) await p.fill('#i-' + k, x);
+      await p.check('input[name="i-genre"][value="Homme"]'); await p.fill('#i-mdp', 'secret123'); await p.fill('#i-mdp2', 'secret123');
+      await p.click('#i-suite'); await p.waitForTimeout(150);
+      for (const [k, x] of [['pseudo', 'Faux'], ['uid', '99123456']]) await p.fill('#i-' + k, x);
+      await p.click('#i-suite'); await p.waitForTimeout(150);
+      if (!/capture/.test(await p.textContent('#i-err'))) throw new Error('capture non demandée');
+      await p.setInputFiles('#i-capture', path.join(ICI, 'capture.png')); await p.click('#i-suite'); await p.waitForTimeout(150);
+      for (const [k, x] of [['residence', 'Madagascar'], ['zone', 'Ville principale'], ['comprend_mg', 'Oui'], ['parle_mg', 'Oui']]) await p.check('input[name="i-' + k + '"][value="' + x + '"]');
+      await p.selectOption('#i-province', { index: 1 }); await p.check('#i-origine_mg');
+      await p.click('#i-suite'); await p.waitForTimeout(150);
+      if ((await p.getAttribute('#f-inscription', 'data-page')) !== '4' || !/Faux · 99123456/.test(await p.textContent('#ins-recap'))) throw new Error('récapitulatif : ' + await p.textContent('#f-inscription'));
+      for (const k of ['acc_dfmm', 'acc_uv', 'acc_donnees', 'acc_approbation']) await p.check('#i-' + k);
       if (!(await p.$('[data-k="acc_donnees"] [data-act="voir-donnees"]'))) throw new Error('lien « Données personnelles » absent du formulaire');
-      await p.fill('#i-mdp', 'secret123'); await p.fill('#i-mdp2', 'secret123'); await p.setInputFiles('#i-capture', path.join(ICI, 'capture.png'));
       await p.evaluate(() => { window.FAUX_INVOKE = n => n === 'inscription' ? { data: { ok: true, code_messenger: 'UV-ABC123' }, error: null } : { data: null, error: null }; });
       await p.click('#f-inscription button[type="submit"]'); await p.waitForTimeout(800);
       const fin = await p.evaluate(() => ({ t: document.getElementById('ins-zone').textContent, liens: Array.from(document.querySelectorAll('#ins-zone a[href*="facebook.com"]')).map(a => a.href + '|' + a.target),
@@ -810,7 +822,8 @@ srv.listen(8765, async () => {
       const ordre = await q.evaluate(() => { const a = document.querySelector('.cg-tab').getBoundingClientRect(), b = document.getElementById('cg-contrib').getBoundingClientRect(); return b.top > a.bottom; });
       if (!ordre) throw new Error('contributeurs pas sous le tableau');
       await q.screenshot({ path: path.join(ICI, 'cagnotte-telephone.png'), fullPage: true });
-      await q.click('#btn-don'); await q.waitForTimeout(300);
+      await q.click('#cg-zone [data-act="don-ouvrir"]');   // sur téléphone, le bouton de l'en-tête est caché sur la page Cagnotte (refonte du 06/12/2026)
+      await q.waitForTimeout(300);
       if (!/000000/.test(await q.textContent('#don-num')) || !/DFMM/.test(await q.textContent('#modal-b'))) throw new Error('écran 1');
       if ((await q.textContent('#don-titulaire')) !== 'Titulaire Test' || !/vérifiez que MVola affiche bien ce nom/.test(await q.textContent('#modal-b'))) throw new Error('titulaire du compte');
       if (await large() > 0) throw new Error('défilement horizontal (fenêtre)');
