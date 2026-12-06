@@ -249,9 +249,9 @@ srv.listen(PORT, async () => {
     ({ c, p } = await fenetre(ORDINATEUR, 0, '', false));
     await p.goto(URL0 + '#admin-disponibilites'); await p.waitForTimeout(1200);
     await etape('Administration : onglet « Disponibilités » juste après « Membres »', async () => {
-      const t = await p.$$eval('#adm-tabs a', a => a.map(x => x.textContent));
+      const t = await p.$$eval('#adm-tabs a:not(.adm-grp-t)', a => a.map(x => x.textContent));   // refonte : titres des rubriques à part
       const i = t.indexOf('Disponibilités'); if (i < 0 || t[i - 1] !== 'Membres') throw new Error(t.join(', '));
-      if (t.length !== 18) throw new Error(t.length + ' onglets');
+      if (t.length !== 20) throw new Error(t.length + ' onglets');   // + Cartes disponibles et Journal (refonte)
       if ((await p.textContent('#adm-tabs a.on')) !== 'Disponibilités') throw new Error('onglet non actif');
     });
     await etape('Administration : « 5 inscrits ont répondu sur 8 » (ancien membre non compté), anciens horaires signalés', async () => {

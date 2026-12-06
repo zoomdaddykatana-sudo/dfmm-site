@@ -228,6 +228,65 @@ input[type=radio]{accent-color:var(--green);width:18px;height:18px}
 .adm-tabs a{flex:none;text-decoration:none;color:var(--mute);border:1px solid var(--line2);padding:7px 12px;font-size:14px;font-weight:600}
 .adm-tabs a.on{background:var(--green);border-color:var(--green);color:#04110A}
 .adm-tabs a .cpt{display:inline-block;min-width:20px;margin-left:6px;padding:0 5px;background:var(--red);color:#fff;font-size:12px;text-align:center}
+/* Administration (refonte, maquettes du 05/12/2026) : tableau de bord, rubriques, menu à gauche sur ordinateur */
+#adm[hidden]{display:none}
+.adm-cote,.adm-pc,.cm-carte.adm-pc{display:none}
+.adm-prive{margin-top:28px}
+.adm-salut h1{font-size:32px;margin:0}.adm-salut p{margin:6px 0 0}
+.adm-tete{display:flex;align-items:center;gap:12px}
+.adm-tete h1{font-size:28px;margin:0;line-height:1.1;overflow-wrap:anywhere}
+.adm-retour{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid var(--line2);color:var(--ink)}
+.adm-retour:hover{border-color:var(--green);color:var(--green)}
+.adm-sur{display:block;font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--red)}
+.adm-fil{font-size:13px;color:var(--mute);margin:12px 0 16px}.adm-fil a{color:var(--mute)}.adm-fil span{color:var(--ink)}
+.adm-titre-sec{font-family:var(--text);font-style:normal;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--mute);margin:22px 0 8px}
+.adm-titre-sec.rouge,.rouge{color:var(--red)}
+.adm-rien{margin:0 0 8px}
+.adm-liste{display:grid;gap:8px}
+.adm-af{display:flex;align-items:center;gap:14px;padding:14px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.adm-af:hover{background:var(--panel2);color:var(--ink)}
+.adm-ic{width:46px;height:46px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--greenbg);color:var(--green)}
+.adm-af-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.adm-af-t b{font-size:15px}.adm-af-t>span{font-size:13px;color:var(--mute)}
+.adm-n{font-family:var(--display);font-style:italic;font-weight:800;font-size:26px;line-height:1;color:var(--red)}
+.adm-n.zero{color:var(--dim);font-size:20px}
+.adm-af .chev,.adm-autre .chev{color:var(--mute);flex:none}
+.adm-rubs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.adm-rub{position:relative;display:flex;flex-direction:column;gap:8px;padding:14px;min-height:92px;background:var(--panel);border:1px solid var(--line);color:var(--green);text-decoration:none}
+.adm-rub:hover{background:var(--panel2)}
+.adm-rub b{font-size:15px;color:var(--ink)}.adm-rub small{font-size:12px;color:var(--mute)}
+.adm-rub .cpt{position:absolute;top:12px;right:12px;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:11px;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.adm-bord-d{margin-top:20px}
+.adm-rap,.adm-autre{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+.adm-autre{align-items:center}
+.cm-carte>header+.adm-rap,.cm-carte>.adm-autre:first-child{border-top:0}
+.adm-rap:hover,.adm-autre:hover{background:var(--panel2);color:var(--ink)}
+.adm-rap>span:last-child{display:flex;flex-direction:column;gap:2px}.adm-rap b{font-weight:600;font-size:15px}
+.adm-rap-ic{flex:none;color:var(--green);margin-top:2px}
+.adm-sem{display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid var(--line)}
+.cm-carte>header+div>.adm-sem:first-child{border-top:0}
+.adm-jl{display:flex;flex-direction:column;gap:3px;padding:12px 16px;border-top:1px solid var(--line)}
+.adm-jl:first-child{border-top:0}
+.adm-jrn{margin-top:14px}
+@media(min-width:900px){
+  #adm{display:grid;grid-template-columns:232px minmax(0,1fr);gap:32px;align-items:start}
+  .adm-cote{display:block;padding-right:16px;border-right:1px solid var(--line)}
+  .adm-bord-lien{display:block;padding:10px 12px;font-weight:700;text-decoration:none;color:var(--ink);border-left:3px solid transparent}
+  .adm-bord-lien.on{background:var(--greenbg);color:var(--green);border-left-color:var(--green)}
+  .adm-cote .adm-tabs{display:block;overflow:visible;padding:0;margin:0}
+  .adm-cote .adm-tabs a.adm-grp-t{display:block;border:0;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--mute);text-decoration:none;margin:16px 0 2px;padding:0 12px}
+  .adm-cote .adm-tabs a.adm-grp-t:hover{color:var(--green)}
+  .adm-cote .adm-tabs a:not(.adm-grp-t){display:flex;align-items:center;justify-content:space-between;border:0;border-left:3px solid transparent;padding:6px 12px;color:var(--ink);font-weight:500;font-size:15px}
+  .adm-cote .adm-tabs a:not(.adm-grp-t):hover{background:var(--panel2)}
+  .adm-cote .adm-tabs a.on{background:var(--greenbg);color:var(--green);border-left-color:var(--green);font-weight:700}
+  .adm-cote .adm-tabs a .cpt{border-radius:10px}
+  .adm-retour,.adm-tel,.adm-rubs{display:none}
+  .adm-pc,.cm-carte.adm-pc{display:block}
+  .adm-bord{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:start}
+  .adm-bord-d{margin-top:52px}
+  #adm-semaine-c{margin-top:24px}
+  .adm-salut h1{font-size:40px}
+}
 .kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));margin-bottom:14px}
 .kpi{background:var(--panel);border:1px solid var(--line);padding:12px}
 .kpi b{display:block;font-family:var(--display);font-style:italic;font-weight:800;font-size:28px;color:var(--green);line-height:1.1}
@@ -1412,12 +1471,21 @@ body:not(.admin) .top-admin{display:none!important}
 <section class="view" data-view="admin" hidden>
   <div class="band">
     <div class="wrap">
-      <div class="sec-head"><h1>Administration</h1><p>Réservé à l’organisation. Les données personnelles affichées ici ne doivent jamais être partagées.</p></div>
       <div id="adm-attente" class="panel">Vérification de l’accès…</div>
       <div id="adm" hidden>
-        <nav class="adm-tabs" id="adm-tabs" aria-label="Sections de l’administration"></nav>
-        <div id="adm-shell"></div>
-        <div id="adm-body"></div>
+        <aside class="adm-cote" aria-label="Menu de l’administration">
+          <a href="#admin" class="adm-bord-lien" id="adm-bord-lien">Tableau de bord</a>
+          <nav class="adm-tabs" id="adm-tabs" aria-label="Sections de l’administration"></nav>
+        </aside>
+        <div class="adm-main">
+          <div id="adm-tete"></div>
+          <div id="adm-page"></div>
+          <div id="adm-onglet">
+            <div id="adm-shell"></div>
+            <div id="adm-body"></div>
+          </div>
+          <p class="adm-prive small dim">Réservé à l’organisation. Les données personnelles affichées ici ne doivent jamais être partagées.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -1473,7 +1541,7 @@ const S = {}; COLS.forEach(c => { S[c] = []; });
 const ETAT = { charge: {}, erreur: {} };
 const CAP = { db: null, user: null };
 let ADMIN = false, PRET = false, PUB = null, ED = null, MODE = '';
-const UI = { vue: 'accueil', tab: 'parametres', tabRendu: '', grp: 'MOST', evF: 'tout', evOuvert: null, archive: '', clOuvert: {}, clTop10: {}, membre: '', rech: '', filtreMb: 'tous', filtreInsc: 'attente', clSaison: '', clType: 'Provisoire', clCoupure: '', lotSaison: '', matchSaison: '', jRech: '', jMax: 100 };
+const UI = { vue: 'accueil', admVue: 'bord', tab: 'parametres', tabRendu: '', grp: 'MOST', evF: 'tout', evOuvert: null, archive: '', clOuvert: {}, clTop10: {}, membre: '', rech: '', filtreMb: 'tous', filtreInsc: 'attente', clSaison: '', clType: 'Provisoire', clCoupure: '', lotSaison: '', matchSaison: '', jRech: '', jMax: 100 };
 
 const capCache = {};
 function cap(nom) {
@@ -1902,8 +1970,8 @@ function effacerBrouillonUI(b) {
 }
 
 /* ---------------- Administration ---------------- */
-const TABS_ACTIFS = ['parametres', 'inscriptions', 'demandes', 'membres', 'disponibilites', 'calendrier', 'creneaux', 'matchs', 'classements', 'lots', 'cagnotte', 'messages', 'actualites', 'litiges', 'sanctions', 'saison', 'acces', 'sauvegarde'];
-const TABS = [['parametres', 'Paramètres'], ['acces', 'Accès des joueurs'], ['inscriptions', 'Inscriptions'], ['demandes', 'Demandes'], ['membres', 'Membres'], ['disponibilites', 'Disponibilités'], ['calendrier', 'Calendrier'], ['creneaux', 'Créneaux'], ['matchs', 'Matchs'], ['classements', 'Classements'], ['lots', 'Titres et lots'], ['cagnotte', 'Cagnotte'], ['journal', 'Journal'], ['messages', 'Messages'], ['actualites', 'Actualités'], ['litiges', 'Litiges'], ['sanctions', 'Sanctions'], ['saison', 'Saison'], ['sauvegarde', 'Sauvegarde']];
+const TABS_ACTIFS = ['parametres', 'inscriptions', 'demandes', 'membres', 'disponibilites', 'calendrier', 'creneaux', 'matchs', 'classements', 'lots', 'cagnotte', 'messages', 'actualites', 'litiges', 'sanctions', 'saison', 'cartes', 'acces', 'sauvegarde', 'journal'];
+const TABS = [['parametres', 'Paramètres'], ['acces', 'Accès des joueurs'], ['inscriptions', 'Inscriptions'], ['demandes', 'Demandes'], ['membres', 'Membres'], ['disponibilites', 'Disponibilités'], ['calendrier', 'Calendrier'], ['creneaux', 'Créneaux'], ['matchs', 'Matchs'], ['classements', 'Classements'], ['lots', 'Titres et lots'], ['cagnotte', 'Cagnotte'], ['journal', 'Journal'], ['messages', 'Messages'], ['actualites', 'Actualités'], ['litiges', 'Litiges'], ['sanctions', 'Sanctions'], ['saison', 'Saison'], ['cartes', 'Cartes disponibles'], ['sauvegarde', 'Sauvegarde']];
 const enCours = i => i.statut === 'En attente' || i.statut === 'Précisions demandées';
 function compteurTab(k) {
   if (k === 'inscriptions') return ADM.nbInsc;
@@ -1923,12 +1991,26 @@ function rendreAdmin() {
   if (!ADMIN) { att.hidden = false; $('#adm').hidden = true; att.innerHTML = PRET ? 'Accès réservé à l’organisation. <a href="#compte">Connectez-vous</a> avec le compte administrateur.' : 'Vérification de l’accès…'; return; }
   if (TABS_ACTIFS.indexOf(UI.tab) < 0) { UI.tab = TABS_ACTIFS[0]; UI.tabRendu = ''; }
   att.hidden = true; $('#adm').hidden = false;
-  $('#adm-tabs').innerHTML = TABS.filter(([k]) => TABS_ACTIFS.indexOf(k) >= 0).map(([k, l]) => { const n = compteurTab(k); return '<a href="#admin-' + k + '"' + (UI.tab === k ? ' class="on" aria-current="page"' : '') + '>' + esc(l) + (n ? '<span class="cpt">' + n + '</span>' : '') + '</a>'; }).join('');
+  dessinerOnglets();
+  // Refonte de l’administration : tableau de bord (#admin), page d’une rubrique (#admin-r-joueurs…) ou onglet (#admin-membres…).
+  const vue = UI.admVue || 'tab', estTab = vue === 'tab';
+  $('#adm').className = 'adm-vue-' + vue.replace(/:.*/, '');
+  $('#adm-bord-lien').classList.toggle('on', vue === 'bord');
+  $('#adm-tete').innerHTML = teteAdmin(vue);
+  $('#adm-onglet').hidden = !estTab;
+  const pg = $('#adm-page');
+  if (!estTab) { pg.hidden = false; rendrePageAdmin(); return; }
+  pg.hidden = true; pg.innerHTML = '';
   const T = TAB[UI.tab];
   if (UI.tabRendu !== UI.tab) { $('#adm-shell').innerHTML = T.shell ? T.shell() : ''; UI.tabRendu = UI.tab; if (T.apres) T.apres(); if (T.charger) T.charger(); }
   const errs = Object.keys(ETAT.erreur);
   $('#adm-body').innerHTML = (errs.length ? note('Lecture impossible : ' + esc(errs.map(k => k + ' (' + ETAT.erreur[k] + ')').join(', ')), 'r') : '') + (T.body ? T.body() : '');
   if (UI.tab === 'parametres') chargerHistorique();
+}
+function rendrePageAdmin() {
+  const pg = $('#adm-page'); if (!pg || pg.hidden) return;
+  pg.innerHTML = UI.admVue === 'bord' ? tableauDeBord() : pageRubrique(UI.admVue.slice(4));
+  if (UI.admVue === 'bord') chargerSemaineAdmin();
 }
 function optSaisons(sel) { return S.saisons.slice().sort((a, b) => String(b.debut).localeCompare(String(a.debut))).map(s => '<option value="' + esc(s.id) + '"' + (s.id === sel ? ' selected' : '') + '>' + esc(s.nom) + '</option>').join(''); }
 
@@ -2401,6 +2483,7 @@ function router() {
   if (chg && vue === 'evenements') UI.evOuvert = null;
   if (chg && vue === 'reglement') UI.chap = '';   // cartes dépliées d'office recalculées à chaque arrivée
   UI.vue = vue;
+  if (vue === 'admin') UI.admVue = !t ? 'bord' : t.indexOf('r-') === 0 && ADM_GRP.some(g => g.k === t.slice(2)) ? 'rub:' + t.slice(2) : 'tab';
   if (t && TAB[t] && TABS_ACTIFS.indexOf(t) >= 0 && UI.tab !== t) { UI.tab = t; UI.tabRendu = ''; if (t !== 'membres') UI.membre = ''; }
   $$('.view').forEach(s => { s.hidden = s.dataset.view !== vue; });
   $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === vue || (vue === 'processus' && a.dataset.nav === 'reglement') || (vue === 'inscription' && a.dataset.nav === 'compte')));
@@ -2668,10 +2751,12 @@ async function chargerCompteursAdmin() {
   ADM.sauvegardeEnRetard = !ADM.derniereSauvegarde || Date.now() - new Date(ADM.derniereSauvegarde).getTime() > 7 * 86400000;
 }
 
-function redessinerOnglets() {
+function dessinerOnglets() {
   const z = $('#adm-tabs'); if (!z) return;
-  z.innerHTML = TABS.filter(([k]) => TABS_ACTIFS.indexOf(k) >= 0).map(([k, lb]) => { const n = compteurTab(k); return '<a href="#admin-' + k + '"' + (UI.tab === k ? ' class="on" aria-current="page"' : '') + '>' + esc(lb) + (n ? '<span class="cpt">' + n + '</span>' : '') + '</a>'; }).join('');
+  const lien = k => { const n = compteurTab(k); return '<a href="#admin-' + k + '"' + (UI.admVue === 'tab' && UI.tab === k ? ' class="on" aria-current="page"' : '') + '>' + esc(libTab(k)) + (n ? '<span class="cpt">' + n + '</span>' : '') + '</a>'; };
+  z.innerHTML = ADM_GRP.map(g => '<div class="adm-grp"><a class="adm-grp-t" href="#admin-r-' + g.k + '">' + esc(g.t.toUpperCase()) + '</a>' + g.tabs.filter(k => TABS_ACTIFS.indexOf(k) >= 0).map(lien).join('') + '</div>').join('');
 }
+function redessinerOnglets() { dessinerOnglets(); if (UI.vue === 'admin' && ADMIN && UI.admVue !== 'tab') rendrePageAdmin(); }
 
 /* ----- Formulaire public d'inscription ----- */
 // Inscription en 4 étapes (refonte du 06/12/2026) : un seul formulaire, découpé en pages ; l'envoi et les contrôles restent les mêmes.
@@ -5612,6 +5697,171 @@ async function demarrer() {
   rendreBandeau();
   router();
 }
+/* ---------------- Administration : refonte (maquettes du 05/12/2026) ---------------- */
+// Seule l’apparence change : les onglets gardent leur contenu et leurs adresses (#admin-membres…).
+// #admin = tableau de bord ; #admin-r-joueurs… = page d’une rubrique (téléphone) ; sur ordinateur, menu des rubriques à gauche.
+const ICO_ADM = {
+  joueur: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  cible: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/>',
+  msg: '<path d="M4 5h16v11H9l-5 4z"/>',
+  engrenage: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+  cadeau: '<path d="M3 8h18v12H3zM12 8v12M3 12h18"/>',
+  calPlus: '<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M12 13v4M10 15h4"/>',
+  photo: '<path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  dossier: '<path d="M4 4h10l6 6v10H4zM14 4v6h6"/>',
+  bouclier: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  disquette: '<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>',
+  carte: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  cle: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+  liste: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  retour: '<path d="M15 5l-7 7 7 7"/>'
+};
+const ADM_GRP = [
+  { k: 'joueurs', t: 'Joueurs', ico: 'joueur', tabs: ['inscriptions', 'demandes', 'membres', 'disponibilites', 'acces'] },
+  { k: 'matchs', t: 'Matchs', ico: 'cible', tabs: ['calendrier', 'creneaux', 'matchs', 'litiges', 'sanctions'] },
+  { k: 'resultats', t: 'Résultats', ico: 'radar', tabs: ['classements', 'lots', 'cagnotte'] },
+  { k: 'communication', t: 'Communication', ico: 'msg', tabs: ['messages', 'actualites'] },
+  { k: 'systeme', t: 'Système', ico: 'engrenage', tabs: ['saison', 'parametres', 'cartes', 'sauvegarde', 'journal'] }
+];
+const ADM_TAB_INFO = {
+  inscriptions: ['joueur', 'Dossiers à approuver, demander des précisions ou refuser'],
+  demandes: ['dossier', '2e compte, compte actif, pseudo, retrait, effacement'],
+  membres: ['joueur', 'Fiches, statuts, hors concours'],
+  disponibilites: ['calPlus', 'Sondage permanent : quand les inscrits peuvent jouer'],
+  acces: ['cle', 'Lien pour un nouveau mot de passe (Messenger)'],
+  calendrier: ['calPlus', 'Mercredi et samedi : carte, code de la salle, report'],
+  creneaux: ['calPlus', 'Matchs libres déclarés : carte prévue, annulation'],
+  matchs: ['photo', 'Captures, lecture claude.ai, vérifications, validation'],
+  litiges: ['info', 'Matchs en attente : convocations, décision sous 48 h'],
+  sanctions: ['bouclier', 'Avertissements, suspensions, contestations'],
+  classements: ['radar', 'Calculer, contrôler, publier (provisoire ou final)'],
+  lots: ['cadeau', '11 distinctions, lots débloqués par la cagnotte'],
+  cagnotte: ['cadeau', 'Dons à vérifier avec tes SMS MVola'],
+  messages: ['msg', 'Messagerie privée avec chaque membre'],
+  actualites: ['msg', 'Annonces réservées aux membres, sur l’accueil'],
+  saison: ['calPlus', 'Nom, dates, fin officielle ou estimée'],
+  parametres: ['engrenage', 'Tous les réglages de la ligue, par section'],
+  cartes: ['carte', 'Cartes jouables (rotation et matchs libres)'],
+  sauvegarde: ['disquette', 'Chaque semaine, rangée dans le Drive DFMM'],
+  journal: ['liste', 'Qui a fait quoi, et quand']
+};
+const icoAdm = (k, t) => icoSvg(ICO_ADM[k] || ICO_ADM.liste, t || 24);
+const libTab = k => (TABS.find(x => x[0] === k) || [k, k])[1];
+const grpDe = k => ADM_GRP.find(g => g.tabs.indexOf(k) >= 0) || ADM_GRP[ADM_GRP.length - 1];
+const totalGrp = g => g.tabs.reduce((n, k) => n + (k === 'sauvegarde' || k === 'acces' ? 0 : Number(compteurTab(k) || 0)), 0);
+
+function teteAdmin(vue) {
+  const surt = '<span class="adm-sur">ADMINISTRATION</span>';
+  if (vue === 'bord') return '<div class="adm-salut"><h1>Bonjour Katana</h1><p class="mute">Ce qui attend ton action, du plus urgent au moins urgent.</p></div>';
+  const g = vue === 'tab' ? grpDe(UI.tab) : ADM_GRP.find(x => x.k === vue.slice(4)) || ADM_GRP[0];
+  const titre = vue === 'tab' ? libTab(UI.tab) : g.t, retour = vue === 'tab' ? '#admin-r-' + g.k : '#admin';
+  return '<div class="adm-tete"><a class="adm-retour" href="' + retour + '" aria-label="Retour">' + icoAdm('retour', 20) + '</a><div><h1>' + esc(titre) + '</h1>' + surt + '</div></div>'
+    + '<p class="adm-fil"><a href="#admin">Administration</a> › ' + (vue === 'tab' ? '<a href="#admin-r-' + g.k + '">' + esc(g.t) + '</a> › <span>' + esc(titre) + '</span>' : '<span>' + esc(g.t) + '</span>') + '</p>';
+}
+
+function ligneAdm(href, ico, titre, sous, n, toujours) {
+  const z = !Number(n);
+  return '<a class="adm-af" href="' + href + '"><span class="adm-ic">' + icoAdm(ico) + '</span><span class="adm-af-t"><b>' + esc(titre) + '</b><span>' + esc(sous) + '</span></span>'
+    + (toujours || !z ? '<span class="adm-n' + (z ? ' zero' : '') + '">' + Number(n || 0) + '</span>' : '') + ICO_CHEV + '</a>';
+}
+function tableauDeBord() {
+  const af = [
+    ['inscriptions', 'joueur', 'Inscriptions à vérifier', 'Code Messenger, capture, origine', ADM.nbInsc],
+    ['cagnotte', 'cadeau', 'Dons à vérifier', 'Avec tes SMS MVola', ADM.nbDons],
+    ['creneaux', 'calPlus', 'Nouveaux matchs libres', 'Déclarés, pas encore regardés', ADM.nbCreneaux],
+    ['matchs', 'photo', 'Matchs à saisir ou valider', 'Captures reçues', ADM.nbMatchs],
+    ['litiges', 'info', 'Litiges en cours', 'Décision sous 48 h', ADM.nbDossiers],
+    ['messages', 'msg', 'Messages non lus', 'Joueurs', ADM.nbMessages]
+  ];
+  if (ADM.nbDem) af.push(['demandes', 'dossier', 'Demandes des membres', '2e compte, compte actif, pseudo, retrait, effacement', ADM.nbDem]);
+  if (ADM.nbContest) af.push(['sanctions', 'bouclier', 'Sanctions contestées', 'Décision sur la contestation', ADM.nbContest]);
+  af.sort((a, b) => (b[4] ? 1 : 0) - (a[4] ? 1 : 0));   // ce qui attend une action d’abord, l’ordre d’urgence ensuite
+  const rien = af.every(x => !x[4]);
+  let h = '<div class="adm-bord"><div class="adm-bord-g">';
+  h += '<h2 class="adm-titre-sec rouge">À FAIRE MAINTENANT</h2>' + (rien ? '<p class="mute small adm-rien">Rien n’attend ton action pour le moment.</p>' : '')
+    + '<div class="adm-liste">' + af.map(x => ligneAdm('#admin-' + x[0], x[1], x[2], x[3], x[4], true)).join('') + '</div>';
+  h += '<h2 class="adm-titre-sec adm-tel">RUBRIQUES</h2><div class="adm-rubs">' + ADM_GRP.map(g => { const n = totalGrp(g); return '<a class="adm-rub" href="#admin-r-' + g.k + '">' + icoAdm(g.ico, 26) + '<b>' + esc(g.t) + '</b><small>' + g.tabs.length + ' onglets</small>' + (n ? '<span class="cpt">' + n + '</span>' : '') + '</a>'; }).join('') + '</div>';
+  h += '<section class="cm-carte adm-pc" id="adm-semaine-c"><header><h2>Cette semaine</h2><a class="cm-lien" href="#admin-calendrier">Calendrier</a></header><div id="adm-semaine">' + htmlSemaineAdmin() + '</div></section>';
+  h += '</div><div class="adm-bord-d">';
+  const sv = ADM.derniereSauvegarde, nInd = PARAMS.length ? cartesIndispo().length : 0;
+  const rap = [
+    ['#admin-sauvegarde', 'disquette', 'Sauvegarde de la semaine', 'Dernière : ' + (sv ? jourTxt(sv) : 'jamais') + (ADM.sauvegardeEnRetard ? ' · à faire' : ''), ADM.sauvegardeEnRetard],
+    ['#admin-cartes', 'carte', 'Cartes disponibles', PARAMS.length ? resumeCartes() + (nInd ? ' · ' + nInd + ' indisponible' + (nInd > 1 ? 's' : '') : '') : '—', nInd > 0],
+    ['#admin-classements', 'radar', 'Classement provisoire', 'Tous les 14 jours, coupure le samedi à 16 h', false]
+  ];
+  if (ADM.vsAlerte) rap.push(['#admin-acces', 'cle', 'Appels à volsever', ADM.vsJour + ' sur les dernières 24 h : limite bientôt atteinte', true]);
+  h += '<section class="cm-carte coins"><header><h2>Rappels</h2></header>' + rap.map(r => '<a class="adm-rap" href="' + r[0] + '"><span class="adm-rap-ic">' + icoAdm(r[1], 20) + '</span><span><b>' + esc(r[2]) + '</b><span class="small ' + (r[4] ? 'rouge' : 'mute') + '">' + esc(r[3]) + '</span></span></a>').join('') + '</section>';
+  h += '</div></div>';
+  return h;
+}
+// « Cette semaine » (ordinateur) : matchs de Katana et matchs libres des 7 prochains jours, lus par la même fonction que la page Événements.
+let ADM_SEM = null, ADM_SEM_T = 0;
+function htmlSemaineAdmin() {
+  if (!ADM_SEM) return '<p class="cm-corps mute small">Chargement…</p>';
+  if (ADM_SEM.err) return '<p class="cm-corps mute small">' + esc(ADM_SEM.err) + '</p>';
+  const d = ADM_SEM.d, maint = new Date(d.maintenant || Date.now()).getTime(), fin = maint + 7 * 86400000;
+  const dans = iso => { const t = new Date(iso).getTime(); return t >= maint - 3 * 3600000 && t <= fin; };
+  const it = [];
+  (d.jours || []).filter(j => dans(j.debut)).forEach(j => it.push({ t: j.debut, h: '<b>Match de Katana · ' + esc(heureLoc(isoLoc(j.debut)).replace(/ h 00$/, ' h')) + '</b><span class="small mute">' + (j.statut === 'annule' ? 'Annulé' : 'Carte ' + esc(j.carte || 'à confirmer') + (j.statut === 'reporte' ? ' · reporté' : !j.code ? ' · code de la salle à saisir' : '')) + '</span>' }));
+  (d.libres || []).filter(c => dans(c.debut)).forEach(c => it.push({ t: c.debut, h: '<b>Match libre · ' + esc(heureLoc(isoLoc(c.debut))) + '</b><span class="small mute">Organisé par ' + esc(c.organisateur ? matTxt(c.organisateur.matricule) + ' ' + c.organisateur.nom_gamer : '—') + ' · carte prévue ' + esc(c.carte_prevue || '—') + '</span>' }));
+  if (!it.length) return '<p class="cm-corps mute small">Aucun match dans les 7 prochains jours.</p>';
+  return it.sort((a, b) => String(a.t).localeCompare(String(b.t))).map(x => '<div class="adm-sem">' + blocDate(x.t) + '<span class="adm-af-t">' + x.h + '</span></div>').join('');
+}
+async function chargerSemaineAdmin() {
+  if (!SB || Date.now() - ADM_SEM_T < 60000) return;
+  ADM_SEM_T = Date.now();
+  const { data, error } = await SB.rpc('prochains_evenements');
+  ADM_SEM = error ? { err: 'Calendrier illisible pour le moment.' } : { d: data || {} };
+  const z = $('#adm-semaine'); if (z) z.innerHTML = htmlSemaineAdmin();
+}
+
+function pageRubrique(k) {
+  const g = ADM_GRP.find(x => x.k === k) || ADM_GRP[0];
+  let h = '<div class="adm-liste">' + g.tabs.map(t => ligneAdm('#admin-' + t, ADM_TAB_INFO[t][0], libTab(t), ADM_TAB_INFO[t][1], t === 'sauvegarde' || t === 'acces' ? 0 : compteurTab(t))).join('') + '</div>';
+  h += '<h2 class="adm-titre-sec">LES AUTRES RUBRIQUES</h2><section class="cm-carte">' + ADM_GRP.filter(x => x !== g).map(x => '<a class="adm-autre" href="#admin-r-' + x.k + '"><span class="adm-rap-ic">' + icoAdm(x.ico, 20) + '</span><span class="adm-af-t"><b>' + esc(x.t) + '</b><span>' + esc(x.tabs.map(libTab).join(', ')) + '</span></span>' + ICO_CHEV + '</a>').join('') + '</section>';
+  return h;
+}
+
+// Onglet « Cartes disponibles » (rubrique Système) : le même tableau que dans Paramètres, ouvert d’office.
+TAB.cartes = {
+  body: () => {
+    if (!PARAMS.length) return note('Paramètres introuvables : la migration 0001 n’a pas encore été exécutée dans Supabase.', 'r');
+    if (!PARAMS.some(p => p.cle === 'cartes_indisponibles')) return note('Cartes disponibles : la migration 0030 n’a pas encore été exécutée dans Supabase.', 'a');
+    return '<div class="panel"><table><tbody>' + ligneCartes().replace('<details id="cartes-dispo"', '<details open id="cartes-dispo"') + '</tbody></table></div>';
+  }
+};
+
+// Onglet « Journal » (rubrique Système) : lecture seule de la table journal, la plus récente d’abord.
+let JRN = null;
+TAB.journal = {
+  shell: () => '<p class="mute small">Toutes les actions de l’administration, de la plus récente à la plus ancienne. Rien ne s’efface.</p><div class="grid-f"><div><label class="lab" for="j-type">Filtrer</label><select id="j-type"><option value="">Toutes les actions</option></select></div><div><label class="lab" for="j-rech">Rechercher</label><input type="search" id="j-rech" placeholder="Matricule, match, mot du motif…"></div></div><section class="cm-carte adm-jrn" id="j-liste"><p class="cm-corps mute">Chargement…</p></section>',
+  apres: () => { $('#j-type').addEventListener('change', afficherJournal); $('#j-rech').addEventListener('input', afficherJournal); },
+  charger: () => chargerJournal(),
+  body: () => ''
+};
+async function chargerJournal() {
+  if (!SB) return;
+  const { data, error } = await SB.from('journal').select('id,date,type,objet,decision,motif,auteur').order('date', { ascending: false }).limit(UI.jMax);
+  if (!$('#j-liste')) return;
+  if (error) { $('#j-liste').innerHTML = '<p class="cm-corps">' + note('Journal illisible : ' + esc(error.message), 'r') + '</p>'; return; }
+  JRN = (data || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const types = JRN.map(x => x.type).filter((x, i, a) => x && a.indexOf(x) === i).sort();
+  const sel = $('#j-type'), cur = sel.value;
+  sel.innerHTML = '<option value="">Toutes les actions</option>' + types.map(t => '<option' + (t === cur ? ' selected' : '') + '>' + esc(t) + '</option>').join('');
+  afficherJournal();
+}
+function afficherJournal() {
+  const z = $('#j-liste'); if (!z || !JRN) return;
+  const ty = $('#j-type').value, q = L.normPseudo($('#j-rech').value || '');
+  const moi = SESSION && SESSION.user ? SESSION.user.id : '';
+  const l = JRN.filter(x => (!ty || x.type === ty) && (!q || L.normPseudo([x.type, x.objet, x.decision, x.motif].join(' ')).indexOf(q) >= 0));
+  z.innerHTML = (l.length ? l.map(x => '<div class="adm-jl"><b>' + esc(x.decision) + (x.objet ? ' <span class="mute">· ' + esc(x.objet) + '</span>' : '') + '</b>' + (x.motif ? '<span class="small mute">' + esc(x.motif) + '</span>' : '') + '<span class="small dim">' + esc(x.type) + ' · ' + (!x.auteur ? 'Site (automatique)' : x.auteur === moi ? 'Katana' : 'Membre') + ' · ' + esc(jourTxt(x.date)) + '</span></div>').join('') : '<p class="cm-corps mute">Aucune action ne correspond.</p>')
+    + (JRN.length >= UI.jMax ? '<div class="cm-corps"><button class="btn sm ghost" type="button" data-act="jrn-plus">Voir plus</button></div>' : '');
+}
+ACTIONS['jrn-plus'] = () => { UI.jMax += 100; chargerJournal(); };
+
 demarrer();
 })();
 </script>
