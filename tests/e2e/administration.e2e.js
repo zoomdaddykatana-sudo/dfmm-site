@@ -1,0 +1,144 @@
+// Essai de bout en bout de l'Administration après la refonte (maquettes du 05/12/2026) : tableau de bord, rubriques, menu de gauche
+// sur ordinateur, onglets Cartes disponibles et Journal. Fausse base en mémoire (tests/e2e/faux-supabase.js) : aucune donnée réelle.
+// Lancer : node tests/e2e/administration.e2e.js [dossier des captures]   (Playwright et Chromium requis)
+const { chromium, devices } = require('playwright');
+const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
+const SITE = path.join(__dirname, '..', '..'), ICI = fs.mkdtempSync(path.join(os.tmpdir(), 'dfmm-admin-')), WWW = path.join(ICI, 'www');
+const CAPTURES = process.argv[2] ? path.resolve(process.argv[2]) : ICI;
+fs.mkdirSync(CAPTURES, { recursive: true });
+fs.cpSync(SITE, WWW, { recursive: true, filter: s => !s.includes('/.git') && !s.includes('/tests') && !s.includes('/docs') });
+const PARAMS = {}; const dm = path.join(SITE, 'supabase/migrations');
+for (const f of fs.readdirSync(dm).sort()) {
+  const sql = fs.readFileSync(path.join(dm, f), 'utf8');
+  for (const m of sql.matchAll(/^\s*\('([a-z0-9_]+)',\s*'((?:[^']|'')*)',\s*'(entier|decimal|heure|jour|booleen|texte)',\s*'((?:[^']|'')*)',\s*'([^']*)',\s*(\d+)\)/gm)) PARAMS[m[1]] = { cle: m[1], valeur: JSON.parse(m[2]), type: m[3], libelle: m[4].replace(/''/g, "'"), section: m[5], ordre: +m[6] };
+  for (const m of sql.matchAll(/delete from public\.parametres where cle = '([a-z0-9_]+)'/g)) delete PARAMS[m[1]];
+}
+PARAMS.inscriptions_ouvertes.valeur = true; PARAMS.version_test.valeur = false;
+const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], comptes_jeu: [], comptes_periodes: [], pseudos_historique: [],
+  saisons: [{ id: 1, nom: 'Aurora', debut: '2026-11-10', fin: '2027-01-21', active: true, statut: 'en_cours' }], sanctions: [], dossiers: [], convocations: [], messages_litige: [], lots: [], actualites: [], messages: [],
+  publications: [], matchs: [], matchs_exceptions: [], match_lignes: [], captures: [], registre: [], journal: [], demandes: [], notifications: [], volsever_appels: [], parametres_historique: [], membres_prives: [],
+  jours_match: [], salles: [], participations: [], evenements: [], contributions: [], cagnotte_compteur: [{ id: 1, dernier: 0 }], creneaux: [], disponibilites: [] };
+for (let i = 1; i <= 8; i++) {
+  base.membres.push({ id: i, matricule: i, nom_gamer: 'Faux ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' });
+  base.comptes_jeu.push({ id: 10 + i, membre_id: i, uid: '99' + i, pseudo: (i === 1 ? 'PKL¬Un' : 'Joueur' + i), statut: 'actif' });
+}
+base.membres.push({ id: 9, matricule: null, nom_gamer: 'Faux 9', statut: 'en_attente' }, { id: 10, matricule: null, nom_gamer: 'Faux 10', statut: 'precisions' });   // 2 inscriptions à vérifier
+base.messages.push({ id: 900, membre_id: 2, de_katana: false, texte: 'Bonjour Katana', publication_id: null, cree_le: '2026-12-05T10:00:00Z', lu_le: null });
+base.contributions.push({ id: 6000, numero: 1, saison_id: 1, montant_declare: 1000, statut: 'declaree', hors_lots: false, anonyme: true, declare_le: '2026-12-05T08:00:00Z' });
+base.creneaux.push({ id: 701, saison_id: 1, organisateur_id: 3, resp_haavk_id: 3, resp_gti_id: 4, debut: '2026-12-08T15:00:00Z', statut: 'annonce', carte_prevue: 'Seuil', vu_le: null });
+base.jours_match.push({ id: 801, jour: '2026-12-09', debut: '2026-12-09T13:00:00Z', carte: 'Accident de train', statut: 'prevu', motif: null }, { id: 802, jour: '2026-12-12', debut: '2026-12-12T13:00:00Z', carte: 'Faille', statut: 'prevu', motif: null }, { id: 803, jour: '2026-12-16', debut: '2026-12-16T13:00:00Z', carte: 'Craqué', statut: 'prevu', motif: null });
+base.journal.push({ id: 1, date: '2026-12-05T09:00:00Z', type: 'Match', objet: 'M-99', decision: 'Match validé', motif: null, auteur: 'admin-faux' },
+  { id: 2, date: '2026-12-04T09:00:00Z', type: 'Inscription', objet: 'DFMM-99', decision: 'Inscription approuvée', motif: 'Essai', auteur: 'admin-faux' },
+  { id: 3, date: '2026-12-03T09:00:00Z', type: 'Rappel', objet: null, decision: 'Rappel du match envoyé aux téléphones', motif: null, auteur: null },
+  { id: 4, date: '2026-11-29T05:00:00Z', type: 'Sauvegarde', objet: null, decision: 'Sauvegarde complète téléchargée', motif: null, auteur: 'admin-faux' });
+fs.writeFileSync(path.join(WWW, 'base.js'), 'window.FAUSSE_BASE = ' + JSON.stringify(base) + ';');
+fs.copyFileSync(path.join(__dirname, 'faux-supabase.js'), path.join(WWW, 'faux-supabase.js'));
+let html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
+html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/, '<script src="base.js"></script><script src="faux-supabase.js"></script>');
+fs.writeFileSync(path.join(WWW, 'index.html'), html);
+
+const PORT = 8767, URL0 = 'http://localhost:' + PORT + '/';
+const srv = http.createServer((q, r) => { let f = path.join(WWW, decodeURIComponent(q.url.split('?')[0].split('#')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.webmanifest') ? 'application/manifest+json' : 'application/octet-stream' }); r.end(d); }); });
+const TELEPHONE = { viewport: { width: 380, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+const ORDINATEUR = { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 };
+
+srv.listen(PORT, async () => {
+  const b = await chromium.launch();
+  const erreurs = []; let echecs = 0, n = 0;
+  const etape = async (nom, fn) => { n++; try { await fn(); console.log('OK  ' + nom); } catch (e) { echecs++; console.log('ÉCHEC ' + nom + ' : ' + e.message.split('\n')[0]); } };
+  // Fenêtre où un membre est connecté : `moi` = identifiant du membre relié à la connexion ; `prep` modifie la fausse base.
+  async function fenetre(opts, moi, prep, membre = true) {
+    const c = await b.newContext(Object.assign({ acceptDownloads: true }, opts));
+    await c.addInitScript(([moi, prep, membre]) => {
+      if (membre) localStorage.setItem('faux-membre', '1'); window.FAUX_MOI = moi; let v;
+      Object.defineProperty(window, 'FAUSSE_BASE', { configurable: true, get: () => v, set: x => {
+        if (moi) x.membres.find(m => m.id === moi).user_id = 'admin-faux';
+        if (prep) (new Function('x', prep))(x); v = x; } });
+    }, [moi, prep || '', membre]);
+    // Captures d'écran : en-tête non collant, sinon il se répète au milieu des captures d'une carte.
+    await c.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.top{position:static!important}'; document.head.appendChild(st); }));
+    const p = await c.newPage();
+    await p.clock.setFixedTime(new Date('2026-12-06T07:00:00Z'));   // dimanche 06/12/2026, 10 h à Madagascar
+    p.on('pageerror', e => erreurs.push('page : ' + e.message)); p.on('console', m => { if (m.type() === 'error') erreurs.push('console : ' + m.text()); });
+    return { c, p };
+  }
+  const sansCloture = async (p, sel) => { const t = (await p.textContent(sel)) || ''; if (/cl[ôo]tur/i.test(t)) throw new Error('le mot « clôture » apparaît : ' + t.slice(0, 200)); };
+  const cellule = k => '#mes-dispos [data-k="' + k + '"]';
+  const cap = async (p, nom) => p.screenshot({ path: path.join(CAPTURES, nom + '.png'), fullPage: true });
+  try {
+    // ---------- Téléphone : tableau de bord, rubrique, onglet ----------
+    let { c, p } = await fenetre(TELEPHONE, 0, '', false);
+    await p.goto(URL0 + '#admin'); await p.waitForTimeout(1200);
+    await etape('Téléphone : tableau de bord (Bonjour Katana, à faire, rubriques, rappels)', async () => {
+      const t = (await p.textContent('#adm-page')).replace(/\s+/g, ' ');
+      if (!/Bonjour Katana/.test(await p.textContent('#adm-tete'))) throw new Error('titre');
+      const af = await p.$$eval('#adm-page .adm-af', a => a.map(x => x.querySelector('b').textContent + ' ' + (x.querySelector('.adm-n') || {}).textContent));
+      for (const x of ['Inscriptions à vérifier 2', 'Dons à vérifier 1', 'Nouveaux matchs libres 1', 'Messages non lus 1']) if (af.indexOf(x) < 0) throw new Error(x + ' absent : ' + af.join(' | '));
+      if (af.indexOf('Inscriptions à vérifier 2') !== 0 || af[af.length - 1].slice(-2) !== ' 0') throw new Error('ordre : ' + af.join(' | '));
+      for (const x of ['RUBRIQUES', 'Rappels', 'Sauvegarde de la semaine']) if (t.indexOf(x) < 0) throw new Error(x + ' absent');
+      if (await p.isVisible('.adm-cote')) throw new Error('menu de gauche visible sur téléphone');
+      const r = await p.$$eval('.adm-rub b', a => a.map(x => x.textContent)); if (r.join() !== 'Joueurs,Matchs,Résultats,Communication,Système') throw new Error(r.join());
+    });
+    await cap(p, '01-tableau-de-bord-telephone');
+    await p.click('.adm-rub[href="#admin-r-joueurs"]'); await p.waitForTimeout(500);
+    await etape('Téléphone : rubrique Joueurs (5 onglets, compteur, autres rubriques)', async () => {
+      const l = await p.$$eval('#adm-page .adm-liste .adm-af b', a => a.map(x => x.textContent));
+      if (l.join() !== 'Inscriptions,Demandes,Membres,Disponibilités,Accès des joueurs') throw new Error(l.join());
+      if (!/Administration › Joueurs/.test(await p.textContent('.adm-fil'))) throw new Error('fil');
+      if (!/LES AUTRES RUBRIQUES/.test(await p.textContent('#adm-page'))) throw new Error('autres rubriques');
+    });
+    await cap(p, '02-rubrique-joueurs-telephone');
+    await p.click('#adm-page .adm-af[href="#admin-membres"]'); await p.waitForTimeout(800);
+    await etape('Téléphone : onglet Membres avec retour vers la rubrique', async () => {
+      if ((await p.getAttribute('.adm-retour', 'href')) !== '#admin-r-joueurs') throw new Error('retour');
+      if (!/Administration › Joueurs › Membres/.test((await p.textContent('.adm-fil')).replace(/\s+/g, ' '))) throw new Error('fil');
+      if (await p.$eval('#adm-onglet', e => e.hidden) || !(await p.$eval('#adm-page', e => e.hidden))) throw new Error('contenu');
+    });
+    await cap(p, '03-onglet-membres-telephone');
+    await p.click('.adm-retour'); await p.waitForTimeout(400); await p.click('.adm-retour'); await p.waitForTimeout(600);
+    await etape('Téléphone : deux retours ramènent au tableau de bord', async () => { if (!/Bonjour Katana/.test(await p.textContent('#adm-tete'))) throw new Error(await p.textContent('#adm-tete')); });
+    await p.goto(URL0 + '#admin-r-systeme'); await p.waitForTimeout(500);
+    await cap(p, '04-rubrique-systeme-telephone');
+    await p.goto(URL0 + '#admin-journal'); await p.waitForTimeout(900);
+    await etape('Téléphone : Journal (plus récent d’abord, auteur, filtre par type)', async () => {
+      const l = await p.$$eval('.adm-jl', a => a.map(x => x.textContent));
+      if (l.length !== 4 || !/Match validé/.test(l[0]) || !/Katana/.test(l[0]) || !/Site \(automatique\)/.test(l[2])) throw new Error(l.join(' | '));
+      await p.selectOption('#j-type', 'Inscription'); await p.waitForTimeout(200);
+      const n = await p.$$eval('.adm-jl', a => a.length); if (n !== 1) throw new Error(n + ' lignes après filtre');
+      await p.selectOption('#j-type', '');
+    });
+    await cap(p, '05-journal-telephone');
+    await p.goto(URL0 + '#admin-cartes'); await p.waitForTimeout(900);
+    await etape('Téléphone : Cartes disponibles (tableau ouvert d’office, une case par carte)', async () => {
+      if (!(await p.$eval('#cartes-dispo', d => d.open))) throw new Error('fermé');
+      const n = await p.$$eval('#cartes-dispo input[data-carte]', a => a.length); if (n < 12) throw new Error(n + ' cartes');   // la fausse base ne lit pas la mise à jour de la migration 0030 (12 au lieu de 14)
+    });
+    await cap(p, '06-cartes-disponibles-telephone');
+    await c.close();
+
+    // ---------- Ordinateur : menu de gauche, tableau de bord avec « Cette semaine » ----------
+    ({ c, p } = await fenetre(ORDINATEUR, 0, '', false));
+    await p.goto(URL0 + '#admin'); await p.waitForTimeout(1500);
+    await etape('Ordinateur : menu de gauche (5 rubriques, compteurs), « Cette semaine »', async () => {
+      if (!(await p.isVisible('.adm-cote'))) throw new Error('menu caché');
+      const g = await p.$$eval('.adm-grp-t', a => a.map(x => x.textContent)); if (g.join() !== 'JOUEURS,MATCHS,RÉSULTATS,COMMUNICATION,SYSTÈME') throw new Error(g.join());
+      if (!/Inscriptions2/.test((await p.textContent('#adm-tabs')).replace(/\s+/g, ''))) throw new Error('compteur');
+      if (await p.isVisible('.adm-rubs')) throw new Error('rubriques en double');
+      const s = (await p.textContent('#adm-semaine')).replace(/\s+/g, ' ');
+      if (!/Match libre/.test(s) || !/Match de Katana/.test(s) || !/Accident de train/.test(s) || /Craqué/.test(s)) throw new Error(s);
+    });
+    await cap(p, '07-tableau-de-bord-ordinateur');
+    await p.click('#adm-tabs a[href="#admin-creneaux"]'); await p.waitForTimeout(1000);
+    await etape('Ordinateur : onglet Créneaux en surbrillance dans le menu', async () => {
+      if ((await p.textContent('#adm-tabs a.on')).indexOf('Créneaux') !== 0) throw new Error(await p.textContent('#adm-tabs a.on'));
+      if (await p.isVisible('.adm-retour')) throw new Error('bouton retour visible sur ordinateur');
+    });
+    await cap(p, '08-onglet-creneaux-ordinateur');
+    await p.goto(URL0 + '#admin-membres'); await p.waitForTimeout(900);
+    await cap(p, '09-onglet-membres-ordinateur');
+    await c.close();
+    await etape('Aucune erreur JavaScript', async () => { if (erreurs.length) throw new Error(erreurs.join(' | ')); });
+  } catch (e) { echecs++; console.log('ARRÊT : ' + e.message); }
+  console.log(n + ' étape(s), ' + echecs + ' échec(s). Captures d’écran : ' + CAPTURES);
+  await b.close(); srv.close(); process.exit(echecs ? 1 : 0);
+});
