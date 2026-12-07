@@ -526,3 +526,47 @@ test('cagnotte : délai de grâce jusqu\'au samedi 12 h pour un paiement fait av
   assert.equal(L.etatCagnotte(s, '2027-01-23T11:59', R), 'grace');
   assert.equal(L.etatCagnotte(s, '2027-01-23T12:00', R), 'fermee');     // après samedi 12 h : hors lots
 });
+
+// ---------- Tableau des statistiques des joueurs (07/12/2026) ----------
+const ligneSt = (o) => Object.assign({ pseudo: '', mat: '', score: 0, elim: 0, morts: 0, assist: 0, med: 0, ing: 0, obj: 0, tac: 0 }, o);
+const CX_ST = { membres: { 'DFMM-6': { hc: true, nom_gamer: 'Katana' }, 'DFMM-30': { hc: false, nom_gamer: 'Toto' } } };
+const MATCHS_ST = [
+  { statut: 'Validé', fin: '2026-11-18T16:40', lignes: [
+    ligneSt({ mat: 'DFMM-30', pseudo: 'Toto', elim: 10, morts: 4, med: 100 }),
+    ligneSt({ pseudo: 'Inconnu', elim: 20, morts: 10, med: 0 }),
+    ligneSt({ mat: 'DFMM-6', pseudo: 'K1', elim: 5, morts: 2, med: 50 }) ] },
+  { statut: 'Validé', fin: '2026-11-25T16:40', lignes: [
+    ligneSt({ mat: 'DFMM-30', pseudo: 'Toto2', elim: 20, morts: 6, med: '' }),
+    ligneSt({ pseudo: 'Inconnu ', elim: 10, morts: 8 }),
+    ligneSt({ pseudo: 'Nouveau', elim: 1, morts: 1 }),
+    ligneSt({ mat: 'DFMM-6', pseudo: 'K1', elim: 99, exclue_sanction: true }) ] },
+  // Deux comptes d'un même membre dans un match : ses lignes ne comptent pas.
+  { statut: 'Validé', fin: '2026-11-28T16:40', lignes: [ ligneSt({ mat: 'DFMM-30', pseudo: 'Toto', elim: 50 }), ligneSt({ mat: 'DFMM-30', pseudo: 'Toto2', elim: 50 }) ] },
+  // Match non validé : ignoré.
+  { statut: 'En attente', fin: '2026-11-29T16:40', lignes: [ ligneSt({ pseudo: 'Inconnu', elim: 500 }) ] }
+];
+
+test('statistiques des joueurs : inscrits par matricule, non-inscrits par pseudo exact, lignes écartées', () => {
+  const j = L.statsJoueurs(MATCHS_ST, CX_ST), par = {};
+  j.forEach(x => { par[x.cle] = x; });
+  assert.deepEqual(Object.keys(par).sort(), ['M:DFMM-30', 'M:DFMM-6', 'P:Inconnu', 'P:Nouveau']);
+  const t = par['M:DFMM-30'];
+  assert.equal(t.matchs, 2); assert.equal(t.total.elim, 30); assert.equal(t.pseudo, 'Toto2'); assert.deepEqual(t.pseudos, ['Toto', 'Toto2']);
+  assert.equal(t.n.med, 1); assert.equal(L.valeurStat(t, 'med', 'moyenne'), 100); assert.equal(L.valeurStat(t, 'elim', 'moyenne'), 15);
+  assert.equal(par['P:Inconnu'].matchs, 2); assert.equal(par['P:Inconnu'].total.elim, 30);
+  assert.equal(par['M:DFMM-6'].matchs, 1); assert.equal(par['M:DFMM-6'].hc, true); assert.equal(par['M:DFMM-6'].total.elim, 5);
+  assert.equal(L.valeurStat(par['P:Nouveau'], 'med', 'total'), 0);
+});
+
+test('statistiques des joueurs : top X %, moins de morts = meilleur, égalités au même rang', () => {
+  const j = L.statsJoueurs(MATCHS_ST, CX_ST);
+  // Moyennes d'éliminations : DFMM-30 15, Inconnu 15, DFMM-6 5, Nouveau 1 ; top 25 % de 4 = 1 place, égalité = 2 joueurs.
+  let top = L.topStats(j, 25, 'moyenne');
+  assert.deepEqual(top.elim, { 'M:DFMM-30': 1, 'P:Inconnu': 1 });
+  // Morts (moyenne) : Nouveau 1, DFMM-6 2, DFMM-30 5, Inconnu 9 : le meilleur meurt le moins.
+  assert.deepEqual(top.morts, { 'P:Nouveau': 1 });
+  top = L.topStats(j, 50, 'total');
+  assert.deepEqual(top.morts, { 'P:Nouveau': 1, 'M:DFMM-6': 2 });
+  assert.deepEqual(L.topStats(j, 0, 'total').elim, {});
+  assert.equal(Object.keys(L.topStats(j, 100, 'total').elim).length, 4);
+});
