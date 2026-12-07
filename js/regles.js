@@ -765,6 +765,67 @@ var L = (function () {
       + '&dates=' + icsDate(j.debut) + '/' + icsDate(fin) + '&details=' + encodeURIComponent(agendaTexte(j, o));
   }
 
+  // ---------- Tableau des statistiques des joueurs (demande de Katana du 07/12/2026) ----------
+  // Tous les joueurs des matchs validés, inscrits ou non. Inscrit : regroupé par matricule (tous ses pseudos et comptes).
+  // Non inscrit ou à identifier : regroupé par pseudo exact (un pseudo changé = un autre joueur).
+  // Lignes laissées de côté : statistiques retirées par décision, et un même membre présent plusieurs fois dans
+  // un match (deux comptes, chapitre 11) sauf exception « passage ». Rien ici ne sert aux classements officiels.
+  function statsJoueurs(matchs, ctx) {
+    var parCle = {}, liste = [];
+    (matchs || []).forEach(function (m) {
+      if (m.statut !== 'Validé') return;
+      var lignes = m.lignes || [];
+      lignes.forEach(function (l) {
+        if (l.exclue_sanction) return;
+        if (l.mat && !(m.exceptions && m.exceptions.passage) && lignes.filter(function (x) { return x.mat === l.mat; }).length > 1) return;
+        var pseudo = String(l.pseudo == null ? '' : l.pseudo).trim();
+        if (!l.mat && !pseudo) return;
+        var cle = l.mat ? 'M:' + l.mat : 'P:' + pseudo;
+        var j = parCle[cle];
+        if (!j) {
+          var mb = l.mat && ctx && ctx.membres ? ctx.membres[l.mat] : null;
+          j = parCle[cle] = { cle: cle, mat: l.mat || '', inscrit: !!l.mat, hc: !!(mb && mb.hc), nom_gamer: (mb && mb.nom_gamer) || '',
+            pseudo: pseudo, pseudos: [], dernier: '', matchs: 0, total: {}, n: {} };
+          STATS.forEach(function (s) { j.total[s.k] = 0; j.n[s.k] = 0; });
+          liste.push(j);
+        }
+        j.matchs++;
+        if (pseudo && j.pseudos.indexOf(pseudo) < 0) j.pseudos.push(pseudo);
+        var t = String(m.fin || '');
+        if (pseudo && t >= j.dernier) { j.dernier = t; j.pseudo = pseudo; }
+        STATS.forEach(function (s) {
+          var v = l[s.k];
+          if (v === '' || v === null || v === undefined || isNaN(Number(v))) return;
+          j.total[s.k] += Number(v); j.n[s.k]++;
+        });
+      });
+    });
+    return liste;
+  }
+  // Valeur d'un joueur pour une statistique : moyenne par match (mode « moyenne ») ou total ; null si jamais lue.
+  function valeurStat(j, k, mode) {
+    if (!j || !j.n || !j.n[k]) return null;
+    return mode === 'total' ? j.total[k] : j.total[k] / j.n[k];
+  }
+  // Meilleurs X % de chaque statistique parmi les joueurs donnés. « Morts » : le meilleur est celui qui meurt le moins.
+  // Rang = 1 + nombre de joueurs strictement meilleurs (égalité = même rang) ; dans le top si rang <= max(1, arrondi
+  // au-dessus de N × X / 100), N = joueurs qui ont une valeur pour cette statistique. Renvoie { k: { cle: rang } }.
+  function topStats(joueurs, pct, mode) {
+    var p = Math.max(0, Math.min(100, Number(pct) || 0)), res = {};
+    STATS.forEach(function (s) {
+      var avec = (joueurs || []).filter(function (j) { return valeurStat(j, s.k, mode) !== null; });
+      var vals = avec.map(function (j) { return valeurStat(j, s.k, mode); });
+      var seuil = p > 0 ? Math.max(1, Math.ceil(avec.length * p / 100 - 1e-9)) : 0, o = {};
+      avec.forEach(function (j, i) {
+        var v = vals[i], rang = 1;
+        vals.forEach(function (w) { if (s.k === 'morts' ? w < v - 1e-9 : w > v + 1e-9) rang++; });
+        if (rang <= seuil) o[j.cle] = rang;
+      });
+      res[s.k] = o;
+    });
+    return res;
+  }
+
   return {
     STATS: STATS, CATS: CATS, PROVINCES: PROVINCES, CARTES: CARTES, PARAMS_REQUIS: PARAMS_REQUIS,
     regles: regles, nowStr: nowStr, versLocal: versLocal, validDT: validDT, validD: validD, normDT: normDT,
@@ -780,7 +841,8 @@ var L = (function () {
     cagnotte: cagnotte, totauxCagnotte: totauxCagnotte, montantDonValide: montantDonValide, normReference: normReference, referenceValide: referenceValide,
     clotureCagnotte: clotureCagnotte, finGraceCagnotte: finGraceCagnotte, paiementAvantCloture: paiementAvantCloture, etatCagnotte: etatCagnotte,
     encodeMsg: encodeMsg, decodeMsg: decodeMsg, parseLignes: parseLignes, nombre: nombre,
-    minutesMatin: minutesMatin, agendaIcs: agendaIcs, lienGoogleAgenda: lienGoogleAgenda
+    minutesMatin: minutesMatin, agendaIcs: agendaIcs, lienGoogleAgenda: lienGoogleAgenda,
+    statsJoueurs: statsJoueurs, valeurStat: valeurStat, topStats: topStats
   };
 })();
 if (typeof module !== 'undefined') module.exports = L;
