@@ -1,5 +1,5 @@
 // Essai de bout en bout de l'onglet Administration > Résultats > Statistiques (demande de Katana du 07/12/2026) : tous les joueurs
-// des matchs validés (inscrits et non inscrits), tri par colonne, moyenne ou total, filtre avancé « meilleurs X % », CSV.
+// des matchs validés (inscrits et non inscrits), bouton « Calculer », tri par colonne, moyenne ou total, filtre avancé « meilleurs X % ».
 // Fausse base en mémoire (tests/e2e/faux-supabase.js) : aucune donnée réelle.
 // Lancer : node tests/e2e/statistiques.e2e.js [dossier des captures]   (Playwright et Chromium requis)
 const { chromium, devices } = require('playwright');
@@ -24,6 +24,7 @@ for (let i = 1; i <= 8; i++) {
   base.comptes_jeu.push({ id: 10 + i, membre_id: i, uid: '99' + i, pseudo: (i === 1 ? 'PKL¬Un' : 'Joueur' + i), statut: 'actif' });
 }
 base.membres.find(m => m.id === 6).hors_concours = true;
+base.saisons.push({ id: 2, nom: 'Saison vide', debut: '2026-06-01', fin: '2026-07-01', active: false, statut: 'terminee' });
 // Lignes : [compte (0 = non inscrit), pseudo, score, élim., morts, assist., médic., ingén., obj., tact.]
 const lg = (mid, rows) => rows.forEach(([cpt, pseudo, ...v], i) => base.match_lignes.push(Object.assign({ id: mid * 100 + i, match_id: mid, rang: i + 1, faction: i % 2 ? 'GTI' : 'HAAVK', pseudo,
   compte_id: cpt || null, membre_id: cpt ? cpt - 10 : null, resolution: cpt ? 'auto' : 'non_inscrit' }, ...['score', 'elim', 'morts', 'assist', 'med', 'ing', 'obj', 'tac'].map((k, j) => ({ [k]: v[j] })))));
@@ -70,9 +71,16 @@ srv.listen(PORT, async () => {
       if (t.indexOf('Statistiques') < 0) throw new Error('onglet absent : ' + t.slice(0, 300));
     });
     await p.goto(URL0 + '#admin-statistiques'); await p.waitForTimeout(1500);
+    await etape('À l’ouverture : rien n’est calculé, un bouton « Calculer », aucun téléchargement', async () => {
+      if ((await p.$$('#st-liste tbody tr')).length) throw new Error('tableau déjà affiché');
+      if ((await p.textContent('#st-liste')).indexOf('touchez « Calculer »') < 0) throw new Error('invitation absente');
+      if (await p.$('[data-act="st-csv"]')) throw new Error('bouton CSV encore là');
+      if ((await p.textContent('#adm-page')).indexOf('CSV') >= 0) throw new Error('mot CSV affiché');
+      await p.click('[data-act="st-calculer"]'); await p.waitForTimeout(600);
+    });
     await etape('Tous les joueurs des matchs validés : inscrits par matricule, non-inscrits par pseudo exact (match en attente ignoré)', async () => {
       const t = (await p.textContent('#st-liste')).replace(/\s+/g, ' ');
-      if (t.indexOf('2 match(s) validé(s) · 6 joueur(s) au total (3 inscrit(s), 3 non inscrit(s)) · 6 affiché(s)') < 0) throw new Error(t.slice(0, 300));
+      if (t.indexOf('pour la saison Aurora · 2 match(s) validé(s) · 6 joueur(s) au total (3 inscrit(s), 3 non inscrit(s)) · 6 affiché(s)') < 0) throw new Error(t.slice(0, 300));
       egal(await joueurs(p), ['PKL¬Un', 'Rasta', 'Joueur2', 'Joueur6', 'Zebu', 'Zebu2'], 'tri par score moyen');
       if (t.indexOf('9999') >= 0 || t.indexOf('999') >= 0 && /Rasta[^]*999/.test(t)) throw new Error('match en attente compté');
       if ((await p.$$('#st-liste .badge')).length !== 1) throw new Error('badge HC');
@@ -114,20 +122,25 @@ srv.listen(PORT, async () => {
       await p.selectOption('#st-mode', 'total'); await p.waitForTimeout(100);
       if (await lire() !== '6200') throw new Error('score total : ' + await lire());
     });
-    await etape('Téléchargement CSV des joueurs affichés', async () => {
-      const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="st-csv"]')]);
-      const t = fs.readFileSync(await d.path(), 'utf8');
-      if (!/^﻿Joueur;Matricule;Inscrit/.test(t)) throw new Error(t.slice(0, 80));
-      if (t.trim().split(/\r\n/).length !== 7) throw new Error('lignes : ' + t.trim().split(/\r\n/).length);
-      if (t.indexOf('PKL¬Un;DFMM-1;Oui;;;2;6200;Oui') < 0) throw new Error(t.split(/\r\n/)[1]);
-    });
     await c.close();
     ({ c, p } = await fenetre(ORDINATEUR));
     await p.goto(URL0 + '#admin-statistiques'); await p.waitForTimeout(1500);
+    await p.click('[data-act="st-calculer"]'); await p.waitForTimeout(600);
     await etape('Ordinateur : onglet dans le menu de gauche, tableau en entier', async () => {
       if ((await p.$$('#st-liste tbody tr')).length !== 6) throw new Error('lignes');
       await coche(p, 'ing'); await coche(p, 'morts');
       await cap(p, 'stats-3-ordinateur');
+    });
+    await etape('Saison sans match validé : message clair après « Calculer »', async () => {
+      await p.selectOption('#st-s', '2'); await p.waitForTimeout(100);
+      await p.click('[data-act="st-calculer"]'); await p.waitForTimeout(600);
+      const t = (await p.textContent('#st-liste')).replace(/\s+/g, ' ');
+      if (t.indexOf('Rien à afficher : aucun match validé trouvé pour la saison Saison vide') < 0) throw new Error(t.slice(0, 200));
+      await p.selectOption('#st-s', 'toutes'); await p.waitForTimeout(100);
+      if ((await p.textContent('#st-liste')).indexOf('Saison changée') < 0) throw new Error('tableau gardé après changement de saison');
+      await p.click('[data-act="st-calculer"]'); await p.waitForTimeout(600);
+      await p.click('[data-act="st-effacer"]'); await p.waitForTimeout(100);
+      if ((await p.$$('#st-liste tbody tr')).length !== 6) throw new Error('toutes les saisons');
     });
     await c.close();
     await etape('Aucune erreur JavaScript', async () => { if (erreurs.length) throw new Error(erreurs.join(' | ')); });

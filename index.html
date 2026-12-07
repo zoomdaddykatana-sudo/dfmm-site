@@ -5854,9 +5854,9 @@ TAB.journal = {
 /* ----- Statistiques des joueurs (demande de Katana du 07/12/2026) : Administration > Résultats, Katana seul ----- */
 // Tous les joueurs des matchs validés, inscrits (par matricule) ou non (par pseudo exact). Calcul dans le navigateur.
 // Rien ici ne touche aux classements officiels. « Exceller » = faire partie des meilleurs X % (moins de morts = meilleur).
-const ST = { tout: [], saison: null, mode: 'moyenne', tri: 'score', dir: -1, qui: 'tous', min: 1, pct: 25, ex: [], rech: '' };
+const ST = { tout: [], calcule: false, le: '', nbMatchs: 0, saison: null, mode: 'moyenne', tri: 'score', dir: -1, qui: 'tous', min: 1, pct: 25, ex: [], rech: '' };
 TAB.statistiques = {
-  shell: () => '<p class="mute small">Chiffres de <b>tous les joueurs</b> des matchs <b>validés</b> : un membre inscrit est regroupé sous son matricule (tous ses pseudos), un joueur non inscrit sous son pseudo exact (un pseudo changé compte comme un autre joueur). Lignes laissées de côté : statistiques retirées par décision, et un même membre avec deux comptes dans un match. Ce tableau n’est pas un classement officiel. Touchez le titre d’une colonne pour trier.</p>'
+  shell: () => '<p class="mute small">Chiffres de <b>tous les joueurs</b> des matchs <b>validés</b> : un membre inscrit est regroupé sous son matricule (tous ses pseudos), un joueur non inscrit sous son pseudo exact (un pseudo changé compte comme un autre joueur). Lignes laissées de côté : statistiques retirées par décision, et un même membre avec deux comptes dans un match. Ce tableau n’est pas un classement officiel. Touchez « Calculer », puis le titre d’une colonne pour trier.</p>'
     + '<div class="grid-f"><div><label class="lab" for="st-s">Saison</label><select id="st-s"></select></div>'
     + '<div><label class="lab" for="st-mode">Chiffres</label><select id="st-mode"><option value="moyenne">Moyenne par match</option><option value="total">Total</option></select></div>'
     + '<div><label class="lab" for="st-qui">Joueurs</label><select id="st-qui"><option value="tous">Tous</option><option value="inscrits">Inscrits seulement</option><option value="non">Non inscrits seulement</option></select></div>'
@@ -5864,12 +5864,13 @@ TAB.statistiques = {
     + '<div><label class="lab" for="st-rech">Rechercher un joueur</label><input type="search" id="st-rech" placeholder="Pseudo ou matricule…"></div></div>'
     + '<section class="cm-carte" style="margin:12px 0"><div class="cm-corps"><h3 style="margin:0 0 4px">Filtre avancé : excelle à la fois en…</h3><p class="mute small" style="margin:0">Cochez une ou plusieurs statistiques : seuls restent les joueurs qui sont dans les meilleurs X % de <b>chacune</b>. Pour « Morts », le meilleur est celui qui meurt le moins. Les cases en vert montrent les meilleurs X % de chaque colonne.</p>'
     + '<div class="st-ex">' + L.STATS.map(x => '<label class="coche"><input type="checkbox" data-st-ex="' + x.k + '"><span>' + esc(x.k === 'morts' ? 'Moins de morts' : x.label) + '</span></label>').join('') + '</div>'
-    + '<div class="row-btns" style="align-items:flex-end"><div style="max-width:200px"><label class="lab" for="st-pct">Meilleurs X % (X =)</label><input type="number" id="st-pct" min="1" max="100" step="1" inputmode="numeric"></div><button class="btn sm ghost" type="button" data-act="st-effacer">Effacer les filtres</button><button class="btn sm ghost" type="button" data-act="st-csv">Télécharger (CSV)</button></div></div></section>'
-    + '<div id="st-liste"><p class="mute">Chargement…</p></div>',
+    + '<div class="row-btns" style="align-items:flex-end"><div style="max-width:200px"><label class="lab" for="st-pct">Meilleurs X % (X =)</label><input type="number" id="st-pct" min="1" max="100" step="1" inputmode="numeric"></div><button class="btn sm ghost" type="button" data-act="st-effacer">Effacer les filtres</button></div></div></section>'
+    + '<div class="row-btns"><button class="btn" type="button" data-act="st-calculer">Calculer</button></div>'
+    + '<div id="st-liste">' + (ST.calcule ? '' : '<p class="mute">Choisissez la saison, puis touchez « Calculer ».</p>') + '</div>',
   apres: () => {
     $('#st-mode').value = ST.mode; $('#st-qui').value = ST.qui; $('#st-min').value = ST.min; $('#st-pct').value = ST.pct; $('#st-rech').value = ST.rech;
     document.querySelectorAll('[data-st-ex]').forEach(c => { c.checked = ST.ex.indexOf(c.dataset.stEx) >= 0; });
-    $('#st-s').addEventListener('change', e => { ST.saison = e.target.value; chargerStats(); });
+    $('#st-s').addEventListener('change', e => { ST.saison = e.target.value; ST.calcule = false; ST.tout = []; $('#st-liste').innerHTML = '<p class="mute">Saison changée : touchez « Calculer ».</p>'; });
     $('#st-mode').addEventListener('change', e => { ST.mode = e.target.value; afficherStats(); });
     $('#st-qui').addEventListener('change', e => { ST.qui = e.target.value; afficherStats(); });
     $('#st-min').addEventListener('input', e => { ST.min = Math.max(1, parseInt(e.target.value, 10) || 1); afficherStats(); });
@@ -5877,22 +5878,27 @@ TAB.statistiques = {
     $('#st-rech').addEventListener('input', e => { ST.rech = e.target.value; afficherStats(); });
     document.querySelectorAll('[data-st-ex]').forEach(c => c.addEventListener('change', () => { ST.ex = Array.from(document.querySelectorAll('[data-st-ex]')).filter(x => x.checked).map(x => x.dataset.stEx); afficherStats(); }));
   },
-  charger: () => chargerStats(),
+  // À l'ouverture : seulement la liste des saisons ; le calcul se fait au bouton « Calculer » (demande de Katana du 07/12/2026).
+  charger: () => listeSaisonsStats().then(() => { if (ST.calcule) afficherStats(); }),
   body: () => ''
 };
+async function listeSaisonsStats() {
+  if (!SB) return;
+  try { await chargerSaisons(); } catch (e) { if ($('#st-liste')) $('#st-liste').innerHTML = note('Lecture impossible : ' + esc(e.message), 'r'); return; }
+  if (ST.saison !== 'toutes' && !saisonSB(ST.saison) && SA.length) ST.saison = String((saisonActiveSB() || SA[0]).id);
+  const sel = $('#st-s'); if (sel) sel.innerHTML = optSaisonsSB(ST.saison) + '<option value="toutes"' + (ST.saison === 'toutes' ? ' selected' : '') + '>Toutes les saisons</option>';
+}
 async function chargerStats() {
   const z = $('#st-liste'); if (!z || !SB) return;
-  z.innerHTML = '<p class="mute">Chargement…</p>';
+  z.innerHTML = '<p class="mute">Calcul en cours…</p>';
   try {
-    await chargerSaisons();
+    await listeSaisonsStats();
     if (!SA.length) { z.innerHTML = note('Créez d’abord la saison dans l’onglet « Saison ».', 'a'); return; }
-    if (ST.saison !== 'toutes' && !saisonSB(ST.saison)) ST.saison = String((saisonActiveSB() || SA[0]).id);
-    const sel = $('#st-s'); if (sel) sel.innerHTML = optSaisonsSB(ST.saison) + '<option value="toutes"' + (ST.saison === 'toutes' ? ' selected' : '') + '>Toutes les saisons</option>';
     const ids = ST.saison === 'toutes' ? SA.map(x => x.id) : [ST.saison];
     let matchs = [], cx = null;
     for (const id of ids) { cx = await chargerContexte(id); matchs = matchs.concat(cx.matchsList); }
     ST.nbMatchs = matchs.filter(m => m.statut === 'Validé').length;
-    ST.tout = L.statsJoueurs(matchs, cx);
+    ST.tout = L.statsJoueurs(matchs, cx); ST.calcule = true; ST.le = now();
   } catch (e) { if ($('#st-liste')) $('#st-liste').innerHTML = note('Lecture impossible : ' + esc(e.message), 'r'); return; }
   afficherStats();
 }
@@ -5915,11 +5921,12 @@ function statsVue() {
 }
 function fStat(x) { if (x === null) return '—'; return Math.abs(x) >= 100 || Number.isInteger(x) ? Math.round(x).toLocaleString('fr-FR') : x.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
 function afficherStats() {
-  const z = $('#st-liste'); if (!z) return;
-  if (!ST.tout.length) { z.innerHTML = note('Aucun match validé pour ' + (ST.saison === 'toutes' ? 'les saisons enregistrées' : 'cette saison') + '.'); return; }
+  const z = $('#st-liste'); if (!z || !ST.calcule) return;
+  const nomS = ST.saison === 'toutes' ? 'toutes les saisons' : 'la saison ' + ((saisonSB(ST.saison) || {}).nom || '');
+  if (!ST.tout.length) { z.innerHTML = note('Rien à afficher : aucun match <b>validé</b> trouvé pour ' + esc(nomS) + ' (' + ST.nbMatchs + ' match(s) validé(s), aucune ligne de joueur).', 'a'); return; }
   const { base, top, l, nomJ } = statsVue();
   const th = (k, lib, cls) => '<th class="' + (cls || '') + (ST.tri === k ? ' tri' : '') + '"><button type="button" data-act="st-tri" data-k="' + k + '" aria-label="Trier par ' + esc(lib) + '">' + esc(lib) + (ST.tri === k ? (ST.dir < 0 ? ' ▼' : ' ▲') : '') + '</button></th>';
-  const resume = ST.nbMatchs + ' match(s) validé(s) · ' + ST.tout.length + ' joueur(s) au total (' + ST.tout.filter(j => j.inscrit).length + ' inscrit(s), ' + ST.tout.filter(j => !j.inscrit).length + ' non inscrit(s)) · ' + l.length + ' affiché(s)'
+  const resume = 'Calculé à ' + String(ST.le).slice(11, 16).replace(':', ' h ') + ' pour ' + nomS + ' · ' + ST.nbMatchs + ' match(s) validé(s) · ' + ST.tout.length + ' joueur(s) au total (' + ST.tout.filter(j => j.inscrit).length + ' inscrit(s), ' + ST.tout.filter(j => !j.inscrit).length + ' non inscrit(s)) · ' + l.length + ' affiché(s)'
     + (ST.ex.length ? ' · dans les meilleurs ' + ST.pct + ' % en ' + ST.ex.map(k => k === 'morts' ? 'Moins de morts' : (L.STATS.find(x => x.k === k) || {}).court).join(' + ') : '');
   if (!l.length) { z.innerHTML = '<p class="mute small">' + esc(resume) + '</p>' + note(ST.ex.length ? 'Aucun joueur n’est dans les meilleurs ' + ST.pct + ' % de toutes les statistiques cochées. Essayez un X plus grand ou moins de cases.' : 'Aucun joueur ne correspond.'); return; }
   z.innerHTML = '<p class="mute small">' + esc(resume) + '</p><div class="scroll"><table class="st-tab"><thead><tr><th class="r">#</th>' + th('joueur', 'Joueur') + th('matchs', 'Matchs', 'r')
@@ -5936,21 +5943,7 @@ ACTIONS['st-effacer'] = () => {
   document.querySelectorAll('[data-st-ex]').forEach(c => { c.checked = false; });
   afficherStats();
 };
-ACTIONS['st-csv'] = () => {
-  if (!ST.tout.length) { toast('Rien à télécharger.'); return; }
-  const { top, l, nomJ } = statsVue();
-  const rows = l.map(j => { const r = { joueur: nomJ(j), matricule: j.mat, inscrit: j.inscrit ? 'Oui' : 'Non', hors_concours: j.hc ? 'Oui' : '', autres_pseudos: j.pseudos.filter(p => p !== j.pseudo).join(', '), matchs: j.matchs };
-    L.STATS.forEach(x => { const v = L.valeurStat(j, x.k, ST.mode); r[x.k] = v === null ? '' : String(Math.round(v * 10) / 10).replace('.', ','); r[x.k + '_top'] = top[x.k][j.cle] ? 'Oui' : ''; });
-    return r; });
-  const cols = ['joueur', 'matricule', 'inscrit', 'hors_concours', 'autres_pseudos', 'matchs'].concat(...L.STATS.map(x => [x.k, x.k + '_top']));
-  const tete = ['Joueur', 'Matricule', 'Inscrit', 'Hors concours', 'Autres pseudos', 'Matchs'].concat(...L.STATS.map(x => [x.label + (ST.mode === 'total' ? ' (total)' : ' (moyenne)'), 'Top ' + ST.pct + ' % ' + x.court]));
-  const t = csv(rows, cols).replace(/^(﻿)[^\r\n]*/, (x, bom) => bom + tete.join(';'));
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' })); a.download = 'DFMM_statistiques_' + now().slice(0, 10) + '.csv';
-  document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-  toast('Fichier CSV téléchargé (' + rows.length + ' joueur' + (rows.length > 1 ? 's' : '') + ').');
-};
+ACTIONS['st-calculer'] = () => chargerStats();
 async function chargerJournal() {
   if (!SB) return;
   const { data, error } = await SB.from('journal').select('id,date,type,objet,decision,motif,auteur').order('date', { ascending: false }).limit(UI.jMax);
