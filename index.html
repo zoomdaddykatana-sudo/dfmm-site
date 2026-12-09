@@ -410,6 +410,23 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 .top-moi .ico{width:18px;height:18px}
 .top-cloche{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line2);color:var(--ink)}
 .top-cloche .pt{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+/* Recherche rapide (09/12/2026) : loupe dans l’en-tête, fenêtre en haut de l’écran, résultats tolérants aux fautes. */
+.top-cherche{display:inline-flex;align-items:center;justify-content:center;flex:none;width:42px;height:42px;padding:0;background:none;border:1px solid var(--line2);color:var(--ink);cursor:pointer}
+.top-cherche:hover,.top-cherche:focus-visible{border-color:var(--green);color:var(--green)}
+.cherche{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;padding:max(10px,env(safe-area-inset-top,0px)) 10px 10px}
+.cherche[hidden]{display:none}
+.cherche-c{width:min(640px,100%);max-height:calc(100dvh - 20px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line2);border-top:2px solid var(--green)}
+.cherche-h{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line);color:var(--mute)}
+.cherche-h input{flex:1;min-width:0;font-size:18px;padding:10px 4px;background:transparent;border:0;color:var(--ink);outline:none}
+.cherche-x{width:44px;height:44px;flex:none;background:none;border:0;color:var(--mute);font-size:28px;line-height:1;cursor:pointer}
+.cherche-res{overflow-y:auto;padding:6px 0}
+.cherche-res .surtitre{margin:8px 14px 4px}
+.cherche-r{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:10px 14px;background:none;border:0;border-left:3px solid transparent;color:var(--ink);font:inherit;cursor:pointer}
+.cherche-r b{font-size:16px}
+.cherche-r span{font-size:13px;color:var(--mute)}
+.cherche-r.on,.cherche-r:hover{background:var(--panel2);border-left-color:var(--green)}
+.cherche-vide{padding:14px;color:var(--mute)}
+.cherche-flash{outline:2px solid var(--green);outline-offset:2px;transition:outline-color 1.5s}
 body:not(.connecte) .top-moi,body:not(.connecte) .top-cloche,body.connecte .top-connexion,body.connecte .top-rejoindre{display:none!important}
 body:not(.admin) .top-admin{display:none!important}
 @media(max-width:899px){
@@ -828,6 +845,7 @@ body:not(.admin) .top-admin{display:none!important}
       <a class="btn ghost top-connexion" href="#compte" id="top-connexion">Se connecter</a>
       <a class="btn top-rejoindre" href="#inscription" id="top-rejoindre">Rejoindre</a>
       <a class="btn ghost top-moi" href="#compte" id="top-moi"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="lb">Mon compte</span></a>
+      <button type="button" class="top-cherche" id="top-cherche" data-act="cherche-ouvrir" aria-label="Rechercher dans le site" title="Rechercher (Ctrl+K)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
       <a class="top-cloche" href="#compte-notifs" id="top-cloche" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="pt" hidden></span></a>
     </div>
   </div>
@@ -1517,6 +1535,16 @@ body:not(.admin) .top-admin{display:none!important}
     <div class="modal-f" id="modal-f"></div>
   </div>
 </div>
+<div id="cherche" class="cherche" hidden role="dialog" aria-modal="true" aria-label="Recherche rapide">
+  <div class="cherche-c">
+    <div class="cherche-h">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input type="text" id="cherche-q" placeholder="Où veux-tu aller ? (ex. : cal, annuler match)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Rechercher une page ou une action" aria-controls="cherche-res">
+      <button type="button" class="cherche-x" data-act="cherche-fermer" aria-label="Fermer">×</button>
+    </div>
+    <div id="cherche-res" class="cherche-res" role="listbox" aria-label="Résultats"></div>
+  </div>
+</div>
 <div id="toast" class="toast" role="status" hidden></div>
 <div id="inst" class="inst" role="region" aria-label="Installer l’application" hidden></div>
 </template>
@@ -1524,6 +1552,7 @@ body:not(.admin) .top-admin{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" integrity="sha384-BWcjm9OdFth9TbhCxZPdm+gAOUMAzQy9nmTs12ioXdCcbVnJaPMn+fMUoQCLt60R" crossorigin="anonymous"></script>
 <script id="pub-data" type="application/json">null</script>
 <script src="js/regles.js"></script>
+<script src="js/recherche.js"></script>
 <script id="app-script">(function () {
 'use strict';
 const HEAD = "<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>LEAGUE UV — Victory Unite (DFMM)</title>\n<meta name=\"theme-color\" content=\"#080A0A\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,700;1,800&amp;display=swap\">";
@@ -2476,6 +2505,128 @@ const ACTIONS = {
   'sv-csv': b => agir(async () => { await telecharger('DFMM_' + b.dataset.k + '_' + now().slice(0, 10) + '.csv', tableCSV(b.dataset.k), 'text/csv'); }, 'Fichier téléchargé.')
 };
 Object.keys(ACT_MB).forEach(k => { ACTIONS['mb-' + k] = b => ACT_MB[k](b.dataset.id); });
+
+/* ---------------- Recherche rapide (demande de Katana du 09/12/2026) ----------------
+   Loupe dans l’en-tête (ou Ctrl+K, ou « / » sur ordinateur) : on écrit quelques lettres, même avec des fautes
+   (« cal », « calandrier », « anuler match »), et on va directement à la bonne page. Rien n’est lu dans la base :
+   la liste ne contient que les pages et réglages que la personne connectée peut déjà ouvrir. */
+const SYN_TAB = {
+  inscriptions: 'approuver refuser nouveau joueur nouveaux membres code messenger uv dossier',
+  demandes: 'deuxieme compte second compte changement pseudo retrait effacement',
+  membres: 'joueur joueurs fiche matricule dfmm statut hors concours liste suspendu',
+  disponibilites: 'sondage horaires heures dispo disponibilite quand jouer',
+  acces: 'mot de passe oublie mdp reinitialiser lien volsever connexion',
+  calendrier: 'annuler match date reporter report carte rotation code salle mercredi samedi katana heure 16h',
+  creneaux: 'match libre matchs libres annuler declares organisateur supprimer captures',
+  matchs: 'valider validation capture captures lecture claude saisir resultat resultats editeur exception verifier',
+  litiges: 'litige convocation en attente contestation 48h',
+  sanctions: 'sanction avertissement suspension suspendre exclure contester',
+  classements: 'publier classement provisoire final coupure verifier pseudos',
+  statistiques: 'stats chiffres moyenne meilleurs joueurs',
+  lots: 'titres lots distinctions laureats recompenses pass deluxe',
+  cagnotte: 'dons don mvola confirmer sms argent',
+  messages: 'message messagerie ecrire repondre conversation',
+  actualites: 'annonce annonces news actualite',
+  saison: 'saison aurora dates fin debut',
+  parametres: 'reglages reglage options configuration',
+  cartes: 'carte cartes indisponible bug jouable craque ascension faille',
+  sauvegarde: 'backup drive telecharger json semaine',
+  journal: 'historique qui a fait quoi'
+};
+// Tâches courantes de Katana : une phrase qui mène au bon onglet.
+const TACHES_ADM = [
+  ['Annuler un match de Katana', 'calendrier', 'annuler date mercredi samedi'],
+  ['Reporter un match de Katana', 'calendrier', 'reporter report carte manquante'],
+  ['Code et mot de passe de la salle', 'calendrier', 'code salle mdp'],
+  ['Annuler un match libre', 'creneaux', 'annuler libre'],
+  ['Valider un match', 'matchs', 'valider captures lecture'],
+  ['Approuver une inscription', 'inscriptions', 'approuver nouveau joueur'],
+  ['Mot de passe oublié d’un joueur', 'acces', 'mdp lien reinitialiser'],
+  ['Publier le classement', 'classements', 'publier provisoire final'],
+  ['Confirmer un don', 'cagnotte', 'don mvola sms'],
+  ['Faire la sauvegarde de la semaine', 'sauvegarde', 'sauvegarde drive'],
+  ['Écrire à un joueur', 'messages', 'message ecrire'],
+  ['Sanctionner un joueur', 'sanctions', 'avertissement suspension']
+];
+function entreesRecherche() {
+  const E = [], co = !!SESSION, aj = (titre, chemin, mots, cible, poids) => E.push(Object.assign({ titre, chemin, mots, poids: poids || 0 }, cible));
+  aj('Accueil', 'Site', 'debut page principale', { hash: '#accueil' });
+  aj('Classements', 'Site', 'classement rang provisoire final most best haavk gti', { hash: '#classements' });
+  aj('Événements', 'Site', 'prochains matchs calendrier rotation carte date heure agenda match libre', { hash: '#evenements' });
+  if (!$('#nav-cagnotte').hidden) aj('Cagnotte', 'Site', 'don dons mvola lots pass deluxe argent', { hash: '#cagnotte' });
+  aj('Règlement', 'Site', 'regles regle chapitres', { hash: '#reglement' });
+  aj('Processus', 'Site', 'comment ca marche etapes qui fait quoi', { hash: '#processus' });
+  $$('#toc button[data-goto]').forEach(b => aj(b.textContent.replace(/^\s*\d+\.?\s*/, '').replace(/\s+/g, ' ').trim(), 'Règlement', 'chapitre', { chap: b.dataset.goto }, -4));
+  if (!co) {
+    aj('Se connecter', 'Mon compte', 'connexion login mot de passe compte', { hash: '#compte' });
+    aj('S’inscrire', 'Site', 'inscription inscrire rejoindre creer compte', { hash: '#inscription' });
+  } else {
+    aj('Mon compte', 'Site', 'profil moi compte', { hash: '#compte' });
+    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire katana message', notifs: 'alertes cloche notification', infos: 'profil pseudo uid donnees informations' }[k] || '', { hash: '#compte-' + k }));
+  }
+  if (ADMIN) {
+    aj('Tableau de bord', 'Administration', 'admin accueil a faire rappels', { hash: '#admin' }, 2);
+    ADM_GRP.forEach(g => aj(g.t, 'Administration › rubrique', g.tabs.map(libTab).join(' '), { hash: '#admin-r-' + g.k }));
+    TABS.filter(t => TABS_ACTIFS.indexOf(t[0]) >= 0).forEach(([k, lib]) => aj(lib, 'Administration › ' + grpDe(k).t, ((ADM_TAB_INFO[k] || [])[1] || '') + ' ' + (SYN_TAB[k] || ''), { hash: '#admin-' + k, sous: (ADM_TAB_INFO[k] || [])[1] || '' }, 3));
+    TACHES_ADM.forEach(([t, k, m]) => aj(t, 'Administration › ' + grpDe(k).t + ' › ' + libTab(k), m, { hash: '#admin-' + k }, 1));
+    PARAMS.filter(p => p.cle !== 'cartes_indisponibles_motif').forEach(p => aj(p.libelle || p.cle, 'Paramètres › ' + (p.section || ''), String(p.cle).replace(/_/g, ' ') + ' reglage parametre', p.cle === 'cartes_indisponibles' ? { hash: '#admin-cartes' } : { hash: '#admin-parametres', param: p.cle }, -2));
+  }
+  return E;
+}
+const CH = { E: [], res: [], sel: 0 };
+const SUGG_ADM = ['Tableau de bord', 'Calendrier', 'Matchs', 'Inscriptions', 'Paramètres'];
+const SUGG = ['Événements', 'Classements', 'Règlement', 'Mon compte', 'Se connecter'];
+function ouvrirRecherche() {
+  const z = $('#cherche'); if (!z) return;
+  CH.E = entreesRecherche(); CH.sel = 0;
+  z.hidden = false;
+  const q = $('#cherche-q'); q.value = ''; rendreRecherche();
+  setTimeout(() => q.focus(), 0);
+}
+function fermerRecherche() { const z = $('#cherche'); if (z) z.hidden = true; }
+function rendreRecherche() {
+  const q = ($('#cherche-q') || {}).value || '', z = $('#cherche-res'); if (!z) return;
+  if (!q.trim()) {
+    const noms = ADMIN ? SUGG_ADM : SUGG;
+    CH.res = noms.map(n => CH.E.find(e => e.titre === n)).filter(Boolean);
+  } else CH.res = RECH.chercher(q, CH.E, 8);
+  CH.sel = Math.min(CH.sel, Math.max(0, CH.res.length - 1));
+  z.innerHTML = (q.trim() ? '' : '<p class="surtitre">RACCOURCIS</p>')
+    + (CH.res.length ? CH.res.map((e, i) => '<button type="button" class="cherche-r' + (i === CH.sel ? ' on' : '') + '" role="option" aria-selected="' + (i === CH.sel) + '" data-act="cherche-aller" data-i="' + i + '"><b>' + esc(e.titre) + '</b><span>' + esc(e.chemin + (e.sous ? ' · ' + e.sous : '')) + '</span></button>').join('')
+      : '<p class="cherche-vide">Rien trouvé pour « ' + esc(q.trim()) + ' ». Essaie un autre mot (par exemple : calendrier, match, cagnotte, règlement).</p>');
+}
+function allerRecherche(e) {
+  if (!e) return;
+  fermerRecherche();
+  if (e.chap) { ouvrirChap(e.chap); return; }
+  if (location.hash === e.hash) router(); else location.hash = e.hash;
+  if (e.param) {
+    // La ligne du réglage dans Paramètres : on y descend et on l’entoure un instant.
+    let n = 0;
+    const essai = () => {
+      const b = document.querySelector('[data-act="param-enregistrer"][data-k="' + e.param + '"]'), tr = b && b.closest('tr');
+      if (tr) { tr.scrollIntoView({ block: 'center' }); tr.classList.add('cherche-flash'); setTimeout(() => tr.classList.remove('cherche-flash'), 2500); return; }
+      if (++n < 20) setTimeout(essai, 150);
+    };
+    setTimeout(essai, 50);
+  }
+}
+ACTIONS['cherche-ouvrir'] = () => ouvrirRecherche();
+ACTIONS['cherche-fermer'] = () => fermerRecherche();
+ACTIONS['cherche-aller'] = b => allerRecherche(CH.res[Number(b.dataset.i)]);
+document.addEventListener('input', e => { if (e.target.id === 'cherche-q') { CH.sel = 0; rendreRecherche(); } });
+document.addEventListener('click', e => { if (e.target.id === 'cherche') fermerRecherche(); });   // clic à côté de la fenêtre
+document.addEventListener('keydown', e => {
+  const z = $('#cherche'); if (!z) return;
+  if (z.hidden) {
+    const t = e.target, saisie = t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable);
+    if (((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) || (e.key === '/' && !saisie && $('#modal').hidden)) { e.preventDefault(); ouvrirRecherche(); }
+    return;
+  }
+  if (e.key === 'Escape') { e.preventDefault(); fermerRecherche(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (CH.res.length) { CH.sel = (CH.sel + (e.key === 'ArrowDown' ? 1 : CH.res.length - 1)) % CH.res.length; rendreRecherche(); const o = $('#cherche-res .cherche-r.on'); if (o) o.scrollIntoView({ block: 'nearest' }); } return; }
+  if (e.key === 'Enter' && e.target.id === 'cherche-q') { e.preventDefault(); allerRecherche(CH.res[CH.sel]); }
+});
 
 /* ---------------- Navigation et démarrage ---------------- */
 const VUES = ['accueil', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'inscription', 'compte', 'admin'];
