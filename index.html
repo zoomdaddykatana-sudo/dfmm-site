@@ -1408,6 +1408,7 @@ a.act-carte:hover{border-color:var(--green2)}
             <li><b>Équipe nationale</b> : pour chaque joueur de l’équipe, son UID (saisi par Katana), son pseudo lu chez volsever à partir de cet UID et ses changements, ses catégories (Medic, Driver, Destructeur, Assaut Kill, Commandant, Infiltration, Polyvalent), la date d’entrée dans l’équipe, les matchs et scrims pour lesquels il a été retenu ou remplaçant, et sa squad. Une fiche correspond à un UID (un compte du jeu), pas à une personne.</li>
             <li><b>Demandes pour rejoindre l’équipe nationale</b> : la demande (date, compte du jeu concerné) et ce qui en a été décidé.</li>
             <li><b>Discussions</b> : vos messages dans les discussions du site (groupes ouverts à tous, groupes réservés, groupes temporaires d’un match), avec leur date, et le nom de gamer de l’auteur.</li>
+            <li><b>Agenda</b> : vos inscriptions aux événements de la communauté (Extraction, Détonation), avec votre squad ou votre équipe et les résultats d’un tournoi.</li>
           </ul>
           <h3>Pourquoi</h3>
           <ul>
@@ -1428,6 +1429,8 @@ a.act-carte:hover{border-color:var(--green2)}
             <li><b>Les commandants</b> : les demandes pour rejoindre l’équipe, avec les chiffres de la LEAGUE UV du demandeur (nombre de matchs validés, meilleure statistique), et les propositions de composition.</li>
             <li><b>Katana seul</b> : les UID des joueurs de l’équipe nationale. L’UID n’est jamais affiché en public.</li>
             <li><b>Les membres d’une discussion</b> : les messages de cette discussion. Katana peut lire toutes les discussions, même celles dont il n’est pas membre.</li>
+            <li><b>Tout le monde</b> : le nom de gamer des inscrits dans les squads et les équipes des événements de l’agenda, et le tableau d’un tournoi.</li>
+            <li><b>Katana seul</b> : la liste complète des inscrits d’un événement de l’agenda.</li>
             <li><b>Les services techniques</b> (déjà cités) : volsever reçoit seulement l’UID, pour lire le pseudo, y compris pour les joueurs de l’équipe nationale qui ne sont pas inscrits sur le site.</li>
           </ul>
           <h3>Joueurs de l’équipe nationale non inscrits sur le site</h3>
@@ -1448,6 +1451,7 @@ a.act-carte:hover{border-color:var(--green2)}
             <li><b>Fiche de l’équipe nationale</b> : gardée. Si le joueur quitte l’équipe, sa fiche reste, marquée «&nbsp;ancien joueur&nbsp;», avec son UID. Elle est supprimée (UID compris) seulement s’il le demande ; les compositions des matchs déjà joués gardent son pseudo, c’est l’histoire de l’équipe.</li>
             <li><b>Demandes pour rejoindre</b> : supprimées 6 mois après la décision (acceptée ou refusée).</li>
             <li><b>Discussions</b> : le groupe temporaire d’un match est fermé après le match, puis ses messages sont supprimés 30 jours après. Les messages des autres groupes sont gardés jusqu’à ce que leur auteur les supprime.</li>
+            <li><b>Inscriptions à l’agenda</b> : supprimées <span data-param="agenda_conservation_jours">30</span> jours après l’événement, avec les squads, les équipes et le tableau du tournoi. L’événement lui-même (titre, date, carte) est gardé.</li>
             <li><b>Effacement des données</b> : à la demande d’effacement, les messages des discussions sont gardés tels quels (avec le nom de gamer), comme les autres messages, pour garder la trace des échanges.</li>
           </ul>
           <h3>Cagnotte</h3>
