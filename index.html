@@ -433,6 +433,19 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 .ag-passes summary{cursor:pointer;color:var(--dim);font-weight:600;min-height:44px;display:flex;align-items:center}
 #ag-zone .vert,#home-avenir .vert{color:var(--green)}
 #ag-zone button.btn-contour{background:none;cursor:pointer;font-family:inherit;font-size:15px}
+#di-zone button.btn-contour{background:none;cursor:pointer;font-family:inherit;font-size:15px}
+.di-grp{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:inherit}
+.di-grp .eq-ligne{gap:8px}
+.di-ext{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.di-fil{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 330px);min-height:220px;overflow-y:auto;padding:2px}
+.di-msg{align-self:flex-start;max-width:85%;background:#141C19;border:1px solid var(--line2);padding:8px 11px}
+.di-msg.moi{align-self:flex-end;background:#0F2A1A;border-color:#27B15A}
+.di-msg p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.di-qui{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.di-sup{background:none;border:0;color:var(--mute);cursor:pointer;font-size:12px;padding:0 2px;text-decoration:underline}
+.di-form{display:flex;gap:8px}
+.di-form textarea{flex:1;min-height:46px;max-height:140px;resize:vertical;font:inherit;padding:10px 12px;background:#0F1513;border:1px solid var(--line2);color:var(--ink)}
+.di-form .btn{flex:0 0 auto}
 .eq-leg{font-size:12px;font-weight:700;padding:3px 8px;border:1px solid}
 .eq-man legend{padding:0 4px}
 #eq-zone .vert{color:var(--green)}#eq-zone .rouge-t{color:#FF6B66}
@@ -484,9 +497,10 @@ body:not(.admin) .top-admin{display:none!important}
   .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:calc(68px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#0B100E;border-top:1px solid var(--line2)}
   .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;border-top:2px solid transparent;margin-top:-1px}
   .nav a.on{color:var(--green);border-top-color:var(--green)}
-  .nav a[data-nav="accueil"]{order:1}.nav a[data-nav="classements"]{order:2}.nav a[data-nav="cagnotte"]{order:3}.nav a[data-nav="equipe"]{order:4}.nav a[data-nav="agenda"]{order:5}.nav a[data-nav="compte"]{order:6}
-  .nav a[data-nav="reglement"],.nav a[data-nav="admin"],.nav a[data-nav="activites"]{display:none}
-  .nav .lb-pc{display:none}   /* « Équipe » sur téléphone : 6 rubriques dans la barre du bas */
+  .nav a[data-nav="accueil"]{order:1}.nav a[data-nav="equipe"]{order:2}.nav a[data-nav="agenda"]{order:3}.nav a[data-nav="discussions"]{order:4}.nav a[data-nav="compte"]{order:5}
+  /* Barre du bas de la maquette (étape 4) : Classements et Cagnotte s’ouvrent depuis l’Accueil et la page LEAGUE UV. */
+  .nav a[data-nav="reglement"],.nav a[data-nav="admin"],.nav a[data-nav="activites"],.nav a[data-nav="classements"],.nav a[data-nav="cagnotte"]{display:none}
+  .nav .lb-pc{display:none}   /* « Équipe » sur téléphone : 5 rubriques dans la barre du bas */
   @media(max-width:379px){.nav a{font-size:10px;gap:3px}.nav a .lb{white-space:nowrap}}
   .top-rejoindre,.top-moi{display:none!important}
   /* Un seul bouton à droite : « Se connecter » ou la cloche sur l'Accueil et Mon compte, « Faire un don » ailleurs. */
@@ -898,6 +912,7 @@ a.act-carte:hover{border-color:var(--green2)}
       <a href="#accueil" data-nav="accueil"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg><span class="lb">Accueil</span></a>
       <a href="#activites" data-nav="activites"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span class="lb">Activités</span></a>
       <a href="#agenda" data-nav="agenda" id="nav-agenda"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span class="lb">Agenda</span></a>
+      <a href="#discussions" data-nav="discussions" id="nav-discussions"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="lb">Discussions</span></a>
       <a href="#classements" data-nav="classements"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg><span class="lb">Classements</span></a>
       <a href="#cagnotte" data-nav="cagnotte" id="nav-cagnotte" hidden><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v12H3zM12 8v12M3 12h18"/></svg><span class="lb">Cagnotte</span></a>
       <a href="#equipe" data-nav="equipe"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v6c0 5-3 8.5-7 10-4-1.5-7-5-7-10z"/><path d="M12 8l1.2 2.5 2.8.4-2 1.9.5 2.7-2.5-1.3-2.5 1.3.5-2.7-2-1.9 2.8-.4z"/></svg><span class="lb">Équipe<span class="lb-pc"> nat.</span></span></a>
@@ -984,13 +999,20 @@ a.act-carte:hover{border-color:var(--green2)}
       <div class="eq-col" id="home-avenir"><p class="mute" style="margin:0">Chargement…</p></div>
     </div>
   </div>
+
+  <div class="band" id="home-disc-band" hidden>
+    <div class="wrap">
+      <div class="hm-titre"><h2 class="hm-h2" style="margin:0">Discussions récentes</h2><a href="#discussions">Discussions</a></div>
+      <div class="eq-col" id="home-disc"></div>
+    </div>
+  </div>
 </section>
 
 <!-- ============ ACTIVITÉS (DFMM Community, étape 2) ============ -->
 <section class="view" data-view="activites" hidden>
   <div class="band">
     <div class="wrap">
-      <div class="sec-head"><h1>Activités</h1><p>Chaque activité a ses événements, ses règles et, plus tard, son groupe de discussion.</p></div>
+      <div class="sec-head"><h1>Activités</h1><p>Chaque activité a ses événements, ses règles et son groupe de discussion.</p></div>
       <div class="act-grille">
         <a class="act-carte act-k" href="#league-uv"><span class="act-l"><b>LEAGUE UV</b><span class="eq-tag g" id="act-saison">Ligue</span></span><span>Ligue nationale « Unité des Victorieux » : matchs le mercredi et le samedi, classements, distinctions et cagnotte.</span></a>
         <a class="act-carte" href="#equipe"><span class="act-l"><b>Équipe nationale</b><span class="eq-tag">Compétitif</span></span><span>Les joueurs compétitifs de Madagascar : scrims et tournois contre des équipes étrangères.</span></a>
@@ -1018,6 +1040,7 @@ a.act-carte:hover{border-color:var(--green2)}
         <a class="act-carte" href="#evenements"><b>Événements</b><span>Matchs à venir</span></a>
         <a class="act-carte" href="#compte"><b>Matchs libres</b><span>Déclarer, envoyer une capture</span></a>
         <a class="act-carte" href="#reglement"><b>Règlement</b><span>Chapitres et recherche</span></a>
+        <a class="act-carte" href="#discussions-league"><b>Groupe LEAGUE UV</b><span>Discussion des membres</span></a>
       </div>
     </div>
   </div>
@@ -1451,7 +1474,7 @@ a.act-carte:hover{border-color:var(--green2)}
             <li><b>Matricule, pseudos, statistiques, classements publiés</b> : toujours, c’est l’histoire de la ligue.</li>
             <li><b>Fiche de l’équipe nationale</b> : gardée. Si le joueur quitte l’équipe, sa fiche reste, marquée «&nbsp;ancien joueur&nbsp;», avec son UID. Elle est supprimée (UID compris) seulement s’il le demande ; les compositions des matchs déjà joués gardent son pseudo, c’est l’histoire de l’équipe.</li>
             <li><b>Demandes pour rejoindre</b> : supprimées 6 mois après la décision (acceptée ou refusée).</li>
-            <li><b>Discussions</b> : le groupe temporaire d’un match est fermé après le match, puis ses messages sont supprimés 30 jours après. Les messages des autres groupes sont gardés jusqu’à ce que leur auteur les supprime.</li>
+            <li><b>Discussions</b> : le groupe temporaire d’un match est fermé après le match, puis ses messages sont supprimés <span data-param="discussions_conservation_jours">30</span> jours après. Les messages des autres groupes sont gardés jusqu’à ce que leur auteur les supprime.</li>
             <li><b>Inscriptions à l’agenda</b> : supprimées <span data-param="agenda_conservation_jours">30</span> jours après l’événement, avec les squads, les équipes et le tableau du tournoi. L’événement lui-même (titre, date, carte) est gardé.</li>
             <li><b>Effacement des données</b> : à la demande d’effacement, les messages des discussions sont gardés tels quels (avec le nom de gamer), comme les autres messages, pour garder la trace des échanges.</li>
           </ul>
@@ -1626,6 +1649,13 @@ a.act-carte:hover{border-color:var(--green2)}
       <div class="sec-head"><h1>Événements</h1><p>Matchs de la LEAGUE UV, matchs libres annoncés et événements de la communauté.</p></div>
       <div id="ev-zone"></div>
     </div>
+  </div>
+</section>
+
+<!-- ============ DISCUSSIONS (DFMM Community, étape 4, migration 0037) ============ -->
+<section class="view" data-view="discussions" hidden>
+  <div class="band">
+    <div class="wrap eq-wrap" id="di-zone"></div>
   </div>
 </section>
 
@@ -1843,6 +1873,7 @@ function rendre() {
   if (UI.vue === 'evenements') rendreEvenements();
   if (UI.vue === 'equipe') rendreEquipe();
   if (UI.vue === 'agenda') rendreAgenda();
+  if (UI.vue === 'discussions') rendreDiscussions();
   if (UI.vue === 'reglement') majRegl();
 }
 function rendreChip() {
@@ -1869,6 +1900,7 @@ function rendreAccueil() {
   rendreBlocsLeague();
   rendreCarteCagnotte();
   rendreAVenir();
+  rendreDiscRecentes();
   rendreAccueilMembre();
   afficherActualites();
   afficherBandeauDispos();
@@ -2694,7 +2726,7 @@ const ACTIONS = {
 Object.keys(ACT_MB).forEach(k => { ACTIONS['mb-' + k] = b => ACT_MB[k](b.dataset.id); });
 
 /* ---------------- Navigation et démarrage ---------------- */
-const VUES = ['accueil', 'activites', 'league-uv', 'agenda', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'equipe', 'inscription', 'compte', 'admin'];
+const VUES = ['accueil', 'activites', 'league-uv', 'agenda', 'discussions', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'equipe', 'inscription', 'compte', 'admin'];
 function router() {
   const h = (location.hash || '').slice(1);
   let vue = h, t = '';
@@ -2707,13 +2739,17 @@ function router() {
   const agAvant = UI.agSous;
   UI.agSous = '';
   if (h.indexOf('agenda-') === 0) { vue = 'agenda'; UI.agSous = h.slice(7); }
+  const diAvant = UI.diSous;
+  UI.diSous = '';
+  if (h.indexOf('discussions-') === 0) { vue = 'discussions'; UI.diSous = h.slice(12); }
   if (vue === 'participer') vue = 'inscription';   // ancienne adresse de la page retirée : on garde la redirection
   if (VUES.indexOf(vue) < 0) vue = 'accueil';
-  const chg = UI.vue !== vue || UI.sousPrec !== UI.compteSous || (vue === 'equipe' && eqAvant !== UI.eqSous) || (vue === 'agenda' && agAvant !== UI.agSous);
+  const chg = UI.vue !== vue || UI.sousPrec !== UI.compteSous || (vue === 'equipe' && eqAvant !== UI.eqSous) || (vue === 'agenda' && agAvant !== UI.agSous) || (vue === 'discussions' && diAvant !== UI.diSous);
   UI.sousPrec = UI.compteSous;
   if (chg && vue === 'evenements') UI.evOuvert = null;
   if (chg && vue === 'reglement') UI.chap = '';
   if (chg && vue === 'equipe' && UI.vue !== 'equipe') { EQ.pub = null; EQ.prom = null; }
+  if (chg && vue === 'discussions') { DI.liste = null; DI.prom = null; DI.fil = null; }   // discussions relues à chaque arrivée
   if (chg && vue === 'agenda' && UI.vue !== 'agenda') { AG.pub = null; AG.prom = null; }   // agenda relu à chaque arrivée   // données relues à chaque arrivée sur l'onglet   // cartes dépliées d'office recalculées à chaque arrivée
   UI.vue = vue;
   if (vue === 'admin') UI.admVue = !t ? 'bord' : t.indexOf('r-') === 0 && ADM_GRP.some(g => g.k === t.slice(2)) ? 'rub:' + t.slice(2) : 'tab';
@@ -3565,7 +3601,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres'];
+const TABLES_SAUVEGARDE = ['discussions_groupes', 'discussions_messages', 'discussions_lus', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres'];
 TAB.sauvegarde = {
   shell: () => '<div class="panel"><h3>Sauvegarde hebdomadaire</h3><p>Le forfait gratuit de Supabase ne fait aucune sauvegarde automatique. Téléchargez une sauvegarde complète chaque semaine et gardez-la dans votre Google Drive (dossier DFMM).</p>' + note('Ce fichier contient des données personnelles : ne le partagez jamais. Les images (captures) ne sont pas dedans : elles restent dans Supabase.', 'r') + '<p id="sv-derniere"></p><div class="row-btns"><button class="btn" type="button" data-act="sv2-json">Télécharger la sauvegarde complète</button></div><p id="sv-etat" class="mute small"></p></div>',
   body: () => '',
@@ -6391,6 +6427,7 @@ function eqVueMatch(id) {
       : '<p class="mute small" style="margin:0">Pas encore choisie. Elle sera visible ici par tout le monde, avec ses squads.</p>')
     + (adm && !commence && m.statut === 'prevu' ? '<a class="btn" href="#equipe-composition-' + m.id + '">' + (m.composition_le ? 'Modifier la composition finale' : 'Choisir la composition finale') + '</a>' : '') + '</div>';
   if (cmd) h += (!commence && m.statut === 'prevu' ? '<a class="btn" href="#equipe-selection-' + m.id + '">Joueurs à sélectionner</a>' : '') + '<a class="btn-contour" href="#equipe-propositions-' + m.id + '">Propositions des commandants · ' + np + '</a>';
+  if (SESSION && (adm || cmd || m.composition_le)) h += '<a class="btn-contour" href="#discussions-m-' + m.id + '">Groupe du match</a><p class="mute small" style="margin:0">Pour les retenus, les remplaçants, les commandants et Katana ; fermé après le match.</p>';
   if (adm) h += '<a class="btn-contour" href="#equipe-saisie-match-' + m.id + '">Modifier le match</a>';
   return h;
 }
@@ -6795,6 +6832,7 @@ function agVueEvt(id) {
     ? '<button class="btn-contour ag-ok" type="button" data-act="ag-participer" data-id="' + e.id + '" data-oui="0">✓ Inscrit · se désinscrire</button>'
     : '<button class="btn" type="button" data-act="ag-participer" data-id="' + e.id + '" data-oui="1">Je participe</button>' + (ext ? '<p class="mute small" style="margin:0">Pas encore de squad ? Inscris-toi : tu pourras en créer un ou en rejoindre un ensuite.</p>' : '');
   if (tou) h += agTableau(e);
+  if (SESSION && e.inscriptions && (e.moi_inscrit || P.admin)) h += '<a class="btn-contour" href="#discussions-e-' + e.id + '">Groupe ' + (ext ? 'du rendez-vous' : 'de l’événement') + '</a>';
   if (P.admin) h += agGestion(e);
   return h + '</div>';
 }
@@ -6966,6 +7004,171 @@ ACTIONS['ag-enregistrer'] = async b => {
   toast(id ? 'Événement modifié.' : 'Événement publié dans l’agenda.');
   AG.pub = null; location.hash = '#agenda-e-' + (id || data.id);
 };
+
+// =====================================================================
+// Discussions (DFMM Community, étape 4, migration 0037)
+// Groupes pour tous, réservés et temporaires ; messages relus toutes les 8 secondes tant que la discussion est ouverte.
+// =====================================================================
+const DI = { liste: null, err: '', prom: null, qui: '', fil: null, cle: '', dernier: 0, minuterie: null, envoi: false, lu: 0, recentes: null, recLu: 0, recProm: null, recQui: '' };
+const DI_CAT = { tous: 'Pour tous', reserve: 'Réservés', temporaire: 'Groupes temporaires' };
+const diQui = () => (SESSION && SESSION.user && SESSION.user.id) || '';
+function diHeure(iso) {
+  const l = isoLoc(iso); if (!l) return '';
+  const auj = isoLoc(new Date().toISOString()).slice(0, 10);
+  return (l.slice(0, 10) === auj ? '' : l.slice(8, 10) + '/' + l.slice(5, 7) + ' ') + l.slice(11, 16);
+}
+async function chargerDiscussions() {
+  DI.lu = Date.now();
+  if (!SB || !SESSION) { DI.liste = null; return; }
+  const { data, error } = await SB.rpc('discussions_liste');
+  DI.qui = diQui();
+  if (error || !data) { DI.liste = null; DI.err = 'Lecture des discussions impossible' + (error ? ' : ' + erreurRpc(error) : '.'); return; }
+  DI.liste = data; DI.err = '';
+}
+function diArreter() { if (DI.minuterie) { clearInterval(DI.minuterie); DI.minuterie = null; } }
+function rendreDiscussions() {
+  const z = $('#di-zone'); if (!z) return;
+  if (DI.qui !== diQui()) { DI.liste = null; DI.fil = null; DI.qui = diQui(); }
+  if (!SESSION) {
+    diArreter();
+    z.innerHTML = '<div class="eq-tete">' + eqTag('Discussions', 'g') + '<h1 class="eq-h1">Discussions</h1><p class="mute">Les groupes de messages de la communauté : pour tous, réservés, ou temporaires pour un match ou un rendez-vous.</p></div>'
+      + '<div class="eq-carte"><p style="margin:0">Les discussions sont réservées aux membres connectés.</p><div class="eq-2btn"><a class="btn" href="#compte">Se connecter</a><a class="btn-contour" href="#inscription">Rejoindre DFMM</a></div></div>';
+    return;
+  }
+  const s = UI.diSous || '';
+  if (s) return rendreDiscFil(z, s);
+  diArreter(); DI.cle = '';
+  if (!PRET || (!DI.liste && !DI.err)) {
+    z.innerHTML = '<p class="mute">Chargement des discussions…</p>';
+    if (PRET && !DI.prom) DI.prom = chargerDiscussions().then(() => { DI.prom = null; if (UI.vue === 'discussions' && !UI.diSous) rendreDiscussions(); });
+    return;
+  }
+  if (DI.err) { z.innerHTML = note(esc(DI.err), 'r'); DI.err = ''; return; }
+  const L0 = DI.liste;
+  let h = '<div class="eq-tete">' + eqTag('Discussions', 'g') + '<h1 class="eq-h1">Discussions</h1><p class="mute">Chaque groupe est lu par ses membres. Katana peut lire toutes les discussions (règlement, chapitre 13).</p></div>';
+  if (!L0.ouvertes) h += note('Discussions en lecture seule pour le moment : seul Katana peut écrire.', 'a');
+  ['tous', 'reserve', 'temporaire'].forEach(c => {
+    const g = (L0.groupes || []).filter(x => x.categorie === c);
+    if (!g.length) return;
+    h += eqLbl(DI_CAT[c]) + g.map(diCarteGroupe).join('');
+  });
+  z.innerHTML = h;
+}
+function diCarteGroupe(g) {
+  const d = g.dernier;
+  const tag = g.non_lus > 0 ? eqTag(g.non_lus + (g.non_lus > 1 ? ' nouveaux' : ' nouveau'), 'g')
+    : g.categorie === 'temporaire' ? eqTag(g.ferme ? 'Fermé' : 'Temporaire', 'r') : g.categorie === 'reserve' ? eqTag('Réservé') : '';
+  return '<a class="eq-carte di-grp" href="#discussions-' + esc(g.cle) + '"' + (g.non_lus > 0 ? ' style="border-color:#27B15A"' : '') + '>'
+    + '<span class="eq-ligne"><b>' + esc(g.titre) + '</b>' + tag + '</span>'
+    + '<span class="mute small">' + esc(g.sous_titre || '') + '</span>'
+    + (d ? '<span class="di-ext">' + esc(d.nom) + ' · ' + esc(diHeure(d.le)) + ' : ' + esc(d.texte) + '</span>' : '<span class="di-ext">Aucun message pour le moment.</span>') + '</a>';
+}
+function diMsg(x) {
+  return '<div class="di-msg' + (x.moi ? ' moi' : '') + '" data-mid="' + x.id + '"><span class="di-qui">' + esc(x.moi ? 'Toi' : x.nom) + (x.katana ? ' ' + eqTag('Katana', 'g') : '')
+    + ' · ' + esc(diHeure(x.le)) + (x.supprimer ? ' <button type="button" class="di-sup" data-act="di-supprimer" data-id="' + x.id + '"' + (x.moi ? '' : ' data-autre="1"') + '>Supprimer</button>' : '') + '</span>'
+    + '<p>' + esc(x.texte) + '</p></div>';
+}
+function rendreDiscFil(z, cle) {
+  if (DI.cle !== cle) { DI.cle = cle; DI.fil = null; DI.dernier = 0; diArreter(); }
+  if (!DI.fil) {
+    z.innerHTML = '<a class="cm-retour" href="#discussions">‹ Discussions</a><p class="mute">Chargement des messages…</p>';
+    if (!DI.prom) DI.prom = SB.rpc('discussions_lire', { p_cle: cle }).then(({ data, error }) => {
+      DI.prom = null;
+      if (DI.cle !== cle) return;
+      if (error || !data) { z.innerHTML = '<a class="cm-retour" href="#discussions">‹ Discussions</a>' + note(esc(error ? erreurRpc(error) : 'Discussion introuvable.'), 'r'); return; }
+      DI.fil = data; DI.dernier = (data.messages || []).reduce((a, x) => Math.max(a, x.id), 0);
+      if (UI.vue === 'discussions' && UI.diSous === cle) rendreDiscFil(z, cle);
+    });
+    return;
+  }
+  const F = DI.fil, brouillon = $('#di-texte') ? $('#di-texte').value : '';
+  let h = '<a class="cm-retour" href="#discussions">‹ Discussions</a>'
+    + '<div class="eq-tete"><div class="eq-ligne"><h1 class="eq-h1" style="margin:0">' + esc(F.titre) + '</h1>'
+    + (F.categorie === 'temporaire' ? eqTag(F.ferme ? 'Fermé' : 'Temporaire', 'r') : F.categorie === 'reserve' ? eqTag('Réservé', 'g') : '') + '</div>'
+    + '<p class="mute" style="margin:2px 0 0">' + esc(F.sous_titre || '') + '</p></div>';
+  if (F.ferme) h += note('Groupe fermé ' + (F.ferme_le ? 'le ' + esc(fDT(isoLoc(F.ferme_le))) : '') + ' : lecture seule. Ses messages sont supprimés ' + esc(String(PARAM.discussions_conservation_jours == null ? 30 : PARAM.discussions_conservation_jours)) + ' jours après la fermeture.', 'a');
+  else if (F.ferme_le) h += '<p class="mute small" style="margin:0">Groupe temporaire, fermé le ' + esc(fDT(isoLoc(F.ferme_le))) + '.</p>';
+  h += (F.plus_anciens ? '<button type="button" class="btn-contour" data-act="di-anciens">Voir les messages plus anciens</button>' : '')
+    + '<div class="di-fil" id="di-fil">' + ((F.messages || []).length ? F.messages.map(diMsg).join('') : '<p class="mute" id="di-vide" style="margin:0">Aucun message pour le moment.</p>') + '</div>';
+  if (F.ecrire) h += '<form class="di-form" id="di-form" autocomplete="off"><label for="di-texte" class="sr-only" style="position:absolute;left:-9999px">Message</label>'
+    + '<textarea id="di-texte" rows="1" maxlength="2000" placeholder="Écrire un message…"></textarea><button type="submit" class="btn" id="di-envoyer">Envoyer</button></form>';
+  else if (!F.ferme) h += note('Lecture seule : seuls les membres actifs non suspendus écrivent ici' + (DI.liste && DI.liste.ouvertes === false ? ' (discussions en lecture seule pour le moment).' : '.'), 'a');
+  z.innerHTML = h;
+  const t = $('#di-texte'); if (t && brouillon) t.value = brouillon;
+  const f = $('#di-fil'); if (f) f.scrollTop = f.scrollHeight;
+  const fo = $('#di-form');
+  if (fo) {
+    fo.addEventListener('submit', e => { e.preventDefault(); diEnvoyer(); });
+    t.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); diEnvoyer(); } });
+  }
+  if (!DI.minuterie) DI.minuterie = setInterval(diRelire, 8000);
+}
+async function diRelire() {
+  if (UI.vue !== 'discussions' || !UI.diSous || UI.diSous !== DI.cle || !DI.fil) { diArreter(); return; }
+  if (document.visibilityState === 'hidden') return;
+  const cle = DI.cle;
+  const { data, error } = await SB.rpc('discussions_lire', { p_cle: cle, p_apres: DI.dernier });
+  if (error || !data || DI.cle !== cle || !DI.fil) return;
+  DI.fil.ecrire = data.ecrire; DI.fil.ferme = data.ferme;
+  const nv = (data.messages || []).filter(x => x.id > DI.dernier);
+  if (!nv.length) return;
+  const f = $('#di-fil'); if (!f) return;
+  const enBas = f.scrollHeight - f.scrollTop - f.clientHeight < 60;
+  const v = $('#di-vide'); if (v) v.remove();
+  nv.forEach(x => { DI.fil.messages.push(x); f.insertAdjacentHTML('beforeend', diMsg(x)); DI.dernier = Math.max(DI.dernier, x.id); });
+  if (enBas) f.scrollTop = f.scrollHeight;
+}
+async function diEnvoyer() {
+  const t = $('#di-texte'); if (!t || DI.envoi) return;
+  const txt = t.value.trim(); if (!txt) return;
+  DI.envoi = true; const b = $('#di-envoyer'); if (b) b.disabled = true;
+  const { error } = await SB.rpc('discussions_ecrire', { p_cle: DI.cle, p_texte: txt });
+  DI.envoi = false; if (b && b.isConnected) b.disabled = false;
+  if (error) { toast(erreurRpc(error), true); return; }
+  t.value = ''; t.focus();
+  const f = $('#di-fil'); if (f) f.scrollTop = f.scrollHeight;
+  await diRelire();
+  const f2 = $('#di-fil'); if (f2) f2.scrollTop = f2.scrollHeight;
+}
+ACTIONS['di-anciens'] = async b => {
+  if (!DI.fil || !DI.fil.messages.length) return;
+  b.disabled = true;
+  const { data, error } = await SB.rpc('discussions_lire', { p_cle: DI.cle, p_avant: DI.fil.messages[0].id });
+  if (error || !data) { b.disabled = false; toast(error ? erreurRpc(error) : 'Lecture impossible.', true); return; }
+  DI.fil.messages = (data.messages || []).concat(DI.fil.messages); DI.fil.plus_anciens = data.plus_anciens;
+  const f = $('#di-fil'), h0 = f ? f.scrollHeight : 0;
+  rendreDiscFil($('#di-zone'), DI.cle);
+  const f2 = $('#di-fil'); if (f2) f2.scrollTop = f2.scrollHeight - h0;
+};
+ACTIONS['di-supprimer'] = b => {
+  const id = Number(b.dataset.id), autre = b.dataset.autre === '1';
+  modal('Supprimer ce message', (autre ? note('Message d’un autre membre : la suppression est notée dans le journal, avec le motif (sans le texte du message).', 'a')
+      + '<label class="lbl" for="di-motif">Motif (facultatif)</label><input id="di-motif" maxlength="100">' : '<p>Le message est supprimé pour tout le monde.</p>'), [
+    { label: 'Annuler', cls: 'ghost' },
+    { label: 'Supprimer', cls: 'danger', onClick: async () => {
+      const { error } = await SB.rpc('discussions_supprimer', { p_id: id, p_motif: autre ? (v('di-motif') || null) : null });
+      if (error) { toast(erreurRpc(error), true); return false; }
+      if (DI.fil) DI.fil.messages = DI.fil.messages.filter(x => x.id !== id);
+      const e = document.querySelector('.di-msg[data-mid="' + id + '"]'); if (e) e.remove();
+      toast('Message supprimé.'); return true;
+    } }
+  ]);
+};
+// Accueil : les 3 groupes les plus récents (membres connectés).
+function rendreDiscRecentes() {
+  const band = $('#home-disc-band'), z = $('#home-disc'); if (!band || !z) return;
+  if (!SESSION || !SB) { band.hidden = true; DI.recentes = null; return; }
+  if (PRET && !DI.recProm && (Date.now() - DI.recLu > 120000 || DI.recQui !== diQui())) {
+    DI.recLu = Date.now(); DI.recQui = diQui();
+    DI.recProm = SB.rpc('discussions_liste').then(({ data, error }) => {
+      DI.recProm = null; DI.recentes = error || !data ? null : data;
+      if (UI.vue === 'accueil') rendreDiscRecentes();
+    });
+  }
+  const l = DI.recentes ? (DI.recentes.groupes || []).filter(g => g.dernier).sort((a, b) => (b.dernier.le > a.dernier.le ? 1 : -1)).slice(0, 3) : [];
+  band.hidden = !DI.recentes;
+  z.innerHTML = l.length ? l.map(diCarteGroupe).join('') : '<p class="mute" style="margin:0">Aucun message pour le moment. <a href="#discussions">Ouvrir les discussions</a></p>';
+}
 
 demarrer();
 })();
