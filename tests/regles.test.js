@@ -570,3 +570,22 @@ test('statistiques des joueurs : top X %, moins de morts = meilleur, égalités 
   assert.deepEqual(L.topStats(j, 0, 'total').elim, {});
   assert.equal(Object.keys(L.topStats(j, 100, 'total').elim).length, 4);
 });
+
+test('statistiques des joueurs : un non-inscrit inscrit plus tard retrouve ses anciens matchs (12/12/2026)', () => {
+  const cx = { membres: { 'DFMM-40': { hc: false, nom_gamer: 'Nouv' }, 'DFMM-41': {}, 'DFMM-42': {} },
+    comptes: { '1': { matricule: 'DFMM-40', pseudo: 'Joueur亗', pseudos: [{ pseudo: 'Joueur亗' }, { pseudo: 'Ancien' }] },
+      '2': { matricule: 'DFMM-41', pseudo: 'Double', pseudos: [] }, '3': { matricule: 'DFMM-42', pseudo: 'Autre', pseudos: [{ pseudo: 'Double' }] } } };
+  const matchs = [
+    { statut: 'Validé', fin: '2026-11-25T16:40', lignes: [ ligneSt({ pseudo: 'Joueur亗', elim: 10 }), ligneSt({ pseudo: 'Double', elim: 3 }), ligneSt({ pseudo: 'joueur亗', elim: 1 }) ] },
+    { statut: 'Validé', fin: '2026-12-02T16:40', lignes: [ ligneSt({ pseudo: 'Ancien', elim: 20 }) ] },
+    { statut: 'Validé', fin: '2026-12-09T16:40', lignes: [ ligneSt({ mat: 'DFMM-40', pseudo: 'Joueur亗', elim: 30 }) ] },
+    // La ligne inscrite et une ligne non inscrite au même pseudo dans un même match : un seul membre deux fois, rien ne compte.
+    { statut: 'Validé', fin: '2026-12-12T16:40', lignes: [ ligneSt({ mat: 'DFMM-40', pseudo: 'Joueur亗', elim: 50 }), ligneSt({ pseudo: 'Ancien', elim: 50 }) ] }
+  ];
+  const par = {}; L.statsJoueurs(matchs, cx).forEach(x => { par[x.cle] = x; });
+  const j = par['M:DFMM-40'];
+  assert.equal(j.inscrit, true); assert.equal(j.matchs, 3); assert.equal(j.avant, 2); assert.equal(j.total.elim, 60);
+  assert.ok(par['P:Double'], 'pseudo de deux membres différents : reste non inscrit');
+  assert.ok(par['P:joueur亗'], 'pseudo exact seulement (majuscules comprises)');
+  assert.equal(par['P:Joueur亗'], undefined); assert.equal(par['P:Ancien'], undefined);
+});
