@@ -72,9 +72,9 @@ srv.listen(PORT, async () => {
       if (t.indexOf('Comment ça marche') >= 0 || t.indexOf('Les distinctions') >= 0) throw new Error('blocs LEAGUE UV encore sur l’accueil');
       await cap(p, 'community-1-accueil-telephone');
     });
-    await etape('Téléphone : barre du bas sans « Activités » (depuis l’étape 3, « Agenda » à la place d’« Événements »)', async () => {
+    await etape('Téléphone : barre du bas sans « Activités » (depuis l’étape 4 : Accueil, Équipe, Agenda, Discussions, Mon compte)', async () => {
       if (await visible(p, '#nav a[data-nav="activites"]')) throw new Error('Activités visible dans la barre du bas');
-      for (const k of ['accueil', 'classements', 'equipe', 'agenda', 'compte']) if (!(await visible(p, '#nav a[data-nav="' + k + '"]'))) throw new Error(k + ' absent');
+      for (const k of ['accueil', 'equipe', 'agenda', 'discussions', 'compte']) if (!(await visible(p, '#nav a[data-nav="' + k + '"]'))) throw new Error(k + ' absent');
     });
     await p.click('section[data-view="accueil"] a[href="#activites"]'); await p.waitForTimeout(600);
     await etape('« Tout voir » ouvre la page Activités : 5 cartes, saison affichée sur la LEAGUE UV', async () => {

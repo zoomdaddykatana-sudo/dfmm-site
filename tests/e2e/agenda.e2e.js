@@ -83,7 +83,7 @@ srv.listen(PORT, async () => {
     await etape('Téléphone : « Agenda » remplace « Événements » dans la barre du bas', async () => {
       if (!(await visible(p, '#nav a[data-nav="agenda"]'))) throw new Error('Agenda absent de la barre du bas');
       if (await p.$('#nav a[href="#evenements"]')) throw new Error('ancien lien Événements encore dans le menu');
-      for (const k of ['accueil', 'classements', 'equipe', 'compte']) if (!(await visible(p, '#nav a[data-nav="' + k + '"]'))) throw new Error(k + ' absent');
+      for (const k of ['accueil', 'equipe', 'discussions', 'compte']) if (!(await visible(p, '#nav a[data-nav="' + k + '"]'))) throw new Error(k + ' absent');
       if (!(await p.$eval('#nav a[data-nav="agenda"]', a => a.classList.contains('on')))) throw new Error('Agenda pas surligné');
     });
     await etape('Visiteur : agenda par jour (Extraction, Détonation, équipe nationale), 6 filtres, mot sur la LEAGUE UV', async () => {
