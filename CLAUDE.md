@@ -2,7 +2,7 @@
 
 À lire en entier au début de chaque session. Version courte du 29/11/2026 : l'historique complet (chaque lot, chaque décision datée, détails des migrations et des fonctions) est dans **`docs/HISTORIQUE.md`**. Avant de coder sur une partie, y chercher son nom (lot, migration, fonction, réglage) et lire le passage concerné.
 
-État au 12/12/2026 : PR n° 68 et 69 (onglet Statistiques) fusionnées ; migrations 0001 à 0034 exécutées dans le vrai projet, chacune avec son test réussi. Équipe nationale (étape 1 de « DFMM Community ») : migration 0034 exécutée le 12/12/2026 (test 53/53, nettoyage vérifié), fonction `equipe-pseudos` installée par Katana, PR n° 74 fusionnée le 12/12/2026 (voir section 2). Étape 2 (structure « DFMM Community » et accueil, sans migration) : PR n° 75 ouverte le 12/12/2026, à fusionner sur accord écrit de Katana.
+État au 12/12/2026 : PR n° 68 et 69 (onglet Statistiques) fusionnées ; migrations 0001 à 0034 exécutées dans le vrai projet, chacune avec son test réussi. Équipe nationale (étape 1 de « DFMM Community ») : migration 0034 exécutée le 12/12/2026 (test 53/53, nettoyage vérifié), fonction `equipe-pseudos` installée par Katana, PR n° 74 fusionnée le 12/12/2026 (voir section 2). Étape 2 (structure « DFMM Community » et accueil, sans migration) : PR n° 75 fusionnée le 12/12/2026 sur accord écrit de Katana.
 
 ## 1. Le projet
 
