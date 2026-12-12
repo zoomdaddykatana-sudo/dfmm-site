@@ -3274,6 +3274,15 @@ async function majCarteCompte() {
   if (mn && SB && !ADMIN) { const r = await SB.from('messages').select('id', { count: 'exact', head: true }).eq('de_katana', true).is('lu_le', null); const n = (r && r.count) || 0; mn.outerHTML = n ? '<span class="cpt">' + n + '</span>' : ''; }
 }
 function erreurRpc(error) { return error ? String(error.message || error).replace(/^.*?: /, '') : ''; }
+// Refus d'une règle du stockage (migration 0038) : message clair au lieu du message technique.
+function erreurStockage(error, dossier) {
+  const m = String((error && error.message) || error || '');
+  if (!/row-level security|violates|policy|unauthorized|403/i.test(m)) return m;
+  const R = (typeof PARAM === 'object' && PARAM) || {};
+  return dossier === 'profils'
+    ? 'envoi refusé. Cette démarche est réservée aux membres actifs, et le nombre de captures est limité (' + (R.profils_depots_max_jour || 3) + ' par jour, ' + (R.profils_fichiers_max || 10) + ' en tout). Réessayez demain ou écrivez à Katana.'
+    : 'envoi refusé. La période d’envoi est peut-être fermée, ou vous avez atteint la limite de ' + (R.captures_fichiers_max || 4) + ' fichiers pour ce match : annulez une capture avant d’en envoyer une autre, ou écrivez à Katana.';
+}
 function moiCompte2() {
   const R = reglesSite();
   modal('Ajouter un 2e compte', '<div data-brouillon="compte2"><p class="mute small">' + (R ? R.comptes_max : 2) + ' comptes au maximum par matricule, un seul actif à la fois. Katana examine la demande.</p><label class="lab" for="d-pseudo">Pseudo exact du nouveau compte</label><input id="d-pseudo" type="text"><label class="lab" for="d-uid">UID du nouveau compte</label><input id="d-uid" type="text" inputmode="numeric"><label class="lab" for="d-capture">Capture du profil du nouveau compte (pseudo et UID visibles)</label><input id="d-capture" type="file" accept="image/*"><label class="lab" for="d-motif">Motif</label><textarea id="d-motif" rows="2"></textarea><label class="coche"><input type="checkbox" id="d-activer"><span>Je veux jouer avec ce compte dès son approbation. Le délai de ' + (R ? R.delai_changement_compte_jours : 7) + ' jours avant le changement suivant commence alors.</span></label><div id="d-err" class="err" role="alert"></div></div>',
@@ -3284,9 +3293,10 @@ function moiCompte2() {
       const img = await reduireImage(f, 1600, 0.85);
       const chemin = SESSION.user.id + '/compte2-' + Date.now() + '.jpg';
       const up = await SB.storage.from('profils').upload(chemin, img, { contentType: 'image/jpeg' });
-      if (up.error) { err.textContent = 'Envoi de la capture impossible : ' + up.error.message; return false; }
+      if (up.error) { err.textContent = 'Envoi de la capture impossible : ' + erreurStockage(up.error, 'profils'); return false; }
       const { error } = await SB.rpc('demander_compte2', { p_pseudo: pseudo, p_uid: uid, p_motif: motif, p_capture: chemin, p_activer: coche('d-activer') });
-      if (error) { err.textContent = erreurRpc(error); return false; }
+      // Demande refusée par la base : la capture déjà envoyée ne sert à rien, elle est supprimée (migration 0038).
+      if (error) { await SB.storage.from('profils').remove([chemin]); err.textContent = erreurRpc(error); return false; }
       oublierBrouillon('compte2'); toast('Demande envoyée à Katana.'); chargerMonDossier(); return true;
     } }]);
 }
@@ -3603,9 +3613,9 @@ function afficherMembres() {
 /* ----- Administration : sauvegarde hebdomadaire ----- */
 const TABLES_SAUVEGARDE = ['discussions_groupes', 'discussions_messages', 'discussions_lus', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres'];
 TAB.sauvegarde = {
-  shell: () => '<div class="panel"><h3>Sauvegarde hebdomadaire</h3><p>Le forfait gratuit de Supabase ne fait aucune sauvegarde automatique. Téléchargez une sauvegarde complète chaque semaine et gardez-la dans votre Google Drive (dossier DFMM).</p>' + note('Ce fichier contient des données personnelles : ne le partagez jamais. Les images (captures) ne sont pas dedans : elles restent dans Supabase.', 'r') + '<p id="sv-derniere"></p><div class="row-btns"><button class="btn" type="button" data-act="sv2-json">Télécharger la sauvegarde complète</button></div><p id="sv-etat" class="mute small"></p></div>',
+  shell: () => '<div class="panel"><h3>Sauvegarde hebdomadaire</h3><p>Le forfait gratuit de Supabase ne fait aucune sauvegarde automatique. Téléchargez une sauvegarde complète chaque semaine et gardez-la dans votre Google Drive (dossier DFMM).</p>' + note('Ce fichier contient des données personnelles : ne le partagez jamais. Les images (captures) ne sont pas dedans : elles restent dans Supabase.', 'r') + '<p id="sv-derniere"></p><div class="row-btns"><button class="btn" type="button" data-act="sv2-json">Télécharger la sauvegarde complète</button></div><p id="sv-etat" class="mute small"></p></div>' + '<div class="panel"><h3>Stockage des images</h3><p class="mute small">Captures de match et captures de profil. Le forfait gratuit de Supabase donne 1 Go : surveillez la place utilisée.</p><div id="st-etat" class="mute small">Chargement…</div></div>',
   body: () => '',
-  charger: () => { const z = $('#sv-derniere'); if (z) z.innerHTML = 'Dernière sauvegarde : <b>' + (ADM.derniereSauvegarde ? fDT(L.versLocal(ADM.derniereSauvegarde)) : 'jamais') + '</b>' + (ADM.sauvegardeEnRetard ? ' · <span class="err">à faire</span>' : ''); }
+  charger: () => { chargerStockage(); const z = $('#sv-derniere'); if (z) z.innerHTML = 'Dernière sauvegarde : <b>' + (ADM.derniereSauvegarde ? fDT(L.versLocal(ADM.derniereSauvegarde)) : 'jamais') + '</b>' + (ADM.sauvegardeEnRetard ? ' · <span class="err">à faire</span>' : ''); }
 };
 async function telechargerSauvegarde(b) {
   const etat = $('#sv-etat'); b.disabled = true;
@@ -3640,6 +3650,33 @@ async function telechargerSauvegarde(b) {
 ACTIONS['ins-decider'] = b => deciderInscriptionSB(b);
 ACTIONS['ins-reverifier'] = b => reverifierInscription(b);
 ACTIONS['sv2-json'] = b => telechargerSauvegarde(b);
+// Stockage des images (migration 0038) : place utilisée et fichiers orphelins (plus d'une heure, cités par aucune ligne).
+let STOCKAGE = null;
+function tailleTxt(o) { o = Number(o) || 0; return o >= 1048576 ? (o / 1048576).toFixed(1).replace('.', ',') + ' Mo' : Math.max(1, Math.round(o / 1024)) + ' Ko'; }
+async function chargerStockage() {
+  const z = $('#st-etat'); if (!z) return;
+  const { data, error } = await SB.rpc('stockage_etat');
+  if (error || !data) { z.textContent = 'Lecture impossible : ' + (error ? erreurRpc(error) : 'réponse vide') + '.'; return; }
+  STOCKAGE = data;
+  const d = data.dossiers || {}, p = d.profils || { fichiers: 0, octets: 0 }, c = d.captures || { fichiers: 0, octets: 0 };
+  const total = Number(p.octets) + Number(c.octets), pct = total / 1073741824 * 100, orph = data.orphelins || [];
+  z.innerHTML = '<p>Place utilisée : <b>' + tailleTxt(total) + '</b> sur 1 Go (' + (pct < 1 ? 'moins de 1' : Math.round(pct)) + ' %)' + (pct >= 80 ? ' · <span class="err">bientôt plein</span>' : '') + '</p>'
+    + '<p>Captures de match : ' + c.fichiers + ' fichier(s), ' + tailleTxt(c.octets) + ' · Captures de profil : ' + p.fichiers + ' fichier(s), ' + tailleTxt(p.octets) + '</p>'
+    + (orph.length ? '<p>Fichiers orphelins (envoyés il y a plus d’une heure, utilisés par aucun match ni aucune demande) : <b>' + orph.length + '</b> (' + tailleTxt(orph.reduce((n, x) => n + Number(x.octets || 0), 0)) + ')</p><div class="row-btns"><button class="btn ghost" type="button" data-act="st-orphelins">Supprimer les fichiers orphelins</button></div>'
+      : '<p>Aucun fichier orphelin.</p>');
+}
+ACTIONS['st-orphelins'] = async b => {
+  const orph = (STOCKAGE && STOCKAGE.orphelins) || []; if (!orph.length) return;
+  if (!confirm('Supprimer définitivement ' + orph.length + ' fichier(s) orphelin(s) ? Ils ne sont utilisés par aucun match ni aucune demande.')) return;
+  b.disabled = true; let n = 0, err = '';
+  for (const dossier of ['captures', 'profils']) {
+    const noms = orph.filter(x => x.dossier === dossier).map(x => x.nom); if (!noms.length) continue;
+    const r = await SB.storage.from(dossier).remove(noms);
+    if (r.error) err = r.error.message; else n += (r.data || []).length;
+  }
+  toast(err ? 'Suppression incomplète : ' + err : n + ' fichier(s) supprimé(s).', !!err);
+  chargerStockage();
+};
 
 /* ----- Lot 3A : saisons et matchs de Katana (Supabase) ----- */
 let SA = [], CX = null, MA = [];
@@ -5353,7 +5390,7 @@ ACTIONS['ml-envoyer'] = async b => {
     const img = await reduireImage(f, 2000, 0.88);
     const chemin = match + '/m' + DOS.m.id + '-' + Date.now() + '.jpg';
     const up = await SB.storage.from('captures').upload(chemin, img, { contentType: 'image/jpeg' });
-    if (up.error) throw new Error(up.error.message);
+    if (up.error) throw new Error(erreurStockage(up.error, 'captures'));
     const { error } = await SB.rpc('envoyer_capture', { p_chemin: chemin, p_partie: v('ml-p-' + id) });
     if (error) { await SB.storage.from('captures').remove([chemin]); throw new Error(erreurRpc(error)); }
     toast('Capture envoyée. L’heure d’envoi est notée par le serveur.');

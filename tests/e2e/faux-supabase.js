@@ -61,6 +61,8 @@
   };
   const fauxSuspendu = id => (DB.sanctions || []).some(x => x.membre_id === id && x.type === 'suspension' && x.statut !== 'levee' && new Date(x.debut) <= new Date() && new Date() < new Date(x.fin));
   const RPC = {
+    // Migration 0038 : état du stockage (Administration > Sauvegarde)
+    stockage_etat: () => ({ dossiers: { captures: { fichiers: 9, octets: 5200000 }, profils: { fichiers: 39, octets: 1450000 } }, orphelins: [{ dossier: 'captures', nom: '12/orphelin.jpg', octets: 300000 }] }),
     est_admin: () => !localStorage.getItem('faux-membre'),   // faux-membre : un membre (non administrateur) est connecté
     definir_hors_concours: p => {
       if (!String(p.p_motif || '').trim()) throw new Error('Le motif est obligatoire.');

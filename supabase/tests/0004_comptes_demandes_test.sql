@@ -69,7 +69,7 @@ begin
   begin insert into public.notifications (membre_id, texte) values ((select id from public.membres limit 1), 'Faux message');
     insert into resultats (test, ok, detail) values ('A : ne crée pas de notification', false, 'créée');
   exception when insufficient_privilege then insert into resultats (test, ok, detail) values ('A : ne crée pas de notification', true, 'refusé'); end;
-  begin insert into storage.objects (bucket_id, name) values ('profils', '00000000-0000-4000-8000-0000000004a1/z.jpg');
+  begin insert into storage.objects (bucket_id, name) values ('profils', '00000000-0000-4000-8000-0000000004a1/compte2-1.jpg'  /* nom donné par le site (règle de la migration 0038) */);
     insert into resultats (test, ok, detail) values ('A : dépose une capture dans son dossier', true, '');
   exception when insufficient_privilege then insert into resultats (test, ok, detail) values ('A : dépose une capture dans son dossier', false, 'refusé'); end;
   begin insert into storage.objects (bucket_id, name) values ('profils', '00000000-0000-4000-8000-0000000004b1/z.jpg');
