@@ -60,11 +60,11 @@ srv.listen(PORT, async () => {
       const t = await vue(p, 'accueil');
       contient(t, ['Jouer ensemble, à Madagascar', 'toute la vie de DFMM au même endroit', 'Rejoindre DFMM', 'Voir les activités']);
     });
-    await etape('Accueil : « Nos activités » avec les 5 activités (3 marquées « Bientôt »)', async () => {
+    await etape('Accueil : « Nos activités » avec les 5 activités (Rencontres marquées « Bientôt » ; depuis l’étape 3, Extraction et Détonation mènent à l’agenda)', async () => {
       const t = await vue(p, 'accueil');
       contient(t, ['Nos activités', 'Tout voir', 'LEAGUE UV', 'Équipe nationale', 'Extraction', 'Détonation', 'Rencontres']);
       const nb = await p.$$eval('section[data-view="accueil"] .act-carte', l => l.length); if (nb !== 5) throw new Error(nb + ' cartes');
-      const bt = await p.$$eval('section[data-view="accueil"] .act-bientot', l => l.length); if (bt !== 3) throw new Error(bt + ' « Bientôt »');
+      const bt = await p.$$eval('section[data-view="accueil"] .act-bientot', l => l.length); if (bt !== 1) throw new Error(bt + ' « Bientôt »');
     });
     await etape('Accueil : le rendez-vous LEAGUE UV reste là ; « Comment ça marche » et les distinctions ont quitté l’accueil', async () => {
       const t = await vue(p, 'accueil');
@@ -72,9 +72,9 @@ srv.listen(PORT, async () => {
       if (t.indexOf('Comment ça marche') >= 0 || t.indexOf('Les distinctions') >= 0) throw new Error('blocs LEAGUE UV encore sur l’accueil');
       await cap(p, 'community-1-accueil-telephone');
     });
-    await etape('Téléphone : la barre du bas ne change pas (pas d’« Activités » de plus)', async () => {
+    await etape('Téléphone : barre du bas sans « Activités » (depuis l’étape 3, « Agenda » à la place d’« Événements »)', async () => {
       if (await visible(p, '#nav a[data-nav="activites"]')) throw new Error('Activités visible dans la barre du bas');
-      for (const k of ['accueil', 'classements', 'equipe', 'evenements', 'compte']) if (!(await visible(p, '#nav a[data-nav="' + k + '"]'))) throw new Error(k + ' absent');
+      for (const k of ['accueil', 'classements', 'equipe', 'agenda', 'compte']) if (!(await visible(p, '#nav a[data-nav="' + k + '"]'))) throw new Error(k + ' absent');
     });
     await p.click('section[data-view="accueil"] a[href="#activites"]'); await p.waitForTimeout(600);
     await etape('« Tout voir » ouvre la page Activités : 5 cartes, saison affichée sur la LEAGUE UV', async () => {
