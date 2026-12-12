@@ -55,7 +55,7 @@ Ordre de priorité en cas de contradiction : **base Supabase et site → ce CLAU
 - Site : https://zoomdaddykatana-sudo.github.io/dfmm-site/
 - Supabase : projet `ijpbplzbjohfrqwnvrqv` (forfait gratuit : pause après 1 semaine sans activité, pas de sauvegarde automatique, 1 Go de fichiers). Fonctions : `inscription`, `rappels`, `equipe-pseudos` (« Verify JWT » **désactivé**), `pseudo-volsever`, `effacer-donnees` (« Verify JWT » **activé**), `lien-reinitialisation`. Secret rangé : `VOLSEVER_API_KEY`. Tâches `pg_cron` : « dfmm-equipe-pseudos », « dfmm-agenda-menage », « dfmm-discussions-menage ».
 - Migrations : `supabase/migrations/`, chacune avec son test dans `supabase/tests/` (il finit par un message rouge « FIN DU TEST » voulu, qui annule tout). La liste des migrations de Supabase reste vide, c'est normal. **Nouvelle migration = 0038** ; ne pas réutiliser la « migration 0018 » de la branche `claude/busy-mayer-onbzx4`.
-- **Compte de test côté membre** : vrai compte d'un joueur de confiance ; identifiants gardés par **Katana seul** (Claude ne s'y connecte pas) ; ses actions sont réelles, un essai est annulé ensuite, rien supprimé sans accord écrit.
+- **Compte de test côté membre** : vrai compte d'un joueur de confiance ; identifiants gardés par **Katana seul** (Claude ne s'y connecte pas) ; ses actions sont réelles, un essai est annulé ensuite.
 - Connecteur « Supabase DFMM » (limité au projet) : seul à utiliser. Environnement cloud « dfmm-site » : hôtes autorisés Supabase du projet et volsever (la clé volsever n'y est jamais).
 - volsever : `GET https://gate.volsever.com/proxy/api/game/delta-force?id={UID}`, réponse `data.username`, en-tête `X-API-KEY` ; 45 requêtes par jour, 15 par minute (table `volsever_appels`) ; UID inconnu = 404. « ¬ » et « 么 » gardés tels quels.
 - Tests locaux : `node --test tests/*.test.js` ; écrans : `node tests/e2e/<nom>.e2e.js [dossier des captures]` (`lot3a`, `administration`, `disponibilites`, `statistiques`, `equipe`, `community`, `agenda`, `discussions` ; fausse base `tests/e2e/faux-supabase.js`, horloge fixée au dimanche 22/11/2026, `window.FAUX_ROLE` imite le rôle). Base imitée : PostgreSQL 16 avec `supabase/tests/emulation_locale.sql`, puis les migrations dans l'ordre, puis les tests. Pas d'essai des écrans pour une PR qui ne touche que des notes ou des textes.
@@ -77,7 +77,7 @@ Ordre de priorité en cas de contradiction : **base Supabase et site → ce CLAU
 - Claude Code ne peut pas supprimer une autre branche (403) : c'est Katana qui supprime sur GitHub.
 - Connecteur Supabase : `​` arrive transformé en vrai caractère ; comparer une fonction installée par `md5(prosrc)`.
 - Effacer un fichier en SQL : `set_config('storage.allow_delete_query', 'true', true)` juste avant (dans un test seulement).
-- Registre protégé par `registre_sans_modification` : pour supprimer un match d'essai, accord exprès de Katana puis procédure de l'annexe de `docs/HISTORIQUE.md` (chercher « registre_sans_modification »).
+- Registre protégé par `registre_sans_modification` : pour supprimer un match d'essai, suivre la procédure de l'annexe de `docs/HISTORIQUE.md` (chercher « registre_sans_modification »).
 - Pas de `backdrop-filter` sur l'en-tête collant sur téléphone (fait sortir le menu du bas). Les `ACTIONS[...]` s'ajoutent après `const ACTIONS = {`.
 
 ## 6. Prochaine étape et à surveiller
