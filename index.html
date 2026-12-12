@@ -2994,7 +2994,7 @@ const STATUTS_MB = { en_attente: 'En attente', precisions: 'Précisions demandé
 const matTxt = n => n ? 'DFMM-' + n : '—';
 async function chargerCompteursAdmin() {
   if (!SB) return;
-  const [a, b, c, vs, mt, ct, li, ms, cn, dn] = await Promise.all([
+  const [a, b, c, vs, mt, ct, li, ms, cn, dn, al] = await Promise.all([
     SB.from('membres').select('id', { count: 'exact', head: true }).in('statut', ['en_attente', 'precisions']),
     SB.from('journal').select('date').eq('type', 'Sauvegarde').order('date', { ascending: false }).limit(1),
     SB.from('demandes').select('id', { count: 'exact', head: true }).eq('statut', 'en_attente'),
@@ -3004,8 +3004,10 @@ async function chargerCompteursAdmin() {
     SB.from('dossiers').select('id', { count: 'exact', head: true }).eq('statut', 'ouvert'),
     SB.from('messages').select('id', { count: 'exact', head: true }).eq('de_katana', false).is('lu_le', null),
     SB.from('creneaux').select('id', { count: 'exact', head: true }).is('vu_le', null),
-    SB.from('contributions').select('id', { count: 'exact', head: true }).eq('statut', 'declaree')
+    SB.from('contributions').select('id', { count: 'exact', head: true }).eq('statut', 'declaree'),
+    SB.from('alertes').select('type, nombre, cree_le, dernier_le').is('vue_le', null).order('dernier_le', { ascending: false })
   ]);
+  ADM.alertes = (al && !al.error && al.data) || [];   // avant la migration 0039 : table absente, aucune alerte
   ADM.nbDons = (dn && !dn.error && dn.count) || 0;   // avant la migration 0028 : table absente, compteur à 0
   ADM.nbCreneaux = (cn && cn.count) || 0;
   ADM.nbMessages = (ms && ms.count) || 0;
@@ -3611,7 +3613,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['discussions_groupes', 'discussions_messages', 'discussions_lus', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres'];
+const TABLES_SAUVEGARDE = ['alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres'];
 TAB.sauvegarde = {
   shell: () => '<div class="panel"><h3>Sauvegarde hebdomadaire</h3><p>Le forfait gratuit de Supabase ne fait aucune sauvegarde automatique. Téléchargez une sauvegarde complète chaque semaine et gardez-la dans votre Google Drive (dossier DFMM).</p>' + note('Ce fichier contient des données personnelles : ne le partagez jamais. Les images (captures) ne sont pas dedans : elles restent dans Supabase.', 'r') + '<p id="sv-derniere"></p><div class="row-btns"><button class="btn" type="button" data-act="sv2-json">Télécharger la sauvegarde complète</button></div><p id="sv-etat" class="mute small"></p></div>' + '<div class="panel"><h3>Stockage des images</h3><p class="mute small">Captures de match et captures de profil. Le forfait gratuit de Supabase donne 1 Go : surveillez la place utilisée.</p><div id="st-etat" class="mute small">Chargement…</div></div>',
   body: () => '',
@@ -3665,6 +3667,14 @@ async function chargerStockage() {
     + (orph.length ? '<p>Fichiers orphelins (envoyés il y a plus d’une heure, utilisés par aucun match ni aucune demande) : <b>' + orph.length + '</b> (' + tailleTxt(orph.reduce((n, x) => n + Number(x.octets || 0), 0)) + ')</p><div class="row-btns"><button class="btn ghost" type="button" data-act="st-orphelins">Supprimer les fichiers orphelins</button></div>'
       : '<p>Aucun fichier orphelin.</p>');
 }
+ACTIONS['alertes-vues'] = async b => {
+  b.disabled = true;
+  const { error } = await SB.rpc('marquer_alertes_vues');
+  if (error) { toast(erreurRpc(error), true); b.disabled = false; return; }
+  ADM.alertes = [];
+  const z = $('#adm-alertes'); if (z) z.remove();
+  toast('Alertes marquées comme vues.');
+};
 ACTIONS['st-orphelins'] = async b => {
   const orph = (STOCKAGE && STOCKAGE.orphelins) || []; if (!orph.length) return;
   if (!confirm('Supprimer définitivement ' + orph.length + ' fichier(s) orphelin(s) ? Ils ne sont utilisés par aucun match ni aucune demande.')) return;
@@ -6087,7 +6097,7 @@ function tableauDeBord() {
   if (ADM.nbContest) af.push(['sanctions', 'bouclier', 'Sanctions contestées', 'Décision sur la contestation', ADM.nbContest]);
   af.sort((a, b) => (b[4] ? 1 : 0) - (a[4] ? 1 : 0));   // ce qui attend une action d’abord, l’ordre d’urgence ensuite
   const rien = af.every(x => !x[4]);
-  let h = '<div class="adm-bord"><div class="adm-bord-g">';
+  let h = '<div class="adm-bord"><div class="adm-bord-g">' + htmlAlertesAdmin();
   h += '<h2 class="adm-titre-sec rouge">À FAIRE MAINTENANT</h2>' + (rien ? '<p class="mute small adm-rien">Rien n’attend ton action pour le moment.</p>' : '')
     + '<div class="adm-liste">' + af.map(x => ligneAdm('#admin-' + x[0], x[1], x[2], x[3], x[4], true)).join('') + '</div>';
   h += '<h2 class="adm-titre-sec adm-tel">RUBRIQUES</h2><div class="adm-rubs">' + ADM_GRP.map(g => { const n = totalGrp(g); return '<a class="adm-rub" href="#admin-r-' + g.k + '">' + icoAdm(g.ico, 26) + '<b>' + esc(g.t) + '</b><small>' + g.tabs.length + ' onglets</small>' + (n ? '<span class="cpt">' + n + '</span>' : '') + '</a>'; }).join('') + '</div>';
@@ -6103,6 +6113,20 @@ function tableauDeBord() {
   h += '<section class="cm-carte coins"><header><h2>Rappels</h2></header>' + rap.map(r => '<a class="adm-rap" href="' + r[0] + '"><span class="adm-rap-ic">' + icoAdm(r[1], 20) + '</span><span><b>' + esc(r[2]) + '</b><span class="small ' + (r[4] ? 'rouge' : 'mute') + '">' + esc(r[3]) + '</span></span></a>').join('') + '</section>';
   h += '</div></div>';
   return h;
+}
+// Alertes contre les robots (migration 0039) : limites de l'heure atteintes, vérifications volsever du jour épuisées.
+const TEXTES_ALERTES = {
+  inscriptions_limite: ['Limite d’inscriptions de l’heure atteinte', 'Des inscriptions ont été refusées. Si cela se répète, c’est peut-être un robot : regarde les inscriptions à vérifier.', '#admin-inscriptions'],
+  volsever_quota: ['Vérifications d’UID du jour épuisées', 'Les inscriptions sont refusées (« réessayez demain ») jusqu’à ce que le quota volsever se libère.', '#admin-acces'],
+  cagnotte_limite: ['Limite de déclarations de dons de l’heure atteinte', 'Les déclarations suivantes sont refusées pendant l’heure. Vérifie les dons déclarés.', '#admin-cagnotte']
+};
+function htmlAlertesAdmin() {
+  const l = (ADM.alertes || []).filter(x => TEXTES_ALERTES[x.type]);
+  if (!l.length) return '';
+  return '<section class="panel adm-alertes" id="adm-alertes"><h2 class="adm-titre-sec rouge">ALERTES</h2>'
+    + l.map(x => { const t = TEXTES_ALERTES[x.type]; return '<p><a href="' + t[2] + '"><b>' + esc(t[0]) + '</b></a>' + (x.nombre > 1 ? ' (' + x.nombre + ' fois)' : '')
+      + ' · dernière fois ' + esc(dateLoc(x.dernier_le)) + '<br><span class="small">' + esc(t[1]) + '</span></p>'; }).join('')
+    + '<button class="btn sm" type="button" data-act="alertes-vues">J’ai vu</button></section>';
 }
 // « Cette semaine » (ordinateur) : matchs de Katana et matchs libres des 7 prochains jours, lus par la même fonction que la page Événements.
 let ADM_SEM = null, ADM_SEM_T = 0;

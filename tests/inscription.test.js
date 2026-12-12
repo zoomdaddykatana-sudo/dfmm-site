@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const src = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'functions', 'inscription', 'index.ts'), 'utf8');
 const aides = src.slice(src.indexOf('// DEBUT-AIDES'), src.indexOf('// FIN-AIDES'));
-const { normEmail, normFacebook, normUid, verifierDonnees, adresseClient } = new Function(aides + '; return { normEmail, normFacebook, normUid, verifierDonnees, adresseClient };')();
+const { normEmail, simplifierEmail, normFacebook, normUid, verifierDonnees, adresseClient } = new Function(aides + '; return { normEmail, simplifierEmail, normFacebook, normUid, verifierDonnees, adresseClient };')();
 const L = require('../js/regles.js');
 
 const BON = { nom_reel: 'Rakoto Jean', nom_gamer: 'Jeannot', email: 'Jean@Exemple.mg', date_naissance: '2001-05-04', genre: 'Homme',
@@ -40,7 +40,7 @@ test('un lien qui n’est pas Facebook est refusé', () => {
 });
 
 // ----- Vérifications automatiques (migration 0014, choix de Katana du 22/11/2026) -----
-const V = new Function(aides + '; return { dateReelle, interpreterVolsever, interpreterMx, lireListeJetables, estJetable, domaineEmail, codeMessenger, MESSAGES_EMAIL, MESSAGE_UID_INCONNU };')();
+const V = new Function(aides + '; return { dateReelle, interpreterVolsever, interpreterMx, lireListeJetables, estJetable, domaineEmail, codeMessenger, MESSAGES_EMAIL, MESSAGE_UID_INCONNU, MESSAGE_DOUBLON, MESSAGE_QUOTA_VOLSEVER };')();
 
 test('UID : chiffres seulement, de 5 à 25 (UID réels de 21 chiffres, constat du 24/11/2026)', () => {
   assert.match(verifierDonnees(Object.assign({}, BON, { uid: '12a456' })).join(), /UID invalide/);
@@ -140,4 +140,23 @@ test('adresse IP absente, illisible ou interne : rien (seule la limite commune s
   for (const interne of ['10.1.2.3', '127.0.0.1', '172.20.0.4', '192.168.1.10', '169.254.1.1', '100.64.3.2', '::1', 'fd00::5', 'fe80::1']) {
     assert.equal(adresseClient(entetes({ 'cf-connecting-ip': interne })), '', interne);
   }
+});
+
+test('Gmail simplifié (même règle que simplifier_email, migration 0039)', () => {
+  assert.equal(simplifierEmail(' Jean.Rakoto+dfmm@GoogleMail.com '), 'jeanrakoto@gmail.com');
+  assert.equal(simplifierEmail('j.e.a.n@gmail.com'), 'jean@gmail.com');
+  assert.equal(simplifierEmail(' Jean.R+x@Yahoo.fr '), 'jean.r+x@yahoo.fr');
+  assert.equal(simplifierEmail(''), '');
+});
+test('lot 3 de l’audit : doublons après la limite, message unique, quota volsever refusé, pas d’erreur technique', () => {
+  const i = (s) => { const n = src.indexOf(s); assert.ok(n > 0, s); return n; };
+  assert.ok(i("sb.rpc('reserver_essai_inscription'") < i("sb.rpc('inscription_doublon'"));
+  assert.ok(i("sb.rpc('inscription_doublon'") < i('appelerVolsever(sb, uid, P)'));
+  assert.doesNotMatch(src, /from\('membres'\)\.select\('id'\)\.or\(/);
+  assert.doesNotMatch(src, /DOUBLON_UID\/\.test\(ei\.message\) \? 'Cet UID/);
+  assert.match(src, /vs\.resultat === 'quota'\) \{[\s\S]{0,300}noter_alerte[\s\S]{0,300}MESSAGE_QUOTA_VOLSEVER/);
+  assert.doesNotMatch(src, /erreur: [^}]*\b(ep|el|ed|eu|ei|ea|es)\.message/);
+  assert.match(src, /erreur: e instanceof ErreurVisible \? e\.message : MESSAGE_PLUS_TARD/);
+  assert.match(V.MESSAGE_DOUBLON, /e-mail, ce lien Facebook ou cet UID/);
+  assert.match(V.MESSAGE_QUOTA_VOLSEVER, /Réessayez demain/);
 });
