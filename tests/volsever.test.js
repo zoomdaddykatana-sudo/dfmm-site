@@ -31,3 +31,24 @@ test('limites : 45 par jour, 15 par minute (réglables) ; sans réglage lisible,
 test('adresse officielle de l’outil Delta Force (Tencent)', () => {
   assert.equal(ADRESSE_VOLSEVER, 'https://gate.volsever.com/proxy/api/game/delta-force?id=');
 });
+
+// Fonction « equipe-pseudos » (migration 0034) : mêmes règles de lecture et de limites que « pseudo-volsever ».
+const srcEq = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'functions', 'equipe-pseudos', 'index.ts'), 'utf8');
+const aidesEq = srcEq.slice(srcEq.indexOf('// DEBUT-AIDES'), srcEq.indexOf('// FIN-AIDES'));
+const EQ = new Function(aidesEq + '; return { interpreterVolsever, limiteAtteinte, uidValide, egal, ADRESSE_VOLSEVER };')();
+test('équipe nationale : même lecture de volsever et mêmes limites que « pseudo-volsever »', () => {
+  const corps = { status: true, code: 200, data: { username: 'PKL¬Pzone' } };
+  assert.deepEqual(EQ.interpreterVolsever(200, corps), interpreterVolsever(200, corps));
+  assert.equal(EQ.interpreterVolsever(404, null).resultat, 'introuvable');
+  assert.equal(EQ.limiteAtteinte(45, 0, 45, 15), true);
+  assert.equal(EQ.ADRESSE_VOLSEVER, ADRESSE_VOLSEVER);
+});
+test('équipe nationale : UID de 5 à 25 chiffres, mot de passe de la base comparé en entier', () => {
+  assert.equal(EQ.uidValide('12345'), true);
+  assert.equal(EQ.uidValide(' 1234 5678 '), true);
+  assert.equal(EQ.uidValide('1'.repeat(26)), false);
+  assert.equal(EQ.uidValide('12ab5'), false);
+  assert.equal(EQ.egal('abc', 'abc'), true);
+  assert.equal(EQ.egal('abc', 'abd'), false);
+  assert.equal(EQ.egal('', ''), false);
+});

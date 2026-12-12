@@ -373,6 +373,53 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 .dispo-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:14px;color:var(--mute)}
 .dispo-leg span{display:inline-flex;align-items:center;gap:6px}
 .dispo-leg i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid var(--line2);font-style:normal;font-size:13px;color:#fff}
+/* Équipe nationale (migration 0034) : style de la maquette « Maquette plateforme DFMM » */
+.eq-wrap{max-width:720px}
+.eq-col{display:flex;flex-direction:column;gap:14px}
+#eq-zone{display:flex;flex-direction:column;gap:14px}
+#eq-zone>.btn,#eq-zone>.btn-contour,.eq-col>.btn,.eq-carte>.btn,.eq-carte>.btn-contour{width:100%;justify-content:center;text-align:center}
+.eq-tete h1,.eq-h1{font-size:clamp(26px,5vw,34px);margin-top:8px}
+.eq-tete p{margin:4px 0 0}
+.eq-carte{background:var(--panel);border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:8px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));color:inherit;text-decoration:none;margin:0;min-width:0}
+.eq-carte.vert{border-color:var(--green2)}.eq-carte.rouge{border-color:var(--red)}
+.eq-tap{cursor:pointer;text-align:left;font:inherit;min-height:44px;width:100%}
+.eq-tap:hover{border-color:var(--line2)}
+.eq-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap}
+.eq-tag.g{color:var(--green);border-color:var(--green2)}.eq-tag.r{color:#FF6B66;border-color:var(--red)}
+.eq-lbl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0}
+.eq-lbl.g{color:var(--green)}.eq-lbl.r{color:#FF6B66}
+.eq-ligne{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.eq-pile{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.eq-adv{font-family:var(--display);font-style:italic;font-weight:800;font-size:30px;line-height:1.05;margin:0}
+.eq-rub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.eq-rub-t{font-family:var(--display);font-style:italic;font-weight:800;font-size:16px}
+.eq-chips{display:flex;gap:6px;flex-wrap:wrap}
+.eq-chip{min-height:40px;padding:0 12px;background:transparent;border:1px solid var(--line2);color:var(--mute);font:600 13px var(--text);cursor:pointer}
+.eq-chip.on{background:var(--green);border-color:var(--green);color:#04110A}
+.eq-liste{padding:4px 14px;gap:0}
+.eq-lettre{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--green);margin:10px 0 2px}
+.eq-li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.eq-li .small{text-align:right}
+.eq-fiche-t{display:flex;align-items:center;gap:12px}
+.eq-av{width:64px;height:64px;flex:none;background:var(--panel2);border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font:italic 800 28px var(--display);color:var(--green)}
+.eq-2col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.eq-manche{flex-direction:row;align-items:flex-start}
+.eq-mn{width:84px;flex:none;margin:0;font:italic 800 16px var(--display)}
+.eq-grp{border-left:4px solid var(--line2);padding-left:10px}
+.eq-cond{display:flex;align-items:flex-start;gap:10px}
+.eq-2btn{display:flex;gap:8px}.eq-2btn>*{flex:1;justify-content:center;text-align:center}
+.eq-sel{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.eq-sel-c{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.eq-case{width:44px;height:44px;flex:none;background:transparent;border:2px solid var(--line2);color:#04110A;font:800 18px var(--text);cursor:pointer}
+.eq-case.on{background:var(--green);border-color:var(--green)}
+.eq-sq{min-width:44px;min-height:40px;padding:0 8px;font:800 13px var(--text);cursor:pointer;background:transparent;color:var(--c);border:2px solid var(--c)}
+.eq-sq.on{background:var(--c);color:var(--t)}
+.eq-sq:disabled{opacity:.3;cursor:not-allowed}
+.eq-leg{font-size:12px;font-weight:700;padding:3px 8px;border:1px solid}
+.eq-man legend{padding:0 4px}
+#eq-zone .vert{color:var(--green)}#eq-zone .rouge-t{color:#FF6B66}
+#eq-zone .danger-t{color:#FF6B66;box-shadow:inset 0 0 0 1px var(--red)}
+#eq-zone input,#eq-zone select{width:100%}
 .dispo-grille{display:grid;grid-template-columns:34px repeat(5,minmax(0,1fr));gap:4px;margin:6px 0;max-width:520px}
 .dispo-grille .dh{font-size:12px;color:var(--mute);text-align:center;align-self:end;line-height:1.2;padding-bottom:2px}
 .dispo-grille .dj{font-size:13px;font-weight:700;align-self:center}
@@ -419,8 +466,10 @@ body:not(.admin) .top-admin{display:none!important}
   .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:calc(68px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#0B100E;border-top:1px solid var(--line2)}
   .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;border-top:2px solid transparent;margin-top:-1px}
   .nav a.on{color:var(--green);border-top-color:var(--green)}
-  .nav a[data-nav="accueil"]{order:1}.nav a[data-nav="classements"]{order:2}.nav a[data-nav="cagnotte"]{order:3}.nav a[data-nav="evenements"]{order:4}.nav a[data-nav="compte"]{order:5}
+  .nav a[data-nav="accueil"]{order:1}.nav a[data-nav="classements"]{order:2}.nav a[data-nav="cagnotte"]{order:3}.nav a[data-nav="equipe"]{order:4}.nav a[data-nav="evenements"]{order:5}.nav a[data-nav="compte"]{order:6}
   .nav a[data-nav="reglement"],.nav a[data-nav="admin"]{display:none}
+  .nav .lb-pc{display:none}   /* « Équipe » sur téléphone : 6 rubriques dans la barre du bas */
+  @media(max-width:379px){.nav a{font-size:10px;gap:3px}.nav a .lb{white-space:nowrap}}
   .top-rejoindre,.top-moi{display:none!important}
   /* Un seul bouton à droite : « Se connecter » ou la cloche sur l'Accueil et Mon compte, « Faire un don » ailleurs. */
   body.vue-accueil .don-btn,body.vue-compte .don-btn,body.vue-cagnotte .don-btn,body.vue-admin .don-btn{display:none!important}
@@ -817,6 +866,7 @@ body:not(.admin) .top-admin{display:none!important}
       <a href="#classements" data-nav="classements"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg><span class="lb">Classements</span></a>
       <a href="#evenements" data-nav="evenements" id="nav-evenements"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span class="lb">Événements</span></a>
       <a href="#cagnotte" data-nav="cagnotte" id="nav-cagnotte" hidden><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v12H3zM12 8v12M3 12h18"/></svg><span class="lb">Cagnotte</span></a>
+      <a href="#equipe" data-nav="equipe"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v6c0 5-3 8.5-7 10-4-1.5-7-5-7-10z"/><path d="M12 8l1.2 2.5 2.8.4-2 1.9.5 2.7-2.5-1.3-2.5 1.3.5-2.7-2-1.9 2.8-.4z"/></svg><span class="lb">Équipe<span class="lb-pc"> nat.</span></span></a>
       <a href="#reglement" data-nav="reglement"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg><span class="lb">Règlement</span></a>
       <a href="#compte" data-nav="compte" id="nav-compte"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="lb">Mon compte</span></a>
       <a href="#admin" data-nav="admin" class="adm" id="nav-admin" hidden><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span class="lb">Administration</span></a>
@@ -1266,12 +1316,16 @@ body:not(.admin) .top-admin{display:none!important}
             <li><b>Rappels sur le téléphone</b> : seulement si vous les activez, une adresse technique de votre téléphone, donnée par Google, Apple ou Mozilla pour envoyer les rappels. Jamais votre numéro de téléphone.</li>
             <li><b>Contre les abus</b> : une empreinte codée (illisible) de votre e-mail et de votre lien Facebook, pour empêcher les doubles inscriptions, et une empreinte codée de votre connexion au moment de l’inscription.</li>
             <li><b>Sur votre téléphone seulement</b> : les brouillons des formulaires, jamais envoyés à la ligue.</li>
+            <li><b>Équipe nationale</b> : pour chaque joueur de l’équipe, son UID (saisi par Katana), son pseudo lu chez volsever à partir de cet UID et ses changements, ses catégories (Medic, Driver, Destructeur, Assaut Kill, Commandant, Infiltration, Polyvalent), la date d’entrée dans l’équipe, les matchs et scrims pour lesquels il a été retenu ou remplaçant, et sa squad. Une fiche correspond à un UID (un compte du jeu), pas à une personne.</li>
+            <li><b>Demandes pour rejoindre l’équipe nationale</b> : la demande (date, compte du jeu concerné) et ce qui en a été décidé.</li>
+            <li><b>Discussions</b> : vos messages dans les discussions du site (groupes ouverts à tous, groupes réservés, groupes temporaires d’un match), avec leur date, et le nom de gamer de l’auteur.</li>
           </ul>
           <h3>Pourquoi</h3>
           <ul>
             <li>Vérifier votre identité et votre compte de jeu, calculer les classements, contrôler les matchs, traiter les litiges, vous répondre et vous envoyer des rappels.</li>
             <li>Garder les archives de la ligue (résultats et captures des matchs), par exemple pour la présenter un jour à des partenaires.</li>
             <li>Aucune vente, aucune publicité, aucun e-mail envoyé aux joueurs.</li>
+            <li>Organiser l’équipe nationale (choisir les joueurs d’un match, prévenir les retenus et les remplaçants, garder les pseudos à jour) et organiser les activités de la communauté dans les discussions.</li>
           </ul>
           <h3>Qui peut les voir</h3>
           <ul>
@@ -1281,6 +1335,17 @@ body:not(.admin) .top-admin{display:none!important}
             <li><b>Les personnes convoquées à un litige</b> : seulement ce qui concerne ce litige.</li>
             <li><b>Les services techniques</b> : Supabase (base de données et fichiers), GitHub Pages (hébergement du site), volsever (reçoit seulement l’UID, pour lire le pseudo), le service de notifications de votre téléphone, et claude.ai, à qui Katana fait lire les captures de fin de match.</li>
             <li><b>Sauvegarde</b> : chaque semaine, une copie va dans l’espace privé de Katana.</li>
+            <li><b>Tout le monde</b> : la liste des joueurs de l’équipe nationale (pseudo et catégories) et la composition finale d’un match (retenus, remplaçants, squads).</li>
+            <li><b>Les commandants</b> : les demandes pour rejoindre l’équipe, avec les chiffres de la LEAGUE UV du demandeur (nombre de matchs validés, meilleure statistique), et les propositions de composition.</li>
+            <li><b>Katana seul</b> : les UID des joueurs de l’équipe nationale. L’UID n’est jamais affiché en public.</li>
+            <li><b>Les membres d’une discussion</b> : les messages de cette discussion. Katana peut lire toutes les discussions, même celles dont il n’est pas membre.</li>
+            <li><b>Les services techniques</b> (déjà cités) : volsever reçoit seulement l’UID, pour lire le pseudo, y compris pour les joueurs de l’équipe nationale qui ne sont pas inscrits sur le site.</li>
+          </ul>
+          <h3>Joueurs de l’équipe nationale non inscrits sur le site</h3>
+          <ul>
+            <li>Katana peut créer la fiche d’un joueur de l’équipe nationale à partir de son UID, sans que le joueur soit inscrit sur le site. Seuls l’UID, le pseudo lu chez volsever, les catégories et les matchs de l’équipe sont gardés : aucune autre information.</li>
+            <li>Le joueur est prévenu par Katana, par Messenger ou dans le jeu, et peut demander à tout moment le retrait de sa fiche, par Messenger à la page DFMM.</li>
+            <li>S’il s’inscrit plus tard avec le même UID, sa fiche est reliée à son compte.</li>
           </ul>
           <h3>Combien de temps</h3>
           <ul>
@@ -1291,6 +1356,10 @@ body:not(.admin) .top-admin{display:none!important}
             <li><b>Empreinte de connexion</b> : effacée après 24 h.</li>
             <li><b>Brouillons</b> : 7 jours au plus, sur votre téléphone.</li>
             <li><b>Matricule, pseudos, statistiques, classements publiés</b> : toujours, c’est l’histoire de la ligue.</li>
+            <li><b>Fiche de l’équipe nationale</b> : gardée. Si le joueur quitte l’équipe, sa fiche reste, marquée «&nbsp;ancien joueur&nbsp;», avec son UID. Elle est supprimée (UID compris) seulement s’il le demande ; les compositions des matchs déjà joués gardent son pseudo, c’est l’histoire de l’équipe.</li>
+            <li><b>Demandes pour rejoindre</b> : supprimées 6 mois après la décision (acceptée ou refusée).</li>
+            <li><b>Discussions</b> : le groupe temporaire d’un match est fermé après le match, puis ses messages sont supprimés 30 jours après. Les messages des autres groupes sont gardés jusqu’à ce que leur auteur les supprime.</li>
+            <li><b>Effacement des données</b> : à la demande d’effacement, les messages des discussions sont gardés tels quels (avec le nom de gamer), comme les autres messages, pour garder la trace des échanges.</li>
           </ul>
           <h3>Cagnotte</h3>
           <ul>
@@ -1463,6 +1532,13 @@ body:not(.admin) .top-admin{display:none!important}
       <div class="sec-head"><h1>Événements</h1><p>Matchs de la LEAGUE UV, matchs libres annoncés et événements de la communauté.</p></div>
       <div id="ev-zone"></div>
     </div>
+  </div>
+</section>
+
+<!-- ============ ÉQUIPE NATIONALE (migration 0034) ============ -->
+<section class="view" data-view="equipe" hidden>
+  <div class="band">
+    <div class="wrap eq-wrap" id="eq-zone"></div>
   </div>
 </section>
 
@@ -1663,6 +1739,7 @@ function rendre() {
   if (UI.vue === 'compte') rendreCompte();
   if (UI.vue === 'inscription') rendreInscription();
   if (UI.vue === 'evenements') rendreEvenements();
+  if (UI.vue === 'equipe') rendreEquipe();
   if (UI.vue === 'reglement') majRegl();
 }
 function rendreChip() {
@@ -2478,19 +2555,23 @@ const ACTIONS = {
 Object.keys(ACT_MB).forEach(k => { ACTIONS['mb-' + k] = b => ACT_MB[k](b.dataset.id); });
 
 /* ---------------- Navigation et démarrage ---------------- */
-const VUES = ['accueil', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'inscription', 'compte', 'admin'];
+const VUES = ['accueil', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'equipe', 'inscription', 'compte', 'admin'];
 function router() {
   const h = (location.hash || '').slice(1);
   let vue = h, t = '';
   if (h.indexOf('admin-') === 0) { vue = 'admin'; t = h.slice(6); }
   UI.compteSous = '';
   if (h.indexOf('compte-') === 0) { vue = 'compte'; UI.compteSous = h.slice(7); }
+  const eqAvant = UI.eqSous;
+  UI.eqSous = '';
+  if (h.indexOf('equipe-') === 0) { vue = 'equipe'; UI.eqSous = h.slice(7); }
   if (vue === 'participer') vue = 'inscription';   // ancienne adresse de la page retirée : on garde la redirection
   if (VUES.indexOf(vue) < 0) vue = 'accueil';
-  const chg = UI.vue !== vue || UI.sousPrec !== UI.compteSous;
+  const chg = UI.vue !== vue || UI.sousPrec !== UI.compteSous || (vue === 'equipe' && eqAvant !== UI.eqSous);
   UI.sousPrec = UI.compteSous;
   if (chg && vue === 'evenements') UI.evOuvert = null;
-  if (chg && vue === 'reglement') UI.chap = '';   // cartes dépliées d'office recalculées à chaque arrivée
+  if (chg && vue === 'reglement') UI.chap = '';
+  if (chg && vue === 'equipe' && UI.vue !== 'equipe') { EQ.pub = null; EQ.prom = null; }   // données relues à chaque arrivée sur l'onglet   // cartes dépliées d'office recalculées à chaque arrivée
   UI.vue = vue;
   if (vue === 'admin') UI.admVue = !t ? 'bord' : t.indexOf('r-') === 0 && ADM_GRP.some(g => g.k === t.slice(2)) ? 'rub:' + t.slice(2) : 'tab';
   if (t && TAB[t] && TABS_ACTIFS.indexOf(t) >= 0 && UI.tab !== t) { UI.tab = t; UI.tabRendu = ''; if (t !== 'membres') UI.membre = ''; }
@@ -2575,6 +2656,7 @@ async function majSession(session) {
   SESSION = session || null;
   MOI = null;
   DISPO = null; DISPO_PROM = null;
+  EQ.pub = null; EQ.prom = null; EQ.sel = null; EQ.ajout = null;
   let adm = false;
   if (SB && SESSION) { const { data } = await SB.rpc('est_admin'); adm = data === true; }
   ADMIN = adm;
@@ -3340,7 +3422,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites'];
+const TABLES_SAUVEGARDE = ['parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes'];
 TAB.sauvegarde = {
   shell: () => '<div class="panel"><h3>Sauvegarde hebdomadaire</h3><p>Le forfait gratuit de Supabase ne fait aucune sauvegarde automatique. Téléchargez une sauvegarde complète chaque semaine et gardez-la dans votre Google Drive (dossier DFMM).</p>' + note('Ce fichier contient des données personnelles : ne le partagez jamais. Les images (captures) ne sont pas dedans : elles restent dans Supabase.', 'r') + '<p id="sv-derniere"></p><div class="row-btns"><button class="btn" type="button" data-act="sv2-json">Télécharger la sauvegarde complète</button></div><p id="sv-etat" class="mute small"></p></div>',
   body: () => '',
@@ -5964,6 +6046,489 @@ function afficherJournal() {
     + (JRN.length >= UI.jMax ? '<div class="cm-corps"><button class="btn sm ghost" type="button" data-act="jrn-plus">Voir plus</button></div>' : '');
 }
 ACTIONS['jrn-plus'] = () => { UI.jMax += 100; chargerJournal(); };
+
+/* ---------------- Équipe nationale (migration 0034, décisions de Katana du 12/12/2026) ----------------
+   Écran visible par tous (#equipe). Sous-écrans : #equipe-joueurs, #equipe-joueur-<id>, #equipe-match-<id>,
+   #equipe-rejoindre, #equipe-demandes (commandants et Katana), #equipe-selection-<id> (proposition d'un commandant),
+   #equipe-propositions-<id>, #equipe-composition-<id> (Katana seul), #equipe-ajout[-<demande>], #equipe-saisie-match[-<id>],
+   #equipe-commandants. Référence de l'apparence : maquette « Maquette plateforme DFMM » (écran Équipe nationale).
+   L'UID n'est lu que par Katana (fonction equipe_admin) : jamais affiché à quelqu'un d'autre. */
+const EQ_CATS = ['Medic', 'Driver', 'Destructeur', 'Assaut Kill', 'Commandant', 'Infiltration', 'Polyvalent'];
+const EQ_SQ = [{ code: 'Ar', nom: 'rouge', c: '#E53935', t: '#FFFFFF' }, { code: 'Bvi', nom: 'violet', c: '#9B59B6', t: '#FFFFFF' },
+  { code: 'Co', nom: 'orange', c: '#F39C12', t: '#1A0E00' }, { code: 'Dv', nom: 'vert', c: '#2E9E4F', t: '#FFFFFF' }, { code: 'Eb', nom: 'bleu', c: '#2D7FF9', t: '#FFFFFF' }];
+const EQ_REMP = { code: 'Remp.', nom: 'remplaçant', c: '#AAB5AF', t: '#04110A' };
+const EQ = { pub: null, moi: null, cmd: null, adm: null, prom: null, err: '', filtre: 'tout', q: '', sel: null, ajout: null, dispos: {} };
+const eqSq = code => EQ_SQ.find(q => q.code === code);
+const eqLoc = iso => isoLoc(iso);   // instant → « AAAA-MM-JJTHH:MM » à l'heure de Madagascar
+const eqHeure = iso => { const l = eqLoc(iso); return l ? l.slice(11, 13) + ' h ' + l.slice(14, 16) : ''; };
+const eqQuand = iso => { const l = eqLoc(iso); return l ? fD(l.slice(0, 10)).replace(/^./, c => c.toUpperCase()) + ' · ' + eqHeure(iso) : '—'; };
+const eqJoueur = id => ((EQ.pub && EQ.pub.joueurs) || []).find(j => String(j.id) === String(id));
+const eqMatch = id => ((EQ.pub && EQ.pub.matchs) || []).find(m => String(m.id) === String(id));
+const eqTitre = m => 'DFMM contre ' + m.adversaire;
+// Match à venir : prévu et pas commencé depuis plus de 4 heures (il reste affiché pendant qu'il se joue).
+const eqAVenir = () => ((EQ.pub && EQ.pub.matchs) || []).filter(m => m.statut === 'prevu' && new Date(m.debut).getTime() + 4 * 3600000 > Date.now());
+const eqCommence = m => new Date(m.debut).getTime() <= Date.now();
+const eqAdmin = () => !!(EQ.pub && EQ.pub.moi && EQ.pub.moi.admin);
+const eqCmd = () => !!(EQ.pub && EQ.pub.moi && EQ.pub.moi.commandant);
+async function eqRpc(nom, p) {
+  const { data, error } = await SB.rpc(nom, p || {});
+  if (error) throw new Error(error.message);
+  return data;
+}
+async function chargerEquipe() {
+  if (!SB) { EQ.err = 'Connexion à la base impossible pour le moment.'; return; }
+  try {
+    EQ.pub = await eqRpc('equipe_publique');
+    const moi = (EQ.pub && EQ.pub.moi) || {};
+    const [a, b, c] = await Promise.all([
+      moi.connecte ? eqRpc('equipe_mes_chiffres').catch(() => null) : null,
+      moi.commandant ? eqRpc('equipe_espace_commandants').catch(() => null) : null,
+      moi.admin ? eqRpc('equipe_admin').catch(() => null) : null]);
+    EQ.moi = a; EQ.cmd = b; EQ.adm = c; EQ.err = '';
+  } catch (e) { EQ.err = 'Lecture impossible : ' + e.message; }
+}
+function eqRecharger() { EQ.pub = null; EQ.prom = null; rendreEquipe(); }
+function rendreEquipe() {
+  const z = $('#eq-zone'); if (!z) return;
+  if (!PRET || (!EQ.pub && !EQ.err)) {
+    z.innerHTML = '<p class="mute">Chargement de l’équipe nationale…</p>';
+    if (PRET && !EQ.prom) EQ.prom = chargerEquipe().then(() => { EQ.prom = null; if (UI.vue === 'equipe') rendreEquipe(); });
+    return;
+  }
+  if (EQ.err) { z.innerHTML = note(esc(EQ.err), 'r'); EQ.err = ''; return; }
+  const s = UI.eqSous || '', id = (s.match(/-(d?\d+)$/) || [])[1] || '';
+  let h;
+  if (s === 'joueurs') h = eqVueJoueurs();
+  else if (/^joueur-\d+$/.test(s)) h = eqVueFiche(id);
+  else if (/^match-\d+$/.test(s)) h = eqVueMatch(id);
+  else if (s === 'rejoindre') h = eqVueRejoindre();
+  else if (s === 'demandes') h = eqVueDemandes();
+  else if (/^(selection|composition)-\d+$/.test(s)) h = eqVueSelection(id, s.indexOf('composition') === 0);
+  else if (/^propositions-\d+$/.test(s)) h = eqVuePropositions(id);
+  else if (/^ajout(-d\d+)?$/.test(s)) h = eqVueAjout(id ? id.slice(1) : '');
+  else if (/^saisie-match(-\d+)?$/.test(s)) h = eqVueSaisieMatch(id);
+  else if (s === 'commandants') h = eqVueCommandants();
+  else h = eqVueAccueil();
+  const retour = s ? (/^joueur-/.test(s) ? '#equipe-joueurs' : /^(selection|composition|propositions)-/.test(s) ? '#equipe-match-' + id : '#equipe') : '';
+  z.innerHTML = (retour ? '<a class="cm-retour" href="' + retour + '">‹ Retour</a>' : '') + h;
+  if (s === 'joueurs') { const q = $('#eq-q'); if (q && EQ.focusQ) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
+  if (/^joueur-\d+$/.test(s)) eqChargerDispos(id);
+  if (/^ajout-d\d+$/.test(s)) eqPrefillDemande(id.slice(1));
+}
+const eqNbJ = n => n + ' joueur' + (n > 1 ? 's' : '');
+const eqTag = (t, cls) => '<span class="eq-tag' + (cls ? ' ' + cls : '') + '">' + esc(t) + '</span>';
+const eqLbl = (t, cls) => '<p class="eq-lbl' + (cls ? ' ' + cls : '') + '">' + esc(t) + '</p>';
+function eqCarteMatch(m, grand) {
+  const man = (m.manches || []).map(x => '<div class="eq-ligne"><b>' + (x.carte ? esc(x.carte) : '<span class="mute">Manche ' + x.n + ' : carte pas encore décidée</span>') + '</b>'
+    + (x.cote ? eqTag(x.cote === 'defense' ? 'DFMM en défense' : 'DFMM en attaque', x.cote === 'defense' ? 'g' : 'r') : '') + '</div>').join('');
+  const compo = m.composition_le ? '<b class="vert">Publiée</b>' : '<b class="mute">Pas encore choisie</b>';
+  if (!grand) return '<a class="eq-carte eq-tap" href="#equipe-match-' + m.id + '"><span class="eq-ligne"><b>' + esc(eqTitre(m)) + '</b>' + eqTag(m.format) + '</span><span class="mute small">' + esc(eqQuand(m.debut)) + (m.type === 'scrim' ? ' · scrim' : '') + '</span>'
+    + '<span class="mute small">' + esc((m.manches || []).map(x => x.carte).filter(Boolean).join(' · ') || 'Cartes pas encore décidées') + '</span></a>';
+  return '<div class="eq-carte rouge">' + eqLbl(m.type === 'scrim' ? 'Prochain scrim' : 'Prochain match', 'r')
+    + '<div class="eq-ligne" style="align-items:flex-end"><div><p class="mute" style="margin:0">DFMM contre</p><p class="eq-adv">' + esc(m.adversaire) + '</p></div>' + eqTag(m.format) + '</div>'
+    + '<p style="margin:0"><b>' + esc(eqQuand(m.debut)) + '</b> <span class="mute small">(heure de Madagascar)</span></p>'
+    + (man ? '<div>' + eqLbl('Cartes en jeu') + '<div class="eq-pile">' + man + '</div></div>' : '')
+    + (m.notes ? '<p class="mute small" style="margin:0">' + esc(m.notes) + '</p>' : '')
+    + '<p style="margin:0"><span class="eq-lbl" style="display:inline">Composition : </span>' + compo + '</p>'
+    + '<a class="btn" href="#equipe-match-' + m.id + '">Voir le détail du match</a></div>';
+}
+function eqVueAccueil() {
+  const P = EQ.pub, actuels = P.joueurs.filter(j => !j.ancien), av = eqAVenir(), adm = eqAdmin(), cmd = eqCmd();
+  const nbDem = EQ.cmd ? EQ.cmd.demandes.filter(d => d.statut === 'en_attente' || d.statut === 'proposee').length : 0;
+  let h = '<div class="eq-tete">' + eqTag('Équipe nationale', 'r') + '<h1>Équipe nationale DFMM</h1><p class="mute">' + actuels.length + ' joueur' + (actuels.length > 1 ? 's' : '') + ' · consultable par tous</p></div>'
+    + '<div class="eq-col">'
+    + '<a class="btn" href="#equipe-joueurs">Joueurs de l’équipe · ' + actuels.length + '</a>'
+    + '<div class="eq-carte vert">' + eqLbl('Rejoindre l’équipe nationale', 'g') + '<p style="margin:0">Pas de sélection officielle : joue la LEAGUE UV et montre ton niveau.</p>'
+    + '<a class="btn" href="#equipe-rejoindre">Comment rejoindre</a>'
+    + (cmd ? '<a class="btn-contour" href="#equipe-demandes">Demandes pour rejoindre · ' + nbDem + '</a>' : '') + '</div>'
+    + (av.length ? eqCarteMatch(av[0], true) : '<div class="eq-carte">' + eqLbl('Prochain match') + '<p class="mute" style="margin:0">Aucun match prévu pour le moment.</p></div>');
+  if (av.length > 1) h += eqLbl('Matchs à venir · les plus proches en haut') + av.slice(1).map(m => eqCarteMatch(m, false)).join('');
+  if (cmd && av.length) {
+    const m = av[0], np = EQ.cmd ? EQ.cmd.propositions.filter(p => String(p.match_id) === String(m.id)).length : 0;
+    h += '<div class="eq-carte vert"><div class="eq-ligne">' + eqLbl('Espace commandants', 'g') + eqTag('Commandants seulement', 'g') + '</div>'
+      + '<p class="mute small" style="margin:0">' + esc(eqTitre(m)) + ' · ' + np + ' proposition(s)</p>'
+      + (eqCommence(m) ? '<p class="mute small" style="margin:0">Le match a commencé : plus de proposition.</p>' : '<a class="btn" href="#equipe-selection-' + m.id + '">Joueurs à sélectionner</a>')
+      + '<a class="btn-contour" href="#equipe-propositions-' + m.id + '">Voir les propositions</a></div>';
+  }
+  if (adm) {
+    const v = EQ.adm && EQ.adm.volsever, reste = v ? Math.max(0, Number(v.max_jour) - Number(v.jour)) : '—';
+    h += '<div class="eq-carte rouge"><div class="eq-ligne">' + eqLbl('Gestion de l’équipe', 'r') + eqTag('Katana seul', 'r') + '</div>'
+      + '<p class="mute small" style="margin:0">Un joueur est ajouté par son UID : le site lit son pseudo chez volsever. Pas besoin qu’il soit inscrit sur le site.</p>'
+      + '<a class="btn" href="#equipe-ajout">Ajouter un joueur (UID)</a>'
+      + '<button class="btn-contour" type="button" data-act="eq-maj-pseudos">Mettre à jour les pseudos</button>'
+      + '<a class="btn-contour" href="#equipe-saisie-match">Ajouter un match ou un scrim</a>'
+      + '<a class="btn-contour" href="#equipe-commandants">Commandants · ' + (EQ.adm ? EQ.adm.commandants.length : 0) + '</a>'
+      + '<p class="mute small" style="margin:0">Les pseudos des retenus et des remplaçants sont aussi relus tout seuls avant chaque match (réglage « ' + esc(String(PARAM.equipe_pseudos_avant_h == null ? 2 : PARAM.equipe_pseudos_avant_h)) + ' h avant »). volsever : ' + esc(String(v ? v.max_jour : 45)) + ' demandes par jour, reste ' + esc(String(reste)) + ' sur les dernières 24 heures.</p></div>';
+  }
+  h += eqLbl('Rubriques · un clic pour voir la liste') + '<div class="eq-rub">' + EQ_CATS.map(c => '<button type="button" class="eq-carte eq-tap" data-act="eq-filtre" data-f="' + esc(c) + '"><span class="eq-rub-t">' + esc(c) + '</span><span class="mute small">'
+    + eqNbJ(actuels.filter(j => j.categories.indexOf(c) >= 0).length) + '</span></button>').join('') + '</div>';
+  const passes = P.matchs.filter(m => av.indexOf(m) < 0 && m.statut === 'prevu').reverse();
+  if (passes.length) h += eqLbl('Matchs joués') + passes.map(m => eqCarteMatch(m, false)).join('');
+  return h + '</div>';
+}
+function eqListeFiltree() {
+  const q = EQ.q.trim().toLowerCase(), f = EQ.filtre;
+  return EQ.pub.joueurs.filter(j => (f === 'anciens' ? j.ancien : !j.ancien) && (f === 'tout' || f === 'anciens' || j.categories.indexOf(f) >= 0) && (!q || j.pseudo.toLowerCase().indexOf(q) >= 0));
+}
+function eqListeHtml() {
+  const l = eqListeFiltree(); let der = '';
+  if (!l.length) return '<p class="mute">Aucun joueur ne correspond.</p>';
+  return '<div class="eq-carte eq-liste">' + l.map(j => {
+    const lettre = (j.pseudo.trim()[0] || '#').toUpperCase(), tete = lettre !== der; der = lettre;
+    return (tete ? '<p class="eq-lettre">' + esc(lettre) + '</p>' : '') + '<a class="eq-li" href="#equipe-joueur-' + j.id + '"><b>' + esc(j.pseudo) + '</b><span class="mute small">'
+      + esc(j.ancien ? 'ancien joueur' : j.categories.join(' · ') || '—') + '</span></a>';
+  }).join('') + '</div>';
+}
+function eqVueJoueurs() {
+  const act = EQ.pub.joueurs.filter(j => !j.ancien), anc = EQ.pub.joueurs.filter(j => j.ancien), f = EQ.filtre;
+  const chip = (k, lab, n) => '<button type="button" class="eq-chip' + (f === k ? ' on' : '') + '" data-act="eq-filtre" data-f="' + esc(k) + '" data-reste="1">' + esc(lab) + ' · ' + n + '</button>';
+  return '<h1 class="eq-h1">Joueurs de l’équipe</h1><p class="mute" id="eq-nb">' + esc(f === 'tout' ? 'Tous les joueurs' : f === 'anciens' ? 'Anciens joueurs' : f) + ' · ' + eqListeFiltree().length + ' joueurs · ordre alphabétique</p>'
+    + '<label class="lab" for="eq-q">Chercher un joueur</label><input id="eq-q" type="search" value="' + esc(EQ.q) + '" placeholder="Chercher un pseudo…" autocomplete="off">'
+    + '<div class="eq-chips">' + chip('tout', 'Tout', act.length) + EQ_CATS.map(c => chip(c, c, act.filter(j => j.categories.indexOf(c) >= 0).length)).join('') + (anc.length ? chip('anciens', 'Anciens joueurs', anc.length) : '') + '</div>'
+    + '<div id="eq-liste">' + eqListeHtml() + '</div>';
+}
+function eqPlace(m, jid) {
+  const c = (m.composition || []).find(x => String(x.joueur_id) === String(jid));
+  if (!m.composition_le) return { t: 'Composition pas encore choisie', cls: 'mute' };
+  if (!c) return { t: 'Pas dans la composition', cls: 'mute' };
+  if (c.role === 'remplacant') return { t: 'Remplaçant', cls: '' };
+  const q = eqSq(c.squad); return { t: 'Retenu' + (q ? ' · Squad ' + q.code + ' (' + q.nom + ')' : ''), cls: 'vert', c: q ? q.c : '' };
+}
+function eqVueFiche(id) {
+  const j = eqJoueur(id); if (!j) return note('Joueur introuvable.', 'a');
+  const adm = eqAdmin(), a = adm && EQ.adm ? EQ.adm.joueurs.find(x => String(x.id) === String(id)) : null;
+  const av = eqAVenir()[0], joues = EQ.pub.matchs.filter(m => (m.composition || []).some(c => String(c.joueur_id) === String(id)) && eqCommence(m));
+  let h = '<div class="eq-fiche-t"><div class="eq-av">' + esc((j.pseudo.trim()[0] || '#').toUpperCase()) + '</div><div><h1 class="eq-h1" style="margin:0">' + esc(j.pseudo) + '</h1>'
+    + '<p class="mute small" style="margin:0">' + (j.ancien ? 'Ancien joueur de l’équipe nationale' : 'Équipe nationale · depuis le ' + esc(fDc(j.entree_le))) + '</p>'
+    + '<p class="mute small" style="margin:2px 0 0">Pseudo lu chez volsever · ' + (j.inscrit ? 'inscrit sur le site' : 'pas inscrit sur le site') + '</p>'
+    + (a ? '<p class="small" style="margin:2px 0 0"><span class="eq-tag r">Katana seul</span> UID : <b>' + esc(a.uid) + '</b>' + (a.pseudo_lu_le ? ' · pseudo relu le ' + esc(fDT(eqLoc(a.pseudo_lu_le))) : '') + '</p>' : '') + '</div></div>';
+  h += '<div>' + eqLbl('Catégories') + '<div class="eq-chips">' + (j.categories.length ? j.categories.map(c => eqTag(c, 'g')).join('') : '<span class="mute small">Aucune catégorie</span>') + '</div></div>';
+  if (av && !j.ancien) { const p = eqPlace(av, id); h += '<div class="eq-carte">' + eqLbl(eqTitre(av)) + '<p style="margin:0"><b class="' + p.cls + '"' + (p.c ? ' style="color:' + p.c + '"' : '') + '>' + esc(p.t) + '</b></p></div>'; }
+  h += '<div class="eq-carte">' + eqLbl('Disponibilités habituelles');
+  if (!j.inscrit) h += '<p style="margin:0"><b class="mute">Pas inscrit sur le site</b></p><p class="mute small" style="margin:0">La grille apparaîtra quand le joueur s’inscrira : son UID reliera sa fiche à son compte.</p>';
+  else if (adm) h += '<div id="eq-dispos"><p class="mute small">Chargement…</p></div>';
+  else h += '<p style="margin:0"><b>Inscrit sur le site</b></p><p class="mute small" style="margin:0">Ses disponibilités sont vues par Katana pour préparer les matchs.</p>';
+  h += '</div><div class="eq-carte">' + eqLbl('Matchs avec l’équipe')
+    + (joues.length ? joues.map(m => { const p = eqPlace(m, id); return '<a class="eq-li" href="#equipe-match-' + m.id + '"><b>' + esc(eqTitre(m)) + '</b><span class="mute small">' + esc(fDc(eqLoc(m.debut)) + ' · ' + p.t) + '</span></a>'; }).join('')
+      : '<p class="mute small" style="margin:0">Aucun match joué pour le moment.</p>') + '</div>';
+  if (adm) h += '<div class="eq-carte rouge">' + eqLbl('Gestion de la fiche', 'r') + '<button class="btn-contour" type="button" data-act="eq-modifier-joueur" data-id="' + j.id + '">Modifier (catégories, ancien joueur)</button>'
+    + '<button class="btn-contour danger-t" type="button" data-act="eq-supprimer-joueur" data-id="' + j.id + '">Supprimer la fiche (à la demande du joueur)</button></div>';
+  return h;
+}
+async function eqChargerDispos(id) {
+  const z = $('#eq-dispos'); if (!z || !EQ.adm) return;
+  const a = EQ.adm.joueurs.find(x => String(x.id) === String(id));
+  if (!a || !a.membre_id) { z.innerHTML = '<p class="mute small">Compte du site introuvable.</p>'; return; }
+  const { data } = await SB.from('disponibilites').select('cases, maj_le').eq('membre_id', a.membre_id).maybeSingle();
+  if (!$('#eq-dispos')) return;
+  if (!data) { z.innerHTML = '<p style="margin:0"><b class="mute">Pas encore remplie</b></p><p class="mute small" style="margin:0">Le joueur est inscrit mais n’a pas rempli « Mes disponibilités ».</p>'; return; }
+  const G = {}; (data.cases || []).filter(dispoConnue).forEach(c => { G[c.jour + ' ' + c.creneau] = c.niveau; });
+  z.innerHTML = '<div class="dispo-grille" aria-label="Disponibilités du joueur"><span></span>' + DISPO_CRENEAUX.map(c => '<span class="dh">' + c[1].replace('–', '–<br>') + '</span>').join('')
+    + DISPO_JOURS.map(jj => '<span class="dj">' + jj[1] + '</span>' + DISPO_CRENEAUX.map(c => { const n = G[jj[0] + ' ' + c[0]] || ''; return '<span class="dp-c' + (n ? ' ' + n[0] : '') + '" aria-label="' + esc(dispoCase(jj[0] + ' ' + c[0]) + ' : ' + (DISPO_NIV[n] || 'vide')) + '">' + (DISPO_SYM[n] || '') + '</span>'; }).join('')).join('')
+    + '</div><p class="mute small" style="margin:0">✓ possible, ★ idéal. Rempli par le joueur, mis à jour le ' + esc(fDT(eqLoc(data.maj_le))) + '. Visible par toi seul.</p>';
+}
+function eqGroupes(liste, nomDe) {
+  const g = EQ_SQ.map(q => ({ q, n: liste.filter(x => x.role === 'retenu' && x.squad === q.code) })).filter(x => x.n.length);
+  const sans = liste.filter(x => x.role === 'retenu' && !x.squad), remp = liste.filter(x => x.role === 'remplacant');
+  return g.map(x => '<div class="eq-grp" style="border-left-color:' + x.q.c + '">' + eqLbl('Squad ' + x.q.code + ' · ' + x.q.nom).replace('class="eq-lbl"', 'class="eq-lbl" style="color:' + x.q.c + '"') + '<p style="margin:2px 0 0">' + x.n.map(nomDe).map(esc).join(', ') + '</p></div>').join('')
+    + (sans.length ? '<div class="eq-grp">' + eqLbl(g.length ? 'Retenus sans squad' : 'Retenus') + '<p style="margin:2px 0 0">' + sans.map(nomDe).map(esc).join(', ') + '</p></div>' : '')
+    + (remp.length ? '<div class="eq-grp" style="border-left-color:' + EQ_REMP.c + '">' + eqLbl('Remplaçants') + '<p style="margin:2px 0 0">' + remp.map(nomDe).map(esc).join(', ') + '</p></div>' : '');
+}
+function eqVueMatch(id) {
+  const m = eqMatch(id); if (!m) return note('Match introuvable.', 'a');
+  const adm = eqAdmin(), cmd = eqCmd(), commence = eqCommence(m), np = EQ.cmd ? EQ.cmd.propositions.filter(p => String(p.match_id) === String(m.id)).length : 0;
+  let h = '<div class="eq-tete">' + eqTag(m.type === 'scrim' ? 'Scrim' : 'Match', 'r') + (m.statut === 'annule' ? ' ' + eqTag('Annulé', 'r') : '') + '<h1 class="eq-h1">' + esc(eqTitre(m)) + '</h1><p class="mute">' + esc(eqQuand(m.debut)) + ' (heure de Madagascar)</p></div>'
+    + '<div class="eq-carte eq-2col"><div>' + eqLbl('Adversaire') + '<p style="margin:2px 0 0"><b>' + esc(m.adversaire) + '</b></p></div><div>' + eqLbl('Format') + '<p style="margin:2px 0 0"><b>' + esc(m.format) + '</b></p></div></div>';
+  if ((m.manches || []).length) h += eqLbl('Manches') + m.manches.map(x => '<div class="eq-carte eq-manche"><p class="eq-mn">Manche ' + x.n + '</p><div><p style="margin:0"><b>' + esc(x.debut ? eqQuand(x.debut) : 'Date et heure : celles du match') + '</b></p>'
+    + '<p class="mute small" style="margin:2px 0 0">Carte : ' + esc(x.carte || 'pas encore décidée') + (x.cote ? ' · ' + (x.cote === 'defense' ? 'DFMM en défense' : 'DFMM en attaque') : '') + '</p>'
+    + (x.note ? '<p class="small" style="margin:2px 0 0;color:#FF6B66">' + esc(x.note) + '</p>' : '') + '</div></div>').join('');
+  if (m.notes) h += '<p class="mute small">' + esc(m.notes) + '</p>';
+  h += '<div class="eq-carte"><div class="eq-ligne">' + eqLbl('Composition finale') + (m.composition_le ? eqTag('Publiée', 'g') : '') + '</div>'
+    + (m.composition_le ? eqGroupes(m.composition, x => x.pseudo) + '<p class="mute small" style="margin:0">Choisie par Katana' + (commence ? '.' : ', modifiable jusqu’au début du match.') + ' Les retenus et les remplaçants inscrits sur le site sont prévenus (notification).</p>'
+      : '<p class="mute small" style="margin:0">Pas encore choisie. Elle sera visible ici par tout le monde, avec ses squads.</p>')
+    + (adm && !commence && m.statut === 'prevu' ? '<a class="btn" href="#equipe-composition-' + m.id + '">' + (m.composition_le ? 'Modifier la composition finale' : 'Choisir la composition finale') + '</a>' : '') + '</div>';
+  if (cmd) h += (!commence && m.statut === 'prevu' ? '<a class="btn" href="#equipe-selection-' + m.id + '">Joueurs à sélectionner</a>' : '') + '<a class="btn-contour" href="#equipe-propositions-' + m.id + '">Propositions des commandants · ' + np + '</a>';
+  if (adm) h += '<a class="btn-contour" href="#equipe-saisie-match-' + m.id + '">Modifier le match</a>';
+  return h;
+}
+// Sélection : proposition d'un commandant (finale = false) ou composition finale de Katana (finale = true).
+function eqInitSel(m, finale, depuis) {
+  const cle = (finale ? 'f' : 'p') + m.id;
+  if (EQ.sel && EQ.sel.cle === cle && !depuis) return EQ.sel;
+  const ch = {}; let com = '';
+  let src = depuis || null;
+  if (!src && finale) src = m.composition;
+  if (!src && !finale && EQ.cmd) { const p = EQ.cmd.propositions.find(x => String(x.match_id) === String(m.id) && x.moi); if (p) { src = p.joueurs; com = p.commentaire || ''; } }
+  (src || []).forEach(x => { if (x.joueur_id && eqJoueur(x.joueur_id) && !eqJoueur(x.joueur_id).ancien) ch[x.joueur_id] = { role: x.role, squad: x.squad || null }; });
+  EQ.sel = { cle, ch, com, filtre: 'tout' };
+  return EQ.sel;
+}
+function eqVueSelection(id, finale) {
+  const m = eqMatch(id); if (!m) return note('Match introuvable.', 'a');
+  if (finale ? !eqAdmin() : !eqCmd()) return note(finale ? 'Réservé à Katana.' : 'Réservé aux commandants.', 'a');
+  if (eqCommence(m) || m.statut !== 'prevu') return note('Le match a commencé ou il est annulé : la sélection est fermée.', 'a');
+  const S = eqInitSel(m, finale), act = EQ.pub.joueurs.filter(j => !j.ancien), nb = Object.keys(S.ch).length;
+  const nSq = code => Object.values(S.ch).filter(x => x.role === 'retenu' && x.squad === code).length;
+  const l = act.filter(j => S.filtre === 'tout' || j.categories.indexOf(S.filtre) >= 0);
+  const chip = (k, lab, n) => '<button type="button" class="eq-chip' + (S.filtre === k ? ' on' : '') + '" data-act="eq-sel-filtre" data-f="' + esc(k) + '">' + esc(lab) + ' · ' + n + '</button>';
+  const bt = (j, q, on, plein) => '<button type="button" class="eq-sq' + (on ? ' on' : '') + '" data-act="eq-sel-squad" data-id="' + j.id + '" data-sq="' + q.code + '"' + (plein && !on ? ' disabled' : '')
+    + ' style="--c:' + q.c + ';--t:' + q.t + '" aria-label="' + esc(q === EQ_REMP ? 'Remplaçant' : 'Squad ' + q.code + ' ' + q.nom) + '" aria-pressed="' + on + '">' + esc(q.code) + '</button>';
+  return '<div class="eq-tete">' + eqTag(finale ? 'Katana seul' : 'Commandants seulement', finale ? 'r' : 'g') + '<h1 class="eq-h1">' + (finale ? 'Composition finale' : 'Joueurs à sélectionner') + '</h1><p class="mute">' + esc(eqTitre(m) + ' · ' + eqQuand(m.debut)) + '</p></div>'
+    + '<div class="eq-carte eq-ligne"><b id="eq-nbsel">' + nb + ' joueur' + (nb > 1 ? 's' : '') + ' choisi' + (nb > 1 ? 's' : '') + '</b>' + (finale && EQ.cmd && EQ.cmd.propositions.some(p => String(p.match_id) === String(m.id)) ? '<a class="small" href="#equipe-propositions-' + m.id + '">Voir les propositions</a>' : '') + '</div>'
+    + '<div class="eq-chips">' + chip('tout', 'Tout', act.length) + EQ_CATS.map(c => chip(c, c, act.filter(j => j.categories.indexOf(c) >= 0).length)).join('') + '</div>'
+    + '<p class="mute small" style="margin:0">Coche les joueurs. Squad (facultatif) : 4 joueurs maximum par squad, de Ar à Eb. Une squad pleine ne peut plus être choisie. « Remp. » = remplaçant (sans maximum).</p>'
+    + '<div class="eq-chips">' + EQ_SQ.map(q => '<span class="eq-leg" style="border-color:' + q.c + ';color:' + q.c + '">' + q.code + ' · ' + q.nom + ' ' + nSq(q.code) + '/4</span>').join('') + '<span class="eq-leg" style="border-color:' + EQ_REMP.c + ';color:' + EQ_REMP.c + '">Remp. ' + Object.values(S.ch).filter(x => x.role === 'remplacant').length + '</span></div>'
+    + '<div class="eq-carte eq-liste">' + (l.length ? l.map(j => {
+      const c = S.ch[j.id];
+      return '<div class="eq-sel"><button type="button" class="eq-case' + (c ? ' on' : '') + '" data-act="eq-sel-cocher" data-id="' + j.id + '" aria-label="Choisir ' + esc(j.pseudo) + '" aria-pressed="' + !!c + '">' + (c ? '✓' : '') + '</button>'
+        + '<div class="eq-sel-c"><div><b>' + esc(j.pseudo) + '</b><p class="mute" style="margin:0;font-size:12px">' + esc(j.categories.join(' · ') || '—') + '</p></div>'
+        + (c ? '<div class="eq-chips">' + EQ_SQ.map(q => bt(j, q, c.role === 'retenu' && c.squad === q.code, nSq(q.code) >= 4)).join('') + bt(j, EQ_REMP, c.role === 'remplacant', false) + '</div>' : '') + '</div></div>';
+    }).join('') : '<p class="mute">Aucun joueur dans l’équipe pour le moment.</p>') + '</div>'
+    + (finale ? '' : '<label class="lab" for="eq-com">Commentaire (facultatif)</label><input id="eq-com" type="text" maxlength="300" value="' + esc(S.com) + '" placeholder="Pourquoi ces choix…">')
+    + '<button class="btn" type="button" data-act="eq-sel-envoyer" data-id="' + m.id + '" data-finale="' + (finale ? 1 : 0) + '">' + (finale ? 'Publier la composition finale' : 'Envoyer ma proposition') + '</button>'
+    + (finale ? '<p class="mute small">La composition devient visible par tout le monde. Les retenus et les remplaçants inscrits sur le site sont prévenus ; ensuite, seuls ceux dont la place change sont prévenus.</p>' : '<p class="mute small">Ta proposition est vue par Katana et les autres commandants. Une nouvelle proposition remplace la tienne.</p>');
+}
+function eqVuePropositions(id) {
+  const m = eqMatch(id); if (!m) return note('Match introuvable.', 'a');
+  if (!eqCmd()) return note('Réservé aux commandants.', 'a');
+  const l = EQ.cmd ? EQ.cmd.propositions.filter(p => String(p.match_id) === String(id)) : [], adm = eqAdmin();
+  const nom = x => { const j = eqJoueur(x.joueur_id); return j ? j.pseudo : 'joueur retiré'; };
+  return '<div class="eq-tete">' + eqTag('Commandants seulement', 'g') + '<h1 class="eq-h1">Propositions</h1><p class="mute">' + esc(eqTitre(m)) + ' · chaque commandant propose, Katana décide.</p></div>'
+    + (l.length ? l.map(p => '<div class="eq-carte"><div class="eq-ligne"><b>' + esc(p.auteur_nom) + (p.moi ? ' (toi)' : '') + '</b><span class="mute small">' + esc(fDT(eqLoc(p.cree_le))) + '</span></div>'
+      + eqGroupes(p.joueurs, nom) + (p.commentaire ? '<p class="mute small" style="margin:0">' + esc(p.commentaire) + '</p>' : '')
+      + (adm && !eqCommence(m) ? '<button class="btn-contour" type="button" data-act="eq-partir-prop" data-id="' + p.id + '" data-m="' + m.id + '">Choisir comme composition finale</button>' : '') + '</div>').join('')
+      : '<p class="mute">Aucune proposition pour le moment.</p>')
+    + '<p class="mute small">Les boutons « Choisir » sont visibles seulement par Katana. La composition choisie devient visible par tout le monde.</p>';
+}
+function eqVueRejoindre() {
+  const P = EQ.pub, mo = EQ.moi, c = mo && mo.chiffres, minM = c ? c.min_matchs : (PARAM.equipe_min_matchs == null ? 5 : PARAM.equipe_min_matchs), pct = c ? c.top_pct : (PARAM.equipe_top_pct == null ? 25 : PARAM.equipe_top_pct);
+  let h = '<div class="eq-tete">' + eqTag('Équipe nationale', 'r') + '<h1 class="eq-h1">Rejoindre l’équipe nationale</h1><p class="mute">Pas de nouvelle sélection officielle. Celui qui veut entrer joue la LEAGUE UV et montre son niveau.</p></div>'
+    + '<div class="eq-carte">' + eqLbl('Les 2 conditions')
+    + '<div class="eq-cond"><span class="eq-tag g">1</span><p style="margin:0"><b>Au moins ' + esc(String(minM)) + ' matchs validés</b> dans la LEAGUE UV (saison en cours).</p></div>'
+    + '<div class="eq-cond"><span class="eq-tag g">2</span><p style="margin:0"><b>Faire partie des meilleurs ' + esc(String(pct)) + ' %</b> dans au moins une statistique (moyenne par match) : éliminations, contribution médicale, ingénieur, objectifs, tactique… Un bon Medic ou un bon Driver compte autant qu’un bon tireur.</p></div></div>'
+    + '<div class="eq-carte">' + eqLbl('Ensuite') + '<p style="margin:0"><b>1.</b> Tu fais ta demande (bouton ci-dessous, ou Messenger).</p><p style="margin:0"><b>2.</b> Les commandants regardent ton niveau et te proposent.</p><p style="margin:0"><b>3.</b> Katana décide et crée ta fiche à partir de ton UID.</p>'
+    + '<p class="mute small" style="margin:0">Exception : Katana peut faire entrer un joueur qui ne joue pas la LEAGUE UV.</p></div>';
+  if (!P.moi.connecte) h += '<div class="eq-carte">' + eqLbl('Ta progression') + '<p style="margin:0"><a href="#compte">Connecte-toi</a> pour voir ta progression et faire ta demande.</p></div>';
+  else if (!mo || mo.etat === 'non_membre' || mo.etat === 'non_actif') h += '<div class="eq-carte">' + eqLbl('Ta progression') + '<p class="mute" style="margin:0">La demande est réservée aux membres actifs de la LEAGUE UV.</p></div>';
+  else if (mo.etat === 'dans_equipe') h += '<div class="eq-carte vert"><p style="margin:0" class="vert"><b>Tu fais partie de l’équipe nationale.</b></p></div>';
+  else {
+    const b = c.meilleure, d = mo.demande, ouverte = d && (d.statut === 'en_attente' || d.statut === 'proposee'), ok = c.ok_matchs && c.ok_stat;
+    h += '<div class="eq-carte">' + eqLbl('Ta progression')
+      + '<div class="eq-ligne"><span>Matchs validés</span><b class="' + (c.ok_matchs ? 'vert' : 'rouge-t') + '">' + c.matchs + ' sur ' + c.min_matchs + (c.ok_matchs ? ' ✓' : '') + '</b></div>'
+      + '<div class="eq-ligne"><span>' + esc(b ? b.nom : 'Meilleure statistique') + '</span><b class="' + (c.ok_stat ? 'vert' : 'rouge-t') + '">' + (b ? esc(b.rang + (b.rang === 1 ? 'er' : 'e') + ' sur ' + b.n) + (c.ok_stat ? ' · meilleurs ' + c.top_pct + ' % ✓' : '') : 'pas encore de match') + '</b></div>'
+      + '<p class="mute small" style="margin:0">Chiffres de la saison en cours, matchs validés seulement. Visible seulement par toi.</p></div>';
+    if (mo.etat === 'suspendu') h += note('Démarche impossible pendant une suspension.', 'a');
+    else if (ouverte) h += '<div class="eq-carte vert"><p style="margin:0" class="vert"><b>Demande envoyée</b> le ' + esc(fDT(eqLoc(d.cree_le))) + '.</p><p class="mute small" style="margin:4px 0 0">Katana et les commandants la voient. Tu seras prévenu de la réponse.</p></div>';
+    else {
+      if (d && d.statut === 'refusee') h += note('Ta dernière demande (' + fDc(eqLoc(d.cree_le)) + ') n’a pas été retenue' + (d.motif ? ' : ' + esc(d.motif) : '') + '. Tu peux redemander.', 'a');
+      h += ok ? '<button class="btn" type="button" data-act="eq-demander">Je veux rejoindre</button>'
+        : '<button class="btn" type="button" disabled>Je veux rejoindre</button><p class="mute small" style="margin:0">Le bouton s’ouvre quand les 2 conditions sont remplies.</p>';
+    }
+  }
+  h += '<div class="eq-carte">' + eqLbl('Pas de compte sur le site ?') + '<p style="margin:0">Écris à la page DFMM sur Messenger avec ton <b>UID</b> et ton pseudo.</p>'
+    + '<a class="btn-contour" href="' + esc(PAGE_DFMM) + '" target="_blank" rel="noopener">Écrire à la page DFMM</a></div>'
+    + '<div class="eq-carte">' + eqLbl('L’inscription sur le site est encouragée') + '<p style="margin:0">Elle te permet de jouer la LEAGUE UV, de suivre ta progression et de remplir tes disponibilités pour les matchs de l’équipe.</p>'
+    + '<p class="mute small" style="margin:0">Une fiche = un UID, c’est-à-dire un compte du jeu, pas une personne.</p>' + (P.moi.connecte ? '' : '<a class="btn-contour" href="#inscription">S’inscrire</a>') + '</div>';
+  return h;
+}
+const EQ_DEM_ETAT = { en_attente: ['En attente', ''], proposee: ['Proposée à Katana', 'vert'], acceptee: ['Acceptée', 'vert'], refusee: ['Refusée', 'rouge-t'] };
+function eqVueDemandes() {
+  if (!eqCmd()) return note('Réservé aux commandants et à Katana.', 'a');
+  const l = (EQ.cmd && EQ.cmd.demandes) || [], adm = eqAdmin();
+  const st = c => c && c.stat ? c.nom + ', ' + c.rang + (c.rang === 1 ? 'er' : 'e') + ' sur ' + c.n : 'aucune statistique';
+  return '<div class="eq-tete">' + eqTag('Commandants et Katana', 'g') + '<h1 class="eq-h1">Demandes pour rejoindre</h1><p class="mute">Les commandants proposent, Katana décide.</p></div>'
+    + (l.length ? l.map(d => {
+      const e = EQ_DEM_ETAT[d.statut] || [d.statut, ''], ouverte = d.statut === 'en_attente' || d.statut === 'proposee', cd = d.chiffres_demande || {}, ca = d.chiffres;
+      return '<div class="eq-carte"><div class="eq-ligne"><b>' + esc(d.nom_gamer) + (d.matricule ? ' · DFMM-' + d.matricule : '') + '</b>' + eqTag('Site') + '</div>'
+        + '<p class="mute small" style="margin:0">Demande du ' + esc(fDT(eqLoc(d.cree_le))) + ' : ' + cd.matchs + ' matchs validés · meilleure statistique : ' + esc(st(cd)) + '</p>'
+        + (ca ? '<p class="mute small" style="margin:0">Aujourd’hui : ' + ca.matchs + ' matchs validés · ' + esc(st(ca.meilleure ? { stat: 1, nom: ca.meilleure.nom, rang: ca.meilleure.rang, n: ca.meilleure.n } : null)) + '</p>' : '')
+        + '<p style="margin:0" class="' + e[1] + '"><b>' + esc(e[0]) + '</b>' + (d.proposee_par ? '<span class="mute small"> · par ' + esc(d.proposee_par) + '</span>' : '') + (d.motif ? '<span class="mute small"> · ' + esc(d.motif) + '</span>' : '') + '</p>'
+        + (!adm && d.statut === 'en_attente' ? '<button class="btn-contour" type="button" data-act="eq-proposer-dem" data-id="' + d.id + '">Proposer à Katana</button>' : '')
+        + (adm && ouverte ? '<div class="eq-2btn"><a class="btn" href="#equipe-ajout-d' + d.id + '">Accepter (UID)</a><button class="btn-contour" type="button" data-act="eq-refuser-dem" data-id="' + d.id + '">Refuser</button></div>' : '') + '</div>';
+    }).join('') : '<p class="mute">Aucune demande pour le moment.</p>')
+    + (adm ? '<p class="mute small">Accepter ouvre « Ajouter un joueur » : la fiche est créée à partir de l’UID de son compte (pseudo lu chez volsever). Demandes par Messenger : utilise directement « Ajouter un joueur ».</p>' : '')
+    + '<p class="mute small">Les demandes sont supprimées 6 mois après la décision.</p>';
+}
+function eqVueAjout(dem) {
+  if (!eqAdmin()) return note('Réservé à Katana.', 'a');
+  if (!EQ.ajout || EQ.ajout.dem !== dem) EQ.ajout = { dem, uid: '', pseudo: '', cats: [], err: '' };
+  const A = EQ.ajout, v = EQ.adm && EQ.adm.volsever;
+  return '<div class="eq-tete">' + eqTag('Katana seul', 'r') + '<h1 class="eq-h1">Ajouter un joueur</h1><p class="mute">Tape son UID : le site lit son pseudo chez volsever. Inscription sur le site facultative.' + (dem ? ' Demande pour rejoindre n° ' + esc(dem) + ' : UID de son compte.' : '') + '</p></div>'
+    + '<label class="lab" for="eq-uid">UID du joueur</label><input id="eq-uid" type="text" inputmode="numeric" autocomplete="off" value="' + esc(A.uid) + '" placeholder="UID (chiffres)">'
+    + '<button class="btn" type="button" data-act="eq-lire-uid">Lire le pseudo (volsever)</button>'
+    + (A.err ? '<p class="err" role="alert">' + esc(A.err) + '</p>' : '')
+    + (A.pseudo ? '<div class="eq-carte vert">' + eqLbl('Pseudo trouvé', 'g') + '<p class="eq-adv" style="font-size:24px">' + esc(A.pseudo) + '</p><p class="mute small" style="margin:0">Lu chez volsever à l’instant.</p></div>'
+      + eqLbl('Catégories') + '<div class="eq-chips">' + EQ_CATS.map(c => '<button type="button" class="eq-chip' + (A.cats.indexOf(c) >= 0 ? ' on' : '') + '" data-act="eq-ajout-cat" data-c="' + esc(c) + '" aria-pressed="' + (A.cats.indexOf(c) >= 0) + '">' + esc(c) + '</button>').join('') + '</div>'
+      + '<button class="btn" type="button" data-act="eq-ajouter">Ajouter à l’équipe</button>' : '')
+    + '<p class="mute small">Demandes volsever sur les dernières 24 heures : ' + esc(String(v ? v.jour : '—')) + ' sur ' + esc(String(v ? v.max_jour : 45)) + '. Pour environ 46 joueurs, la première saisie se fait sur 2 jours. Un ancien joueur qui revient : tape son UID, sa fiche est reprise.</p>';
+}
+async function eqPrefillDemande(dem) {
+  if (!EQ.ajout || EQ.ajout.dem !== dem || EQ.ajout.uid) return;
+  try { const u = await eqRpc('equipe_uid_demande', { p_demande: Number(dem) }); EQ.ajout.uid = u || ''; if (!u) EQ.ajout.err = 'Aucun compte de jeu trouvé pour ce membre.'; }
+  catch (e) { EQ.ajout.err = e.message; }
+  if (UI.vue === 'equipe') rendreEquipe();
+}
+function eqCartesConnues() {
+  const l = String(PARAM.cartes_matchs_libres || '').split(',').map(s => s.trim()).filter(Boolean);
+  return l.length ? l : L.CARTES.slice();
+}
+function eqLigneManche(x, i) {
+  const cartes = eqCartesConnues(), optC = v => '<option value="">Pas encore décidée</option>' + cartes.concat(v && cartes.indexOf(v) < 0 ? [v] : []).map(c => '<option' + (c === v ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  const l = x.debut ? eqLoc(x.debut) : '';
+  return '<fieldset class="eq-carte eq-man" data-i="' + i + '"><legend class="eq-lbl">Manche ' + (i + 1) + '</legend>'
+    + '<label class="lab" for="eq-mc-' + i + '">Carte</label><select id="eq-mc-' + i + '" class="eq-mc">' + optC(x.carte || '') + '</select>'
+    + '<label class="lab" for="eq-mo-' + i + '">Côté de DFMM</label><select id="eq-mo-' + i + '" class="eq-mo"><option value="">Pas encore connu</option><option value="defense"' + (x.cote === 'defense' ? ' selected' : '') + '>DFMM en défense</option><option value="attaque"' + (x.cote === 'attaque' ? ' selected' : '') + '>DFMM en attaque</option></select>'
+    + '<div class="grid-f"><div><label class="lab" for="eq-md-' + i + '">Date (facultatif)</label><input id="eq-md-' + i + '" class="eq-md" type="date" value="' + esc(l.slice(0, 10)) + '"></div><div><label class="lab" for="eq-mh-' + i + '">Heure (facultatif)</label><input id="eq-mh-' + i + '" class="eq-mh" type="time" value="' + esc(l.slice(11, 16)) + '"></div></div>'
+    + '<label class="lab" for="eq-mn-' + i + '">Note (facultatif)</label><input id="eq-mn-' + i + '" class="eq-mn" type="text" maxlength="120" value="' + esc(x.note || '') + '" placeholder="Exemple : 3e carte si 1-1"></fieldset>';
+}
+function eqVueSaisieMatch(id) {
+  if (!eqAdmin()) return note('Réservé à Katana.', 'a');
+  const m = id ? eqMatch(id) : null; if (id && !m) return note('Match introuvable.', 'a');
+  const loc = m ? eqLoc(m.debut) : '', man = m && m.manches.length ? m.manches : [{}, {}, {}];
+  return '<div class="eq-tete">' + eqTag('Katana seul', 'r') + '<h1 class="eq-h1">' + (m ? 'Modifier le match' : 'Ajouter un match ou un scrim') + '</h1><p class="mute">Visible par tout le monde dans l’onglet Équipe nationale. Heure de Madagascar.</p></div>'
+    + '<div class="eq-carte"><label class="lab" for="eq-type">Type</label><select id="eq-type"><option value="match">Match</option><option value="scrim"' + (m && m.type === 'scrim' ? ' selected' : '') + '>Scrim</option></select>'
+    + '<label class="lab" for="eq-adv">Adversaire</label><input id="eq-adv" type="text" maxlength="60" value="' + esc(m ? m.adversaire : '') + '" placeholder="Exemple : 7G">'
+    + '<label class="lab" for="eq-fmt">Format</label><input id="eq-fmt" type="text" maxlength="40" value="' + esc(m ? m.format : '') + '" placeholder="Exemple : Best of 3">'
+    + '<div class="grid-f"><div><label class="lab" for="eq-date">Date du match</label><input id="eq-date" type="date" value="' + esc(loc.slice(0, 10)) + '"></div><div><label class="lab" for="eq-heure">Heure du début</label><input id="eq-heure" type="time" value="' + esc(loc.slice(11, 16)) + '"></div></div>'
+    + '<label class="lab" for="eq-notes">Notes (facultatif)</label><input id="eq-notes" type="text" maxlength="300" value="' + esc(m && m.notes ? m.notes : '') + '" placeholder="Exemple : ordre des manches non fixé">'
+    + (m ? '<label class="lab" for="eq-statut">État</label><select id="eq-statut"><option value="prevu">Prévu</option><option value="annule"' + (m.statut === 'annule' ? ' selected' : '') + '>Annulé</option></select>' : '') + '</div>'
+    + '<div id="eq-manches">' + man.map(eqLigneManche).join('') + '</div>'
+    + '<div class="eq-2btn"><button class="btn-contour" type="button" data-act="eq-manche-plus">Ajouter une manche</button><button class="btn-contour" type="button" data-act="eq-manche-moins">Retirer la dernière</button></div>'
+    + '<div id="eq-err" class="err" role="alert"></div><button class="btn" type="button" data-act="eq-enregistrer-match" data-id="' + esc(id || '') + '">Enregistrer</button>'
+    + '<p class="mute small">La composition se ferme toute seule à l’heure du début. Une manche sans date ni heure se joue à la date et à l’heure du match.</p>';
+}
+function eqVueCommandants() {
+  if (!eqAdmin()) return note('Réservé à Katana.', 'a');
+  const l = (EQ.adm && EQ.adm.commandants) || [];
+  return '<div class="eq-tete">' + eqTag('Katana seul', 'r') + '<h1 class="eq-h1">Commandants</h1><p class="mute">Tu nommes les commandants (contact dans le jeu ou en privé). Ils voient les demandes pour rejoindre et proposent des compositions. Ce sont des membres du site.</p></div>'
+    + '<div class="eq-carte">' + (l.length ? l.map(c => '<div class="eq-ligne eq-li"><span><b>' + esc(c.nom_gamer) + '</b><span class="mute small"> · DFMM-' + esc(c.matricule) + (c.statut !== 'actif' ? ' · pas actif (sans accès)' : '') + '</span></span><button class="btn-contour sm" type="button" data-act="eq-retirer-cmd" data-id="' + c.membre_id + '">Retirer</button></div>').join('')
+      : '<p class="mute" style="margin:0">Aucun commandant pour le moment : tu es le seul.</p>') + '</div>'
+    + '<label class="lab" for="eq-mat">Nommer un commandant : matricule du membre (le nombre après DFMM-)</label><input id="eq-mat" type="number" inputmode="numeric" min="1" placeholder="Exemple : 12">'
+    + '<button class="btn" type="button" data-act="eq-nommer-cmd">Nommer commandant</button><p class="mute small">Le membre est prévenu par une notification.</p>';
+}
+
+// ---- Actions ----
+const eqAgir = async (fn, ok) => { try { const r = await fn(); if (ok) toast(ok); return r == null ? true : r; } catch (e) { toast('Erreur : ' + ((e && e.message) || e), true); return false; } };
+ACTIONS['eq-filtre'] = b => { EQ.filtre = b.dataset.f; EQ.focusQ = false; if (UI.eqSous === 'joueurs') rendreEquipe(); else location.hash = '#equipe-joueurs'; };
+ACTIONS['eq-sel-filtre'] = b => { if (EQ.sel) EQ.sel.filtre = b.dataset.f; rendreEquipe(); };
+ACTIONS['eq-sel-cocher'] = b => { const S = EQ.sel; if (!S) return; const id = b.dataset.id; if (S.ch[id]) delete S.ch[id]; else S.ch[id] = { role: 'retenu', squad: null }; eqGarderCom(); rendreEquipe(); };
+ACTIONS['eq-sel-squad'] = b => {
+  const S = EQ.sel; if (!S || !S.ch[b.dataset.id]) return; const c = S.ch[b.dataset.id], sq = b.dataset.sq;
+  if (sq === 'Remp.') { if (c.role === 'remplacant') { c.role = 'retenu'; } else { c.role = 'remplacant'; c.squad = null; } }
+  else if (c.role === 'retenu' && c.squad === sq) c.squad = null;
+  else { if (Object.values(S.ch).filter(x => x.role === 'retenu' && x.squad === sq).length >= 4) { toast('La squad ' + sq + ' a déjà 4 joueurs.', true); return; } c.role = 'retenu'; c.squad = sq; }
+  eqGarderCom(); rendreEquipe();
+};
+function eqGarderCom() { const c = $('#eq-com'); if (c && EQ.sel) EQ.sel.com = c.value; }
+ACTIONS['eq-sel-envoyer'] = async b => {
+  const S = EQ.sel; if (!S) return; eqGarderCom();
+  const liste = Object.keys(S.ch).map(k => ({ joueur_id: Number(k), role: S.ch[k].role, squad: S.ch[k].squad }));
+  if (!liste.length) { toast('Choisis au moins un joueur.', true); return; }
+  const id = Number(b.dataset.id), finale = b.dataset.finale === '1', m = eqMatch(id);
+  if (finale) {
+    modal('Publier la composition finale', '<p>' + esc(eqTitre(m)) + ' · ' + esc(eqQuand(m.debut)) + '</p>' + eqGroupes(liste, x => (eqJoueur(x.joueur_id) || {}).pseudo || '')
+      + note('Elle devient visible par tout le monde. Les retenus et les remplaçants inscrits sur le site reçoivent une notification.', 'a'),
+      [{ label: 'Annuler', cls: 'ghost' }, { label: 'Publier', onClick: async () => { const ok = await eqAgir(() => eqRpc('equipe_publier_composition', { p_match: id, p_joueurs: liste }), 'Composition finale publiée.'); if (ok) { EQ.sel = null; location.hash = '#equipe-match-' + id; eqRecharger(); } return ok; } }]);
+    return;
+  }
+  b.disabled = true;
+  const ok = await eqAgir(() => eqRpc('equipe_enregistrer_proposition', { p_match: id, p_joueurs: liste, p_commentaire: S.com || null }), 'Proposition envoyée.');
+  b.disabled = false;
+  if (ok) { EQ.sel = null; location.hash = '#equipe-propositions-' + id; eqRecharger(); }
+};
+ACTIONS['eq-partir-prop'] = b => {
+  const p = EQ.cmd && EQ.cmd.propositions.find(x => String(x.id) === b.dataset.id), m = eqMatch(b.dataset.m); if (!p || !m) return;
+  eqInitSel(m, true, p.joueurs); location.hash = '#equipe-composition-' + m.id;
+  toast('Composition préparée à partir de la proposition de ' + p.auteur_nom + ' : vérifie, puis publie.');
+};
+ACTIONS['eq-demander'] = async b => {
+  b.disabled = true;
+  const ok = await eqAgir(() => eqRpc('equipe_demander'), 'Demande envoyée. Tu seras prévenu de la réponse.');
+  b.disabled = false; if (ok) eqRecharger();
+};
+ACTIONS['eq-proposer-dem'] = async b => { if (await eqAgir(() => eqRpc('equipe_proposer_demande', { p_demande: Number(b.dataset.id) }), 'Demande proposée à Katana.')) eqRecharger(); };
+ACTIONS['eq-refuser-dem'] = b => {
+  const id = Number(b.dataset.id);
+  modal('Refuser la demande', '<p class="mute small">Le joueur est prévenu par une notification, avec le motif s’il est rempli.</p><label class="lab" for="eq-motif">Motif (facultatif)</label><input id="eq-motif" type="text" maxlength="300">',
+    [{ label: 'Annuler', cls: 'ghost' }, { label: 'Refuser', cls: 'danger', onClick: async () => { const ok = await eqAgir(() => eqRpc('equipe_refuser_demande', { p_demande: id, p_motif: ($('#eq-motif') || {}).value || null }), 'Demande refusée.'); if (ok) eqRecharger(); return ok; } }]);
+};
+ACTIONS['eq-lire-uid'] = async b => {
+  const A = EQ.ajout; if (!A) return;
+  A.uid = (($('#eq-uid') || {}).value || '').replace(/\s/g, ''); A.err = ''; A.pseudo = '';
+  if (!/^\d{5,25}$/.test(A.uid)) { A.err = 'UID invalide : il ne contient que des chiffres (de 5 à 25).'; rendreEquipe(); return; }
+  b.disabled = true; b.textContent = 'Lecture chez volsever…';
+  try {
+    const { data, error } = await SB.functions.invoke('equipe-pseudos', { body: { lire_uid: A.uid } });
+    if (error) throw new Error((data && data.erreur) || error.message || 'fonction indisponible');
+    if (data && data.erreur) throw new Error(data.erreur);
+    if (data.resultat === 'trouve') A.pseudo = data.pseudo;
+    else A.err = data.resultat === 'introuvable' ? 'UID inconnu chez volsever : vérifie les chiffres.' : data.resultat === 'quota' ? 'Limite des demandes volsever atteinte : réessaie plus tard (dans une minute, ou demain si les 45 demandes du jour sont utilisées).' : 'volsever ne répond pas pour le moment : réessaie plus tard.';
+  } catch (e) { A.err = 'Lecture impossible : ' + e.message; }
+  try { EQ.adm = await eqRpc('equipe_admin'); } catch (e) { /* compteur seulement */ }
+  rendreEquipe();
+};
+ACTIONS['eq-ajout-cat'] = b => { const A = EQ.ajout; if (!A) return; const c = b.dataset.c, i = A.cats.indexOf(c); if (i >= 0) A.cats.splice(i, 1); else A.cats.push(c); rendreEquipe(); };
+ACTIONS['eq-ajouter'] = async b => {
+  const A = EQ.ajout; if (!A || !A.pseudo) return;
+  b.disabled = true;
+  const id = await eqAgir(() => eqRpc('equipe_ajouter_joueur', { p_uid: A.uid, p_pseudo: A.pseudo, p_categories: A.cats, p_demande: A.dem ? Number(A.dem) : null }), A.pseudo + ' est ajouté à l’équipe.');
+  b.disabled = false;
+  if (id) { EQ.ajout = null; location.hash = '#equipe-joueur-' + id; eqRecharger(); }
+};
+ACTIONS['eq-maj-pseudos'] = async b => {
+  b.disabled = true; b.textContent = 'Lecture chez volsever…';
+  try {
+    const { data, error } = await SB.functions.invoke('equipe-pseudos', { body: { mettre_a_jour: true } });
+    if (error) throw new Error((data && data.erreur) || error.message || 'fonction indisponible');
+    if (data && data.erreur) throw new Error(data.erreur);
+    toast(data.relus + ' pseudo(s) relu(s), ' + data.changes + ' changé(s).' + (data.erreurs ? ' ' + data.erreurs + ' sans réponse.' : '') + (data.restants ? ' Reste ' + data.restants + ' : relance dans une minute (limite volsever).' : ''), !!data.quota && !data.relus);
+  } catch (e) { toast('Mise à jour impossible : ' + e.message, true); }
+  eqRecharger();
+};
+ACTIONS['eq-manche-plus'] = () => {
+  const z = $('#eq-manches'); if (!z) return; const n = $$('.eq-man', z).length; if (n >= 9) { toast('9 manches au plus.', true); return; }
+  z.insertAdjacentHTML('beforeend', eqLigneManche({}, n));
+};
+ACTIONS['eq-manche-moins'] = () => { const l = $$('#eq-manches .eq-man'); if (l.length) l[l.length - 1].remove(); };
+ACTIONS['eq-enregistrer-match'] = async b => {
+  const err = $('#eq-err'); err.textContent = '';
+  const d = v('eq-date'), hh = v('eq-heure');
+  if (!d || !hh) { err.textContent = 'Date et heure du match obligatoires.'; return; }
+  const manches = $$('#eq-manches .eq-man').map(f => {
+    const md = $('.eq-md', f).value, mh = $('.eq-mh', f).value;
+    return { carte: $('.eq-mc', f).value || null, cote: $('.eq-mo', f).value || null, debut: mh ? locISO((md || d) + 'T' + mh) : null, note: $('.eq-mn', f).value.trim() || null };
+  });
+  const p = { id: b.dataset.id ? Number(b.dataset.id) : null, type: v('eq-type'), adversaire: v('eq-adv'), format: v('eq-fmt'), debut: locISO(d + 'T' + hh), notes: v('eq-notes') || null, manches, statut: $('#eq-statut') ? v('eq-statut') : 'prevu' };
+  b.disabled = true;
+  const id = await eqAgir(() => eqRpc('equipe_enregistrer_match', { p }), 'Match enregistré.');
+  b.disabled = false;
+  if (id) { location.hash = '#equipe-match-' + id; eqRecharger(); }
+};
+ACTIONS['eq-nommer-cmd'] = async () => {
+  const n = Number(v('eq-mat')); if (!n) { toast('Indique le matricule (le nombre après DFMM-).', true); return; }
+  if (await eqAgir(() => eqRpc('equipe_nommer_commandant', { p_matricule: n }), 'Commandant nommé et prévenu.')) eqRecharger();
+};
+ACTIONS['eq-retirer-cmd'] = b => {
+  modal('Retirer le rôle de commandant', '<p>Le membre ne verra plus les demandes ni les propositions.</p>', [{ label: 'Annuler', cls: 'ghost' }, { label: 'Retirer', cls: 'danger', onClick: async () => { const ok = await eqAgir(() => eqRpc('equipe_retirer_commandant', { p_membre: Number(b.dataset.id) }), 'Rôle retiré.'); if (ok) eqRecharger(); return ok; } }]);
+};
+ACTIONS['eq-modifier-joueur'] = b => {
+  const j = eqJoueur(b.dataset.id); if (!j) return;
+  modal('Modifier · ' + j.pseudo, '<p class="lab">Catégories</p><div class="eq-chips">' + EQ_CATS.map(c => '<label class="coche"><input type="checkbox" name="eq-mcat" value="' + esc(c) + '"' + (j.categories.indexOf(c) >= 0 ? ' checked' : '') + '><span>' + esc(c) + '</span></label>').join('') + '</div>'
+    + '<label class="coche" style="margin-top:10px"><input type="checkbox" id="eq-anc"' + (j.ancien ? ' checked' : '') + '><span>Ancien joueur (a quitté l’équipe : la fiche reste, marquée « ancien joueur »)</span></label>',
+    [{ label: 'Annuler', cls: 'ghost' }, { label: 'Enregistrer', onClick: async () => {
+      const cats = $$('input[name="eq-mcat"]:checked').map(x => x.value);
+      const ok = await eqAgir(() => eqRpc('equipe_modifier_joueur', { p_id: j.id, p_categories: cats, p_ancien: $('#eq-anc').checked }), 'Fiche modifiée.'); if (ok) eqRecharger(); return ok; } }]);
+};
+ACTIONS['eq-supprimer-joueur'] = b => {
+  const j = eqJoueur(b.dataset.id); if (!j) return;
+  modal('Supprimer la fiche · ' + j.pseudo, note('Seulement si le joueur le demande (chapitre 13). La fiche et son UID sont supprimés ; son pseudo reste dans les compositions des matchs déjà joués. Pour un joueur qui quitte l’équipe, utilise plutôt « Modifier » > « Ancien joueur ».', 'r')
+    + '<label class="lab" for="eq-sup-m">Motif (obligatoire)</label><input id="eq-sup-m" type="text" maxlength="300" placeholder="Exemple : demande du joueur par Messenger le …">',
+    [{ label: 'Annuler', cls: 'ghost' }, { label: 'Supprimer', cls: 'danger', onClick: async () => { const ok = await eqAgir(() => eqRpc('equipe_supprimer_joueur', { p_id: j.id, p_motif: v('eq-sup-m') }), 'Fiche supprimée.'); if (ok) { location.hash = '#equipe-joueurs'; eqRecharger(); } return ok; } }]);
+};
+document.addEventListener('input', e => {
+  if (e.target.id === 'eq-q') { EQ.q = e.target.value; const z = $('#eq-liste'); if (z) z.innerHTML = eqListeHtml(); const n = $('#eq-nb'); if (n) n.textContent = n.textContent.replace(/· \d+ joueurs/, '· ' + eqListeFiltree().length + ' joueurs'); }
+  if (e.target.id === 'eq-com' && EQ.sel) EQ.sel.com = e.target.value;
+});
 
 demarrer();
 })();
