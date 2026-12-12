@@ -1,0 +1,95 @@
+// Imitation en mémoire des fonctions de l'équipe nationale (migration 0034), pour tests/e2e/equipe.e2e.js.
+// Rôle imité (stockage du navigateur) : « faux-visiteur » (personne), « faux-membre » (membre, window.FAUX_MOI),
+// « faux-cmd » avec « faux-membre » (commandant), rien (Katana, administrateur). Aucune donnée réelle.
+(function () {
+  const DB = window.FAUSSE_BASE;
+  if (window.ETAT_EQUIPE) Object.assign(DB, window.ETAT_EQUIPE);   // état gardé par le test d'une fenêtre à l'autre
+  const iso = () => new Date().toISOString();
+  let seq = 5000;
+  const T = k => (DB[k] = DB[k] || []);
+  const role = () => localStorage.getItem('faux-visiteur') ? 'visiteur' : localStorage.getItem('faux-membre') ? (localStorage.getItem('faux-cmd') ? 'cmd' : 'membre') : 'admin';
+  const moiId = () => window.FAUX_MOI || 1;
+  const membreDuUid = uid => { const c = DB.comptes_jeu.find(x => x.uid === uid); const m = c && DB.membres.find(x => x.id === c.membre_id && x.statut === 'actif'); return m ? m.id : null; };
+  const exiger = (ok, msg) => { if (!ok) throw new Error(msg); };
+  const chiffres = () => window.FAUX_CHIFFRES || { matchs: 2, min_matchs: 5, top_pct: 25, ok_matchs: false, ok_stat: false, meilleure: { stat: 'med', nom: 'Contribution médicale', rang: 4, n: 10, top: false } };
+  const controle = l => {
+    exiger(Array.isArray(l) && l.length, 'Choisis au moins un joueur.');
+    const n = {}; l.forEach(x => { if (x.squad) n[x.squad] = (n[x.squad] || 0) + 1; });
+    exiger(Object.values(n).every(v => v <= 4), 'Une squad a plus de 4 joueurs.');
+    return l.map(x => ({ joueur_id: x.joueur_id, role: x.role, squad: x.role === 'remplacant' ? null : x.squad || null }));
+  };
+  window.FAUX_RPC = {
+    equipe_publique: () => ({
+      maintenant: iso(),
+      moi: { connecte: role() !== 'visiteur', admin: role() === 'admin', commandant: role() === 'admin' || role() === 'cmd', joueur_id: null },
+      joueurs: T('equipe_joueurs').map(j => ({ id: j.id, pseudo: j.pseudo, categories: j.categories, ancien: !!j.ancien, entree_le: j.entree_le, inscrit: !!membreDuUid(j.uid) }))
+        .sort((a, b) => a.pseudo.toLowerCase().localeCompare(b.pseudo.toLowerCase())),
+      matchs: T('equipe_matchs').slice().sort((a, b) => a.debut.localeCompare(b.debut)).map(m => Object.assign({}, m, {
+        composition: T('equipe_compositions').filter(c => c.match_id === m.id).map(c => { const j = T('equipe_joueurs').find(x => x.id === c.joueur_id); return { joueur_id: c.joueur_id, pseudo: j ? j.pseudo : c.pseudo, role: c.role, squad: c.squad }; }) }))
+    }),
+    equipe_mes_chiffres: () => {
+      const d = T('equipe_demandes').filter(x => x.membre_id === moiId()).pop();
+      return { etat: 'membre', chiffres: chiffres(), demande: d ? { statut: d.statut, cree_le: d.cree_le, decidee_le: d.decidee_le || null, motif: d.motif || null } : null };
+    },
+    equipe_demander: () => {
+      const c = chiffres(); exiger(c.ok_matchs && c.ok_stat, 'Les 2 conditions ne sont pas encore remplies.');
+      const id = ++seq; T('equipe_demandes').push({ id, membre_id: moiId(), cree_le: iso(), statut: 'en_attente', matchs_valides: c.matchs, meilleure_stat: c.meilleure.stat, meilleur_rang: c.meilleure.rang, nb_joueurs: c.meilleure.n }); return id;
+    },
+    equipe_espace_commandants: () => {
+      exiger(role() === 'admin' || role() === 'cmd', 'Réservé aux commandants.');
+      return {
+        demandes: T('equipe_demandes').map(d => { const m = DB.membres.find(x => x.id === d.membre_id); return { id: d.id, nom_gamer: m.nom_gamer, matricule: m.matricule, cree_le: d.cree_le, statut: d.statut, proposee_par: d.proposee_par || null, decidee_le: d.decidee_le || null, motif: d.motif || null,
+          chiffres_demande: { matchs: d.matchs_valides, stat: d.meilleure_stat, nom: 'Contribution médicale', rang: d.meilleur_rang, n: d.nb_joueurs }, chiffres: d.statut === 'en_attente' || d.statut === 'proposee' ? chiffres() : null }; }),
+        propositions: T('equipe_propositions').map(p => Object.assign({}, p, { moi: p.auteur === role() }))
+      };
+    },
+    equipe_proposer_demande: p => { const d = T('equipe_demandes').find(x => x.id === p.p_demande); exiger(d && d.statut === 'en_attente', 'Demande introuvable ou déjà traitée.'); d.statut = 'proposee'; d.proposee_par = 'Faux 2'; return null; },
+    equipe_enregistrer_proposition: p => {
+      exiger(role() === 'admin' || role() === 'cmd', 'Réservé aux commandants.');
+      const l = controle(p.p_joueurs), P = T('equipe_propositions'), x = P.find(y => y.match_id === p.p_match && y.auteur === role());
+      if (x) Object.assign(x, { joueurs: l, commentaire: p.p_commentaire || null, cree_le: iso() });
+      else P.push({ id: ++seq, match_id: p.p_match, auteur: role(), auteur_nom: role() === 'admin' ? 'Katana' : 'Faux 2', joueurs: l, commentaire: p.p_commentaire || null, cree_le: iso() });
+      return null;
+    },
+    equipe_admin: () => {
+      exiger(role() === 'admin', 'Réservé à l’administrateur.');
+      return { joueurs: T('equipe_joueurs').map(j => ({ id: j.id, uid: j.uid, pseudo: j.pseudo, pseudo_lu_le: j.pseudo_lu_le || null, membre_id: membreDuUid(j.uid) })),
+        commandants: T('equipe_commandants').map(c => { const m = DB.membres.find(x => x.id === c.membre_id); return { membre_id: m.id, matricule: m.matricule, nom_gamer: m.nom_gamer, statut: m.statut, nomme_le: c.nomme_le }; }),
+        volsever: { max_jour: 45, jour: T('volsever_appels').length } };
+    },
+    equipe_uid_demande: p => { const d = T('equipe_demandes').find(x => x.id === p.p_demande); const c = d && DB.comptes_jeu.find(x => x.membre_id === d.membre_id); return c ? c.uid : null; },
+    equipe_ajouter_joueur: p => {
+      exiger(/^\d{5,25}$/.test(p.p_uid), 'UID invalide.'); exiger(!T('equipe_joueurs').some(j => j.uid === p.p_uid && !j.ancien), 'Ce joueur est déjà dans l’équipe.');
+      const id = ++seq; T('equipe_joueurs').push({ id, uid: p.p_uid, pseudo: p.p_pseudo, categories: p.p_categories || [], ancien: false, entree_le: iso().slice(0, 10), pseudo_lu_le: iso() });
+      if (p.p_demande) { const d = T('equipe_demandes').find(x => x.id === p.p_demande); d.statut = 'acceptee'; d.decidee_le = iso(); }
+      return id;
+    },
+    equipe_modifier_joueur: p => { const j = T('equipe_joueurs').find(x => x.id === p.p_id); j.categories = p.p_categories; j.ancien = p.p_ancien; return null; },
+    equipe_supprimer_joueur: p => { exiger(p.p_motif, 'Le motif est obligatoire.'); DB.equipe_joueurs = T('equipe_joueurs').filter(x => x.id !== p.p_id); return null; },
+    equipe_refuser_demande: p => { const d = T('equipe_demandes').find(x => x.id === p.p_demande); d.statut = 'refusee'; d.motif = p.p_motif; d.decidee_le = iso(); return null; },
+    equipe_nommer_commandant: p => { const m = DB.membres.find(x => x.matricule === p.p_matricule); exiger(m, 'Membre introuvable.'); T('equipe_commandants').push({ membre_id: m.id, nomme_le: iso() }); return null; },
+    equipe_retirer_commandant: p => { DB.equipe_commandants = T('equipe_commandants').filter(x => x.membre_id !== p.p_membre); return null; },
+    equipe_enregistrer_match: p => {
+      p = p.p; exiger(p.adversaire && p.format && p.debut, 'Champs obligatoires.');
+      const M = T('equipe_matchs'), v = { type: p.type, adversaire: p.adversaire, format: p.format, debut: new Date(p.debut).toISOString(), notes: p.notes, statut: p.statut || 'prevu',
+        manches: (p.manches || []).map((x, i) => Object.assign({ n: i + 1 }, x)) };
+      if (p.id) { Object.assign(M.find(x => x.id === p.id), v); return p.id; }
+      const id = ++seq; M.push(Object.assign({ id, composition_le: null }, v)); return id;
+    },
+    equipe_publier_composition: p => {
+      exiger(role() === 'admin', 'Réservé à l’administrateur.');
+      const m = T('equipe_matchs').find(x => x.id === p.p_match); exiger(new Date(m.debut) > new Date(), 'Le match a commencé.');
+      const l = controle(p.p_joueurs);
+      DB.equipe_compositions = T('equipe_compositions').filter(c => c.match_id !== m.id).concat(l.map(x => ({ match_id: m.id, joueur_id: x.joueur_id, pseudo: T('equipe_joueurs').find(j => j.id === x.joueur_id).pseudo, role: x.role, squad: x.squad })));
+      m.composition_le = iso(); return null;
+    }
+  };
+  window.FAUX_INVOKE = async (nom, o) => {
+    if (nom !== 'equipe-pseudos') return { data: null, error: null };
+    const b = (o && o.body) || {};
+    T('volsever_appels').push({ id: ++seq });
+    if (b.lire_uid) return { data: b.lire_uid === '11111' ? { resultat: 'introuvable', pseudo: null } : { resultat: 'trouve', pseudo: 'NouveauJoueur' }, error: null };
+    if (b.mettre_a_jour) return { data: { relus: 3, changes: 1, erreurs: 0, quota: false, restants: 0 }, error: null };
+    return { data: { erreur: 'Demande inconnue.' }, error: null };
+  };
+})();

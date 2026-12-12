@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LEAGUE UV — Victory Unite (DFMM)</title>
+<title>DFMM Community — Delta Force Mobile Madagascar</title>
 <meta name="theme-color" content="#080A0A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icone-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <!-- Aperçu du lien sur Facebook, Messenger et ailleurs (audit du 23/11/2026) ; image faite à partir du logo officiel -->
-<meta name="description" content="LEAGUE UV — Victory Unite : la compétition communautaire individuelle et saisonnière des joueurs malgaches de Delta Force Mobile, organisée par DFMM.">
+<meta name="description" content="DFMM Community : la communauté des joueurs malgaches de Delta Force Mobile. LEAGUE UV, équipe nationale, rendez-vous et rencontres.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="DFMM — DELTA FORCE MOBILE MADAGASCAR">
-<meta property="og:title" content="LEAGUE UV — Victory Unite (DFMM)">
-<meta property="og:description" content="La compétition communautaire des joueurs malgaches de Delta Force Mobile. Inscription, règlement, matchs et classements.">
+<meta property="og:title" content="DFMM Community — Delta Force Mobile Madagascar">
+<meta property="og:description" content="La communauté des joueurs malgaches de Delta Force Mobile : LEAGUE UV, équipe nationale, rendez-vous et rencontres.">
 <meta property="og:url" content="https://zoomdaddykatana-sudo.github.io/dfmm-site/">
 <meta property="og:image" content="https://zoomdaddykatana-sudo.github.io/dfmm-site/icons/og-league-uv-1200x630.png">
 <meta property="og:image:type" content="image/png">
@@ -373,6 +373,71 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 .dispo-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:14px;color:var(--mute)}
 .dispo-leg span{display:inline-flex;align-items:center;gap:6px}
 .dispo-leg i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid var(--line2);font-style:normal;font-size:13px;color:#fff}
+/* Équipe nationale (migration 0034) : style de la maquette « Maquette plateforme DFMM » */
+.eq-wrap{max-width:720px}
+.eq-col{display:flex;flex-direction:column;gap:14px}
+#eq-zone{display:flex;flex-direction:column;gap:14px}
+#eq-zone>.btn,#eq-zone>.btn-contour,.eq-col>.btn,.eq-carte>.btn,.eq-carte>.btn-contour{width:100%;justify-content:center;text-align:center}
+.eq-tete h1,.eq-h1{font-size:clamp(26px,5vw,34px);margin-top:8px}
+.eq-tete p{margin:4px 0 0}
+.eq-carte{background:var(--panel);border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:8px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));color:inherit;text-decoration:none;margin:0;min-width:0}
+.eq-carte.vert{border-color:var(--green2)}.eq-carte.rouge{border-color:var(--red)}
+.eq-tap{cursor:pointer;text-align:left;font:inherit;min-height:44px;width:100%}
+.eq-tap:hover{border-color:var(--line2)}
+.eq-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap}
+.eq-tag.g{color:var(--green);border-color:var(--green2)}.eq-tag.r{color:#FF6B66;border-color:var(--red)}
+.eq-lbl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0}
+.eq-lbl.g{color:var(--green)}.eq-lbl.r{color:#FF6B66}
+.eq-ligne{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.eq-pile{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.eq-adv{font-family:var(--display);font-style:italic;font-weight:800;font-size:30px;line-height:1.05;margin:0}
+.eq-rub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.eq-rub-t{font-family:var(--display);font-style:italic;font-weight:800;font-size:16px}
+.eq-chips{display:flex;gap:6px;flex-wrap:wrap}
+.eq-chip{min-height:40px;padding:0 12px;background:transparent;border:1px solid var(--line2);color:var(--mute);font:600 13px var(--text);cursor:pointer}
+.eq-chip.on{background:var(--green);border-color:var(--green);color:#04110A}
+.eq-liste{padding:4px 14px;gap:0}
+.eq-lettre{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--green);margin:10px 0 2px}
+.eq-li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.eq-li .small{text-align:right}
+.eq-fiche-t{display:flex;align-items:center;gap:12px}
+.eq-av{width:64px;height:64px;flex:none;background:var(--panel2);border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font:italic 800 28px var(--display);color:var(--green)}
+.eq-2col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.eq-manche{flex-direction:row;align-items:flex-start}
+.eq-mn{width:84px;flex:none;margin:0;font:italic 800 16px var(--display)}
+.eq-grp{border-left:4px solid var(--line2);padding-left:10px}
+.eq-cond{display:flex;align-items:flex-start;gap:10px}
+.eq-2btn{display:flex;gap:8px}.eq-2btn>*{flex:1;justify-content:center;text-align:center}
+.eq-sel{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.eq-sel-c{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.eq-case{width:44px;height:44px;flex:none;background:transparent;border:2px solid var(--line2);color:#04110A;font:800 18px var(--text);cursor:pointer}
+.eq-case.on{background:var(--green);border-color:var(--green)}
+.eq-sq{min-width:44px;min-height:40px;padding:0 8px;font:800 13px var(--text);cursor:pointer;background:transparent;color:var(--c);border:2px solid var(--c)}
+.eq-sq.on{background:var(--c);color:var(--t)}
+.eq-sq:disabled{opacity:.3;cursor:not-allowed}
+.ag-li{flex-direction:row;align-items:center;gap:12px}
+.ag-h{width:54px;flex:none;font:italic 800 18px var(--display)}
+.ag-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ag-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.eq-lbl.ag-jour{margin-top:6px}
+.ag-filtres{margin:14px 0}
+.ag-filtres .eq-chip{display:inline-flex;align-items:center;text-decoration:none}
+.ag-noms{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.ag-nom{border:1px solid var(--line2);padding:8px 10px;font-size:14px;overflow-wrap:anywhere}
+.ag-nom.ag-vide{border-style:dashed;color:var(--dim)}
+.ag-renc{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;min-height:40px;border-bottom:1px solid var(--line)}
+.ag-renc>span:last-child{text-align:right}
+.ag-gagne{font-weight:700}
+.ag-ok{color:var(--green)!important;border-color:var(--green)!important}
+.ag-passes{margin-top:18px}
+.ag-passes summary{cursor:pointer;color:var(--dim);font-weight:600;min-height:44px;display:flex;align-items:center}
+#ag-zone .vert,#home-avenir .vert{color:var(--green)}
+#ag-zone button.btn-contour{background:none;cursor:pointer;font-family:inherit;font-size:15px}
+.eq-leg{font-size:12px;font-weight:700;padding:3px 8px;border:1px solid}
+.eq-man legend{padding:0 4px}
+#eq-zone .vert{color:var(--green)}#eq-zone .rouge-t{color:#FF6B66}
+#eq-zone .danger-t{color:#FF6B66;box-shadow:inset 0 0 0 1px var(--red)}
+#eq-zone input,#eq-zone select{width:100%}
 .dispo-grille{display:grid;grid-template-columns:34px repeat(5,minmax(0,1fr));gap:4px;margin:6px 0;max-width:520px}
 .dispo-grille .dh{font-size:12px;color:var(--mute);text-align:center;align-self:end;line-height:1.2;padding-bottom:2px}
 .dispo-grille .dj{font-size:13px;font-weight:700;align-self:center}
@@ -419,8 +484,10 @@ body:not(.admin) .top-admin{display:none!important}
   .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:calc(68px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#0B100E;border-top:1px solid var(--line2)}
   .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;border-top:2px solid transparent;margin-top:-1px}
   .nav a.on{color:var(--green);border-top-color:var(--green)}
-  .nav a[data-nav="accueil"]{order:1}.nav a[data-nav="classements"]{order:2}.nav a[data-nav="cagnotte"]{order:3}.nav a[data-nav="evenements"]{order:4}.nav a[data-nav="compte"]{order:5}
-  .nav a[data-nav="reglement"],.nav a[data-nav="admin"]{display:none}
+  .nav a[data-nav="accueil"]{order:1}.nav a[data-nav="classements"]{order:2}.nav a[data-nav="cagnotte"]{order:3}.nav a[data-nav="equipe"]{order:4}.nav a[data-nav="agenda"]{order:5}.nav a[data-nav="compte"]{order:6}
+  .nav a[data-nav="reglement"],.nav a[data-nav="admin"],.nav a[data-nav="activites"]{display:none}
+  .nav .lb-pc{display:none}   /* « Équipe » sur téléphone : 6 rubriques dans la barre du bas */
+  @media(max-width:379px){.nav a{font-size:10px;gap:3px}.nav a .lb{white-space:nowrap}}
   .top-rejoindre,.top-moi{display:none!important}
   /* Un seul bouton à droite : « Se connecter » ou la cloche sur l'Accueil et Mon compte, « Faire un don » ailleurs. */
   body.vue-accueil .don-btn,body.vue-compte .don-btn,body.vue-cagnotte .don-btn,body.vue-admin .don-btn{display:none!important}
@@ -479,6 +546,19 @@ body:not(.admin) .top-admin{display:none!important}
 .cg-barre span{display:block;height:10px;background:var(--green)}
 .carte-cg .btn-contour{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--green);color:var(--green);font-weight:700;text-decoration:none}
 .hm-h2{font-size:24px;margin:0 0 14px}
+.act-grille{display:grid;gap:10px}
+.act-grille.act-mini{grid-template-columns:repeat(2,minmax(0,1fr))}
+.act-carte{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);padding:14px;color:var(--ink);text-decoration:none;min-height:44px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+a.act-carte:hover{border-color:var(--green2)}
+.act-carte b{font-family:var(--display);font-style:italic;font-weight:800;font-size:18px;line-height:1.1}
+.act-carte>span:not(.act-l):not(.eq-tag){color:var(--dim);font-size:13px}
+.act-carte .eq-tag{align-self:flex-start}
+.act-carte.act-k{border-color:var(--green2)}
+.act-carte.act-bientot{opacity:.7}
+.act-l{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lg-sous{font-family:var(--display);font-style:italic;font-weight:700;color:var(--green)!important;font-size:18px}
+.lg-rdv{display:flex;flex-direction:column;gap:4px}
+.lg-rdv-t{font-family:var(--display);font-style:italic;font-weight:800;font-size:22px}
 .hm-titre{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
 .hm-titre h2{margin:0}
 .hm-titre a{font-size:14px;font-weight:600;text-decoration:none}
@@ -520,6 +600,7 @@ body:not(.admin) .top-admin{display:none!important}
   .hero-note{display:none}
   .hm-deux{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hm-h2{font-size:34px}
+  .act-grille.act-mini{grid-template-columns:repeat(3,minmax(0,1fr))}
   .etapes3{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
   .etape{flex-direction:column;padding:24px}
   .etape .n{font-size:40px}
@@ -810,13 +891,15 @@ body:not(.admin) .top-admin{display:none!important}
   <div class="top-in">
     <a class="brand" href="#accueil">
       <img src="data:image/webp;base64,UklGRqQfAABXRUJQVlA4IJgfAADwZwCdASqhALAAPlUijUQjoiEXjF4MOAVEsYBK4f3bWQOx71tBecCcZ/8DpU+YB+ln+t6lfmA/VX/a/4f2XP2A9wHoAfsn1gHoAfrp6qf+8/aT4Hf20/5/+v9m//yZyR/ZPQb3T/Wvyh/dX1j/Fvm/7X+SH+A/bH4ef7vwz9Ef6D0K/jX2S/Df2H/B/6/++fup8c/6f+2eKvwW/r/zD+AL8Y/kP91/sP7a/3f9xfbt2bej/5v/X/3z2AvYD6J/lf7Z+5/+D9Jf+R/LD3O+vH+19wD+Z/0v/Pf3L9uv8L/+Pei8CL8R/x/YA/lX9r/3f+P/c//afS5/Lf9j/D/6b9sfah+af3f/pf4//UftL9g/8r/pf+o/vX+W/8X+U////X+67/v+7D9pfZS/Zb/yKBB4XqY430l4tVBS9ZVA1G19UQ+AJ+l52B91SQEHHRFEXhh6rELj7vmFEJGozc/nmfLFh9YqSnfw/3FPsbqn15rEt7Rdn74yykLfrE5WVpFG76fRzqKrQbw30G3znDi0G1Oh/4C7lAz70Gsp2FVUyBSBNBgKsYyX37StqcOtrUcplbJZCjg/4VaD0en4vVfsfrqimPtpuuR8gwTqB4akms0HUuYkLcvnYc7k9zUg9EKINdyIvhQkY90Ix8p1aVoIXmohEbCOujyzKHZqUoS7CPnFlNlSQSj581MzPBjWdEmWW5qB+f7im4DW6/LafDkgqCeqZfgfuvk/ynsX9O6sV+7soQk23iGPB92kaTUmGthYamtHUrG4XiueoX+RM7ZKSsSoC9UNT650sudW1N1qdR5p2kBxcuVgXzaGpy4mLM5+Cq2d+gJk98gyDJ1oU5fj5UyBaVaSBBh1Vp9zgGjJ4ZBvBPfNCZswi5q9rBTc4g9Ctvnji9PvyQX0/bX0pLyrgm1A3Sq19skv/gqvaVu7KMgseOl3UDPc+d+R4Lw49dNRNQze7WwGJq0Wwhno4TDfi6hJgjWv+RW+8g3CYO/sMv/5Akx5KBPacWh0yxjtWtKE3VO6XmQLHrwZ/dKopPPTvFfbipI45lzrH39M/5/v8QvZMashz6qBRsmWfuOfZr+g74hcf/cr4MhjyIFrD221orzJ7Lvm1bHApYAA/v5HgodyCxXgKM1+aEf4pe0HdYKcSNYoaJX5u1JkUzyZkZrisW/m2oUDwk5cLNhD/x20AaHQBr/NF+HalHCYKU/Hzbs38H/yJNGlrM2tkIpKn6yaEFjA4GDrTal+5ckmVYDsRIaXW7wq6btZNna7iAERjUpDuwemVp1/UQgPVSF4pawBVSZbDBers5ok8YXIL1kq1cc2P5eykuMqHgIsIWhMk+JynDtajsWXI+FQXOQvauW4hNO8qZ+Z9DZBm41ULZLvSxMQyr+GPb0S/kTzPOhcv8Cj4Sn2efurEqxmQJazM3AcHnzilVRvAKv+YZCFvdBS+Hxq9+SbiXoEWJ7KCpJuxzjne+hKvP7L+N33Aq9vP7Ei8yqLaF6xlj7efu5uOXXO5NvL0NN1x6D5sa7X1gyX5xJ4+vAFMBnzjVOVAI/MMj5ua8H0PD7cVQgzIbFtn81FtKTndgyQgFS6tDToiSFdaV/IDMRwpJfpLGL4E/IR6HYRswIk6/xR7yfD78fAv4oEWeYlVXCAWnAwOACN207IEkisd7o70p59nA2vYX1pETdm4E/HUzQc4JBgPUnoHMV1x2ZqGIeOVyM4kf5M8X/zcboGEF/z+q2uh3VAP3QMNHty9E1Thj3KkpoYce+F/qyUnqqnXhLqa225CGXglMvf8vAFf3srRejBGNCnxxHVTYDI87DYRZDaACZUGJhI7X1A2C/VUpjb2tw151laImIHv8TyoT4232yOngi7gkRAYwbTLYli9dsPBcMouxudgtiOzXRb4Pru7VRYy2W87Ho7rK8vKlY2+2D831NieKuUrtuOEH3wHpq+RU4Wq05k+hNgLD57JTlwRnjyJqxv4gbfsem5emXpeqlJEVny8LDZF7CXhEaMx81r1maziGeSWNz63LBNpls/PXb7uAuUOhadndUOcfrBv/g7zfCAfyj6r1O49KNuj9yDCnf6/gILQP36kZHoxehRFw02mkodF9yQwoP5twpd9pOfOpnt8WEJZ/xl0EmmZC3Tqi4WZU0vCFX+8IfY48Q3uL5MV4oPeCLww8Z8L5svaszD/7js0LiANCNr6ldbQDJORZYjF2vOddu/1vAzLy/jtsrSsTgfIGpZupV6EopX8IxE7zGMaccWpUdHjLRYiLE6HCZRNb/6ijHq8zRmmU5MYEtoOgWV1shTAHhyiMMOhcnAmI1ZzOy387AQG6orj/I28a/krhR1ulUuN9JtH0ExJk6mJGmv4jyAUD+t6RDFwk20RwNG73tYNlHeKZlFul5eRhQPknSspipYjveOoC+vq5vhseThkYFjcUEoaPV/xZi6hC1wdjK9uIGJTRQGKCZUkgi+rjkD+4yXll2TUSC7ipi16NlnoMBDkPt4HZx7FZ7lZsSIRHASr19dw28BD4Nahzw31kVHrJo1G/HPBbAJELZAk6IhYUVqPd5j3ZpOa4TuJtoI8pt8Kt+vg+HrHdhV/I8ggRLk0iP1dqx3/+Ukxf3+oh0on6sM0+GJg/3aabNaVR7zZsyPuy8iYFud0tMFiQUd3mKxEaZBpNiBuRFQY1QDCtHfWGIYsimdAtpL1EfjOkSh5FAPBxAu6sjd1v63faNkf0JdleVp5O6UywLztdf2DVCBLNDuFNWcEVVbunpIGxHVZakZZYOIKSoXUJww8tV/I0jQQp/uiP1GQJQ70NKiZ9ZXq2E9hCLN3umtLGx8D/8Iwy1mPPiYVZ+nm9TlZBrp5Zhmsl6hp39lebmuFx1OEv2GURUendbf97iF09jqi+7Ux/ooRnbizG+kApcpNQWldm4DUMvU8F5HRKm8NBktYStpWlWo3APPO3HhxJjztc2gL/PGNZKLHXZv920V+IkZOjcR9bE56UPLtY38fDcdIA+Jus0m0ThFtK2nduI75cNoaNAslbLn+OVzC0Kb/SN5/4xnvENwqjmki7W/D3Qf9AmawJbvZZ2zZb6ojbP/AjIY3XsM59EuBzvYQddfEGuB+MvNJJc79dgTodwSYt37GVZ8sKf8NNvoVlP+Tiimb+enIQF4WzHP56n+w10nhIIgkgX0uW2IP7Ae7ScTJ6cGpBo8ZnxiBMn6szX51+W/eVX2GbOOG7sZswTVmf+Lkl36irxqltZ73fvqSV4KCWSjaXBVqVnOsZ69UQXzK5o+cLBSbUzBGrYUWKxMvN12x3gtBicLcRgYpnQ4dY/sl229pXJwmkhKTGtURkjszWOi1E7Qh9UDtOUzzKvodGFgPnCek2SaJjYo2WsnY+2pHFj4xm0tlfkimQzM9GiLcvcZx6xHnaVQRnvFUebtEAj8sBPjrtbTeV4VDOrmxu2OHn055JWiWdkAaydVFdZJO1IPVpH9crLUJBHoiQwmWqUSK+8Z0GyhxPgDDqq4N5JmpY/zu1L5/6GmDu+2++rS8NB+UiavGI9uA42nK7MCQV7oBV3QKij/AsGgqNydn5rM5JsBEVZYujbasRiNvejKl5/9ysx1l+PDoid7HyGFiPjN1H5G7DhWPMxtZvUyuzx5LDcIPdecLwqUlhjhOYd0mzzdlB0AXQ9Bf4XXZmHMnVm9DSVig2Mc0pv2NfzEPkJwXhp6ThGqAuCEbm8DesVPArB9eLm0ofenBf/KvtZrfWzBdFmltojh9iU6HUd+URJoOljpQo72bqbDdodVbkEFhRgqvvU2mgkDN3TwuLmpxT+IL4qWTVuUQGjtlPBOuGNlsFBhOVn3Lg/zAY3esHnYi5p9c8jg5W5yTxbvCpB5MwEFK9C517k330IwxVZaBN1bpVVme9e4z/LGgJzX4gY8VXoLM6nciieQDpvVnP7o3kf0gCIcXfpOpHTIvCR74B3QI6gZCz3WL0VWPCJ4htVGJgjjj4/jwN0zQxSY3adUtoBV3KoZXFqbageL8WqIgly6yMk3vS+9xnNCTjfLPOboH85fBaPtMafm0KP9+Cu0l3/7/x0FHVmofWC4UST6m1AFIPVIpbyzhtU/WETxJU8CYsBBlioRGSClD8NMe9WezJn5VvQWjLMOU96vhGp4U3+EKik3OpBACu++B28YCzZE0pQWBm01+jZ/ZkY6/Umx5X0/VA8QPOHQ27NnzB+H82FpaemoQVcKaluciX0kr0nwIg8dwWw7l187kF9A48BeIlDmDHNu0vQbuVIriqbbENAvn20Vz33q0jG9X9AxWOJ371JLdMnGLDvtkzQFesicMlB8oloH0eWzRphBcH0jsyz4iAVghFCtHGRDePUS1PB7TlaaYi5JmYrc3grJA3+Wimz+7fbkunTEscYl8EPZgJX0XKf/EOCND4GSH52XdYBXCJO2Y8rKcXKdQTf86TdwLJ8Qsy/LS/iKieVMPyRCIWX9tMlMq0XRydlvFb9KlOjUGT3mblQuvy2gxUCc+XRwX79vdU9sMDGM52aY8hfqPbNHrDkevwBqhS+3FTy0sA3n70Yw5TtZrUegeywR0ba9GEynOTJX6g3N27Yc9G7NjiNHzPX++lqF5UGTt55dtIzUg16YCFQbaL0jpVqJdDmxMHPOnCsI9zsLqLTHza5yM2AdmFYwriy4QpKfjnzcSJN3QMDBWNVispxWU258YXflBv3zPiNUv13CDMOAzolSVzM3yCmyTTl20qGazTgA41qLvzpGtvkKbhfFCYWHL8fr11kYb/bYKe+LnU0Lx5z1uqyi0NXMu2hjOM8QmLZPrfryL86htQpxL6iwzpH8V/87Z32NqDu3q1WyBBmpoISjDblgm/Cb+MjEGz+jls3KSl6OF4mdLNEmxVtszo9Ft1UJAvwfL9w/koIzQp7LvhyJqughSedKjEQ2c+KT+T1kKCiLeaWSGW0mogcOtEd7C3lVsPRLThYhknFNGsLZ9w6TqoRFsIJGsEZGRMOmXFhKs5ZvHDAOXZmBV6HtFCTxkcNP7RVrysvAVOkC6IASfnBYQC3l9NQHNrcRS1BleS2hc18fGTUdhh2IbpkYdhTpSX3OgMt6yspT9deb7zJB+u2AyJQ7ZxtCHQnaMu3r/Av4BhBVum9GY82NJuxSRpE6onzteKRt82eACTrhlUh5N1+VKQlv+HYggWO1V44Hj+NzENTemMyVvJi5n9CBC/Ca3nP8et4r+LcUp4fWIW/d57XemDJYpOgPIpoeIIol+beAgNL/l0euBXjrgC7zXf8JAw/1O+enLrg86bvFVwVQ0Rm4I+fUV31/qQovb06SFEKwvZGhQ1HJicBwB/9u3e7cyjBICkimwtdYCVQRRqGMjICKqtBPAm3lm0BzpIs2t+FwX2hsqUsaR9wy+DzyV7OCH6Uepsk2wXQOk7rcplMyA4O7vyh3L7qz/hIYq1nZeoafOGjh8kBge9hHo56YAXxsKx6J8wAWb92c4L6aJ9BB+lxQz+1BNUU+KAJ7PryhxYkXQuRMKPhr3RQXWv2AQPJLfkEe4jccZql+TlnRAJkiRx6rBHTAgyRmGrHEwljAohOCk4yaF+QeGq2kqYoEfq3F3dGFsT5fQ83nK3A0KMU3wzujlNZ5qUFhPyW7UTgxHxBZsB+mk6O+Ze10dPabn+lUjeDFgQ5pHNsSgzBWvgy7UgqIkDMyOC3iBt57A8UM1ZB3uN2WIF7wggS/bntQ2M8fHZoi9bpg1fLwrKwMxD710/1YshVPDMyJYzj8zfrt2sVEnDCLBQRz9drH2e1tYXDwKsl3uGVC1G95CyiYe0E50OXId3KxqjsXk/196CMoD2TGfMoX5OOSsgF6+sw3I2RFpuflzLV3sNN91aLTxuo4cXUJl0quGrsYJZVVjIiWdt0z5I5q8/GqpqNvuwPzieFNTh+vH8Dz5NAroUURQj8gNp2fsX0Y7ciIHYDctc41yj6Qlwnsv1n466NjCKUUDHl9e17gQj8sTVXNTSvhResPYQ5a0q0yXsrfuEnKBrc3Ue/TzjQHqAnaXEp1dvb/j4nFOyblnl2xRug9jBfK1TpS73oDiZuUngvftWsZfNDdK9PJ74sxZOHkB+ZWySmxoacjKOFzeINYFCIAOVFMcQceOHO1Z2QlNqH+htL8ZCQCaHmQpz/YXBjmRpMXqqHCcjr3O9508vKN5EMKJ0BiUEltki98h5Ov6lNmA7rKojPifc+F2AQW7MC5JvNKGxBlg1X+JabKCgBUnXEErWkApIYIQ5y1uARQkSjehKYFphj318yrh0R39sTCtZ6T/Tbc9hLwoyAdIF/D07eMEfEFu7E36ovLiR4RS670yQeugZdxE3J9cDOK+0rlcE7s3K/y9uElVqCpOANqu+NW6xJiuCBZCZntY4qjvgSvv4GNq00cGW36MFNsnNtBooC7kJ9xdNrqWXelDmSD9SoA+n9sJ7z16NNeH6+3xaMUOH+LJfJbtCzKW07iCrLrOpLSjWMxz/VzV0mXaT6mV470a2RBlNDriA18jCiRoiDzrh+hcEWFlP3UZGFov2nPqIXZwoBYCFoyPbe9Vc5yRGcOoiDs0R+ev91MpJcriCB9mHZ0WE77ramfCmDG6uPOM+I6r8Hy82fcDTJDFIXbI5MQfpEGdfT6J1pYPJ5boxnCQaEl7Z1vvJtH4SRXeQaGMyZZ+3LS+gWc/Go/coX7FNzfkyqUr8HUVlNWsQvAx6MTM12jdn4u+h/pVqxEApi7pVbDiJKTS/12ubR2pWZJp8YXEiA8bsgzpGOoc3uBsqtwYl5zJlsWH1gidbRsU6/060KMAChyZM+n3WaJYZhuWKHBXAzThu2NCK8ARkQEIiygy4ldKY7ypav/By/D+wHzzXzoMs2mk0+P0Jai6rAQqYlme5w71MNJJJP21KmhTb4mc6jNJB8TFDvuVH3BdBzrRU1JV1dx89Lqrz2A9bNb/3YsfC9Pi5zBsAoXDZYezWBv6NjIgcWIrvHNPW0qEpiwuhrTF0xi506yK+VKweSXX2EvZwF/lbcSeAC2yxZAH1gcxOuA9b7QHbg6PY/A/kzQPsrnYuh/RKkSya6p/WbeSbQfopJfnGIHH8PLAe8TNTDuCT4U5aHG5vjkPmor+syqn8V4XutUE0bVsMsDwXWO6+eGLeqjl2PuEJfr5d6p86YkUtD45kRXT0dRE85Y4J5e3UyXQ/cINQ68hVgs+RJPDNqrT++FHkAXQLDGDNbiY9U6QGFt7eCiWsOLFqw3MySuffO/k3b1ZIQxQ1f6sc0saq9WOYbbaWj83r3VHJDftZZpac9Clgdw9hD40o5cPcP+0nkmPjmAbpsFDfqWgI3vqZeaB2ouaFxAUiOWNYHPBeMnm75UjBCRTNaennM26u/8xIPCwfi3MuPdpUE0/+DW5NGHXLjrAN+qO4/noUK8gK5OSGFp6f13Jwp98epZgY87At1mslw0J391v4xxAlG3ZcphxGVrJ6aNR6dyRmD88AePgEp8HsdD3rsh3wsfC6CTN8Bx9LfEUOR8JxW/kPX4CmIlb/yK08Z5OYUNpMNfRH2NT4pyabOpFJ0oH2b9orAvysjuV74rsq0cReCfFSfjo6mi0BphgDclaVG7BahUCrYtQZgPHaCMsTBkcl/IqJiSV8cLVxQKkZMOIjhKwPA99GkuKd+OvCPe1ni/UbvlIDUnKtNMiEXag7o6urs2kvqmOXt69ujMeBbJwnKJZO+1Y9z8YKHGoRGDxB3/i5ffnQwCx6LsFYEmfCWl0lvQqAdQok9DjU5SZOiHY1WBVi6uBgXxjDyj5AXQGhRll+JVYAMS5LpydGitH3XPFK51gWHFfUoCFtkMKyc6BZTIifpAUcLyX/Umlle1HTTHoXLWrnIKSUnx2pR4MPBT9A7S7YITlesVaB7BJjO3wICmY9ezXBgRY9jXZjTG7Gy9YM1p6xjt+ubXwb1wx2htzfdZM5c8LuwIQd/iyxwql782TZ69JF2e8xdZfu+qa0svvZw1+bHU/4xX/Prv7ViAclNZ1o7QHg/BlrT75SeEeACkA4deJChjXkyr+4euze1Kxp9Sk2NqtmBlvdJZ8fNejkELT1JZgfFt50Wp8Ap+wba2yI+VvqVVpZl4JhDWqXFkYD5KKVleZ65MZpMIMoveFrq5kX2MXM4aObvux0X/s6L+By6e4b/eC1AT9nlejyzxrmXjlZc5sdDQUdWkpaEcUPWsYddUR2uuIAVK77kcvoZZ8//x4DbtpL26I6HqW5791umiER1W/qNfx4TjWc6sVh6D0po1GuCJ+huEi412rsKfvEKh76amfCb+dNEvS7iC+MBiLb04e7UTfRnaKZK3XJmIwDYcgGb88Ynxu7F+dxDVxYnm8vbdmoVe7cAxgwQGolBfMslErXC91acQuBU7xdC6XQUXenqaFzN0XkZAPWd99LTsmIAd6Q2+XwpsWqlqIwNiAbLLMImt/aQX/jDexHDqO3ZCMBy9AN3vAEGQx5DN1z3c99Ru8nRMZmTAQ5gP4KaIZ78+d6Uc5rf6S6MYUVfQiN1ZrSDUpszxKRKsuPPZYdG+JXQWHgBaKABohG/R6ZiBAt2R+J41IMYEUbjAXX9/ww5efNjmRPHoHtgDC7XVb9sqt4eWI6t2SNs4hEmStYjK48CtalveFn5oHKlHePuu0nXYqpP6H3A/hVRMBH0a9T0vbOvD3OHalyf2S/60FTfLoFyWxEEW6xSFbJNZb82WuH3fBNHXtOBJ0TeQHG27oZ0Q6MOrSQdB4Yu3jnEslAviJQwb37yF1JiVbdIfqAr1QeKMbOSUL6AlObWIJPv9Iy9hNFyQrfEWWsWC9F4W74LgiEeOFSSWmeMSth4JtVWWbVSAbgpnQG8/07T/s0MhwpTG1Ni6tUlz+/5yskG7i35+N3T7SKzDm0ko/fqgvpRbmF7DgBjHqz7V9PfOll1uECjzEwc7E0o6dSPr+BYLuZFXDs/08QpBd5jC1JrXibaWUh5339dLZ+42ahsuhfcw0k7STw8Kg9ybRuetc893Ycg8MatbJBlltwLuW3a0rz0dhp6ufipJpgY0ovwX0A//uJRY5J5NDoN4AlttyK/z59QBrRQY7Vmxu+Je4yckg/3ia0s4psgywD42jxRJU7gritIJeyTvfZZjivALxXpLrc+vvYskSMcARmMmfhq4n+igiuStUYEG3ABSmYW85ElfrmwiTMNefYc+/Zh55Ca2nVywTrRkf7JdENDbU6k/WZZ9O1w4xFQT9pQCo1CjzTSt1NqFF0w6pXk2Yn+cWgM4gKnyFpnjPpfSLO4rjqfYdT1hSIzsjvARmcLp56zIPwm4830LX80BmbM5JnZuUN/s3taCSNM5PaKv0j0sBqhMjyUAfE21Pprpv8OHWh3BtkYnPI1sBOey3f32roMZrdmSi+ldf8ZiSDNH4tvYpgVHGTgELjgPn0CUlHbyxLFOmNJUqIrOyjzKOHnN8+Cn5MZDQzJWPQiZviEuhiFrUzOFDm27wSHyBPC3J7NTqd6QEIDHD5rEmZRfc+GYFR4Ir5VUsZ25InqUNO06eXBqIQ+pNmL/cfxmKJDcpfPxO5ly2jHfYLfH+A0Dn/6EprmjJxoS2eOZYgAiIgqcLVXRk85oMRC18XXjOQEVO+QhxA3/TyP8x2xlTNf9PHHqgZrPi0NEKjkWJepJL3ZKJbvU1JJen2btlXaZQCuzBTc6Vi/C/tNVss3rdfw3uGTiHs1JFcGmsk304cBY+4HY6Ck6h8vO77R1MQMxnSkN22KHy054MgZRRoHVTLNj4prpRVgCXCwVCF3kOzGg2kiCJbLzTIUKUnZcs8NcjVrGUc990PTB98yyBt2vnyUAhYapFoAX68oE4czMMCeFPO9tO4EFiJ1bjJuuH3ehlUwOVJ503WrDkcu1udh8zt9SbMZaazZiaUWOxz2gaEorh/LTDitGS8G+gOhYtsnG5MG4t5xvqNItpO9JFQSuKpr9NP73K6knCglLw13UeDkCuRSTtyX/rfY1VdK31IeeDH8v1uvLP/semx0Gv8n7DF/yZhaeppLqTWTpm+7dtGD9zRe40klTqGkjhO41YBKcHcz6XHMyRF4+4TAm0L/5SkzfXR7rYlmFQeF4OYdovfsFbDe57PboVU+/5PGHSyxMv8t1VFqf7h6onRpO68+nK2pfl/Z8bLKVw6CL+xk8XQnztUJ9Q+PKCZ1U6/Whll0Dw1sdk3RLp3W8KyMoKLAD2qlyJCIe0MKW6hTseo8/PbjBTPJrkyqbsq0OrbY0G7J83sMQkQd8ZKpa5OT0D19hCC67nC9m2tpebvt+0fGIEVrWw6h7vXY8VVCaPq8eHYND0/I/p1gc2uG01nLs/GcxoUTBacCCN86CgoHpQKrCr4xy9rJNOrxe5gfsCXpISVkknt9T9guDYiZDJRCp5BWSlAL2QN2dFnAh9OTqDmtUIilNKxhmaZUhJiPJzNqjnEarJEVPks3umepSs799Dq00cPJ5MW5RzH1y4oOW0M3Ye6scJBoCz6fYrO/QXHgh0AAkd/Fm9y/rHtzffEhwdDcHsvbAHOEhC6oJzwim8ip6NyvPnhQHb426puZGHGXzqxVhcVd8eIX0O1XCIdiWjEP0XfHgS232h2bGAJfPUnLe6Js+zXC2buIxyhMlyyBy90FCcKG/QJLfmQ+QAJevSh+tkjcCGlRkYF7i4F198NGXV/h+NvexAEeoJlBEjMrfl0sFqRD/tUcAopUEKPzMjqsR0tYK+z2GdcANYxZw/QcnZ0plic5oCu58GyHl6zM9HAUelGbIdlhu2TMc/s3w6dCOeAAAAAA=" alt="Logo DFMM" width="161" height="176">
-      <span><b>LEAGUE UV</b><small>Delta Force Mobile Madagascar</small></span>
+      <span><b>DFMM Community</b><small>Delta Force Mobile Madagascar</small></span>
     </a>
     <nav class="nav" id="nav" aria-label="Navigation principale">
       <a href="#accueil" data-nav="accueil"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg><span class="lb">Accueil</span></a>
+      <a href="#activites" data-nav="activites"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span class="lb">Activités</span></a>
+      <a href="#agenda" data-nav="agenda" id="nav-agenda"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span class="lb">Agenda</span></a>
       <a href="#classements" data-nav="classements"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg><span class="lb">Classements</span></a>
-      <a href="#evenements" data-nav="evenements" id="nav-evenements"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span class="lb">Événements</span></a>
       <a href="#cagnotte" data-nav="cagnotte" id="nav-cagnotte" hidden><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v12H3zM12 8v12M3 12h18"/></svg><span class="lb">Cagnotte</span></a>
+      <a href="#equipe" data-nav="equipe"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v6c0 5-3 8.5-7 10-4-1.5-7-5-7-10z"/><path d="M12 8l1.2 2.5 2.8.4-2 1.9.5 2.7-2.5-1.3-2.5 1.3.5-2.7-2-1.9 2.8-.4z"/></svg><span class="lb">Équipe<span class="lb-pc"> nat.</span></span></a>
       <a href="#reglement" data-nav="reglement"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg><span class="lb">Règlement</span></a>
       <a href="#compte" data-nav="compte" id="nav-compte"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="lb">Mon compte</span></a>
       <a href="#admin" data-nav="admin" class="adm" id="nav-admin" hidden><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span class="lb">Administration</span></a>
@@ -858,12 +941,12 @@ body:not(.admin) .top-admin{display:none!important}
       <div class="hero-t">
         <span class="chip-saison" id="home-saison" hidden></span>
         <img class="logo-full" src="data:image/webp;base64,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" alt="Logo officiel de la Communauté Delta Force Mobile Madagascar" width="600" height="659">
-        <h1>LEAGUE UV</h1>
-        <p class="sous">Victory Unite, saison après saison</p>
-        <p class="lead">La ligue communautaire et individuelle des joueurs malgaches de Delta Force Mobile. Chaque match validé compte, et chaque contribution peut être reconnue sur la saison.</p>
+        <p class="sous">La communauté</p>
+        <h1>Jouer ensemble, à Madagascar</h1>
+        <p class="lead">Ligue, rendez-vous, tournois, équipe nationale et rencontres : toute la vie de DFMM au même endroit.</p>
         <div class="cta hero-cta">
-          <a class="btn btn-xl" href="#inscription"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Rejoindre la ligue</a>
-          <a class="btn ghost btn-xl pc-seul" href="#reglement">Lire le règlement</a>
+          <a class="btn btn-xl" href="#inscription"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Rejoindre DFMM</a>
+          <a class="btn ghost btn-xl" href="#activites">Voir les activités</a>
         </div>
         <p class="mute small hero-note">Inscription gratuite · vérifiée par l’organisation</p>
       </div>
@@ -873,7 +956,7 @@ body:not(.admin) .top-admin{display:none!important}
   <div class="band hm-cartes">
     <div class="wrap hm-deux">
       <div class="carte-coins" id="home-rdv">
-        <div class="surtitre">PROCHAIN RENDEZ-VOUS</div>
+        <div class="surtitre">LEAGUE UV · PROCHAIN RENDEZ-VOUS</div>
         <div class="rdv"><span class="ic-carre"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></span><div><div class="rdv-t" id="home-rdv-t">Mercredi et samedi · 16 h</div><div class="mute small">Matchs organisés par Katana</div></div></div>
         <div class="rdv-l"><span class="mute">Prochain classement</span><b id="home-rdv-cl">—</b></div>
       </div>
@@ -881,6 +964,62 @@ body:not(.admin) .top-admin{display:none!important}
     </div>
   </div>
 
+  <div class="band">
+    <div class="wrap">
+      <div class="hm-titre"><h2 class="hm-h2" style="margin:0">Nos activités</h2><a href="#activites">Tout voir</a></div>
+      <div class="act-grille act-mini">
+        <a class="act-carte act-k" href="#league-uv"><b>LEAGUE UV</b><span>Ligue, classements et cagnotte</span></a>
+        <a class="act-carte" href="#equipe"><b>Équipe nationale</b><span>Scrims et tournois contre l’étranger</span></a>
+        <a class="act-carte" href="#agenda-f-extraction"><b>Extraction</b><span>Rendez-vous en squads</span></a>
+        <a class="act-carte" href="#agenda-f-detonation"><b>Détonation</b><span>Matchs et mini-tournois</span></a>
+        <div class="act-carte act-bientot"><b>Rencontres</b><span>Fêtes et rencontres en vrai</span><span class="eq-tag">Bientôt</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap">
+      <div class="hm-titre"><h2 class="hm-h2" style="margin:0">À venir</h2><a href="#agenda">Agenda</a></div>
+      <div class="eq-col" id="home-avenir"><p class="mute" style="margin:0">Chargement…</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACTIVITÉS (DFMM Community, étape 2) ============ -->
+<section class="view" data-view="activites" hidden>
+  <div class="band">
+    <div class="wrap">
+      <div class="sec-head"><h1>Activités</h1><p>Chaque activité a ses événements, ses règles et, plus tard, son groupe de discussion.</p></div>
+      <div class="act-grille">
+        <a class="act-carte act-k" href="#league-uv"><span class="act-l"><b>LEAGUE UV</b><span class="eq-tag g" id="act-saison">Ligue</span></span><span>Ligue nationale « Unité des Victorieux » : matchs le mercredi et le samedi, classements, distinctions et cagnotte.</span></a>
+        <a class="act-carte" href="#equipe"><span class="act-l"><b>Équipe nationale</b><span class="eq-tag">Compétitif</span></span><span>Les joueurs compétitifs de Madagascar : scrims et tournois contre des équipes étrangères.</span></a>
+        <a class="act-carte" href="#agenda-f-extraction"><span class="act-l"><b>Opérations · Extraction</b><span class="eq-tag">Rendez-vous</span></span><span>Même heure, même carte, mêmes paramètres : chacun forme son squad et tout le monde lance la partie à la même minute.</span></a>
+        <a class="act-carte" href="#agenda-f-detonation"><span class="act-l"><b>Détonation</b><span class="eq-tag">Soirées et tournois</span></span><span>Matchs réguliers et mini-tournois de la communauté, avec inscriptions par équipe.</span></a>
+        <div class="act-carte act-bientot"><span class="act-l"><b>Rencontres</b><span class="eq-tag">Bientôt</span></span><span>Fêtes et rencontres de la communauté, en vrai.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LEAGUE UV (page de l'activité) ============ -->
+<section class="view" data-view="league-uv" hidden>
+  <div class="band">
+    <div class="wrap">
+      <div class="sec-head"><span class="eq-tag g" id="lg-saison" style="justify-self:start">LEAGUE UV</span><h1 style="margin-top:8px">LEAGUE UV</h1><p class="lg-sous">Victory Unite, saison après saison</p><p>La ligue communautaire et individuelle des joueurs malgaches de Delta Force Mobile. Chaque match validé compte, et chaque contribution peut être reconnue sur la saison.</p></div>
+      <div class="carte-coins lg-rdv">
+        <div class="surtitre">PROCHAIN MATCH</div>
+        <b class="lg-rdv-t" id="lg-rdv-t">—</b>
+        <span class="mute small" id="lg-rdv-d"></span>
+      </div>
+      <div class="act-grille act-mini" style="margin-top:14px">
+        <a class="act-carte" href="#classements"><b>Classements</b><span>Provisoire et final</span></a>
+        <a class="act-carte" href="#cagnotte" id="lg-cagnotte" hidden><b>Cagnotte</b><span>Lots débloqués</span></a>
+        <a class="act-carte" href="#evenements"><b>Événements</b><span>Matchs à venir</span></a>
+        <a class="act-carte" href="#compte"><b>Matchs libres</b><span>Déclarer, envoyer une capture</span></a>
+        <a class="act-carte" href="#reglement"><b>Règlement</b><span>Chapitres et recherche</span></a>
+      </div>
+    </div>
+  </div>
   <div class="band">
     <div class="wrap">
       <h2 class="hm-h2">Comment ça marche</h2>
@@ -1266,12 +1405,17 @@ body:not(.admin) .top-admin{display:none!important}
             <li><b>Rappels sur le téléphone</b> : seulement si vous les activez, une adresse technique de votre téléphone, donnée par Google, Apple ou Mozilla pour envoyer les rappels. Jamais votre numéro de téléphone.</li>
             <li><b>Contre les abus</b> : une empreinte codée (illisible) de votre e-mail et de votre lien Facebook, pour empêcher les doubles inscriptions, et une empreinte codée de votre connexion au moment de l’inscription.</li>
             <li><b>Sur votre téléphone seulement</b> : les brouillons des formulaires, jamais envoyés à la ligue.</li>
+            <li><b>Équipe nationale</b> : pour chaque joueur de l’équipe, son UID (saisi par Katana), son pseudo lu chez volsever à partir de cet UID et ses changements, ses catégories (Medic, Driver, Destructeur, Assaut Kill, Commandant, Infiltration, Polyvalent), la date d’entrée dans l’équipe, les matchs et scrims pour lesquels il a été retenu ou remplaçant, et sa squad. Une fiche correspond à un UID (un compte du jeu), pas à une personne.</li>
+            <li><b>Demandes pour rejoindre l’équipe nationale</b> : la demande (date, compte du jeu concerné) et ce qui en a été décidé.</li>
+            <li><b>Discussions</b> : vos messages dans les discussions du site (groupes ouverts à tous, groupes réservés, groupes temporaires d’un match), avec leur date, et le nom de gamer de l’auteur.</li>
+            <li><b>Agenda</b> : vos inscriptions aux événements de la communauté (Extraction, Détonation), avec votre squad ou votre équipe et les résultats d’un tournoi.</li>
           </ul>
           <h3>Pourquoi</h3>
           <ul>
             <li>Vérifier votre identité et votre compte de jeu, calculer les classements, contrôler les matchs, traiter les litiges, vous répondre et vous envoyer des rappels.</li>
             <li>Garder les archives de la ligue (résultats et captures des matchs), par exemple pour la présenter un jour à des partenaires.</li>
             <li>Aucune vente, aucune publicité, aucun e-mail envoyé aux joueurs.</li>
+            <li>Organiser l’équipe nationale (choisir les joueurs d’un match, prévenir les retenus et les remplaçants, garder les pseudos à jour) et organiser les activités de la communauté dans les discussions.</li>
           </ul>
           <h3>Qui peut les voir</h3>
           <ul>
@@ -1281,6 +1425,19 @@ body:not(.admin) .top-admin{display:none!important}
             <li><b>Les personnes convoquées à un litige</b> : seulement ce qui concerne ce litige.</li>
             <li><b>Les services techniques</b> : Supabase (base de données et fichiers), GitHub Pages (hébergement du site), volsever (reçoit seulement l’UID, pour lire le pseudo), le service de notifications de votre téléphone, et claude.ai, à qui Katana fait lire les captures de fin de match.</li>
             <li><b>Sauvegarde</b> : chaque semaine, une copie va dans l’espace privé de Katana.</li>
+            <li><b>Tout le monde</b> : la liste des joueurs de l’équipe nationale (pseudo et catégories) et la composition finale d’un match (retenus, remplaçants, squads).</li>
+            <li><b>Les commandants</b> : les demandes pour rejoindre l’équipe, avec les chiffres de la LEAGUE UV du demandeur (nombre de matchs validés, meilleure statistique), et les propositions de composition.</li>
+            <li><b>Katana seul</b> : les UID des joueurs de l’équipe nationale. L’UID n’est jamais affiché en public.</li>
+            <li><b>Les membres d’une discussion</b> : les messages de cette discussion. Katana peut lire toutes les discussions, même celles dont il n’est pas membre.</li>
+            <li><b>Tout le monde</b> : le nom de gamer des inscrits dans les squads et les équipes des événements de l’agenda, et le tableau d’un tournoi.</li>
+            <li><b>Katana seul</b> : la liste complète des inscrits d’un événement de l’agenda.</li>
+            <li><b>Les services techniques</b> (déjà cités) : volsever reçoit seulement l’UID, pour lire le pseudo, y compris pour les joueurs de l’équipe nationale qui ne sont pas inscrits sur le site.</li>
+          </ul>
+          <h3>Joueurs de l’équipe nationale non inscrits sur le site</h3>
+          <ul>
+            <li>Katana peut créer la fiche d’un joueur de l’équipe nationale à partir de son UID, sans que le joueur soit inscrit sur le site. Seuls l’UID, le pseudo lu chez volsever, les catégories et les matchs de l’équipe sont gardés : aucune autre information.</li>
+            <li>Le joueur est prévenu par Katana, par Messenger ou dans le jeu, et peut demander à tout moment le retrait de sa fiche, par Messenger à la page DFMM.</li>
+            <li>S’il s’inscrit plus tard avec le même UID, sa fiche est reliée à son compte.</li>
           </ul>
           <h3>Combien de temps</h3>
           <ul>
@@ -1291,6 +1448,11 @@ body:not(.admin) .top-admin{display:none!important}
             <li><b>Empreinte de connexion</b> : effacée après 24 h.</li>
             <li><b>Brouillons</b> : 7 jours au plus, sur votre téléphone.</li>
             <li><b>Matricule, pseudos, statistiques, classements publiés</b> : toujours, c’est l’histoire de la ligue.</li>
+            <li><b>Fiche de l’équipe nationale</b> : gardée. Si le joueur quitte l’équipe, sa fiche reste, marquée «&nbsp;ancien joueur&nbsp;», avec son UID. Elle est supprimée (UID compris) seulement s’il le demande ; les compositions des matchs déjà joués gardent son pseudo, c’est l’histoire de l’équipe.</li>
+            <li><b>Demandes pour rejoindre</b> : supprimées 6 mois après la décision (acceptée ou refusée).</li>
+            <li><b>Discussions</b> : le groupe temporaire d’un match est fermé après le match, puis ses messages sont supprimés 30 jours après. Les messages des autres groupes sont gardés jusqu’à ce que leur auteur les supprime.</li>
+            <li><b>Inscriptions à l’agenda</b> : supprimées <span data-param="agenda_conservation_jours">30</span> jours après l’événement, avec les squads, les équipes et le tableau du tournoi. L’événement lui-même (titre, date, carte) est gardé.</li>
+            <li><b>Effacement des données</b> : à la demande d’effacement, les messages des discussions sont gardés tels quels (avec le nom de gamer), comme les autres messages, pour garder la trace des échanges.</li>
           </ul>
           <h3>Cagnotte</h3>
           <ul>
@@ -1463,6 +1625,20 @@ body:not(.admin) .top-admin{display:none!important}
       <div class="sec-head"><h1>Événements</h1><p>Matchs de la LEAGUE UV, matchs libres annoncés et événements de la communauté.</p></div>
       <div id="ev-zone"></div>
     </div>
+  </div>
+</section>
+
+<!-- ============ AGENDA (DFMM Community, étape 3, migration 0035) ============ -->
+<section class="view" data-view="agenda" hidden>
+  <div class="band">
+    <div class="wrap eq-wrap" id="ag-zone"></div>
+  </div>
+</section>
+
+<!-- ============ ÉQUIPE NATIONALE (migration 0034) ============ -->
+<section class="view" data-view="equipe" hidden>
+  <div class="band">
+    <div class="wrap eq-wrap" id="eq-zone"></div>
   </div>
 </section>
 
@@ -1657,12 +1833,15 @@ function planifier() { if (raf) return; raf = requestAnimationFrame(() => { raf 
 function rendre() {
   rendreChip();
   if (UI.vue === 'accueil') rendreAccueil();
+  if (UI.vue === 'activites' || UI.vue === 'league-uv') rendreLeague();
   if (UI.vue === 'classements') rendreClassementsPublic();
   if (UI.vue === 'cagnotte') rendreCagnotte();
   if (UI.vue === 'admin') rendreAdmin();
   if (UI.vue === 'compte') rendreCompte();
   if (UI.vue === 'inscription') rendreInscription();
   if (UI.vue === 'evenements') rendreEvenements();
+  if (UI.vue === 'equipe') rendreEquipe();
+  if (UI.vue === 'agenda') rendreAgenda();
   if (UI.vue === 'reglement') majRegl();
 }
 function rendreChip() {
@@ -1686,6 +1865,15 @@ const ICO_DIST = {
 const icoSvg = (d, t) => '<svg width="' + (t || 30) + '" height="' + (t || 30) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 // Accueil : 6 familles de distinctions ; dès qu'un classement est publié, le joueur en tête de chaque titre.
 function rendreAccueil() {
+  rendreBlocsLeague();
+  rendreCarteCagnotte();
+  rendreAVenir();
+  rendreAccueilMembre();
+  afficherActualites();
+  afficherBandeauDispos();
+}
+// Distinctions (page LEAGUE UV) et prochain rendez-vous (accueil).
+function rendreBlocsLeague() {
   const p = PUB && PUB.pub;
   const tete = key => {
     const cp = p && p.categories ? p.categories.find(x => x.key === key) : null;
@@ -1706,10 +1894,6 @@ function rendreAccueil() {
   if (PARAM.calendrier_heure && JOURS[PARAM.calendrier_jour_1]) $('#home-rdv-t').textContent = maj(JOURS[PARAM.calendrier_jour_1]) + ' et ' + JOURS[PARAM.calendrier_jour_2] + ' · ' + heureTxt(PARAM.calendrier_heure).replace(/ /g, '\u00a0');
   const prochaine = s && R ? L.publicationsPrevues(s, now().slice(0, 10), 1, R)[0] : null;
   $('#home-rdv-cl').textContent = prochaine ? maj(fD(prochaine)) : 'annoncé plus tard';
-  rendreCarteCagnotte();
-  rendreAccueilMembre();
-  afficherActualites();
-  afficherBandeauDispos();
 }
 // Carte « Cagnotte des lots » de l'accueil : seulement les dons confirmés (total public).
 let CAG_ACC = false;
@@ -1746,6 +1930,32 @@ async function rendreAccueilMembre() {
   if (n !== EVT_SEQ || !z.isConnected || UI.vue !== 'accueil') return;
   if (error || !data) { z.innerHTML = ''; return; }
   EVT = data; z.innerHTML = htmlProchainAccueil(data);
+}
+// Pages « Activités » et « LEAGUE UV » (DFMM Community, étape 2) : rien de nouveau dans la base,
+// le prochain match vient de la même fonction que la page Événements.
+let LG_SEQ = 0;
+function rendreLeague() {
+  const s = PUB && PUB.saison, nom = s && s.nom ? ((/^saison/i.test(s.nom) ? '' : 'Saison ') + s.nom) : '';
+  const t1 = $('#act-saison'); if (t1) t1.textContent = nom || 'Ligue';
+  const t2 = $('#lg-saison'); if (t2) t2.textContent = 'LEAGUE UV' + (nom ? ' · ' + nom : '');
+  const cg = $('#lg-cagnotte'), nc = $('#nav-cagnotte'); if (cg && nc) cg.hidden = nc.hidden;
+  if (UI.vue !== 'league-uv') return;
+  rendreBlocsLeague();
+  const ecrire = d => {
+    const t = $('#lg-rdv-t'), dd = $('#lg-rdv-d'); if (!t || !dd) return;
+    const pr = d && (d.jours || []).find(j => j.statut === 'prevu');
+    if (!pr) { t.textContent = d ? 'Aucun match prévu pour le moment' : '—'; dd.textContent = ''; return; }
+    t.textContent = jourTxt(pr.debut) + ' · ' + (pr.carte || 'carte à confirmer');
+    const ouv = Number(PARAM.salle_ouverture_min);
+    dd.innerHTML = (ouv > 0 ? 'Salle ouverte ' + ouv + ' min avant · ' : '') + 'code et mot de passe sur le site · <a href="#evenements">Événements</a>';
+  };
+  ecrire(EVT);
+  if (!SB || !PRET) return;
+  const n = ++LG_SEQ;
+  SB.rpc('prochains_evenements').then(({ data, error }) => {
+    if (n !== LG_SEQ || UI.vue !== 'league-uv' || error || !data) return;
+    EVT = data; ecrire(data);
+  });
 }
 function htmlProchainAccueil(d) {
   const maint = new Date(d.maintenant || Date.now()), pr = (d.jours || []).find(j => j.statut === 'prevu');
@@ -2478,24 +2688,32 @@ const ACTIONS = {
 Object.keys(ACT_MB).forEach(k => { ACTIONS['mb-' + k] = b => ACT_MB[k](b.dataset.id); });
 
 /* ---------------- Navigation et démarrage ---------------- */
-const VUES = ['accueil', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'inscription', 'compte', 'admin'];
+const VUES = ['accueil', 'activites', 'league-uv', 'agenda', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'equipe', 'inscription', 'compte', 'admin'];
 function router() {
   const h = (location.hash || '').slice(1);
   let vue = h, t = '';
   if (h.indexOf('admin-') === 0) { vue = 'admin'; t = h.slice(6); }
   UI.compteSous = '';
   if (h.indexOf('compte-') === 0) { vue = 'compte'; UI.compteSous = h.slice(7); }
+  const eqAvant = UI.eqSous;
+  UI.eqSous = '';
+  if (h.indexOf('equipe-') === 0) { vue = 'equipe'; UI.eqSous = h.slice(7); }
+  const agAvant = UI.agSous;
+  UI.agSous = '';
+  if (h.indexOf('agenda-') === 0) { vue = 'agenda'; UI.agSous = h.slice(7); }
   if (vue === 'participer') vue = 'inscription';   // ancienne adresse de la page retirée : on garde la redirection
   if (VUES.indexOf(vue) < 0) vue = 'accueil';
-  const chg = UI.vue !== vue || UI.sousPrec !== UI.compteSous;
+  const chg = UI.vue !== vue || UI.sousPrec !== UI.compteSous || (vue === 'equipe' && eqAvant !== UI.eqSous) || (vue === 'agenda' && agAvant !== UI.agSous);
   UI.sousPrec = UI.compteSous;
   if (chg && vue === 'evenements') UI.evOuvert = null;
-  if (chg && vue === 'reglement') UI.chap = '';   // cartes dépliées d'office recalculées à chaque arrivée
+  if (chg && vue === 'reglement') UI.chap = '';
+  if (chg && vue === 'equipe' && UI.vue !== 'equipe') { EQ.pub = null; EQ.prom = null; }
+  if (chg && vue === 'agenda' && UI.vue !== 'agenda') { AG.pub = null; AG.prom = null; }   // agenda relu à chaque arrivée   // données relues à chaque arrivée sur l'onglet   // cartes dépliées d'office recalculées à chaque arrivée
   UI.vue = vue;
   if (vue === 'admin') UI.admVue = !t ? 'bord' : t.indexOf('r-') === 0 && ADM_GRP.some(g => g.k === t.slice(2)) ? 'rub:' + t.slice(2) : 'tab';
   if (t && TAB[t] && TABS_ACTIFS.indexOf(t) >= 0 && UI.tab !== t) { UI.tab = t; UI.tabRendu = ''; if (t !== 'membres') UI.membre = ''; }
   $$('.view').forEach(s => { s.hidden = s.dataset.view !== vue; });
-  $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === vue || (vue === 'processus' && a.dataset.nav === 'reglement') || (vue === 'inscription' && a.dataset.nav === 'compte')));
+  $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === vue || (vue === 'processus' && a.dataset.nav === 'reglement') || (vue === 'inscription' && a.dataset.nav === 'compte') || (vue === 'league-uv' && a.dataset.nav === 'activites') || (vue === 'evenements' && a.dataset.nav === 'agenda')));
   VUES.forEach(x => document.body.classList.toggle('vue-' + x, x === vue));
   rendre();
   if (chg) window.scrollTo(0, 0);
@@ -2575,6 +2793,7 @@ async function majSession(session) {
   SESSION = session || null;
   MOI = null;
   DISPO = null; DISPO_PROM = null;
+  EQ.pub = null; EQ.prom = null; EQ.sel = null; EQ.ajout = null;
   let adm = false;
   if (SB && SESSION) { const { data } = await SB.rpc('est_admin'); adm = data === true; }
   ADMIN = adm;
@@ -3340,7 +3559,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites'];
+const TABLES_SAUVEGARDE = ['parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres'];
 TAB.sauvegarde = {
   shell: () => '<div class="panel"><h3>Sauvegarde hebdomadaire</h3><p>Le forfait gratuit de Supabase ne fait aucune sauvegarde automatique. Téléchargez une sauvegarde complète chaque semaine et gardez-la dans votre Google Drive (dossier DFMM).</p>' + note('Ce fichier contient des données personnelles : ne le partagez jamais. Les images (captures) ne sont pas dedans : elles restent dans Supabase.', 'r') + '<p id="sv-derniere"></p><div class="row-btns"><button class="btn" type="button" data-act="sv2-json">Télécharger la sauvegarde complète</button></div><p id="sv-etat" class="mute small"></p></div>',
   body: () => '',
@@ -5964,6 +6183,783 @@ function afficherJournal() {
     + (JRN.length >= UI.jMax ? '<div class="cm-corps"><button class="btn sm ghost" type="button" data-act="jrn-plus">Voir plus</button></div>' : '');
 }
 ACTIONS['jrn-plus'] = () => { UI.jMax += 100; chargerJournal(); };
+
+/* ---------------- Équipe nationale (migration 0034, décisions de Katana du 12/12/2026) ----------------
+   Écran visible par tous (#equipe). Sous-écrans : #equipe-joueurs, #equipe-joueur-<id>, #equipe-match-<id>,
+   #equipe-rejoindre, #equipe-demandes (commandants et Katana), #equipe-selection-<id> (proposition d'un commandant),
+   #equipe-propositions-<id>, #equipe-composition-<id> (Katana seul), #equipe-ajout[-<demande>], #equipe-saisie-match[-<id>],
+   #equipe-commandants. Référence de l'apparence : maquette « Maquette plateforme DFMM » (écran Équipe nationale).
+   L'UID n'est lu que par Katana (fonction equipe_admin) : jamais affiché à quelqu'un d'autre. */
+const EQ_CATS = ['Medic', 'Driver', 'Destructeur', 'Assaut Kill', 'Commandant', 'Infiltration', 'Polyvalent'];
+const EQ_SQ = [{ code: 'Ar', nom: 'rouge', c: '#E53935', t: '#FFFFFF' }, { code: 'Bvi', nom: 'violet', c: '#9B59B6', t: '#FFFFFF' },
+  { code: 'Co', nom: 'orange', c: '#F39C12', t: '#1A0E00' }, { code: 'Dv', nom: 'vert', c: '#2E9E4F', t: '#FFFFFF' }, { code: 'Eb', nom: 'bleu', c: '#2D7FF9', t: '#FFFFFF' }];
+const EQ_REMP = { code: 'Remp.', nom: 'remplaçant', c: '#AAB5AF', t: '#04110A' };
+const EQ = { pub: null, moi: null, cmd: null, adm: null, prom: null, err: '', filtre: 'tout', q: '', sel: null, ajout: null, dispos: {} };
+const eqSq = code => EQ_SQ.find(q => q.code === code);
+const eqLoc = iso => isoLoc(iso);   // instant → « AAAA-MM-JJTHH:MM » à l'heure de Madagascar
+const eqHeure = iso => { const l = eqLoc(iso); return l ? l.slice(11, 13) + ' h ' + l.slice(14, 16) : ''; };
+const eqQuand = iso => { const l = eqLoc(iso); return l ? fD(l.slice(0, 10)).replace(/^./, c => c.toUpperCase()) + ' · ' + eqHeure(iso) : '—'; };
+const eqJoueur = id => ((EQ.pub && EQ.pub.joueurs) || []).find(j => String(j.id) === String(id));
+const eqMatch = id => ((EQ.pub && EQ.pub.matchs) || []).find(m => String(m.id) === String(id));
+const eqTitre = m => 'DFMM contre ' + m.adversaire;
+// Match à venir : prévu et pas commencé depuis plus de 4 heures (il reste affiché pendant qu'il se joue).
+const eqAVenir = () => ((EQ.pub && EQ.pub.matchs) || []).filter(m => m.statut === 'prevu' && new Date(m.debut).getTime() + 4 * 3600000 > Date.now());
+const eqCommence = m => new Date(m.debut).getTime() <= Date.now();
+const eqAdmin = () => !!(EQ.pub && EQ.pub.moi && EQ.pub.moi.admin);
+const eqCmd = () => !!(EQ.pub && EQ.pub.moi && EQ.pub.moi.commandant);
+async function eqRpc(nom, p) {
+  const { data, error } = await SB.rpc(nom, p || {});
+  if (error) throw new Error(error.message);
+  return data;
+}
+async function chargerEquipe() {
+  if (!SB) { EQ.err = 'Connexion à la base impossible pour le moment.'; return; }
+  try {
+    EQ.pub = await eqRpc('equipe_publique');
+    const moi = (EQ.pub && EQ.pub.moi) || {};
+    const [a, b, c] = await Promise.all([
+      moi.connecte ? eqRpc('equipe_mes_chiffres').catch(() => null) : null,
+      moi.commandant ? eqRpc('equipe_espace_commandants').catch(() => null) : null,
+      moi.admin ? eqRpc('equipe_admin').catch(() => null) : null]);
+    EQ.moi = a; EQ.cmd = b; EQ.adm = c; EQ.err = '';
+  } catch (e) { EQ.err = 'Lecture impossible : ' + e.message; }
+}
+function eqRecharger() { EQ.pub = null; EQ.prom = null; rendreEquipe(); }
+function rendreEquipe() {
+  const z = $('#eq-zone'); if (!z) return;
+  if (!PRET || (!EQ.pub && !EQ.err)) {
+    z.innerHTML = '<p class="mute">Chargement de l’équipe nationale…</p>';
+    if (PRET && !EQ.prom) EQ.prom = chargerEquipe().then(() => { EQ.prom = null; if (UI.vue === 'equipe') rendreEquipe(); });
+    return;
+  }
+  if (EQ.err) { z.innerHTML = note(esc(EQ.err), 'r'); EQ.err = ''; return; }
+  const s = UI.eqSous || '', id = (s.match(/-(d?\d+)$/) || [])[1] || '';
+  let h;
+  if (s === 'joueurs') h = eqVueJoueurs();
+  else if (/^joueur-\d+$/.test(s)) h = eqVueFiche(id);
+  else if (/^match-\d+$/.test(s)) h = eqVueMatch(id);
+  else if (s === 'rejoindre') h = eqVueRejoindre();
+  else if (s === 'demandes') h = eqVueDemandes();
+  else if (/^(selection|composition)-\d+$/.test(s)) h = eqVueSelection(id, s.indexOf('composition') === 0);
+  else if (/^propositions-\d+$/.test(s)) h = eqVuePropositions(id);
+  else if (/^ajout(-d\d+)?$/.test(s)) h = eqVueAjout(id ? id.slice(1) : '');
+  else if (/^saisie-match(-\d+)?$/.test(s)) h = eqVueSaisieMatch(id);
+  else if (s === 'commandants') h = eqVueCommandants();
+  else h = eqVueAccueil();
+  const retour = s ? (/^joueur-/.test(s) ? '#equipe-joueurs' : /^(selection|composition|propositions)-/.test(s) ? '#equipe-match-' + id : '#equipe') : '';
+  z.innerHTML = (retour ? '<a class="cm-retour" href="' + retour + '">‹ Retour</a>' : '') + h;
+  if (s === 'joueurs') { const q = $('#eq-q'); if (q && EQ.focusQ) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
+  if (/^joueur-\d+$/.test(s)) eqChargerDispos(id);
+  if (/^ajout-d\d+$/.test(s)) eqPrefillDemande(id.slice(1));
+}
+const eqNbJ = n => n + ' joueur' + (n > 1 ? 's' : '');
+const eqTag = (t, cls) => '<span class="eq-tag' + (cls ? ' ' + cls : '') + '">' + esc(t) + '</span>';
+const eqLbl = (t, cls) => '<p class="eq-lbl' + (cls ? ' ' + cls : '') + '">' + esc(t) + '</p>';
+function eqCarteMatch(m, grand) {
+  const man = (m.manches || []).map(x => '<div class="eq-ligne"><b>' + (x.carte ? esc(x.carte) : '<span class="mute">Manche ' + x.n + ' : carte pas encore décidée</span>') + '</b>'
+    + (x.cote ? eqTag(x.cote === 'defense' ? 'DFMM en défense' : 'DFMM en attaque', x.cote === 'defense' ? 'g' : 'r') : '') + '</div>').join('');
+  const compo = m.composition_le ? '<b class="vert">Publiée</b>' : '<b class="mute">Pas encore choisie</b>';
+  if (!grand) return '<a class="eq-carte eq-tap" href="#equipe-match-' + m.id + '"><span class="eq-ligne"><b>' + esc(eqTitre(m)) + '</b>' + eqTag(m.format) + '</span><span class="mute small">' + esc(eqQuand(m.debut)) + (m.type === 'scrim' ? ' · scrim' : '') + '</span>'
+    + '<span class="mute small">' + esc((m.manches || []).map(x => x.carte).filter(Boolean).join(' · ') || 'Cartes pas encore décidées') + '</span></a>';
+  return '<div class="eq-carte rouge">' + eqLbl(m.type === 'scrim' ? 'Prochain scrim' : 'Prochain match', 'r')
+    + '<div class="eq-ligne" style="align-items:flex-end"><div><p class="mute" style="margin:0">DFMM contre</p><p class="eq-adv">' + esc(m.adversaire) + '</p></div>' + eqTag(m.format) + '</div>'
+    + '<p style="margin:0"><b>' + esc(eqQuand(m.debut)) + '</b> <span class="mute small">(heure de Madagascar)</span></p>'
+    + (man ? '<div>' + eqLbl('Cartes en jeu') + '<div class="eq-pile">' + man + '</div></div>' : '')
+    + (m.notes ? '<p class="mute small" style="margin:0">' + esc(m.notes) + '</p>' : '')
+    + '<p style="margin:0"><span class="eq-lbl" style="display:inline">Composition : </span>' + compo + '</p>'
+    + '<a class="btn" href="#equipe-match-' + m.id + '">Voir le détail du match</a></div>';
+}
+function eqVueAccueil() {
+  const P = EQ.pub, actuels = P.joueurs.filter(j => !j.ancien), av = eqAVenir(), adm = eqAdmin(), cmd = eqCmd();
+  const nbDem = EQ.cmd ? EQ.cmd.demandes.filter(d => d.statut === 'en_attente' || d.statut === 'proposee').length : 0;
+  let h = '<div class="eq-tete">' + eqTag('Équipe nationale', 'r') + '<h1>Équipe nationale DFMM</h1><p class="mute">' + actuels.length + ' joueur' + (actuels.length > 1 ? 's' : '') + ' · consultable par tous</p></div>'
+    + '<div class="eq-col">'
+    + '<a class="btn" href="#equipe-joueurs">Joueurs de l’équipe · ' + actuels.length + '</a>'
+    + '<div class="eq-carte vert">' + eqLbl('Rejoindre l’équipe nationale', 'g') + '<p style="margin:0">Pas de sélection officielle : joue la LEAGUE UV et montre ton niveau.</p>'
+    + '<a class="btn" href="#equipe-rejoindre">Comment rejoindre</a>'
+    + (cmd ? '<a class="btn-contour" href="#equipe-demandes">Demandes pour rejoindre · ' + nbDem + '</a>' : '') + '</div>'
+    + (av.length ? eqCarteMatch(av[0], true) : '<div class="eq-carte">' + eqLbl('Prochain match') + '<p class="mute" style="margin:0">Aucun match prévu pour le moment.</p></div>');
+  if (av.length > 1) h += eqLbl('Matchs à venir · les plus proches en haut') + av.slice(1).map(m => eqCarteMatch(m, false)).join('');
+  if (cmd && av.length) {
+    const m = av[0], np = EQ.cmd ? EQ.cmd.propositions.filter(p => String(p.match_id) === String(m.id)).length : 0;
+    h += '<div class="eq-carte vert"><div class="eq-ligne">' + eqLbl('Espace commandants', 'g') + eqTag('Commandants seulement', 'g') + '</div>'
+      + '<p class="mute small" style="margin:0">' + esc(eqTitre(m)) + ' · ' + np + ' proposition(s)</p>'
+      + (eqCommence(m) ? '<p class="mute small" style="margin:0">Le match a commencé : plus de proposition.</p>' : '<a class="btn" href="#equipe-selection-' + m.id + '">Joueurs à sélectionner</a>')
+      + '<a class="btn-contour" href="#equipe-propositions-' + m.id + '">Voir les propositions</a></div>';
+  }
+  if (adm) {
+    const v = EQ.adm && EQ.adm.volsever, reste = v ? Math.max(0, Number(v.max_jour) - Number(v.jour)) : '—';
+    h += '<div class="eq-carte rouge"><div class="eq-ligne">' + eqLbl('Gestion de l’équipe', 'r') + eqTag('Katana seul', 'r') + '</div>'
+      + '<p class="mute small" style="margin:0">Un joueur est ajouté par son UID : le site lit son pseudo chez volsever. Pas besoin qu’il soit inscrit sur le site.</p>'
+      + '<a class="btn" href="#equipe-ajout">Ajouter un joueur (UID)</a>'
+      + '<button class="btn-contour" type="button" data-act="eq-maj-pseudos">Mettre à jour les pseudos</button>'
+      + '<a class="btn-contour" href="#equipe-saisie-match">Ajouter un match ou un scrim</a>'
+      + '<a class="btn-contour" href="#equipe-commandants">Commandants · ' + (EQ.adm ? EQ.adm.commandants.length : 0) + '</a>'
+      + '<p class="mute small" style="margin:0">Les pseudos des retenus et des remplaçants sont aussi relus tout seuls avant chaque match (réglage « ' + esc(String(PARAM.equipe_pseudos_avant_h == null ? 2 : PARAM.equipe_pseudos_avant_h)) + ' h avant »). volsever : ' + esc(String(v ? v.max_jour : 45)) + ' demandes par jour, reste ' + esc(String(reste)) + ' sur les dernières 24 heures.</p></div>';
+  }
+  h += eqLbl('Rubriques · un clic pour voir la liste') + '<div class="eq-rub">' + EQ_CATS.map(c => '<button type="button" class="eq-carte eq-tap" data-act="eq-filtre" data-f="' + esc(c) + '"><span class="eq-rub-t">' + esc(c) + '</span><span class="mute small">'
+    + eqNbJ(actuels.filter(j => j.categories.indexOf(c) >= 0).length) + '</span></button>').join('') + '</div>';
+  const passes = P.matchs.filter(m => av.indexOf(m) < 0 && m.statut === 'prevu').reverse();
+  if (passes.length) h += eqLbl('Matchs joués') + passes.map(m => eqCarteMatch(m, false)).join('');
+  return h + '</div>';
+}
+function eqListeFiltree() {
+  const q = EQ.q.trim().toLowerCase(), f = EQ.filtre;
+  return EQ.pub.joueurs.filter(j => (f === 'anciens' ? j.ancien : !j.ancien) && (f === 'tout' || f === 'anciens' || j.categories.indexOf(f) >= 0) && (!q || j.pseudo.toLowerCase().indexOf(q) >= 0));
+}
+function eqListeHtml() {
+  const l = eqListeFiltree(); let der = '';
+  if (!l.length) return '<p class="mute">Aucun joueur ne correspond.</p>';
+  return '<div class="eq-carte eq-liste">' + l.map(j => {
+    const lettre = (j.pseudo.trim()[0] || '#').toUpperCase(), tete = lettre !== der; der = lettre;
+    return (tete ? '<p class="eq-lettre">' + esc(lettre) + '</p>' : '') + '<a class="eq-li" href="#equipe-joueur-' + j.id + '"><b>' + esc(j.pseudo) + '</b><span class="mute small">'
+      + esc(j.ancien ? 'ancien joueur' : j.categories.join(' · ') || '—') + '</span></a>';
+  }).join('') + '</div>';
+}
+function eqVueJoueurs() {
+  const act = EQ.pub.joueurs.filter(j => !j.ancien), anc = EQ.pub.joueurs.filter(j => j.ancien), f = EQ.filtre;
+  const chip = (k, lab, n) => '<button type="button" class="eq-chip' + (f === k ? ' on' : '') + '" data-act="eq-filtre" data-f="' + esc(k) + '" data-reste="1">' + esc(lab) + ' · ' + n + '</button>';
+  return '<h1 class="eq-h1">Joueurs de l’équipe</h1><p class="mute" id="eq-nb">' + esc(f === 'tout' ? 'Tous les joueurs' : f === 'anciens' ? 'Anciens joueurs' : f) + ' · ' + eqListeFiltree().length + ' joueurs · ordre alphabétique</p>'
+    + '<label class="lab" for="eq-q">Chercher un joueur</label><input id="eq-q" type="search" value="' + esc(EQ.q) + '" placeholder="Chercher un pseudo…" autocomplete="off">'
+    + '<div class="eq-chips">' + chip('tout', 'Tout', act.length) + EQ_CATS.map(c => chip(c, c, act.filter(j => j.categories.indexOf(c) >= 0).length)).join('') + (anc.length ? chip('anciens', 'Anciens joueurs', anc.length) : '') + '</div>'
+    + '<div id="eq-liste">' + eqListeHtml() + '</div>';
+}
+function eqPlace(m, jid) {
+  const c = (m.composition || []).find(x => String(x.joueur_id) === String(jid));
+  if (!m.composition_le) return { t: 'Composition pas encore choisie', cls: 'mute' };
+  if (!c) return { t: 'Pas dans la composition', cls: 'mute' };
+  if (c.role === 'remplacant') return { t: 'Remplaçant', cls: '' };
+  const q = eqSq(c.squad); return { t: 'Retenu' + (q ? ' · Squad ' + q.code + ' (' + q.nom + ')' : ''), cls: 'vert', c: q ? q.c : '' };
+}
+function eqVueFiche(id) {
+  const j = eqJoueur(id); if (!j) return note('Joueur introuvable.', 'a');
+  const adm = eqAdmin(), a = adm && EQ.adm ? EQ.adm.joueurs.find(x => String(x.id) === String(id)) : null;
+  const av = eqAVenir()[0], joues = EQ.pub.matchs.filter(m => (m.composition || []).some(c => String(c.joueur_id) === String(id)) && eqCommence(m));
+  let h = '<div class="eq-fiche-t"><div class="eq-av">' + esc((j.pseudo.trim()[0] || '#').toUpperCase()) + '</div><div><h1 class="eq-h1" style="margin:0">' + esc(j.pseudo) + '</h1>'
+    + '<p class="mute small" style="margin:0">' + (j.ancien ? 'Ancien joueur de l’équipe nationale' : 'Équipe nationale · depuis le ' + esc(fDc(j.entree_le))) + '</p>'
+    + '<p class="mute small" style="margin:2px 0 0">Pseudo lu chez volsever · ' + (j.inscrit ? 'inscrit sur le site' : 'pas inscrit sur le site') + '</p>'
+    + (a ? '<p class="small" style="margin:2px 0 0"><span class="eq-tag r">Katana seul</span> UID : <b>' + esc(a.uid) + '</b>' + (a.pseudo_lu_le ? ' · pseudo relu le ' + esc(fDT(eqLoc(a.pseudo_lu_le))) : '') + '</p>' : '') + '</div></div>';
+  h += '<div>' + eqLbl('Catégories') + '<div class="eq-chips">' + (j.categories.length ? j.categories.map(c => eqTag(c, 'g')).join('') : '<span class="mute small">Aucune catégorie</span>') + '</div></div>';
+  if (av && !j.ancien) { const p = eqPlace(av, id); h += '<div class="eq-carte">' + eqLbl(eqTitre(av)) + '<p style="margin:0"><b class="' + p.cls + '"' + (p.c ? ' style="color:' + p.c + '"' : '') + '>' + esc(p.t) + '</b></p></div>'; }
+  h += '<div class="eq-carte">' + eqLbl('Disponibilités habituelles');
+  if (!j.inscrit) h += '<p style="margin:0"><b class="mute">Pas inscrit sur le site</b></p><p class="mute small" style="margin:0">La grille apparaîtra quand le joueur s’inscrira : son UID reliera sa fiche à son compte.</p>';
+  else if (adm) h += '<div id="eq-dispos"><p class="mute small">Chargement…</p></div>';
+  else h += '<p style="margin:0"><b>Inscrit sur le site</b></p><p class="mute small" style="margin:0">Ses disponibilités sont vues par Katana pour préparer les matchs.</p>';
+  h += '</div><div class="eq-carte">' + eqLbl('Matchs avec l’équipe')
+    + (joues.length ? joues.map(m => { const p = eqPlace(m, id); return '<a class="eq-li" href="#equipe-match-' + m.id + '"><b>' + esc(eqTitre(m)) + '</b><span class="mute small">' + esc(fDc(eqLoc(m.debut)) + ' · ' + p.t) + '</span></a>'; }).join('')
+      : '<p class="mute small" style="margin:0">Aucun match joué pour le moment.</p>') + '</div>';
+  if (adm) h += '<div class="eq-carte rouge">' + eqLbl('Gestion de la fiche', 'r') + '<button class="btn-contour" type="button" data-act="eq-modifier-joueur" data-id="' + j.id + '">Modifier (catégories, ancien joueur)</button>'
+    + '<button class="btn-contour danger-t" type="button" data-act="eq-supprimer-joueur" data-id="' + j.id + '">Supprimer la fiche (à la demande du joueur)</button></div>';
+  return h;
+}
+async function eqChargerDispos(id) {
+  const z = $('#eq-dispos'); if (!z || !EQ.adm) return;
+  const a = EQ.adm.joueurs.find(x => String(x.id) === String(id));
+  if (!a || !a.membre_id) { z.innerHTML = '<p class="mute small">Compte du site introuvable.</p>'; return; }
+  const { data } = await SB.from('disponibilites').select('cases, maj_le').eq('membre_id', a.membre_id).maybeSingle();
+  if (!$('#eq-dispos')) return;
+  if (!data) { z.innerHTML = '<p style="margin:0"><b class="mute">Pas encore remplie</b></p><p class="mute small" style="margin:0">Le joueur est inscrit mais n’a pas rempli « Mes disponibilités ».</p>'; return; }
+  const G = {}; (data.cases || []).filter(dispoConnue).forEach(c => { G[c.jour + ' ' + c.creneau] = c.niveau; });
+  z.innerHTML = '<div class="dispo-grille" aria-label="Disponibilités du joueur"><span></span>' + DISPO_CRENEAUX.map(c => '<span class="dh">' + c[1].replace('–', '–<br>') + '</span>').join('')
+    + DISPO_JOURS.map(jj => '<span class="dj">' + jj[1] + '</span>' + DISPO_CRENEAUX.map(c => { const n = G[jj[0] + ' ' + c[0]] || ''; return '<span class="dp-c' + (n ? ' ' + n[0] : '') + '" aria-label="' + esc(dispoCase(jj[0] + ' ' + c[0]) + ' : ' + (DISPO_NIV[n] || 'vide')) + '">' + (DISPO_SYM[n] || '') + '</span>'; }).join('')).join('')
+    + '</div><p class="mute small" style="margin:0">✓ possible, ★ idéal. Rempli par le joueur, mis à jour le ' + esc(fDT(eqLoc(data.maj_le))) + '. Visible par toi seul.</p>';
+}
+function eqGroupes(liste, nomDe) {
+  const g = EQ_SQ.map(q => ({ q, n: liste.filter(x => x.role === 'retenu' && x.squad === q.code) })).filter(x => x.n.length);
+  const sans = liste.filter(x => x.role === 'retenu' && !x.squad), remp = liste.filter(x => x.role === 'remplacant');
+  return g.map(x => '<div class="eq-grp" style="border-left-color:' + x.q.c + '">' + eqLbl('Squad ' + x.q.code + ' · ' + x.q.nom).replace('class="eq-lbl"', 'class="eq-lbl" style="color:' + x.q.c + '"') + '<p style="margin:2px 0 0">' + x.n.map(nomDe).map(esc).join(', ') + '</p></div>').join('')
+    + (sans.length ? '<div class="eq-grp">' + eqLbl(g.length ? 'Retenus sans squad' : 'Retenus') + '<p style="margin:2px 0 0">' + sans.map(nomDe).map(esc).join(', ') + '</p></div>' : '')
+    + (remp.length ? '<div class="eq-grp" style="border-left-color:' + EQ_REMP.c + '">' + eqLbl('Remplaçants') + '<p style="margin:2px 0 0">' + remp.map(nomDe).map(esc).join(', ') + '</p></div>' : '');
+}
+function eqVueMatch(id) {
+  const m = eqMatch(id); if (!m) return note('Match introuvable.', 'a');
+  const adm = eqAdmin(), cmd = eqCmd(), commence = eqCommence(m), np = EQ.cmd ? EQ.cmd.propositions.filter(p => String(p.match_id) === String(m.id)).length : 0;
+  let h = '<div class="eq-tete">' + eqTag(m.type === 'scrim' ? 'Scrim' : 'Match', 'r') + (m.statut === 'annule' ? ' ' + eqTag('Annulé', 'r') : '') + '<h1 class="eq-h1">' + esc(eqTitre(m)) + '</h1><p class="mute">' + esc(eqQuand(m.debut)) + ' (heure de Madagascar)</p></div>'
+    + '<div class="eq-carte eq-2col"><div>' + eqLbl('Adversaire') + '<p style="margin:2px 0 0"><b>' + esc(m.adversaire) + '</b></p></div><div>' + eqLbl('Format') + '<p style="margin:2px 0 0"><b>' + esc(m.format) + '</b></p></div></div>';
+  if ((m.manches || []).length) h += eqLbl('Manches') + m.manches.map(x => '<div class="eq-carte eq-manche"><p class="eq-mn">Manche ' + x.n + '</p><div><p style="margin:0"><b>' + esc(x.debut ? eqQuand(x.debut) : 'Date et heure : celles du match') + '</b></p>'
+    + '<p class="mute small" style="margin:2px 0 0">Carte : ' + esc(x.carte || 'pas encore décidée') + (x.cote ? ' · ' + (x.cote === 'defense' ? 'DFMM en défense' : 'DFMM en attaque') : '') + '</p>'
+    + (x.note ? '<p class="small" style="margin:2px 0 0;color:#FF6B66">' + esc(x.note) + '</p>' : '') + '</div></div>').join('');
+  if (m.notes) h += '<p class="mute small">' + esc(m.notes) + '</p>';
+  h += '<div class="eq-carte"><div class="eq-ligne">' + eqLbl('Composition finale') + (m.composition_le ? eqTag('Publiée', 'g') : '') + '</div>'
+    + (m.composition_le ? eqGroupes(m.composition, x => x.pseudo) + '<p class="mute small" style="margin:0">Choisie par Katana' + (commence ? '.' : ', modifiable jusqu’au début du match.') + ' Les retenus et les remplaçants inscrits sur le site sont prévenus (notification).</p>'
+      : '<p class="mute small" style="margin:0">Pas encore choisie. Elle sera visible ici par tout le monde, avec ses squads.</p>')
+    + (adm && !commence && m.statut === 'prevu' ? '<a class="btn" href="#equipe-composition-' + m.id + '">' + (m.composition_le ? 'Modifier la composition finale' : 'Choisir la composition finale') + '</a>' : '') + '</div>';
+  if (cmd) h += (!commence && m.statut === 'prevu' ? '<a class="btn" href="#equipe-selection-' + m.id + '">Joueurs à sélectionner</a>' : '') + '<a class="btn-contour" href="#equipe-propositions-' + m.id + '">Propositions des commandants · ' + np + '</a>';
+  if (adm) h += '<a class="btn-contour" href="#equipe-saisie-match-' + m.id + '">Modifier le match</a>';
+  return h;
+}
+// Sélection : proposition d'un commandant (finale = false) ou composition finale de Katana (finale = true).
+function eqInitSel(m, finale, depuis) {
+  const cle = (finale ? 'f' : 'p') + m.id;
+  if (EQ.sel && EQ.sel.cle === cle && !depuis) return EQ.sel;
+  const ch = {}; let com = '';
+  let src = depuis || null;
+  if (!src && finale) src = m.composition;
+  if (!src && !finale && EQ.cmd) { const p = EQ.cmd.propositions.find(x => String(x.match_id) === String(m.id) && x.moi); if (p) { src = p.joueurs; com = p.commentaire || ''; } }
+  (src || []).forEach(x => { if (x.joueur_id && eqJoueur(x.joueur_id) && !eqJoueur(x.joueur_id).ancien) ch[x.joueur_id] = { role: x.role, squad: x.squad || null }; });
+  EQ.sel = { cle, ch, com, filtre: 'tout' };
+  return EQ.sel;
+}
+function eqVueSelection(id, finale) {
+  const m = eqMatch(id); if (!m) return note('Match introuvable.', 'a');
+  if (finale ? !eqAdmin() : !eqCmd()) return note(finale ? 'Réservé à Katana.' : 'Réservé aux commandants.', 'a');
+  if (eqCommence(m) || m.statut !== 'prevu') return note('Le match a commencé ou il est annulé : la sélection est fermée.', 'a');
+  const S = eqInitSel(m, finale), act = EQ.pub.joueurs.filter(j => !j.ancien), nb = Object.keys(S.ch).length;
+  const nSq = code => Object.values(S.ch).filter(x => x.role === 'retenu' && x.squad === code).length;
+  const l = act.filter(j => S.filtre === 'tout' || j.categories.indexOf(S.filtre) >= 0);
+  const chip = (k, lab, n) => '<button type="button" class="eq-chip' + (S.filtre === k ? ' on' : '') + '" data-act="eq-sel-filtre" data-f="' + esc(k) + '">' + esc(lab) + ' · ' + n + '</button>';
+  const bt = (j, q, on, plein) => '<button type="button" class="eq-sq' + (on ? ' on' : '') + '" data-act="eq-sel-squad" data-id="' + j.id + '" data-sq="' + q.code + '"' + (plein && !on ? ' disabled' : '')
+    + ' style="--c:' + q.c + ';--t:' + q.t + '" aria-label="' + esc(q === EQ_REMP ? 'Remplaçant' : 'Squad ' + q.code + ' ' + q.nom) + '" aria-pressed="' + on + '">' + esc(q.code) + '</button>';
+  return '<div class="eq-tete">' + eqTag(finale ? 'Katana seul' : 'Commandants seulement', finale ? 'r' : 'g') + '<h1 class="eq-h1">' + (finale ? 'Composition finale' : 'Joueurs à sélectionner') + '</h1><p class="mute">' + esc(eqTitre(m) + ' · ' + eqQuand(m.debut)) + '</p></div>'
+    + '<div class="eq-carte eq-ligne"><b id="eq-nbsel">' + nb + ' joueur' + (nb > 1 ? 's' : '') + ' choisi' + (nb > 1 ? 's' : '') + '</b>' + (finale && EQ.cmd && EQ.cmd.propositions.some(p => String(p.match_id) === String(m.id)) ? '<a class="small" href="#equipe-propositions-' + m.id + '">Voir les propositions</a>' : '') + '</div>'
+    + '<div class="eq-chips">' + chip('tout', 'Tout', act.length) + EQ_CATS.map(c => chip(c, c, act.filter(j => j.categories.indexOf(c) >= 0).length)).join('') + '</div>'
+    + '<p class="mute small" style="margin:0">Coche les joueurs. Squad (facultatif) : 4 joueurs maximum par squad, de Ar à Eb. Une squad pleine ne peut plus être choisie. « Remp. » = remplaçant (sans maximum).</p>'
+    + '<div class="eq-chips">' + EQ_SQ.map(q => '<span class="eq-leg" style="border-color:' + q.c + ';color:' + q.c + '">' + q.code + ' · ' + q.nom + ' ' + nSq(q.code) + '/4</span>').join('') + '<span class="eq-leg" style="border-color:' + EQ_REMP.c + ';color:' + EQ_REMP.c + '">Remp. ' + Object.values(S.ch).filter(x => x.role === 'remplacant').length + '</span></div>'
+    + '<div class="eq-carte eq-liste">' + (l.length ? l.map(j => {
+      const c = S.ch[j.id];
+      return '<div class="eq-sel"><button type="button" class="eq-case' + (c ? ' on' : '') + '" data-act="eq-sel-cocher" data-id="' + j.id + '" aria-label="Choisir ' + esc(j.pseudo) + '" aria-pressed="' + !!c + '">' + (c ? '✓' : '') + '</button>'
+        + '<div class="eq-sel-c"><div><b>' + esc(j.pseudo) + '</b><p class="mute" style="margin:0;font-size:12px">' + esc(j.categories.join(' · ') || '—') + '</p></div>'
+        + (c ? '<div class="eq-chips">' + EQ_SQ.map(q => bt(j, q, c.role === 'retenu' && c.squad === q.code, nSq(q.code) >= 4)).join('') + bt(j, EQ_REMP, c.role === 'remplacant', false) + '</div>' : '') + '</div></div>';
+    }).join('') : '<p class="mute">Aucun joueur dans l’équipe pour le moment.</p>') + '</div>'
+    + (finale ? '' : '<label class="lab" for="eq-com">Commentaire (facultatif)</label><input id="eq-com" type="text" maxlength="300" value="' + esc(S.com) + '" placeholder="Pourquoi ces choix…">')
+    + '<button class="btn" type="button" data-act="eq-sel-envoyer" data-id="' + m.id + '" data-finale="' + (finale ? 1 : 0) + '">' + (finale ? 'Publier la composition finale' : 'Envoyer ma proposition') + '</button>'
+    + (finale ? '<p class="mute small">La composition devient visible par tout le monde. Les retenus et les remplaçants inscrits sur le site sont prévenus ; ensuite, seuls ceux dont la place change sont prévenus.</p>' : '<p class="mute small">Ta proposition est vue par Katana et les autres commandants. Une nouvelle proposition remplace la tienne.</p>');
+}
+function eqVuePropositions(id) {
+  const m = eqMatch(id); if (!m) return note('Match introuvable.', 'a');
+  if (!eqCmd()) return note('Réservé aux commandants.', 'a');
+  const l = EQ.cmd ? EQ.cmd.propositions.filter(p => String(p.match_id) === String(id)) : [], adm = eqAdmin();
+  const nom = x => { const j = eqJoueur(x.joueur_id); return j ? j.pseudo : 'joueur retiré'; };
+  return '<div class="eq-tete">' + eqTag('Commandants seulement', 'g') + '<h1 class="eq-h1">Propositions</h1><p class="mute">' + esc(eqTitre(m)) + ' · chaque commandant propose, Katana décide.</p></div>'
+    + (l.length ? l.map(p => '<div class="eq-carte"><div class="eq-ligne"><b>' + esc(p.auteur_nom) + (p.moi ? ' (toi)' : '') + '</b><span class="mute small">' + esc(fDT(eqLoc(p.cree_le))) + '</span></div>'
+      + eqGroupes(p.joueurs, nom) + (p.commentaire ? '<p class="mute small" style="margin:0">' + esc(p.commentaire) + '</p>' : '')
+      + (adm && !eqCommence(m) ? '<button class="btn-contour" type="button" data-act="eq-partir-prop" data-id="' + p.id + '" data-m="' + m.id + '">Choisir comme composition finale</button>' : '') + '</div>').join('')
+      : '<p class="mute">Aucune proposition pour le moment.</p>')
+    + '<p class="mute small">Les boutons « Choisir » sont visibles seulement par Katana. La composition choisie devient visible par tout le monde.</p>';
+}
+function eqVueRejoindre() {
+  const P = EQ.pub, mo = EQ.moi, c = mo && mo.chiffres, minM = c ? c.min_matchs : (PARAM.equipe_min_matchs == null ? 5 : PARAM.equipe_min_matchs), pct = c ? c.top_pct : (PARAM.equipe_top_pct == null ? 25 : PARAM.equipe_top_pct);
+  let h = '<div class="eq-tete">' + eqTag('Équipe nationale', 'r') + '<h1 class="eq-h1">Rejoindre l’équipe nationale</h1><p class="mute">Pas de nouvelle sélection officielle. Celui qui veut entrer joue la LEAGUE UV et montre son niveau.</p></div>'
+    + '<div class="eq-carte">' + eqLbl('Les 2 conditions')
+    + '<div class="eq-cond"><span class="eq-tag g">1</span><p style="margin:0"><b>Au moins ' + esc(String(minM)) + ' matchs validés</b> dans la LEAGUE UV (saison en cours).</p></div>'
+    + '<div class="eq-cond"><span class="eq-tag g">2</span><p style="margin:0"><b>Faire partie des meilleurs ' + esc(String(pct)) + ' %</b> dans au moins une statistique (moyenne par match) : éliminations, contribution médicale, ingénieur, objectifs, tactique… Un bon Medic ou un bon Driver compte autant qu’un bon tireur.</p></div></div>'
+    + '<div class="eq-carte">' + eqLbl('Ensuite') + '<p style="margin:0"><b>1.</b> Tu fais ta demande (bouton ci-dessous, ou Messenger).</p><p style="margin:0"><b>2.</b> Les commandants regardent ton niveau et te proposent.</p><p style="margin:0"><b>3.</b> Katana décide et crée ta fiche à partir de ton UID.</p>'
+    + '<p class="mute small" style="margin:0">Exception : Katana peut faire entrer un joueur qui ne joue pas la LEAGUE UV.</p></div>';
+  if (!P.moi.connecte) h += '<div class="eq-carte">' + eqLbl('Ta progression') + '<p style="margin:0"><a href="#compte">Connecte-toi</a> pour voir ta progression et faire ta demande.</p></div>';
+  else if (!mo || mo.etat === 'non_membre' || mo.etat === 'non_actif') h += '<div class="eq-carte">' + eqLbl('Ta progression') + '<p class="mute" style="margin:0">La demande est réservée aux membres actifs de la LEAGUE UV.</p></div>';
+  else if (mo.etat === 'dans_equipe') h += '<div class="eq-carte vert"><p style="margin:0" class="vert"><b>Tu fais partie de l’équipe nationale.</b></p></div>';
+  else {
+    const b = c.meilleure, d = mo.demande, ouverte = d && (d.statut === 'en_attente' || d.statut === 'proposee'), ok = c.ok_matchs && c.ok_stat;
+    h += '<div class="eq-carte">' + eqLbl('Ta progression')
+      + '<div class="eq-ligne"><span>Matchs validés</span><b class="' + (c.ok_matchs ? 'vert' : 'rouge-t') + '">' + c.matchs + ' sur ' + c.min_matchs + (c.ok_matchs ? ' ✓' : '') + '</b></div>'
+      + '<div class="eq-ligne"><span>' + esc(b ? b.nom : 'Meilleure statistique') + '</span><b class="' + (c.ok_stat ? 'vert' : 'rouge-t') + '">' + (b ? esc(b.rang + (b.rang === 1 ? 'er' : 'e') + ' sur ' + b.n) + (c.ok_stat ? ' · meilleurs ' + c.top_pct + ' % ✓' : '') : 'pas encore de match') + '</b></div>'
+      + '<p class="mute small" style="margin:0">Chiffres de la saison en cours, matchs validés seulement. Visible seulement par toi.</p></div>';
+    if (mo.etat === 'suspendu') h += note('Démarche impossible pendant une suspension.', 'a');
+    else if (ouverte) h += '<div class="eq-carte vert"><p style="margin:0" class="vert"><b>Demande envoyée</b> le ' + esc(fDT(eqLoc(d.cree_le))) + '.</p><p class="mute small" style="margin:4px 0 0">Katana et les commandants la voient. Tu seras prévenu de la réponse.</p></div>';
+    else {
+      if (d && d.statut === 'refusee') h += note('Ta dernière demande (' + fDc(eqLoc(d.cree_le)) + ') n’a pas été retenue' + (d.motif ? ' : ' + esc(d.motif) : '') + '. Tu peux redemander.', 'a');
+      h += ok ? '<button class="btn" type="button" data-act="eq-demander">Je veux rejoindre</button>'
+        : '<button class="btn" type="button" disabled>Je veux rejoindre</button><p class="mute small" style="margin:0">Le bouton s’ouvre quand les 2 conditions sont remplies.</p>';
+    }
+  }
+  h += '<div class="eq-carte">' + eqLbl('Pas de compte sur le site ?') + '<p style="margin:0">Écris à la page DFMM sur Messenger avec ton <b>UID</b> et ton pseudo.</p>'
+    + '<a class="btn-contour" href="' + esc(PAGE_DFMM) + '" target="_blank" rel="noopener">Écrire à la page DFMM</a></div>'
+    + '<div class="eq-carte">' + eqLbl('L’inscription sur le site est encouragée') + '<p style="margin:0">Elle te permet de jouer la LEAGUE UV, de suivre ta progression et de remplir tes disponibilités pour les matchs de l’équipe.</p>'
+    + '<p class="mute small" style="margin:0">Une fiche = un UID, c’est-à-dire un compte du jeu, pas une personne.</p>' + (P.moi.connecte ? '' : '<a class="btn-contour" href="#inscription">S’inscrire</a>') + '</div>';
+  return h;
+}
+const EQ_DEM_ETAT = { en_attente: ['En attente', ''], proposee: ['Proposée à Katana', 'vert'], acceptee: ['Acceptée', 'vert'], refusee: ['Refusée', 'rouge-t'] };
+function eqVueDemandes() {
+  if (!eqCmd()) return note('Réservé aux commandants et à Katana.', 'a');
+  const l = (EQ.cmd && EQ.cmd.demandes) || [], adm = eqAdmin();
+  const st = c => c && c.stat ? c.nom + ', ' + c.rang + (c.rang === 1 ? 'er' : 'e') + ' sur ' + c.n : 'aucune statistique';
+  return '<div class="eq-tete">' + eqTag('Commandants et Katana', 'g') + '<h1 class="eq-h1">Demandes pour rejoindre</h1><p class="mute">Les commandants proposent, Katana décide.</p></div>'
+    + (l.length ? l.map(d => {
+      const e = EQ_DEM_ETAT[d.statut] || [d.statut, ''], ouverte = d.statut === 'en_attente' || d.statut === 'proposee', cd = d.chiffres_demande || {}, ca = d.chiffres;
+      return '<div class="eq-carte"><div class="eq-ligne"><b>' + esc(d.nom_gamer) + (d.matricule ? ' · DFMM-' + d.matricule : '') + '</b>' + eqTag('Site') + '</div>'
+        + '<p class="mute small" style="margin:0">Demande du ' + esc(fDT(eqLoc(d.cree_le))) + ' : ' + cd.matchs + ' matchs validés · meilleure statistique : ' + esc(st(cd)) + '</p>'
+        + (ca ? '<p class="mute small" style="margin:0">Aujourd’hui : ' + ca.matchs + ' matchs validés · ' + esc(st(ca.meilleure ? { stat: 1, nom: ca.meilleure.nom, rang: ca.meilleure.rang, n: ca.meilleure.n } : null)) + '</p>' : '')
+        + '<p style="margin:0" class="' + e[1] + '"><b>' + esc(e[0]) + '</b>' + (d.proposee_par ? '<span class="mute small"> · par ' + esc(d.proposee_par) + '</span>' : '') + (d.motif ? '<span class="mute small"> · ' + esc(d.motif) + '</span>' : '') + '</p>'
+        + (!adm && d.statut === 'en_attente' ? '<button class="btn-contour" type="button" data-act="eq-proposer-dem" data-id="' + d.id + '">Proposer à Katana</button>' : '')
+        + (adm && ouverte ? '<div class="eq-2btn"><a class="btn" href="#equipe-ajout-d' + d.id + '">Accepter (UID)</a><button class="btn-contour" type="button" data-act="eq-refuser-dem" data-id="' + d.id + '">Refuser</button></div>' : '') + '</div>';
+    }).join('') : '<p class="mute">Aucune demande pour le moment.</p>')
+    + (adm ? '<p class="mute small">Accepter ouvre « Ajouter un joueur » : la fiche est créée à partir de l’UID de son compte (pseudo lu chez volsever). Demandes par Messenger : utilise directement « Ajouter un joueur ».</p>' : '')
+    + '<p class="mute small">Les demandes sont supprimées 6 mois après la décision.</p>';
+}
+function eqVueAjout(dem) {
+  if (!eqAdmin()) return note('Réservé à Katana.', 'a');
+  if (!EQ.ajout || EQ.ajout.dem !== dem) EQ.ajout = { dem, uid: '', pseudo: '', cats: [], err: '' };
+  const A = EQ.ajout, v = EQ.adm && EQ.adm.volsever;
+  return '<div class="eq-tete">' + eqTag('Katana seul', 'r') + '<h1 class="eq-h1">Ajouter un joueur</h1><p class="mute">Tape son UID : le site lit son pseudo chez volsever. Inscription sur le site facultative.' + (dem ? ' Demande pour rejoindre n° ' + esc(dem) + ' : UID de son compte.' : '') + '</p></div>'
+    + '<label class="lab" for="eq-uid">UID du joueur</label><input id="eq-uid" type="text" inputmode="numeric" autocomplete="off" value="' + esc(A.uid) + '" placeholder="UID (chiffres)">'
+    + '<button class="btn" type="button" data-act="eq-lire-uid">Lire le pseudo (volsever)</button>'
+    + (A.err ? '<p class="err" role="alert">' + esc(A.err) + '</p>' : '')
+    + (A.pseudo ? '<div class="eq-carte vert">' + eqLbl('Pseudo trouvé', 'g') + '<p class="eq-adv" style="font-size:24px">' + esc(A.pseudo) + '</p><p class="mute small" style="margin:0">Lu chez volsever à l’instant.</p></div>'
+      + eqLbl('Catégories') + '<div class="eq-chips">' + EQ_CATS.map(c => '<button type="button" class="eq-chip' + (A.cats.indexOf(c) >= 0 ? ' on' : '') + '" data-act="eq-ajout-cat" data-c="' + esc(c) + '" aria-pressed="' + (A.cats.indexOf(c) >= 0) + '">' + esc(c) + '</button>').join('') + '</div>'
+      + '<button class="btn" type="button" data-act="eq-ajouter">Ajouter à l’équipe</button>' : '')
+    + '<p class="mute small">Demandes volsever sur les dernières 24 heures : ' + esc(String(v ? v.jour : '—')) + ' sur ' + esc(String(v ? v.max_jour : 45)) + '. Pour environ 46 joueurs, la première saisie se fait sur 2 jours. Un ancien joueur qui revient : tape son UID, sa fiche est reprise.</p>';
+}
+async function eqPrefillDemande(dem) {
+  if (!EQ.ajout || EQ.ajout.dem !== dem || EQ.ajout.uid) return;
+  try { const u = await eqRpc('equipe_uid_demande', { p_demande: Number(dem) }); EQ.ajout.uid = u || ''; if (!u) EQ.ajout.err = 'Aucun compte de jeu trouvé pour ce membre.'; }
+  catch (e) { EQ.ajout.err = e.message; }
+  if (UI.vue === 'equipe') rendreEquipe();
+}
+function eqCartesConnues() {
+  const l = String(PARAM.cartes_matchs_libres || '').split(',').map(s => s.trim()).filter(Boolean);
+  return l.length ? l : L.CARTES.slice();
+}
+function eqLigneManche(x, i) {
+  const cartes = eqCartesConnues(), optC = v => '<option value="">Pas encore décidée</option>' + cartes.concat(v && cartes.indexOf(v) < 0 ? [v] : []).map(c => '<option' + (c === v ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  const l = x.debut ? eqLoc(x.debut) : '';
+  return '<fieldset class="eq-carte eq-man" data-i="' + i + '"><legend class="eq-lbl">Manche ' + (i + 1) + '</legend>'
+    + '<label class="lab" for="eq-mc-' + i + '">Carte</label><select id="eq-mc-' + i + '" class="eq-mc">' + optC(x.carte || '') + '</select>'
+    + '<label class="lab" for="eq-mo-' + i + '">Côté de DFMM</label><select id="eq-mo-' + i + '" class="eq-mo"><option value="">Pas encore connu</option><option value="defense"' + (x.cote === 'defense' ? ' selected' : '') + '>DFMM en défense</option><option value="attaque"' + (x.cote === 'attaque' ? ' selected' : '') + '>DFMM en attaque</option></select>'
+    + '<div class="grid-f"><div><label class="lab" for="eq-md-' + i + '">Date (facultatif)</label><input id="eq-md-' + i + '" class="eq-md" type="date" value="' + esc(l.slice(0, 10)) + '"></div><div><label class="lab" for="eq-mh-' + i + '">Heure (facultatif)</label><input id="eq-mh-' + i + '" class="eq-mh" type="time" value="' + esc(l.slice(11, 16)) + '"></div></div>'
+    + '<label class="lab" for="eq-mn-' + i + '">Note (facultatif)</label><input id="eq-mn-' + i + '" class="eq-mn" type="text" maxlength="120" value="' + esc(x.note || '') + '" placeholder="Exemple : 3e carte si 1-1"></fieldset>';
+}
+function eqVueSaisieMatch(id) {
+  if (!eqAdmin()) return note('Réservé à Katana.', 'a');
+  const m = id ? eqMatch(id) : null; if (id && !m) return note('Match introuvable.', 'a');
+  const loc = m ? eqLoc(m.debut) : '', man = m && m.manches.length ? m.manches : [{}, {}, {}];
+  return '<div class="eq-tete">' + eqTag('Katana seul', 'r') + '<h1 class="eq-h1">' + (m ? 'Modifier le match' : 'Ajouter un match ou un scrim') + '</h1><p class="mute">Visible par tout le monde dans l’onglet Équipe nationale. Heure de Madagascar.</p></div>'
+    + '<div class="eq-carte"><label class="lab" for="eq-type">Type</label><select id="eq-type"><option value="match">Match</option><option value="scrim"' + (m && m.type === 'scrim' ? ' selected' : '') + '>Scrim</option></select>'
+    + '<label class="lab" for="eq-adv">Adversaire</label><input id="eq-adv" type="text" maxlength="60" value="' + esc(m ? m.adversaire : '') + '" placeholder="Exemple : 7G">'
+    + '<label class="lab" for="eq-fmt">Format</label><input id="eq-fmt" type="text" maxlength="40" value="' + esc(m ? m.format : '') + '" placeholder="Exemple : Best of 3">'
+    + '<div class="grid-f"><div><label class="lab" for="eq-date">Date du match</label><input id="eq-date" type="date" value="' + esc(loc.slice(0, 10)) + '"></div><div><label class="lab" for="eq-heure">Heure du début</label><input id="eq-heure" type="time" value="' + esc(loc.slice(11, 16)) + '"></div></div>'
+    + '<label class="lab" for="eq-notes">Notes (facultatif)</label><input id="eq-notes" type="text" maxlength="300" value="' + esc(m && m.notes ? m.notes : '') + '" placeholder="Exemple : ordre des manches non fixé">'
+    + (m ? '<label class="lab" for="eq-statut">État</label><select id="eq-statut"><option value="prevu">Prévu</option><option value="annule"' + (m.statut === 'annule' ? ' selected' : '') + '>Annulé</option></select>' : '') + '</div>'
+    + '<div id="eq-manches">' + man.map(eqLigneManche).join('') + '</div>'
+    + '<div class="eq-2btn"><button class="btn-contour" type="button" data-act="eq-manche-plus">Ajouter une manche</button><button class="btn-contour" type="button" data-act="eq-manche-moins">Retirer la dernière</button></div>'
+    + '<div id="eq-err" class="err" role="alert"></div><button class="btn" type="button" data-act="eq-enregistrer-match" data-id="' + esc(id || '') + '">Enregistrer</button>'
+    + '<p class="mute small">La composition se ferme toute seule à l’heure du début. Une manche sans date ni heure se joue à la date et à l’heure du match.</p>';
+}
+function eqVueCommandants() {
+  if (!eqAdmin()) return note('Réservé à Katana.', 'a');
+  const l = (EQ.adm && EQ.adm.commandants) || [];
+  return '<div class="eq-tete">' + eqTag('Katana seul', 'r') + '<h1 class="eq-h1">Commandants</h1><p class="mute">Tu nommes les commandants (contact dans le jeu ou en privé). Ils voient les demandes pour rejoindre et proposent des compositions. Ce sont des membres du site.</p></div>'
+    + '<div class="eq-carte">' + (l.length ? l.map(c => '<div class="eq-ligne eq-li"><span><b>' + esc(c.nom_gamer) + '</b><span class="mute small"> · DFMM-' + esc(c.matricule) + (c.statut !== 'actif' ? ' · pas actif (sans accès)' : '') + '</span></span><button class="btn-contour sm" type="button" data-act="eq-retirer-cmd" data-id="' + c.membre_id + '">Retirer</button></div>').join('')
+      : '<p class="mute" style="margin:0">Aucun commandant pour le moment : tu es le seul.</p>') + '</div>'
+    + '<label class="lab" for="eq-mat">Nommer un commandant : matricule du membre (le nombre après DFMM-)</label><input id="eq-mat" type="number" inputmode="numeric" min="1" placeholder="Exemple : 12">'
+    + '<button class="btn" type="button" data-act="eq-nommer-cmd">Nommer commandant</button><p class="mute small">Le membre est prévenu par une notification.</p>';
+}
+
+// ---- Actions ----
+const eqAgir = async (fn, ok) => { try { const r = await fn(); if (ok) toast(ok); return r == null ? true : r; } catch (e) { toast('Erreur : ' + ((e && e.message) || e), true); return false; } };
+ACTIONS['eq-filtre'] = b => { EQ.filtre = b.dataset.f; EQ.focusQ = false; if (UI.eqSous === 'joueurs') rendreEquipe(); else location.hash = '#equipe-joueurs'; };
+ACTIONS['eq-sel-filtre'] = b => { if (EQ.sel) EQ.sel.filtre = b.dataset.f; rendreEquipe(); };
+ACTIONS['eq-sel-cocher'] = b => { const S = EQ.sel; if (!S) return; const id = b.dataset.id; if (S.ch[id]) delete S.ch[id]; else S.ch[id] = { role: 'retenu', squad: null }; eqGarderCom(); rendreEquipe(); };
+ACTIONS['eq-sel-squad'] = b => {
+  const S = EQ.sel; if (!S || !S.ch[b.dataset.id]) return; const c = S.ch[b.dataset.id], sq = b.dataset.sq;
+  if (sq === 'Remp.') { if (c.role === 'remplacant') { c.role = 'retenu'; } else { c.role = 'remplacant'; c.squad = null; } }
+  else if (c.role === 'retenu' && c.squad === sq) c.squad = null;
+  else { if (Object.values(S.ch).filter(x => x.role === 'retenu' && x.squad === sq).length >= 4) { toast('La squad ' + sq + ' a déjà 4 joueurs.', true); return; } c.role = 'retenu'; c.squad = sq; }
+  eqGarderCom(); rendreEquipe();
+};
+function eqGarderCom() { const c = $('#eq-com'); if (c && EQ.sel) EQ.sel.com = c.value; }
+ACTIONS['eq-sel-envoyer'] = async b => {
+  const S = EQ.sel; if (!S) return; eqGarderCom();
+  const liste = Object.keys(S.ch).map(k => ({ joueur_id: Number(k), role: S.ch[k].role, squad: S.ch[k].squad }));
+  if (!liste.length) { toast('Choisis au moins un joueur.', true); return; }
+  const id = Number(b.dataset.id), finale = b.dataset.finale === '1', m = eqMatch(id);
+  if (finale) {
+    modal('Publier la composition finale', '<p>' + esc(eqTitre(m)) + ' · ' + esc(eqQuand(m.debut)) + '</p>' + eqGroupes(liste, x => (eqJoueur(x.joueur_id) || {}).pseudo || '')
+      + note('Elle devient visible par tout le monde. Les retenus et les remplaçants inscrits sur le site reçoivent une notification.', 'a'),
+      [{ label: 'Annuler', cls: 'ghost' }, { label: 'Publier', onClick: async () => { const ok = await eqAgir(() => eqRpc('equipe_publier_composition', { p_match: id, p_joueurs: liste }), 'Composition finale publiée.'); if (ok) { EQ.sel = null; location.hash = '#equipe-match-' + id; eqRecharger(); } return ok; } }]);
+    return;
+  }
+  b.disabled = true;
+  const ok = await eqAgir(() => eqRpc('equipe_enregistrer_proposition', { p_match: id, p_joueurs: liste, p_commentaire: S.com || null }), 'Proposition envoyée.');
+  b.disabled = false;
+  if (ok) { EQ.sel = null; location.hash = '#equipe-propositions-' + id; eqRecharger(); }
+};
+ACTIONS['eq-partir-prop'] = b => {
+  const p = EQ.cmd && EQ.cmd.propositions.find(x => String(x.id) === b.dataset.id), m = eqMatch(b.dataset.m); if (!p || !m) return;
+  eqInitSel(m, true, p.joueurs); location.hash = '#equipe-composition-' + m.id;
+  toast('Composition préparée à partir de la proposition de ' + p.auteur_nom + ' : vérifie, puis publie.');
+};
+ACTIONS['eq-demander'] = async b => {
+  b.disabled = true;
+  const ok = await eqAgir(() => eqRpc('equipe_demander'), 'Demande envoyée. Tu seras prévenu de la réponse.');
+  b.disabled = false; if (ok) eqRecharger();
+};
+ACTIONS['eq-proposer-dem'] = async b => { if (await eqAgir(() => eqRpc('equipe_proposer_demande', { p_demande: Number(b.dataset.id) }), 'Demande proposée à Katana.')) eqRecharger(); };
+ACTIONS['eq-refuser-dem'] = b => {
+  const id = Number(b.dataset.id);
+  modal('Refuser la demande', '<p class="mute small">Le joueur est prévenu par une notification, avec le motif s’il est rempli.</p><label class="lab" for="eq-motif">Motif (facultatif)</label><input id="eq-motif" type="text" maxlength="300">',
+    [{ label: 'Annuler', cls: 'ghost' }, { label: 'Refuser', cls: 'danger', onClick: async () => { const ok = await eqAgir(() => eqRpc('equipe_refuser_demande', { p_demande: id, p_motif: ($('#eq-motif') || {}).value || null }), 'Demande refusée.'); if (ok) eqRecharger(); return ok; } }]);
+};
+ACTIONS['eq-lire-uid'] = async b => {
+  const A = EQ.ajout; if (!A) return;
+  A.uid = (($('#eq-uid') || {}).value || '').replace(/\s/g, ''); A.err = ''; A.pseudo = '';
+  if (!/^\d{5,25}$/.test(A.uid)) { A.err = 'UID invalide : il ne contient que des chiffres (de 5 à 25).'; rendreEquipe(); return; }
+  b.disabled = true; b.textContent = 'Lecture chez volsever…';
+  try {
+    const { data, error } = await SB.functions.invoke('equipe-pseudos', { body: { lire_uid: A.uid } });
+    if (error) throw new Error((data && data.erreur) || error.message || 'fonction indisponible');
+    if (data && data.erreur) throw new Error(data.erreur);
+    if (data.resultat === 'trouve') A.pseudo = data.pseudo;
+    else A.err = data.resultat === 'introuvable' ? 'UID inconnu chez volsever : vérifie les chiffres.' : data.resultat === 'quota' ? 'Limite des demandes volsever atteinte : réessaie plus tard (dans une minute, ou demain si les 45 demandes du jour sont utilisées).' : 'volsever ne répond pas pour le moment : réessaie plus tard.';
+  } catch (e) { A.err = 'Lecture impossible : ' + e.message; }
+  try { EQ.adm = await eqRpc('equipe_admin'); } catch (e) { /* compteur seulement */ }
+  rendreEquipe();
+};
+ACTIONS['eq-ajout-cat'] = b => { const A = EQ.ajout; if (!A) return; const c = b.dataset.c, i = A.cats.indexOf(c); if (i >= 0) A.cats.splice(i, 1); else A.cats.push(c); rendreEquipe(); };
+ACTIONS['eq-ajouter'] = async b => {
+  const A = EQ.ajout; if (!A || !A.pseudo) return;
+  b.disabled = true;
+  const id = await eqAgir(() => eqRpc('equipe_ajouter_joueur', { p_uid: A.uid, p_pseudo: A.pseudo, p_categories: A.cats, p_demande: A.dem ? Number(A.dem) : null }), A.pseudo + ' est ajouté à l’équipe.');
+  b.disabled = false;
+  if (id) { EQ.ajout = null; location.hash = '#equipe-joueur-' + id; eqRecharger(); }
+};
+ACTIONS['eq-maj-pseudos'] = async b => {
+  b.disabled = true; b.textContent = 'Lecture chez volsever…';
+  try {
+    const { data, error } = await SB.functions.invoke('equipe-pseudos', { body: { mettre_a_jour: true } });
+    if (error) throw new Error((data && data.erreur) || error.message || 'fonction indisponible');
+    if (data && data.erreur) throw new Error(data.erreur);
+    toast(data.relus + ' pseudo(s) relu(s), ' + data.changes + ' changé(s).' + (data.erreurs ? ' ' + data.erreurs + ' sans réponse.' : '') + (data.restants ? ' Reste ' + data.restants + ' : relance dans une minute (limite volsever).' : ''), !!data.quota && !data.relus);
+  } catch (e) { toast('Mise à jour impossible : ' + e.message, true); }
+  eqRecharger();
+};
+ACTIONS['eq-manche-plus'] = () => {
+  const z = $('#eq-manches'); if (!z) return; const n = $$('.eq-man', z).length; if (n >= 9) { toast('9 manches au plus.', true); return; }
+  z.insertAdjacentHTML('beforeend', eqLigneManche({}, n));
+};
+ACTIONS['eq-manche-moins'] = () => { const l = $$('#eq-manches .eq-man'); if (l.length) l[l.length - 1].remove(); };
+ACTIONS['eq-enregistrer-match'] = async b => {
+  const err = $('#eq-err'); err.textContent = '';
+  const d = v('eq-date'), hh = v('eq-heure');
+  if (!d || !hh) { err.textContent = 'Date et heure du match obligatoires.'; return; }
+  const manches = $$('#eq-manches .eq-man').map(f => {
+    const md = $('.eq-md', f).value, mh = $('.eq-mh', f).value;
+    return { carte: $('.eq-mc', f).value || null, cote: $('.eq-mo', f).value || null, debut: mh ? locISO((md || d) + 'T' + mh) : null, note: $('.eq-mn', f).value.trim() || null };
+  });
+  const p = { id: b.dataset.id ? Number(b.dataset.id) : null, type: v('eq-type'), adversaire: v('eq-adv'), format: v('eq-fmt'), debut: locISO(d + 'T' + hh), notes: v('eq-notes') || null, manches, statut: $('#eq-statut') ? v('eq-statut') : 'prevu' };
+  b.disabled = true;
+  const id = await eqAgir(() => eqRpc('equipe_enregistrer_match', { p }), 'Match enregistré.');
+  b.disabled = false;
+  if (id) { location.hash = '#equipe-match-' + id; eqRecharger(); }
+};
+ACTIONS['eq-nommer-cmd'] = async () => {
+  const n = Number(v('eq-mat')); if (!n) { toast('Indique le matricule (le nombre après DFMM-).', true); return; }
+  if (await eqAgir(() => eqRpc('equipe_nommer_commandant', { p_matricule: n }), 'Commandant nommé et prévenu.')) eqRecharger();
+};
+ACTIONS['eq-retirer-cmd'] = b => {
+  modal('Retirer le rôle de commandant', '<p>Le membre ne verra plus les demandes ni les propositions.</p>', [{ label: 'Annuler', cls: 'ghost' }, { label: 'Retirer', cls: 'danger', onClick: async () => { const ok = await eqAgir(() => eqRpc('equipe_retirer_commandant', { p_membre: Number(b.dataset.id) }), 'Rôle retiré.'); if (ok) eqRecharger(); return ok; } }]);
+};
+ACTIONS['eq-modifier-joueur'] = b => {
+  const j = eqJoueur(b.dataset.id); if (!j) return;
+  modal('Modifier · ' + j.pseudo, '<p class="lab">Catégories</p><div class="eq-chips">' + EQ_CATS.map(c => '<label class="coche"><input type="checkbox" name="eq-mcat" value="' + esc(c) + '"' + (j.categories.indexOf(c) >= 0 ? ' checked' : '') + '><span>' + esc(c) + '</span></label>').join('') + '</div>'
+    + '<label class="coche" style="margin-top:10px"><input type="checkbox" id="eq-anc"' + (j.ancien ? ' checked' : '') + '><span>Ancien joueur (a quitté l’équipe : la fiche reste, marquée « ancien joueur »)</span></label>',
+    [{ label: 'Annuler', cls: 'ghost' }, { label: 'Enregistrer', onClick: async () => {
+      const cats = $$('input[name="eq-mcat"]:checked').map(x => x.value);
+      const ok = await eqAgir(() => eqRpc('equipe_modifier_joueur', { p_id: j.id, p_categories: cats, p_ancien: $('#eq-anc').checked }), 'Fiche modifiée.'); if (ok) eqRecharger(); return ok; } }]);
+};
+ACTIONS['eq-supprimer-joueur'] = b => {
+  const j = eqJoueur(b.dataset.id); if (!j) return;
+  modal('Supprimer la fiche · ' + j.pseudo, note('Seulement si le joueur le demande (chapitre 13). La fiche et son UID sont supprimés ; son pseudo reste dans les compositions des matchs déjà joués. Pour un joueur qui quitte l’équipe, utilise plutôt « Modifier » > « Ancien joueur ».', 'r')
+    + '<label class="lab" for="eq-sup-m">Motif (obligatoire)</label><input id="eq-sup-m" type="text" maxlength="300" placeholder="Exemple : demande du joueur par Messenger le …">',
+    [{ label: 'Annuler', cls: 'ghost' }, { label: 'Supprimer', cls: 'danger', onClick: async () => { const ok = await eqAgir(() => eqRpc('equipe_supprimer_joueur', { p_id: j.id, p_motif: v('eq-sup-m') }), 'Fiche supprimée.'); if (ok) { location.hash = '#equipe-joueurs'; eqRecharger(); } return ok; } }]);
+};
+document.addEventListener('input', e => {
+  if (e.target.id === 'eq-q') { EQ.q = e.target.value; const z = $('#eq-liste'); if (z) z.innerHTML = eqListeHtml(); const n = $('#eq-nb'); if (n) n.textContent = n.textContent.replace(/· \d+ joueurs/, '· ' + eqListeFiltree().length + ' joueurs'); }
+  if (e.target.id === 'eq-com' && EQ.sel) EQ.sel.com = e.target.value;
+});
+
+/* ----- Agenda et événements des activités (DFMM Community, étape 3, migration 0035) -----
+   Agenda commun : matchs de la LEAGUE UV, matchs libres et événements de la communauté (membres connectés, fonction
+   prochains_evenements, inchangée), rendez-vous Extraction et soirées ou mini-tournois Détonation (agenda_public, visible
+   par tous), matchs de l'équipe nationale (equipe_publique). Katana seul publie les événements Extraction et Détonation. */
+const AG = { pub: null, evt: null, eq: null, prom: null, err: '', lu: 0 };
+const AG_ACT = { extraction: 'Opérations · Extraction', detonation: 'Détonation' };
+const AG_TYPES = { ext: ['extraction', 'rendez_vous'], soi: ['detonation', 'soiree'], tou: ['detonation', 'tournoi'] };
+const AG_FILTRES = [['tout', 'Tout'], ['ligue', 'LEAGUE UV'], ['extraction', 'Extraction'], ['detonation', 'Détonation'], ['equipe', 'Équipe nat.'], ['communaute', 'Communauté']];
+const agEvt = id => ((AG.pub && AG.pub.evenements) || []).find(e => String(e.id) === String(id));
+const agHeure = iso => { const l = isoLoc(iso); return l ? l.slice(11, 16) : '—'; };
+const agJourTitre = d => fD(d).replace(/ \d{4}$/, '').replace(/^./, c => c.toUpperCase());
+const agNb = (n, un, plusieurs) => n + ' ' + (n > 1 ? plusieurs : un);
+const agEq = e => (e.type === 'tournoi' ? 'équipe' : 'squad');
+// AG.lu : heure de la dernière lecture (réussie ou non) ; l'accueil ne relit pas plus d'une fois toutes les 2 minutes.
+async function chargerAgenda() {
+  AG.lu = Date.now();
+  if (!SB) { AG.err = 'Connexion à la base impossible pour le moment.'; return; }
+  const vide = Promise.resolve({ data: null, error: null });
+  const [a, b, c] = await Promise.all([SB.rpc('agenda_public'), SESSION ? SB.rpc('prochains_evenements') : vide, SB.rpc('equipe_publique')]);
+  if (a.error || !a.data) { AG.pub = null; AG.err = 'Lecture de l’agenda impossible' + (a.error ? ' : ' + erreurRpc(a.error) : '.'); return; }
+  AG.pub = a.data; AG.evt = b.error ? null : b.data; AG.eq = c.error ? null : c.data; AG.err = '';
+  if (AG.evt) EVT = AG.evt;
+}
+function agRecharger() { AG.pub = null; AG.prom = null; rendreAgenda(); }
+function rendreAgenda() {
+  const z = $('#ag-zone'); if (!z) return;
+  if (!PRET || (!AG.pub && !AG.err)) {
+    z.innerHTML = '<p class="mute">Chargement de l’agenda…</p>';
+    if (PRET && !AG.prom) AG.prom = chargerAgenda().then(() => { AG.prom = null; if (UI.vue === 'agenda') rendreAgenda(); if (UI.vue === 'accueil') rendreAVenir(); });
+    return;
+  }
+  if (AG.err) { z.innerHTML = note(esc(AG.err), 'r'); AG.err = ''; return; }
+  const s = UI.agSous || '', id = (s.match(/-(\d+)$/) || [])[1] || '';
+  let h, retour = '#agenda';
+  if (/^e-\d+$/.test(s)) h = agVueEvt(id);
+  else if (s === 'nouveau' || /^modifier-\d+$/.test(s)) { h = agVueForm(id); retour = id ? '#agenda-e-' + id : '#agenda'; }
+  else { h = agVueListe(/^f-/.test(s) ? s.slice(2) : 'tout'); retour = ''; }
+  z.innerHTML = (retour ? '<a class="cm-retour" href="' + retour + '">‹ Retour</a>' : '') + h;
+  if (s === 'nouveau' || /^modifier-/.test(s)) agMajForm();
+}
+// Tous les événements à venir, de toutes les activités, triés par heure.
+function agItems() {
+  const items = [], tmin = Date.now() - 6 * 3600000, E = AG.evt;
+  if (E) {
+    (E.jours || []).forEach(j => items.push({ t: new Date(j.debut).getTime(), iso: j.debut, f: 'ligue', tag: eqTag(j.statut === 'prevu' ? 'LEAGUE UV' : (ST_JOUR[j.statut] || j.statut), j.statut === 'annule' ? 'r' : 'g'),
+      titre: 'Match de la ligue', det: j.statut === 'annule' ? 'Annulé' + (j.motif ? ' · ' + j.motif : '') : 'Carte ' + (j.carte || 'à confirmer') + (j.moi ? ' · tu participes' : ''), href: '#evenements' }));
+    (E.libres || []).forEach(c => items.push({ t: new Date(c.debut).getTime(), iso: c.debut, f: 'ligue', tag: eqTag('Match libre', 'g'),
+      titre: 'Match libre', det: 'Carte prévue : ' + (c.carte_prevue || 'au choix') + (c.organisateur ? ' · organisé par ' + c.organisateur.nom_gamer : ''), href: '#evenements' }));
+    (E.evenements || []).forEach(e => items.push({ t: new Date(e.debut).getTime(), iso: e.debut, f: 'communaute', tag: eqTag('Communauté'),
+      titre: e.titre, det: e.fin ? 'Jusqu’au ' + jourTxt(e.fin) : '', href: '#evenements' }));
+  }
+  ((AG.eq && AG.eq.matchs) || []).filter(m => m.statut === 'prevu' && new Date(m.debut).getTime() + 4 * 3600000 > Date.now()).forEach(m => items.push({
+    t: new Date(m.debut).getTime(), iso: m.debut, f: 'equipe', tag: eqTag('Équipe nationale', 'r'), titre: eqTitre(m),
+    det: [m.format, m.type === 'scrim' ? 'scrim' : ''].filter(Boolean).join(' · '), href: '#equipe-match-' + m.id }));
+  ((AG.pub && AG.pub.evenements) || []).forEach(e => {
+    const t = new Date(e.debut).getTime(), n = Number(e.nb_inscrits || 0), nq = (e.equipes || []).length;
+    const det = e.retire_le ? 'Annulé' + (e.motif_retrait ? ' · ' + e.motif_retrait : '')
+      : e.type === 'tournoi' ? agNb(nq, 'équipe', 'équipes') + ' sur ' + e.places + (e.format ? ' · ' + e.format : '')
+      : [e.carte, e.inscriptions ? agNb(n, 'inscrit', 'inscrits') : '', e.type === 'rendez_vous' && nq ? agNb(nq, 'squad', 'squads') : ''].filter(Boolean).join(' · ');
+    items.push({ t, iso: e.debut, f: e.activite, passe: t < tmin, tag: eqTag(e.activite === 'extraction' ? 'Extraction' : 'Détonation', e.retire_le ? 'r' : '') + (e.moi_inscrit ? eqTag('Inscrit', 'g') : ''),
+      titre: e.titre, det, href: '#agenda-e-' + e.id });
+  });
+  return items.sort((x, y) => x.t - y.t);
+}
+function agLigne(x, avecJour) {
+  return '<a class="eq-carte eq-tap ag-li" href="' + x.href + '"><span class="ag-h">' + esc(agHeure(x.iso)) + '</span><span class="ag-tx">'
+    + (avecJour ? '<span class="mute small">' + esc(agJourTitre((isoLoc(x.iso) || '').slice(0, 10))) + '</span>' : '') + '<span class="ag-tags">' + x.tag + '</span><b>' + esc(x.titre) + '</b>'
+    + (x.det ? '<span class="mute small">' + esc(x.det) + '</span>' : '') + '</span></a>';
+}
+function agParJour(l) {
+  let h = '', jour = '';
+  l.forEach(x => { const d = (isoLoc(x.iso) || '').slice(0, 10); if (d !== jour) { jour = d; h += eqLbl(agJourTitre(d), 'ag-jour'); } h += agLigne(x); });
+  return h;
+}
+function agVueListe(f) {
+  if (!AG_FILTRES.some(x => x[0] === f)) f = 'tout';
+  const tous = agItems().filter(x => f === 'tout' || x.f === f), av = tous.filter(x => !x.passe), passes = tous.filter(x => x.passe).reverse();
+  let h = '<div class="eq-ligne"><div class="eq-tete" style="margin:0"><h1 class="eq-h1" style="margin-top:0">Agenda</h1><p class="mute">Tous les événements de DFMM, jour par jour · heure de Madagascar</p></div>'
+    + (AG.pub.admin ? '<a class="btn" href="#agenda-nouveau">+ Nouvel événement</a>' : '') + '</div>'
+    + '<div class="eq-chips ag-filtres" role="tablist">' + AG_FILTRES.map(x => '<a role="tab" class="eq-chip' + (x[0] === f ? ' on' : '') + '" aria-selected="' + (x[0] === f) + '" href="' + (x[0] === 'tout' ? '#agenda' : '#agenda-f-' + x[0]) + '">' + x[1] + '</a>').join('') + '</div>';
+  if (f === 'tout' || f === 'ligue') {
+    if (!SESSION) {
+      const j1 = JOURS[PARAM.calendrier_jour_1], j2 = JOURS[PARAM.calendrier_jour_2];
+      h += note('LEAGUE UV : matchs ' + (j1 && j2 ? 'chaque ' + esc(j1) + ' et ' + esc(j2) + (PARAM.calendrier_heure ? ' à ' + esc(heureTxt(PARAM.calendrier_heure)) : '') : 'deux fois par semaine') + '. Les dates exactes, les cartes et les matchs libres sont visibles une fois connecté. <a href="#compte">Se connecter</a>');
+    } else if (!AG.evt) h += note('Les matchs de la LEAGUE UV s’affichent ici une fois ton inscription approuvée.');
+  }
+  h += '<div class="eq-col">' + (av.length ? agParJour(av) : '<p class="mute">' + (f === 'extraction' ? 'Aucun rendez-vous Extraction annoncé pour le moment.' : f === 'detonation' ? 'Aucune soirée ni tournoi Détonation annoncé pour le moment.' : f === 'equipe' ? 'Aucun match de l’équipe nationale prévu pour le moment.' : 'Aucun événement annoncé pour le moment.') + '</p>') + '</div>';
+  if (passes.length) h += '<details class="ag-passes"><summary>Ces 7 derniers jours · ' + passes.length + '</summary><div class="eq-col">' + agParJour(passes) + '</div></details>';
+  return h;
+}
+// ---- Page d'un événement Extraction ou Détonation ----
+function agCase(t, x) { return '<div><p class="eq-lbl">' + esc(t) + '</p><p style="margin:2px 0 0"><b>' + x + '</b></p></div>'; }
+function agVueEvt(id) {
+  const e = agEvt(id); if (!e) return note('Événement introuvable : il est peut-être passé depuis plus de 7 jours, ou il a été annulé.', 'a');
+  const P = AG.pub, ext = e.type === 'rendez_vous', tou = e.type === 'tournoi', peut = P.peut_participer && e.ouvert && !e.retire_le;
+  const quand = eqQuand(e.debut), rdv = e.rdv_min ? ouvertureTxt(e.debut, e.rdv_min) : '';
+  let h = '<div class="eq-tete">' + eqTag(AG_ACT[e.activite]) + (e.retire_le ? ' ' + eqTag('Annulé', 'r') : '') + '<h1 class="eq-h1">' + esc(e.titre) + '</h1><p class="mute">'
+    + (ext ? esc(quand.replace(/ · .*$/, '')) + ' · lancement du matchmaking à <b style="color:var(--ink)">' + esc(eqHeure(e.debut)) + ' pile</b>' : esc(quand) + (tou && e.format ? ' · ' + esc(e.format) : '')) + '</p></div><div class="eq-col">';
+  if (e.retire_le) h += note('Cet événement est annulé' + (e.motif_retrait ? ' : ' + esc(e.motif_retrait) : '') + '. Les inscrits ont été prévenus.', 'r');
+  const cases = [];
+  if (tou) cases.push(agCase('Équipes', esc((e.equipes || []).length + ' sur ' + e.places)), agCase('Format', esc(e.format || '—')), agCase('Joueurs par équipe', esc(String(e.taille_equipe))));
+  if (e.carte || !tou) cases.push(agCase(tou ? 'Cartes' : 'Carte', esc(e.carte || 'au choix')));
+  if (e.parametres) cases.push(agCase('Paramètres', esc(e.parametres)));
+  if (ext) cases.push(agCase('Squad', esc(agNb(e.taille_equipe, 'joueur', 'joueurs'))));
+  if (rdv) cases.push(agCase('Rendez-vous', esc(rdv)));
+  if (e.inscriptions && !tou) cases.push(agCase('Inscrits', esc(String(e.nb_inscrits || 0))));
+  if (e.inscriptions && e.inscription_fin) cases.push(agCase('Inscriptions', 'jusqu’au ' + esc(fDT(isoLoc(e.inscription_fin)))));
+  h += '<div class="eq-carte"><div class="eq-2col">' + cases.join('') + '</div></div>';
+  if (e.description) h += '<div class="eq-carte"><p style="margin:0;white-space:pre-line">' + esc(e.description) + '</p></div>';
+  if (ext) h += '<div class="eq-carte">' + eqLbl('Comment ça marche') + '<p class="mute" style="margin:0">1. Forme ton squad ou rejoins-en un.<br>2. Règle la carte et les paramètres ci-dessus.<br>3. À ' + esc(eqHeure(e.debut)) + ', tout le monde lance le matchmaking en même temps.</p></div>';
+  // Inscription
+  if (!e.inscriptions) h += '<p class="mute small">Simple annonce : pas d’inscription sur le site.</p>';
+  else if (!e.retire_le) {
+    if (!SESSION) h += '<div class="eq-carte vert">' + eqLbl('S’inscrire', 'g') + '<p style="margin:0">Connecte-toi avec ton compte DFMM pour t’inscrire' + (tou ? ' avec ton équipe' : '') + '.</p><div class="eq-2btn"><a class="btn" href="#compte">Se connecter</a><a class="btn-contour" href="#inscription">Rejoindre DFMM</a></div></div>';
+    else if (!P.peut_participer && !P.admin) h += note('Inscription réservée aux membres actifs non suspendus.', 'a');
+    else if (!e.ouvert) h += note(e.moi_inscrit ? 'Tu es inscrit. Les inscriptions sont fermées.' : 'Les inscriptions sont fermées.');
+  }
+  if (e.inscriptions && (ext || tou)) h += agEquipes(e, peut);
+  if (e.inscriptions && !tou && peut) h += e.moi_inscrit
+    ? '<button class="btn-contour ag-ok" type="button" data-act="ag-participer" data-id="' + e.id + '" data-oui="0">✓ Inscrit · se désinscrire</button>'
+    : '<button class="btn" type="button" data-act="ag-participer" data-id="' + e.id + '" data-oui="1">Je participe</button>' + (ext ? '<p class="mute small" style="margin:0">Pas encore de squad ? Inscris-toi : tu pourras en créer un ou en rejoindre un ensuite.</p>' : '');
+  if (tou) h += agTableau(e);
+  if (P.admin) h += agGestion(e);
+  return h + '</div>';
+}
+function agEquipes(e, peut) {
+  const tou = e.type === 'tournoi', l = e.equipes || [], nbJ = l.reduce((n, q) => n + q.membres.length, 0);
+  let h = '<div class="eq-ligne">' + eqLbl(tou ? 'Équipes' : 'Squads') + '<span class="mute small">' + agNb(l.length, tou ? 'équipe' : 'squad', tou ? 'équipes' : 'squads') + ' · ' + agNb(nbJ, 'joueur', 'joueurs')
+    + (!tou && e.sans_equipe ? ' · ' + e.sans_equipe + ' sans squad' : '') + '</span></div>';
+  if (!l.length) h += '<p class="mute small" style="margin:0">' + (tou ? 'Aucune équipe inscrite pour le moment.' : 'Aucun squad pour le moment.') + '</p>';
+  l.forEach(q => {
+    const moi = String(e.mon_equipe) === String(q.id), n = q.membres.length, vides = Math.max(0, e.taille_equipe - n);
+    h += '<div class="eq-carte' + (moi ? ' vert' : '') + '"><div class="eq-ligne"><b>' + esc(q.nom) + '</b><span class="ag-tags">' + (moi ? eqTag(tou ? 'Mon équipe' : 'Mon squad', 'g') : '') + '<span class="mute small">' + n + '/' + e.taille_equipe + '</span></span></div>'
+      + '<div class="ag-noms">' + q.membres.map(m => '<span class="ag-nom">' + esc(m.nom_gamer) + (m.chef ? ' <span class="mute small">· chef</span>' : '') + '</span>').join('')
+      + Array.from({ length: vides }, () => '<span class="ag-nom ag-vide">Place libre</span>').join('') + '</div>'
+      + (moi && peut ? '<button class="btn-contour sm" type="button" data-act="ag-quitter" data-id="' + e.id + '">' + (tou ? 'Quitter l’équipe (désinscription)' : 'Quitter le squad') + '</button>'
+        : !moi && peut && vides > 0 ? '<button class="btn-contour sm" type="button" data-act="ag-rejoindre" data-id="' + q.id + '">Rejoindre' + (e.mon_equipe ? ' (je quitte le mien)' : '') + '</button>' : '')
+      + '</div>';
+  });
+  const plein = tou && l.length >= e.places;
+  if (peut && !e.mon_equipe) h += plein ? note('Le tournoi est complet (' + e.places + ' équipes). Tu peux encore rejoindre une équipe qui a une place libre.')
+    : '<div class="eq-carte">' + '<label class="lab" for="ag-nom">' + (tou ? 'Inscrire mon équipe' : 'Créer un squad') + '</label><input id="ag-nom" type="text" maxlength="40" placeholder="' + (tou ? 'Nom de l’équipe' : 'Nom du squad') + '">'
+      + '<button class="btn" type="button" data-act="ag-creer" data-id="' + e.id + '">' + (tou ? 'Inscrire mon équipe' : 'Créer mon squad') + '</button><p class="mute small" style="margin:0">Tu en deviens le chef. Les autres membres la rejoignent depuis cette page (' + e.taille_equipe + ' joueurs au plus).</p></div>';
+  return h;
+}
+// Tableau du tournoi (élimination directe) : les tours suivants se remplissent au fil des résultats.
+function agTableau(e) {
+  const R = e.rencontres || [], nom = id => { const q = (e.equipes || []).find(x => String(x.id) === String(id)); return q ? q.nom : ''; };
+  let h = eqLbl('Tableau');
+  if (!R.length) return h + '<div class="eq-carte"><p class="mute" style="margin:0">Le tableau sera tiré au sort par Katana à la fin des inscriptions.</p>'
+    + (AG.pub.admin ? '<button class="btn" type="button" data-act="ag-tirer" data-id="' + e.id + '"' + ((e.equipes || []).length < 2 ? ' disabled' : '') + '>Tirer le tableau au sort</button>' : '') + '</div>';
+  const n1 = R.filter(r => r.tour === 1).length; let T = 1; while (Math.pow(2, T - 1) < n1) T++;
+  const titreTour = t => t === T ? 'Finale' : t === T - 1 ? 'Demi-finales' : t === T - 2 ? 'Quarts de finale' : 'Tour ' + t;
+  for (let t = 1; t <= T; t++) {
+    const nb = Math.ceil(n1 / Math.pow(2, t - 1));
+    h += '<div class="eq-carte">' + eqLbl(titreTour(t), t === T ? 'g' : '');
+    for (let o = 1; o <= nb; o++) {
+      const r = R.find(x => x.tour === t && x.ordre === o) || {}, seul = t === 1 && r.a && !r.b;
+      const cote = id => id ? '<span class="' + (r.vainqueur && String(r.vainqueur) === String(id) ? 'vert ag-gagne' : r.vainqueur ? 'mute' : '') + '">' + esc(nom(id) || 'Équipe retirée') + '</span>' : '<span class="mute">' + (seul ? '—' : 'À venir') + '</span>';
+      h += '<div class="ag-renc">' + cote(r.a) + '<span class="mute small">' + (seul ? 'qualifiée d’office' : r.score ? esc(r.score) : 'contre') + '</span>' + cote(r.b) + '</div>'
+        + (AG.pub.admin && r.id && r.a && r.b ? '<button class="btn-contour sm" type="button" data-act="ag-resultat" data-id="' + r.id + '" data-e="' + e.id + '">' + (r.vainqueur ? 'Modifier le résultat' : 'Noter le résultat') + '</button>' : '');
+    }
+    h += '</div>';
+  }
+  const fin = R.find(x => x.tour === T && x.ordre === 1);
+  if (fin && fin.vainqueur) h += '<div class="eq-carte vert">' + eqLbl('Vainqueur', 'g') + '<p class="eq-adv" style="font-size:24px">' + esc(nom(fin.vainqueur)) + '</p></div>';
+  if (AG.pub.admin && !R.some(r => r.tour === 1 && r.b && r.vainqueur)) h += '<button class="btn-contour" type="button" data-act="ag-tirer" data-id="' + e.id + '">Tirer à nouveau</button>';
+  return h;
+}
+function agGestion(e) {
+  const l = e.inscrits || [], nomQ = id => { const q = (e.equipes || []).find(x => String(x.id) === String(id)); return q ? q.nom : ''; };
+  return '<div class="eq-carte rouge"><div class="eq-ligne">' + eqLbl('Gestion', 'r') + eqTag('Katana seul', 'r') + '</div>'
+    + (e.retire_le ? '' : '<a class="btn" href="#agenda-modifier-' + e.id + '">Modifier l’événement</a><button class="btn-contour" type="button" data-act="ag-retirer" data-id="' + e.id + '">Annuler l’événement</button>')
+    + eqLbl('Inscrits · ' + l.length) + (l.length ? l.map(m => '<div class="eq-ligne eq-li"><span><b>' + esc(m.nom_gamer) + '</b><span class="mute small"> · ' + esc(matTxt(m.matricule)) + (m.equipe_id ? ' · ' + esc(nomQ(m.equipe_id)) : '') + '</span></span>'
+      + (e.retire_le ? '' : '<button class="btn-contour sm" type="button" data-act="ag-retirer-inscrit" data-id="' + e.id + '" data-m="' + m.membre_id + '" data-n="' + esc(m.nom_gamer) + '">Retirer</button>') + '</div>').join('') : '<p class="mute small" style="margin:0">Personne pour le moment.</p>')
+    + '<p class="mute small" style="margin:0">Un inscrit retiré, un changement d’heure ou une annulation : les membres concernés reçoivent une notification.</p></div>';
+}
+// ---- Formulaire de Katana : nouvel événement ou modification ----
+function agVueForm(id) {
+  if (!AG.pub.admin) return note('Réservé à Katana.', 'a');
+  const e = id ? agEvt(id) : null; if (id && !e) return note('Événement introuvable.', 'a');
+  const k = e ? Object.keys(AG_TYPES).find(x => AG_TYPES[x][0] === e.activite && AG_TYPES[x][1] === e.type) : 'ext';
+  const loc = e ? isoLoc(e.debut) : '', fin = e && e.inscription_fin ? isoLoc(e.inscription_fin) : '';
+  const champ = (cls, lab, html) => '<div class="' + cls + '"><label class="lab" for="' + html.match(/id="([^"]+)"/)[1] + '">' + lab + '</label>' + html + '</div>';
+  return '<div class="eq-tete">' + eqTag('Katana seul', 'r') + '<h1 class="eq-h1">' + (e ? 'Modifier l’événement' : 'Nouvel événement') + '</h1><p class="mute">Visible par tout le monde dans l’Agenda dès l’enregistrement. Heure de Madagascar.</p></div>'
+    + '<div class="eq-carte" id="ag-form">'
+    + champ('', 'Activité', '<select id="ag-type"' + (e ? ' disabled' : '') + '><option value="ext"' + (k === 'ext' ? ' selected' : '') + '>Opérations · Extraction (rendez-vous)</option><option value="soi"' + (k === 'soi' ? ' selected' : '') + '>Détonation · soirée</option><option value="tou"' + (k === 'tou' ? ' selected' : '') + '>Détonation · mini-tournoi</option></select>')
+    + champ('', 'Titre', '<input id="ag-titre" type="text" maxlength="100" value="' + esc(e ? e.titre : '') + '">')
+    + '<div class="grid-f">' + champ('', 'Date', '<input id="ag-date" type="date" value="' + esc(loc.slice(0, 10)) + '">') + champ('', '<span id="ag-lab-h">Heure</span>', '<input id="ag-heure" type="time" value="' + esc(loc.slice(11, 16)) + '">') + '</div>'
+    + champ('', 'Rendez-vous : combien de minutes avant ? (facultatif)', '<input id="ag-rdv" type="number" inputmode="numeric" min="0" max="240" value="' + esc(e && e.rdv_min != null ? String(e.rdv_min) : (e ? '' : '10')) + '">')
+    + champ('', '<span id="ag-lab-c">Carte</span> (facultatif)', '<input id="ag-carte" type="text" maxlength="100" value="' + esc(e && e.carte ? e.carte : '') + '">')
+    + champ('', 'Paramètres (facultatif)', '<input id="ag-param" type="text" maxlength="100" value="' + esc(e && e.parametres ? e.parametres : '') + '" placeholder="Exemple : difficulté, mode, règles">')
+    + champ('ag-p-taille', '<span id="ag-lab-t">Joueurs par squad</span>', '<input id="ag-taille" type="number" inputmode="numeric" min="1" max="10" value="' + esc(e && e.taille_equipe ? String(e.taille_equipe) : '3') + '">')
+    + champ('ag-p-tou', 'Nombre d’équipes au plus', '<input id="ag-places" type="number" inputmode="numeric" min="2" max="64" value="' + esc(e && e.places ? String(e.places) : '8') + '">')
+    + champ('ag-p-tou', 'Format', '<input id="ag-format" type="text" maxlength="100" value="' + esc(e && e.format ? e.format : 'Élimination directe') + '" placeholder="Exemple : élimination directe, BO1">')
+    + '<label class="coche"><input type="checkbox" id="ag-insc"' + (!e || e.inscriptions ? ' checked' : '') + '><span>Inscriptions sur le site</span></label>'
+    + '<div class="grid-f ag-p-insc">' + champ('', 'Fin des inscriptions : date (facultatif)', '<input id="ag-fin-d" type="date" value="' + esc(fin.slice(0, 10)) + '">') + champ('', 'Heure', '<input id="ag-fin-h" type="time" value="' + esc(fin.slice(11, 16)) + '">') + '</div>'
+    + champ('', 'Description (facultatif)', '<textarea id="ag-desc" rows="4" maxlength="2000">' + esc(e && e.description ? e.description : '') + '</textarea>')
+    + '</div><div id="ag-err" class="err" role="alert"></div><button class="btn" type="button" data-act="ag-enregistrer" data-id="' + esc(id || '') + '">Enregistrer</button>'
+    + '<p class="mute small">Sans date de fin, les inscriptions ferment à l’heure du début. ' + (e ? 'Si tu changes la date ou l’heure, les inscrits sont prévenus.' : 'Les membres s’inscrivent depuis la page de l’événement.') + '</p>';
+}
+function agMajForm() {
+  const t = v('ag-type'); if (!t) return;
+  $$('.ag-p-tou').forEach(x => { x.hidden = t !== 'tou'; });
+  const ta = $('.ag-p-taille'); if (ta) ta.hidden = t === 'soi';
+  const fi = $('.ag-p-insc'), ins = $('#ag-insc'); if (fi && ins) fi.hidden = !ins.checked;
+  $('#ag-lab-h').textContent = t === 'ext' ? 'Heure du lancement du matchmaking' : 'Heure du début';
+  $('#ag-lab-t').textContent = t === 'tou' ? 'Joueurs par équipe' : 'Joueurs par squad';
+  $('#ag-lab-c').textContent = t === 'tou' ? 'Cartes' : 'Carte';
+  const ti = $('#ag-titre'); if (ti) ti.placeholder = t === 'ext' ? 'Rendez-vous Extraction' : t === 'soi' ? 'Soirée Détonation' : 'Mini-tournoi 5 contre 5';
+}
+document.addEventListener('change', e => { if (e.target.id === 'ag-type' || e.target.id === 'ag-insc') agMajForm(); });
+// « À venir » de l'accueil : les 3 prochains événements de l'agenda.
+function rendreAVenir() {
+  const z = $('#home-avenir'); if (!z) return;
+  if (PRET && SB && !AG.prom && Date.now() - AG.lu > 120000) AG.prom = chargerAgenda().then(() => { AG.prom = null; AG.err = ''; if (UI.vue === 'accueil') rendreAVenir(); });
+  if (!AG.pub) { if (!AG.prom && AG.lu) z.innerHTML = '<p class="mute" style="margin:0">Rien d’annoncé pour le moment. <a href="#agenda">Voir l’agenda</a></p>'; return; }
+  const l = agItems().filter(x => !x.passe && !/Annulé/.test(x.det)).slice(0, 3);
+  z.innerHTML = l.length ? l.map(x => agLigne(x, true)).join('')
+    : '<p class="mute" style="margin:0">Rien d’annoncé pour le moment.</p>';
+}
+// ---- Actions ----
+const agAgir = async (b, fn, ok) => {
+  if (b) b.disabled = true;
+  const { error } = await fn();
+  if (b && b.isConnected) b.disabled = false;
+  if (error) { toast(erreurRpc(error), true); return false; }
+  if (ok) toast(ok);
+  agRecharger(); return true;
+};
+ACTIONS['ag-participer'] = b => agAgir(b, () => SB.rpc('agenda_participer', { p_evt: Number(b.dataset.id), p_oui: b.dataset.oui === '1' }), b.dataset.oui === '1' ? 'Tu es inscrit.' : 'Tu n’es plus inscrit.');
+ACTIONS['ag-creer'] = b => {
+  const nom = v('ag-nom'); if (!nom) { toast('Donne un nom.', true); return; }
+  return agAgir(b, () => SB.rpc('agenda_creer_equipe', { p_evt: Number(b.dataset.id), p_nom: nom }), 'C’est fait : tu en es le chef.');
+};
+ACTIONS['ag-rejoindre'] = b => agAgir(b, () => SB.rpc('agenda_rejoindre_equipe', { p_equipe: Number(b.dataset.id) }), 'Tu as rejoint.');
+ACTIONS['ag-quitter'] = b => agAgir(b, () => SB.rpc('agenda_quitter_equipe', { p_evt: Number(b.dataset.id) }), 'C’est fait.');
+ACTIONS['ag-tirer'] = b => {
+  const e = agEvt(b.dataset.id); if (!e) return;
+  modal('Tirer le tableau au sort', '<p>' + esc(agNb((e.equipes || []).length, 'équipe inscrite', 'équipes inscrites')) + ' : les rencontres du premier tour sont tirées au sort. Avec un nombre impair, une équipe passe directement au tour suivant.</p>'
+    + note('Tant qu’aucun résultat n’est noté, tu peux tirer à nouveau. Ensuite, les équipes ne peuvent plus quitter ni rejoindre le tournoi.', 'a'),
+    [{ label: 'Annuler', cls: 'ghost' }, { label: 'Tirer au sort', onClick: () => agAgir(null, () => SB.rpc('agenda_tableau_generer', { p_evt: e.id }), 'Tableau tiré au sort.') }]);
+};
+ACTIONS['ag-resultat'] = b => {
+  const e = agEvt(b.dataset.e), r = e && (e.rencontres || []).find(x => String(x.id) === b.dataset.id); if (!r) return;
+  const nom = id => { const q = (e.equipes || []).find(x => String(x.id) === String(id)); return q ? q.nom : '—'; };
+  const choix = id => '<label class="coche"><input type="radio" name="ag-v" value="' + id + '"' + (String(r.vainqueur) === String(id) ? ' checked' : '') + '><span>' + esc(nom(id)) + ' gagne</span></label>';
+  const btns = [{ label: 'Annuler', cls: 'ghost' }];
+  if (r.vainqueur) btns.push({ label: 'Effacer le résultat', cls: 'ghost', onClick: () => agAgir(null, () => SB.rpc('agenda_resultat', { p_rencontre: r.id, p_vainqueur: null, p_score: null }), 'Résultat effacé.') });
+  btns.push({ label: 'Enregistrer', onClick: () => {
+    const x = $('input[name="ag-v"]:checked'); if (!x) { toast('Choisis le vainqueur.', true); return false; }
+    return agAgir(null, () => SB.rpc('agenda_resultat', { p_rencontre: r.id, p_vainqueur: Number(x.value), p_score: v('ag-score') || null }), 'Résultat noté : le vainqueur passe au tour suivant.');
+  } });
+  modal('Résultat · ' + nom(r.a) + ' contre ' + nom(r.b), choix(r.a) + choix(r.b) + '<label class="lab" for="ag-score">Score (facultatif)</label><input id="ag-score" type="text" maxlength="30" value="' + esc(r.score || '') + '" placeholder="Exemple : 2-1">', btns);
+};
+ACTIONS['ag-retirer'] = b => {
+  const e = agEvt(b.dataset.id); if (!e) return;
+  modal('Annuler l’événement', '<p><b>' + esc(e.titre) + '</b> · ' + esc(eqQuand(e.debut)) + '</p>' + note('L’événement reste visible comme « Annulé » pour toi seul ; il disparaît de l’agenda public. Les ' + agNb(Number(e.nb_inscrits || 0), 'inscrit est prévenu', 'inscrits sont prévenus') + ' par une notification, avec le motif.', 'a')
+    + '<label class="lab" for="ag-motif">Motif (facultatif)</label><input id="ag-motif" type="text" maxlength="100" placeholder="Exemple : serveurs du jeu en panne">',
+    [{ label: 'Retour', cls: 'ghost' }, { label: 'Annuler l’événement', cls: 'danger', onClick: () => agAgir(null, () => SB.from('agenda_evenements').update({ retire_le: new Date().toISOString(), motif_retrait: v('ag-motif') || null }).eq('id', e.id), 'Événement annulé, inscrits prévenus.') }]);
+};
+ACTIONS['ag-retirer-inscrit'] = b => {
+  modal('Retirer ' + b.dataset.n, '<p>Il quitte l’événement (et son squad ou son équipe). Il est prévenu par une notification, avec le motif.</p><label class="lab" for="ag-motif-i">Motif (facultatif)</label><input id="ag-motif-i" type="text" maxlength="100">',
+    [{ label: 'Annuler', cls: 'ghost' }, { label: 'Retirer', cls: 'danger', onClick: () => agAgir(null, () => SB.rpc('agenda_retirer_inscrit', { p_evt: Number(b.dataset.id), p_membre: Number(b.dataset.m), p_motif: v('ag-motif-i') || null }), 'Inscrit retiré et prévenu.') }]);
+};
+ACTIONS['ag-enregistrer'] = async b => {
+  const err = $('#ag-err'); err.textContent = '';
+  const k = v('ag-type'), ty = AG_TYPES[k], id = b.dataset.id ? Number(b.dataset.id) : null;
+  const d = v('ag-date'), hh = v('ag-heure'), fd = v('ag-fin-d'), fh = v('ag-fin-h'), ins = $('#ag-insc').checked;
+  const nb = x => x === '' ? null : Number(x), taille = nb(v('ag-taille')), places = nb(v('ag-places')), rdv = nb(v('ag-rdv'));
+  const faux = t => { err.textContent = t; };
+  if (!ty) return faux('Choisis l’activité.');
+  if (!v('ag-titre')) return faux('Le titre est obligatoire.');
+  if (!d || !hh) return faux('Date et heure obligatoires.');
+  if (rdv != null && !(rdv >= 0 && rdv <= 240)) return faux('Rendez-vous : entre 0 et 240 minutes avant.');
+  if (k !== 'soi' && !(taille >= 1 && taille <= 10)) return faux('Joueurs par ' + (k === 'tou' ? 'équipe' : 'squad') + ' : entre 1 et 10.');
+  if (k === 'tou' && !(places >= 2 && places <= 64)) return faux('Nombre d’équipes : entre 2 et 64.');
+  if (ins && (fd || fh) && !(fd && fh)) return faux('Fin des inscriptions : remplis la date et l’heure, ou aucune des deux.');
+  const debut = locISO(d + 'T' + hh), fin = ins && fd && fh ? locISO(fd + 'T' + fh) : null;
+  if (!debut) return faux('Date ou heure invalide.');
+  if (fin && new Date(fin) > new Date(debut)) return faux('La fin des inscriptions doit être avant le début.');
+  if (!id && new Date(debut).getTime() < Date.now()) return faux('Cette date est déjà passée.');
+  const row = { titre: v('ag-titre'), debut, rdv_min: rdv, carte: v('ag-carte') || null, parametres: v('ag-param') || null, description: v('ag-desc') || null,
+    taille_equipe: k === 'soi' ? null : taille, places: k === 'tou' ? places : null, format: k === 'tou' ? (v('ag-format') || null) : null, inscriptions: ins, inscription_fin: fin };
+  if (!id) { row.activite = ty[0]; row.type = ty[1]; } else row.modifie_le = new Date().toISOString();
+  b.disabled = true;
+  const q = id ? SB.from('agenda_evenements').update(row).eq('id', id).select('id').single() : SB.from('agenda_evenements').insert(row).select('id').single();
+  const { data, error } = await q;
+  b.disabled = false;
+  if (error) return faux(erreurRpc(error));
+  toast(id ? 'Événement modifié.' : 'Événement publié dans l’agenda.');
+  AG.pub = null; location.hash = '#agenda-e-' + (id || data.id);
+};
 
 demarrer();
 })();

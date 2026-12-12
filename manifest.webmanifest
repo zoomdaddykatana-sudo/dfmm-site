@@ -1,7 +1,7 @@
 {
-  "name": "LEAGUE UV — DFMM",
-  "short_name": "LEAGUE UV",
-  "description": "La ligue communautaire des joueurs malgaches de Delta Force Mobile (DFMM).",
+  "name": "DFMM Community",
+  "short_name": "DFMM",
+  "description": "La communauté des joueurs malgaches de Delta Force Mobile (DFMM) : LEAGUE UV, équipe nationale, rendez-vous et rencontres.",
   "lang": "fr",
   "start_url": "./#accueil",
   "scope": "./",
