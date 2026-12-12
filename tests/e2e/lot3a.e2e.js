@@ -628,7 +628,7 @@ srv.listen(8765, async () => {
       if (!/Tournoi de Noël/.test(await p.textContent('#evc-liste'))) throw new Error('liste');
     });
     await etape('prochains événements : vue de Katana (noms, code, rotation, événement)', async () => {
-      if (await p.isHidden('#nav-evenements')) throw new Error('lien du menu caché');
+      if (await p.isHidden('#nav-agenda')) throw new Error('lien du menu caché');   // depuis l'étape 3 de DFMM Community, « Agenda » mène aussi à cette page
       await p.evaluate(() => { window.FAUSSE_BASE.participations.push({ jour_id: 800, membre_id: 3, cree_le: '2026-11-22T06:00:00Z' }); });
       await p.goto('http://localhost:8765/#evenements'); await p.waitForTimeout(800);
       const t = await p.textContent('#ev-zone');
