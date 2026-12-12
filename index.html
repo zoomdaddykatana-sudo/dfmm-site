@@ -748,6 +748,7 @@ a.act-carte:hover{border-color:var(--green2)}
 .cl-tab tr.lead1 td{background:none}.cl-tab tr.lead1 .rk{background:none;color:var(--ink)}
 #cl-meta{margin-top:16px}
 .cl-tab tr.cl-moi-l td{background:var(--greenbg)}
+.cl-tab tr.cl-sep td{text-align:center;color:var(--mute,#888);padding:2px 0}
 .cl-tab tr.lead1 .rk,.cl-tab tr.lead1 b{color:var(--ink)}
 .cl-tab tr.lead1 .num{font-weight:800}
 .cl-tab tr.cl-moi-l td{background:var(--greenbg)}.cl-tab tr.cl-moi-l b{color:var(--green)}
@@ -2037,23 +2038,28 @@ function nbClasses(p, mot) { return p.nb_joueurs + ' joueur(s)' + (mot ? ' ' + m
 const ICO_FAM = { elim: 'Eliminator', med: 'Medic', ing: 'Engineer', obj: 'Objective', tac: 'Tactician', morts: 'Survivor' };
 const GRP_EXPL = { MOST: () => 'MOST = total de la saison. Récompense l’assiduité.', SURV: p => 'BEST Survivor = morts par match · au moins ' + p.seuil + ' match(s) et score moyen ≥ ' + fN(p.q1, 2) + '.', BEST: p => 'BEST = moyenne par match · au moins ' + p.seuil + ' match(s).' };
 function rangTxt(l) { return l.hc ? 'HC' : l.rang + (l.rang === 1 ? 'er' : 'e') + (l.egal ? '=' : ''); }
+// Score avec son unité (demande de Katana du 12/12/2026) : MOST = total de la saison, BEST = moyenne par match, BEST Survivor = morts par match.
+function valUnite(kind, v) { return fV(kind, v) + ' ' + (kind === 'MOST' ? 'au total' : kind === 'SURV' ? 'mort(s) par match' : 'de moyenne'); }
 function accCl(c, p, mat) {
   const nbL = (c.laureats || []).length, k = c.key, ouvert = !!UI.clOuvert[k], top10 = !!UI.clTop10[k];
   const titre = c.kind === 'SURV' ? c.label : c.label.replace(/^(MOST|BEST) /, '');
   const moi = mat ? (c.lignes || []).find(l => l.mat === mat) : null, tete = (c.lignes || []).find(l => !l.hc);
-  const resume = moi ? '<span class="cl-moi">' + rangTxt(moi) + '</span> ' + esc(moi.nom) + ' <span class="mute">· ' + fV(c.kind, moi.val) + '</span>'
+  const resume = moi ? '<span class="cl-moi">' + rangTxt(moi) + '</span> ' + esc(moi.nom) + ' <span class="mute">· ' + valUnite(c.kind, moi.val) + '</span>'
     : mat ? '<span class="mute">Pas encore classé' + (tete ? ' · en tête : ' + esc(tete.nom) : '') + '</span>'
-    : tete ? '<span class="cl-moi">1er</span> ' + esc(tete.nom) + ' <span class="mute">· ' + fV(c.kind, tete.val) + '</span>' : '<span class="mute">Aucun joueur éligible</span>';
+    : tete ? '<span class="cl-moi">' + rangTxt(tete) + '</span> ' + esc(tete.nom) + ' <span class="mute">· ' + valUnite(c.kind, tete.val) + '</span>' : '<span class="mute">Aucun joueur éligible</span>';
   let h = '<section class="cl-acc' + (ouvert ? ' ouvert' : '') + '" data-k="' + esc(k) + '"><button type="button" class="cl-acc-t" data-act="cl-ouvrir" data-k="' + esc(k) + '" aria-expanded="' + ouvert + '"><span class="cl-ico">' + icoSvg(ICO_DIST[ICO_FAM[(L.CATS.find(x => x.key === c.key) || {}).fam]] || ICO_DIST.Eliminator, 26) + '</span><span class="cl-acc-n"><b>' + esc(titre) + '</b><span class="cl-res">' + resume + '</span></span>' + ICO_CHEV.replace('class="chev"', 'class="chev cl-chev"') + '</button><div class="cl-acc-c">';
   const lignes = (c.lignes || []).slice(0, 10);
+  const moiApres = moi && lignes.indexOf(moi) < 0;   // membre classé après le top 10 (ex. 27e) : sa ligne est ajoutée en dessous
   const info = !nbL ? 'Aucun joueur éligible.' : nbL > 1 ? 'Égalité parfaite en tête : ' + nbL + ' co-lauréats, titre partagé.' : '';
   h += '<p class="cl-def">' + esc(defCat(c, p)) + (info ? ' · ' + esc(info) : '') + '</p>';
   if (lignes.length) {
-    h += '<table class="cl-tab"><tbody>' + lignes.map((l, i) => {
+    const ligneTr = (l, cls) => {
       const ps = (l.pseudos || []).filter(x => x && x !== l.nom);
-      const rk = l.hc ? '<span class="rk hc" title="Hors concours : figure à titre indicatif, sans titre ni lot">HC</span>' : '<span class="rk">' + l.rang + (l.egal ? '=' : '') + '</span>';
-      return '<tr class="' + [l.hc ? 'hc' : l.rang === 1 && nbL ? 'lead1' : '', i >= 3 ? 'cl-plus' : '', mat && l.mat === mat ? 'cl-moi-l' : ''].join(' ').trim() + '"><td>' + rk + '</td><td><b>' + esc(l.nom) + '</b><div class="dim small">' + esc(l.mat) + ' · ' + l.n + ' match(s)' + (l.hc ? ' · hors concours' : '') + (ps.length ? ' · ' + esc(ps.join(', ')) : '') + '</div></td><td class="num">' + fV(c.kind, l.val) + '</td></tr>';
-    }).join('') + '</tbody></table>';
+      const rk = l.hc ? '<span class="rk hc" title="Hors concours : figure à titre indicatif, sans titre ni lot">HC</span>' : '<span class="rk">' + rangTxt(l) + '</span>';
+      return '<tr class="' + [l.hc ? 'hc' : l.rang === 1 && nbL ? 'lead1' : '', cls, mat && l.mat === mat ? 'cl-moi-l' : ''].join(' ').trim() + '"><td>' + rk + '</td><td><b>' + esc(l.nom) + '</b><div class="dim small">' + esc(l.mat) + ' · ' + l.n + ' match(s)' + (l.hc ? ' · hors concours' : '') + (ps.length ? ' · ' + esc(ps.join(', ')) : '') + '</div></td><td class="num">' + fV(c.kind, l.val) + '<div class="dim small">' + (c.kind === 'MOST' ? 'total' : c.kind === 'SURV' ? 'morts/match' : 'moyenne') + '</div></td></tr>';
+    };
+    h += '<table class="cl-tab"><tbody>' + lignes.map((l, i) => ligneTr(l, i >= 3 ? 'cl-plus' : '')).join('')
+      + (moiApres ? '<tr class="cl-sep"><td colspan="3">…</td></tr>' + ligneTr(moi, '') : '') + '</tbody></table>';
     if (lignes.length > 3) h += '<button type="button" class="cl-top10" data-act="cl-top10" data-k="' + esc(k) + '">' + (top10 ? 'Voir seulement le top 3' : 'Voir le top 10') + '</button>';
     if (lignes.some(l => l.hc)) h += '<p class="dim small cl-def">HC : hors concours, à titre indicatif (ni titre ni lot).</p>';
   }
@@ -6111,7 +6117,7 @@ TAB.journal = {
 // Rien ici ne touche aux classements officiels. « Exceller » = faire partie des meilleurs X % (moins de morts = meilleur).
 const ST = { tout: [], calcule: false, le: '', nbMatchs: 0, saison: null, mode: 'moyenne', tri: 'score', dir: -1, qui: 'tous', min: 1, pct: 25, ex: [], rech: '' };
 TAB.statistiques = {
-  shell: () => '<p class="mute small">Chiffres de <b>tous les joueurs</b> des matchs <b>validés</b> : un membre inscrit est regroupé sous son matricule (tous ses pseudos), un joueur non inscrit sous son pseudo exact (un pseudo changé compte comme un autre joueur). Lignes laissées de côté : statistiques retirées par décision, et un même membre avec deux comptes dans un match. Ce tableau n’est pas un classement officiel. Touchez « Calculer », puis le titre d’une colonne pour trier.</p>'
+  shell: () => '<p class="mute small">Chiffres de <b>tous les joueurs</b> des matchs <b>validés</b> : un membre inscrit est regroupé sous son matricule (tous ses pseudos), un joueur non inscrit sous son pseudo exact (un pseudo changé compte comme un autre joueur). Un joueur inscrit après avoir joué retrouve ses anciens matchs si le pseudo du match est exactement l’un de ses pseudos. Lignes laissées de côté : statistiques retirées par décision, et un même membre avec deux comptes dans un match. Ce tableau n’est pas un classement officiel. Touchez « Calculer », puis le titre d’une colonne pour trier.</p>'
     + '<div class="grid-f"><div><label class="lab" for="st-s">Saison</label><select id="st-s"></select></div>'
     + '<div><label class="lab" for="st-mode">Chiffres</label><select id="st-mode"><option value="moyenne">Moyenne par match</option><option value="total">Total</option></select></div>'
     + '<div><label class="lab" for="st-qui">Joueurs</label><select id="st-qui"><option value="tous">Tous</option><option value="inscrits">Inscrits seulement</option><option value="non">Non inscrits seulement</option></select></div>'
@@ -6186,7 +6192,7 @@ function afficherStats() {
   if (!l.length) { z.innerHTML = '<p class="mute small">' + esc(resume) + '</p>' + note(ST.ex.length ? 'Aucun joueur n’est dans les meilleurs ' + ST.pct + ' % de toutes les statistiques cochées. Essayez un X plus grand ou moins de cases.' : 'Aucun joueur ne correspond.'); return; }
   z.innerHTML = '<p class="mute small">' + esc(resume) + '</p><div class="scroll"><table class="st-tab"><thead><tr><th class="r">#</th>' + th('joueur', 'Joueur') + th('matchs', 'Matchs', 'r')
     + L.STATS.map(x => th(x.k, x.court, 'r')).join('') + '</tr></thead><tbody>'
-    + l.map((j, i) => '<tr><td class="num dim">' + (i + 1) + '</td><td><div class="st-j">' + esc(nomJ(j)) + (j.hc ? ' <span class="badge o">HC</span>' : '') + '</div><div class="dim small">' + (j.inscrit ? esc(j.mat) + ' · inscrit' : 'non inscrit') + '</div>'
+    + l.map((j, i) => '<tr><td class="num dim">' + (i + 1) + '</td><td><div class="st-j">' + esc(nomJ(j)) + (j.hc ? ' <span class="badge o">HC</span>' : '') + '</div><div class="dim small">' + (j.inscrit ? esc(j.mat) + ' · inscrit' + (j.avant ? ' · ' + j.avant + ' match(s) joué(s) avant l’inscription' : '') : 'non inscrit') + '</div>'
       + (j.pseudos.length > 1 ? '<div class="dim small">aussi : ' + esc(j.pseudos.filter(p => p !== j.pseudo).join(', ')) + '</div>' : '') + '</td><td class="num">' + j.matchs + '</td>'
       + L.STATS.map(x => '<td class="num' + (top[x.k][j.cle] ? ' st-top' : '') + '">' + fStat(L.valeurStat(j, x.k, ST.mode)) + '</td>').join('') + '</tr>').join('')
     + '</tbody></table></div>' + (base.length < 4 ? '<p class="dim small">Peu de joueurs : les meilleurs ' + ST.pct + ' % ne veulent pas dire grand-chose pour le moment.</p>' : '');

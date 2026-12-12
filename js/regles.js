@@ -767,29 +767,50 @@ var L = (function () {
 
   // ---------- Tableau des statistiques des joueurs (demande de Katana du 07/12/2026) ----------
   // Tous les joueurs des matchs validés, inscrits ou non. Inscrit : regroupé par matricule (tous ses pseudos et comptes).
-  // Non inscrit ou à identifier : regroupé par pseudo exact (un pseudo changé = un autre joueur).
+  // Non inscrit ou à identifier : regroupé par pseudo exact (un pseudo changé = un autre joueur), sauf si ce pseudo
+  // exact est (ou a été) celui d'un seul membre inscrit depuis : la ligne compte alors pour ce membre.
   // Lignes laissées de côté : statistiques retirées par décision, et un même membre présent plusieurs fois dans
   // un match (deux comptes, chapitre 11) sauf exception « passage ». Rien ici ne sert aux classements officiels.
+  // Ligne « non inscrit » dont le pseudo exact est (ou a été) celui d'un seul membre : rattachée à ce membre ici
+  // seulement (joueur inscrit après ce match, demande de Katana du 12/12/2026). La ligne du match n'est pas modifiée.
+  function matParPseudo(ctx) {
+    var res = {};
+    Object.keys((ctx && ctx.comptes) || {}).forEach(function (id) {
+      var c = ctx.comptes[id];
+      if (!c || !c.matricule) return;
+      [c.pseudo].concat((c.pseudos || []).map(function (p) { return p.pseudo; })).forEach(function (p) {
+        p = String(p == null ? '' : p).trim();
+        if (!p) return;
+        if (res[p] === undefined) res[p] = c.matricule; else if (res[p] !== c.matricule) res[p] = null;
+      });
+    });
+    return res;
+  }
   function statsJoueurs(matchs, ctx) {
-    var parCle = {}, liste = [];
+    var parCle = {}, liste = [], parPseudo = matParPseudo(ctx);
     (matchs || []).forEach(function (m) {
       if (m.statut !== 'Validé') return;
-      var lignes = m.lignes || [];
-      lignes.forEach(function (l) {
-        if (l.exclue_sanction) return;
-        if (l.mat && !(m.exceptions && m.exceptions.passage) && lignes.filter(function (x) { return x.mat === l.mat; }).length > 1) return;
+      var lignes = (m.lignes || []).map(function (l) {
         var pseudo = String(l.pseudo == null ? '' : l.pseudo).trim();
-        if (!l.mat && !pseudo) return;
-        var cle = l.mat ? 'M:' + l.mat : 'P:' + pseudo;
+        var mat = l.mat || (pseudo && parPseudo[pseudo]) || '';
+        return { l: l, pseudo: pseudo, mat: mat, avant: !l.mat && !!mat };
+      });
+      lignes.forEach(function (x) {
+        var l = x.l, pseudo = x.pseudo, mat = x.mat;
+        if (l.exclue_sanction) return;
+        if (mat && !(m.exceptions && m.exceptions.passage) && lignes.filter(function (y) { return y.mat === mat; }).length > 1) return;
+        if (!mat && !pseudo) return;
+        var cle = mat ? 'M:' + mat : 'P:' + pseudo;
         var j = parCle[cle];
         if (!j) {
-          var mb = l.mat && ctx && ctx.membres ? ctx.membres[l.mat] : null;
-          j = parCle[cle] = { cle: cle, mat: l.mat || '', inscrit: !!l.mat, hc: !!(mb && mb.hc), nom_gamer: (mb && mb.nom_gamer) || '',
-            pseudo: pseudo, pseudos: [], dernier: '', matchs: 0, total: {}, n: {} };
+          var mb = mat && ctx && ctx.membres ? ctx.membres[mat] : null;
+          j = parCle[cle] = { cle: cle, mat: mat, inscrit: !!mat, hc: !!(mb && mb.hc), nom_gamer: (mb && mb.nom_gamer) || '',
+            pseudo: pseudo, pseudos: [], dernier: '', matchs: 0, avant: 0, total: {}, n: {} };
           STATS.forEach(function (s) { j.total[s.k] = 0; j.n[s.k] = 0; });
           liste.push(j);
         }
         j.matchs++;
+        if (x.avant) j.avant++;
         if (pseudo && j.pseudos.indexOf(pseudo) < 0) j.pseudos.push(pseudo);
         var t = String(m.fin || '');
         if (pseudo && t >= j.dernier) { j.dernier = t; j.pseudo = pseudo; }
