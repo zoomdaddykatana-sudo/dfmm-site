@@ -114,6 +114,13 @@ srv.listen(PORT, async () => {
       const n = await p.$$eval('#cartes-dispo input[data-carte]', a => a.length); if (n < 12) throw new Error(n + ' cartes');   // la fausse base ne lit pas la mise à jour de la migration 0030 (12 au lieu de 14)
     });
     await cap(p, '06-cartes-disponibles-telephone');
+    await p.goto(URL0 + '#admin-sauvegarde'); await p.waitForTimeout(900);
+    await etape('Téléphone : Sauvegarde, stockage des images (place utilisée, orphelins)', async () => {
+      const t = await p.textContent('#st-etat');
+      if (!/Place utilisée : 6,3 Mo sur 1 Go/.test(t) || !/Captures de match : 9 fichier/.test(t) || !/orphelins.*: 1 /.test(t)) throw new Error(t);
+      if (!(await p.$('[data-act="st-orphelins"]'))) throw new Error('bouton absent');
+    });
+    await cap(p, '07-stockage-telephone');
     await c.close();
 
     // ---------- Ordinateur : menu de gauche, tableau de bord avec « Cette semaine » ----------
