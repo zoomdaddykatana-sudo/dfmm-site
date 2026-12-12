@@ -22,6 +22,12 @@ function normUid(u) {
   return s.replace(/^uid:?/i, '');
 }
 function normEmail(e) { return String(e || '').trim().toLowerCase(); }
+// Adresse Gmail ramenée à sa forme simple (même règle que simplifier_email, migration 0039) :
+// « Jean.Rakoto+dfmm@googlemail.com » → « jeanrakoto@gmail.com ». Les autres adresses ne changent pas.
+function simplifierEmail(e) {
+  const m = normEmail(e).match(/^([^@]+)@(gmail|googlemail)\.com$/);
+  return m ? m[1].split('+')[0].replace(/\./g, '') + '@gmail.com' : normEmail(e);
+}
 // Un même profil Facebook peut s'écrire de plusieurs façons : on garde une forme unique.
 function normFacebook(lien) {
   let s = String(lien || '').trim().toLowerCase();
@@ -110,6 +116,10 @@ const MESSAGES_EMAIL = {
 const MESSAGE_UID_INCONNU = 'Cet UID n’existe pas dans Delta Force. Vérifiez-le sur votre profil de jeu (chiffres seulement), puis réessayez.';
 const MESSAGE_TROP_D_INSCRIPTIONS = 'Trop d’inscriptions en ce moment. Réessayez dans une heure. Si le problème continue, écrivez à Katana sur Messenger.';
 const MESSAGE_TROP_MEME_CONNEXION = 'Trop d’inscriptions depuis cette connexion internet en une heure. Réessayez dans une heure, ou depuis une autre connexion (Wi-Fi ou données mobiles). Si le problème continue, écrivez à Katana sur Messenger.';
+// Un seul message pour tous les doublons (e-mail, lien Facebook, UID) : on ne peut pas savoir lequel est déjà inscrit.
+const MESSAGE_DOUBLON = 'Une inscription existe déjà avec cet e-mail, ce lien Facebook ou cet UID. Si c’est une erreur, écrivez à Katana sur Messenger.';
+const MESSAGE_QUOTA_VOLSEVER = 'Les vérifications d’UID du jour sont épuisées. Réessayez demain. Si c’est urgent, écrivez à Katana sur Messenger.';
+const MESSAGE_PLUS_TARD = 'Inscription impossible pour le moment. Réessayez plus tard. Si le problème continue, écrivez à Katana sur Messenger.';
 
 // ----- Adresse IP du joueur, lue dans les en-têtes posés par l'hébergeur -----
 // lire(nom) renvoie la valeur d'un en-tête. Ordre : cf-connecting-ip, x-real-ip, puis la 1re adresse de x-forwarded-for.
@@ -186,10 +196,13 @@ const entetes = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Content-Type': 'application/json; charset=utf-8',
 };
+// Erreur dont le message peut être montré au visiteur (le détail technique reste dans le journal).
+class ErreurVisible extends Error { detail: string; constructor(m: string, detail: string) { super(m); this.detail = detail; } }
 const reponse = (corps: unknown, statut = 200) => new Response(JSON.stringify(corps), { status: statut, headers: entetes });
 
 // Appel à volsever avec les limites d'appels (24 heures glissantes et dernière minute ; les refus pour limite ne comptent pas).
-// Sans clé, sans réponse ou limite atteinte : l'inscription passe, Katana revérifie plus tard.
+// Sans clé ou sans réponse : l'inscription passe, Katana revérifie plus tard. Limite atteinte : l'inscription est refusée
+// (« réessayez demain », décision de Katana du 12/12/2026, lot 3 de l'audit).
 // deno-lint-ignore no-explicit-any
 async function appelerVolsever(sb: any, uid: string, P: Record<string, unknown>) {
   const depuis = (ms: number) => new Date(Date.now() - ms).toISOString();
@@ -229,7 +242,10 @@ Deno.serve(async (req) => {
         'longueur_max_court', 'longueur_max_long']);
     const P: Record<string, unknown> = {};
     (ps ?? []).forEach((x: { cle: string; valeur: unknown }) => { P[x.cle] = x.valeur; });
-    if (ep || !('inscriptions_ouvertes' in P)) return reponse({ erreur: 'Lecture des réglages impossible (' + (ep ? ep.message : 'réglage introuvable') + '). Prévenez Katana.' }, 500);
+    if (ep || !('inscriptions_ouvertes' in P)) {
+      console.error('inscription : lecture des réglages', ep ? ep.message : 'réglage introuvable');
+      return reponse({ erreur: MESSAGE_PLUS_TARD }, 500);
+    }
     if (P.inscriptions_ouvertes !== true) return reponse({ erreur: 'Les inscriptions sont fermées pour le moment.' }, 403);
 
     // 2. Lecture et contrôle du formulaire
@@ -241,32 +257,39 @@ Deno.serve(async (req) => {
     else if (capture.size > 5 * 1024 * 1024 || !/^image\/(jpeg|png|webp)$/.test(capture.type)) err.push('Capture invalide (image JPEG, PNG ou WebP de 5 Mo au plus).');
     if (err.length) return reponse({ erreur: err.join(' ') }, 400);
 
-    const email = normEmail(d.email), fb = normFacebook(d.facebook), uid = normUid(d.uid);
-    const empEmail = await empreinte(email), empFb = await empreinte(fb);
+    const email = normEmail(d.email), emailSimple = simplifierEmail(email), fb = normFacebook(d.facebook), uid = normUid(d.uid);
+    // Empreinte gardée : celle de l'adresse simplifiée (identique à l'adresse tapée hors Gmail).
+    const empTapee = await empreinte(email), empEmail = await empreinte(emailSimple), empFb = await empreinte(fb);
 
-    // 3. Doublons (avant de créer quoi que ce soit)
-    const { data: dbl } = await sb.from('membres').select('id').or('empreinte_email.eq.' + empEmail + ',empreinte_facebook.eq.' + empFb).limit(1);
-    if (dbl && dbl.length) return reponse({ erreur: 'Une inscription existe déjà avec cet e-mail ou ce lien Facebook. Contactez Katana sur Messenger.' }, 409);
-    const { data: dblUid } = await sb.from('comptes_jeu').select('id').eq('uid', uid).limit(1);
-    if (dblUid && dblUid.length) return reponse({ erreur: 'Cet UID est déjà enregistré. Contactez Katana sur Messenger.' }, 409);
-
-    // 3 bis. E-mail : domaine existant, qui reçoit des e-mails, pas jetable
+    // 3. E-mail : domaine existant, qui reçoit des e-mails, pas jetable
     const verifEmail = await verifierEmail(email);
     if (verifEmail in MESSAGES_EMAIL) return reponse({ erreur: MESSAGES_EMAIL[verifEmail as keyof typeof MESSAGES_EMAIL] }, 400);
 
-    // 3 ter. Limites d'inscriptions par heure : commune (« inscriptions_max_heure », migration 0015) et par connexion
+    // 3 bis. Limites d'inscriptions par heure : commune (« inscriptions_max_heure », migration 0015) et par connexion
     // (« inscriptions_max_heure_ip », migration 0018). Protègent le quota de volsever et l'espace de stockage.
     const ip = adresseClient((nom: string) => req.headers.get(nom));
     const empIp = ip ? await empreinte('ip:' + ip) : null;
     const { data: place, error: el } = await sb.rpc('reserver_essai_inscription', { p_empreinte_ip: empIp });
-    if (el) return reponse({ erreur: 'Inscription impossible pour le moment. Réessayez plus tard.' }, 500);
+    if (el) { console.error('inscription : limite de l’heure', el.message); return reponse({ erreur: MESSAGE_PLUS_TARD }, 500); }
     if (place === 'limite_ip') return reponse({ erreur: MESSAGE_TROP_MEME_CONNEXION }, 429);
     if (place !== 'ok') return reponse({ erreur: MESSAGE_TROP_D_INSCRIPTIONS }, 429);
+
+    // 3 ter. Doublons, APRÈS la réservation (chaque essai compte dans la limite) et avec un seul message
+    // (audit de décembre 2026, point 8) : e-mail (Gmail simplifié compris), lien Facebook, UID.
+    const { data: doublon, error: ed } = await sb.rpc('inscription_doublon',
+      { p_empreintes: [...new Set([empTapee, empEmail])], p_emp_fb: empFb, p_email_simple: emailSimple, p_uid: uid });
+    if (ed) { console.error('inscription : doublons', ed.message); return reponse({ erreur: MESSAGE_PLUS_TARD }, 500); }
+    if (doublon) return reponse({ erreur: MESSAGE_DOUBLON }, 409);
 
     // 3 quater. UID et pseudo chez volsever (en dernier : chaque appel compte dans la limite de 24 heures)
     const pseudoTape = String(d.pseudo).trim();
     const vs = await appelerVolsever(sb, uid, P);
     if (vs.resultat === 'introuvable' && P.refus_uid_introuvable !== false) return reponse({ erreur: MESSAGE_UID_INCONNU }, 400);
+    if (vs.resultat === 'quota') {   // quota du jour épuisé : refus, et Katana est prévenu dans l'Administration
+      const { error: ea } = await sb.rpc('noter_alerte', { p_type: 'volsever_quota' });
+      if (ea) console.error('inscription : alerte', ea.message);
+      return reponse({ erreur: MESSAGE_QUOTA_VOLSEVER }, 429);
+    }
     const maintenant = new Date().toISOString();
     const verifications = {
       volsever: Object.assign({ resultat: vs.resultat, pseudo_declare: pseudoTape, le: maintenant }, vs.pseudo ? { pseudo_officiel: vs.pseudo } : {}),
@@ -277,7 +300,11 @@ Deno.serve(async (req) => {
 
     // 4. Compte de connexion (adresse considérée comme confirmée : décision Q20)
     const { data: u, error: eu } = await sb.auth.admin.createUser({ email, password: String(d.mot_de_passe), email_confirm: true });
-    if (eu || !u?.user) return reponse({ erreur: 'Un compte existe déjà avec cet e-mail, ou la création a échoué.' }, 409);
+    if (eu || !u?.user) {
+      if (eu && (eu.code === 'email_exists' || /already/i.test(eu.message))) return reponse({ erreur: MESSAGE_DOUBLON }, 409);
+      console.error('inscription : création du compte', eu ? eu.message : 'aucun compte');
+      return reponse({ erreur: MESSAGE_PLUS_TARD }, 500);
+    }
     userId = u.user.id;
 
     // 5. Capture du profil, rangée dans l'espace privé « profils »
@@ -298,16 +325,14 @@ Deno.serve(async (req) => {
       empreinte_email: empEmail, empreinte_facebook: empFb, capture_profil: chemin,
       verifications, code_messenger: code, appel_volsever: vs.appel,
     } });
-    if (ei) {
-      const m = /DOUBLON_UID/.test(ei.message) ? 'Cet UID est déjà enregistré.' : /DOUBLON_INSCRIPTION/.test(ei.message) ? 'Une inscription existe déjà avec cet e-mail ou ce lien Facebook.' : 'Inscription impossible.';
-      throw new Error(m);
-    }
+    if (ei) throw new ErreurVisible(/DOUBLON_(UID|INSCRIPTION)/.test(ei.message) ? MESSAGE_DOUBLON : MESSAGE_PLUS_TARD, ei.message);
     return reponse({ ok: true, code_messenger: code, pseudo_retenu: pseudoRetenu, ecart_pseudo: !!vs.pseudo && vs.pseudo !== pseudoTape });
   } catch (e) {
     // Annulation : rien ne reste à moitié créé.
     if (chemin) await sb.storage.from('profils').remove([chemin]).catch(() => {});
     if (userId) await sb.auth.admin.deleteUser(userId).catch(() => {});
-    const m = e instanceof Error && e.message && e.message !== 'capture' ? e.message : 'Inscription impossible pour le moment. Réessayez plus tard.';
-    return reponse({ erreur: m }, 400);
+    // Le visiteur ne voit jamais d'erreur technique (audit, point 16) : le détail va dans le journal de la fonction.
+    console.error('inscription :', e instanceof ErreurVisible ? e.detail : e instanceof Error ? e.message : String(e));
+    return reponse({ erreur: e instanceof ErreurVisible ? e.message : MESSAGE_PLUS_TARD }, 400);
   }
 });

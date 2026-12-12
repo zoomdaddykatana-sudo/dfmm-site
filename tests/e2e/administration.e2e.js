@@ -123,6 +123,28 @@ srv.listen(PORT, async () => {
     await cap(p, '07-stockage-telephone');
     await c.close();
 
+    // ---------- Téléphone : alertes contre les robots (migration 0039) ----------
+    ({ c, p } = await fenetre(TELEPHONE, 0, "x.alertes = [{ type: 'inscriptions_limite', nombre: 3, cree_le: '2026-12-06T05:00:00Z', dernier_le: '2026-12-06T06:10:00Z', vue_le: null },"
+      + " { type: 'volsever_quota', nombre: 1, cree_le: '2026-12-06T06:30:00Z', dernier_le: '2026-12-06T06:30:00Z', vue_le: null },"
+      + " { type: 'cagnotte_limite', nombre: 1, cree_le: '2026-11-30T06:30:00Z', dernier_le: '2026-11-30T06:30:00Z', vue_le: '2026-11-30T08:00:00Z' }];", false));
+    await p.goto(URL0 + '#admin'); await p.waitForTimeout(1200);
+    await etape('Téléphone : alertes en haut du tableau de bord (non vues seulement)', async () => {
+      const t = ((await p.textContent('#adm-alertes')) || '').replace(/\s+/g, ' ');
+      if (!/Limite d’inscriptions de l’heure atteinte \(3 fois\)/.test(t) || !/Vérifications d’UID du jour épuisées/.test(t)) throw new Error(t);
+      if (/dons/.test(t)) throw new Error('alerte déjà vue affichée : ' + t);
+      const ordre = await p.$$eval('#adm-page h2', a => a.map(x => x.textContent));
+      if (ordre[0] !== 'ALERTES' || ordre[1] !== 'À FAIRE MAINTENANT') throw new Error(ordre.join(' | '));
+    });
+    await cap(p, '08-alertes-telephone');
+    await etape('Téléphone : « J’ai vu » marque les alertes et retire l’encadré', async () => {
+      await p.click('[data-act="alertes-vues"]'); await p.waitForTimeout(400);
+      if (!(await p.evaluate(() => (window.APPELS || []).some(a => a[0] === 'marquer_alertes_vues')))) throw new Error('fonction non appelée');
+      if (await p.$('#adm-alertes')) throw new Error('encadré toujours là');
+      await p.goto(URL0 + '#admin-acces'); await p.goto(URL0 + '#admin'); await p.waitForTimeout(800);
+      if (await p.$('#adm-alertes')) throw new Error('encadré revenu');
+    });
+    await c.close();
+
     // ---------- Ordinateur : menu de gauche, tableau de bord avec « Cette semaine » ----------
     ({ c, p } = await fenetre(ORDINATEUR, 0, '', false));
     await p.goto(URL0 + '#admin'); await p.waitForTimeout(1500);
