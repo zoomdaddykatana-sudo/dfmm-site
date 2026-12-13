@@ -704,7 +704,19 @@ function lierEvenements() {
 const CFG = window.DFMM_CONFIG || null;
 // Lien de réinitialisation : lu AVANT que la bibliothèque n'efface l'adresse.
 const RETOUR_LIEN = (() => { const h = new URLSearchParams((location.hash || '').replace(/^#/, '')); return { recup: h.get('type') === 'recovery', erreur: h.get('error_code') || h.get('error') || '' }; })();
-const SB = (window.supabase && CFG) ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabasePublishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
+// « Se souvenir de moi » (13/12/2026) : coché (par défaut), la connexion reste sur l'appareil
+// (localStorage, raccourci installé compris) jusqu'à « Se déconnecter » ; décoché (appareil partagé),
+// elle ne vit que dans l'onglet ouvert (sessionStorage) et se ferme avec lui.
+const SOUVENIR_CLE = 'dfmm-souvenir', EMAIL_CLE = 'dfmm-email';
+function lireLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function ecrireLS(k, val) { try { if (val === null) localStorage.removeItem(k); else localStorage.setItem(k, val); } catch (e) { /* stockage indisponible : sans conséquence */ } }
+const seSouvenir = () => lireLS(SOUVENIR_CLE) !== 'non';
+const STOCKAGE_CONNEXION = {
+  getItem: k => { try { const a = localStorage.getItem(k); return a !== null ? a : sessionStorage.getItem(k); } catch (e) { return null; } },
+  setItem: (k, val) => { try { const [garde, autre] = seSouvenir() ? [localStorage, sessionStorage] : [sessionStorage, localStorage]; garde.setItem(k, val); autre.removeItem(k); } catch (e) { /* stockage indisponible */ } },
+  removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) { /* stockage indisponible */ } }
+};
+const SB = (window.supabase && CFG) ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabasePublishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: STOCKAGE_CONNEXION } }) : null;
 const PARAM = {};
 let PARAMS = [], SESSION = null, RECUP = RETOUR_LIEN.recup;
 // Membre relié à la connexion (en-tête, accueil des membres) : lu une fois par session.
@@ -779,7 +791,7 @@ function rendreCompte() {
     return;
   }
   z.innerHTML = (lienPerime ? note('Ce lien n’est plus valable : il a déjà servi, ou un lien plus récent l’a remplacé. Ouvrez seulement le lien le plus récent, une seule fois. Si cela ne marche pas, demandez un nouveau lien à Katana sur Messenger.', 'r') : '') + '<div class="cx-tete"><img src="' + ($('.brand img') || {}).src + '" alt="" width="72" height="79"><h1>Content de te revoir</h1><p class="mute">Connecte-toi à ton espace membre</p></div>'
-    + '<form id="f-connexion" class="cx-form" novalidate><label class="lab" for="c-email">E-mail</label><input type="email" id="c-email" autocomplete="email" placeholder="ton@email.com"><label class="lab" for="c-mdp">Mot de passe</label><div class="cx-mdp"><input type="password" id="c-mdp" autocomplete="current-password" placeholder="8 caractères au moins"><button type="button" class="cx-oeil" data-act="voir-mdp" aria-label="Afficher le mot de passe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div id="c-err" class="err" role="alert"></div><button class="btn btn-xl" type="submit">Se connecter</button><p class="mute small cx-oubli">Mot de passe oublié ? ' + lienPageDfmm('Écris à Katana sur Messenger') + ' : il t’enverra un lien pour en choisir un nouveau.</p></form>'
+    + '<form id="f-connexion" class="cx-form" novalidate><label class="lab" for="c-email">E-mail</label><input type="email" id="c-email" name="email" autocomplete="username" placeholder="ton@email.com" value="' + esc(lireLS(EMAIL_CLE) || '') + '"><label class="lab" for="c-mdp">Mot de passe</label><div class="cx-mdp"><input type="password" id="c-mdp" name="password" autocomplete="current-password" placeholder="8 caractères au moins"><button type="button" class="cx-oeil" data-act="voir-mdp" aria-label="Afficher le mot de passe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><label class="cx-souvenir"><input type="checkbox" id="c-souvenir"' + (seSouvenir() ? ' checked' : '') + '><span><b>Se souvenir de moi sur cet appareil</b><span class="small mute">Tu restes connecté, même dans l’application installée, et ton téléphone propose d’enregistrer ton mot de passe. Décoche sur un appareil partagé.</span></span></label><div id="c-err" class="err" role="alert"></div><button class="btn btn-xl" type="submit">Se connecter</button><p class="mute small cx-oubli">Mot de passe oublié ? ' + lienPageDfmm('Écris à Katana sur Messenger') + ' : il t’enverra un lien pour en choisir un nouveau.</p></form>'
     + '<div class="cx-pied"><p class="mute">Pas encore membre ?</p><a class="btn-contour" href="#inscription">Rejoindre DFMM Community</a></div>' + (PARAM.inscriptions_ouvertes === true ? '' : note('Les inscriptions à DFMM Community sont fermées pour le moment.'));
 }
 async function seConnecter(e) {
@@ -787,10 +799,18 @@ async function seConnecter(e) {
   const err = $('#c-err'), email = v('c-email'), mdp = $('#c-mdp').value, btn = e.submitter;
   err.textContent = '';
   if (!email || !mdp) { err.textContent = 'Indiquez votre e-mail et votre mot de passe.'; return; }
+  const garder = !$('#c-souvenir') || $('#c-souvenir').checked;
+  ecrireLS(SOUVENIR_CLE, garder ? null : 'non');
   if (btn) btn.disabled = true;
   const { error } = await SB.auth.signInWithPassword({ email, password: mdp });
   if (btn) btn.disabled = false;
-  if (error) err.textContent = 'Connexion impossible : e-mail ou mot de passe incorrect.';
+  if (error) { err.textContent = 'Connexion impossible : e-mail ou mot de passe incorrect.'; return; }
+  ecrireLS(EMAIL_CLE, garder ? email : null);
+  // Propose d'enregistrer le mot de passe dans le gestionnaire du téléphone ou du navigateur
+  // (Chrome, Android, Edge) ; ailleurs (iPhone, Firefox), le navigateur le propose de lui-même.
+  if (garder && window.PasswordCredential && navigator.credentials) {
+    try { await navigator.credentials.store(new window.PasswordCredential({ id: email, password: mdp, name: email })); } catch (x) { /* refusé ou indisponible : sans conséquence */ }
+  }
 }
 async function changerMdp(e) {
   e.preventDefault();
@@ -802,7 +822,8 @@ async function changerMdp(e) {
   if (error) { err.textContent = 'Enregistrement impossible : ' + error.message; return; }
   RECUP = false; toast('Nouveau mot de passe enregistré.'); rendreCompte();
 }
-async function seDeconnecter() { oublierBrouillonsDe(brQui()); await SB.auth.signOut(); RECUP = false; toast('Vous êtes déconnecté.'); location.hash = '#accueil'; }
+// Déconnecte cet appareil seulement (les autres appareils restent connectés) ; l'e-mail retenu reste proposé.
+async function seDeconnecter() { oublierBrouillonsDe(brQui()); await SB.auth.signOut({ scope: 'local' }); RECUP = false; toast('Vous êtes déconnecté.'); location.hash = '#accueil'; }
 
 /* ----- Administration : paramètres ----- */
 function champParam(p) {
@@ -1163,15 +1184,17 @@ function htmlMonDossier(m) {
   }
   if (cpts.length) c2 += carteCm('Mes comptes de jeu', comptes);
   h += '<div class="cm-grille"><div class="cm-col">' + c1 + '</div><div class="cm-col">' + c2
-    + '<nav class="cm-liens"><a href="#compte-infos">Mes informations</a>' + (m.statut === 'actif' && !ADMIN ? '<button type="button" class="lien" data-act="moi-retrait">Demander mon retrait</button>' : '') + '<button type="button" class="lien fort" data-act="deconnexion">Déconnexion</button></nav></div></div>';
+    + '<nav class="cm-liens"><a href="#compte-infos">Mes informations</a>' + (m.statut === 'actif' && !ADMIN ? '<button type="button" class="lien" data-act="moi-retrait">Demander mon retrait</button>' : '') + '</nav></div></div>' + BOUTON_DECONNEXION;
   return h;
 }
+// Bouton « Se déconnecter » bien visible, tout en bas de Mon compte (demande de Katana du 13/12/2026).
+const BOUTON_DECONNEXION = '<div class="cm-sortie"><button class="btn cm-deco" type="button" data-act="deconnexion"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Se déconnecter</button></div>';
 // Sous-écran « Mes informations » : fiche, connexion, effacement des données.
 function htmlMesInfos(m) {
   let h = carteCm('Mon dossier', '<div class="cm-corps"><dl class="kv"><dt>Nom de gamer</dt><dd>' + esc(m.nom_gamer) + '</dd><dt>Matricule</dt><dd>' + matTxt(m.matricule) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_MB[m.statut] || m.statut) + '</dd>' + (m.hors_concours === true ? '<dt>Classement</dt><dd>Hors concours : « HC » à la place du rang, ni titre ni lot.</dd>' : '') + '<dt>Connexion</dt><dd>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</dd></dl></div>');
-  h += '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + '<button class="btn ghost" type="button" data-act="deconnexion">Se déconnecter</button>'
+  h += '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + ''
     + (!ADMIN && !m.donnees_effacees && !DOS.dem.some(d => d.type === 'effacement' && (d.statut === 'en_attente' || d.statut === 'precisions')) ? '<button class="btn ghost" type="button" data-act="moi-effacement">Demander l’effacement de mes données</button>' : '') + '</div>'
-    + '<p class="small"><a href="#reglement" data-act="voir-donnees">Données personnelles</a> : ce qui est gardé, pourquoi, qui peut le voir, combien de temps.</p>';
+    + '<p class="small"><a href="#reglement" data-act="voir-donnees">Données personnelles</a> : ce qui est gardé, pourquoi, qui peut le voir, combien de temps.</p>' + BOUTON_DECONNEXION;
   return h;
 }
 function htmlMesNotifs() {
@@ -1186,7 +1209,7 @@ async function chargerMonDossier() {
   if (!z.isConnected) return;
   if (a.error) { z.innerHTML = note('Lecture impossible : ' + esc(a.error.message), 'r'); return; }
   const m = a.data;
-  if (!m) { DOS = null; z.innerHTML = '<div class="panel"><h3>Tu es connecté</h3><p>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</p>' + (ADMIN ? '' : '<p class="mute">Aucune inscription n’est liée à ce compte.</p>') + '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + '<button class="btn ghost" type="button" data-act="deconnexion">Se déconnecter</button></div></div>'; return; }
+  if (!m) { DOS = null; z.innerHTML = '<div class="panel"><h3>Tu es connecté</h3><p>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</p>' + (ADMIN ? '' : '<p class="mute">Aucune inscription n’est liée à ce compte.</p>') + '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + '</div></div>' + BOUTON_DECONNEXION; return; }
   const [b, c] = await Promise.all([
     ADMIN ? Promise.resolve({ data: [] }) : SB.from('demandes').select('id, type, statut, motif_decision, cree_le, decide_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20),
     SB.from('notifications').select('id, texte, lu, cree_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20)
