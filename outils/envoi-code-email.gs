@@ -1,4 +1,5 @@
-/* LEAGUE UV — DFMM · Envoi du code de confirmation par e-mail à l'inscription (migration 0044).
+/* DFMM Community · Envoi du code de confirmation par e-mail à l'inscription (migration 0044).
+   Nom officiel dans les e-mails : DFMM Community (décision de Katana du 13/12/2026).
    Script Google Apps Script autonome (script.google.com > Nouveau projet), installé par Katana depuis SON Gmail
    (choix de Katana du 13/12/2026) : les joueurs reçoivent le code depuis cette adresse.
    Guide pas à pas : outils/envoi-code-email.md.
@@ -12,21 +13,21 @@
         (à copier dans Supabase > Edge Functions > Secrets, nom GMAIL_SCRIPT_SECRET ; jamais ailleurs).
      2. essai : envoie un faux code à votre propre adresse (et fait accepter l'autorisation d'envoyer des e-mails). */
 
-var EXPEDITEUR = 'LEAGUE UV (DFMM)';
+var EXPEDITEUR = 'DFMM Community';
 var SITE = 'https://zoomdaddykatana-sudo.github.io/dfmm-site/#compte';
 
 function sujet() {
-  return 'LEAGUE UV — ton code de confirmation';
+  return 'DFMM Community — ton code de confirmation';
 }
 
 function message(nom, code, heures) {
   return 'Bonjour ' + nom + ',\n\n'
-    + 'Voici ton code pour confirmer ton adresse e-mail à la LEAGUE UV : ' + code + '\n\n'
+    + 'Voici ton code pour confirmer ton adresse e-mail sur DFMM Community : ' + code + '\n\n'
     + 'Tape-le dans le site, page « Mon compte » : ' + SITE + '\n'
     + 'Il est valable ' + heures + ' heures.\n\n'
     + 'Ton inscription reste vérifiée par Katana : n\'oublie pas d\'envoyer aussi ton code Messenger (UV-…) à la page DFMM.\n\n'
-    + 'Si tu ne t\'es pas inscrit à la LEAGUE UV, ne fais rien : ce message peut être ignoré.\n\n'
-    + 'Katana — LEAGUE UV (DFMM)';
+    + 'Si tu ne t\'es pas inscrit sur DFMM Community, ne fais rien : ce message peut être ignoré.\n\n'
+    + 'Katana — DFMM Community';
 }
 
 function reponse(objet) {
@@ -62,7 +63,7 @@ function doPost(e) {
 }
 
 function doGet() {
-  return reponse({ ok: true, service: 'code e-mail LEAGUE UV' });
+  return reponse({ ok: true, service: 'code e-mail DFMM Community' });
 }
 
 // 1. Mot de passe partagé (à lancer une seule fois ; le relancer en crée un nouveau, à recopier dans Supabase).

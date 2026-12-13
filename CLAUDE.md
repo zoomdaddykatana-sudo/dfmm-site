@@ -8,6 +8,7 @@
 
 - **DFMM** (Delta Force Mobile Madagascar) : site et application installable de la **LEAGUE UV**, ligue communautaire, dans l'espace « DFMM Community ». Dépôt : `zoomdaddykatana-sudo/dfmm-site` (public).
 - **Administrateur unique : Katana.** Il est débutant. Toujours : français simple, une action à la fois, chemin exact de clics (téléphone ou ordinateur), résultat attendu après chaque étape.
+- **Nom officiel** (décision de Katana du 13/12/2026) : le site s'appelle **DFMM Community**, nom à utiliser dans les communications, surtout l'inscription ; la LEAGUE UV est une activité parmi d'autres du site.
 - Écritures à respecter : DFMM, LEAGUE UV, HAAVK, GTI, MOST, BEST, BEST Survivor, TDM, ES, PKL, DFMM-1 (sans année ni zéros). Couleurs : rouge #E53935 (plus d'ambre), gris en tertiaire seulement. Hashtag « #LeagueUV ».
 - Technique : une page `index.html` (HTML et CSS), code de l'application dans **`js/app.js`** (JavaScript sans outil de construction, sorti de la page le 13/12/2026 pour la CSP), règles de calcul dans `js/regles.js`, base **Supabase**, hébergement **GitHub Pages** (publié depuis `main`).
 - Katana fait attention à son utilisation de Claude : une session par étape, ne relire que ce qui sert. `js/app.js` (environ 505 Ko), `index.html` (environ 150 Ko) et `docs/HISTORIQUE.md` (environ 150 Ko) : chercher avec Grep, lire par morceaux, jamais en entier.
