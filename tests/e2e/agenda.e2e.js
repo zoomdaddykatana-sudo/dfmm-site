@@ -2,6 +2,7 @@
 // Extraction, Détonation, équipe nationale, communauté), rendez-vous Extraction avec squads, soirée et mini-tournoi
 // Détonation (équipes, tableau, résultats), formulaire et gestion de Katana, menu « Agenda ».
 // Étape 5 (13/12/2026, migration 0042) : Rencontres en vrai (lieu, adresse montrée aux inscrits seulement, places, « Je viens »).
+// Migration 0043 : affiche ou photo du lieu d'une rencontre (envoyée par Katana, visible par tous).
 // Fausse base en mémoire (tests/e2e/faux-supabase.js + equipe-faux.js + agenda-faux.js) : faux membres, aucune donnée réelle.
 // Lancer : node tests/e2e/agenda.e2e.js [dossier des captures]   (Playwright et Chromium requis)
 const { chromium } = require('playwright');
@@ -29,7 +30,7 @@ const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], com
     { id: 2, activite: 'detonation', type: 'tournoi', titre: 'Mini-tournoi 2 contre 2', debut: '2026-12-17T17:00:00Z', taille_equipe: 2, places: 4, format: 'Élimination directe, BO1', inscription_fin: '2026-12-16T20:00:00Z', inscriptions: true },
     { id: 3, activite: 'detonation', type: 'soiree', titre: 'Soirée Détonation', debut: '2026-12-18T17:00:00Z', carte: 'Carte B', inscriptions: true },
     { id: 4, activite: 'rencontre', type: 'rencontre', titre: 'Fête de fin d’année DFMM', debut: '2026-12-27T11:00:00Z', lieu: 'Antananarivo', adresse: 'Adresse fictive 12',
-      participation: 'Gratuit', places: 2, inscriptions: true }],
+      participation: 'Gratuit', places: 2, inscriptions: true, affiche: 'e-essai.jpg' }],
   agenda_equipes: [{ id: 11, evenement_id: 1, nom: 'Les Fennecs', chef_id: 2 }, { id: 21, evenement_id: 2, nom: 'Alpha', chef_id: 2 }, { id: 22, evenement_id: 2, nom: 'Bravo', chef_id: 3 }],
   agenda_inscrits: [{ evenement_id: 1, membre_id: 2, equipe_id: 11 }, { evenement_id: 1, membre_id: 3, equipe_id: 11 },
     { evenement_id: 2, membre_id: 2, equipe_id: 21 }, { evenement_id: 2, membre_id: 3, equipe_id: 22 }, { evenement_id: 2, membre_id: 4, equipe_id: 22 },
@@ -119,6 +120,7 @@ srv.listen(PORT, async () => {
       contient(t, ['Rencontres', 'Fête de fin d’année DFMM', 'Dimanche 27 décembre', 'Lieu', 'Antananarivo', 'Places', '2', 'Participation', 'Gratuit', 'Inscrits', '1',
         'L’adresse exacte est montrée aux inscrits seulement.', 'Se connecter']);
       absent(t, ['Adresse fictive', 'Carte', 'Je viens', 'Gestion']);
+      if (!(await p.$('#ag-zone img.ag-affiche[alt*="Fête de fin d’année DFMM"]'))) throw new Error('affiche absente');
       await cap(p, 'agenda-2b-rencontre-visiteur');
     });
     await etape('Accueil : bloc « À venir » (3 événements) ; plus aucune activité « Bientôt » (Rencontres en place)', async () => {
@@ -230,16 +232,28 @@ srv.listen(PORT, async () => {
       await p.fill('#ag-places-r', '1'); await clic(p, '[data-act="ag-enregistrer"]');
       if (!(await p.textContent('#ag-err')).includes('entre 2 et 500')) throw new Error('places invalides non signalées');
       await p.fill('#ag-places-r', '');
+      if (!(await visible(p, '#ag-affiche'))) throw new Error('champ de l’affiche caché');
+      // Fausse image (carré rouge 600 × 400) choisie comme affiche : le site la réduit et l'envoie dans « affiches ».
+      const png = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 600; c.height = 400; const x = c.getContext('2d'); x.fillStyle = '#E53935'; x.fillRect(0, 0, 600, 400); return c.toDataURL('image/png').split(',')[1]; });
+      await p.setInputFiles('#ag-affiche', { name: 'affiche.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
       await cap(p, 'agenda-6b-formulaire-rencontre');
       await clic(p, '[data-act="ag-enregistrer"]'); await p.waitForTimeout(500);
       const e = await p.evaluate(() => window.FAUSSE_BASE.agenda_evenements.find(x => x.titre === 'Sortie de janvier'));
       if (!e || e.activite !== 'rencontre' || e.type !== 'rencontre' || e.lieu !== 'Antsirabe' || e.adresse !== 'Adresse fictive 7' || e.participation !== '5 000 Ar'
-        || e.places !== null || e.taille_equipe !== null || e.rdv_min !== null || e.carte !== null || e.debut !== '2027-01-10T14:00:00+03:00') throw new Error(JSON.stringify(e));
+        || e.places !== null || e.taille_equipe !== null || e.rdv_min !== null || e.carte !== null || e.debut !== '2027-01-10T14:00:00+03:00'
+        || !/^e-[0-9a-z]+-[0-9a-z]+\.jpg$/.test(e.affiche || '')) throw new Error(JSON.stringify(e));
+      const envoi = await p.evaluate(() => (window.FAUX_FICHIERS || []).filter(f => f.dossier === 'affiches' && f.action === 'envoye'));
+      if (envoi.length !== 1 || envoi[0].nom !== e.affiche || !(envoi[0].octets > 0)) throw new Error('envoi de l’affiche : ' + JSON.stringify(envoi));
+      if (!(await p.$('#ag-zone img.ag-affiche'))) throw new Error('affiche absente de la page');
       const t = await zone(p); contient(t, ['Sortie de janvier', 'Antsirabe', 'Adresse fictive 7', 'sans limite', '5 000 Ar', 'Gestion', 'changement d’heure ou de lieu']);
       await clic(p, '#ag-zone a[href^="#agenda-modifier-"]');
       if (await p.$eval('#ag-lieu', x => x.value) !== 'Antsirabe' || !(await visible(p, '#ag-lieu'))) throw new Error('lieu pas repris dans la modification');
-      await p.fill('#ag-adresse', 'Adresse fictive 8'); await clic(p, '[data-act="ag-enregistrer"]'); await p.waitForTimeout(500);
+      if (!(await p.$('#ag-affiche-retirer'))) throw new Error('« Retirer l’affiche » absent');
+      await p.fill('#ag-adresse', 'Adresse fictive 8'); await p.check('#ag-affiche-retirer'); await clic(p, '[data-act="ag-enregistrer"]'); await p.waitForTimeout(500);
       contient(await zone(p), ['Adresse fictive 8']);
+      const apres = await p.evaluate(() => ({ e: window.FAUSSE_BASE.agenda_evenements.find(x => x.titre === 'Sortie de janvier'), f: window.FAUX_FICHIERS.filter(f => f.action === 'supprime') }));
+      if (apres.e.affiche !== null || apres.f.length !== 1 || apres.f[0].dossier !== 'affiches') throw new Error('retrait de l’affiche : ' + JSON.stringify(apres));
+      if (await p.$('#ag-zone img.ag-affiche')) throw new Error('affiche encore affichée après retrait');
       const noel = await p.evaluate(() => window.FAUSSE_BASE.agenda_evenements.find(x => x.titre === 'Rendez-vous de Noël').id);
       await aller(p, '#agenda-e-' + noel);
     });
