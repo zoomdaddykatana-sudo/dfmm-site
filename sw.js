@@ -1,14 +1,16 @@
 /* LEAGUE UV — DFMM · service worker (application installable).
    Règle simple et sûre : on demande toujours d'abord au réseau ; la copie
    n'est utilisée que hors connexion. Seuls les fichiers du site sont gardés :
-   jamais les échanges avec Supabase ni les données. */
-const VERSION = 'dfmm-textes-code-email-1';
+   jamais les échanges avec Supabase ni les données.
+   « no-cache » (13/12/2026) : le navigateur redemande toujours au site si le fichier a changé
+   (sinon GitHub Pages laisse resservir l'ancienne copie pendant 10 minutes, même après réactualisation). */
+const VERSION = 'dfmm-connexion-2';
 const FICHIERS = ['./', './index.html', './config.js', './js/regles.js', './js/recherche.js', './js/app.js', './manifest.webmanifest',
   './icons/icone-192.png', './icons/icone-512.png', './icons/apple-touch-icon.png', './icons/badge-96.png',
   './icons/logo-entete.webp', './icons/logo-complet.webp'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -18,7 +20,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  e.respondWith(fetch(req).then(rep => {
+  e.respondWith(fetch(req, { cache: 'no-cache' }).then(rep => {
     if (rep.ok) { const copie = rep.clone(); caches.open(VERSION).then(c => c.put(req, copie)); }
     return rep;
   }).catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
