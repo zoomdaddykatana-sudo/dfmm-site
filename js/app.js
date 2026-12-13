@@ -4,7 +4,6 @@
    bibliothèque Supabase de jsDelivr. Chargé à la fin de index.html, après config.js et js/regles.js. */
 (function () {
 'use strict';
-const HEAD = "<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>LEAGUE UV — Victory Unite (DFMM)</title>\n<meta name=\"theme-color\" content=\"#080A0A\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,700;1,800&amp;display=swap\">";
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -16,83 +15,14 @@ function fDT(dt) { if (!L.validDT(dt)) return '—'; return fDc(dt) + ' à ' + d
 function fN(v, dec) { if (v === null || v === undefined || v === '' || isNaN(Number(v))) return '—'; return Number(v).toLocaleString('fr-FR', dec ? { minimumFractionDigits: dec, maximumFractionDigits: dec } : { maximumFractionDigits: 2 }); }
 function fV(kind, v) { return kind === 'MOST' ? fN(v) : fN(v, 2); }
 const now = () => L.nowStr();
-const nid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const note = (t, c) => '<div class="note' + (c ? ' ' + c : '') + '">' + t + '</div>';
 // Page Facebook DFMM : c'est elle qui reçoit le code Messenger de l'inscription.
 const PAGE_DFMM = 'https://www.facebook.com/share/1HwLd6ddVX/';
 const lienPageDfmm = (txt, cls) => '<a href="' + PAGE_DFMM + '" target="_blank" rel="noopener"' + (cls ? ' class="' + cls + '"' : '') + '>' + (txt || 'page Facebook DFMM') + '</a>';
 
 /* ---------------- Données ---------------- */
-const COLS = ['saisons', 'membres', 'comptes', 'inscriptions', 'demandes', 'matchs', 'publications', 'journal', 'parametres'];
-const S = {}; COLS.forEach(c => { S[c] = []; });
-const ETAT = { charge: {}, erreur: {} };
-const CAP = { db: null, user: null };
 let ADMIN = false, PRET = false, PUB = null, ED = null, MODE = '';
-const UI = { vue: 'accueil', admVue: 'bord', tab: 'parametres', tabRendu: '', grp: 'MOST', evF: 'tout', evOuvert: null, archive: '', clOuvert: {}, clTop10: {}, membre: '', rech: '', filtreMb: 'tous', filtreInsc: 'attente', clSaison: '', clType: 'Provisoire', clCoupure: '', lotSaison: '', matchSaison: '', jRech: '', jMax: 100 };
-
-const capCache = {};
-function cap(nom) {
-  if (!(nom in capCache)) capCache[nom] = (window.claude && typeof window.claude.use === 'function') ? Promise.resolve().then(() => window.claude.use(nom)).catch(() => null) : Promise.resolve(null);
-  return capCache[nom];
-}
-async function attendreClaude() {
-  for (let i = 0; i < 30; i++) { if (window.claude && typeof window.claude.use === 'function') return true; await new Promise(r => setTimeout(r, 100)); }
-  return false;
-}
-function norm(sn) {
-  if (!sn) return [];
-  let arr = Array.isArray(sn) ? sn : (sn.docs || sn.items || sn.results || null);
-  if (!arr && typeof sn.forEach === 'function') { arr = []; sn.forEach(d => arr.push(d)); }
-  return (arr || []).map(d => {
-    let data = typeof d.data === 'function' ? d.data() : (d.data && typeof d.data === 'object' ? d.data : d);
-    data = data || {};
-    const id = d.id != null ? d.id : (data.id != null ? data.id : (d.ref && d.ref.id));
-    return Object.assign({}, data, { id: String(id) });
-  });
-}
-function abonner(col) {
-  let fini = false;
-  const t = setTimeout(() => { if (!fini) { ETAT.erreur[col] = 'délai dépassé'; planifier(); } }, 10000);
-  try {
-    CAP.db.collection(col).onSnapshot(sn => { fini = true; clearTimeout(t); ETAT.charge[col] = true; delete ETAT.erreur[col]; S[col] = norm(sn); planifier(); },
-      er => { fini = true; clearTimeout(t); ETAT.erreur[col] = (er && er.message) || 'accès refusé'; planifier(); });
-  } catch (e) { fini = true; clearTimeout(t); ETAT.erreur[col] = e.message; }
-}
-function local(col, id, d) { const i = S[col].findIndex(x => x.id === id); const r = Object.assign({}, d, { id }); if (i >= 0) S[col][i] = r; else S[col].push(r); }
-async function ecrire(col, id, obj) {
-  const d = JSON.parse(JSON.stringify(obj)); delete d.id;
-  await CAP.db.collection(col).doc(id).set(d);
-  local(col, id, d); planifier();
-}
-async function supprimer(col, id) { await CAP.db.collection(col).doc(id).delete(); S[col] = S[col].filter(x => x.id !== id); planifier(); }
-async function noter(type, objet, decision, motif) {
-  await ecrire('journal', 'J-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), { date: now(), type, objet: objet || '', decision, motif: motif || '' });
-}
-async function agir(fn, ok) {
-  if (!CAP.db) { toast('Base de données indisponible : ouvrez la page connecté à votre compte.', true); return false; }
-  try { const r = await fn(); if (ok) toast(ok); return r === undefined ? true : r; }
-  catch (e) { console.error(e); toast('Erreur : ' + ((e && e.message) || e), true); return false; }
-}
-const sys = () => S.parametres.find(p => p.id === 'systeme') || {};
-async function majSys(ch) { await ecrire('parametres', 'systeme', Object.assign({}, sys(), ch)); }
-const membre = mat => S.membres.find(m => m.id === mat);
-const compte = id => S.comptes.find(c => c.id === id);
-const comptesDe = mat => S.comptes.filter(c => c.matricule === mat);
-const compteActif = mat => S.comptes.find(c => c.matricule === mat && c.statut === 'Actif');
-const saisonPar = id => S.saisons.find(s => s.id === id);
-function saisonActive() { return saisonPar(sys().saison_active) || S.saisons.slice().sort((a, b) => String(b.debut).localeCompare(String(a.debut)))[0] || null; }
-function ctx() {
-  const membres = {}, comptes = {};
-  S.membres.forEach(m => { membres[m.id] = Object.assign({}, m, { matricule: m.id }); });
-  S.comptes.forEach(c => { comptes[c.id] = c; });
-  return { membres, comptes, creneaux: {}, matchsList: S.matchs };
-}
-function nomJoueur(mat) { const m = membre(mat); if (!m) return mat; const c = compteActif(mat); return m.nom_gamer || (c && c.pseudo) || mat; }
-function pseudosJoueur(mat) { return comptesDe(mat).filter(c => c.statut !== 'Remplacé').map(c => c.pseudo).filter(Boolean); }
-function numero(id) { return parseInt(String(id).replace(/\D/g, ''), 10) || 0; }
-function prochainMatricule() { return Math.max(Number(sys().compteur_matricule) || 0, ...S.membres.map(m => numero(m.id)), 0) + 1; }
-function prochainMatch() { return Math.max(Number(sys().compteur_match) || 0, ...S.matchs.map(m => numero(m.id)), 0) + 1; }
-function statutM(m) { return L.statutAffiche(Object.assign({}, m, { matricule: m.id }), now()); }
+const UI = { vue: 'accueil', admVue: 'bord', tab: 'parametres', tabRendu: '', grp: 'MOST', evF: 'tout', evOuvert: null, archive: '', clOuvert: {}, clTop10: {}, clSaison: '', clType: 'Provisoire', lotSaison: '', matchSaison: '', jRech: '', jMax: 100 };
 
 /* ---------------- Interface générale ---------------- */
 let toastT = 0;
@@ -130,8 +60,6 @@ const chk = c => '<ul class="chk">' + (c.B || []).map(x => '<li class="b">' + es
 const badge = (t, c) => '<span class="badge ' + (c || '') + '">' + esc(t) + '</span>';
 function badgeStatut(s) { return badge(s, { 'Actif': 'g', 'Validé': 'g', 'Approuvée': 'g', 'Accepté': 'g', 'Acceptée': 'g', 'Suspendu': 'a', 'En attente': 'a', 'Précisions demandées': 'a', 'Brouillon': 'o', 'Retiré': 'o', 'Annulé': 'o', 'Annulée': 'o', 'Exclu': 'r', 'Invalidé': 'r', 'Refusée': 'r', 'Refusé': 'r' }[s] || 'o'); }
 
-let raf = 0;
-function planifier() { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; rendre(); }); }
 function rendre() {
   rendreChip();
   if (UI.vue === 'accueil') rendreAccueil();
@@ -271,14 +199,6 @@ function htmlProchainAccueil(d) {
 }
 function reglesSite() { try { return L.regles(PARAM); } catch (e) { return null; } }
 function heureTxt(h) { return String(h).replace(':', ' h ').replace(/ h 00$/, ' h'); }
-function calHtml() {
-  const R = reglesSite(), s = PUB && PUB.saison;
-  if (!R) return '<p class="mute small">Le calendrier s’affichera dès que les réglages de la ligue seront chargés.</p>';
-  const base = '<dt>Matchs de Katana</dt><dd>' + (PARAM.calendrier_heure ? 'chaque ' + JOURS[PARAM.calendrier_jour_1] + ' et chaque ' + JOURS[PARAM.calendrier_jour_2] + ', début à ' + heureTxt(PARAM.calendrier_heure) : 'chaque mercredi et chaque samedi, début à 16 h 05') + '</dd><dt>Classement provisoire</dt><dd>le ' + JOURS[R.publication_jour] + ', tous les ' + R.periodicite_jours + ' jours</dd><dt>Coupure</dt><dd>le ' + JOURS[R.coupure_jour] + ' qui précède, à ' + heureTxt(R.coupure_heure) + ', selon l’heure d’envoi de la capture</dd><dt>Classement final</dt><dd>les matchs comptent jusqu’à la fin officielle de la saison ; vérification pendant ' + R.verification_finale_h + ' h, puis publication le ' + JOURS[R.publication_jour] + ' qui suit</dd>';
-  if (!s) return '<dl class="kv">' + base + '</dl><p class="mute small">Les dates de la saison seront annoncées par l’organisation.</p>';
-  const prochaine = L.publicationsPrevues(s, now().slice(0, 10), 1, R)[0];
-  return '<dl class="kv"><dt>Saison</dt><dd>' + esc(s.nom) + '</dd><dt>Dates</dt><dd>du ' + fD(s.debut) + ' au ' + fD(s.fin) + '</dd><dt>Prochain classement</dt><dd>' + (prochaine ? fD(prochaine) : '—') + '</dd>' + base + '</dl>';
-}
 function pubAffichee() {
   if (UI.archive) { const a = PUBS.find(p => String(p.id) === String(UI.archive)); if (a) return a; }
   return PUB && PUB.pub || null;
@@ -500,7 +420,6 @@ function effacerBrouillonUI(b) {
 /* ---------------- Administration ---------------- */
 const TABS_ACTIFS = ['parametres', 'inscriptions', 'demandes', 'membres', 'disponibilites', 'calendrier', 'creneaux', 'matchs', 'classements', 'lots', 'cagnotte', 'messages', 'actualites', 'litiges', 'sanctions', 'saison', 'cartes', 'acces', 'sauvegarde', 'journal', 'statistiques'];
 const TABS = [['parametres', 'Paramètres'], ['acces', 'Accès des joueurs'], ['inscriptions', 'Inscriptions'], ['demandes', 'Demandes'], ['membres', 'Membres'], ['disponibilites', 'Disponibilités'], ['calendrier', 'Calendrier'], ['creneaux', 'Créneaux'], ['matchs', 'Matchs'], ['classements', 'Classements'], ['lots', 'Titres et lots'], ['cagnotte', 'Cagnotte'], ['statistiques', 'Statistiques'], ['journal', 'Journal'], ['messages', 'Messages'], ['actualites', 'Actualités'], ['litiges', 'Litiges'], ['sanctions', 'Sanctions'], ['saison', 'Saison'], ['cartes', 'Cartes disponibles'], ['sauvegarde', 'Sauvegarde']];
-const enCours = i => i.statut === 'En attente' || i.statut === 'Précisions demandées';
 function compteurTab(k) {
   if (k === 'inscriptions') return ADM.nbInsc;
   if (k === 'sauvegarde') return ADM.sauvegardeEnRetard ? 1 : 0;
@@ -531,8 +450,7 @@ function rendreAdmin() {
   pg.hidden = true; pg.innerHTML = '';
   const T = TAB[UI.tab];
   if (UI.tabRendu !== UI.tab) { $('#adm-shell').innerHTML = T.shell ? T.shell() : ''; UI.tabRendu = UI.tab; if (T.apres) T.apres(); if (T.charger) T.charger(); }
-  const errs = Object.keys(ETAT.erreur);
-  $('#adm-body').innerHTML = (errs.length ? note('Lecture impossible : ' + esc(errs.map(k => k + ' (' + ETAT.erreur[k] + ')').join(', ')), 'r') : '') + (T.body ? T.body() : '');
+  $('#adm-body').innerHTML = T.body ? T.body() : '';
   if (UI.tab === 'parametres') chargerHistorique();
 }
 function rendrePageAdmin() {
@@ -540,382 +458,13 @@ function rendrePageAdmin() {
   pg.innerHTML = UI.admVue === 'bord' ? tableauDeBord() : pageRubrique(UI.admVue.slice(4));
   if (UI.admVue === 'bord') chargerSemaineAdmin();
 }
-function optSaisons(sel) { return S.saisons.slice().sort((a, b) => String(b.debut).localeCompare(String(a.debut))).map(s => '<option value="' + esc(s.id) + '"' + (s.id === sel ? ' selected' : '') + '>' + esc(s.nom) + '</option>').join(''); }
-
 const TAB = {};
 
-/* ----- Inscriptions ----- */
-const PERSO = ['nom_reel', 'nom_gamer', 'email', 'date_naissance', 'genre', 'facebook', 'clan', 'residence', 'province', 'zone', 'pays', 'comprend_mg', 'parle_mg', 'origine_mg'];
-function champsPerso(i) { const o = {}; PERSO.forEach(k => { o[k] = i[k] === undefined ? '' : i[k]; }); return o; }
-function controlesInscription(i) {
-  const B = [], W = [], OK = [];
-  const champs = DEM.inscription.champs;
-  const manq = verifierChamps(champs, i);
-  if (manq) B.push('Dossier incomplet. ' + manq); else OK.push('Dossier complet.');
-  if (i.comprend_mg === 'Non') B.push('Ne comprend pas le malgache : critère essentiel non rempli.'); else if (i.comprend_mg === 'Oui') OK.push('Comprend le malgache.');
-  if (i.parle_mg === 'Non') W.push('Ne parle pas le malgache (information seulement, non bloquante).');
-  if (!i.origine_mg) B.push('Nationalité ou origine malgache non déclarée.'); else OK.push('Nationalité ou origine malgache déclarée, à vérifier.');
-  if (i.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.email)) W.push('Format d’e-mail inhabituel.');
-  const u = L.normUid(i.uid);
-  if (u && !L.uidValide(u)) W.push('Format d’UID inhabituel (chiffres attendus).');
-  const uidC = u ? S.comptes.filter(c => String(c.uid).trim() === u) : [];
-  if (uidC.length) W.push('UID déjà enregistré pour ' + uidC.map(c => c.matricule).join(', ') + ' : impossible d’attribuer un nouveau matricule, seule une réintégration de ce membre est possible.');
-  else if (u) OK.push('UID inconnu des autres membres.');
-  const em = String(i.email || '').toLowerCase(), nr = L.normPseudo(i.nom_reel);
-  const anciens = S.membres.filter(m => (em && String(m.email || '').toLowerCase() === em) || (nr && m.nom_reel && L.normPseudo(m.nom_reel) === nr) || uidC.some(c => c.matricule === m.id));
-  if (anciens.length) W.push('Ancien membre possible : ' + anciens.map(m => m.id + ' (' + (m.nom_gamer || '') + ', ' + statutM(m) + ')').join(', ') + '.');
-  const autres = S.inscriptions.filter(x => x.id !== i.id && enCours(x) && ((u && String(x.uid).trim() === u) || (em && String(x.email || '').toLowerCase() === em)));
-  if (autres.length) W.push('Autre candidature en cours avec le même UID ou e-mail.');
-  return { B, W, OK, anciens, uidC };
-}
-TAB.inscriptions = {
-  shell: () => '<div class="row-btns" style="margin-top:0;margin-bottom:12px"><div class="seg" style="margin:0"><button type="button" data-act="insc-filtre" data-f="attente">À traiter</button><button type="button" data-act="insc-filtre" data-f="toutes">Toutes</button></div><button class="btn sm ghost" type="button" data-act="insc-saisir">Saisir une candidature</button></div>',
-  body: () => {
-    $$('[data-act="insc-filtre"]').forEach(b => b.classList.toggle('on', b.dataset.f === UI.filtreInsc));
-    const l = S.inscriptions.filter(i => UI.filtreInsc === 'toutes' || enCours(i)).sort((a, b) => String(b.recu_le).localeCompare(String(a.recu_le)));
-    if (!l.length) return note(UI.filtreInsc === 'toutes' ? 'Aucune candidature enregistrée.' : 'Aucune candidature à traiter. Les messages des joueurs se collent dans le tableau de bord.');
-    return l.map(i => {
-      const c = controlesInscription(i);
-      return '<div class="card-l"><div class="t"><div><b>' + esc(i.nom_gamer || '—') + '</b> <span class="mute">' + esc(i.nom_reel || '') + '</span><div class="small dim">Pseudo ' + esc(i.pseudo) + ' · reçue le ' + fDT(i.recu_le) + (i.decision && i.decision.matricule ? ' · ' + esc(i.decision.matricule) : '') + '</div></div>' + badgeStatut(i.statut) + '</div>' + (enCours(i) ? chk(c) : '') + '<div class="row-btns"><button class="btn sm' + (enCours(i) ? '' : ' ghost') + '" type="button" data-act="insc-examiner" data-id="' + esc(i.id) + '">' + (enCours(i) ? 'Examiner et décider' : 'Voir') + '</button></div></div>';
-    }).join('');
-  }
-};
-function detailsInscription(i) {
-  const D = DEM.inscription;
-  return '<dl class="kv">' + D.champs.filter(f => f.t !== 'check' || f.k === 'origine_mg').map(f => (i[f.k] === undefined || i[f.k] === '') ? '' : '<dt>' + esc(f.court || f.lab) + '</dt><dd>' + esc(f.t === 'check' ? (i[f.k] ? 'Oui' : 'Non') : i[f.k]) + '</dd>').join('') + '<dt>Âge</dt><dd>' + (L.validD(i.date_naissance) ? Math.floor(L.diffMinutes(i.date_naissance + 'T00:00', now()) / 525960) + ' ans' : '—') + '</dd><dt>Reçue le</dt><dd>' + fDT(i.recu_le) + '</dd></dl>';
-}
-function examinerInscription(id) {
-  const i = S.inscriptions.find(x => x.id === id); if (!i) return;
-  const c = controlesInscription(i);
-  if (!enCours(i)) {
-    const d = i.decision || {};
-    modal('Candidature : ' + (i.nom_gamer || ''), detailsInscription(i) + '<h3>Décision</h3><p>' + badgeStatut(i.statut) + ' le ' + fDT(d.date) + (d.matricule ? ', matricule ' + esc(d.matricule) : '') + (d.motif ? '. Motif : ' + esc(d.motif) : '') + '</p>', [{ label: 'Fermer', cls: 'ghost' }, { label: 'Message pour le joueur', onClick: () => { messageDecision(i); return false; } }]);
-    return;
-  }
-  const n = prochainMatricule();
-  let h = detailsInscription(i) + '<h3>Contrôles automatiques</h3>' + chk(c);
-  h += '<h3 style="margin-top:14px">Vérifications manuelles</h3><label class="coche"><input type="checkbox" id="v-capture"><span>Capture du profil vérifiée : le pseudo et l’UID correspondent.</span></label><label class="coche"><input type="checkbox" id="v-origine"><span>Nationalité ou origine malgache vérifiée (profil Facebook ou autre élément).</span></label>';
-  h += '<h3 style="margin-top:14px">Décision</h3><div class="choix"><label><input type="radio" name="dec" value="Approuver"> Approuver</label><label><input type="radio" name="dec" value="Précisions"> Demander des précisions</label><label><input type="radio" name="dec" value="Refuser"> Refuser</label></div>';
-  h += '<div id="dec-app" hidden><label class="lab">Matricule</label><div class="choix"><label><input type="radio" name="dec-type" value="nouveau"' + (c.uidC.length ? ' disabled' : ' checked') + '> Nouveau matricule : DFMM-' + n + '</label>' + (c.anciens.length ? '<label><input type="radio" name="dec-type" value="reint"' + (c.uidC.length ? ' checked' : '') + '> Réintégration d’un ancien membre</label>' : '') + '</div>';
-  if (c.anciens.length) h += '<select id="dec-ancien" style="margin-top:8px">' + c.anciens.map(m => '<option value="' + esc(m.id) + '">' + esc(m.id + ' · ' + (m.nom_gamer || '') + ' · ' + statutM(m)) + '</option>').join('') + '</select>';
-  h += '<label class="lab">Début de la période active</label><div class="choix"><label><input type="radio" name="dec-debut" value="maintenant" checked> Maintenant</label><label><input type="radio" name="dec-debut" value="origine"> Date d’approbation d’origine</label></div><input type="date" id="dec-date" style="margin-top:8px;max-width:240px"><p class="dim small">La date d’origine est réservée aux personnes approuvées dans l’ancien système, pour que leurs premiers matchs comptent.</p></div>';
-  h += '<label class="lab" for="dec-motif">Motif ou commentaire</label><textarea id="dec-motif" rows="2"></textarea><div id="dec-err" class="err"></div>';
-  modal('Examiner : ' + (i.nom_gamer || ''), h, [{ label: 'Annuler', cls: 'ghost' }, { label: 'Enregistrer la décision', onClick: () => deciderInscription(i) }], { mode: 'insc-decision' });
-}
-async function deciderInscription(i) {
-  const dec = radio('dec'), motif = v('dec-motif'), err = $('#dec-err');
-  err.textContent = '';
-  if (!dec) { err.textContent = 'Choisissez une décision.'; return false; }
-  if (dec !== 'Approuver' && !motif) { err.textContent = 'Le motif est obligatoire pour un refus ou une demande de précisions.'; return false; }
-  const t = now();
-  if (dec === 'Approuver') {
-    const c = controlesInscription(i);
-    if (c.B.length) { err.textContent = 'Approbation impossible : ' + c.B[0]; return false; }
-    if (!coche('v-capture') || !coche('v-origine')) { err.textContent = 'Cochez les deux vérifications manuelles avant d’approuver.'; return false; }
-    const type = radio('dec-type'); if (!type) { err.textContent = 'Choisissez le type de matricule.'; return false; }
-    let debut = t;
-    if (radio('dec-debut') === 'origine') { const d = v('dec-date'); if (!L.validD(d) || d > t.slice(0, 10)) { err.textContent = 'Date d’approbation d’origine invalide.'; return false; } debut = d + 'T00:00'; }
-    const mat = await agir(() => approuver(i, { type, ancien: v('dec-ancien'), debut, motif }), 'Inscription approuvée.');
-    if (mat) { const ni = S.inscriptions.find(x => x.id === i.id) || i; messageDecision(ni); }
-    return false;
-  }
-  const statut = dec === 'Refuser' ? 'Refusée' : 'Précisions demandées';
-  const ok = await agir(async () => {
-    await ecrire('inscriptions', i.id, Object.assign({}, i, { statut, decision: { date: t, type: dec === 'Refuser' ? 'Refus' : 'Précisions', motif } }));
-    await noter('Inscription', i.id, statut + ' : ' + (i.nom_gamer || ''), motif);
-  }, statut === 'Refusée' ? 'Candidature refusée.' : 'Précisions demandées.');
-  if (ok) messageDecision(S.inscriptions.find(x => x.id === i.id));
-  return false;
-}
-function majPseudos(c, nouveau, t) {
-  const h = (c.pseudos && c.pseudos.length ? c.pseudos : [{ pseudo: c.pseudo, debut: '', fin: '' }]).map(p => Object.assign({}, p));
-  const cur = h.find(p => !p.fin);
-  if (cur && cur.pseudo === nouveau) return h;
-  if (cur) cur.fin = t;
-  h.push({ pseudo: nouveau, debut: t, fin: '' });
-  return h;
-}
-function fermerPeriode(per, t) { return (per || []).map(p => p.fin ? p : Object.assign({}, p, { fin: t })); }
-async function approuver(i, o) {
-  const t = now(), u = String(i.uid).trim();
-  if (o.type === 'nouveau') {
-    if (S.comptes.some(c => String(c.uid).trim() === u)) throw new Error('UID déjà enregistré : choisissez une réintégration.');
-    const n = prochainMatricule(), mat = 'DFMM-' + n;
-    if (membre(mat)) throw new Error('Le matricule ' + mat + ' existe déjà.');
-    await ecrire('membres', mat, Object.assign(champsPerso(i), { statut: 'Actif', periodes: [{ debut: o.debut, fin: '' }], suspensions: [], date_inscription: String(i.recu_le || t).slice(0, 10), date_approbation: o.debut.slice(0, 10), dernier_changement: '', inscription_id: i.id, cree_le: t }));
-    await ecrire('comptes', nid('C'), { matricule: mat, uid: u, pseudo: i.pseudo, statut: 'Actif', periodes: [{ debut: o.debut, fin: '' }], pseudos: [{ pseudo: i.pseudo, debut: '', fin: '' }], ajoute_le: t, motif: 'Inscription' });
-    await majSys({ compteur_matricule: n });
-    await ecrire('inscriptions', i.id, Object.assign({}, i, { statut: 'Approuvée', decision: { date: t, type: 'Nouveau', matricule: mat, motif: o.motif } }));
-    await noter('Inscription', mat, 'Inscription approuvée, matricule ' + mat + ' attribué', (o.motif || '') + (o.debut < t ? ' Début de période au ' + fDc(o.debut) + ' (approbation d’origine).' : ''));
-    return mat;
-  }
-  const m = membre(o.ancien);
-  if (!m) throw new Error('Choisissez l’ancien membre.');
-  if (m.statut === 'Actif') throw new Error(m.id + ' est déjà actif.');
-  const cs = comptesDe(m.id), ex = cs.find(c => String(c.uid).trim() === u);
-  if (ex && ex.statut === 'Remplacé') throw new Error('Ce compte a été remplacé définitivement.');
-  if (!ex && cs.filter(c => c.statut !== 'Remplacé').length >= L.DEFAULTS.max_comptes) throw new Error('Ce membre a déjà 2 comptes : remplacez-en un depuis sa fiche avant de réintégrer.');
-  await ecrire('membres', m.id, Object.assign({}, m, champsPerso(i), { statut: 'Actif', periodes: (m.periodes || []).concat([{ debut: o.debut, fin: '' }]), donnees_effacees: false }));
-  for (const c of cs) if (c.statut === 'Actif' && c !== ex) await ecrire('comptes', c.id, Object.assign({}, c, { statut: 'En pause', periodes: fermerPeriode(c.periodes, o.debut) }));
-  if (ex) await ecrire('comptes', ex.id, Object.assign({}, ex, { statut: 'Actif', pseudo: i.pseudo, periodes: (ex.periodes || []).concat([{ debut: o.debut, fin: '' }]), pseudos: majPseudos(ex, i.pseudo, o.debut) }));
-  else await ecrire('comptes', nid('C'), { matricule: m.id, uid: u, pseudo: i.pseudo, statut: 'Actif', periodes: [{ debut: o.debut, fin: '' }], pseudos: [{ pseudo: i.pseudo, debut: '', fin: '' }], ajoute_le: t, motif: 'Réintégration' });
-  await ecrire('inscriptions', i.id, Object.assign({}, i, { statut: 'Approuvée', decision: { date: t, type: 'Réintégration', matricule: m.id, motif: o.motif } }));
-  await noter('Inscription', m.id, 'Réintégration approuvée (même matricule)', o.motif);
-  return m.id;
-}
-function messageDecision(i) {
-  const d = i.decision || {}, nom = i.nom_gamer || '';
-  let txt;
-  if (i.statut === 'Approuvée') txt = 'Bonjour ' + nom + ',\n\nVotre inscription à DFMM et à la LEAGUE UV est approuvée.\nVotre matricule : ' + d.matricule + '\nCompte enregistré : ' + i.pseudo + '\n\nGardez ce matricule : il vous sera demandé pour toutes vos démarches (match libre, changement de pseudo ou de compte, réclamation).\n\nBienvenue dans la communauté !\nKatana, organisation DFMM';
-  else if (i.statut === 'Refusée') txt = 'Bonjour ' + nom + ',\n\nVotre demande d’inscription à DFMM et à la LEAGUE UV n’a pas été acceptée.\nMotif : ' + (d.motif || '') + '\n\nVous pouvez répondre à ce message pour toute question.\nKatana, organisation DFMM';
-  else txt = 'Bonjour ' + nom + ',\n\nPour terminer l’examen de votre inscription, il nous manque une information :\n' + (d.motif || '') + '\n\nMerci de répondre à ce message.\nKatana, organisation DFMM';
-  modalTexte('Message à envoyer au joueur', 'Envoyez ce message en privé' + (i.email ? ' (ou par e-mail à ' + esc(i.email) + ')' : '') + '.', txt);
-}
-function saisirInscription() {
-  const D = DEM.inscription;
-  modal('Saisir une candidature', '<p class="mute small">Pour une demande reçue sans code (par exemple à l’oral). Les mêmes contrôles s’appliquent.</p><div class="grid-f" id="si-champs">' + D.champs.map(f => champHtml(f, {}, 'm-')).join('') + '</div><div id="si-err" class="err"></div>', [{ label: 'Annuler', cls: 'ghost' }, { label: 'Enregistrer la candidature', onClick: async () => {
-    const o = lireChamps(D.champs, 'm-');
-    const e = verifierChamps(D.champs, o); if (e) { $('#si-err').textContent = e; return false; }
-    const t = now(), id = nid('I');
-    return agir(async () => { await ecrire('inscriptions', id, Object.assign(o, { statut: 'En attente', recu_le: t, source: 'Saisie' })); await noter('Inscription', id, 'Candidature saisie : ' + o.nom_gamer, ''); }, 'Candidature enregistrée.');
-  } }]);
-  majVisibilite(D.champs, 'm-', $('#si-champs'));
-  MODE = 'saisie-insc';
-}
-
-/* ----- Membres : fiche et actions ----- */
-TAB.membres = {
-  shell: () => '<div class="grid-f" style="margin-bottom:10px"><div><label class="lab" for="mb-rech">Rechercher</label><input type="search" id="mb-rech" placeholder="Nom, pseudo, matricule, UID…"></div><div><label class="lab" for="mb-filtre">Statut</label><select id="mb-filtre"><option value="tous">Tous</option><option>Actif</option><option>Suspendu</option><option>Retiré</option><option>Exclu</option></select></div></div>',
-  apres: () => { $('#mb-rech').value = UI.rech; $('#mb-filtre').value = UI.filtreMb; },
-  body: () => UI.membre ? ficheMembre(UI.membre) : listeMembres()
-};
-function listeMembres() {
-  const s = saisonActive(), agg = s ? L.agreger(ctx(), s, null) : { joueurs: [] };
-  const q = L.normPseudo(UI.rech);
-  const l = S.membres.filter(m => {
-    if (UI.filtreMb !== 'tous' && statutM(m) !== UI.filtreMb) return false;
-    if (!q) return true;
-    const cs = comptesDe(m.id);
-    return [m.id, m.nom_gamer, m.nom_reel].concat(cs.map(c => c.pseudo), cs.map(c => c.uid)).some(x => x && L.normPseudo(x).indexOf(q) >= 0);
-  }).sort((a, b) => numero(a.id) - numero(b.id));
-  if (!S.membres.length) return note('Aucun membre pour le moment. Les membres sont créés en approuvant les candidatures.');
-  if (!l.length) return note('Aucun membre ne correspond.');
-  return '<div class="scroll"><table><thead><tr><th>Matricule</th><th>Nom de gamer</th><th>Statut</th><th>Compte actif</th><th class="r">Matchs (saison)</th><th></th></tr></thead><tbody>' + l.map(m => {
-    const c = compteActif(m.id), j = agg.joueurs.find(x => x.mat === m.id);
-    return '<tr><td class="nowrap">' + esc(m.id) + '</td><td>' + esc(m.nom_gamer || '') + '</td><td>' + badgeStatut(statutM(m)) + '</td><td>' + esc(c ? c.pseudo : '—') + '</td><td class="num">' + (j ? j.n : 0) + '</td><td><button class="btn sm ghost" type="button" data-act="mb-ouvrir" data-id="' + esc(m.id) + '">Ouvrir</button></td></tr>';
-  }).join('') + '</tbody></table></div>';
-}
-function periodesTxt(per) { return (per || []).map(p => 'du ' + fDT(p.debut) + (p.fin ? ' au ' + fDT(p.fin) : ' à aujourd’hui')).join(' ; ') || '—'; }
-function ficheMembre(mat) {
-  const m = membre(mat); if (!m) { UI.membre = ''; return listeMembres(); }
-  const st = statutM(m), cs = comptesDe(mat), t = now();
-  const s = saisonActive(), j = s ? L.agreger(ctx(), s, null).joueurs.find(x => x.mat === mat) : null;
-  const act = (k, l, c) => '<button class="btn sm ' + (c || 'ghost') + '" type="button" data-act="mb-' + k + '" data-id="' + esc(mat) + '">' + l + '</button>';
-  let h = '<div class="row-btns" style="margin:0 0 12px"><button class="btn sm ghost" type="button" data-act="mb-retour">← Liste des membres</button></div>';
-  h += '<div class="panel"><div class="card-l" style="border:0;padding:0;background:none"><div class="t"><div><b style="font-size:22px">' + esc(m.nom_gamer || mat) + '</b> <span class="mute">' + esc(mat) + '</span></div>' + badgeStatut(st) + '</div></div>';
-  h += '<div class="row-btns">' + act('modifier', 'Modifier les informations') + (m.statut === 'Actif' ? act('ajout-compte', 'Ajouter un compte') + act('changer-actif', 'Changer de compte actif') + act('remplacer', 'Remplacer un compte') : '') + act('pseudo', 'Déclarer un pseudo') + (m.statut === 'Actif' ? (st === 'Suspendu' ? act('lever', 'Lever la suspension') : act('suspendre', 'Suspendre')) + act('retrait', 'Accepter un retrait') + act('exclure', 'Exclure', 'danger') : act('reintegrer', 'Réintégrer', '')) + (m.donnees_effacees ? '' : act('effacer', 'Effacer les données personnelles')) + '</div></div>';
-  h += '<div class="cols2"><div class="panel"><h3>Informations privées</h3>' + (m.donnees_effacees ? note('Données personnelles effacées le ' + fDT(m.date_effacement) + '.') : '') + '<dl class="kv">' + [['Nom réel', m.nom_reel], ['E-mail', m.email], ['Naissance', m.date_naissance ? fDc(m.date_naissance) : ''], ['Genre', m.genre], ['Facebook', m.facebook], ['Clan', m.clan], ['Résidence', m.residence === 'Étranger' ? 'Étranger, ' + (m.pays || '') : m.residence ? 'Madagascar, ' + (m.province || '') + ', ' + (m.zone || '') : ''], ['Malgache', (m.comprend_mg ? 'comprend : ' + m.comprend_mg : '') + (m.parle_mg ? ', parle : ' + m.parle_mg : '')], ['Approuvé le', fDc(m.date_approbation)]].map(([a, b]) => '<dt>' + a + '</dt><dd>' + esc(b || '—') + '</dd>').join('') + '</dl></div>';
-  h += '<div class="panel"><h3>Périodes et sanctions</h3><dl class="kv"><dt>Périodes actives</dt><dd>' + esc(periodesTxt(m.periodes)) + '</dd><dt>Suspensions</dt><dd>' + esc((m.suspensions || []).map(x => 'du ' + fDT(x.debut) + ' au ' + fDT(x.fin) + (x.motif ? ' (' + x.motif + ')' : '')).join(' ; ') || 'aucune') + '</dd><dt>Dernier changement de compte</dt><dd>' + fDT(m.dernier_changement) + '</dd></dl>' + (s ? '<h3 style="margin-top:12px">' + esc(s.nom) + '</h3><p>' + (j ? j.n + ' match(s) comptabilisé(s) · ' + fN(j.elim) + ' éliminations · ' + fN(j.score) + ' points de score · ' + fN(j.morts) + ' morts' : 'Aucun match comptabilisé.') + '</p>' : '') + '</div></div>';
-  h += '<div class="panel"><h3>Comptes de jeu</h3>' + (cs.length ? '<div class="scroll"><table><thead><tr><th>Pseudo</th><th>UID</th><th>Statut</th><th>Périodes actives</th><th>Anciens pseudos</th></tr></thead><tbody>' + cs.map(c => '<tr><td><b>' + esc(c.pseudo) + '</b></td><td>' + esc(c.uid) + '</td><td>' + badgeStatut(c.statut) + '</td><td class="small">' + esc(periodesTxt(c.periodes)) + '</td><td class="small">' + esc((c.pseudos || []).filter(p => p.fin).map(p => p.pseudo + ' (jusqu’au ' + fDc(p.fin) + ')').join(', ') || '—') + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="mute">Aucun compte.</p>') + '</div>';
-  const jn = S.journal.filter(x => x.objet === mat || String(x.decision || '').indexOf(mat) >= 0).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 30);
-  h += '<div class="panel"><h3>Historique</h3>' + (jn.length ? '<ul class="taches">' + jn.map(x => '<li><span><b>' + esc(x.decision) + '</b>' + (x.motif ? '<br><span class="mute small">' + esc(x.motif) + '</span>' : '') + '</span><span class="dim small nowrap">' + fDT(x.date) + '</span></li>').join('') + '</ul>' : '<p class="mute">Aucune entrée.</p>') + '</div>';
-  void t;
-  return h;
-}
-function optComptes(mat, filtre) { return comptesDe(mat).filter(filtre).map(c => '<option value="' + esc(c.id) + '">' + esc(c.pseudo + ' · UID ' + c.uid + ' · ' + c.statut) + '</option>').join(''); }
+/* ----- Membres ----- */
 function formMotif(req, lab) { return '<label class="lab" for="a-motif">' + (lab || 'Motif') + (req ? ' <span class="dim">*</span>' : '') + '</label><textarea id="a-motif" rows="2"></textarea><div id="a-err" class="err"></div>'; }
 function erreurA(t) { $('#a-err').textContent = t; return false; }
-async function finDemande(dem, statut, motif) {
-  if (!dem) return;
-  await ecrire('demandes', dem.id, Object.assign({}, dem, { statut, decide_le: now(), motif_decision: motif || '' }));
-}
 // Actions de fiche, réutilisées par l’onglet Demandes (dem = demande d’origine, pre = valeurs pré-remplies)
-const ACT_MB = {
-  modifier(mat) {
-    const m = membre(mat), D = DEM.inscription, champs = D.champs.filter(f => PERSO.indexOf(f.k) >= 0);
-    modal('Modifier ' + mat, '<div class="grid-f" id="mo-champs">' + champs.map(f => champHtml(f, m, 'e-')).join('') + '</div>' + formMotif(false, 'Commentaire'), [{ label: 'Annuler', cls: 'ghost' }, { label: 'Enregistrer', onClick: () => agir(async () => {
-      const o = lireChamps(champs, 'e-');
-      await ecrire('membres', mat, Object.assign({}, m, o));
-      await noter('Membre', mat, 'Informations modifiées', v('a-motif'));
-    }, 'Informations enregistrées.') }]);
-    majVisibilite(champs, 'e-', $('#mo-champs')); MODE = 'modif-membre';
-  },
-  'ajout-compte'(mat, dem, pre) {
-    pre = pre || {};
-    const nb = comptesDe(mat).filter(c => c.statut !== 'Remplacé').length;
-    modal('Ajouter un compte à ' + mat, (nb >= L.DEFAULTS.max_comptes ? note('Ce membre a déjà ' + nb + ' comptes : maximum atteint. Utilisez « Remplacer un compte ».', 'r') : '') + '<div class="grid-f"><div><label class="lab" for="a-pseudo">Pseudo</label><input id="a-pseudo" type="text" value="' + esc(pre.pseudo || '') + '"></div><div><label class="lab" for="a-uid">UID</label><input id="a-uid" type="text" inputmode="numeric" value="' + esc(pre.uid || '') + '"></div></div><label class="coche"><input type="checkbox" id="a-capture"><span>Capture du profil vérifiée (pseudo et UID).</span></label><label class="coche"><input type="checkbox" id="a-activer"' + (pre.activer ? ' checked' : '') + '><span>Rendre ce compte actif tout de suite (l’autre passe en pause, le délai de 7 jours repart).</span></label>' + formMotif(true), [{ label: 'Annuler', cls: 'ghost' }].concat(dem ? [{ label: 'Refuser la demande', cls: 'danger', onClick: () => refuserDemande(dem) }] : []).concat([{ label: 'Ajouter le compte', onClick: async () => {
-      const pseudo = v('a-pseudo'), u = v('a-uid'), motif = v('a-motif');
-      if (nb >= L.DEFAULTS.max_comptes) return erreurA('Maximum de 2 comptes atteint.');
-      if (!pseudo || !u || !motif) return erreurA('Pseudo, UID et motif sont obligatoires.');
-      const dup = S.comptes.find(c => String(c.uid).trim() === u);
-      if (dup) return erreurA('UID déjà enregistré pour ' + dup.matricule + '.');
-      if (!coche('a-capture')) return erreurA('Vérifiez la capture du profil avant d’ajouter le compte.');
-      const t = now(), activer = coche('a-activer'), m = membre(mat);
-      return agir(async () => {
-        if (activer) for (const c of comptesDe(mat).filter(c => c.statut === 'Actif')) await ecrire('comptes', c.id, Object.assign({}, c, { statut: 'En pause', periodes: fermerPeriode(c.periodes, t) }));
-        await ecrire('comptes', nid('C'), { matricule: mat, uid: u, pseudo, statut: activer ? 'Actif' : 'En pause', periodes: activer ? [{ debut: t, fin: '' }] : [], pseudos: [{ pseudo, debut: '', fin: '' }], ajoute_le: t, motif });
-        if (activer) await ecrire('membres', mat, Object.assign({}, m, { dernier_changement: t }));
-        await finDemande(dem, 'Acceptée', motif);
-        await noter('Compte', mat, 'Compte ajouté : ' + pseudo + (activer ? ' (actif)' : ' (en pause)'), motif);
-      }, 'Compte ajouté.');
-    } }]));
-  },
-  'changer-actif'(mat, dem, pre) {
-    pre = pre || {};
-    const m = membre(mat), actif = compteActif(mat), t = now();
-    const dl = L.regles(saisonActive()).delai_changement_jours;
-    const possible = m.dernier_changement ? L.addDays(m.dernier_changement.slice(0, 10), dl) + m.dernier_changement.slice(10) : '';
-    const bloque = possible && possible > t;
-    const autres = comptesDe(mat).filter(c => c.statut === 'En pause');
-    const cible = autres.find(c => pre.compte && (L.normPseudo(c.pseudo) === L.normPseudo(pre.compte) || String(c.uid) === String(pre.compte).trim()));
-    modal('Changer de compte actif · ' + mat, '<p>Compte actif : <b>' + esc(actif ? actif.pseudo : 'aucun') + '</b></p>' + (bloque ? note('Délai de ' + dl + ' jours non écoulé : prochain changement possible le ' + fDT(possible) + '.', 'r') : '') + (autres.length ? '<label class="lab" for="a-cible">Compte à activer</label><select id="a-cible">' + autres.map(c => '<option value="' + esc(c.id) + '"' + (cible && cible.id === c.id ? ' selected' : '') + '>' + esc(c.pseudo + ' · UID ' + c.uid) + '</option>').join('') + '</select>' : note('Aucun autre compte en pause : ajoutez d’abord un compte.', 'a')) + formMotif(true), [{ label: 'Annuler', cls: 'ghost' }].concat(dem ? [{ label: 'Refuser la demande', cls: 'danger', onClick: () => refuserDemande(dem) }] : []).concat([{ label: 'Changer de compte actif', onClick: async () => {
-      if (bloque) return erreurA('Délai de ' + dl + ' jours non écoulé.');
-      const c = compte(v('a-cible')), motif = v('a-motif');
-      if (!c) return erreurA('Aucun compte à activer.');
-      if (!motif) return erreurA('Le motif est obligatoire.');
-      return agir(async () => {
-        if (actif) await ecrire('comptes', actif.id, Object.assign({}, actif, { statut: 'En pause', periodes: fermerPeriode(actif.periodes, t) }));
-        await ecrire('comptes', c.id, Object.assign({}, c, { statut: 'Actif', periodes: (c.periodes || []).concat([{ debut: t, fin: '' }]) }));
-        await ecrire('membres', mat, Object.assign({}, m, { dernier_changement: t }));
-        await finDemande(dem, 'Acceptée', motif);
-        await noter('Compte', mat, 'Compte actif changé : ' + (actif ? actif.pseudo : '—') + ' → ' + c.pseudo, motif);
-      }, 'Compte actif changé.');
-    } }]));
-  },
-  remplacer(mat) {
-    const cs = comptesDe(mat).filter(c => c.statut !== 'Remplacé');
-    modal('Remplacer un compte · ' + mat, '<p class="mute small">Pour un compte perdu ou inaccessible. L’ancien compte devient « Remplacé » définitivement ; ses statistiques restent au matricule.</p><label class="lab" for="a-ancien">Compte remplacé</label><select id="a-ancien">' + optComptes(mat, c => c.statut !== 'Remplacé') + '</select><div class="grid-f"><div><label class="lab" for="a-pseudo">Pseudo du nouveau compte</label><input id="a-pseudo" type="text"></div><div><label class="lab" for="a-uid">UID du nouveau compte</label><input id="a-uid" type="text" inputmode="numeric"></div></div><label class="coche"><input type="checkbox" id="a-capture"><span>Capture du profil vérifiée.</span></label>' + formMotif(true), [{ label: 'Annuler', cls: 'ghost' }, { label: 'Remplacer', onClick: async () => {
-      const a = compte(v('a-ancien')), pseudo = v('a-pseudo'), u = v('a-uid'), motif = v('a-motif'), t = now();
-      if (!a || !cs.length) return erreurA('Aucun compte à remplacer.');
-      if (!pseudo || !u || !motif) return erreurA('Pseudo, UID et motif sont obligatoires.');
-      const dup = S.comptes.find(c => String(c.uid).trim() === u); if (dup) return erreurA('UID déjà enregistré pour ' + dup.matricule + '.');
-      if (!coche('a-capture')) return erreurA('Vérifiez la capture du profil.');
-      const etaitActif = a.statut === 'Actif', nc = nid('C');
-      return agir(async () => {
-        await ecrire('comptes', a.id, Object.assign({}, a, { statut: 'Remplacé', periodes: fermerPeriode(a.periodes, t), remplace_par: nc }));
-        await ecrire('comptes', nc, { matricule: mat, uid: u, pseudo, statut: etaitActif ? 'Actif' : 'En pause', periodes: etaitActif ? [{ debut: t, fin: '' }] : [], pseudos: [{ pseudo, debut: '', fin: '' }], ajoute_le: t, motif, remplace: a.id });
-        await noter('Compte', mat, 'Compte ' + a.pseudo + ' remplacé par ' + pseudo, motif);
-      }, 'Compte remplacé.');
-    } }]);
-  },
-  pseudo(mat, dem, pre) {
-    pre = pre || {};
-    const cs = comptesDe(mat).filter(c => c.statut !== 'Remplacé');
-    const cible = cs.find(c => (pre.uid && String(c.uid) === String(pre.uid).trim()) || (pre.ancien && L.normPseudo(c.pseudo) === L.normPseudo(pre.ancien)));
-    modal('Déclaration de pseudo · ' + mat, '<p class="mute small">Simple déclaration, sans approbation. L’ancien pseudo reste dans l’historique pour relier les anciennes captures.</p><label class="lab" for="a-cpt">Compte</label><select id="a-cpt">' + cs.map(c => '<option value="' + esc(c.id) + '"' + (cible && cible.id === c.id ? ' selected' : '') + '>' + esc(c.pseudo + ' · UID ' + c.uid) + '</option>').join('') + '</select><label class="lab" for="a-pseudo">Nouveau pseudo</label><input id="a-pseudo" type="text" value="' + esc(pre.nouveau || '') + '">' + formMotif(false, 'Commentaire'), [{ label: 'Annuler', cls: 'ghost' }, { label: 'Enregistrer', onClick: async () => {
-      const c = compte(v('a-cpt')), p = v('a-pseudo'), t = now();
-      if (!c || !p) return erreurA('Choisissez le compte et le nouveau pseudo.');
-      return agir(async () => {
-        await ecrire('comptes', c.id, Object.assign({}, c, { pseudo: p, pseudos: majPseudos(c, p, t) }));
-        await finDemande(dem, 'Acceptée', 'Déclaration enregistrée');
-        await noter('Pseudo', mat, 'Pseudo déclaré : ' + c.pseudo + ' → ' + p, v('a-motif'));
-      }, 'Pseudo enregistré.');
-    } }]);
-  },
-  suspendre(mat) {
-    modal('Suspendre ' + mat, '<p class="mute small">Le membre reste membre, mais ses matchs ne comptent pas pendant la suspension. Il est informé du motif et peut faire un recours sous 48 h.</p><label class="lab" for="a-fin">Suspendu jusqu’au (inclus)</label><input type="date" id="a-fin" style="max-width:240px">' + formMotif(true), [{ label: 'Annuler', cls: 'ghost' }, { label: 'Suspendre', cls: 'danger', onClick: async () => {
-      const d = v('a-fin'), motif = v('a-motif'), t = now(), m = membre(mat);
-      if (!L.validD(d) || d < t.slice(0, 10)) return erreurA('Date de fin invalide.');
-      if (!motif) return erreurA('Le motif est obligatoire.');
-      return agir(async () => {
-        await ecrire('membres', mat, Object.assign({}, m, { suspensions: (m.suspensions || []).concat([{ debut: t, fin: L.addDays(d, 1) + 'T00:00', motif }]) }));
-        await noter('Sanction', mat, 'Suspension jusqu’au ' + fDc(d) + ' inclus', motif);
-      }, 'Suspension enregistrée.');
-    } }]);
-  },
-  lever(mat) {
-    modal('Lever la suspension · ' + mat, formMotif(true), [{ label: 'Annuler', cls: 'ghost' }, { label: 'Lever la suspension', onClick: async () => {
-      const motif = v('a-motif'), t = now(), m = membre(mat);
-      if (!motif) return erreurA('Le motif est obligatoire.');
-      return agir(async () => {
-        await ecrire('membres', mat, Object.assign({}, m, { suspensions: (m.suspensions || []).map(x => (x.debut <= t && (!x.fin || t < x.fin)) ? Object.assign({}, x, { fin: t }) : x) }));
-        await noter('Sanction', mat, 'Suspension levée', motif);
-      }, 'Suspension levée.');
-    } }]);
-  },
-  retrait(mat, dem) { sortie(mat, 'Retiré', dem); },
-  exclure(mat) { sortie(mat, 'Exclu'); },
-  reintegrer(mat) {
-    const cs = comptesDe(mat).filter(c => c.statut !== 'Remplacé');
-    modal('Réintégrer ' + mat, '<p class="mute small">Même matricule et même historique. Une nouvelle période commence maintenant.</p>' + (cs.length ? '<label class="lab" for="a-cpt">Compte à réactiver</label><select id="a-cpt">' + cs.map(c => '<option value="' + esc(c.id) + '">' + esc(c.pseudo + ' · UID ' + c.uid) + '</option>').join('') + '</select>' : note('Aucun compte réactivable : ajoutez un compte après la réintégration.', 'a')) + formMotif(true), [{ label: 'Annuler', cls: 'ghost' }, { label: 'Réintégrer', onClick: async () => {
-      const motif = v('a-motif'), t = now(), m = membre(mat), c = compte(v('a-cpt'));
-      if (!motif) return erreurA('Le motif est obligatoire.');
-      return agir(async () => {
-        await ecrire('membres', mat, Object.assign({}, m, { statut: 'Actif', periodes: (m.periodes || []).concat([{ debut: t, fin: '' }]) }));
-        if (c) await ecrire('comptes', c.id, Object.assign({}, c, { statut: 'Actif', periodes: (c.periodes || []).concat([{ debut: t, fin: '' }]) }));
-        await noter('Membre', mat, 'Réintégration (même matricule)', motif);
-      }, 'Membre réintégré.');
-    } }]);
-  },
-  effacer(mat, dem) {
-    modal('Effacer les données personnelles · ' + mat, note('Effacés : nom réel, e-mail, date de naissance, genre, Facebook, clan, résidence et réponses sur la langue et l’origine (fiche et candidatures). Conservés : matricule, nom de gamer, comptes (pseudos et UID privé), statistiques et historique.', 'a') + '<label class="coche"><input type="checkbox" id="a-ok"><span>Je confirme l’effacement. Il est définitif.</span></label>' + formMotif(false, 'Commentaire'), [{ label: 'Annuler', cls: 'ghost' }, { label: 'Effacer', cls: 'danger', onClick: async () => {
-      if (!coche('a-ok')) return erreurA('Cochez la confirmation.');
-      const t = now(), m = membre(mat), vide = {};
-      PERSO.filter(k => k !== 'nom_gamer').forEach(k => { vide[k] = ''; });
-      vide.origine_mg = false;
-      return agir(async () => {
-        await ecrire('membres', mat, Object.assign({}, m, vide, { donnees_effacees: true, date_effacement: t }));
-        for (const i of S.inscriptions.filter(x => (x.decision && x.decision.matricule === mat) || x.id === m.inscription_id)) await ecrire('inscriptions', i.id, Object.assign({}, i, vide, { donnees_effacees: true }));
-        await finDemande(dem, 'Acceptée', 'Données effacées');
-        await noter('Données', mat, 'Données personnelles effacées sur demande', v('a-motif'));
-      }, 'Données effacées.');
-    } }]);
-  }
-};
-function sortie(mat, statut, dem) {
-  const ex = statut === 'Exclu';
-  modal((ex ? 'Exclure ' : 'Accepter le retrait de ') + mat, note(ex ? 'Exclusion définitive (faits graves ou répétés). Le matricule est conservé et jamais réutilisé. Le membre est informé du motif et peut faire un recours sous 48 h.' : 'La période active se ferme, les comptes passent en pause, les autres demandes en cours sont annulées. Le membre n’apparaît plus dans les classements ni pour les lots. Matricule, statistiques et pseudo sont conservés.', ex ? 'r' : 'a') + formMotif(ex, ex ? 'Motif' : 'Motif (facultatif)'), [{ label: 'Annuler', cls: 'ghost' }].concat(dem ? [{ label: 'Refuser la demande', cls: 'danger', onClick: () => refuserDemande(dem) }] : []).concat([{ label: ex ? 'Exclure' : 'Accepter le retrait', cls: ex ? 'danger' : '', onClick: async () => {
-    const motif = v('a-motif'), t = now(), m = membre(mat);
-    if (ex && !motif) return erreurA('Le motif est obligatoire.');
-    return agir(async () => {
-      await ecrire('membres', mat, Object.assign({}, m, { statut, periodes: fermerPeriode(m.periodes, t) }));
-      for (const c of comptesDe(mat).filter(c => c.statut === 'Actif')) await ecrire('comptes', c.id, Object.assign({}, c, { statut: 'En pause', periodes: fermerPeriode(c.periodes, t) }));
-      for (const d of S.demandes.filter(d => d.matricule === mat && d.statut === 'En attente' && (!dem || d.id !== dem.id))) await ecrire('demandes', d.id, Object.assign({}, d, { statut: 'Annulée', decide_le: t, motif_decision: 'Annulée par ' + (ex ? 'l’exclusion' : 'le retrait') }));
-      await finDemande(dem, 'Acceptée', motif);
-      await noter(ex ? 'Sanction' : 'Membre', mat, ex ? 'Exclusion définitive' : 'Retrait accepté', motif);
-    }, ex ? 'Membre exclu.' : 'Retrait enregistré.');
-  } }]));
-}
-
 /* ----- Demandes des membres ----- */
-TAB.demandes = {
-  body: () => {
-    const att = S.demandes.filter(d => d.statut === 'En attente').sort((a, b) => String(a.recu_le).localeCompare(String(b.recu_le)));
-    const faites = S.demandes.filter(d => d.statut !== 'En attente').sort((a, b) => String(b.decide_le || b.recu_le).localeCompare(String(a.decide_le || a.recu_le))).slice(0, 40);
-    let h = att.length ? att.map(d => {
-      const D = DEM[d.type] || { lab: d.type, champs: [] }, m = membre(d.matricule);
-      return '<div class="card-l"><div class="t"><div><b>' + esc(D.lab) + '</b> · ' + esc(d.matricule) + (m ? ' (' + esc(m.nom_gamer || '') + ', ' + statutM(m) + ')' : ' <span class="err">matricule introuvable</span>') + '<div class="small dim">reçue le ' + fDT(d.recu_le) + '</div></div>' + badgeStatut(d.statut) + '</div><dl class="kv">' + D.champs.filter(f => f.k !== 'matricule' && d.details && d.details[f.k] !== undefined && d.details[f.k] !== '').map(f => '<dt>' + esc(f.court || f.lab) + '</dt><dd>' + esc(f.t === 'check' ? (d.details[f.k] ? 'Oui' : 'Non') : d.details[f.k]) + '</dd>').join('') + '</dl><div class="row-btns"><button class="btn sm" type="button" data-act="dem-traiter" data-id="' + esc(d.id) + '">Traiter</button><button class="btn sm ghost" type="button" data-act="dem-refuser" data-id="' + esc(d.id) + '">Refuser</button></div></div>';
-    }).join('') : note('Aucune demande en attente.');
-    if (faites.length) h += '<div class="panel"><h3>Demandes traitées</h3><div class="scroll"><table><thead><tr><th>Type</th><th>Matricule</th><th>Statut</th><th>Décidée le</th><th>Motif</th></tr></thead><tbody>' + faites.map(d => '<tr><td>' + esc((DEM[d.type] || {}).lab || d.type) + '</td><td>' + esc(d.matricule) + '</td><td>' + badgeStatut(d.statut) + '</td><td class="nowrap">' + fDT(d.decide_le) + '</td><td class="small">' + esc(d.motif_decision || '') + '</td></tr>').join('') + '</tbody></table></div></div>';
-    return h;
-  }
-};
-function traiterDemande(id) {
-  const d = S.demandes.find(x => x.id === id); if (!d) return;
-  if (!membre(d.matricule)) { toast('Matricule introuvable : refusez la demande ou corrigez-la.', true); return; }
-  const pre = d.details || {};
-  if (d.type === 'pseudo') return ACT_MB.pseudo(d.matricule, d, pre);
-  if (d.type === 'compte2') return ACT_MB['ajout-compte'](d.matricule, d, pre);
-  if (d.type === 'actif') return ACT_MB['changer-actif'](d.matricule, d, pre);
-  if (d.type === 'retrait') return ACT_MB.retrait(d.matricule, d);
-  if (d.type === 'effacement') return ACT_MB.effacer(d.matricule, d);
-  if (d.type === 'reclamation') {
-    const derniere = S.publications.slice().sort((a, b) => String(b.publie_le).localeCompare(String(a.publie_le)))[0];
-    modal('Réclamation · ' + d.matricule, '<dl class="kv"><dt>Objet</dt><dd>' + esc(pre.objet) + '</dd><dt>Référence</dt><dd>' + esc(pre.reference) + '</dd><dt>Motif</dt><dd>' + esc(pre.motif) + '</dd><dt>Preuves</dt><dd>' + esc(pre.preuves || '—') + '</dd><dt>Reçue le</dt><dd>' + fDT(d.recu_le) + '</dd>' + (derniere ? '<dt>Dernière publication</dt><dd>' + fDT(derniere.publie_le) + ', réclamations jusqu’au ' + fDT(derniere.recours_jusqu) + '</dd>' : '') + '</dl><div class="choix"><label><input type="radio" name="rc" value="Acceptée"> Réclamation fondée</label><label><input type="radio" name="rc" value="Refusée"> Réclamation rejetée</label></div>' + formMotif(true, 'Réponse et décision'), [{ label: 'Annuler', cls: 'ghost' }, { label: 'Enregistrer', onClick: async () => {
-      const st = radio('rc'), motif = v('a-motif');
-      if (!st || !motif) return erreurA('Choisissez la décision et écrivez la réponse.');
-      return agir(async () => { await finDemande(d, st, motif); await noter('Réclamation', d.matricule, 'Réclamation ' + (st === 'Acceptée' ? 'fondée' : 'rejetée') + ' : ' + (pre.reference || ''), motif); }, 'Réclamation traitée.');
-    } }]);
-  }
-}
-function refuserDemande(d) {
-  modal('Refuser la demande · ' + d.matricule, formMotif(true), [{ label: 'Annuler', cls: 'ghost' }, { label: 'Refuser', cls: 'danger', onClick: async () => {
-    const motif = v('a-motif'); if (!motif) return erreurA('Le motif est obligatoire.');
-    return agir(async () => { await finDemande(d, 'Refusée', motif); await noter('Demande', d.matricule, 'Demande refusée : ' + ((DEM[d.type] || {}).lab || d.type), motif); }, 'Demande refusée.');
-  } }]);
-  return false;
-}
-
 /* ----- Matchs ----- */
 function reduireImage(file, max, q) {
   return new Promise((res, rej) => {
@@ -934,68 +483,29 @@ function extraireJSON(t) { const a = String(t).indexOf('{'), b = String(t).lastI
 
 /* ----- Titres et lots ----- */
 /* ----- Journal ----- */
-TAB.journal = {
-  shell: () => '<label class="lab" for="j-rech">Rechercher dans le journal</label><input type="search" id="j-rech" placeholder="Matricule, match, type, mot du motif…" style="margin-bottom:12px">',
-  apres: () => { $('#j-rech').value = UI.jRech; },
-  body: () => {
-    const q = UI.jRech.toLowerCase();
-    const l = S.journal.filter(x => !q || [x.type, x.objet, x.decision, x.motif].join(' ').toLowerCase().indexOf(q) >= 0).sort((a, b) => String(b.date).localeCompare(String(a.date)));
-    if (!l.length) return note('Aucune entrée.');
-    return '<div class="scroll"><table><thead><tr><th>Date</th><th>Type</th><th>Objet</th><th>Décision</th><th>Motif</th></tr></thead><tbody>' + l.slice(0, UI.jMax).map(x => '<tr><td class="nowrap small">' + fDT(x.date) + '</td><td>' + esc(x.type) + '</td><td class="nowrap">' + esc(x.objet) + '</td><td>' + esc(x.decision) + '</td><td class="small">' + esc(x.motif) + '</td></tr>').join('') + '</tbody></table></div>' + (l.length > UI.jMax ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="j-plus">Afficher plus</button></div>' : '');
-  }
-};
-
 /* ----- Sauvegarde ----- */
-TAB.sauvegarde = {
-  body: () => {
-    const sv = sys().derniere_sauvegarde;
-    return '<div class="panel"><h3>Sauvegarde hebdomadaire</h3><p>Décision : une sauvegarde complète à la main chaque semaine, à garder dans votre Google Drive (dossier DFMM). Dernière sauvegarde : <b>' + (sv ? fDT(sv) : 'jamais') + '</b>.</p><div class="row-btns"><button class="btn" type="button" data-act="sv-json">Télécharger la sauvegarde complète</button><button class="btn ghost" type="button" data-act="sv-copier">Copier la sauvegarde</button></div><p class="dim small">Format JSON lisible par Claude, pour restaurer la base ou la transférer vers Supabase plus tard.</p></div><div class="panel"><h3>Tableaux pour Google Sheets</h3><p class="mute small">Fichiers CSV (séparateur point-virgule), à ouvrir dans Google Sheets ou Excel.</p><div class="row-btns">' + [['membres', 'Membres'], ['comptes', 'Comptes'], ['matchs', 'Matchs'], ['participations', 'Participations'], ['journal', 'Journal']].map(([k, l]) => '<button class="btn sm ghost" type="button" data-act="sv-csv" data-k="' + k + '">' + l + '</button>').join('') + '</div></div>';
-  }
-};
-function sauvegardeJSON() { const o = { format: 'DFMM-LEAGUE-UV', version: 1, exporte_le: now() }; COLS.forEach(c => { o[c] = S[c]; }); return JSON.stringify(o, null, 1); }
 function csv(rows, cols) { const q = x => { x = x == null ? '' : typeof x === 'object' ? JSON.stringify(x) : String(x); return /[;"\n\r]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }; return '﻿' + [cols.join(';')].concat(rows.map(r => cols.map(c => q(r[c])).join(';'))).join('\r\n'); }
-function tableCSV(k) {
-  if (k === 'membres') return csv(S.membres.map(m => Object.assign({ matricule: m.id, statut_affiche: statutM(m), periodes_txt: periodesTxt(m.periodes) }, m)), ['matricule', 'nom_gamer', 'nom_reel', 'email', 'date_naissance', 'genre', 'facebook', 'clan', 'residence', 'province', 'zone', 'pays', 'comprend_mg', 'parle_mg', 'origine_mg', 'statut', 'statut_affiche', 'date_approbation', 'periodes_txt', 'donnees_effacees']);
-  if (k === 'comptes') return csv(S.comptes.map(c => Object.assign({ compte_id: c.id, periodes_txt: periodesTxt(c.periodes) }, c)), ['compte_id', 'matricule', 'pseudo', 'uid', 'statut', 'periodes_txt', 'ajoute_le', 'motif']);
-  if (k === 'matchs') return csv(S.matchs.map(m => Object.assign({ match_id: m.id, participants: (m.lignes || []).length }, m)), ['match_id', 'saison_id', 'type', 'creneau_id', 'carte', 'fin', 'recu', 'resp_haavk', 'resp_gti', 'participants', 'statut', 'valide_le', 'motif']);
-  if (k === 'journal') return csv(S.journal, ['date', 'type', 'objet', 'decision', 'motif']);
-  const cx = ctx(), rows = [];
-  S.matchs.forEach(m => (m.lignes || []).forEach((l, i) => rows.push(Object.assign({ match_id: m.id, saison_id: m.saison_id, statut_match: m.statut, fin: m.fin, ligne: i + 1, comptabilisee: m.statut === 'Validé' && L.ligneCompte(l, m, cx).ok ? 'Oui' : 'Non' }, l))));
-  return csv(rows, ['match_id', 'saison_id', 'statut_match', 'fin', 'ligne', 'faction', 'pseudo'].concat(L.STATS.map(s => s.k), ['mat', 'cpt', 'res', 'comptabilisee']));
-}
-async function telecharger(nom, contenu, type) {
-  const dl = await cap('downloads');
-  if (!dl || typeof dl.save !== 'function') throw new Error('téléchargement indisponible ici, utilisez « Copier »');
-  try { await dl.save({ filename: nom, data: contenu }); }
-  catch (e) {
-    if (e instanceof TypeError || /type|data|blob|string/i.test(String((e && e.message) || ''))) await dl.save({ filename: nom, data: new Blob([contenu], { type }) });
-    else throw e;
-  }
-}
-
 /* ---------------- Actions ---------------- */
 const ACTIONS = {
   'fermer-modal': () => fermerModal(),
-  'insc-filtre': b => { UI.filtreInsc = b.dataset.f; rendreAdmin(); },
-  'insc-examiner': b => examinerInscription(b.dataset.id),
-  'insc-saisir': () => saisirInscription(),
-  'dem-traiter': b => traiterDemande(b.dataset.id),
-  'dem-refuser': b => { const d = S.demandes.find(x => x.id === b.dataset.id); if (d) refuserDemande(d); },
-  'mb-ouvrir': b => { UI.membre = b.dataset.id; rendreAdmin(); window.scrollTo(0, 0); },
-  'mb-retour': () => { UI.membre = ''; rendreAdmin(); },
-  'j-plus': () => { UI.jMax += 100; rendreAdmin(); },
+  
+  
+  
+  
+  
+  
+  
+  
   'deconnexion': () => seDeconnecter(),
   'br-effacer': b => effacerBrouillonUI(b),
   'param-enregistrer': b => enregistrerParam(b.dataset.k),
   'cartes-enregistrer': () => enregistrerCartes(),
   'lien-creer': b => creerLien(b),
   'lien-copier': () => copier($('#l-lien')),
-  'sv-json': () => agir(async () => { await telecharger('DFMM_LeagueUV_sauvegarde_' + now().slice(0, 10) + '.json', sauvegardeJSON(), 'application/json'); await majSys({ derniere_sauvegarde: now() }); await noter('Sauvegarde', '', 'Sauvegarde complète téléchargée', ''); }, 'Sauvegarde téléchargée.'),
-  'sv-copier': () => { modalTexte('Sauvegarde complète', 'Copiez ce texte et collez-le dans un fichier ou un document de votre Drive.', sauvegardeJSON()); agir(async () => { await majSys({ derniere_sauvegarde: now() }); }); },
-  'sv-csv': b => agir(async () => { await telecharger('DFMM_' + b.dataset.k + '_' + now().slice(0, 10) + '.csv', tableCSV(b.dataset.k), 'text/csv'); }, 'Fichier téléchargé.')
+  
+  
+  
 };
-Object.keys(ACT_MB).forEach(k => { ACTIONS['mb-' + k] = b => ACT_MB[k](b.dataset.id); });
-
 /* ---------------- Recherche rapide (demande de Katana du 09/12/2026) ----------------
    Loupe dans l’en-tête (ou Ctrl+K, ou « / » sur ordinateur) : on écrit quelques lettres, même avec des fautes
    (« cal », « calandrier », « anuler match »), et on va directement à la bonne page. Rien n’est lu dans la base :
@@ -1154,7 +664,7 @@ function router() {
   if (chg && vue === 'agenda' && UI.vue !== 'agenda') { AG.pub = null; AG.prom = null; }   // agenda relu à chaque arrivée   // données relues à chaque arrivée sur l'onglet   // cartes dépliées d'office recalculées à chaque arrivée
   UI.vue = vue;
   if (vue === 'admin') UI.admVue = !t ? 'bord' : t.indexOf('r-') === 0 && ADM_GRP.some(g => g.k === t.slice(2)) ? 'rub:' + t.slice(2) : 'tab';
-  if (t && TAB[t] && TABS_ACTIFS.indexOf(t) >= 0 && UI.tab !== t) { UI.tab = t; UI.tabRendu = ''; if (t !== 'membres') UI.membre = ''; }
+  if (t && TAB[t] && TABS_ACTIFS.indexOf(t) >= 0 && UI.tab !== t) { UI.tab = t; UI.tabRendu = ''; }
   $$('.view').forEach(s => { s.hidden = s.dataset.view !== vue; });
   $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === vue || (vue === 'processus' && a.dataset.nav === 'reglement') || (vue === 'inscription' && a.dataset.nav === 'compte') || (vue === 'league-uv' && a.dataset.nav === 'activites') || (vue === 'evenements' && a.dataset.nav === 'agenda')));
   VUES.forEach(x => document.body.classList.toggle('vue-' + x, x === vue));
@@ -1179,12 +689,7 @@ function lierEvenements() {
     const t = e.target;
     if (t.id === 'don-anonyme') { const n = $('#don-nom'); if (n) n.disabled = t.checked; return; }
     if (MODE === 'editeur' && ED && t.closest('#modal-b')) { surSaisieEditeur(e); return; }
-    if (MODE === 'insc-decision' && t.name === 'dec') { const z = $('#dec-app'); if (z) z.hidden = t.value !== 'Approuver'; return; }
-    if (MODE === 'saisie-insc' && t.closest('#si-champs')) { majVisibilite(DEM.inscription.champs, 'm-', $('#si-champs')); return; }
-    if (MODE === 'modif-membre' && t.closest('#mo-champs')) { majVisibilite(DEM.inscription.champs.filter(f => PERSO.indexOf(f.k) >= 0), 'e-', $('#mo-champs')); return; }
     if (t.id === 'cl-arch' && e.type === 'change') { UI.archive = t.value; rendreClassementsPublic(); return; }
-    if (t.id === 'mb-rech') { UI.rech = t.value; $('#adm-body').innerHTML = TAB.membres.body(); return; }
-    if (t.id === 'mb-filtre') { UI.filtreMb = t.value; $('#adm-body').innerHTML = TAB.membres.body(); return; }
     if (t.id === 'j-rech') { UI.jRech = t.value; UI.jMax = 100; $('#adm-body').innerHTML = TAB.journal.body(); return; }
     if (e.type !== 'change') return;
     if (t.id === 'ma-s') { UI.matchSaison = t.value; rendreAdmin(); }
@@ -2016,7 +1521,7 @@ function afficherMembres() {
 /* ----- Administration : sauvegarde hebdomadaire ----- */
 const TABLES_SAUVEGARDE = ['alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres'];
 TAB.sauvegarde = {
-  shell: () => '<div class="panel"><h3>Sauvegarde hebdomadaire</h3><p>Le forfait gratuit de Supabase ne fait aucune sauvegarde automatique. Téléchargez une sauvegarde complète chaque semaine et gardez-la dans votre Google Drive (dossier DFMM).</p>' + note('Ce fichier contient des données personnelles : ne le partagez jamais. Les images (captures) ne sont pas dedans : elles restent dans Supabase.', 'r') + '<p id="sv-derniere"></p><div class="row-btns"><button class="btn" type="button" data-act="sv2-json">Télécharger la sauvegarde complète</button></div><p id="sv-etat" class="mute small"></p></div>' + '<div class="panel"><h3>Stockage des images</h3><p class="mute small">Captures de match et captures de profil. Le forfait gratuit de Supabase donne 1 Go : surveillez la place utilisée.</p><div id="st-etat" class="mute small">Chargement…</div></div>',
+  shell: () => '<div class="panel"><h3>Sauvegarde hebdomadaire</h3><p>Le forfait gratuit de Supabase ne fait aucune sauvegarde automatique. Téléchargez une sauvegarde complète chaque semaine et gardez-la dans votre Google Drive (dossier DFMM).</p>' + note('Ce fichier contient des données personnelles : ne le partagez jamais et gardez le dossier « Sauvegarde app dfmm » du Drive privé (partagé avec personne). Ne sont pas dedans : les images (captures et photos de profil, qui restent dans Supabase) et les comptes de connexion (adresses et mots de passe, gérés par Supabase).', 'r') + '<p id="sv-derniere"></p><div class="row-btns"><button class="btn" type="button" data-act="sv2-json">Télécharger la sauvegarde complète</button></div><p id="sv-etat" class="mute small"></p></div>' + '<div class="panel"><h3>Stockage des images</h3><p class="mute small">Captures de match et captures de profil. Le forfait gratuit de Supabase donne 1 Go : surveillez la place utilisée.</p><div id="st-etat" class="mute small">Chargement…</div></div>',
   body: () => '',
   charger: () => { chargerStockage(); const z = $('#sv-derniere'); if (z) z.innerHTML = 'Dernière sauvegarde : <b>' + (ADM.derniereSauvegarde ? fDT(L.versLocal(ADM.derniereSauvegarde)) : 'jamais') + '</b>' + (ADM.sauvegardeEnRetard ? ' · <span class="err">à faire</span>' : ''); }
 };
@@ -2752,11 +2257,25 @@ function contenuClassement(P, agg, cl) {
       lignes: c.lignes.map(l => Object.assign({ rang: l.rang, egal: l.egal, mat: l.j.mat, nom: nomMat(l.j.mat), pseudos: pseudosMat(l.j.mat), val: l.val, n: l.j.n }, l.hc ? { hc: true } : {})) }))
   };
 }
+// Version du site chargée (audit de décembre 2026, n° 15) : le classement est calculé par le code de la page ouverte.
+// Avant de publier, on vérifie que js/regles.js et js/app.js n'ont pas changé en ligne depuis l'ouverture de la page
+// (empreintes ETag ou date de modification, demandées sans télécharger les fichiers).
+let VERSION_SITE = null;
+async function empreinteSite() {
+  try {
+    const r = await Promise.all(['js/regles.js', 'js/app.js'].map(f => fetch(f, { method: 'HEAD', cache: 'no-store' })));
+    if (r.some(x => !x.ok)) return null;
+    const e = r.map(x => x.headers.get('etag') || x.headers.get('last-modified') || '');
+    return e.every(Boolean) ? e.join('|') : null;
+  } catch (e) { return null; }
+}
 async function publierClassementSB(b) {
   if (!CLC) return;
   const { P, agg, cl, ctl } = CLC;
   if (ctl.some(([ok]) => ok === false)) { toast('Contrôle non satisfait : corrigez les points en rouge avant de publier.', true); return; }
   if (!coche('cl-v1') || !coche('cl-v2') || !coche('cl-v3')) { toast('Cochez les trois vérifications manuelles avant de publier.', true); return; }
+  const v = await empreinteSite();
+  if (VERSION_SITE && v && v !== VERSION_SITE) { toast('Une nouvelle version du site est en ligne depuis l’ouverture de cette page : rechargez la page, puis refaites l’aperçu avant de publier.', true); return; }
   if (!confirm('Publier ce classement ? Une fois publié, il ne peut plus être modifié ni supprimé.')) return;
   b.disabled = true;
   const { error } = await SB.from('publications').insert({ saison_id: P.s.id, type: P.type === 'Final' ? 'final' : 'provisoire', coupure: locISO(P.coupure), contenu: contenuClassement(P, agg, cl) });
@@ -4404,6 +3923,7 @@ async function demarrer() {
   router();
   proposerInstallation();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  empreinteSite().then(v => { VERSION_SITE = v; });
   if (SB) {
     const { data } = await SB.auth.getSession();
     await chargerParametres();
@@ -5184,7 +4704,6 @@ const agEvt = id => ((AG.pub && AG.pub.evenements) || []).find(e => String(e.id)
 const agHeure = iso => { const l = isoLoc(iso); return l ? l.slice(11, 16) : '—'; };
 const agJourTitre = d => fD(d).replace(/ \d{4}$/, '').replace(/^./, c => c.toUpperCase());
 const agNb = (n, un, plusieurs) => n + ' ' + (n > 1 ? plusieurs : un);
-const agEq = e => (e.type === 'tournoi' ? 'équipe' : 'squad');
 // AG.lu : heure de la dernière lecture (réussie ou non) ; l'accueil ne relit pas plus d'une fois toutes les 2 minutes.
 async function chargerAgenda() {
   AG.lu = Date.now();
