@@ -2901,7 +2901,7 @@ function champParam(p) {
   if (p.type === 'jour') return '<select id="' + id + '">' + JOURS.map((j, i) => '<option value="' + i + '"' + (x === i ? ' selected' : '') + '>' + j + '</option>').join('') + '</select>';
   if (p.type === 'heure') return '<input type="time" id="' + id + '" value="' + esc(x) + '">';
   if (p.type === 'texte') return '<input type="text" id="' + id + '" value="' + esc(x) + '">';
-  return '<input type="number" id="' + id + '" min="0" step="' + (p.type === 'decimal' ? '0.1' : '1') + '" inputmode="decimal" value="' + esc(x) + '">';
+  return '<input type="number" id="' + id + '" min="' + (p.minimum != null ? esc(p.minimum) : '0') + '" step="' + (p.type === 'decimal' ? '0.1' : '1') + '" inputmode="decimal" value="' + esc(x) + '">';
 }
 function lireParam(p) {
   const x = $('#p-' + p.cle).value;

@@ -151,27 +151,27 @@ begin
   r := public.rappels_moi();
   insert into resultats (test, ok, detail) values ('A (actif) : peut recevoir les rappels, 0 téléphone, clé pas encore créée',
     (r->>'peut')::boolean and (r->>'telephones')::int = 0 and r->>'cle_publique' is null, r::text);
-  perform public.abonner_rappels(jsonb_build_object('endpoint', 'https://push.test.invalid/a1', 'p256dh', repeat('A', 87), 'auth', repeat('a', 22)));
+  perform public.abonner_rappels(jsonb_build_object('endpoint', 'https://fcm.googleapis.com/fcm/send/test-0020/a1', 'p256dh', repeat('A', 87), 'auth', repeat('a', 22)));
   select count(*) into n from public.abonnements_push;
   insert into resultats (test, ok, detail) values ('A : téléphone inscrit (et ne lit pas directement la table)', (public.rappels_moi()->>'telephones')::int = 1 and n = 0, n || ' ligne(s) lue(s)');
-  perform public.abonner_rappels(jsonb_build_object('endpoint', 'https://push.test.invalid/a1', 'p256dh', repeat('B', 87), 'auth', repeat('b', 22)));
+  perform public.abonner_rappels(jsonb_build_object('endpoint', 'https://fcm.googleapis.com/fcm/send/test-0020/a1', 'p256dh', repeat('B', 87), 'auth', repeat('b', 22)));
   insert into resultats (test, ok, detail) values ('A : même téléphone réinscrit = mis à jour, pas en double', (public.rappels_moi()->>'telephones')::int = 1, '');
   ok := false;
   begin perform public.abonner_rappels(jsonb_build_object('endpoint', 'http://pas-https', 'p256dh', repeat('A', 87), 'auth', repeat('a', 22)));
   exception when others then ok := sqlerrm like '%invalide%'; end;
   insert into resultats (test, ok, detail) values ('Adresse non https refusée', ok, '');
   ok := false;
-  begin perform public.abonner_rappels(jsonb_build_object('endpoint', 'https://push.test.invalid/x', 'p256dh', 'court', 'auth', repeat('a', 22)));
+  begin perform public.abonner_rappels(jsonb_build_object('endpoint', 'https://fcm.googleapis.com/fcm/send/test-0020/x', 'p256dh', 'court', 'auth', repeat('a', 22)));
   exception when others then ok := sqlerrm like '%invalide%'; end;
   insert into resultats (test, ok, detail) values ('Clé de téléphone invalide refusée', ok, '');
   for n in 2..7 loop
-    perform public.abonner_rappels(jsonb_build_object('endpoint', 'https://push.test.invalid/a' || n, 'p256dh', repeat('A', 87), 'auth', repeat('a', 22)));
+    perform public.abonner_rappels(jsonb_build_object('endpoint', 'https://fcm.googleapis.com/fcm/send/test-0020/a' || n, 'p256dh', repeat('A', 87), 'auth', repeat('a', 22)));
   end loop;
   insert into resultats (test, ok, detail) values ('5 téléphones au plus par personne', (public.rappels_moi()->>'telephones')::int = 5, public.rappels_moi()->>'telephones');
-  perform public.desabonner_rappels('https://push.test.invalid/a7');
-  perform public.desabonner_rappels('https://push.test.invalid/a6');
-  perform public.desabonner_rappels('https://push.test.invalid/a5');
-  perform public.desabonner_rappels('https://push.test.invalid/a4');
+  perform public.desabonner_rappels('https://fcm.googleapis.com/fcm/send/test-0020/a7');
+  perform public.desabonner_rappels('https://fcm.googleapis.com/fcm/send/test-0020/a6');
+  perform public.desabonner_rappels('https://fcm.googleapis.com/fcm/send/test-0020/a5');
+  perform public.desabonner_rappels('https://fcm.googleapis.com/fcm/send/test-0020/a4');
   insert into resultats (test, ok, detail) values ('« Arrêter les rappels » : téléphone retiré ; les plus anciens ont été remplacés', (public.rappels_moi()->>'telephones')::int = 1 and not exists (select 1 from public.rappels_essais), public.rappels_moi()->>'telephones');
   perform public.essai_rappel();
   ok := false;
@@ -185,10 +185,10 @@ select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000
 set local role authenticated;
 do $$
 begin
-  perform public.abonner_rappels(jsonb_build_object('endpoint', 'https://push.test.invalid/b1', 'p256dh', repeat('C', 87), 'auth', repeat('c', 22)));
+  perform public.abonner_rappels(jsonb_build_object('endpoint', 'https://fcm.googleapis.com/fcm/send/test-0020/b1', 'p256dh', repeat('C', 87), 'auth', repeat('c', 22)));
   insert into resultats (test, ok, detail) values ('B (suspendu) : peut s''inscrire aux rappels (choix 2a)', (public.rappels_moi()->>'telephones')::int = 1, '');
   begin
-    perform public.desabonner_rappels('https://push.test.invalid/a3');  -- B ne peut pas retirer le téléphone de A
+    perform public.desabonner_rappels('https://fcm.googleapis.com/fcm/send/test-0020/a3');  -- B ne peut pas retirer le téléphone de A
   end;
 end $$;
 reset role;
@@ -199,7 +199,7 @@ set local role authenticated;
 do $$
 declare ok boolean := false;
 begin
-  begin perform public.abonner_rappels(jsonb_build_object('endpoint', 'https://push.test.invalid/c1', 'p256dh', repeat('D', 87), 'auth', repeat('d', 22)));
+  begin perform public.abonner_rappels(jsonb_build_object('endpoint', 'https://fcm.googleapis.com/fcm/send/test-0020/c1', 'p256dh', repeat('D', 87), 'auth', repeat('d', 22)));
   exception when others then ok := sqlerrm like '%membres actifs%'; end;
   insert into resultats (test, ok, detail) values ('C (exclu) : inscription aux rappels refusée', ok, '');
 end $$;
@@ -211,7 +211,7 @@ set local role authenticated;
 do $$
 declare r jsonb;
 begin
-  perform public.abonner_rappels(jsonb_build_object('endpoint', 'https://push.test.invalid/k1', 'p256dh', repeat('E', 87), 'auth', repeat('e', 22)));
+  perform public.abonner_rappels(jsonb_build_object('endpoint', 'https://fcm.googleapis.com/fcm/send/test-0020/k1', 'p256dh', repeat('E', 87), 'auth', repeat('e', 22)));
   r := public.rappels_admin();
   insert into resultats (test, ok, detail) values ('Katana : état des rappels (3 téléphones, 3 personnes, clé pas prête)',
     (r->>'telephones')::int = 3 and (r->>'personnes')::int = 3 and not (r->>'cle_prete')::boolean, r::text);
@@ -220,7 +220,7 @@ reset role;
 
 -- Téléphone d'un exclu glissé directement (cas d'un membre exclu après son inscription).
 insert into public.abonnements_push (user_id, endpoint, p256dh, auth)
-values ('00000000-0000-4000-8000-0000000020c1', 'https://push.test.invalid/c-ancien', repeat('F', 87), repeat('f', 22));
+values ('00000000-0000-4000-8000-0000000020c1', 'https://fcm.googleapis.com/fcm/send/test-0020/c-ancien', repeat('F', 87), repeat('f', 22));
 
 -- ---------- 3. Rappels à envoyer ----------
 do $$
@@ -267,7 +267,7 @@ begin
   v := public.rappels_reveil();
   insert into resultats (test, ok, detail) values ('Réveil : clé en attente, pas d''autre appel avant 10 min', v = 'clé en attente', v);
   insert into resultats (test, ok, detail) values ('Réveil : téléphone d''un exclu oublié',
-    not exists (select 1 from public.abonnements_push where endpoint = 'https://push.test.invalid/c-ancien'), '');
+    not exists (select 1 from public.abonnements_push where endpoint = 'https://fcm.googleapis.com/fcm/send/test-0020/c-ancien'), '');
 end $$;
 
 -- ---------- 5. Fonction « rappels » (rôle serveur) ----------
@@ -301,7 +301,7 @@ reset role;
 do $$
 declare n int;
 begin
-  select count(*) into n from public.abonnements_push where endpoint like 'https://push.test.invalid/%';
+  select count(*) into n from public.abonnements_push where endpoint like 'https://fcm.googleapis.com/fcm/send/test-0020/%';
   insert into resultats (test, ok, detail) values ('Téléphone désinscrit (410) oublié', n = 2 and not exists (select 1 from public.abonnements_push where endpoint like '%/b1'), n || '');
   insert into resultats (test, ok, detail) values ('Envoi réussi noté, échec compté',
     exists (select 1 from public.abonnements_push where endpoint like '%/a3' and dernier_envoi is not null and echecs = 0)
