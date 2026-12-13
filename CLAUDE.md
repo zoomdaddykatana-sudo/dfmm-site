@@ -86,7 +86,7 @@ Ordre de priorité en cas de contradiction : **base Supabase et site → ce CLAU
 
 ## 6. Prochaine étape et à surveiller
 
-- **Rencontres** : vérification en ligne par Katana ; à décider plus tard : affiche du lieu, accompagnants, mot « Rencontres » dans le chapitre 13 (validation mot pour mot).
+- **Rencontres** : vérification en ligne par Katana ; à décider plus tard : affiche du lieu, accompagnants, règle pour les mineurs aux rencontres en vrai. Chapitre 13 : « Rencontres » ajouté à la ligne Agenda (validé par Katana le 13/12/2026).
 - Classement provisoire suivant (tous les 14 jours, coupure le samedi à 16 h).
 - Premier vrai match libre à suivre (lecture claude.ai, validation). Jamais essayés avec un vrai joueur : changement de pseudo, effacement des données. Premier usage du bouton « Vérifier les pseudos (volsever) » au prochain classement.
 - Plus tard : déplacer les captures avant que le 1 Go de Supabase soit plein ; lecture complète des captures ; guide PDF avant la prochaine saison ; alertes sur le téléphone de Katana ; code de confirmation par e-mail à l'inscription ; Administration en cartes à l'intérieur des onglets si voulu.
