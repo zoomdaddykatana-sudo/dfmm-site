@@ -1,6 +1,7 @@
 // Essai de bout en bout de l'étape 3 de « DFMM Community » (12/12/2026, migration 0035) : Agenda commun (LEAGUE UV,
 // Extraction, Détonation, équipe nationale, communauté), rendez-vous Extraction avec squads, soirée et mini-tournoi
 // Détonation (équipes, tableau, résultats), formulaire et gestion de Katana, menu « Agenda ».
+// Étape 5 (13/12/2026, migration 0042) : Rencontres en vrai (lieu, adresse montrée aux inscrits seulement, places, « Je viens »).
 // Fausse base en mémoire (tests/e2e/faux-supabase.js + equipe-faux.js + agenda-faux.js) : faux membres, aucune donnée réelle.
 // Lancer : node tests/e2e/agenda.e2e.js [dossier des captures]   (Playwright et Chromium requis)
 const { chromium } = require('playwright');
@@ -26,10 +27,13 @@ const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], com
   agenda_evenements: [
     { id: 1, activite: 'extraction', type: 'rendez_vous', titre: 'Rendez-vous Extraction', debut: '2026-12-13T17:00:00Z', rdv_min: 10, carte: 'Carte A', parametres: 'Difficulté normale', taille_equipe: 3, inscriptions: true },
     { id: 2, activite: 'detonation', type: 'tournoi', titre: 'Mini-tournoi 2 contre 2', debut: '2026-12-17T17:00:00Z', taille_equipe: 2, places: 4, format: 'Élimination directe, BO1', inscription_fin: '2026-12-16T20:00:00Z', inscriptions: true },
-    { id: 3, activite: 'detonation', type: 'soiree', titre: 'Soirée Détonation', debut: '2026-12-18T17:00:00Z', carte: 'Carte B', inscriptions: true }],
+    { id: 3, activite: 'detonation', type: 'soiree', titre: 'Soirée Détonation', debut: '2026-12-18T17:00:00Z', carte: 'Carte B', inscriptions: true },
+    { id: 4, activite: 'rencontre', type: 'rencontre', titre: 'Fête de fin d’année DFMM', debut: '2026-12-27T11:00:00Z', lieu: 'Antananarivo', adresse: 'Adresse fictive 12',
+      participation: 'Gratuit', places: 2, inscriptions: true }],
   agenda_equipes: [{ id: 11, evenement_id: 1, nom: 'Les Fennecs', chef_id: 2 }, { id: 21, evenement_id: 2, nom: 'Alpha', chef_id: 2 }, { id: 22, evenement_id: 2, nom: 'Bravo', chef_id: 3 }],
   agenda_inscrits: [{ evenement_id: 1, membre_id: 2, equipe_id: 11 }, { evenement_id: 1, membre_id: 3, equipe_id: 11 },
-    { evenement_id: 2, membre_id: 2, equipe_id: 21 }, { evenement_id: 2, membre_id: 3, equipe_id: 22 }, { evenement_id: 2, membre_id: 4, equipe_id: 22 }],
+    { evenement_id: 2, membre_id: 2, equipe_id: 21 }, { evenement_id: 2, membre_id: 3, equipe_id: 22 }, { evenement_id: 2, membre_id: 4, equipe_id: 22 },
+    { evenement_id: 4, membre_id: 2, equipe_id: null }],
   agenda_rencontres: [] };
 for (let i = 1; i <= 5; i++) base.membres.push({ id: i, matricule: 99350 + i, nom_gamer: 'Faux ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' });
 fs.writeFileSync(path.join(WWW, 'base.js'), 'window.FAUSSE_BASE = ' + JSON.stringify(base) + ';');
@@ -86,13 +90,13 @@ srv.listen(PORT, async () => {
       for (const k of ['accueil', 'equipe', 'discussions', 'compte']) if (!(await visible(p, '#nav a[data-nav="' + k + '"]'))) throw new Error(k + ' absent');
       if (!(await p.$eval('#nav a[data-nav="agenda"]', a => a.classList.contains('on')))) throw new Error('Agenda pas surligné');
     });
-    await etape('Visiteur : agenda par jour (Extraction, Détonation, équipe nationale), 6 filtres, mot sur la LEAGUE UV', async () => {
+    await etape('Visiteur : agenda par jour (Extraction, Détonation, équipe nationale, Rencontres), 7 filtres, mot sur la LEAGUE UV', async () => {
       const t = await zone(p);
       contient(t, ['Agenda', 'Tout', 'LEAGUE UV', 'Extraction', 'Détonation', 'Équipe nat.', 'Communauté', 'Dimanche 13 décembre', '20:00', 'Rendez-vous Extraction', 'Carte A',
         'Mini-tournoi 2 contre 2', '2 équipes sur 4', 'Soirée Détonation', 'DFMM contre Adversaire A', 'Dimanche 20 décembre', '22:00', 'visibles une fois connecté']);
-      egal(await titres(p), ['Rendez-vous Extraction', 'Mini-tournoi 2 contre 2', 'Soirée Détonation', 'DFMM contre Adversaire A'], 'ordre par date');
+      egal(await titres(p), ['Rendez-vous Extraction', 'Mini-tournoi 2 contre 2', 'Soirée Détonation', 'DFMM contre Adversaire A', 'Fête de fin d’année DFMM'], 'ordre par date');
       absent(t, ['Match de la ligue', '+ Nouvel événement']);
-      if ((await p.$$('.ag-filtres a')).length !== 6) throw new Error('nombre de filtres');
+      if ((await p.$$('.ag-filtres a')).length !== 7) throw new Error('nombre de filtres');
       await cap(p, 'agenda-1-visiteur-telephone');
     });
     await etape('Visiteur : filtres Extraction et Équipe nat. (lien vers le match de l’équipe)', async () => {
@@ -108,15 +112,25 @@ srv.listen(PORT, async () => {
       absent(t, ['Je participe', 'Gestion', 'Créer mon squad', '99352']);
       await cap(p, 'agenda-2-extraction-visiteur');
     });
-    await etape('Accueil : bloc « À venir » (3 événements) ; Extraction et Détonation ne sont plus « Bientôt »', async () => {
+    await etape('Visiteur : filtre Rencontres et page de la rencontre (lieu, places, participation ; adresse cachée)', async () => {
+      await hash(p, '#agenda-f-rencontre'); egal(await titres(p), ['Fête de fin d’année DFMM'], 'filtre Rencontres');
+      contient(await zone(p), ['Antananarivo · Gratuit · 1 inscrit sur 2']);
+      await hash(p, '#agenda-e-4'); const t = await zone(p);
+      contient(t, ['Rencontres', 'Fête de fin d’année DFMM', 'Dimanche 27 décembre', 'Lieu', 'Antananarivo', 'Places', '2', 'Participation', 'Gratuit', 'Inscrits', '1',
+        'L’adresse exacte est montrée aux inscrits seulement.', 'Se connecter']);
+      absent(t, ['Adresse fictive', 'Carte', 'Je viens', 'Gestion']);
+      await cap(p, 'agenda-2b-rencontre-visiteur');
+    });
+    await etape('Accueil : bloc « À venir » (3 événements) ; plus aucune activité « Bientôt » (Rencontres en place)', async () => {
       await aller(p, '#accueil'); await p.waitForTimeout(600);
       const t = (await p.textContent('#home-avenir')).replace(/\s+/g, ' ');
       contient(t, ['Rendez-vous Extraction', 'Dimanche 13 décembre', 'Mini-tournoi 2 contre 2', 'Soirée Détonation']);
       if ((await p.$$('#home-avenir .ag-li')).length !== 3) throw new Error('3 événements attendus');
-      if ((await p.$$('section[data-view="accueil"] .act-bientot')).length !== 1) throw new Error('seules les Rencontres restent « Bientôt »');
+      if ((await p.$$('section[data-view="accueil"] .act-bientot')).length !== 0) throw new Error('une activité encore « Bientôt »');
+      if (!(await p.$('section[data-view="accueil"] a.act-carte[href="#agenda-f-rencontre"]'))) throw new Error('carte Rencontres');
       if (!(await p.$('section[data-view="accueil"] a.act-carte[href="#agenda-f-extraction"]'))) throw new Error('carte Extraction');
       await aller(p, '#activites');
-      if ((await p.$$('section[data-view="activites"] .act-bientot')).length !== 1 || !(await p.$('section[data-view="activites"] a[href="#agenda-f-detonation"]'))) throw new Error('page Activités');
+      if ((await p.$$('section[data-view="activites"] .act-bientot')).length !== 0 || !(await p.$('section[data-view="activites"] a[href="#agenda-f-rencontre"]')) || !(await p.$('section[data-view="activites"] a[href="#agenda-f-detonation"]'))) throw new Error('page Activités');
       await cap(p, 'agenda-3-accueil-visiteur');
     });
     await fermer(c, p);
@@ -160,6 +174,23 @@ srv.listen(PORT, async () => {
       await clic(p, '[data-act="ag-participer"][data-oui="0"]'); t = await zone(p); contient(t, ['Je participe']);
       await hash(p, '#agenda'); contient(await zone(p), ['Inscrit']);
     });
+    await etape('Membre : rencontre, « Je viens » montre l’adresse exacte', async () => {
+      await hash(p, '#agenda-e-4'); let t = await zone(p);
+      contient(t, ['montrée aux inscrits seulement', 'Je viens']); absent(t, ['Adresse fictive']);
+      await clic(p, '[data-act="ag-participer"][data-oui="1"]');
+      t = await zone(p); contient(t, ['Adresse', 'Adresse fictive 12', '✓ Je viens · me désinscrire', 'Groupe de la rencontre']); absent(t, ['montrée aux inscrits seulement']);
+      await cap(p, 'agenda-5b-rencontre-membre');
+    });
+    await fermer(c, p);
+
+    // ---------- Autre membre actif (Faux 5) : la rencontre est complète ----------
+    ({ c, p } = await fenetre(TELEPHONE, 'membre', 5));
+    await aller(p, '#agenda-e-4');
+    await etape('Autre membre : rencontre complète (2 places prises), pas de « Je viens », adresse cachée', async () => {
+      const t = await zone(p); contient(t, ['C’est complet (2 places)', 'Inscrits', 'montrée aux inscrits seulement']); absent(t, ['Adresse fictive']);
+      if (await p.$('[data-act="ag-participer"]')) throw new Error('« Je viens » affiché alors que c’est complet');
+      await cap(p, 'agenda-5c-rencontre-complete');
+    });
     await fermer(c, p);
 
     // ---------- Katana, ordinateur ----------
@@ -188,6 +219,29 @@ srv.listen(PORT, async () => {
       const e = await p.evaluate(() => window.FAUSSE_BASE.agenda_evenements.find(x => x.titre === 'Rendez-vous de Noël'));
       if (!e || e.activite !== 'extraction' || e.type !== 'rendez_vous' || e.debut !== '2026-12-27T20:00:00+03:00' || e.taille_equipe !== 4 || e.rdv_min !== 10) throw new Error(JSON.stringify(e));
       const t = await zone(p); contient(t, ['Rendez-vous de Noël', 'Carte C', '4 joueurs', '19 h 50', 'Gestion', 'Katana seul', 'Inscrits · 0']);
+    });
+    await etape('Katana : nouvelle rencontre (lieu, adresse, participation, places ; pas de carte ni de squad)', async () => {
+      await aller(p, '#agenda-nouveau');
+      await p.selectOption('#ag-type', 'ren'); await p.waitForTimeout(150);
+      for (const x of ['#ag-lieu', '#ag-adresse', '#ag-part', '#ag-places-r']) if (!(await visible(p, x))) throw new Error(x + ' caché');
+      for (const x of ['#ag-carte', '#ag-param', '#ag-taille', '#ag-places', '#ag-rdv']) if (await visible(p, x)) throw new Error(x + ' affiché pour une rencontre');
+      await p.fill('#ag-titre', 'Sortie de janvier'); await p.fill('#ag-date', '2027-01-10'); await p.fill('#ag-heure', '14:00');
+      await p.fill('#ag-lieu', 'Antsirabe'); await p.fill('#ag-adresse', 'Adresse fictive 7'); await p.fill('#ag-part', '5 000 Ar');
+      await p.fill('#ag-places-r', '1'); await clic(p, '[data-act="ag-enregistrer"]');
+      if (!(await p.textContent('#ag-err')).includes('entre 2 et 500')) throw new Error('places invalides non signalées');
+      await p.fill('#ag-places-r', '');
+      await cap(p, 'agenda-6b-formulaire-rencontre');
+      await clic(p, '[data-act="ag-enregistrer"]'); await p.waitForTimeout(500);
+      const e = await p.evaluate(() => window.FAUSSE_BASE.agenda_evenements.find(x => x.titre === 'Sortie de janvier'));
+      if (!e || e.activite !== 'rencontre' || e.type !== 'rencontre' || e.lieu !== 'Antsirabe' || e.adresse !== 'Adresse fictive 7' || e.participation !== '5 000 Ar'
+        || e.places !== null || e.taille_equipe !== null || e.rdv_min !== null || e.carte !== null || e.debut !== '2027-01-10T14:00:00+03:00') throw new Error(JSON.stringify(e));
+      const t = await zone(p); contient(t, ['Sortie de janvier', 'Antsirabe', 'Adresse fictive 7', 'sans limite', '5 000 Ar', 'Gestion', 'changement d’heure ou de lieu']);
+      await clic(p, '#ag-zone a[href^="#agenda-modifier-"]');
+      if (await p.$eval('#ag-lieu', x => x.value) !== 'Antsirabe' || !(await visible(p, '#ag-lieu'))) throw new Error('lieu pas repris dans la modification');
+      await p.fill('#ag-adresse', 'Adresse fictive 8'); await clic(p, '[data-act="ag-enregistrer"]'); await p.waitForTimeout(500);
+      contient(await zone(p), ['Adresse fictive 8']);
+      const noel = await p.evaluate(() => window.FAUSSE_BASE.agenda_evenements.find(x => x.titre === 'Rendez-vous de Noël').id);
+      await aller(p, '#agenda-e-' + noel);
     });
     await etape('Katana : modifier l’heure de l’événement', async () => {
       await clic(p, '#ag-zone a[href^="#agenda-modifier-"]');

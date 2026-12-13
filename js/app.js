@@ -557,6 +557,7 @@ function entreesRecherche() {
   aj('Activités', 'Site', 'activite activites community dfmm', { hash: '#activites' });
   aj('LEAGUE UV', 'Site', 'league uv ligue competition', { hash: '#league-uv' });
   if (!$('#nav-agenda').hidden) aj('Agenda', 'Site', 'agenda evenement evenements tournoi squad extraction detonation inscription', { hash: '#agenda' });
+  if (!$('#nav-agenda').hidden) aj('Rencontres', 'Agenda', 'rencontre rencontres fete soiree en vrai presentiel lieu sortie', { hash: '#agenda-f-rencontre' });
   if (!$('#nav-discussions').hidden) aj('Discussions', 'Site', 'discussion discussions chat groupe message messages', { hash: '#discussions' });
   aj('Équipe nationale', 'Site', 'equipe nationale selection match 7g', { hash: '#equipe' });
   aj('Joueurs de l’équipe nationale', 'Équipe nationale', 'joueurs equipe fiches', { hash: '#equipe-joueurs' });
@@ -4695,11 +4696,13 @@ document.addEventListener('input', e => {
 /* ----- Agenda et événements des activités (DFMM Community, étape 3, migration 0035) -----
    Agenda commun : matchs de la LEAGUE UV, matchs libres et événements de la communauté (membres connectés, fonction
    prochains_evenements, inchangée), rendez-vous Extraction et soirées ou mini-tournois Détonation (agenda_public, visible
-   par tous), matchs de l'équipe nationale (equipe_publique). Katana seul publie les événements Extraction et Détonation. */
+   par tous), matchs de l'équipe nationale (equipe_publique). Katana seul publie les événements Extraction et Détonation.
+   Étape 5 (migration 0042) : Rencontres en vrai (lieu, adresse exacte montrée aux inscrits seulement, participation, places). */
 const AG = { pub: null, evt: null, eq: null, prom: null, err: '', lu: 0 };
-const AG_ACT = { extraction: 'Opérations · Extraction', detonation: 'Détonation' };
-const AG_TYPES = { ext: ['extraction', 'rendez_vous'], soi: ['detonation', 'soiree'], tou: ['detonation', 'tournoi'] };
-const AG_FILTRES = [['tout', 'Tout'], ['ligue', 'LEAGUE UV'], ['extraction', 'Extraction'], ['detonation', 'Détonation'], ['equipe', 'Équipe nat.'], ['communaute', 'Communauté']];
+const AG_ACT = { extraction: 'Opérations · Extraction', detonation: 'Détonation', rencontre: 'Rencontres' };
+const AG_TAG = { extraction: 'Extraction', detonation: 'Détonation', rencontre: 'Rencontre' };
+const AG_TYPES = { ext: ['extraction', 'rendez_vous'], soi: ['detonation', 'soiree'], tou: ['detonation', 'tournoi'], ren: ['rencontre', 'rencontre'] };
+const AG_FILTRES = [['tout', 'Tout'], ['ligue', 'LEAGUE UV'], ['extraction', 'Extraction'], ['detonation', 'Détonation'], ['equipe', 'Équipe nat.'], ['rencontre', 'Rencontres'], ['communaute', 'Communauté']];
 const agEvt = id => ((AG.pub && AG.pub.evenements) || []).find(e => String(e.id) === String(id));
 const agHeure = iso => { const l = isoLoc(iso); return l ? l.slice(11, 16) : '—'; };
 const agJourTitre = d => fD(d).replace(/ \d{4}$/, '').replace(/^./, c => c.toUpperCase());
@@ -4749,8 +4752,9 @@ function agItems() {
     const t = new Date(e.debut).getTime(), n = Number(e.nb_inscrits || 0), nq = (e.equipes || []).length;
     const det = e.retire_le ? 'Annulé' + (e.motif_retrait ? ' · ' + e.motif_retrait : '')
       : e.type === 'tournoi' ? agNb(nq, 'équipe', 'équipes') + ' sur ' + e.places + (e.format ? ' · ' + e.format : '')
+      : e.type === 'rencontre' ? [e.lieu, e.participation, e.inscriptions ? agNb(n, 'inscrit', 'inscrits') + (e.places ? ' sur ' + e.places : '') : ''].filter(Boolean).join(' · ')
       : [e.carte, e.inscriptions ? agNb(n, 'inscrit', 'inscrits') : '', e.type === 'rendez_vous' && nq ? agNb(nq, 'squad', 'squads') : ''].filter(Boolean).join(' · ');
-    items.push({ t, iso: e.debut, f: e.activite, passe: t < tmin, tag: eqTag(e.activite === 'extraction' ? 'Extraction' : 'Détonation', e.retire_le ? 'r' : '') + (e.moi_inscrit ? eqTag('Inscrit', 'g') : ''),
+    items.push({ t, iso: e.debut, f: e.activite, passe: t < tmin, tag: eqTag(AG_TAG[e.activite] || e.activite, e.retire_le ? 'r' : '') + (e.moi_inscrit ? eqTag('Inscrit', 'g') : ''),
       titre: e.titre, det, href: '#agenda-e-' + e.id });
   });
   return items.sort((x, y) => x.t - y.t);
@@ -4777,22 +4781,28 @@ function agVueListe(f) {
       h += note('LEAGUE UV : matchs ' + (j1 && j2 ? 'chaque ' + esc(j1) + ' et ' + esc(j2) + (PARAM.calendrier_heure ? ' à ' + esc(heureTxt(PARAM.calendrier_heure)) : '') : 'deux fois par semaine') + '. Les dates exactes, les cartes et les matchs libres sont visibles une fois connecté. <a href="#compte">Se connecter</a>');
     } else if (!AG.evt) h += note('Les matchs de la LEAGUE UV s’affichent ici une fois ton inscription approuvée.');
   }
-  h += '<div class="eq-col">' + (av.length ? agParJour(av) : '<p class="mute">' + (f === 'extraction' ? 'Aucun rendez-vous Extraction annoncé pour le moment.' : f === 'detonation' ? 'Aucune soirée ni tournoi Détonation annoncé pour le moment.' : f === 'equipe' ? 'Aucun match de l’équipe nationale prévu pour le moment.' : 'Aucun événement annoncé pour le moment.') + '</p>') + '</div>';
+  h += '<div class="eq-col">' + (av.length ? agParJour(av) : '<p class="mute">' + (f === 'extraction' ? 'Aucun rendez-vous Extraction annoncé pour le moment.' : f === 'detonation' ? 'Aucune soirée ni tournoi Détonation annoncé pour le moment.' : f === 'rencontre' ? 'Aucune rencontre annoncée pour le moment.' : f === 'equipe' ? 'Aucun match de l’équipe nationale prévu pour le moment.' : 'Aucun événement annoncé pour le moment.') + '</p>') + '</div>';
   if (passes.length) h += '<details class="ag-passes"><summary>Ces 7 derniers jours · ' + passes.length + '</summary><div class="eq-col">' + agParJour(passes) + '</div></details>';
   return h;
 }
-// ---- Page d'un événement Extraction ou Détonation ----
+// ---- Page d'un événement Extraction, Détonation ou Rencontre ----
 function agCase(t, x) { return '<div><p class="eq-lbl">' + esc(t) + '</p><p style="margin:2px 0 0"><b>' + x + '</b></p></div>'; }
 function agVueEvt(id) {
   const e = agEvt(id); if (!e) return note('Événement introuvable : il est peut-être passé depuis plus de 7 jours, ou il a été annulé.', 'a');
-  const P = AG.pub, ext = e.type === 'rendez_vous', tou = e.type === 'tournoi', peut = P.peut_participer && e.ouvert && !e.retire_le;
+  const P = AG.pub, ext = e.type === 'rendez_vous', tou = e.type === 'tournoi', ren = e.type === 'rencontre', peut = P.peut_participer && e.ouvert && !e.retire_le;
+  const complet = ren && e.places && Number(e.nb_inscrits || 0) >= e.places;
   const quand = eqQuand(e.debut), rdv = e.rdv_min ? ouvertureTxt(e.debut, e.rdv_min) : '';
   let h = '<div class="eq-tete">' + eqTag(AG_ACT[e.activite]) + (e.retire_le ? ' ' + eqTag('Annulé', 'r') : '') + '<h1 class="eq-h1">' + esc(e.titre) + '</h1><p class="mute">'
     + (ext ? esc(quand.replace(/ · .*$/, '')) + ' · lancement du matchmaking à <b style="color:var(--ink)">' + esc(eqHeure(e.debut)) + ' pile</b>' : esc(quand) + (tou && e.format ? ' · ' + esc(e.format) : '')) + '</p></div><div class="eq-col">';
   if (e.retire_le) h += note('Cet événement est annulé' + (e.motif_retrait ? ' : ' + esc(e.motif_retrait) : '') + '. Les inscrits ont été prévenus.', 'r');
   const cases = [];
   if (tou) cases.push(agCase('Équipes', esc((e.equipes || []).length + ' sur ' + e.places)), agCase('Format', esc(e.format || '—')), agCase('Joueurs par équipe', esc(String(e.taille_equipe))));
-  if (e.carte || !tou) cases.push(agCase(tou ? 'Cartes' : 'Carte', esc(e.carte || 'au choix')));
+  if (ren) {
+    cases.push(agCase('Lieu', esc(e.lieu || 'à préciser')));
+    if (e.adresse) cases.push(agCase('Adresse', esc(e.adresse)));
+    cases.push(agCase('Places', esc(e.places ? String(e.places) : 'sans limite')), agCase('Participation', esc(e.participation || '—')));
+  }
+  if (!ren && (e.carte || !tou)) cases.push(agCase(tou ? 'Cartes' : 'Carte', esc(e.carte || 'au choix')));
   if (e.parametres) cases.push(agCase('Paramètres', esc(e.parametres)));
   if (ext) cases.push(agCase('Squad', esc(agNb(e.taille_equipe, 'joueur', 'joueurs'))));
   if (rdv) cases.push(agCase('Rendez-vous', esc(rdv)));
@@ -4800,6 +4810,7 @@ function agVueEvt(id) {
   if (e.inscriptions && e.inscription_fin) cases.push(agCase('Inscriptions', 'jusqu’au ' + esc(fDT(isoLoc(e.inscription_fin)))));
   h += '<div class="eq-carte"><div class="eq-2col">' + cases.join('') + '</div></div>';
   if (e.description) h += '<div class="eq-carte"><p style="margin:0;white-space:pre-line">' + esc(e.description) + '</p></div>';
+  if (ren && e.adresse_cachee) h += '<p class="mute small" style="margin:0">L’adresse exacte est montrée aux inscrits seulement.</p>';
   if (ext) h += '<div class="eq-carte">' + eqLbl('Comment ça marche') + '<p class="mute" style="margin:0">1. Forme ton squad ou rejoins-en un.<br>2. Règle la carte et les paramètres ci-dessus.<br>3. À ' + esc(eqHeure(e.debut)) + ', tout le monde lance le matchmaking en même temps.</p></div>';
   // Inscription
   if (!e.inscriptions) h += '<p class="mute small">Simple annonce : pas d’inscription sur le site.</p>';
@@ -4807,13 +4818,14 @@ function agVueEvt(id) {
     if (!SESSION) h += '<div class="eq-carte vert">' + eqLbl('S’inscrire', 'g') + '<p style="margin:0">Connecte-toi avec ton compte DFMM pour t’inscrire' + (tou ? ' avec ton équipe' : '') + '.</p><div class="eq-2btn"><a class="btn" href="#compte">Se connecter</a><a class="btn-contour" href="#inscription">Rejoindre DFMM</a></div></div>';
     else if (!P.peut_participer && !P.admin) h += note('Inscription réservée aux membres actifs non suspendus.', 'a');
     else if (!e.ouvert) h += note(e.moi_inscrit ? 'Tu es inscrit. Les inscriptions sont fermées.' : 'Les inscriptions sont fermées.');
+    else if (complet && !e.moi_inscrit && peut) h += note('C’est complet (' + e.places + ' places). Une place peut se libérer si quelqu’un se désinscrit.', 'a');
   }
   if (e.inscriptions && (ext || tou)) h += agEquipes(e, peut);
-  if (e.inscriptions && !tou && peut) h += e.moi_inscrit
-    ? '<button class="btn-contour ag-ok" type="button" data-act="ag-participer" data-id="' + e.id + '" data-oui="0">✓ Inscrit · se désinscrire</button>'
-    : '<button class="btn" type="button" data-act="ag-participer" data-id="' + e.id + '" data-oui="1">Je participe</button>' + (ext ? '<p class="mute small" style="margin:0">Pas encore de squad ? Inscris-toi : tu pourras en créer un ou en rejoindre un ensuite.</p>' : '');
+  if (e.inscriptions && !tou && peut && (e.moi_inscrit || !complet)) h += e.moi_inscrit
+    ? '<button class="btn-contour ag-ok" type="button" data-act="ag-participer" data-id="' + e.id + '" data-oui="0">' + (ren ? '✓ Je viens · me désinscrire' : '✓ Inscrit · se désinscrire') + '</button>'
+    : '<button class="btn" type="button" data-act="ag-participer" data-id="' + e.id + '" data-oui="1">' + (ren ? 'Je viens' : 'Je participe') + '</button>' + (ext ? '<p class="mute small" style="margin:0">Pas encore de squad ? Inscris-toi : tu pourras en créer un ou en rejoindre un ensuite.</p>' : '');
   if (tou) h += agTableau(e);
-  if (SESSION && e.inscriptions && (e.moi_inscrit || P.admin)) h += '<a class="btn-contour" href="#discussions-e-' + e.id + '">Groupe ' + (ext ? 'du rendez-vous' : 'de l’événement') + '</a>';
+  if (SESSION && e.inscriptions && (e.moi_inscrit || P.admin)) h += '<a class="btn-contour" href="#discussions-e-' + e.id + '">Groupe ' + (ext ? 'du rendez-vous' : ren ? 'de la rencontre' : 'de l’événement') + '</a>';
   if (P.admin) h += agGestion(e);
   return h + '</div>';
 }
@@ -4867,7 +4879,7 @@ function agGestion(e) {
     + (e.retire_le ? '' : '<a class="btn" href="#agenda-modifier-' + e.id + '">Modifier l’événement</a><button class="btn-contour" type="button" data-act="ag-retirer" data-id="' + e.id + '">Annuler l’événement</button>')
     + eqLbl('Inscrits · ' + l.length) + (l.length ? l.map(m => '<div class="eq-ligne eq-li"><span><b>' + esc(m.nom_gamer) + '</b><span class="mute small"> · ' + esc(matTxt(m.matricule)) + (m.equipe_id ? ' · ' + esc(nomQ(m.equipe_id)) : '') + '</span></span>'
       + (e.retire_le ? '' : '<button class="btn-contour sm" type="button" data-act="ag-retirer-inscrit" data-id="' + e.id + '" data-m="' + m.membre_id + '" data-n="' + esc(m.nom_gamer) + '">Retirer</button>') + '</div>').join('') : '<p class="mute small" style="margin:0">Personne pour le moment.</p>')
-    + '<p class="mute small" style="margin:0">Un inscrit retiré, un changement d’heure ou une annulation : les membres concernés reçoivent une notification.</p></div>';
+    + '<p class="mute small" style="margin:0">Un inscrit retiré, un changement d’heure' + (e.type === 'rencontre' ? ' ou de lieu' : '') + ' ou une annulation : les membres concernés reçoivent une notification.</p></div>';
 }
 // ---- Formulaire de Katana : nouvel événement ou modification ----
 function agVueForm(id) {
@@ -4878,13 +4890,17 @@ function agVueForm(id) {
   const champ = (cls, lab, html) => '<div class="' + cls + '"><label class="lab" for="' + html.match(/id="([^"]+)"/)[1] + '">' + lab + '</label>' + html + '</div>';
   return '<div class="eq-tete">' + eqTag('Katana seul', 'r') + '<h1 class="eq-h1">' + (e ? 'Modifier l’événement' : 'Nouvel événement') + '</h1><p class="mute">Visible par tout le monde dans l’Agenda dès l’enregistrement. Heure de Madagascar.</p></div>'
     + '<div class="eq-carte" id="ag-form">'
-    + champ('', 'Activité', '<select id="ag-type"' + (e ? ' disabled' : '') + '><option value="ext"' + (k === 'ext' ? ' selected' : '') + '>Opérations · Extraction (rendez-vous)</option><option value="soi"' + (k === 'soi' ? ' selected' : '') + '>Détonation · soirée</option><option value="tou"' + (k === 'tou' ? ' selected' : '') + '>Détonation · mini-tournoi</option></select>')
+    + champ('', 'Activité', '<select id="ag-type"' + (e ? ' disabled' : '') + '><option value="ext"' + (k === 'ext' ? ' selected' : '') + '>Opérations · Extraction (rendez-vous)</option><option value="soi"' + (k === 'soi' ? ' selected' : '') + '>Détonation · soirée</option><option value="tou"' + (k === 'tou' ? ' selected' : '') + '>Détonation · mini-tournoi</option><option value="ren"' + (k === 'ren' ? ' selected' : '') + '>Rencontres · en vrai</option></select>')
     + champ('', 'Titre', '<input id="ag-titre" type="text" maxlength="100" value="' + esc(e ? e.titre : '') + '">')
     + '<div class="grid-f">' + champ('', 'Date', '<input id="ag-date" type="date" value="' + esc(loc.slice(0, 10)) + '">') + champ('', '<span id="ag-lab-h">Heure</span>', '<input id="ag-heure" type="time" value="' + esc(loc.slice(11, 16)) + '">') + '</div>'
-    + champ('', 'Rendez-vous : combien de minutes avant ? (facultatif)', '<input id="ag-rdv" type="number" inputmode="numeric" min="0" max="240" value="' + esc(e && e.rdv_min != null ? String(e.rdv_min) : (e ? '' : '10')) + '">')
-    + champ('', '<span id="ag-lab-c">Carte</span> (facultatif)', '<input id="ag-carte" type="text" maxlength="100" value="' + esc(e && e.carte ? e.carte : '') + '">')
-    + champ('', 'Paramètres (facultatif)', '<input id="ag-param" type="text" maxlength="100" value="' + esc(e && e.parametres ? e.parametres : '') + '" placeholder="Exemple : difficulté, mode, règles">')
+    + champ('ag-p-jeu', 'Rendez-vous : combien de minutes avant ? (facultatif)', '<input id="ag-rdv" type="number" inputmode="numeric" min="0" max="240" value="' + esc(e && e.rdv_min != null ? String(e.rdv_min) : (e ? '' : '10')) + '">')
+    + champ('ag-p-jeu', '<span id="ag-lab-c">Carte</span> (facultatif)', '<input id="ag-carte" type="text" maxlength="100" value="' + esc(e && e.carte ? e.carte : '') + '">')
+    + champ('ag-p-jeu', 'Paramètres (facultatif)', '<input id="ag-param" type="text" maxlength="100" value="' + esc(e && e.parametres ? e.parametres : '') + '" placeholder="Exemple : difficulté, mode, règles">')
     + champ('ag-p-taille', '<span id="ag-lab-t">Joueurs par squad</span>', '<input id="ag-taille" type="number" inputmode="numeric" min="1" max="10" value="' + esc(e && e.taille_equipe ? String(e.taille_equipe) : '3') + '">')
+    + champ('ag-p-ren', 'Lieu (visible par tous)', '<input id="ag-lieu" type="text" maxlength="100" value="' + esc(e && e.lieu ? e.lieu : '') + '" placeholder="Exemple : Antananarivo, Analakely">')
+    + champ('ag-p-ren', 'Adresse exacte (montrée aux inscrits seulement, facultatif)', '<input id="ag-adresse" type="text" maxlength="100" value="' + esc(e && e.adresse ? e.adresse : '') + '">')
+    + champ('ag-p-ren', 'Participation', '<input id="ag-part" type="text" maxlength="100" value="' + esc(e ? (e.participation || '') : 'Gratuit') + '" placeholder="Exemple : Gratuit, ou 5 000 Ar">')
+    + champ('ag-p-ren', 'Nombre de places (facultatif : vide = sans limite)', '<input id="ag-places-r" type="number" inputmode="numeric" min="2" max="500" value="' + esc(e && e.type === 'rencontre' && e.places ? String(e.places) : '') + '">')
     + champ('ag-p-tou', 'Nombre d’équipes au plus', '<input id="ag-places" type="number" inputmode="numeric" min="2" max="64" value="' + esc(e && e.places ? String(e.places) : '8') + '">')
     + champ('ag-p-tou', 'Format', '<input id="ag-format" type="text" maxlength="100" value="' + esc(e && e.format ? e.format : 'Élimination directe') + '" placeholder="Exemple : élimination directe, BO1">')
     + '<label class="coche"><input type="checkbox" id="ag-insc"' + (!e || e.inscriptions ? ' checked' : '') + '><span>Inscriptions sur le site</span></label>'
@@ -4896,12 +4912,14 @@ function agVueForm(id) {
 function agMajForm() {
   const t = v('ag-type'); if (!t) return;
   $$('.ag-p-tou').forEach(x => { x.hidden = t !== 'tou'; });
-  const ta = $('.ag-p-taille'); if (ta) ta.hidden = t === 'soi';
+  $$('.ag-p-ren').forEach(x => { x.hidden = t !== 'ren'; });
+  $$('.ag-p-jeu').forEach(x => { x.hidden = t === 'ren'; });
+  const ta = $('.ag-p-taille'); if (ta) ta.hidden = t === 'soi' || t === 'ren';
   const fi = $('.ag-p-insc'), ins = $('#ag-insc'); if (fi && ins) fi.hidden = !ins.checked;
   $('#ag-lab-h').textContent = t === 'ext' ? 'Heure du lancement du matchmaking' : 'Heure du début';
   $('#ag-lab-t').textContent = t === 'tou' ? 'Joueurs par équipe' : 'Joueurs par squad';
   $('#ag-lab-c').textContent = t === 'tou' ? 'Cartes' : 'Carte';
-  const ti = $('#ag-titre'); if (ti) ti.placeholder = t === 'ext' ? 'Rendez-vous Extraction' : t === 'soi' ? 'Soirée Détonation' : 'Mini-tournoi 5 contre 5';
+  const ti = $('#ag-titre'); if (ti) ti.placeholder = t === 'ext' ? 'Rendez-vous Extraction' : t === 'soi' ? 'Soirée Détonation' : t === 'ren' ? 'Fête de fin d’année DFMM' : 'Mini-tournoi 5 contre 5';
 }
 document.addEventListener('change', e => { if (e.target.id === 'ag-type' || e.target.id === 'ag-insc') agMajForm(); });
 // « À venir » de l'accueil : les 3 prochains événements de l'agenda.
@@ -4961,21 +4979,23 @@ ACTIONS['ag-enregistrer'] = async b => {
   const err = $('#ag-err'); err.textContent = '';
   const k = v('ag-type'), ty = AG_TYPES[k], id = b.dataset.id ? Number(b.dataset.id) : null;
   const d = v('ag-date'), hh = v('ag-heure'), fd = v('ag-fin-d'), fh = v('ag-fin-h'), ins = $('#ag-insc').checked;
-  const nb = x => x === '' ? null : Number(x), taille = nb(v('ag-taille')), places = nb(v('ag-places')), rdv = nb(v('ag-rdv'));
+  const nb = x => x === '' ? null : Number(x), ren = k === 'ren', taille = nb(v('ag-taille')), places = nb(v(ren ? 'ag-places-r' : 'ag-places')), rdv = ren ? null : nb(v('ag-rdv'));
   const faux = t => { err.textContent = t; };
   if (!ty) return faux('Choisis l’activité.');
   if (!v('ag-titre')) return faux('Le titre est obligatoire.');
   if (!d || !hh) return faux('Date et heure obligatoires.');
   if (rdv != null && !(rdv >= 0 && rdv <= 240)) return faux('Rendez-vous : entre 0 et 240 minutes avant.');
-  if (k !== 'soi' && !(taille >= 1 && taille <= 10)) return faux('Joueurs par ' + (k === 'tou' ? 'équipe' : 'squad') + ' : entre 1 et 10.');
+  if (k !== 'soi' && !ren && !(taille >= 1 && taille <= 10)) return faux('Joueurs par ' + (k === 'tou' ? 'équipe' : 'squad') + ' : entre 1 et 10.');
   if (k === 'tou' && !(places >= 2 && places <= 64)) return faux('Nombre d’équipes : entre 2 et 64.');
+  if (ren && places != null && !(Number.isInteger(places) && places >= 2 && places <= 500)) return faux('Nombre de places : entre 2 et 500, ou vide pour sans limite.');
   if (ins && (fd || fh) && !(fd && fh)) return faux('Fin des inscriptions : remplis la date et l’heure, ou aucune des deux.');
   const debut = locISO(d + 'T' + hh), fin = ins && fd && fh ? locISO(fd + 'T' + fh) : null;
   if (!debut) return faux('Date ou heure invalide.');
   if (fin && new Date(fin) > new Date(debut)) return faux('La fin des inscriptions doit être avant le début.');
   if (!id && new Date(debut).getTime() < Date.now()) return faux('Cette date est déjà passée.');
-  const row = { titre: v('ag-titre'), debut, rdv_min: rdv, carte: v('ag-carte') || null, parametres: v('ag-param') || null, description: v('ag-desc') || null,
-    taille_equipe: k === 'soi' ? null : taille, places: k === 'tou' ? places : null, format: k === 'tou' ? (v('ag-format') || null) : null, inscriptions: ins, inscription_fin: fin };
+  const row = { titre: v('ag-titre'), debut, rdv_min: rdv, carte: ren ? null : v('ag-carte') || null, parametres: ren ? null : v('ag-param') || null, description: v('ag-desc') || null,
+    lieu: ren ? v('ag-lieu') || null : null, adresse: ren ? v('ag-adresse') || null : null, participation: ren ? v('ag-part') || null : null,
+    taille_equipe: k === 'soi' || ren ? null : taille, places: k === 'tou' || ren ? places : null, format: k === 'tou' ? (v('ag-format') || null) : null, inscriptions: ins, inscription_fin: fin };
   if (!id) { row.activite = ty[0]; row.type = ty[1]; } else row.modifie_le = new Date().toISOString();
   b.disabled = true;
   const q = id ? SB.from('agenda_evenements').update(row).eq('id', id).select('id').single() : SB.from('agenda_evenements').insert(row).select('id').single();

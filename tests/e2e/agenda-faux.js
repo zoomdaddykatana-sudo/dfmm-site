@@ -1,4 +1,4 @@
-// Imitation en mémoire des fonctions de l'agenda (migration 0035), pour tests/e2e/agenda.e2e.js.
+// Imitation en mémoire des fonctions de l'agenda (migrations 0035 et 0042 : rencontres), pour tests/e2e/agenda.e2e.js.
 // Rôle imité (stockage du navigateur) : « faux-visiteur » (personne), « faux-membre » (membre actif, window.FAUX_MOI),
 // rien (Katana, administrateur). Chargé après equipe-faux.js : ajoute ses fonctions à window.FAUX_RPC. Aucune donnée réelle.
 (function () {
@@ -46,7 +46,9 @@
         evenements: T('agenda_evenements').filter(e => new Date(e.debut).getTime() > t - 7 * 86400000 && (!e.retire_le || adm))
           .sort((a, b) => a.debut.localeCompare(b.debut)).map(e => {
             const ins = T('agenda_inscrits').filter(i => i.evenement_id === e.id), mi = ins.find(i => i.membre_id === m);
+            const voitAdresse = adm || !!mi;   // adresse exacte d'une rencontre : Katana et les inscrits seulement
             return Object.assign({}, e, { inscriptions: e.inscriptions !== false, ouvert: ouvert(e), nb_inscrits: ins.length, moi_inscrit: !!mi, mon_equipe: mi ? mi.equipe_id : null,
+              lieu: e.lieu || null, participation: e.participation || null, adresse: voitAdresse ? e.adresse || null : null, adresse_cachee: !!e.adresse && !voitAdresse,
               equipes: T('agenda_equipes').filter(q => q.evenement_id === e.id).map(q => ({ id: q.id, nom: q.nom, chef_moi: q.chef_id === m,
                 membres: ins.filter(i => i.equipe_id === q.id).map(i => ({ nom_gamer: nomM(i.membre_id).nom_gamer, matricule: nomM(i.membre_id).matricule, chef: i.membre_id === q.chef_id })) })),
               sans_equipe: ins.filter(i => !i.equipe_id).length,
@@ -57,7 +59,10 @@
     },
     agenda_participer: p => {
       const m = membre(), e = evtOuvert(p.p_evt);
-      if (p.p_oui) { exiger(e.type !== 'tournoi', 'Tournoi : inscrivez une équipe ou rejoignez-en une.'); if (!T('agenda_inscrits').some(i => i.evenement_id === e.id && i.membre_id === m)) DB.agenda_inscrits.push({ evenement_id: e.id, membre_id: m, equipe_id: null }); }
+      if (p.p_oui) { exiger(e.type !== 'tournoi', 'Tournoi : inscrivez une équipe ou rejoignez-en une.');
+        const deja = T('agenda_inscrits').some(i => i.evenement_id === e.id && i.membre_id === m);
+        exiger(deja || !e.places || T('agenda_inscrits').filter(i => i.evenement_id === e.id).length < e.places, 'C’est complet (' + e.places + ' places).');
+        if (!T('agenda_inscrits').some(i => i.evenement_id === e.id && i.membre_id === m)) DB.agenda_inscrits.push({ evenement_id: e.id, membre_id: m, equipe_id: null }); }
       else { depart(e.id, m); DB.agenda_inscrits = T('agenda_inscrits').filter(i => !(i.evenement_id === e.id && i.membre_id === m)); }
       return null;
     },

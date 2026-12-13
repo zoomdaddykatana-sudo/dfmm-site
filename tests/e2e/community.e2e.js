@@ -60,11 +60,12 @@ srv.listen(PORT, async () => {
       const t = await vue(p, 'accueil');
       contient(t, ['Jouer ensemble, à Madagascar', 'toute la vie de DFMM au même endroit', 'Rejoindre DFMM', 'Voir les activités']);
     });
-    await etape('Accueil : « Nos activités » avec les 5 activités (Rencontres marquées « Bientôt » ; depuis l’étape 3, Extraction et Détonation mènent à l’agenda)', async () => {
+    await etape('Accueil : « Nos activités » avec les 5 activités (depuis l’étape 5, plus aucune « Bientôt » : Extraction, Détonation et Rencontres mènent à l’agenda)', async () => {
       const t = await vue(p, 'accueil');
       contient(t, ['Nos activités', 'Tout voir', 'LEAGUE UV', 'Équipe nationale', 'Extraction', 'Détonation', 'Rencontres']);
       const nb = await p.$$eval('section[data-view="accueil"] .act-carte', l => l.length); if (nb !== 5) throw new Error(nb + ' cartes');
-      const bt = await p.$$eval('section[data-view="accueil"] .act-bientot', l => l.length); if (bt !== 1) throw new Error(bt + ' « Bientôt »');
+      const bt = await p.$$eval('section[data-view="accueil"] .act-bientot', l => l.length); if (bt !== 0) throw new Error(bt + ' « Bientôt »');
+      if (!(await p.$('section[data-view="accueil"] a.act-carte[href="#agenda-f-rencontre"]'))) throw new Error('carte Rencontres sans lien');
     });
     await etape('Accueil : le rendez-vous LEAGUE UV reste là ; « Comment ça marche » et les distinctions ont quitté l’accueil', async () => {
       const t = await vue(p, 'accueil');
@@ -80,7 +81,7 @@ srv.listen(PORT, async () => {
     await etape('« Tout voir » ouvre la page Activités : 5 cartes, saison affichée sur la LEAGUE UV', async () => {
       if (!(await p.evaluate(() => location.hash === '#activites'))) throw new Error('adresse ' + await p.evaluate(() => location.hash));
       const t = await vue(p, 'activites');
-      contient(t, ['Activités', 'LEAGUE UV', 'Saison Aurora', 'Équipe nationale', 'Opérations · Extraction', 'Détonation', 'Rencontres', 'Bientôt']);
+      contient(t, ['Activités', 'LEAGUE UV', 'Saison Aurora', 'Équipe nationale', 'Opérations · Extraction', 'Détonation', 'Rencontres', 'En vrai']);
       await cap(p, 'community-2-activites-telephone');
     });
     await p.click('section[data-view="activites"] a[href="#league-uv"]'); await p.waitForTimeout(900);
