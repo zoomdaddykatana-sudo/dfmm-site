@@ -4,7 +4,7 @@
 -- relié à SA connexion administrateur (pas de deuxième adresse e-mail).
 --
 -- À exécuter UNE fois dans Supabase : SQL Editor > New query > coller > Run.
--- AVANT : remplacer seulement les 2 textes « TAPEZ_ICI_… » ci-dessous (entre les apostrophes).
+-- AVANT : remplacer seulement les 3 textes « TAPEZ_ICI_… » ci-dessous (entre les apostrophes).
 -- Ne jamais enregistrer ce fichier avec vos vraies valeurs dans le dépôt ni les mettre dans un chat.
 --
 -- Ce que fait le script (tout ou rien : à la moindre erreur, rien n'est gardé) :
@@ -21,11 +21,12 @@ do $$
 declare
   v_uid      text := 'TAPEZ_ICI_VOTRE_UID';             -- votre UID Delta Force (chiffres)
   v_facebook text := 'TAPEZ_ICI_VOTRE_LIEN_FACEBOOK';   -- lien de votre profil Facebook
-  v_pseudo   text := 'DaddyKatana';                      -- pseudo actuel dans le jeu
+  v_pseudo   text := 'TAPEZ_ICI_VOTRE_PSEUDO';          -- pseudo actuel dans le jeu
   v_admin uuid; v_email text; v_fb text; v_fbid text; v_nom text; v_id bigint; v_mat integer;
   n_actifs integer; v_debut text;
 begin
   -- ---------- 1. Contrôles ----------
+  if v_pseudo like 'TAPEZ_ICI%' or btrim(v_pseudo) = '' then raise exception 'Remplacez TAPEZ_ICI_VOTRE_PSEUDO par votre pseudo du jeu.'; end if;
   if (select count(*) from public.admins) <> 1 then raise exception 'Il faut exactement 1 administrateur.'; end if;
   select a.user_id into v_admin from public.admins a;
   select lower(btrim(u.email)) into v_email from auth.users u where u.id = v_admin;

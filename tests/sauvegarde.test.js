@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const racine = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(racine, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(racine, 'js', 'app.js'), 'utf8');   // code de l'application (sorti de index.html le 13/12/2026)
 const liste = html.match(/const TABLES_SAUVEGARDE = \[([^\]]*)\]/);
 const sauvegardees = liste ? [...liste[1].matchAll(/'([a-z_]+)'/g)].map(m => m[1]) : [];
 

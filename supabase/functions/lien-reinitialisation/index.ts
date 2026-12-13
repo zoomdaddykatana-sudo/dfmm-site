@@ -5,7 +5,9 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.117.3';
 
 const entetes = {
-  'Access-Control-Allow-Origin': '*',
+  // Seul le site peut appeler cette fonction depuis un navigateur (audit de décembre 2026, n° 17).
+  'Access-Control-Allow-Origin': 'https://zoomdaddykatana-sudo.github.io',
+  'Vary': 'Origin',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Content-Type': 'application/json; charset=utf-8',
 };

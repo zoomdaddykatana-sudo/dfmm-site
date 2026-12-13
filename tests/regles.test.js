@@ -352,6 +352,13 @@ test('alertes de performance : seuils réglables, jamais bloquantes', () => {
 test('heure de Madagascar : un envoi enregistré par le serveur à 13:05 UTC est 16:05 à Madagascar', () => {
   assert.equal(L.versLocal('2026-11-21T13:05:00Z'), '2026-11-21T16:05');
 });
+test('« maintenant » à l’heure de Madagascar, quel que soit le fuseau de l’appareil (audit n° 9)', () => {
+  // Samedi 21/11/2026 à 13:05 UTC = 16:05 à Madagascar : la coupure de 16 h est passée, même sur un appareil réglé ailleurs.
+  assert.equal(L.nowStr(new Date('2026-11-21T13:05:00Z')), '2026-11-21T16:05');
+  // Passage de minuit : 22:30 UTC = 01:30 le lendemain à Madagascar.
+  assert.equal(L.nowStr(new Date('2026-11-21T22:30:00Z')), '2026-11-22T01:30');
+  assert.match(L.nowStr(), /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+});
 
 // ---------- Lot 3B : concordance des captures d'un match libre ----------
 test('Concordance : captures identiques, puis écarts de carte, de statistique et de joueur', () => {

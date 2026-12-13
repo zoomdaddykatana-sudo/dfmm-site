@@ -63,9 +63,9 @@ var L = (function () {
 
   // ---------- Dates (heure de Madagascar, chaînes AAAA-MM-JJTHH:MM) ----------
   function pad(n) { return String(n).padStart(2, '0'); }
+  // « Maintenant » toujours à l'heure de Madagascar, quel que soit le fuseau de l'appareil (audit de décembre 2026, n° 9).
   function nowStr(d) {
-    d = d || new Date();
-    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    return versLocal((d || new Date()).toISOString());
   }
   // Instant du serveur (ex. 2026-11-21T13:05:00Z) → heure de Madagascar « AAAA-MM-JJTHH:MM ».
   function versLocal(iso) {

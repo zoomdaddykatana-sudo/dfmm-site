@@ -87,7 +87,7 @@ Toujours faire cette étape, sauf si la lecture n'est pas lisible.
   - les joueurs, chacun : « [émoji] [pseudo] — [TITRE] » puis ses phrases ;
   - fin : un mot d'encouragement pour tous les participants (« GG à tous… »), puis « La LEAGUE UV est indépendante de l'éditeur du jeu. », le lien https://zoomdaddykatana-sudo.github.io/dfmm-site/ et « #LeagueUV ».
 - Si le texte parle du classement et qu'il n'est pas définitif : écrire « PROVISOIRE ».
-- Si Katana (DaddyKatana, DFMM-6, hors concours) est retenu, le signaler : ses distinctions sont relues par une deuxième personne avant publication.
+- Si Katana (DFMM-6, hors concours ; son pseudo du jeu est dans la compétence installée, jamais dans le dépôt) est retenu, le signaler : ses distinctions sont relues par une deuxième personne avant publication.
 
 **Contrôles avant de rendre le texte** (les écrire en une ligne avec ✅) :
 - Chaque joueur n'apparaît qu'une fois.
