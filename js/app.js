@@ -1015,6 +1015,26 @@ async function erreurFonction(data, error, defaut) {
 function blocCodeMessenger(code) {
   return '<div class="panel" style="margin:12px 0"><h3>Dernière étape : votre code Messenger</h3><p>Envoyez ce code en message privé à la ' + lienPageDfmm() + ', <b>depuis le compte Facebook que vous avez indiqué</b> :</p><p style="font-size:1.6em;letter-spacing:.12em"><b>' + esc(code) + '</b></p><p class="small">1. Touchez le bouton ci-dessous : la page DFMM s’ouvre (dans l’application Facebook si elle est installée).<br>2. Touchez « Message » (ou « Envoyer un message »).<br>3. Collez ou tapez le code, puis envoyez.</p><div class="row-btns">' + lienPageDfmm('Ouvrir la page DFMM', 'btn') + '</div><p class="mute small">Katana vérifie que le code vient bien de ce compte avant d’approuver votre inscription. Vous retrouverez ce code dans « Mon compte ».</p></div>';
 }
+// Code de confirmation par e-mail (migration 0044, choix de Katana du 13/12/2026) : bloc de « Mon compte »
+// pour une inscription en attente. Rien n'apparaît tant que le réglage « code_email_actif » est à non.
+async function afficherCodeEmail(erreur) {
+  const z = $('#cm-code-email'); if (!z || !SB) return;
+  const { data: e, error } = await SB.rpc('etat_code_email');
+  if (!z.isConnected) return;
+  if (error || !e || (!e.actif && !e.confirme_le)) { z.innerHTML = ''; return; }
+  if (e.confirme_le) { z.innerHTML = note('✓ Ton adresse e-mail est confirmée (' + dateLoc(e.confirme_le) + ').'); return; }
+  const enCours = e.code_envoye && !e.expire && e.essais_restants > 0;
+  z.innerHTML = '<div class="panel" style="margin:12px 0"><h3>Confirme ton adresse e-mail</h3>'
+    + '<p>' + (enCours ? 'Un code à 6 chiffres t’a été envoyé par e-mail (regarde aussi dans les spams). Tape-le ici :'
+      : e.code_envoye && e.expire ? 'Ton code a expiré : demande un nouveau code.'
+      : e.code_envoye ? 'Trop d’essais avec ce code : demande un nouveau code.'
+      : 'Demande ton code : il arrive par e-mail.') + '</p>'
+    + (enCours ? '<label class="lab" for="cm-code-email-v">Code reçu par e-mail</label><input id="cm-code-email-v" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" style="max-width:10em;letter-spacing:.12em">' : '')
+    + '<p class="err" id="cm-code-email-err">' + esc(erreur || '') + '</p>'
+    + '<div class="row-btns">' + (enCours ? '<button class="btn" type="button" data-act="moi-code-email">Confirmer</button>' : '')
+    + (e.envois_restants > 0 ? '<button class="btn ghost" type="button" data-act="moi-code-email-renvoi">' + (e.code_envoye ? 'Renvoyer le code' : 'Recevoir le code') + '</button>' : '') + '</div>'
+    + '<p class="mute small">' + (enCours ? 'Essais restants : ' + e.essais_restants + '. ' : '') + (e.envois_restants > 0 ? 'Envois encore possibles sur 24 heures : ' + e.envois_restants + '.' : 'Plus d’envoi possible pour le moment : réessaie dans 24 heures.') + ' Katana voit si ton adresse est confirmée.</p></div>';
+}
 // Délai de traitement annoncé aux joueurs (réglage « delai_traitement_h », migration 0019 ; 0 ou absent = rien).
 function delaiTraitement() { const h = Number(PARAM.delai_traitement_h); return Number.isFinite(h) && h > 0 ? 'jusqu’à ' + h + ' h' : ''; }
 async function soumettreInscription(e) {
@@ -1041,6 +1061,8 @@ async function soumettreInscription(e) {
     oublierBrouillon('inscription');
     $('#ins-zone').innerHTML = note('Inscription envoyée. Katana vérifie chaque inscription à la main' + (delaiTraitement() ? ' : comptez ' + delaiTraitement() + ' après l’envoi de votre code Messenger' : '') + '. Vous pouvez déjà vous connecter avec votre e-mail et votre mot de passe pour suivre son état.')
       + (data.code_messenger ? blocCodeMessenger(data.code_messenger) : '')
+      + (data.code_email === 'envoye' ? note('Un code de confirmation a été envoyé à votre adresse e-mail (regardez aussi dans les spams). Connectez-vous, puis tapez-le dans « Mon compte ».')
+        : data.code_email === 'echec' || data.code_email === 'limite' ? note('Le code de confirmation par e-mail n’a pas pu partir : vous pourrez le redemander dans « Mon compte ».', 'a') : '')
       + (data.ecart_pseudo ? note('Le pseudo lu sur votre profil de jeu est « ' + esc(data.pseudo_retenu) + ' » : c’est celui-ci qui est enregistré. Katana va vérifier.', 'a') : '')
       + '<a class="btn" href="#compte">Me connecter</a>';
     window.scrollTo(0, 0);
@@ -1115,6 +1137,7 @@ function htmlMonDossier(m) {
   if (etat[0]) h += note(etat[0], etat[1]);
   const codeM = (un(m.membres_prives) || {}).code_messenger;
   if (codeM && (m.statut === 'en_attente' || m.statut === 'precisions')) h += blocCodeMessenger(codeM);
+  if (!ADMIN && (m.statut === 'en_attente' || m.statut === 'precisions')) h += '<div id="cm-code-email"></div>';
   if (ADMIN) h += '<p class="mute small">Compte administrateur : les démarches (2e compte, compte actif, pseudo, retrait), les messages à Katana et l’effacement des données ne sont pas proposés ici.</p>';
   // Colonne 1 : matchs libres, messagerie, demandes, décisions et convocations.
   let c1 = carteCm('Mes matchs libres', '<div id="mes-matchs-libres" class="cm-corps"></div>' + (ADMIN ? '' : ligneCm('href="#compte-messages"', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg> Messagerie avec Katana', '', '<span id="cm-msg-n"></span>')), '', 'coins');
@@ -1173,7 +1196,7 @@ async function chargerMonDossier() {
   if (sous === 'messages') { z.innerHTML = ADMIN ? note('Compte administrateur : pas de messagerie avec toi-même.') : '<div id="mes-messages" class="panel"></div>'; afficherMesMessages(); return; }
   if (sous === 'dispos') { z.innerHTML = ''; z.hidden = true; return; }
   z.innerHTML = htmlMonDossier(m);
-  afficherMesSanctions(); afficherMesConvocations(); afficherMesMatchsLibres(); majCarteCompte();
+  afficherMesSanctions(); afficherMesConvocations(); afficherMesMatchsLibres(); majCarteCompte(); afficherCodeEmail();
 }
 // Pastilles de la page Mon compte : messages de Katana non lus, état des disponibilités, suspension en cours.
 async function majCarteCompte() {
@@ -1403,6 +1426,26 @@ async function chargerVolsever() {
 }
 ACTIONS['moi-pseudo'] = () => moiPseudo();
 ACTIONS['moi-effacement'] = () => moiEffacement();
+ACTIONS['moi-code-email'] = async (el) => {
+  const v = $('#cm-code-email-v'), er = $('#cm-code-email-err'); if (!v || !SB) return;
+  const code = v.value.replace(/\s/g, '');
+  if (!/^\d{6}$/.test(code)) { if (er) er.textContent = 'Le code a 6 chiffres.'; return; }
+  if (el) el.disabled = true;
+  const { data, error } = await SB.rpc('confirmer_code_email', { p_code: code });
+  if (el) el.disabled = false;
+  if (error) { if (er) er.textContent = erreurRpc(error); return; }
+  if (data === 'ok' || data === 'deja') { toast('Adresse e-mail confirmée.'); afficherCodeEmail(); return; }
+  afficherCodeEmail({ faux: 'Code incorrect. Vérifie le dernier e-mail reçu.', expire: 'Ce code a expiré : demande un nouveau code.',
+    trop_essais: 'Trop d’essais : demande un nouveau code.', sans_code: 'Aucun code en cours : demande un nouveau code.' }[data] || 'Confirmation impossible pour le moment.');
+};
+ACTIONS['moi-code-email-renvoi'] = async (el) => {
+  if (!SB) return;
+  if (el) el.disabled = true;
+  const { data, error } = await SB.functions.invoke('code-email', { body: {} });
+  if (error || !data || !data.ok) { afficherCodeEmail(await erreurFonction(data, error, 'L’e-mail n’a pas pu partir. Réessaie dans quelques minutes.')); return; }
+  toast(data.deja ? 'Ton adresse e-mail est déjà confirmée.' : 'Code envoyé : regarde ta boîte e-mail (et les spams).');
+  afficherCodeEmail();
+};
 ACTIONS['dem-effacer'] = b => effacerDemande(b);
 
 /* ----- Administration : inscriptions ----- */
@@ -1444,6 +1487,8 @@ function verifsInscription(c) {
   const nomE = { ok: 'domaine existant, qui reçoit des e-mails', non_verifie: '<span class="err">domaine non vérifié</span> (services DNS muets au moment de l’inscription)' };
   const mail = !em ? '<span class="mute">non vérifié</span>' : (nomE[em.resultat] || esc(em.resultat));
   return '<h3 style="margin-top:12px">Vérifications automatiques</h3><dl class="kv"><dt>UID (volsever)</dt><dd>' + uid + (reverif ? ' ' + reverif : '') + '<div id="rv-' + id + '" class="err" role="alert"></div></dd><dt>E-mail</dt><dd>' + mail + '</dd>'
+    + (p.email_confirme_le ? '<dt>Code par e-mail</dt><dd><b>Adresse confirmée</b> <span class="mute small">· ' + esc(dateLoc(p.email_confirme_le)) + '</span></dd>'
+      : PARAM.code_email_actif === true ? '<dt>Code par e-mail</dt><dd><span class="err">Adresse pas encore confirmée</span></dd>' : '')
     + (p.code_messenger ? '<dt>Code Messenger attendu</dt><dd><b style="letter-spacing:.08em">' + esc(p.code_messenger) + '</b></dd>' : '') + '</dl>';
 }
 async function reverifierInscription(b) {

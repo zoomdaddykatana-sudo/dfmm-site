@@ -1,0 +1,56 @@
+# Installer l'envoi du code de confirmation par e-mail (Katana)
+
+Le code part de **ton Gmail** (choix du 13/12/2026), par un petit script Google. Rien ne part tant que le réglage
+« Inscription : envoyer un code de confirmation par e-mail » est à **non** (Administration > Paramètres > Site).
+Le script ne peut envoyer **que** le message du code : personne ne peut s'en servir pour écrire autre chose.
+Limite de Google : 100 e-mails par jour depuis un Gmail gratuit.
+
+Fais les étapes sur un **ordinateur**, connecté au Gmail qui doit envoyer les codes.
+
+## Étape 1 : créer le script
+
+1. Ouvre https://script.google.com, puis clique **Nouveau projet**.
+   Résultat : un éditeur s'ouvre avec un fichier `Code.gs` qui contient `function myFunction() {}`.
+2. Clique sur le titre « Projet sans titre » en haut et écris **LEAGUE UV - code e-mail**, puis **Renommer**.
+3. Efface tout le contenu de `Code.gs`, puis colle tout le contenu du fichier
+   [`outils/envoi-code-email.gs`](envoi-code-email.gs) du dépôt (bouton « Copy raw file » sur GitHub).
+4. Clique l'icône **Enregistrer** (disquette).
+
+## Étape 2 : créer le mot de passe partagé
+
+1. En haut, dans la liste des fonctions, choisis **creerMotDePasse**, puis clique **Exécuter**.
+2. Google demande une autorisation : **Examiner les autorisations** > choisis ton compte >
+   « Google n'a pas validé cette application » : **Paramètres avancés** > **Accéder à LEAGUE UV - code e-mail (non sécurisé)** > **Autoriser**.
+   (C'est normal : c'est ton propre script.)
+3. En bas, le **Journal d'exécution** affiche : « Mot de passe à copier dans Supabase … : » suivi d'une longue suite de lettres et de chiffres.
+   Copie cette suite. **Ne l'envoie à personne, ni dans le chat.**
+
+## Étape 3 : essai d'envoi
+
+1. Choisis la fonction **essai**, puis **Exécuter** (accepte l'autorisation d'envoyer des e-mails si elle est demandée).
+2. Résultat : dans ta boîte Gmail, un message « LEAGUE UV — ton code de confirmation (essai) » avec le code 123456.
+
+## Étape 4 : mettre le script en ligne
+
+1. En haut à droite : **Déployer** > **Nouveau déploiement**.
+2. Clique la roue dentée à côté de « Sélectionner le type » > **Application Web**.
+3. Remplis : Description **code e-mail** ; Exécuter en tant que **Moi** ; Qui peut accéder **Tout le monde**.
+4. Clique **Déployer**, puis copie l'**URL de l'application Web** (elle commence par `https://script.google.com/macros/s/` et finit par `/exec`).
+
+## Étape 5 : ranger les deux secrets dans Supabase
+
+1. Ouvre https://supabase.com/dashboard, projet DFMM > **Edge Functions** (menu de gauche) > **Secrets**.
+2. Ajoute :
+   - Nom `GMAIL_SCRIPT_URL`, valeur : l'URL de l'étape 4.
+   - Nom `GMAIL_SCRIPT_SECRET`, valeur : le mot de passe de l'étape 2.
+3. Clique **Save**. Résultat : les deux noms apparaissent dans la liste (les valeurs restent cachées).
+
+## Étape 6 : prévenir Claude
+
+Écris à Claude Code : « script et secrets du code e-mail en place ». Claude fera un essai avec un faux membre,
+puis mettra le réglage à **oui** (seulement après ta validation des textes du règlement).
+
+## Si un jour tu changes le script
+
+Après une modification : **Déployer** > **Gérer les déploiements** > crayon > Version **Nouvelle version** > **Déployer**
+(l'URL ne change pas). Si tu relances `creerMotDePasse`, recopie le nouveau mot de passe dans `GMAIL_SCRIPT_SECRET`.
