@@ -1715,15 +1715,18 @@ function ligneJS(l) {
 }
 // Heure d'envoi contrôlée : la première capture valable sans retard accepté ; si toutes ont un retard accepté
 // par Katana (échec technique prouvé), le délai ne bloque plus.
+// envoi_cap : la première capture valable, retard accepté ou non ; elle sert à la coupure du classement
+// (un retard accepté ne fait pas sortir le match du classement).
 const capValable = x => x.statut !== 'refusee' && x.statut !== 'ecartee' && x.statut !== 'annulee';
 function envoiDepuis(caps) {
   const ok = (caps || []).filter(capValable), sans = ok.filter(x => !x.exception).map(x => x.envoyee_le).sort();
-  return { envoi: sans.length ? isoLoc(sans[0]) : '', delai_exception: !!ok.length && !sans.length };
+  const toutes = ok.map(x => x.envoyee_le).filter(Boolean).sort();
+  return { envoi: sans.length ? isoLoc(sans[0]) : '', envoi_cap: toutes.length ? isoLoc(toutes[0]) : '', delai_exception: !!ok.length && !sans.length };
 }
 function matchJS(m) {
   const e = envoiDepuis(m.captures);
   return { id: 'M-' + m.id, dbid: m.id, saison_id: m.saison_id, type: m.type === 'libre' ? 'Libre' : 'Katana', creneau_id: m.creneau_id || null, demarrage: !!m.demarrage, carte: m.carte || '', mode: m.mode || '', notes: m.notes || '',
-    fin: isoLoc(m.fin), debut_annonce: isoLoc(m.debut_annonce), jour_id: m.jour_id || null, envoi: e.envoi, delai_exception: e.delai_exception, statut: ST_MATCH[m.statut] || m.statut, statut_db: m.statut, motif: m.motif || '', valide_le: isoLoc(m.valide_le), seuil_pct: m.seuil_membres_pct ?? null, attente_decide_le: isoLoc(m.attente_decide_le),
+    fin: isoLoc(m.fin), debut_annonce: isoLoc(m.debut_annonce), jour_id: m.jour_id || null, envoi: e.envoi, envoi_cap: e.envoi_cap, delai_exception: e.delai_exception, statut: ST_MATCH[m.statut] || m.statut, statut_db: m.statut, motif: m.motif || '', valide_le: isoLoc(m.valide_le), seuil_pct: m.seuil_membres_pct ?? null, attente_decide_le: isoLoc(m.attente_decide_le),
     captures: (m.captures || []).filter(capValable).map(x => x.id), exceptions: (CX && CX.exceptions && CX.exceptions[m.id]) || {},
     lignes: (m.match_lignes || []).slice().sort((x, y) => x.rang - y.rang).map(ligneJS) };
 }
