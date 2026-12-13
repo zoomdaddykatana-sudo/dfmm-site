@@ -85,5 +85,5 @@ jobs:
               *) option="" ;;
             esac
             echo "== $f ($([ -n "$option" ] && echo 'Verify JWT désactivé' || echo 'Verify JWT activé'))"
-            supabase functions deploy "$f" --project-ref "$PROJET" --use-api $option
+            supabase functions deploy "$f" --project-ref "$PROJET" --use-api --yes $option
           done
