@@ -1568,10 +1568,11 @@ async function chargerStockage() {
   if (error || !data) { z.textContent = 'Lecture impossible : ' + (error ? erreurRpc(error) : 'réponse vide') + '.'; return; }
   STOCKAGE = data;
   const d = data.dossiers || {}, p = d.profils || { fichiers: 0, octets: 0 }, c = d.captures || { fichiers: 0, octets: 0 };
-  const total = Number(p.octets) + Number(c.octets), pct = total / 1073741824 * 100, orph = data.orphelins || [];
+  const a = d.affiches || { fichiers: 0, octets: 0 };
+  const total = Number(p.octets) + Number(c.octets) + Number(a.octets), pct = total / 1073741824 * 100, orph = data.orphelins || [];
   z.innerHTML = '<p>Place utilisée : <b>' + tailleTxt(total) + '</b> sur 1 Go (' + (pct < 1 ? 'moins de 1' : Math.round(pct)) + ' %)' + (pct >= 80 ? ' · <span class="err">bientôt plein</span>' : '') + '</p>'
-    + '<p>Captures de match : ' + c.fichiers + ' fichier(s), ' + tailleTxt(c.octets) + ' · Captures de profil : ' + p.fichiers + ' fichier(s), ' + tailleTxt(p.octets) + '</p>'
-    + (orph.length ? '<p>Fichiers orphelins (envoyés il y a plus d’une heure, utilisés par aucun match ni aucune demande) : <b>' + orph.length + '</b> (' + tailleTxt(orph.reduce((n, x) => n + Number(x.octets || 0), 0)) + ')</p><div class="row-btns"><button class="btn ghost" type="button" data-act="st-orphelins">Supprimer les fichiers orphelins</button></div>'
+    + '<p>Captures de match : ' + c.fichiers + ' fichier(s), ' + tailleTxt(c.octets) + ' · Captures de profil : ' + p.fichiers + ' fichier(s), ' + tailleTxt(p.octets) + ' · Affiches des rencontres : ' + a.fichiers + ' fichier(s), ' + tailleTxt(a.octets) + '</p>'
+    + (orph.length ? '<p>Fichiers orphelins (envoyés il y a plus d’une heure, utilisés par aucun match, aucune demande ni aucun événement) : <b>' + orph.length + '</b> (' + tailleTxt(orph.reduce((n, x) => n + Number(x.octets || 0), 0)) + ')</p><div class="row-btns"><button class="btn ghost" type="button" data-act="st-orphelins">Supprimer les fichiers orphelins</button></div>'
       : '<p>Aucun fichier orphelin.</p>');
 }
 ACTIONS['alertes-vues'] = async b => {
@@ -1584,9 +1585,9 @@ ACTIONS['alertes-vues'] = async b => {
 };
 ACTIONS['st-orphelins'] = async b => {
   const orph = (STOCKAGE && STOCKAGE.orphelins) || []; if (!orph.length) return;
-  if (!confirm('Supprimer définitivement ' + orph.length + ' fichier(s) orphelin(s) ? Ils ne sont utilisés par aucun match ni aucune demande.')) return;
+  if (!confirm('Supprimer définitivement ' + orph.length + ' fichier(s) orphelin(s) ? Ils ne sont utilisés par aucun match, aucune demande ni aucun événement.')) return;
   b.disabled = true; let n = 0, err = '';
-  for (const dossier of ['captures', 'profils']) {
+  for (const dossier of ['captures', 'profils', 'affiches']) {
     const noms = orph.filter(x => x.dossier === dossier).map(x => x.nom); if (!noms.length) continue;
     const r = await SB.storage.from(dossier).remove(noms);
     if (r.error) err = r.error.message; else n += (r.data || []).length;
@@ -4697,12 +4698,14 @@ document.addEventListener('input', e => {
    Agenda commun : matchs de la LEAGUE UV, matchs libres et événements de la communauté (membres connectés, fonction
    prochains_evenements, inchangée), rendez-vous Extraction et soirées ou mini-tournois Détonation (agenda_public, visible
    par tous), matchs de l'équipe nationale (equipe_publique). Katana seul publie les événements Extraction et Détonation.
-   Étape 5 (migration 0042) : Rencontres en vrai (lieu, adresse exacte montrée aux inscrits seulement, participation, places). */
+   Étape 5 (migration 0042) : Rencontres en vrai (lieu, adresse exacte montrée aux inscrits seulement, participation, places).
+   Migration 0043 : affiche ou photo du lieu d'une rencontre (espace public « affiches », envoi par Katana seul). */
 const AG = { pub: null, evt: null, eq: null, prom: null, err: '', lu: 0 };
 const AG_ACT = { extraction: 'Opérations · Extraction', detonation: 'Détonation', rencontre: 'Rencontres' };
 const AG_TAG = { extraction: 'Extraction', detonation: 'Détonation', rencontre: 'Rencontre' };
 const AG_TYPES = { ext: ['extraction', 'rendez_vous'], soi: ['detonation', 'soiree'], tou: ['detonation', 'tournoi'], ren: ['rencontre', 'rencontre'] };
 const AG_FILTRES = [['tout', 'Tout'], ['ligue', 'LEAGUE UV'], ['extraction', 'Extraction'], ['detonation', 'Détonation'], ['equipe', 'Équipe nat.'], ['rencontre', 'Rencontres'], ['communaute', 'Communauté']];
+const agAffiche = nom => nom && SB ? SB.storage.from('affiches').getPublicUrl(nom).data.publicUrl : '';
 const agEvt = id => ((AG.pub && AG.pub.evenements) || []).find(e => String(e.id) === String(id));
 const agHeure = iso => { const l = isoLoc(iso); return l ? l.slice(11, 16) : '—'; };
 const agJourTitre = d => fD(d).replace(/ \d{4}$/, '').replace(/^./, c => c.toUpperCase());
@@ -4794,6 +4797,7 @@ function agVueEvt(id) {
   const quand = eqQuand(e.debut), rdv = e.rdv_min ? ouvertureTxt(e.debut, e.rdv_min) : '';
   let h = '<div class="eq-tete">' + eqTag(AG_ACT[e.activite]) + (e.retire_le ? ' ' + eqTag('Annulé', 'r') : '') + '<h1 class="eq-h1">' + esc(e.titre) + '</h1><p class="mute">'
     + (ext ? esc(quand.replace(/ · .*$/, '')) + ' · lancement du matchmaking à <b style="color:var(--ink)">' + esc(eqHeure(e.debut)) + ' pile</b>' : esc(quand) + (tou && e.format ? ' · ' + esc(e.format) : '')) + '</p></div><div class="eq-col">';
+  if (ren && e.affiche) h += '<img class="ag-affiche" src="' + esc(agAffiche(e.affiche)) + '" alt="Affiche de « ' + esc(e.titre) + ' »" loading="lazy">';
   if (e.retire_le) h += note('Cet événement est annulé' + (e.motif_retrait ? ' : ' + esc(e.motif_retrait) : '') + '. Les inscrits ont été prévenus.', 'r');
   const cases = [];
   if (tou) cases.push(agCase('Équipes', esc((e.equipes || []).length + ' sur ' + e.places)), agCase('Format', esc(e.format || '—')), agCase('Joueurs par équipe', esc(String(e.taille_equipe))));
@@ -4899,6 +4903,9 @@ function agVueForm(id) {
     + champ('ag-p-taille', '<span id="ag-lab-t">Joueurs par squad</span>', '<input id="ag-taille" type="number" inputmode="numeric" min="1" max="10" value="' + esc(e && e.taille_equipe ? String(e.taille_equipe) : '3') + '">')
     + champ('ag-p-ren', 'Lieu (visible par tous)', '<input id="ag-lieu" type="text" maxlength="100" value="' + esc(e && e.lieu ? e.lieu : '') + '" placeholder="Exemple : Antananarivo, Analakely">')
     + champ('ag-p-ren', 'Adresse exacte (montrée aux inscrits seulement, facultatif)', '<input id="ag-adresse" type="text" maxlength="100" value="' + esc(e && e.adresse ? e.adresse : '') + '">')
+    + '<div class="ag-p-ren"><label class="lab" for="ag-affiche">Affiche ou photo du lieu (facultatif)</label>'
+      + (e && e.affiche ? '<img class="ag-affiche-mini" src="' + esc(agAffiche(e.affiche)) + '" alt="Affiche actuelle"><label class="coche"><input type="checkbox" id="ag-affiche-retirer"><span>Retirer l’affiche</span></label>' : '')
+      + '<input id="ag-affiche" type="file" accept="image/*"><p class="mute small" style="margin:4px 0 0">Visible par tout le monde, visiteurs compris : évite une photo qui montre l’adresse exacte. Image réduite avant l’envoi.</p></div>'
     + champ('ag-p-ren', 'Participation', '<input id="ag-part" type="text" maxlength="100" value="' + esc(e ? (e.participation || '') : 'Gratuit') + '" placeholder="Exemple : Gratuit, ou 5 000 Ar">')
     + champ('ag-p-ren', 'Nombre de places (facultatif : vide = sans limite)', '<input id="ag-places-r" type="number" inputmode="numeric" min="2" max="500" value="' + esc(e && e.type === 'rencontre' && e.places ? String(e.places) : '') + '">')
     + champ('ag-p-tou', 'Nombre d’équipes au plus', '<input id="ag-places" type="number" inputmode="numeric" min="2" max="64" value="' + esc(e && e.places ? String(e.places) : '8') + '">')
@@ -4993,15 +5000,30 @@ ACTIONS['ag-enregistrer'] = async b => {
   if (!debut) return faux('Date ou heure invalide.');
   if (fin && new Date(fin) > new Date(debut)) return faux('La fin des inscriptions doit être avant le début.');
   if (!id && new Date(debut).getTime() < Date.now()) return faux('Cette date est déjà passée.');
+  const fic = ren && $('#ag-affiche') && $('#ag-affiche').files[0], retirer = ren && $('#ag-affiche-retirer') && $('#ag-affiche-retirer').checked;
+  if (fic && !/^image\//.test(fic.type)) return faux('L’affiche doit être une image.');
   const row = { titre: v('ag-titre'), debut, rdv_min: rdv, carte: ren ? null : v('ag-carte') || null, parametres: ren ? null : v('ag-param') || null, description: v('ag-desc') || null,
     lieu: ren ? v('ag-lieu') || null : null, adresse: ren ? v('ag-adresse') || null : null, participation: ren ? v('ag-part') || null : null,
     taille_equipe: k === 'soi' || ren ? null : taille, places: k === 'tou' || ren ? places : null, format: k === 'tou' ? (v('ag-format') || null) : null, inscriptions: ins, inscription_fin: fin };
   if (!id) { row.activite = ty[0]; row.type = ty[1]; } else row.modifie_le = new Date().toISOString();
   b.disabled = true;
+  // Affiche (migration 0043) : envoyée avant l'enregistrement ; l'ancienne est supprimée seulement après.
+  const ancienne = id && agEvt(id) ? agEvt(id).affiche || null : null; let nouvelle = null;
+  if (fic) {
+    try {
+      const img = await reduireImage(fic, 1280, 0.82);
+      if (img.size > 2097152) { b.disabled = false; return faux('Image trop lourde même réduite (2 Mo au plus).'); }
+      nouvelle = 'e-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+      const up = await SB.storage.from('affiches').upload(nouvelle, img, { contentType: 'image/jpeg' });
+      if (up.error) { b.disabled = false; return faux('Envoi de l’affiche impossible : ' + up.error.message); }
+    } catch (x) { b.disabled = false; return faux('Image illisible : choisis une photo JPEG ou PNG.'); }
+  }
+  if (ren && (nouvelle || retirer)) row.affiche = nouvelle;
   const q = id ? SB.from('agenda_evenements').update(row).eq('id', id).select('id').single() : SB.from('agenda_evenements').insert(row).select('id').single();
   const { data, error } = await q;
   b.disabled = false;
-  if (error) return faux(erreurRpc(error));
+  if (error) { if (nouvelle) SB.storage.from('affiches').remove([nouvelle]); return faux(erreurRpc(error)); }
+  if (ancienne && 'affiche' in row && row.affiche !== ancienne) SB.storage.from('affiches').remove([ancienne]);
   toast(id ? 'Événement modifié.' : 'Événement publié dans l’agenda.');
   AG.pub = null; location.hash = '#agenda-e-' + (id || data.id);
 };

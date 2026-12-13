@@ -289,7 +289,12 @@
     },
     from: t => new Q(t),
     rpc: async (n, p) => { window.APPELS = (window.APPELS || []).concat([[n, p]]); const f = (window.FAUX_RPC && window.FAUX_RPC[n]) || RPC[n]; try { return { data: f ? f(p || {}) : null, error: null }; } catch (e) { return { data: null, error: { message: e.message } }; } },
-    storage: { from: () => ({ remove: async () => ({ data: [], error: null }), upload: async () => ({ data: {}, error: null }), createSignedUrl: async () => ({ data: { signedUrl: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' } }) }) },
+    // Fichiers envoyés ou supprimés notés dans window.FAUX_FICHIERS (dossier, nom, action) ; aucune image gardée.
+    storage: { from: d => ({
+      remove: async noms => { (window.FAUX_FICHIERS = window.FAUX_FICHIERS || []).push(...noms.map(n => ({ dossier: d, nom: n, action: 'supprime' }))); return { data: noms.map(n => ({ name: n })), error: null }; },
+      upload: async (nom, f) => { (window.FAUX_FICHIERS = window.FAUX_FICHIERS || []).push({ dossier: d, nom, action: 'envoye', octets: f && f.size }); return { data: {}, error: null }; },
+      getPublicUrl: () => ({ data: { publicUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=' } }),
+      createSignedUrl: async () => ({ data: { signedUrl: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' } }) }) },
     functions: { invoke: async (n, o) => { window.APPELS = (window.APPELS || []).concat([['fonction:' + n, o && o.body]]); return window.FAUX_INVOKE ? window.FAUX_INVOKE(n, o) : { data: null, error: null }; } }
   };
   window.supabase = { createClient: () => client };
