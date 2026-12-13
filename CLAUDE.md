@@ -85,6 +85,7 @@ Ordre de priorité en cas de contradiction : **base Supabase et site → ce CLAU
 - Connecteur Supabase : `​` arrive transformé en vrai caractère ; comparer une fonction installée par `md5(prosrc)`.
 - Effacer un fichier en SQL : `set_config('storage.allow_delete_query', 'true', true)` juste avant (dans un test seulement).
 - Registre protégé par `registre_sans_modification` : pour supprimer un match d'essai, suivre la procédure de l'annexe de `docs/HISTORIQUE.md` (chercher « registre_sans_modification »).
+- Service worker (`sw.js`) : il redemande toujours au site si un fichier a changé (`cache: 'no-cache'`, 13/12/2026) ; sans cela, un changement restait invisible jusqu'à 10 minutes (cache de GitHub Pages). Changer `VERSION` à chaque PR qui touche le site.
 - Pas de `backdrop-filter` sur l'en-tête collant sur téléphone (fait sortir le menu du bas). Les `ACTIONS[...]` s'ajoutent après `const ACTIONS = {`.
 
 ## 6. Prochaine étape et à surveiller
