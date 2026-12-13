@@ -2,8 +2,8 @@
    Règle simple et sûre : on demande toujours d'abord au réseau ; la copie
    n'est utilisée que hors connexion. Seuls les fichiers du site sont gardés :
    jamais les échanges avec Supabase ni les données. */
-const VERSION = 'dfmm-rappels-1';
-const FICHIERS = ['./', './index.html', './config.js', './js/regles.js', './manifest.webmanifest',
+const VERSION = 'dfmm-csp-1';
+const FICHIERS = ['./', './index.html', './config.js', './js/regles.js', './js/app.js', './manifest.webmanifest',
   './icons/icone-192.png', './icons/icone-512.png', './icons/apple-touch-icon.png', './icons/badge-96.png'];
 
 self.addEventListener('install', e => {

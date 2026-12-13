@@ -51,9 +51,11 @@ srv.listen(PORT, async () => {
     const c = await b.newContext(Object.assign({ acceptDownloads: true }, opts));
     await c.addInitScript(([moi, prep, membre]) => {
       if (membre) localStorage.setItem('faux-membre', '1'); window.FAUX_MOI = moi; let v;
+      // Fonction préparée tout de suite (avant la règle CSP de la page, qui interdit de fabriquer du code plus tard).
+      const fPrep = prep ? new Function('x', prep) : null;
       Object.defineProperty(window, 'FAUSSE_BASE', { configurable: true, get: () => v, set: x => {
         if (moi) x.membres.find(m => m.id === moi).user_id = 'admin-faux';
-        if (prep) (new Function('x', prep))(x); v = x; } });
+        if (fPrep) fPrep(x); v = x; } });
     }, [moi, prep || '', membre]);
     // Captures d'écran : en-tête non collant, sinon il se répète au milieu des captures d'une carte.
     await c.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.top{position:static!important}'; document.head.appendChild(st); }));
