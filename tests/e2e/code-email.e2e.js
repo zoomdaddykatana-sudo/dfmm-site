@@ -73,6 +73,11 @@ srv.listen(PORT, async () => {
     return { c, p };
   }
   const cap = async (p, nom) => p.screenshot({ path: path.join(CAPTURES, nom + '.png'), fullPage: true });
+  const textesVisibles = p => p.evaluate(() => {
+    const vis = e => !e.hidden;   // le site pose ou retire « hidden » selon le réglage (chapitres repliés ou non)
+    const si = [...document.querySelectorAll('[data-si="code_email_actif"]')], sinon = [...document.querySelectorAll('[data-sinon="code_email_actif"]')];
+    return { si: si.length, siVus: si.filter(vis).length, sinon: sinon.length, sinonVus: sinon.filter(vis).length };
+  });
   const texte = async (p, sel) => ((await p.textContent(sel)) || '').replace(/\s+/g, ' ');
   try {
     // ---------- Envoi éteint : rien ne change ----------
@@ -84,6 +89,19 @@ srv.listen(PORT, async () => {
       const t = await texte(p, '#mon-dossier');
       if (t.indexOf('UV-ABC234') < 0) throw new Error('code Messenger absent : ' + t.slice(0, 300));
       if (t.indexOf('Confirme ton adresse e-mail') >= 0) throw new Error('bloc e-mail affiché alors que l’envoi est éteint');
+    });
+    await etape('Envoi éteint : règlement et Processus inchangés (« aucun e-mail envoyé aux joueurs »)', async () => {
+      await p.goto(URL0 + 'eteint.html#reglement'); await p.waitForTimeout(900);
+      const v = await textesVisibles(p);
+      if (v.si !== 5 || v.siVus !== 0 || v.sinon !== 1 || v.sinonVus !== 1) throw new Error(JSON.stringify(v));
+      if ((await texte(p, '#r-donnees')).indexOf('aucun e-mail envoyé aux joueurs') < 0) throw new Error('ancien texte absent');
+    });
+    await etape('Case d’acceptation : « gérer DFMM Community et ses activités », case LEAGUE UV gardée', async () => {
+      await c.addInitScript(() => localStorage.setItem('faux-visiteur', '1'));
+      const p2 = await c.newPage(); await p2.goto(URL0 + 'eteint.html#inscription'); await p2.waitForTimeout(1200);
+      const t = ((await p2.textContent('#ins-zone')) || '').replace(/\s+/g, ' ');
+      if (t.indexOf('gérer DFMM Community et ses activités') < 0 || t.indexOf('règlement de la LEAGUE UV') < 0) throw new Error(t.slice(-600));
+      await p2.close();
     });
     await c.close();
 
@@ -97,6 +115,16 @@ srv.listen(PORT, async () => {
       const ordre = await p.evaluate(() => { const m = [...document.querySelectorAll('#mon-dossier h3')].find(h => /code Messenger/.test(h.textContent)); return m && (m.compareDocumentPosition(document.getElementById('cm-code-email')) & Node.DOCUMENT_POSITION_FOLLOWING); });
       if (!ordre) throw new Error('le bloc e-mail n’est pas sous le code Messenger');
       await cap(p, 'code-email-1-mon-compte');
+    });
+    await etape('Envoi allumé : textes validés affichés dans le règlement et Processus, ancienne phrase cachée', async () => {
+      await p.goto(URL0 + '#reglement'); await p.waitForTimeout(900);
+      const v = await textesVisibles(p);
+      if (v.siVus !== 5 || v.sinonVus !== 0) throw new Error('règlement : ' + JSON.stringify(v));
+      const t = await texte(p, '#r-donnees');
+      if (t.indexOf('Un seul e-mail peut vous être envoyé') < 0 || t.indexOf('Code de confirmation par e-mail') < 0) throw new Error(t.slice(0, 300));
+      await p.goto(URL0 + '#processus'); await p.waitForTimeout(900);
+      if ((await texte(p, 'main')).indexOf('adresse e-mail confirmée par le code reçu') < 0) throw new Error('Processus sans le nouveau contrôle');
+      await p.goto(URL0 + '#compte'); await p.waitForTimeout(1200);
     });
     await etape('Code de 5 chiffres : refusé sur place, rien n’est envoyé à la base', async () => {
       await p.fill('#cm-code-email-v', '12345'); await p.click('[data-act="moi-code-email"]'); await p.waitForTimeout(300);
