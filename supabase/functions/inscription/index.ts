@@ -9,6 +9,8 @@
 // Limites (migration 0015) : inscriptions par heure (« inscriptions_max_heure ») et longueur des textes.
 // Limite par connexion (migration 0018, choix de Katana du 23/11/2026) : « inscriptions_max_heure_ip » par adresse IP ;
 // seule une empreinte (SHA-256) de l'adresse part dans la base, jamais l'adresse elle-même.
+// Code de confirmation par e-mail (migration 0044, choix de Katana du 13/12/2026) : envoyé APRÈS la création de la
+// candidature (réglage « code_email_actif »), par le script Google de Katana ; un envoi raté n'annule jamais l'inscription.
 import { createClient } from 'npm:@supabase/supabase-js@2.117.3';
 
 // DEBUT-AIDES (JavaScript simple, testé automatiquement par tests/inscription.test.js)
@@ -229,6 +231,33 @@ async function appelerVolsever(sb: any, uid: string, P: Record<string, unknown>)
   return { ...r, appel: a ? a.id : null };
 }
 
+// ----- Code de confirmation par e-mail (même envoi que la fonction « code-email ») -----
+// Renvoie « envoye », « echec » ou le refus de la base (inactif, sans_dossier, statut, deja_confirme, limite).
+async function envoyerCodeEmail(sb: ReturnType<typeof createClient>, userId: string): Promise<string> {
+  const { data: r, error } = await sb.rpc('preparer_code_email', { p_user: userId });
+  if (error) { console.error('code e-mail : préparation', error.message); return 'echec'; }
+  if (!r || r.resultat !== 'ok') return String(r?.resultat || 'echec');
+  const adresse = Deno.env.get('GMAIL_SCRIPT_URL') ?? '', secret = Deno.env.get('GMAIL_SCRIPT_SECRET') ?? '';
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(adresse) || !secret) {
+    console.error('code e-mail : secrets GMAIL_SCRIPT_URL ou GMAIL_SCRIPT_SECRET absents ou invalides');
+    return 'echec';
+  }
+  const ctrl = new AbortController();
+  const minuteur = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    const rep = await fetch(adresse, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctrl.signal, redirect: 'follow',
+      body: JSON.stringify({ secret, a: r.email, nom: r.nom_gamer, code: r.code, heures: r.validite_h }),
+    });
+    const j = await rep.json().catch(() => null);
+    if (j && j.ok === true) return 'envoye';
+    console.error('code e-mail : refus du script', j && j.erreur ? j.erreur : 'HTTP ' + rep.status);
+  } catch (e) {
+    console.error('code e-mail : envoi', e instanceof Error ? e.message : String(e));
+  } finally { clearTimeout(minuteur); }
+  return 'echec';
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: entetes });
   if (req.method !== 'POST') return reponse({ erreur: 'Méthode non autorisée.' }, 405);
@@ -328,7 +357,11 @@ Deno.serve(async (req) => {
       verifications, code_messenger: code, appel_volsever: vs.appel,
     } });
     if (ei) throw new ErreurVisible(/DOUBLON_(UID|INSCRIPTION)/.test(ei.message) ? MESSAGE_DOUBLON : MESSAGE_PLUS_TARD, ei.message);
-    return reponse({ ok: true, code_messenger: code, pseudo_retenu: pseudoRetenu, ecart_pseudo: !!vs.pseudo && vs.pseudo !== pseudoTape });
+    // 7. Code de confirmation par e-mail (migration 0044) : la candidature est créée, un échec ici ne l'annule pas.
+    const userCree = userId; userId = ''; chemin = '';
+    let codeEmail = 'echec';
+    try { codeEmail = await envoyerCodeEmail(sb, userCree); } catch (e) { console.error('code e-mail :', e instanceof Error ? e.message : String(e)); }
+    return reponse({ ok: true, code_messenger: code, pseudo_retenu: pseudoRetenu, ecart_pseudo: !!vs.pseudo && vs.pseudo !== pseudoTape, code_email: codeEmail });
   } catch (e) {
     // Annulation : rien ne reste à moitié créé.
     if (chemin) await sb.storage.from('profils').remove([chemin]).catch(() => {});

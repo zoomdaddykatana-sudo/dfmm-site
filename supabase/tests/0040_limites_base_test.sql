@@ -42,6 +42,7 @@ update public.saisons set active = false where active;
 insert into public.saisons (nom, debut, fin, active, statut) values ('Test 0040 en cours', current_date - 10, current_date + 40, true, 'en_cours');
 
 -- ---------- 1. Réglages et minimum ----------
+-- (Les 3 réglages du code e-mail, migration 0044, ont aussi un minimum : ils sont mis de côté ici.)
 do $$
 declare n int; r text;
 begin
@@ -51,7 +52,7 @@ begin
   select count(*) into n from public.parametres where minimum = 1
    and cle in ('agenda_conservation_jours', 'discussions_conservation_jours', 'periodicite_jours', 'longueur_max_court', 'longueur_max_long');
   insert into resultats (test, ok, detail) values ('Minimum 1 sur 5 réglages', n = 5
-    and (select count(*) from public.parametres where minimum is not null) = 5, n || ' réglage(s)');
+    and (select count(*) from public.parametres where minimum is not null and cle not like 'code\_email\_%') = 5, n || ' réglage(s)');
   r := pg_temp.essai($q$update public.parametres set valeur = '0' where cle = 'agenda_conservation_jours'$q$);
   insert into resultats (test, ok, detail) values ('Conservation de l''agenda à 0 : refusée', r like '%1 au moins%', r);
   r := pg_temp.essai($q$update public.parametres set valeur = '0' where cle = 'discussions_conservation_jours'$q$);
