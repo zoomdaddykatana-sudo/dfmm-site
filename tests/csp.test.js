@@ -44,7 +44,7 @@ test('aucun gestionnaire d’événement écrit dans le HTML (onclick=…) ni li
 
 test('les scripts du site sont chargés dans l’ordre et gardés par le service worker', () => {
   const locaux = [...html.matchAll(/<script src="([^"]+)"/g)].map(x => x[1]).filter(s => !/^https?:/.test(s));
-  assert.deepEqual(locaux, ['config.js', 'js/regles.js', 'js/app.js']);
+  assert.deepEqual(locaux, ['config.js', 'js/regles.js', 'js/recherche.js', 'js/app.js']);
   for (const f of locaux) assert.ok(sw.includes("'./" + f + "'"), f + ' absent de sw.js');
 });
 
