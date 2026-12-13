@@ -201,6 +201,12 @@ test('coupure selon l’heure d’envoi : 15:59 compte, 16:00 passe au suivant ;
   assert.equal(L.matchDansClassement(match(16, 8, { type: 'Libre', fin: '2026-11-21T15:55', envoi: '2026-11-21T16:00' }), SAISON, opts), false);
   assert.equal(L.matchDansClassement(match(16, 8, { type: 'Katana', fin: '2026-11-21T16:30', envoi: '2026-11-21T16:35' }), SAISON, opts), true);
 });
+test('retard de capture accepté : le match reste au classement, coupure selon l’heure réelle de la capture', () => {
+  const opts = { coupure: '2026-12-12T16:00' };
+  assert.equal(L.matchDansClassement(match(16, 8, { type: 'Libre', fin: '2026-12-04T21:07', envoi: '', envoi_cap: '2026-12-04T22:27', delai_exception: true }), SAISON, opts), true);
+  assert.equal(L.matchDansClassement(match(16, 8, { type: 'Libre', fin: '2026-12-12T15:30', envoi: '', envoi_cap: '2026-12-12T16:20', delai_exception: true }), SAISON, opts), false);
+  assert.equal(L.matchDansClassement(match(16, 8, { type: 'Libre', envoi: '', envoi_cap: '' }), SAISON, opts), false);
+});
 test('match en attente tranché après la coupure, ou ligne identifiée après : classement suivant', () => {
   const opts = { coupure: '2026-11-21T16:00' };
   assert.equal(L.matchDansClassement(match(16, 8, { type: 'Libre', envoi: '2026-11-21T15:00', attente_decide_le: '2026-11-21T17:00' }), SAISON, opts), false);

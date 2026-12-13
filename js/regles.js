@@ -425,7 +425,8 @@ var L = (function () {
     var lim = opts.limiteDecisions || opts.coupure;
     if (m.attente_decide_le && lim && !(m.attente_decide_le < lim)) return false; // tranché après la coupure → suivant
     if (m.type === 'Katana' || m.demarrage) return true;                             // exempté de la coupure de 16 h
-    var envoi = validDT(m.envoi) ? m.envoi : null;
+    // Retard de capture accepté par Katana : m.envoi est vide, on prend l'heure de la première capture valable.
+    var envoi = validDT(m.envoi) ? m.envoi : (validDT(m.envoi_cap) ? m.envoi_cap : null);
     return !opts.coupure || (envoi !== null && envoi < opts.coupure);
   }
   function ligneDansClassement(l, m, ctx, opts) {
