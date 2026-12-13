@@ -295,7 +295,7 @@ const DEM = {
     { k: 'origine_mg', lab: 'Je suis de nationalité ou d’origine malgache.', t: 'check', req: 1, court: 'Nationalité ou origine malgache' },
     { k: 'acc_dfmm', lab: 'J’ai lu et j’accepte le règlement de la communauté DFMM.', t: 'check', req: 1, court: 'Règlement DFMM accepté' },
     { k: 'acc_uv', lab: 'J’ai lu et j’accepte le règlement de la LEAGUE UV.', t: 'check', req: 1, court: 'Règlement LEAGUE UV accepté' },
-    { k: 'acc_donnees', lab: 'J’accepte que mes informations servent à gérer la communauté et la ligue.', t: 'check', req: 1, court: 'Traitement des données accepté',
+    { k: 'acc_donnees', lab: 'J’accepte que mes informations servent à gérer DFMM Community et ses activités.', t: 'check', req: 1, court: 'Traitement des données accepté',
       apres: '<p class="small"><a href="#reglement" data-act="voir-donnees">Lire « Données personnelles »</a> : ce qui est gardé, pourquoi, qui peut le voir, combien de temps, et comment demander l’effacement.</p>' },
     { k: 'acc_approbation', lab: 'Je comprends que mon inscription doit être approuvée par l’organisation.', t: 'check', req: 1, court: 'Approbation comprise' }
   ], verif: x => x.comprend_mg === 'Non' ? 'Comprendre le malgache est un critère essentiel : cette inscription ne pourrait pas être acceptée.' : (x.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email) ? 'Adresse e-mail invalide.' : (x.uid && !L.uidValide(x.uid) ? 'UID invalide : il ne contient que des chiffres (de 5 à 25).' : '')) }
@@ -726,6 +726,9 @@ async function chargerParametres() {
 // Textes publics qui citent un réglage (par exemple le seuil de membres confirmés) : valeur réelle de la base.
 function afficherParamsTextes() {
   document.querySelectorAll('[data-param]').forEach(e => { const v = PARAM[e.dataset.param]; if (v !== undefined && v !== null) e.textContent = String(v); });
+  // Textes validés qui ne valent que si un réglage oui/non est à oui (data-si) ou à non (data-sinon) : code e-mail, migration 0044.
+  document.querySelectorAll('[data-si]').forEach(e => { e.hidden = PARAM[e.dataset.si] !== true; });
+  document.querySelectorAll('[data-sinon]').forEach(e => { e.hidden = PARAM[e.dataset.sinon] === true; });
   document.querySelectorAll('[data-cartes-indispo]').forEach(e => { const t = texteCartesIndispo(); e.textContent = t ? ' ' + t : ''; });
   majBoutonDon();
   const pct = Number(PARAM.seuil_membres_pct);
