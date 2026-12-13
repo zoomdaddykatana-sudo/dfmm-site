@@ -996,6 +996,136 @@ const ACTIONS = {
 };
 Object.keys(ACT_MB).forEach(k => { ACTIONS['mb-' + k] = b => ACT_MB[k](b.dataset.id); });
 
+/* ---------------- Recherche rapide (demande de Katana du 09/12/2026) ----------------
+   Loupe dans l’en-tête (ou Ctrl+K, ou « / » sur ordinateur) : on écrit quelques lettres, même avec des fautes
+   (« cal », « calandrier », « anuler match »), et on va directement à la bonne page. Rien n’est lu dans la base :
+   la liste ne contient que les pages et réglages que la personne connectée peut déjà ouvrir. */
+const SYN_TAB = {
+  inscriptions: 'approuver refuser nouveau joueur nouveaux membres code messenger uv dossier',
+  demandes: 'deuxieme compte second compte changement pseudo retrait effacement',
+  membres: 'joueur joueurs fiche matricule dfmm statut hors concours liste suspendu',
+  disponibilites: 'sondage horaires heures dispo disponibilite quand jouer',
+  acces: 'mot de passe oublie mdp reinitialiser lien volsever connexion',
+  calendrier: 'annuler match date reporter report carte rotation code salle mercredi samedi katana heure 16h',
+  creneaux: 'match libre matchs libres annuler declares organisateur supprimer captures',
+  matchs: 'valider validation capture captures lecture claude saisir resultat resultats editeur exception verifier',
+  litiges: 'litige convocation en attente contestation 48h',
+  sanctions: 'sanction avertissement suspension suspendre exclure contester',
+  classements: 'publier classement provisoire final coupure verifier pseudos',
+  statistiques: 'stats chiffres moyenne meilleurs joueurs',
+  lots: 'titres lots distinctions laureats recompenses pass deluxe',
+  cagnotte: 'dons don mvola confirmer sms argent',
+  messages: 'message messagerie ecrire repondre conversation',
+  actualites: 'annonce annonces news actualite',
+  saison: 'saison aurora dates fin debut',
+  parametres: 'reglages reglage options configuration',
+  cartes: 'carte cartes indisponible bug jouable craque ascension faille',
+  sauvegarde: 'backup drive telecharger json semaine',
+  journal: 'historique qui a fait quoi'
+};
+// Tâches courantes de Katana : une phrase qui mène au bon onglet.
+const TACHES_ADM = [
+  ['Annuler un match de Katana', 'calendrier', 'annuler date mercredi samedi'],
+  ['Reporter un match de Katana', 'calendrier', 'reporter report carte manquante'],
+  ['Code et mot de passe de la salle', 'calendrier', 'code salle mdp'],
+  ['Annuler un match libre', 'creneaux', 'annuler libre'],
+  ['Valider un match', 'matchs', 'valider captures lecture'],
+  ['Approuver une inscription', 'inscriptions', 'approuver nouveau joueur'],
+  ['Mot de passe oublié d’un joueur', 'acces', 'mdp lien reinitialiser'],
+  ['Publier le classement', 'classements', 'publier provisoire final'],
+  ['Confirmer un don', 'cagnotte', 'don mvola sms'],
+  ['Faire la sauvegarde de la semaine', 'sauvegarde', 'sauvegarde drive'],
+  ['Écrire à un joueur', 'messages', 'message ecrire'],
+  ['Sanctionner un joueur', 'sanctions', 'avertissement suspension']
+];
+function entreesRecherche() {
+  const E = [], co = !!SESSION, aj = (titre, chemin, mots, cible, poids) => E.push(Object.assign({ titre, chemin, mots, poids: poids || 0 }, cible));
+  aj('Accueil', 'Site', 'debut page principale', { hash: '#accueil' });
+  aj('Classements', 'Site', 'classement rang provisoire final most best haavk gti', { hash: '#classements' });
+  aj('Événements', 'Site', 'prochains matchs calendrier rotation carte date heure agenda match libre', { hash: '#evenements' });
+  // Pages de DFMM Community (ajoutées après le 09/12/2026).
+  aj('Activités', 'Site', 'activite activites community dfmm', { hash: '#activites' });
+  aj('LEAGUE UV', 'Site', 'league uv ligue competition', { hash: '#league-uv' });
+  if (!$('#nav-agenda').hidden) aj('Agenda', 'Site', 'agenda evenement evenements tournoi squad extraction detonation inscription', { hash: '#agenda' });
+  if (!$('#nav-discussions').hidden) aj('Discussions', 'Site', 'discussion discussions chat groupe message messages', { hash: '#discussions' });
+  aj('Équipe nationale', 'Site', 'equipe nationale selection match 7g', { hash: '#equipe' });
+  aj('Joueurs de l’équipe nationale', 'Équipe nationale', 'joueurs equipe fiches', { hash: '#equipe-joueurs' });
+  aj('Rejoindre l’équipe nationale', 'Équipe nationale', 'rejoindre criteres entrer equipe', { hash: '#equipe-rejoindre' });
+  if (!$('#nav-cagnotte').hidden) aj('Cagnotte', 'Site', 'don dons mvola lots pass deluxe argent', { hash: '#cagnotte' });
+  aj('Règlement', 'Site', 'regles regle chapitres', { hash: '#reglement' });
+  aj('Processus', 'Site', 'comment ca marche etapes qui fait quoi', { hash: '#processus' });
+  $$('#toc button[data-goto]').forEach(b => aj(b.textContent.replace(/^\s*\d+\.?\s*/, '').replace(/\s+/g, ' ').trim(), 'Règlement', 'chapitre', { chap: b.dataset.goto }, -4));
+  if (!co) {
+    aj('Se connecter', 'Mon compte', 'connexion login mot de passe compte', { hash: '#compte' });
+    aj('S’inscrire', 'Site', 'inscription inscrire rejoindre creer compte', { hash: '#inscription' });
+  } else {
+    aj('Mon compte', 'Site', 'profil moi compte', { hash: '#compte' });
+    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire katana message', notifs: 'alertes cloche notification', infos: 'profil pseudo uid donnees informations' }[k] || '', { hash: '#compte-' + k }));
+  }
+  if (ADMIN) {
+    aj('Tableau de bord', 'Administration', 'admin accueil a faire rappels', { hash: '#admin' }, 2);
+    ADM_GRP.forEach(g => aj(g.t, 'Administration › rubrique', g.tabs.map(libTab).join(' '), { hash: '#admin-r-' + g.k }));
+    TABS.filter(t => TABS_ACTIFS.indexOf(t[0]) >= 0).forEach(([k, lib]) => aj(lib, 'Administration › ' + grpDe(k).t, ((ADM_TAB_INFO[k] || [])[1] || '') + ' ' + (SYN_TAB[k] || ''), { hash: '#admin-' + k, sous: (ADM_TAB_INFO[k] || [])[1] || '' }, 3));
+    TACHES_ADM.forEach(([t, k, m]) => aj(t, 'Administration › ' + grpDe(k).t + ' › ' + libTab(k), m, { hash: '#admin-' + k }, 1));
+    PARAMS.filter(p => p.cle !== 'cartes_indisponibles_motif').forEach(p => aj(p.libelle || p.cle, 'Paramètres › ' + (p.section || ''), String(p.cle).replace(/_/g, ' ') + ' reglage parametre', p.cle === 'cartes_indisponibles' ? { hash: '#admin-cartes' } : { hash: '#admin-parametres', param: p.cle }, -2));
+  }
+  return E;
+}
+const CH = { E: [], res: [], sel: 0 };
+const SUGG_ADM = ['Tableau de bord', 'Calendrier', 'Matchs', 'Inscriptions', 'Paramètres'];
+const SUGG = ['Événements', 'Classements', 'Règlement', 'Mon compte', 'Se connecter'];
+function ouvrirRecherche() {
+  const z = $('#cherche'); if (!z) return;
+  CH.E = entreesRecherche(); CH.sel = 0;
+  z.hidden = false;
+  const q = $('#cherche-q'); q.value = ''; rendreRecherche();
+  setTimeout(() => q.focus(), 0);
+}
+function fermerRecherche() { const z = $('#cherche'); if (z) z.hidden = true; }
+function rendreRecherche() {
+  const q = ($('#cherche-q') || {}).value || '', z = $('#cherche-res'); if (!z) return;
+  if (!q.trim()) {
+    const noms = ADMIN ? SUGG_ADM : SUGG;
+    CH.res = noms.map(n => CH.E.find(e => e.titre === n)).filter(Boolean);
+  } else CH.res = RECH.chercher(q, CH.E, 8);
+  CH.sel = Math.min(CH.sel, Math.max(0, CH.res.length - 1));
+  z.innerHTML = (q.trim() ? '' : '<p class="surtitre">RACCOURCIS</p>')
+    + (CH.res.length ? CH.res.map((e, i) => '<button type="button" class="cherche-r' + (i === CH.sel ? ' on' : '') + '" role="option" aria-selected="' + (i === CH.sel) + '" data-act="cherche-aller" data-i="' + i + '"><b>' + esc(e.titre) + '</b><span>' + esc(e.chemin + (e.sous ? ' · ' + e.sous : '')) + '</span></button>').join('')
+      : '<p class="cherche-vide">Rien trouvé pour « ' + esc(q.trim()) + ' ». Essaie un autre mot (par exemple : calendrier, match, cagnotte, règlement).</p>');
+}
+function allerRecherche(e) {
+  if (!e) return;
+  fermerRecherche();
+  if (e.chap) { ouvrirChap(e.chap); return; }
+  if (location.hash === e.hash) router(); else location.hash = e.hash;
+  if (e.param) {
+    // La ligne du réglage dans Paramètres : on y descend et on l’entoure un instant.
+    let n = 0;
+    const essai = () => {
+      const b = document.querySelector('[data-act="param-enregistrer"][data-k="' + e.param + '"]'), tr = b && b.closest('tr');
+      if (tr) { tr.scrollIntoView({ block: 'center' }); tr.classList.add('cherche-flash'); setTimeout(() => tr.classList.remove('cherche-flash'), 2500); return; }
+      if (++n < 20) setTimeout(essai, 150);
+    };
+    setTimeout(essai, 50);
+  }
+}
+ACTIONS['cherche-ouvrir'] = () => ouvrirRecherche();
+ACTIONS['cherche-fermer'] = () => fermerRecherche();
+ACTIONS['cherche-aller'] = b => allerRecherche(CH.res[Number(b.dataset.i)]);
+document.addEventListener('input', e => { if (e.target.id === 'cherche-q') { CH.sel = 0; rendreRecherche(); } });
+document.addEventListener('click', e => { if (e.target.id === 'cherche') fermerRecherche(); });   // clic à côté de la fenêtre
+document.addEventListener('keydown', e => {
+  const z = $('#cherche'); if (!z) return;
+  if (z.hidden) {
+    const t = e.target, saisie = t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable);
+    if (((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) || (e.key === '/' && !saisie && $('#modal').hidden)) { e.preventDefault(); ouvrirRecherche(); }
+    return;
+  }
+  if (e.key === 'Escape') { e.preventDefault(); fermerRecherche(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (CH.res.length) { CH.sel = (CH.sel + (e.key === 'ArrowDown' ? 1 : CH.res.length - 1)) % CH.res.length; rendreRecherche(); const o = $('#cherche-res .cherche-r.on'); if (o) o.scrollIntoView({ block: 'nearest' }); } return; }
+  if (e.key === 'Enter' && e.target.id === 'cherche-q') { e.preventDefault(); allerRecherche(CH.res[CH.sel]); }
+});
+
 /* ---------------- Navigation et démarrage ---------------- */
 const VUES = ['accueil', 'activites', 'league-uv', 'agenda', 'discussions', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'equipe', 'inscription', 'compte', 'admin'];
 function router() {
