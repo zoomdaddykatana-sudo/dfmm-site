@@ -11,7 +11,7 @@ Fais les étapes sur un **ordinateur**, connecté au Gmail qui doit envoyer les 
 
 1. Ouvre https://script.google.com, puis clique **Nouveau projet**.
    Résultat : un éditeur s'ouvre avec un fichier `Code.gs` qui contient `function myFunction() {}`.
-2. Clique sur le titre « Projet sans titre » en haut et écris **LEAGUE UV - code e-mail**, puis **Renommer**.
+2. Clique sur le titre « Projet sans titre » en haut et écris **DFMM Community - code e-mail**, puis **Renommer**.
 3. Efface tout le contenu de `Code.gs`, puis colle tout le contenu du fichier
    [`outils/envoi-code-email.gs`](envoi-code-email.gs) du dépôt (bouton « Copy raw file » sur GitHub).
 4. Clique l'icône **Enregistrer** (disquette).
@@ -20,7 +20,7 @@ Fais les étapes sur un **ordinateur**, connecté au Gmail qui doit envoyer les 
 
 1. En haut, dans la liste des fonctions, choisis **creerMotDePasse**, puis clique **Exécuter**.
 2. Google demande une autorisation : **Examiner les autorisations** > choisis ton compte >
-   « Google n'a pas validé cette application » : **Paramètres avancés** > **Accéder à LEAGUE UV - code e-mail (non sécurisé)** > **Autoriser**.
+   « Google n'a pas validé cette application » : **Paramètres avancés** > **Accéder à DFMM Community - code e-mail (non sécurisé)** > **Autoriser**.
    (C'est normal : c'est ton propre script.)
 3. En bas, le **Journal d'exécution** affiche : « Mot de passe à copier dans Supabase … : » suivi d'une longue suite de lettres et de chiffres.
    Copie cette suite. **Ne l'envoie à personne, ni dans le chat.**
@@ -28,7 +28,7 @@ Fais les étapes sur un **ordinateur**, connecté au Gmail qui doit envoyer les 
 ## Étape 3 : essai d'envoi
 
 1. Choisis la fonction **essai**, puis **Exécuter** (accepte l'autorisation d'envoyer des e-mails si elle est demandée).
-2. Résultat : dans ta boîte Gmail, un message « LEAGUE UV — ton code de confirmation (essai) » avec le code 123456.
+2. Résultat : dans ta boîte Gmail, un message « DFMM Community — ton code de confirmation (essai) » avec le code 123456.
 
 ## Étape 4 : mettre le script en ligne
 

@@ -276,7 +276,7 @@ function rendreClassementsPublic() {
 
 /* ---------------- Formulaire d’inscription ---------------- */
 const DEM = {
-  inscription: { lab: 'Inscription', sous: 'Rejoindre DFMM et la LEAGUE UV', intro: 'Toutes les informations sont obligatoires, sauf le clan. Préparez aussi une capture de votre profil de jeu montrant votre pseudo et votre UID. Votre UID et votre adresse e-mail sont vérifiés automatiquement ; après l’envoi, vous recevrez un code à envoyer à la page DFMM sur Messenger depuis le compte Facebook indiqué.', rappel: 'Joignez à votre message une capture de votre profil de jeu montrant clairement votre pseudo et votre UID.', champs: [
+  inscription: { lab: 'Inscription', sous: 'Rejoindre DFMM Community', intro: 'Toutes les informations sont obligatoires, sauf le clan. Préparez aussi une capture de votre profil de jeu montrant votre pseudo et votre UID. Votre UID et votre adresse e-mail sont vérifiés automatiquement ; après l’envoi, vous recevrez un code à envoyer à la page DFMM sur Messenger depuis le compte Facebook indiqué.', rappel: 'Joignez à votre message une capture de votre profil de jeu montrant clairement votre pseudo et votre UID.', champs: [
     { k: 'nom_reel', lab: 'Nom et prénom (réels)', t: 'text', req: 1, court: 'Nom et prénom' },
     { k: 'nom_gamer', lab: 'Nom de gamer dans la communauté', t: 'text', req: 1, court: 'Nom de gamer' },
     { k: 'email', lab: 'E-mail', t: 'email', req: 1, court: 'E-mail' },
@@ -777,7 +777,7 @@ function rendreCompte() {
   }
   z.innerHTML = (lienPerime ? note('Ce lien n’est plus valable : il a déjà servi, ou un lien plus récent l’a remplacé. Ouvrez seulement le lien le plus récent, une seule fois. Si cela ne marche pas, demandez un nouveau lien à Katana sur Messenger.', 'r') : '') + '<div class="cx-tete"><img src="' + ($('.brand img') || {}).src + '" alt="" width="72" height="79"><h1>Content de te revoir</h1><p class="mute">Connecte-toi à ton espace membre</p></div>'
     + '<form id="f-connexion" class="cx-form" novalidate><label class="lab" for="c-email">E-mail</label><input type="email" id="c-email" autocomplete="email" placeholder="ton@email.com"><label class="lab" for="c-mdp">Mot de passe</label><div class="cx-mdp"><input type="password" id="c-mdp" autocomplete="current-password" placeholder="8 caractères au moins"><button type="button" class="cx-oeil" data-act="voir-mdp" aria-label="Afficher le mot de passe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div id="c-err" class="err" role="alert"></div><button class="btn btn-xl" type="submit">Se connecter</button><p class="mute small cx-oubli">Mot de passe oublié ? ' + lienPageDfmm('Écris à Katana sur Messenger') + ' : il t’enverra un lien pour en choisir un nouveau.</p></form>'
-    + '<div class="cx-pied"><p class="mute">Pas encore membre ?</p><a class="btn-contour" href="#inscription">Rejoindre la ligue</a></div>' + (PARAM.inscriptions_ouvertes === true ? '' : note('Les inscriptions ouvriront au lancement officiel de la LEAGUE UV.'));
+    + '<div class="cx-pied"><p class="mute">Pas encore membre ?</p><a class="btn-contour" href="#inscription">Rejoindre DFMM Community</a></div>' + (PARAM.inscriptions_ouvertes === true ? '' : note('Les inscriptions à DFMM Community sont fermées pour le moment.'));
 }
 async function seConnecter(e) {
   e.preventDefault();
@@ -942,7 +942,7 @@ function redessinerOnglets() { dessinerOnglets(); if (UI.vue === 'admin' && ADMI
 const INS_PAGES = [
   { t: 'Identité', h: 'Qui es-tu ?', p: 'Toutes les informations sont obligatoires, sauf le clan (étape 2).', k: ['nom_reel', 'nom_gamer', 'email', '*mdp', 'date_naissance', 'genre', 'facebook'] },
   { t: 'Compte de jeu', h: 'Ton compte de jeu', p: 'On en a besoin pour relier tes matchs à ton matricule.', k: ['pseudo', 'uid', '*uid-aide', '*capture', 'clan', '*compte2'] },
-  { t: 'Origine', h: 'Origine et langue', p: 'La LEAGUE UV est réservée aux joueurs malgaches, à Madagascar ou à l’étranger.', k: ['residence', 'province', 'zone', 'pays', 'comprend_mg', 'parle_mg', 'origine_mg'] },
+  { t: 'Origine', h: 'Origine et langue', p: 'DFMM Community est réservée aux joueurs malgaches, à Madagascar ou à l’étranger.', k: ['residence', 'province', 'zone', 'pays', 'comprend_mg', 'parle_mg', 'origine_mg'] },
   { t: 'Règlement', h: 'Dernière étape', p: 'Vérifie et accepte le règlement.', k: ['*recap', 'acc_dfmm', 'acc_uv', 'acc_donnees', 'acc_approbation'] }
 ];
 const INS_EXTRA = {
@@ -993,7 +993,7 @@ function rendreInscription() {
   const z = $('#ins-zone');
   if (!PRET) { z.innerHTML = '<p class="mute">Chargement…</p>'; return; }
   if (!SB) { z.innerHTML = note('Inscription impossible pour le moment : connexion à la base indisponible.', 'r'); return; }
-  if (PARAM.inscriptions_ouvertes !== true) { z.innerHTML = note('Les inscriptions ouvriront au lancement officiel de la LEAGUE UV. Les membres déjà approuvés (DFMM-1 à DFMM-25) se réinscriront à ce moment-là et garderont leur matricule.'); return; }
+  if (PARAM.inscriptions_ouvertes !== true) { z.innerHTML = note('Les inscriptions à DFMM Community sont fermées pour le moment. Les membres déjà approuvés (DFMM-1 à DFMM-25) se réinscriront à ce moment-là et garderont leur matricule.'); return; }
   if (SESSION) { z.innerHTML = note('Vous êtes connecté : votre inscription est déjà enregistrée. Suivez-la dans « Mon compte ».') + '<a class="btn" href="#compte">Mon compte</a>'; return; }
   if ($('#f-inscription')) return;
   const D = DEM.inscription;
