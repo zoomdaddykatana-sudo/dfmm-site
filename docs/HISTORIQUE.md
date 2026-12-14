@@ -405,3 +405,8 @@ Fait (migration **0045**, fonction **`briefing-voix`**) :
 - Tests : `supabase/tests/0045_salle_briefing_test.sql` (65 essais), `tests/briefing.test.js`, écrans `tests/e2e/briefing.e2e.js` (26 étapes ; fausse base `briefing-faux.js` qui imite aussi Realtime et LiveKit). `emulation_locale.sql` crée la publication `supabase_realtime`.
 - Chapitre 13 : 3 phrases (Ce qui est gardé, Qui peut les voir, Combien de temps) validées mot pour mot par Katana le 14/12/2026 et ajoutées au règlement (PR suivante).
 - À faire : 2e étape : éditeur de calques (zones, secteurs, marqueurs posés par Katana sur chaque carte).
+
+
+## 14/12/2026 — Code de confirmation par e-mail mis en service
+
+Katana a installé le script Google (`outils/envoi-code-email.gs`, déployé en application Web) et placé les secrets `GMAIL_SCRIPT_URL` et `GMAIL_SCRIPT_SECRET` dans Supabase. Essai réel par Claude Code : faux membre (matricule 99461, adresse `@test.invalid`, inscription en attente), connexion par mot de passe, appel de la fonction `code-email` : réponse 200 `{"ok":true}`, un code préparé (empreinte seulement) et un envoi compté. Comme l'adresse est factice, Gmail renverra un avis de non-distribution à Katana : normal. Nettoyage vérifié (0 faux membre, 0 faux compte, 0 identité, 0 session, 0 code). Réglage `code_email_actif` mis à **oui** : les textes validés le 13/12 (chapitre 13, Parcours, Processus) s'affichent désormais.
