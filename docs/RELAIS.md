@@ -21,6 +21,14 @@ Modèle d'entrée :
 - **À faire** — Claude Code relit ces notes, relance les tests et fusionne. Pour la suite, reprendre la PR choisie parmi celles déjà ouvertes — 3. Classements (#115), 4. Accueil visiteur (#116), 5. Agenda (#118), 6. Connexion et recherche (#119).
 - **Questions pour Katana** — Par quelle amélioration veux-tu continuer parmi les n° 3 à 6, en gardant pour l’Agenda la possibilité d’afficher « Agenda indisponible » en cas de panne lors d’une correction séparée ? Je recommande la n° 3 pour que les joueurs voient la période et le délai de réclamation avant les cartes.
 
+## 2026-12-14 — Codex — Classements, priorité n° 3 choisie par Katana (PR #115)
+
+- **Fait** — La période et la date limite de réclamation du classement provisoire apparaissent sous les onglets, avant les cartes. À 380 px de large, le texte se termine à 421 px du haut. Avant la première publication, les deux messages partagent un encadré. Comparatifs sur [téléphone](classements-380-1.png) et [ordinateur](classements-1280-1.png), ainsi que sans publication sur [téléphone](classements-380-0.png) et [ordinateur](classements-1280-0.png).
+- **À savoir pour Claude Code** — Branche actualisée sur `main` après #117. Dans `index.html`, `#cl-meta` suit `.cl-tete`. À vide, `.cl-card` reste enfant direct de `#cl-body`. Aucun changement de texte, de délai, de calcul ou de droits. Cache `dfmm-classements-1` dans `sw.js`.
+- **Vérifié** — 121 tests Node, 13 étapes Community et 55 étapes lot3a réussis. Avec des données fictives, aucun débordement horizontal à 320, 360, 380 et 1 280 px, avant et après publication.
+- **À faire** — Claude Code relit la PR #115, relance les tests et fusionne. Conserver aussi l’entrée de la PR #120 lors de l’intégration des deux branches.
+- **Questions pour Katana** — Aucune.
+
 ---
 
 ## 2026-12-14 — Codex — Contrastes et lisibilité (n° 1 de la PR #110)
