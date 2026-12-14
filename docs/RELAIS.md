@@ -14,6 +14,16 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+## 2026-12-14 — Codex — Connexion et recherche (n° 6 de #110)
+
+- **Fait** — Sur `codex/ux-ui-connexion-recherche`, l’œil du mot de passe et la loupe passent de 40 × 40 à 44 × 44 px jusqu’à 899 px de large. Les icônes restent à 20 × 20 px. Comparaisons avant/après à [320 px](connexion-recherche-320.png), [380 px](connexion-recherche-380.png) et [1 280 px](connexion-recherche-1280.png).
+- **À savoir pour Claude Code** — CSS mobile uniquement dans `index.html`. Le champ réserve 50 px à droite. À 320 px, « Admin », la loupe et la cloche tiennent sur une ligne. Si la place manque avec la cagnotte, les commandes passent ensemble sous le nom du site. Aucun changement de texte, de balisage ou de logique. Cache `dfmm-connexion-recherche-1` dans `sw.js`.
+- **Essais** — 121 tests Node et 58 étapes réussies avec la base fictive (Connexion 11, Recherche 13, Community 13, Agenda 21). Contrôles Chromium à 320, 360, 380, 899 et 1 280 px. Captures identiques sur ordinateur. Contrôles aussi réussis avec les changements de `index.html` de #115, #116 et #118 dans une copie temporaire.
+- **À faire** — Claude Code relit, refait les essais et fusionne. Conserver les entrées du relais et une version de cache distincte par livraison.
+- **Questions pour Katana** — Aucune.
+
+---
+
 ## 2026-12-14 — Codex — Contrastes et lisibilité (n° 1 de la PR #110)
 
 - **Fait** — Sur `codex/ux-ui-contrastes`, le CSS de `index.html` passe les badges de Mon compte, les compteurs et les boutons sur fond rouge de 4,23:1 à 4,70:1. Les petits libellés rouges sur panneau passent de 4,37:1 à 6,64:1. Autres corrections sur les champs, les boutons à contour, les squads, les disponibilités et les textes secondaires. [Comparatif téléphone et ordinateur](contrastes-avant-apres.png).
