@@ -583,8 +583,12 @@ body:not(.admin) .top-admin{display:none!important}
   body:not(.vue-accueil):not(.vue-compte) .top-connexion,body:not(.vue-accueil):not(.vue-compte) .top-cloche{display:none!important}
   body.vue-compte:not(.connecte) .top-connexion{display:none!important}
   /* Loupe de la recherche : en-tête sur une seule ligne, même avec « Admin » et la cloche. */
-  .top-droite{flex-wrap:nowrap;gap:6px}.top-cherche,.top-cloche{width:40px;height:40px;flex:none}.top-cloche .pt{top:7px;right:8px}
-  .top-droite .btn{flex:none}.brand{min-width:0}
+  .top-droite{flex-wrap:nowrap;gap:6px}.top-cherche{width:44px;height:44px;margin-block:-2px}
+  .top-cloche{width:40px;height:40px;flex:none}.top-cloche .pt{top:7px;right:8px}
+  .top-droite .btn{flex:none}
+  /* Si les commandes et le nom du site ne tiennent plus côte à côte, garder les commandes ensemble. */
+  .top-in{flex-wrap:wrap}.brand{flex:1 1 min-content;max-width:max-content}.top-droite{margin-left:auto}
+  @media(max-width:359px){.top-in{padding-inline:8px;gap:6px}}
   @media(max-width:379px){.top-droite .btn{padding:8px 10px}.brand{gap:6px}.brand img{width:32px}.brand b{font-size:18px}}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .inst{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
@@ -745,6 +749,10 @@ a.act-carte:hover{border-color:var(--green2)}
 .cx-mdp{position:relative}
 .cx-mdp input{padding-right:48px}
 .cx-oeil{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;background:none;border:0;color:var(--mute);cursor:pointer}
+@media(max-width:899px){
+  .cx-mdp input{padding-right:50px}
+  .cx-oeil{right:2px;width:44px;height:44px}
+}
 .cx-oubli{text-align:center;margin-top:12px}
 .cx-souvenir{display:flex;gap:12px;align-items:flex-start;margin-top:14px;cursor:pointer}
 .cx-souvenir input{width:22px;height:22px;min-height:0;margin:1px 0 0;flex:none;accent-color:var(--green)}
