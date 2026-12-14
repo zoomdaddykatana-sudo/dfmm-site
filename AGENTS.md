@@ -81,7 +81,7 @@ Codex n'a pas accès aux Google Docs du Drive ni au connecteur Supabase : **le d
 
 ## 8. Fusion et mise en ligne
 
-Proposition à confirmer par Katana : Codex ouvre la PR et s'arrête ; **Claude Code relit, relance les tests et fusionne** (comme pour ses propres PR), puis dit en une ligne ce que ça change pour les joueurs. Tant que Katana n'a pas confirmé, **ne pas fusionner**.
+Règle confirmée par Katana le 14/12/2026 : Codex ouvre la PR et s'arrête ; **Claude Code relit, relance les tests et fusionne** (comme pour ses propres PR), puis dit en une ligne ce que ça change pour les joueurs. Codex ne fusionne jamais lui-même.
 
 ## 9. Parler à Katana
 

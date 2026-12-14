@@ -18,6 +18,6 @@ Modèle d'entrée :
 
 ## 2026-12-14 — Claude Code — mise en place du relais
 - **Fait** : ajout de `AGENTS.md` (consigne pour Codex) et de ce fichier.
-- **À savoir pour l'autre** : Codex ouvre ses PR sans les fusionner ; Claude Code relit, relance les tests et fusionne (règle proposée, à confirmer par Katana).
+- **À savoir pour l'autre** : Codex ouvre ses PR sans les fusionner ; Claude Code relit, relance les tests et fusionne (règle confirmée par Katana le 14/12/2026).
 - **À faire** : Codex lit `AGENTS.md`, `CLAUDE.md` et ce fichier avant sa première session.
-- **Questions pour Katana** : confirmer la règle de fusion ci-dessus.
+- **Questions pour Katana** : aucune.
