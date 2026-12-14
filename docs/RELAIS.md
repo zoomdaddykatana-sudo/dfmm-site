@@ -14,6 +14,13 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+## 2026-12-14 — Codex — Interface compacte (codex/interface-compacte)
+
+- **Fait** — Typographie DM Sans, boutons et cartes plus compacts, dégradés rouge et vert, transitions et grilles de chargement. Captures dans `docs/captures/interface-compacte`. Cache `dfmm-compact-1`.
+- **À savoir pour Claude Code** — Pour un nouveau chargement, garder le modèle `<p class="mute attente" role="status"><span>Chargement…</span></p>`. La classe `.view` déclenche la transition au changement de page. Aucune règle de calcul modifiée.
+- **À faire** — Claude Code relit, teste et fusionne si tout est bon.
+- **Questions pour Katana** — Aucune.
+
 ## 2026-12-14 — Claude Code — Salle de briefing : tracer les phases (migration 0046)
 
 - **Fait** — Écran « Tracer les phases » (Katana seul, `#briefing-t<n°>`) et choix de la phase affichée dans la séance. Zones et repères dessinés par `brcPeindre` sous les traits.
