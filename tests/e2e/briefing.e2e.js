@@ -20,7 +20,7 @@ const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], com
   saisons: [{ id: 1, nom: 'Aurora', debut: '2026-11-10', fin: '2027-01-21', active: true, statut: 'en_cours' }], sanctions: [], dossiers: [], convocations: [], messages_litige: [], lots: [], actualites: [], messages: [],
   publications: [], matchs: [], matchs_exceptions: [], match_lignes: [], captures: [], registre: [], journal: [], demandes: [], notifications: [], volsever_appels: [], parametres_historique: [], membres_prives: [],
   jours_match: [], salles: [], participations: [], evenements: [], contributions: [], cagnotte_compteur: [{ id: 1, dernier: 0 }], creneaux: [], disponibilites: [],
-  briefing_cartes: [], briefing_seances: [], briefing_invites: [], briefing_flux: [] };
+  briefing_cartes: [], briefing_calques: [], briefing_seances: [], briefing_invites: [], briefing_flux: [] };
 for (let i = 1; i <= 6; i++) base.membres.push({ id: i, matricule: 99450 + i, nom_gamer: 'Faux ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' });
 fs.writeFileSync(path.join(WWW, 'base.js'), 'window.FAUSSE_BASE = ' + JSON.stringify(base) + ';');
 for (const f of ['faux-supabase.js', 'discussions-faux.js', 'briefing-faux.js']) fs.copyFileSync(path.join(__dirname, f), path.join(WWW, f));
@@ -260,6 +260,126 @@ srv.listen(PORT, async () => {
       contient(await zone(p), ['Écouter la voix']);
       await cap(p, 'briefing-8-spectateur');
     });
+    await fermer(c, p);
+
+    // ---------- Katana : tracer les phases (migration 0046) ----------
+    ({ c, p } = await fenetre(ORDINATEUR, 'admin', 6));
+    await aller(p, '#briefing');
+    const carteId = await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes[0].id);
+    await etape('Traceur : bouton « Tracer les phases » sous la carte', async () => {
+      if (!(await visible(p, 'a[href="#briefing-t' + carteId + '"]'))) throw new Error('bouton absent');
+      await clic(p, 'a[href="#briefing-t' + carteId + '"]'); await p.waitForTimeout(800);
+      contient(await zone(p), ['Tracer les phases — Cyclone', 'Poser la capture de la phase', '0 zone', '0 repère']);
+      if ((await p.inputValue('#tq-nom')) !== 'Phase A') throw new Error('nom proposé : ' + (await p.inputValue('#tq-nom')));
+    });
+    const tqScene = () => p.$eval('#tq-cv', e => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+    const tqPixel = (x, y) => p.evaluate(([x, y]) => { const cv = document.getElementById('tq-cv'), r = cv.getBoundingClientRect(), k = cv.width / r.width; return [...cv.getContext('2d').getImageData(Math.round((x - r.left) * k), Math.round((y - r.top) * k), 1, 1).data]; }, [x, y]);
+    await etape('Traceur : capture de référence posée en transparence puis déplacée', async () => {
+      const png = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 300; c.height = 225; const x = c.getContext('2d'); x.fillStyle = '#ff00ff'; x.fillRect(0, 0, 300, 225); return c.toDataURL('image/png').split(',')[1]; });
+      await p.setInputFiles('#tq-ref', { name: 'phase-a.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }); await p.waitForTimeout(500);
+      const R = await tqScene(); const avant = await tqPixel(R.x + R.w / 2, R.y + R.h / 2);
+      if (!(avant[0] > 120 && avant[2] > 120 && avant[1] < 100)) throw new Error('capture non visible : ' + avant);
+      const r0 = await p.evaluate(() => [window.TQ_REF_X = null]);
+      await glisser(p, [[R.x + R.w / 2, R.y + R.h / 2], [R.x + R.w / 2 + 40, R.y + R.h / 2 + 10]]);
+      contient(await zone(p), ['Transparence', 'Retirer la capture']);
+    });
+    await etape('Traceur : zone verte de 4 coins fermée en touchant le premier point', async () => {
+      await clic(p, 'button[data-act="tq-outil"][data-o="zone"]');
+      await clic(p, 'button[data-act="tq-zt"][data-t="verte"]');
+      const R = await tqScene();
+      const pts = [[0.2, 0.2], [0.5, 0.2], [0.5, 0.6], [0.2, 0.6]];
+      for (const q of pts) { await p.mouse.click(R.x + R.w * q[0], R.y + R.h * q[1]); await p.waitForTimeout(120); }
+      contient(await zone(p), ['4 points', 'Fermer la zone']);
+      await p.mouse.click(R.x + R.w * 0.2, R.y + R.h * 0.2); await p.waitForTimeout(300);
+      contient(await zone(p), ['1 zone']);
+    });
+    await etape('Traceur : un glissé avec l’outil Zone déplace la carte sans poser de point', async () => {
+      const R = await tqScene();
+      await glisser(p, [[R.x + R.w * 0.8, R.y + R.h * 0.8], [R.x + R.w * 0.7, R.y + R.h * 0.7]]);
+      contient(await zone(p), ['Touche le premier coin']);
+      await clic(p, 'button[data-act="tq-recadrer"]');
+    });
+    await etape('Traceur : zone rouge (bouton « Fermer la zone »), lettres D1 puis D2', async () => {
+      await clic(p, 'button[data-act="tq-zt"][data-t="rouge"]');
+      const R = await tqScene();
+      for (const q of [[0.6, 0.2], [0.85, 0.2], [0.85, 0.6]]) { await p.mouse.click(R.x + R.w * q[0], R.y + R.h * q[1]); await p.waitForTimeout(120); }
+      await clic(p, 'button[data-act="tq-zone-fermer"]');
+      await clic(p, 'button[data-act="tq-outil"][data-o="repere"]');
+      await p.fill('#tq-mn', 'D1');
+      const R2 = await tqScene();
+      await p.mouse.click(R2.x + R2.w * 0.35, R2.y + R2.h * 0.4); await p.waitForTimeout(200);
+      if ((await p.inputValue('#tq-mn')) !== 'D2') throw new Error('lettre suivante : ' + (await p.inputValue('#tq-mn')));
+      await p.mouse.click(R2.x + R2.w * 0.7, R2.y + R2.h * 0.35); await p.waitForTimeout(200);
+      contient(await zone(p), ['2 zones', '2 repères']);
+      await cap(p, 'briefing-9-traceur');
+    });
+    await etape('Traceur : la gomme retire un repère, « Annuler » le remet', async () => {
+      await clic(p, 'button[data-act="tq-outil"][data-o="gomme"]');
+      const R = await tqScene();
+      await p.mouse.click(R.x + R.w * 0.7, R.y + R.h * 0.35); await p.waitForTimeout(200);
+      contient(await zone(p), ['1 repère']);
+      await clic(p, 'button[data-act="tq-annuler"]');
+      contient(await zone(p), ['2 repères']);
+    });
+    await etape('Traceur : « Enregistrer » garde la phase A (2 zones, 2 repères)', async () => {
+      await clic(p, 'button[data-act="tq-enregistrer"]'); await p.waitForTimeout(400);
+      const k = await p.evaluate(() => window.FAUSSE_BASE.briefing_calques);
+      if (k.length !== 1 || k[0].nom !== 'Phase A' || k[0].donnees.z.length !== 2 || k[0].donnees.m.map(m => m.n).join() !== 'D1,D2') throw new Error(JSON.stringify(k));
+      if (k[0].donnees.z[0].t !== 'verte' || k[0].donnees.z[1].t !== 'rouge') throw new Error('types : ' + k[0].donnees.z.map(z => z.t));
+      contient(await toastTxt(p), ['Phase « Phase A » enregistrée']);
+      contient(await zone(p), ['Enregistré ✓']);
+    });
+    await etape('Traceur : « Dupliquer » prépare la phase B avec les mêmes tracés', async () => {
+      await clic(p, 'button[data-act="tq-dupliquer"]');
+      if ((await p.inputValue('#tq-nom')) !== 'Phase B') throw new Error('nom : ' + (await p.inputValue('#tq-nom')));
+      await clic(p, 'button[data-act="tq-enregistrer"]'); await p.waitForTimeout(400);
+      const k = await p.evaluate(() => window.FAUSSE_BASE.briefing_calques.map(x => x.nom + ':' + x.donnees.z.length));
+      if (k.join() !== 'Phase A:2,Phase B:2') throw new Error(k.join());
+    });
+    await etape('Traceur : changer de phase avec des changements non enregistrés demande confirmation', async () => {
+      await p.fill('#tq-nom', 'Phase B bis');
+      const idA = await p.evaluate(() => String(window.FAUSSE_BASE.briefing_calques[0].id));
+      await p.selectOption('#tq-phase', idA); await p.waitForTimeout(300);
+      contient((await p.textContent('#modal-b')), ['changements non enregistrés']);
+      await bouton(p, 'Abandonner les changements');
+      if ((await p.inputValue('#tq-nom')) !== 'Phase A') throw new Error('phase ouverte : ' + (await p.inputValue('#tq-nom')));
+    });
+    // Séance : Katana affiche la phase A, les participants la voient.
+    await hash(p, '#briefing'); await p.waitForTimeout(300);
+    if (!(await p.evaluate(() => window.FAUSSE_BASE.briefing_seances[0].statut === 'ouverte'))) throw new Error('séance fermée');
+    await hash(p, '#briefing-1'); await p.waitForTimeout(700);
+    await etape('Salle : l’hôte choisit la phase affichée', async () => {
+      contient(await zone(p), ['Phase']);
+      const idA = await p.evaluate(() => String(window.FAUSSE_BASE.briefing_calques[0].id));
+      await p.selectOption('#br-phase-s', idA); await p.waitForTimeout(700);
+      const s = await p.evaluate(() => window.FAUSSE_BASE.briefing_seances[0].calque_id);
+      if (String(s) !== idA) throw new Error('phase de la séance : ' + s);
+      const f = await flux(p); if (f[f.length - 1] !== 'calque') throw new Error(f.join());
+      await clic(p, 'button[data-act="br-recadrer"]');
+      const R = await scene(p), px = await pixel(p, R.x + R.w * 0.5, R.y + R.h * 0.5);
+      if (!px) throw new Error('pixel');
+      await cap(p, 'briefing-10-phase-hote');
+    });
+    await fermer(c, p);
+    ({ c, p } = await fenetre(TELEPHONE, 'membre', 3));
+    await aller(p, '#briefing-1'); await p.waitForTimeout(600);
+    await etape('Spectateur : voit la phase A choisie par Katana', async () => {
+      const k = await p.evaluate(() => (window.FAUX_SEANCE_LUE || {}).calque && window.FAUX_SEANCE_LUE.calque.nom);
+      if (k !== 'Phase A') throw new Error('phase reçue : ' + k);
+      if (await visible(p, '#br-phase-s')) throw new Error('le spectateur ne choisit pas la phase');
+      await cap(p, 'briefing-11-phase-spectateur');
+    });
+    await etape('Spectateur : la phase change en direct quand Katana en choisit une autre', async () => {
+      const idB = await p.evaluate(() => window.FAUSSE_BASE.briefing_calques[1].id);
+      await p.evaluate(id => { window.FAUSSE_BASE.briefing_seances[0].calque_id = id; window.FAUX_DIRECT({ seance_id: 1, membre_id: 6, type: 'calque', donnees: { calque_id: id } }); }, idB);
+      await p.waitForTimeout(600);
+      const k = await p.evaluate(() => (window.FAUX_SEANCE_LUE || {}).calque && window.FAUX_SEANCE_LUE.calque.nom);
+      if (k !== 'Phase B') throw new Error('phase reçue : ' + k);
+    });
+    await fermer(c, p);
+    ({ c, p } = await fenetre(TELEPHONE, 'membre', 2));
+    await aller(p, '#briefing-t' + carteId);
+    await etape('Membre : le traceur lui est fermé', async () => { contient(await zone(p), ['réservé à Katana']); });
     await fermer(c, p);
 
     // ---------- Faux 4 (non invité) ----------

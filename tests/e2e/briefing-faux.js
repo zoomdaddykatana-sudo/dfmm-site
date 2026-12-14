@@ -44,18 +44,20 @@
       const effaces = new Set(F.filter(f => f.type === 'efface').map(f => Number(f.donnees.id)));
       const vues = F.filter(f => f.type === 'vue');
       const c = T('briefing_cartes').find(x => x.id === s.carte_id);
-      return { id: s.id, titre: s.titre, statut: s.statut, role: r, moi: moi(), dessin_invites: s.dessin_invites !== false, depuis: dep,
+      return window.FAUX_SEANCE_LUE = { id: s.id, titre: s.titre, statut: s.statut, role: r, moi: moi(), dessin_invites: s.dessin_invites !== false, depuis: dep,
         carte: c ? { id: c.id, nom: c.nom, fichier: c.fichier, largeur: c.largeur, hauteur: c.hauteur } : null,
         cartes: r === 'hote' ? T('briefing_cartes').map(x => ({ id: x.id, nom: x.nom })) : null,
         invites: T('briefing_invites').filter(i => i.seance_id === s.id).map(i => ({ membre_id: i.membre_id, nom: nom(i.membre_id), role: i.role })),
         traits: F.filter(f => f.type === 'trait' && f.id > dep && !effaces.has(f.id)).map(f => ({ id: f.id, membre_id: f.membre_id, d: f.donnees })),
-        vue: vues.length ? vues[vues.length - 1].donnees : null };
+        vue: vues.length ? vues[vues.length - 1].donnees : null,
+        calques: T('briefing_calques').filter(k => k.carte_id === s.carte_id).sort((a, b) => a.ordre - b.ordre).map(k => ({ id: k.id, nom: k.nom })),
+        calque: (k => k ? { id: k.id, nom: k.nom, donnees: k.donnees } : null)(T('briefing_calques').find(k => k.id === s.calque_id && k.carte_id === s.carte_id)) };
     },
     briefing_envoyer: p => {
       const r = roleDans(p.p_seance); exiger(r, 'Séance fermée ou réservée aux invités.');
       exiger(r !== 'ecoute', 'Les spectateurs regardent seulement : pas de dessin.');
       const s = T('briefing_seances').find(x => x.id === p.p_seance);
-      if (['vide', 'vue', 'carte', 'dessin'].includes(p.p_type)) exiger(r === 'hote', 'Réservé à l\'hôte de la séance.');
+      if (['vide', 'vue', 'carte', 'dessin', 'calque'].includes(p.p_type)) exiger(r === 'hote', 'Réservé à l\'hôte de la séance.');
       if (r === 'parle') exiger(s.dessin_invites !== false, 'L\'hôte a retiré le droit de dessiner pour le moment.');
       const d = p.p_donnees || {};
       if (p.p_type === 'trait') exiger(['stylo', 'route', 'cercle', 'icone', 'texte'].includes(d.o) && /^#[0-9A-Fa-f]{6}$/.test(d.c || '') && Array.isArray(d.p) && d.p.length, 'Dessin refusé : forme inconnue.');
@@ -64,7 +66,8 @@
         exiger(r === 'hote' || t.membre_id === moi(), 'Tu ne peux gommer que tes propres dessins.');
       }
       if (p.p_type === 'vue') DB.briefing_flux = T('briefing_flux').filter(f => !(f.seance_id === s.id && f.type === 'vue'));
-      if (p.p_type === 'carte') s.carte_id = d.carte_id;
+      if (p.p_type === 'carte') { s.carte_id = d.carte_id; s.calque_id = null; }
+      if (p.p_type === 'calque') { exiger(d.calque_id == null || T('briefing_calques').some(k => k.id === d.calque_id && k.carte_id === s.carte_id), 'Phase introuvable pour cette carte.'); s.calque_id = d.calque_id == null ? null : d.calque_id; }
       if (p.p_type === 'dessin') s.dessin_invites = !!d.invites;
       const l = { id: ++seq, seance_id: s.id, membre_id: moi(), type: p.p_type, donnees: d, cree_le: iso() };
       T('briefing_flux').push(l); diffuser(l);
@@ -74,6 +77,20 @@
     briefing_carte_supprimer: p => { exiger(adm(), 'Réservé à l\'administrateur.'); const c = T('briefing_cartes').find(x => x.id === p.p_carte); exiger(c, 'Carte introuvable.');
       exiger(!T('briefing_seances').some(s => s.carte_id === c.id && s.statut === 'ouverte'), 'Carte affichée dans une séance ouverte : change de carte ou ferme la séance d\'abord.');
       DB.briefing_cartes = T('briefing_cartes').filter(x => x !== c); return c.fichier; },
+    briefing_calques: p => { exiger(adm(), 'Réservé à l\'administrateur.'); return T('briefing_calques').filter(k => k.carte_id === p.p_carte).sort((a, b) => a.ordre - b.ordre).map(k => JSON.parse(JSON.stringify(k))); },
+    briefing_calque_enregistrer: p => {
+      exiger(adm(), 'Réservé à l\'administrateur.'); const d = p.p_donnees || {};
+      exiger(String(p.p_nom || '').trim(), 'Donne un nom à la phase (30 caractères au plus).');
+      exiger((d.z || []).every(z => ['verte', 'rouge', 'grise', 'objectif'].includes(z.t) && z.p.length >= 3 && z.p.every(q => typeof q[0] === 'number' && q[0] >= -0.1 && q[0] <= 1.1 && q[1] >= -0.1 && q[1] <= 1.1)), 'Calque refusé : zone mal formée.');
+      exiger((d.m || []).every(m => /^#[0-9A-Fa-f]{6}$/.test(m.c) && typeof m.x === 'number'), 'Calque refusé : repère mal formé.');
+      exiger(!T('briefing_calques').some(k => k.carte_id === p.p_carte && k.nom.toLowerCase() === p.p_nom.trim().toLowerCase() && k.id !== p.p_id), 'Une phase porte déjà ce nom sur cette carte.');
+      const donnees = { z: (d.z || []).map(z => ({ t: z.t, n: z.n || '', p: z.p })), m: (d.m || []).map(m => ({ t: m.t, c: m.c.toUpperCase(), n: m.n || '', x: m.x, y: m.y })) };
+      if (p.p_id == null) { const k = { id: ++seq, carte_id: p.p_carte, nom: p.p_nom.trim(), ordre: p.p_ordre, donnees }; T('briefing_calques').push(k); return k.id; }
+      const k = T('briefing_calques').find(x => x.id === p.p_id && x.carte_id === p.p_carte); exiger(k, 'Phase introuvable.');
+      Object.assign(k, { nom: p.p_nom.trim(), ordre: p.p_ordre, donnees }); return k.id;
+    },
+    briefing_calque_supprimer: p => { exiger(adm(), 'Réservé à l\'administrateur.'); exiger(T('briefing_calques').some(k => k.id === p.p_id), 'Phase introuvable.');
+      DB.briefing_calques = T('briefing_calques').filter(k => k.id !== p.p_id); T('briefing_seances').forEach(s => { if (s.calque_id === p.p_id) s.calque_id = null; }); return null; },
     briefing_creer: p => { exiger(adm(), 'Réservé à l\'administrateur.'); const s = { id: T('briefing_seances').length + 1, titre: p.p_titre, carte_id: p.p_carte, statut: 'ouverte', dessin_invites: true, ouvert_le: iso(), ferme_le: null }; T('briefing_seances').push(s); return s.id; },
     briefing_membres: () => { exiger(adm(), 'Réservé à l\'administrateur.'); return T('membres').filter(m => m.statut === 'actif').map(m => ({ id: m.id, nom: m.nom_gamer, matricule: m.matricule })); },
     briefing_inviter: p => { exiger(adm(), 'Réservé à l\'administrateur.'); const i = T('briefing_invites').find(x => x.seance_id === p.p_seance && x.membre_id === p.p_membre);

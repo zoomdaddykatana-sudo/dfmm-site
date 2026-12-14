@@ -14,6 +14,13 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+## 2026-12-14 — Claude Code — Salle de briefing : tracer les phases (migration 0046)
+
+- **Fait** — Écran « Tracer les phases » (Katana seul, `#briefing-t<n°>`) et choix de la phase affichée dans la séance. Zones et repères dessinés par `brcPeindre` sous les traits.
+- **À savoir pour Codex** — Barre d'outils du traceur dans `#tq-barre` (mêmes classes que la salle : `br-ligne`, `br-o`, `br-i`, `br-c`) ; seul nouveau style : `.tq-pastille`. Cache `dfmm-briefing-calques-1`.
+- **À faire** — Si voulu : mise en page du traceur sur petit téléphone (la barre est longue).
+- **Questions pour Katana** — Aucune.
+
 ## 2026-12-14 — Codex — Audit UX/UI et plan actualisé (lot 0b)
 
 - **Fait** — Reprise de l’[audit et du plan](ux-ui/AUDIT-ET-PLAN.md) de la PR #107 sur `main` après #117. Les contrastes (n° 1) et le bouton « Supprimer » de Discussions (n° 2) sont faits. Aucun changement du site.

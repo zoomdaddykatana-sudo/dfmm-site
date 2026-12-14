@@ -406,6 +406,19 @@ Fait (migration **0045**, fonction **`briefing-voix`**) :
 - Chapitre 13 : 3 phrases (Ce qui est gardé, Qui peut les voir, Combien de temps) validées mot pour mot par Katana le 14/12/2026 et ajoutées au règlement (PR suivante).
 - À faire : 2e étape : éditeur de calques (zones, secteurs, marqueurs posés par Katana sur chaque carte).
 
+## 14/12/2026 — Salle de briefing, étape 2 : calques des phases (migration 0046)
+
+Constat (dossier Drive « Cartographie tactique — Cyclone — 2026-12-14 ») : les images générées par ChatGPT redessinent la carte (frontières déplacées, D1 et D2 fusionnés, marqueurs perdus) ; inutilisables comme référence. Le site de référence (lu pour comprendre, rien n'est repris) utilise **une seule image par carte** et un fichier de coordonnées (zones en polygones et marqueurs, par secteur) dessiné par-dessus. Les captures en match de Katana ont le même cadrage d'une phase à l'autre (C et E légèrement décalées) : **fond tactique de Cyclone assemblé** par Claude Code en recalant les 5 captures sur la A puis en gardant, pixel par pixel, la valeur médiane (frontières, objectifs, étoile bleue et icônes de déploiement disparaissent ; menus du jeu retirés) ; zones jamais visibles laissées transparentes, rien d'inventé. Déposé dans le dossier Drive (fichier 18, PNG transparent, et 19, JPEG prêt à envoyer). Pas d'image propre trouvée sur internet.
+
+Décision de Katana (14/12/2026) : utiliser ce fond (vue tactique grise), et construire la page de traçage.
+
+Fait (migration **0046**) :
+- Table `briefing_calques` (une phase d'une carte : nom, ordre, `donnees` = zones `z` [verte, rouge, grise, objectif ; polygones en fractions de la carte] et repères `m` [lettre comme « D1 », ou une icône de la salle ; couleur]) ; supprimée avec sa carte ; colonne `briefing_seances.calque_id` (phase affichée) ; message `calque` du flux.
+- Fonctions : `briefing_calque_propre` (contrôle et remise en forme : 80 zones, 600 points par zone, 12 000 points, 300 repères au plus, coordonnées entre -0,1 et 1,1), `briefing_calques`, `briefing_calque_enregistrer`, `briefing_calque_supprimer` (Katana seul, journal) ; `briefing_seance` renvoie `calques` (liste) et `calque` (phase affichée avec ses tracés) ; `briefing_envoyer` accepte `calque` (hôte seul, phase de la carte de la séance ; changer de carte retire la phase).
+- Écran « Tracer les phases » (bouton sous chaque carte, adresse `#briefing-t<n° de carte>`, Katana seul) : capture de la phase posée en transparence (lue sur l'appareil, jamais envoyée), à faire glisser et mettre à l'échelle (outil ⤧, ⊕ ⊖, pincer) ; outils Déplacer, Zone (toucher chaque coin, toucher le premier point ou « Fermer la zone » ; un doigt qui glisse déplace la carte), Repère (lettre qui avance seule : D1 puis D2), Gomme, Annuler ; Enregistrer, Dupliquer (phase suivante à partir des tracés), Supprimer ; confirmation avant de quitter une phase modifiée.
+- Salle : liste « Phase » pour l'hôte ; zones et repères peints sous les dessins chez tous, aussi dans « Enregistrer l'image ».
+- Tests : `supabase/tests/0046_briefing_calques_test.sql` (43 essais), écrans `tests/e2e/briefing.e2e.js` (39 étapes, 13 nouvelles). Sauvegarde : `briefing_calques` ajoutée.
+
 
 ## 14/12/2026 — Code de confirmation par e-mail mis en service
 
