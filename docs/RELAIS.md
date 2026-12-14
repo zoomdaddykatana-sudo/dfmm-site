@@ -65,6 +65,11 @@ Modèle d'entrée :
 - **À savoir pour Claude Code** — Seul le CSS de `.di-qui` et `.di-sup` change dans `index.html`. Aucun changement de couleur, de balisage, de droits ou d’action. Les captures du fil sont identiques avec et sans le CSS de la PR #112 appliqué au nouveau rendu.
 - **Tests** — 121 tests Node réussis. Discussions avec de faux membres, 15 étapes sur 15 avant et après. Contrôles Chromium à 320, 360, 380 et 1 280 px, sans débordement. Retour à la ligne observé à 320 px avec le badge Katana.
 - **À faire** — Claude Code relit, teste et fusionne. Les PR #110 et #112 sont encore ouvertes au départ de `11f4cd2`. Conserver les entrées du relais et les contrastes de #112, puis vérifier que la dernière fusion utilise une nouvelle version du cache.
+
+## 2026-12-14 — Codex — Accueil visiteur, proposition n° 4 de #110
+- **Fait** — Sur la branche `codex/ux-ui-accueil-visiteur`, logo de 140 px de large à hauteur automatique et espaces réduits dans `index.html`. À 380 × 800, la carte du rendez-vous remonte de 794 à 655 px. À 360 × 740 et 320 × 640, il faut encore défiler. Comparatifs dans `docs/accueil-visiteur-380.png` et `docs/accueil-visiteur-1280.png`.
+- **À savoir pour Claude Code** — CSS limité aux visiteurs jusqu’à 899 px via `body:not(.connecte)`. Les deux boutons gardent 54 px de haut sur téléphone. HTML, textes et logique inchangés. Cache `dfmm-accueil-visiteur-1` dans `sw.js`.
+- **À faire** — Claude Code relit, teste et fusionne. Conserver les entrées du relais et les changements de #112, #114 et #115 lors de leur intégration, avec une version de cache distincte par livraison.
 - **Questions pour Katana** — Aucune.
 
 ## 2026-12-14 — Claude Code — mise en place du relais
