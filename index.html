@@ -428,6 +428,22 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 .eq-lbl.ag-jour{margin-top:6px}
 .ag-filtres{margin:14px 0}
 .ag-filtres .eq-chip{display:inline-flex;align-items:center;text-decoration:none}
+@media(max-width:899px){
+  @media(max-height:600px){
+    .ag-filtres{margin:4px 0;row-gap:4px}
+    .ag-filtres + .note{margin-top:4px}
+  }
+  .ag-filtres .eq-chip{flex:1 1 auto;justify-content:center;min-height:44px;padding:0 6px;white-space:nowrap}
+  /* Quatre puis trois filtres, ou trois puis deux paires sur les petits écrans. */
+  @media(max-width:739px){
+    .ag-filtres .eq-chip{flex-basis:22%}
+    .ag-filtres .eq-chip:nth-child(n+5){flex-basis:30%}
+  }
+  @media(max-width:399px){
+    .ag-filtres .eq-chip{flex-basis:28%}
+    .ag-filtres .eq-chip:nth-child(n+4){flex-basis:45%}
+  }
+}
 .ag-noms{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
 .ag-nom{border:1px solid var(--line2);padding:8px 10px;font-size:14px;overflow-wrap:anywhere}
 .ag-nom.ag-vide{border-style:dashed;color:var(--dim)}
@@ -567,8 +583,12 @@ body:not(.admin) .top-admin{display:none!important}
   body:not(.vue-accueil):not(.vue-compte) .top-connexion,body:not(.vue-accueil):not(.vue-compte) .top-cloche{display:none!important}
   body.vue-compte:not(.connecte) .top-connexion{display:none!important}
   /* Loupe de la recherche : en-tête sur une seule ligne, même avec « Admin » et la cloche. */
-  .top-droite{flex-wrap:nowrap;gap:6px}.top-cherche,.top-cloche{width:40px;height:40px;flex:none}.top-cloche .pt{top:7px;right:8px}
-  .top-droite .btn{flex:none}.brand{min-width:0}
+  .top-droite{flex-wrap:nowrap;gap:6px}.top-cherche{width:44px;height:44px;flex:none;margin-block:-2px}
+  .top-cloche{width:40px;height:40px;flex:none}.top-cloche .pt{top:7px;right:8px}
+  .top-droite .btn{flex:none}
+  /* Si les commandes et le nom du site ne tiennent plus côte à côte, garder les commandes ensemble. */
+  .top-in{flex-wrap:wrap}.brand{flex:1 1 min-content;max-width:max-content}.top-droite{margin-left:auto}
+  @media(max-width:359px){.top-in{padding-inline:8px;gap:6px}}
   @media(max-width:379px){.top-droite .btn{padding:8px 10px}.brand{gap:6px}.brand img{width:32px}.brand b{font-size:18px}}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .inst{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
@@ -601,6 +621,13 @@ body:not(.admin) .top-admin{display:none!important}
 .hero .hero-cta{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:6px}
 .btn.btn-xl{min-height:54px;font-size:17px;width:100%}
 .hero-note{margin:0}
+@media(max-width:899px){
+  body:not(.connecte) .hero{padding-block:12px}
+  body:not(.connecte) .hero .logo-full{width:140px}
+  body:not(.connecte) .hero .hero-t{gap:8px}
+  body:not(.connecte) .hero .hero-cta{margin-top:0}
+  body:not(.connecte) .hero + .hm-cartes{padding-top:12px}
+}
 .chip-saison{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--green);border:1px solid rgba(53,214,111,.35);background:var(--greenbg);padding:6px 12px}
 .chip-saison::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
 .pc-seul{display:none!important}
@@ -722,6 +749,10 @@ a.act-carte:hover{border-color:var(--green2)}
 .cx-mdp{position:relative}
 .cx-mdp input{padding-right:48px}
 .cx-oeil{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;background:none;border:0;color:var(--mute);cursor:pointer}
+@media(max-width:899px){
+  .cx-mdp input{padding-right:50px}
+  .cx-oeil{right:2px;width:44px;height:44px}
+}
 .cx-oubli{text-align:center;margin-top:12px}
 .cx-souvenir{display:flex;gap:12px;align-items:flex-start;margin-top:14px;cursor:pointer}
 .cx-souvenir input{width:22px;height:22px;min-height:0;margin:1px 0 0;flex:none;accent-color:var(--green)}
@@ -815,7 +846,10 @@ a.act-carte:hover{border-color:var(--green2)}
 .cl-tab td:first-child{width:44px}
 .cl-tab .rk{display:inline;min-width:0;height:auto;padding:0;background:none;clip-path:none;font-size:18px;color:var(--mute)}
 .cl-tab tr.lead1 td{background:none}.cl-tab tr.lead1 .rk{background:none;color:var(--ink)}
-#cl-meta{margin-top:16px}
+#cl-meta{margin:0 0 14px;font-size:14px;line-height:1.5}
+#cl-meta:has(~ #cl-body > .cl-card){margin:0;padding:14px 16px 0;background:var(--panel);border:1px solid var(--line);border-bottom:0;color:var(--ink)}
+#cl-body > .cl-card:only-child{grid-column:1/-1;border-top:0}
+#cl-body > .cl-card:only-child .vide-cl{padding:4px 16px 14px;text-align:left;font-size:14px}
 .cl-tab tr.cl-moi-l td{background:var(--greenbg)}
 .cl-tab tr.cl-sep td{text-align:center;color:var(--mute,#888);padding:2px 0}
 .cl-tab tr.lead1 .rk,.cl-tab tr.lead1 b{color:var(--ink)}
@@ -1146,10 +1180,10 @@ a.act-carte:hover{border-color:var(--green2)}
           <button type="button" data-grp="BEST">BEST</button>
         </div>
       </div>
+      <p class="mute small" id="cl-meta">Aucun classement publié pour le moment.</p>
       <div id="cl-archives" hidden></div>
       <p class="cl-expl" id="cl-expl"></p>
       <div id="cl-body" class="cl-accs"></div>
-      <p class="mute small" id="cl-meta">Aucun classement publié pour le moment.</p>
       <p class="mute small" style="margin-top:10px">Seuls les matchs validés par l’organisation sont comptés. Les moyennes sont affichées arrondies, mais le classement compare toujours les valeurs exactes. En cas d’égalité parfaite après les trois critères : co-lauréats, titre partagé, et le lot de la catégorie n’est pas attribué.</p>
     </div>
   </div>

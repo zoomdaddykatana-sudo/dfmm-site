@@ -14,6 +14,38 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+## 2026-12-14 — Codex — Audit UX/UI et plan actualisé (lot 0b)
+
+- **Fait** — Reprise de l’[audit et du plan](ux-ui/AUDIT-ET-PLAN.md) de la PR #107 sur `main` après #117. Les contrastes (n° 1) et le bouton « Supprimer » de Discussions (n° 2) sont faits. Aucun changement du site.
+- **À savoir pour Claude Code** — Sur l’accueil, `rendreAVenir` efface `AG.err` après `chargerAgenda()`. Une panne peut donc afficher « Rien d’annoncé pour le moment ». La PR #118 concerne uniquement les filtres. Toute correction de la gestion de l’erreur relève d’un travail séparé.
+- **À faire** — Claude Code relit ces notes, relance les tests et fusionne. Pour la suite, reprendre la PR choisie parmi celles déjà ouvertes — 3. Classements (#115), 4. Accueil visiteur (#116), 5. Agenda (#118), 6. Connexion et recherche (#119).
+- **Questions pour Katana** — Par quelle amélioration veux-tu continuer parmi les n° 3 à 6, en gardant pour l’Agenda la possibilité d’afficher « Agenda indisponible » en cas de panne lors d’une correction séparée ? Je recommande la n° 3 pour que les joueurs voient la période et le délai de réclamation avant les cartes.
+
+## 2026-12-14 — Codex — Classements, priorité n° 3 choisie par Katana (PR #115)
+
+- **Fait** — La période et la date limite de réclamation du classement provisoire apparaissent sous les onglets, avant les cartes. À 380 px de large, le texte se termine à 421 px du haut. Avant la première publication, les deux messages partagent un encadré. Comparatifs sur [téléphone](classements-380-1.png) et [ordinateur](classements-1280-1.png), ainsi que sans publication sur [téléphone](classements-380-0.png) et [ordinateur](classements-1280-0.png).
+- **À savoir pour Claude Code** — Branche actualisée sur `main` après #117. Dans `index.html`, `#cl-meta` suit `.cl-tete`. À vide, `.cl-card` reste enfant direct de `#cl-body`. Aucun changement de texte, de délai, de calcul ou de droits. Cache `dfmm-classements-1` dans `sw.js`.
+- **Vérifié** — 121 tests Node, 13 étapes Community et 55 étapes lot3a réussis. Avec des données fictives, aucun débordement horizontal à 320, 360, 380 et 1 280 px, avant et après publication.
+- **À faire** — Claude Code relit la PR #115, relance les tests et fusionne. Conserver aussi l’entrée de la PR #120 lors de l’intégration des deux branches.
+
+## 2026-12-14 — Codex — Connexion et recherche (n° 6 de #110)
+
+- **Fait** — Sur `codex/ux-ui-connexion-recherche`, l’œil du mot de passe et la loupe passent de 40 × 40 à 44 × 44 px jusqu’à 899 px de large. Les icônes restent à 20 × 20 px. Comparaisons avant/après à [320 px](connexion-recherche-320.png), [380 px](connexion-recherche-380.png) et [1 280 px](connexion-recherche-1280.png).
+- **À savoir pour Claude Code** — CSS mobile uniquement dans `index.html`. Le champ réserve 50 px à droite. À 320 px, « Admin », la loupe et la cloche tiennent sur une ligne. Si la place manque avec la cagnotte, les commandes passent ensemble sous le nom du site. Aucun changement de texte, de balisage ou de logique. Cache `dfmm-connexion-recherche-1` dans `sw.js`.
+- **Essais** — 121 tests Node et 58 étapes réussies avec la base fictive (Connexion 11, Recherche 13, Community 13, Agenda 21). Contrôles Chromium à 320, 360, 380, 899 et 1 280 px. Captures identiques sur ordinateur. Contrôles aussi réussis avec les changements de `index.html` de #115, #116 et #118 dans une copie temporaire.
+- **À faire** — Claude Code relit, refait les essais et fusionne. Conserver les entrées du relais et une version de cache distincte par livraison.
+- **Questions pour Katana** — Aucune.
+
+---
+
+## 2026-12-14 — Codex — Agenda, amélioration n° 5 de la PR #110
+
+- **Fait** — Sur `codex/ux-ui-agenda`, les sept filtres mesurent 44 px de haut sur téléphone. À 380 px, « Rencontres » et « Communauté » partagent la dernière ligne. Sur écran court, les espaces autour des filtres diminuent pour garder la première date visible. Comparaisons avant/après avec données fictives à [320 px](agenda-320.png), [380 px](agenda-380.png) et [1 280 px](agenda-1280.png).
+- **À savoir pour Claude Code** — Dans `index.html`, seul le CSS mobile de `.ag-filtres`, de ses boutons et de la marge du message adjacent change. La disposition dépend de l’ordre actuel des sept liens. Aucun changement de texte, de HTML ou de logique. Cache `dfmm-agenda-filtres-1` dans `sw.js`.
+- **Essais** — 121 tests Node, Agenda 21/21 et Community 13/13 avec la base fictive. Première date visible sans défilement à 320 × 568 pour les trois profils. Captures identiques sur ordinateur à 1 280 × 900.
+- **À faire** — Claude Code relit, relance les essais et fusionne. Conserver les entrées du relais et une version de cache distincte pour chaque livraison.
+- **Questions pour Katana** — Aucune.
+
 ## 2026-12-14 — Codex — Contrastes et lisibilité (n° 1 de la PR #110)
 
 - **Fait** — Sur `codex/ux-ui-contrastes`, le CSS de `index.html` passe les badges de Mon compte, les compteurs et les boutons sur fond rouge de 4,23:1 à 4,70:1. Les petits libellés rouges sur panneau passent de 4,37:1 à 6,64:1. Autres corrections sur les champs, les boutons à contour, les squads, les disponibilités et les textes secondaires. [Comparatif téléphone et ordinateur](contrastes-avant-apres.png).
@@ -48,6 +80,11 @@ Modèle d'entrée :
 - **À savoir pour Claude Code** — Seul le CSS de `.di-qui` et `.di-sup` change dans `index.html`. Aucun changement de couleur, de balisage, de droits ou d’action. Les captures du fil sont identiques avec et sans le CSS de la PR #112 appliqué au nouveau rendu.
 - **Tests** — 121 tests Node réussis. Discussions avec de faux membres, 15 étapes sur 15 avant et après. Contrôles Chromium à 320, 360, 380 et 1 280 px, sans débordement. Retour à la ligne observé à 320 px avec le badge Katana.
 - **À faire** — Claude Code relit, teste et fusionne. Les PR #110 et #112 sont encore ouvertes au départ de `11f4cd2`. Conserver les entrées du relais et les contrastes de #112, puis vérifier que la dernière fusion utilise une nouvelle version du cache.
+
+## 2026-12-14 — Codex — Accueil visiteur, proposition n° 4 de #110
+- **Fait** — Sur la branche `codex/ux-ui-accueil-visiteur`, logo de 140 px de large à hauteur automatique et espaces réduits dans `index.html`. À 380 × 800, la carte du rendez-vous remonte de 794 à 655 px. À 360 × 740 et 320 × 640, il faut encore défiler. Comparatifs dans `docs/accueil-visiteur-380.png` et `docs/accueil-visiteur-1280.png`.
+- **À savoir pour Claude Code** — CSS limité aux visiteurs jusqu’à 899 px via `body:not(.connecte)`. Les deux boutons gardent 54 px de haut sur téléphone. HTML, textes et logique inchangés. Cache `dfmm-accueil-visiteur-1` dans `sw.js`.
+- **À faire** — Claude Code relit, teste et fusionne. Conserver les entrées du relais et les changements de #112, #114 et #115 lors de leur intégration, avec une version de cache distincte par livraison.
 - **Questions pour Katana** — Aucune.
 
 ## 2026-12-14 — Claude Code — mise en place du relais
