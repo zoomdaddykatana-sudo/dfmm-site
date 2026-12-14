@@ -1,6 +1,6 @@
-# Consigne pour Codex — projet DFMM Community / LEAGUE UV
+# AGENTS.md — consigne pour Codex, projet DFMM Community / LEAGUE UV
 
-À lire en entier au début de chaque session (à copier aussi dans `AGENTS.md` à la racine du dépôt, que Codex lit tout seul). Elle décrit comment Katana et Claude Code travaillent ; tu travailles de la même façon, sur ta partie : **l'interface et le design**.
+À lire en entier au début de chaque session (Codex lit ce fichier tout seul). Elle décrit comment Katana et Claude Code travaillent ; tu travailles de la même façon, sur ta partie : **l'interface et le design**.
 
 ## 1. Qui fait quoi
 
