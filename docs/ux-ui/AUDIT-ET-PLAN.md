@@ -1,7 +1,7 @@
 # DFMM Community · Audit UX/UI et plan de refonte
 
 **Lot 0 — 14 décembre 2026 · Pour décision de Katana**
-Référence [main à 7bbd09a](https://github.com/zoomdaddykatana-sudo/dfmm-site/tree/7bbd09abba551ddaa608ee2a05c2d0d7497830eb) · branche `codex/ux-ui-lot-0` · rapport seul. Aucune mise en ligne.
+Branche fondée sur [main à 51f45bd](https://github.com/zoomdaddykatana-sudo/dfmm-site/tree/51f45bdaa04389bee6297d86b295aa3b136dcf3b). Première campagne et numéros de lignes sur [main à 7bbd09a](https://github.com/zoomdaddykatana-sudo/dfmm-site/tree/7bbd09abba551ddaa608ee2a05c2d0d7497830eb) · branche `codex/ux-ui-lot-0` · rapport seul. Aucune mise en ligne.
 
 ## 1. Décision proposée
 
@@ -19,15 +19,15 @@ Gains attendus à vérifier avec des joueurs. Aucune preuve disponible d’une h
 
 Lecture intégrale de `CLAUDE.md`, passages refonte du 06/12, navigation et essais de `docs/HISTORIQUE.md`, journal de liaison Drive sur la période du 07 au 14/12, puis confrontation au code, aux tests et au rendu. L’ancienne barre incluant Classements et Cagnotte a changé. La communauté fédère plusieurs activités. Les décisions récentes concernent notamment Équipe, Agenda, Discussions, Rencontres, codes conditionnels, connexion et cache. Ne jamais déduire les paramètres de production de leur valeur dans une migration.
 
-**Coordination.** Aucun résultat à la recherche GitHub des PR ouvertes au premier contrôle. Les branches non fusionnées ne sont pas toutes des travaux actifs. La branche `claude/confident-mccarthy-hm3v6k` à `c516f8a` contient une salle de briefing, voix et carte partagée. Hors de cette référence. Surveiller en particulier `index.html`, `js/app.js`, `sw.js`, les tests et les notes. Si intégrée, refaire l’inventaire, avec priorité au focus des commandes, à la lisibilité de l’état du micro et aux alternatives au geste. Ne toucher ni au média ni aux autorisations. PR récentes #102 connexion, #103 cache réseau, #104 documentation.
+**Coordination.** Aucun résultat à la recherche GitHub des PR ouvertes au premier contrôle. Les branches non fusionnées ne sont pas toutes des travaux actifs. Pendant l’audit, la salle de briefing repérée sur la branche Claude a rejoint main par #105 puis le texte validé du chapitre 13 par #106. Rapport replacé sur cette nouvelle base. Les repères de ligne antérieurs restent ceux de la première campagne, retrouver les fonctions par nom. Suivre particulièrement index.html, js/app.js, sw.js et les essais. PR récentes #102 connexion, #103 cache réseau, #104 documentation.
 
-### Banc d’essai
+### Banc d’essai initial
 
 Chromium local avec Playwright, fausse base du dépôt et rôles simulés. Pas de compte, secret ou donnée de production. Essais d’écran lancés pour établir le diagnostic. Le lanceur temporaire sélectionne le Chromium installé. Les scripts copient le site dans un dossier temporaire. Plusieurs neutralisent l’en-tête collant, d’où une seconde passe avec le CSS intact. Captures locales temporaires, aucune fiche ni image de test publiée.
 
 | Passe indépendante | Contextes à chaque largeur | Contrôle et limite |
 |---|---|---|
-| Visiteur | Les 14 sections, y compris accès direct à Administration | Rendu, navigation, géométrie et hauteur, état sans classement |
+| Visiteur | Les 14 sections initiales, y compris accès direct à Administration | Rendu, navigation, géométrie et hauteur, état sans classement |
 | Administrateur simulé | Tableau de bord et 21 onglets | Ouverture par adresse, dimensions des commandes, défilement |
 | Membre simulé | Compte et ses 4 sous-vues, Agenda, Discussions | Routage et dimensions. Le jeu Agenda ne peuple pas tous les dossiers et fils, complété par les suites dédiées |
 | Transversal | 320, 360, 390, 430, 768, 1024, 1440 px, hauteur 800 | 43 routes ou contextes × 7 = 301 relevés. Captures de ce balayage à 320, 390 et 1440, inspection visuelle ciblée |
@@ -39,7 +39,7 @@ Reproduction du balayage à partir de `tests/e2e/agenda.e2e.js` dans une copie t
 - À 390 px, toucher Accueil depuis Administration visiteur mène à `#accueil`. Ctrl+K puis Maj+Tab atteint « Données personnelles » derrière la recherche. Échap laisse le focus sur un lien. Avec 200 lettres W dans la recherche, la zone de résultats mesure 2 990 px pour 368 disponibles.
 - À 320 px, l’écran Paramètres montre un bouton vert tronqué sur le bord droit de la zone. Le défilement interne peut le révéler. Cela ne prouve pas qu’il est inutilisable.
 
-### Mesures avant travaux
+### Mesures avant travaux sur 7bbd09a
 
 Accueil visiteur, 390 × 800, même environnement isolé, une observation par scénario dans un contexte neuf. Lecture à 4 s par PerformanceObserver du dernier candidat LCP (plus grand contenu affiché) et somme des déplacements sans interaction récente. Cette somme brute est un indice, pas le calcul final du CLS par fenêtres.
 
@@ -162,6 +162,16 @@ Comparaison des contenus publics et guides, sans connexion ni inspection des esp
 | 44 Système · Saison et Cartes disponibles C/H · cases, motif et période déterminent la lecture d’un état actif | G2 moyen M élevé | Aligner libellé, case et motif. Distinguer actif et historique sans modifier les valeurs ni l’ordre. | J afficherSaisons, resumeCartes, TAB.cartes · actif, indisponible, avertissement, sélection inchangée |
 | 45 Système · Sauvegarde et Journal C/H · stockage, export et historique long. H confusion entre état et résultat d’une action | G2 fort M élevé | Séparer état du stockage, action existante et résultat confirmé. Légender les tables et conserver le défilement local. | J TAB.sauvegarde, afficherJournal · historique long, export fictif vérifié, erreur, aucune donnée dans le cache |
 
+### Actualisation du 14 décembre · Salle de briefing
+
+La quinzième vue, #briefing et ses séances #briefing-…, se découvre depuis Discussions. Le code ajoute aussi la recherche, la pastille de voix, les réglages et la gestion des cartes. L’entrée dans une séance et la connexion vocale sont distinctes. Garder les états d’hôte, d’invité pouvant parler, d’auditeur et de non-invité. L’autorisation de dessiner est une dimension supplémentaire. L’écran expose déjà un nom de canevas, des boutons de zoom nommés et aria-pressed sur le micro.
+
+| ID · surface · preuve et conséquence | Gravité · impact · charge · risque | Proposition et gain | Fichiers · vérification |
+|---|---|---|---|
+| 46 Liste, cartes et invités C/H · miniatures carrées recadrées, choix de parole et invitation dans une fenêtre. Risque de confusion sur la portée | G2 fort M élevé | Garder le nom de carte lisible, associer chaque rôle à son destinataire et indiquer le choix actif sans couleur seule. | I .br-carte-l, J rendreBriefing, brModalInvites · vide, création, accès retiré, fin de séance et refus direct |
+| 47 Voix et pastille C/H · pastille fixe à 76 px en bas, hauteur voisine de l’installation et du toast. L’état du micro peut être masqué | G1 fort M élevé | Réserver un emplacement pour les commandes de voix existantes, distinguer connexion, écoute, micro et sortie. Ne pas déduire l’état de l’icône. | I .br-pastille, J brMajVoix, brMajPastille · navigation hors salle, erreur, écoute, micro coupé, retour et fermeture |
+| 48 Outils et carte C · couleurs de 30 px, icônes de 36 px de haut, zoom 40 px, canevas tactile sans défilement natif. H difficulté à sortir de la carte sur écran bas | G2 fort M élevé | Étendre les cibles, laisser une marge de défilement, noms et focus visibles. Conserver les couleurs fonctionnelles et le contenu de la carte. | I .br-scene, .br-c, .br-i, J brEntrer, brMajOutils · rotation, doigt, clavier, zoom, droit de dessin retiré. Toute alternative qui change les gestes ou le flux relève de Claude Code |
+
 ## 6. Design System proposé
 
 **Intention.** Une interface noire mate avec un accent vert pour agir, une typographie sportive pour situer et une grille sobre pour comparer. Le logo officiel reste intact, avec ses proportions et sa zone de respiration. Le gris organise, le rouge attire l’attention sur un risque réel. Pas d’ambre, de jaune décoratif, de halo, de texture téléchargée ni de mouvement permanent. Les anciens alias amber pointent déjà vers le rouge. Les conserver pour compatibilité tant qu’un sélecteur en dépend.
@@ -238,7 +248,7 @@ Schémas de lecture, sans données de joueur ni événement inventé. Les chevro
  Accueil  Équipe  Agenda  Discussions  Mon compte
 ```
 
-À 320 px, autoriser le retour du texte et empiler logo et saison. Le mot « communauté » reste plus important que la promotion de la ligue. Pour un membre, garder le salut et les blocs personnels selon leur disponibilité, puis l’agenda et les discussions déjà visibles. Ne jamais afficher le contenu d’un autre rôle le temps de résoudre la session.
+À 320 px, autoriser le retour du texte et empiler logo et saison. Le nom DFMM Community reste plus important que la promotion de la ligue. Pour un membre, garder le salut et les blocs personnels selon leur disponibilité, puis l’agenda et les discussions déjà visibles. Ne jamais afficher le contenu d’un autre rôle le temps de résoudre la session.
 
 ### Classements · smartphone
 
@@ -311,7 +321,7 @@ Les lots sont indépendants pour la revue, avec une référence commune de style
 | 2 | 01, 13, 11, 14. Traiter 02 à part dès arbitrage | Fort · 4–7 j · élevé | Démarrage compréhensible, panne et vide distingués là où le signal existe, retours fiables |
 | 3 | 08, 09, 15–17, 28. Parcours mobile et lecture | Fort · 4–6 j · moyen | Navigation stable et résultat retrouvable, texte réglementaire identique |
 | 4 | 18–20, 27, 41. Ligue, résultats et chiffres | Fort · 5–8 j · élevé | Comparaison exacte des publications et tableaux, accès privés inchangés |
-| 5 | 21–26. Agenda et rencontres, puis équipe, puis discussions | Fort · 7–12 j · élevé | Matrice des rôles vérifiée, pas de perte de saisie, dates et états lisibles |
+| 5 | 21–26 et 46–48. Agenda et rencontres, puis équipe, puis discussions | Fort · 7–12 j · élevé | Matrice des rôles vérifiée, pas de perte de saisie, dates et états lisibles |
 | 6 | 29–34, 35–40, 42–45. Séparer inscription, compte et chaque famille admin | Fort · 12–20 j · élevé | Simulations métier identiques et administration utilisable à 320 px |
 | 7 | Reprendre tous les critères sur la version intégrée | Fort · 4–7 j · moyen | Rapport des écarts résiduels, parcours critiques rejoués et décision finale |
 
@@ -321,7 +331,7 @@ L’accessibilité, le contrôle des données et les performances font partie de
 
 - **Agenda.** Autoriser une distinction visuelle lorsque l’échec est connu. Si cela exige de conserver AG.err, de distinguer une réponse partielle, ou de changer une promesse, confier le contrat d’état à Claude Code. En attendant, aucune intervention dans le flux.
 - **Priorité mobile.** Proposition de garder les cinq destinations et de tester d’abord la visibilité du parcours LEAGUE UV → Classements. Une modification de l’ordre des destinations serait une décision ultérieure fondée sur les essais.
-- **Briefing.** Si la fonctionnalité rejoint main, définir une référence distincte avant toute modification de ses surfaces.
+- **Briefing.** Valider la place des commandes et confier toute modification du pilotage au clavier de la carte à Claude Code si elle nécessite de nouvelles interactions.
 
 ### Suggestions fonctionnelles séparées, non incluses
 
@@ -360,12 +370,12 @@ Aucune de ces pistes ne conditionne la refonte. Exclure séries de connexion, pr
 - Parcourir clavier seul, Tab, Maj+Tab, Entrée, Espace, flèches, Échap. Vérifier ordre, focus non caché et retour. Contrôler les titres, noms accessibles, états, messages et tableaux avec TalkBack/Chrome, VoiceOver/Safari et NVDA/Firefox. Tester mouvement réduit et contraste forcé. Compléter par un analyseur local sur fausses données, sans l’intégrer au site. WCAG 2.2 AA reste à confirmer.
 - Injecter attente courte puis longue, réponse vide réussie, erreur partielle, rupture de transfert et reconnexion. Contrôler HTTPS, installation et relance autonome, service worker déjà installé puis mis à jour, cache froid et chaud, mode avion. Vérifier que le cache reste limité aux fichiers publics. Ne pas tester l’envoi réel de rappels.
 - Répéter au moins cinq chargements par configuration sur le même appareil, avant/après, processeur ralenti et réseau limité documentés. Mesurer LCP, élément responsable, décalages par fenêtres, durée des interactions ouverture/recherche/accordéon, tâches longues, volume transféré et nombre de requêtes. Publier médiane, étendue et conditions. Les mesures de laboratoire ne remplacent pas l’INP terrain. Si des données publiques agrégées existent, contrôler séparément le 75e percentile par type d’appareil, sans ajouter de traceur.
-- Référence brute hors compression de cette version — index 150 289 octets, app 519 401, règles 58 110, recherche 5 040. Éviter une seconde police, une image héroïque supplémentaire, les flous mobiles et les composants JS lourds. Réserver les dimensions d’images, différer seulement les images secondaires après mesure. Vérifier le poids transféré réel avant de conclure.
+- Référence brute hors compression de 51f45bd — index 154 307 octets, app 568 331, règles 58 110, recherche 5 040. Éviter une seconde police, une image héroïque supplémentaire, les flous mobiles et les composants JS lourds. Réserver les dimensions d’images, différer seulement les images secondaires après mesure. Vérifier le poids transféré réel avant de conclure.
 - Proposer à des volontaires, sur profils fictifs et sans enregistrement, de trouver le prochain rendez-vous, distinguer un résultat provisoire, rejoindre le bon groupe, comprendre un refus, corriger une inscription et retrouver une notification. Faire aussi retrouver un paramètre à Katana. Comparer réussite sans aide, erreurs, retours, temps approximatif et compréhension avant/après sur tâches équivalentes. Alterner l’ordre des versions. Inclure téléphones modestes et personnes utilisant les aides techniques. Ce protocole mesure la facilité, pas la fidélité à long terme.
 
 ### Résultats du lot 0
 
-Huit fichiers de tests Node sur huit réussis (CSP, inscription, lot6, rappels, recherche, règles, sauvegarde, volsever). Les onze scripts d’écran ont terminé avec succès après relance des ports concurrents et de la suite longue initialement interrompue.
+Sur 7bbd09a, huit fichiers de tests Node sur huit réussis (CSP, inscription, lot6, rappels, recherche, règles, sauvegarde, volsever). Les onze scripts d’écran ont terminé avec succès après relance des ports concurrents et de la suite longue initialement interrompue.
 
 | Script | Étapes réussies | Parcours principal |
 |---|---:|---|
@@ -380,6 +390,10 @@ Huit fichiers de tests Node sur huit réussis (CSP, inscription, lot6, rappels, 
 | equipe | 23 | Fiches, candidatures, rôles et matchs |
 | recherche | 13 | Raccourcis, tolérance et destinations |
 | statistiques | 11 | Filtres et affichage réservé |
+
+**Complément sur 51f45bd.** Neuf fichiers Node sur neuf réussis avec le nouveau test briefing. Discussions 15/15 et briefing 26/26, dont hôte, parole, écoute, refus, retrait des droits, pastille, voix indisponible et recherche. LiveKit et temps réel simulés, aucun appel vocal réel. Seconde passe briefing avec redimensionnement du même invité aux sept largeurs, 26/26 également. Pas de débordement horizontal du document. Sur les captures à 320 et 390 les commandes passent sur plusieurs rangées et le cadrage de la carte coupe une partie du texte de test, à distinguer du défilement de la page. Vérifier que chacun retrouve le recadrage. Les dix autres suites de la première campagne et le balayage des 301 contextes n’ont pas été intégralement relancés sur cette révision.
+
+Nouvel essai réseau à 390 px sur cette révision. Candidats LCP local 2 100 ms, retardé 3 288 ms, erreur agenda 548 ms, sommes de déplacements observées nulles. Même message de vide erroné, même absence de texte à 4 s en cas de transfert interrompu. L’écart entre essais illustre la variabilité de ce banc, aucune comparaison de performance entre versions n’est justifiée.
 
 Les tests SQL, les permissions serveur réelles et les services externes ne sont pas exécutés. La simulation vérifie ce que présente le client dans ses scénarios. Elle ne certifie pas la sécurité du serveur. Aucune comparaison après refonte à ce stade.
 
