@@ -31,6 +31,14 @@ Modèle d'entrée :
 
 ---
 
+## 2026-12-14 — Codex — Agenda, amélioration n° 5 de la PR #110
+
+- **Fait** — Sur `codex/ux-ui-agenda`, les sept filtres mesurent 44 px de haut sur téléphone. À 380 px, « Rencontres » et « Communauté » partagent la dernière ligne. Sur écran court, les espaces autour des filtres diminuent pour garder la première date visible. Comparaisons avant/après avec données fictives à [320 px](agenda-320.png), [380 px](agenda-380.png) et [1 280 px](agenda-1280.png).
+- **À savoir pour Claude Code** — Dans `index.html`, seul le CSS mobile de `.ag-filtres`, de ses boutons et de la marge du message adjacent change. La disposition dépend de l’ordre actuel des sept liens. Aucun changement de texte, de HTML ou de logique. Cache `dfmm-agenda-filtres-1` dans `sw.js`.
+- **Essais** — 121 tests Node, Agenda 21/21 et Community 13/13 avec la base fictive. Première date visible sans défilement à 320 × 568 pour les trois profils. Captures identiques sur ordinateur à 1 280 × 900.
+- **À faire** — Claude Code relit, relance les essais et fusionne. Conserver les entrées du relais et une version de cache distincte pour chaque livraison.
+- **Questions pour Katana** — Aucune.
+
 ## 2026-12-14 — Codex — Contrastes et lisibilité (n° 1 de la PR #110)
 
 - **Fait** — Sur `codex/ux-ui-contrastes`, le CSS de `index.html` passe les badges de Mon compte, les compteurs et les boutons sur fond rouge de 4,23:1 à 4,70:1. Les petits libellés rouges sur panneau passent de 4,37:1 à 6,64:1. Autres corrections sur les champs, les boutons à contour, les squads, les disponibilités et les textes secondaires. [Comparatif téléphone et ordinateur](contrastes-avant-apres.png).
