@@ -597,6 +597,13 @@ body:not(.admin) .top-admin{display:none!important}
 .hero .hero-cta{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:6px}
 .btn.btn-xl{min-height:54px;font-size:17px;width:100%}
 .hero-note{margin:0}
+@media(max-width:899px){
+  body:not(.connecte) .hero{padding-block:12px}
+  body:not(.connecte) .hero .logo-full{width:140px}
+  body:not(.connecte) .hero .hero-t{gap:8px}
+  body:not(.connecte) .hero .hero-cta{margin-top:0}
+  body:not(.connecte) .hero + .hm-cartes{padding-top:12px}
+}
 .chip-saison{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--green);border:1px solid rgba(53,214,111,.35);background:var(--greenbg);padding:6px 12px}
 .chip-saison::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
 .pc-seul{display:none!important}
