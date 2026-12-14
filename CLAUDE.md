@@ -19,6 +19,7 @@ Ordre de priorité en cas de contradiction : **base Supabase et site → ce CLAU
 
 - **Cahier « LEAGUE UV — Règles et sanctions »** (source des règles ; section 12 = décisions après le 21/11/2026) : https://claude.ai/code/artifact/ad635088-b995-4405-b9fe-3e8089866423. Le lire avant de coder une règle ; ne jamais inventer de règle ; cahier muet ou contradictoire = demander à Katana.
 - **Journal de liaison** : Google Doc du Drive DFMM « 00 Journal de liaison Claude (Projet ↔ Code) ». **Au début de chaque session : lire les entrées des 7 derniers jours. À la fin, si quelque chose a été décidé, fait ou découvert : ajouter une entrée datée (Décidé, Fait, À faire), sans aucune donnée personnelle.** Une décision de Katana notée là par Claude Projet est à reporter ici par PR.
+- **Suivi UX/UI partagé avec Codex** (14/12/2026) — Lire [le suivi des lots](docs/ux-ui/SUIVI.md) avant intervention. En fin de session, y consigner les avancées et compléter le journal de liaison. Pour les PR UX/UI de Codex, attendre la validation explicite de Katana avant toute fusion.
 - **État de référence** : Google Doc « 00 LIRE EN PREMIER — État de référence DFMM » (Drive DFMM).
 - Archivés (ne plus suivre pour les règles) : guides PDF, présentation PDF, dossier de transfert, ancien classeur Google Sheets et Apps Script, anciens formulaires Google, ancien site intermédiaire.
 

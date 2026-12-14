@@ -405,3 +405,10 @@ Fait (migration **0045**, fonction **`briefing-voix`**) :
 - Tests : `supabase/tests/0045_salle_briefing_test.sql` (65 essais), `tests/briefing.test.js`, écrans `tests/e2e/briefing.e2e.js` (26 étapes ; fausse base `briefing-faux.js` qui imite aussi Realtime et LiveKit). `emulation_locale.sql` crée la publication `supabase_realtime`.
 - Chapitre 13 : 3 phrases (Ce qui est gardé, Qui peut les voir, Combien de temps) validées mot pour mot par Katana le 14/12/2026 et ajoutées au règlement (PR suivante).
 - À faire : 2e étape : éditeur de calques (zones, secteurs, marqueurs posés par Katana sur chaque carte).
+
+### 14/12/2026 — Coordination UX/UI entre Claude Code et Codex
+
+- Katana autorise le suivi documentaire partagé. Claude Code conserve la logique métier, la sécurité et les données. Codex intervient sur la présentation et l’accessibilité après validation du rapport.
+- Lot 0, PR [#107](https://github.com/zoomdaddykatana-sudo/dfmm-site/pull/107) — [audit et plan](ux-ui/AUDIT-ET-PLAN.md) sur 7bbd09a, complétés sur 51f45bd après les PR #105 et #106. Les sections 2 et 9 distinguent les campagnes, résultats et limites.
+- Point technique à arbitrer — dans js/app.js, rendreAVenir efface AG.err après chargerAgenda. Une erreur de lecture peut alors apparaître comme une absence de rendez-vous. Faire trancher Katana avant tout changement de transmission de cet état avec Claude Code.
+- [Suivi de reprise](ux-ui/SUIVI.md) et journal de liaison Drive pour les prochaines sessions. Aucun changement du site, du règlement, des droits ou de Supabase. Le lot 1 attend la validation de Katana.
