@@ -16,6 +16,24 @@ Modèle d'entrée :
 
 ---
 
+## 2026-12-14 — Codex — Six améliorations visuelles, téléphone en priorité
+
+- **Fait** — Examen de six écrans à partir de `main` (`a729e7f`), branche `codex/ux-ui-relais-mobile`. Seul ce journal change. Captures Chromium avec des membres fictifs, sur téléphone simulé (380 × 800, complément à 360 × 800) et ordinateur (1280 × 900). Captures conservées hors du dépôt. Le classement vide a été observé sur téléphone et le classement publié sur ordinateur.
+- **Tests** — Neuf fichiers de tests Node réussis et 127 étapes d’écran réussies sur 127 (community, connexion, agenda, discussions, administration et lot3a).
+
+| Priorité et écran | Problème observé | Proposition pour les joueurs | Fichier à modifier plus tard | Logique à modifier |
+|---|---|---|---|---|
+| 1. Mon compte et Administration | Les badges « À REMPLIR » et les petits compteurs blancs sur rouge font 12 px. Leur contraste de 4,23 pour 1 est sous le seuil de 4,5 pour 1 pour ce texte. | Garder le fond rouge #E53935 et passer le texte à #080A0A (4,70 pour 1). Cela rend les demandes à traiter plus lisibles. | `index.html` — CSS de `#cm-dispo-etat .badge.r`, `.adm-rub .cpt` et `.adm-tabs a .cpt` | Non |
+| 2. Discussions | « Supprimer » est accolé à l’heure dans un texte de 12 px avec très peu d’espace autour. | Séparer ce bouton de l’heure, lui donner une zone tactile de 44 px de haut et le laisser passer à la ligne sur écran étroit. | `index.html` — `.di-qui` et `.di-sup` | Non, mêmes droits et même action |
+| 3. Classements | Sur téléphone, deux blocs annoncent l’absence de publication. Sur ordinateur, la période et le délai de réclamation se trouvent sous toutes les cartes. | Rapprocher les informations de publication du titre, avant les cartes. Présenter les précisions sur le premier classement dans le même groupe visuel, en gardant les textes. | `index.html` — position et style de `#cl-meta` près de `#cl-pub`, `.vide-cl` | Non, aucun calcul ni texte réglementaire modifié |
+| 4. Accueil visiteur | Le logo de 190 px, le titre et les deux boutons occupent presque toute la première vue. Il faut défiler pour voir le prochain rendez-vous. | Essayer un logo de 140 px sans déformation et réduire les espaces verticaux sur téléphone. Garder les deux grands boutons et vérifier que le rendez-vous commence à apparaître. | `index.html` — `.hero .logo-full` et espacements de `.hero` | Non |
+| 5. Agenda | À 380 px, les sept filtres de 40 px de haut occupent trois lignes, avec « Communauté » seul sur la dernière. | Équilibrer les lignes, garder les mots entiers et viser 44 px de hauteur. Vérifier que la première date reste visible sans défilement. | `index.html` — `.ag-filtres` et ses `.eq-chip` | Non, mêmes filtres et même ordre |
+| 6. Connexion et recherche | L’œil du mot de passe et la loupe mesurent 40 × 40 px sur mobile, contre 44 px ou plus pour les champs. | Élargir leur zone tactile à 44 × 44 px sans grossir les icônes. Vérifier que le texte du champ et les commandes de l’en-tête restent visibles à 320 px. | `index.html` — `.cx-oeil`, `.cx-mdp input`, `.top-cherche` | Non, aucun changement de connexion |
+
+- **À savoir pour Claude Code** — Aucun élément HTML déplacé, aucune classe ajoutée. Les six pistes utilisent les éléments existants. Pour une future PR visuelle, conserver les identifiants, les actions et les conditions d’affichage, puis actualiser `VERSION` dans `sw.js`. La PR documentaire #107 est antérieure aux consignes #108 et #109. Préserver les consignes actuelles de `main` lors de sa revue.
+- **À faire** — Claude Code relit, relance les tests et fusionne cette PR documentaire. Après le choix de Katana, préparer une PR séparée pour une seule amélioration, avec comparaison avant/après sur téléphone et ordinateur.
+- **Questions pour Katana** — Par quelle amélioration veux-tu commencer ? Je recommande la n° 1 pour rendre les petits textes plus lisibles sur deux écrans avec une modification CSS limitée.
+
 ## 2026-12-14 — Claude Code — mise en place du relais
 - **Fait** : ajout de `AGENTS.md` (consigne pour Codex) et de ce fichier.
 - **À savoir pour l'autre** : Codex ouvre ses PR sans les fusionner ; Claude Code relit, relance les tests et fusionne (règle confirmée par Katana le 14/12/2026).
