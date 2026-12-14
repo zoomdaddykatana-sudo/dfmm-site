@@ -14,13 +14,50 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+## 2026-12-14 — Codex — Classements, priorité n° 3 choisie par Katana (PR #115)
+
+- **Fait** — La période et la date limite de réclamation du classement provisoire apparaissent sous les onglets, avant les cartes. À 380 px de large, le texte se termine à 421 px du haut. Avant la première publication, les deux messages partagent un encadré. Comparatifs sur [téléphone](classements-380-1.png) et [ordinateur](classements-1280-1.png), ainsi que sans publication sur [téléphone](classements-380-0.png) et [ordinateur](classements-1280-0.png).
+- **À savoir pour Claude Code** — Branche actualisée sur `main` après #117. Dans `index.html`, `#cl-meta` suit `.cl-tete`. À vide, `.cl-card` reste enfant direct de `#cl-body`. Aucun changement de texte, de délai, de calcul ou de droits. Cache `dfmm-classements-1` dans `sw.js`.
+- **Vérifié** — 121 tests Node, 13 étapes Community et 55 étapes lot3a réussis. Avec des données fictives, aucun débordement horizontal à 320, 360, 380 et 1 280 px, avant et après publication.
+- **À faire** — Claude Code relit la PR #115, relance les tests et fusionne. Conserver aussi l’entrée de la PR #120 lors de l’intégration des deux branches.
+- **Questions pour Katana** — Aucune.
+
 ---
 
-## 2026-12-14 — Codex — Classements, proposition n° 3 de #110
-- **Fait** — Sur `codex/ux-ui-classements` depuis `main` (`5595ae7`), les informations de publication et de réclamation précèdent les cartes. Avant la première publication, les deux messages forment un seul encadré. Quatre comparatifs dans `docs/classements-*.png` (0 pour vide, 1 pour publié).
-- **À savoir pour Claude Code** — Dans `index.html`, `#cl-meta` suit directement `.cl-tete`. Le style de l’encadré repose sur `.cl-card` enfant direct de `#cl-body` à vide. Les cartes publiées utilisent `.cl-acc`. Aucun changement de texte, de logique ou de droits. Cache `dfmm-classements-1` dans `sw.js`.
-- **Vérifié** — 121 tests Node, parcours Community (13 étapes) et lot3a (55 étapes), essais Chromium avec données fictives à 320, 360, 380 et 1 280 px (vide, provisoire, final, archives et trois onglets). Rendu vide et provisoire également contrôlé avec les styles de #112 et #114 dans une copie temporaire.
-- **À faire** — Claude Code relit, relance les tests et fusionne. Conserver les entrées du relais de #110, #112 et #114 et leurs améliorations. Renouveler la version du cache à chaque fusion qui touche le site.
+## 2026-12-14 — Codex — Contrastes et lisibilité (n° 1 de la PR #110)
+
+- **Fait** — Sur `codex/ux-ui-contrastes`, le CSS de `index.html` passe les badges de Mon compte, les compteurs et les boutons sur fond rouge de 4,23:1 à 4,70:1. Les petits libellés rouges sur panneau passent de 4,37:1 à 6,64:1. Autres corrections sur les champs, les boutons à contour, les squads, les disponibilités et les textes secondaires. [Comparatif téléphone et ordinateur](contrastes-avant-apres.png).
+- **À savoir pour Claude Code** — Sur fond rouge, utiliser `var(--bg)` pour le texte. Sur panneau sombre, utiliser `var(--red-text)` pour les petits textes rouges. Les bordures des squads conservent leur couleur. Aucun changement de structure, de logique ou de règlement. Cache de `sw.js` passé à `dfmm-contrastes-1`.
+- **Essais** — 121 tests Node et 239 étapes sur 12 parcours Chromium réussis avec des membres fictifs, téléphone simulé et ordinateur.
+- **À faire** — Claude Code relit, refait les essais avec les membres fictifs et fusionne après validation. Conserver aussi le bilan de la PR #110.
+- **Questions pour Katana** — Aucune.
+
+---
+
+## 2026-12-14 — Codex — Six améliorations visuelles, téléphone en priorité
+
+- **Fait** — Examen de six écrans à partir de `main` (`a729e7f`), branche `codex/ux-ui-relais-mobile`. Seul ce journal change. Captures Chromium avec des membres fictifs, sur téléphone simulé (380 × 800, complément à 360 × 800) et ordinateur (1280 × 900). Captures conservées hors du dépôt. Le classement vide a été observé sur téléphone et le classement publié sur ordinateur.
+- **Tests** — Neuf fichiers de tests Node réussis et 127 étapes d’écran réussies sur 127 (community, connexion, agenda, discussions, administration et lot3a).
+
+| Priorité et écran | Problème observé | Proposition pour les joueurs | Fichier à modifier plus tard | Logique à modifier |
+|---|---|---|---|---|
+| 1. Mon compte et Administration | Les badges « À REMPLIR » et les petits compteurs blancs sur rouge font 12 px. Leur contraste de 4,23 pour 1 est sous le seuil de 4,5 pour 1 pour ce texte. | Garder le fond rouge #E53935 et passer le texte à #080A0A (4,70 pour 1). Cela rend les demandes à traiter plus lisibles. | `index.html` — CSS de `#cm-dispo-etat .badge.r`, `.adm-rub .cpt` et `.adm-tabs a .cpt` | Non |
+| 2. Discussions | « Supprimer » est accolé à l’heure dans un texte de 12 px avec très peu d’espace autour. | Séparer ce bouton de l’heure, lui donner une zone tactile de 44 px de haut et le laisser passer à la ligne sur écran étroit. | `index.html` — `.di-qui` et `.di-sup` | Non, mêmes droits et même action |
+| 3. Classements | Sur téléphone, deux blocs annoncent l’absence de publication. Sur ordinateur, la période et le délai de réclamation se trouvent sous toutes les cartes. | Rapprocher les informations de publication du titre, avant les cartes. Présenter les précisions sur le premier classement dans le même groupe visuel, en gardant les textes. | `index.html` — position et style de `#cl-meta` près de `#cl-pub`, `.vide-cl` | Non, aucun calcul ni texte réglementaire modifié |
+| 4. Accueil visiteur | Le logo de 190 px, le titre et les deux boutons occupent presque toute la première vue. Il faut défiler pour voir le prochain rendez-vous. | Essayer un logo de 140 px sans déformation et réduire les espaces verticaux sur téléphone. Garder les deux grands boutons et vérifier que le rendez-vous commence à apparaître. | `index.html` — `.hero .logo-full` et espacements de `.hero` | Non |
+| 5. Agenda | À 380 px, les sept filtres de 40 px de haut occupent trois lignes, avec « Communauté » seul sur la dernière. | Équilibrer les lignes, garder les mots entiers et viser 44 px de hauteur. Vérifier que la première date reste visible sans défilement. | `index.html` — `.ag-filtres` et ses `.eq-chip` | Non, mêmes filtres et même ordre |
+| 6. Connexion et recherche | L’œil du mot de passe et la loupe mesurent 40 × 40 px sur mobile, contre 44 px ou plus pour les champs. | Élargir leur zone tactile à 44 × 44 px sans grossir les icônes. Vérifier que le texte du champ et les commandes de l’en-tête restent visibles à 320 px. | `index.html` — `.cx-oeil`, `.cx-mdp input`, `.top-cherche` | Non, aucun changement de connexion |
+
+- **À savoir pour Claude Code** — Aucun élément HTML déplacé, aucune classe ajoutée. Les six pistes utilisent les éléments existants. Pour une future PR visuelle, conserver les identifiants, les actions et les conditions d’affichage, puis actualiser `VERSION` dans `sw.js`. La PR documentaire #107 est antérieure aux consignes #108 et #109. Préserver les consignes actuelles de `main` lors de sa revue.
+- **À faire** — Claude Code relit, relance les tests et fusionne cette PR documentaire. Après le choix de Katana, préparer une PR séparée pour une seule amélioration, avec comparaison avant/après sur téléphone et ordinateur.
+- **Questions pour Katana** — Par quelle amélioration veux-tu commencer ? Je recommande la n° 1 pour rendre les petits textes plus lisibles sur deux écrans avec une modification CSS limitée.
+
+## 2026-12-14 — Codex — Discussions, amélioration n° 2 de la PR #110
+
+- **Fait** — Sur `codex/ux-ui-discussions`, « Supprimer » mesure au moins 44 px de haut, reste à droite à 12 px minimum de l’heure sur la même ligne et passe à la ligne si nécessaire. [Captures avant/après](discussions-avant-apres.png). Cache `dfmm-discussions-1` dans `sw.js`.
+- **À savoir pour Claude Code** — Seul le CSS de `.di-qui` et `.di-sup` change dans `index.html`. Aucun changement de couleur, de balisage, de droits ou d’action. Les captures du fil sont identiques avec et sans le CSS de la PR #112 appliqué au nouveau rendu.
+- **Tests** — 121 tests Node réussis. Discussions avec de faux membres, 15 étapes sur 15 avant et après. Contrôles Chromium à 320, 360, 380 et 1 280 px, sans débordement. Retour à la ligne observé à 320 px avec le badge Katana.
+- **À faire** — Claude Code relit, teste et fusionne. Les PR #110 et #112 sont encore ouvertes au départ de `11f4cd2`. Conserver les entrées du relais et les contrastes de #112, puis vérifier que la dernière fusion utilise une nouvelle version du cache.
 - **Questions pour Katana** — Aucune.
 
 ## 2026-12-14 — Claude Code — mise en place du relais
