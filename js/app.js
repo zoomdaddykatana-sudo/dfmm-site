@@ -4782,7 +4782,8 @@ document.addEventListener('input', e => {
    par tous), matchs de l'équipe nationale (equipe_publique). Katana seul publie les événements Extraction et Détonation.
    Étape 5 (migration 0042) : Rencontres en vrai (lieu, adresse exacte montrée aux inscrits seulement, participation, places).
    Migration 0043 : affiche ou photo du lieu d'une rencontre (espace public « affiches », envoi par Katana seul). */
-const AG = { pub: null, evt: null, eq: null, prom: null, err: '', lu: 0 };
+// AG.panne : la dernière lecture a échoué (l'accueil le dit au lieu d'annoncer « Rien d'annoncé »).
+const AG = { pub: null, evt: null, eq: null, prom: null, err: '', lu: 0, panne: false };
 const AG_ACT = { extraction: 'Opérations · Extraction', detonation: 'Détonation', rencontre: 'Rencontres' };
 const AG_TAG = { extraction: 'Extraction', detonation: 'Détonation', rencontre: 'Rencontre' };
 const AG_TYPES = { ext: ['extraction', 'rendez_vous'], soi: ['detonation', 'soiree'], tou: ['detonation', 'tournoi'], ren: ['rencontre', 'rencontre'] };
@@ -4795,11 +4796,11 @@ const agNb = (n, un, plusieurs) => n + ' ' + (n > 1 ? plusieurs : un);
 // AG.lu : heure de la dernière lecture (réussie ou non) ; l'accueil ne relit pas plus d'une fois toutes les 2 minutes.
 async function chargerAgenda() {
   AG.lu = Date.now();
-  if (!SB) { AG.err = 'Connexion à la base impossible pour le moment.'; return; }
+  if (!SB) { AG.err = 'Connexion à la base impossible pour le moment.'; AG.panne = true; return; }
   const vide = Promise.resolve({ data: null, error: null });
   const [a, b, c] = await Promise.all([SB.rpc('agenda_public'), SESSION ? SB.rpc('prochains_evenements') : vide, SB.rpc('equipe_publique')]);
-  if (a.error || !a.data) { AG.pub = null; AG.err = 'Lecture de l’agenda impossible' + (a.error ? ' : ' + erreurRpc(a.error) : '.'); return; }
-  AG.pub = a.data; AG.evt = b.error ? null : b.data; AG.eq = c.error ? null : c.data; AG.err = '';
+  if (a.error || !a.data) { AG.pub = null; AG.panne = true; AG.err = 'Lecture de l’agenda impossible' + (a.error ? ' : ' + erreurRpc(a.error) : '.'); return; }
+  AG.pub = a.data; AG.evt = b.error ? null : b.data; AG.eq = c.error ? null : c.data; AG.err = ''; AG.panne = false;
   if (AG.evt) EVT = AG.evt;
 }
 function agRecharger() { AG.pub = null; AG.prom = null; rendreAgenda(); }
@@ -5015,7 +5016,12 @@ document.addEventListener('change', e => { if (e.target.id === 'ag-type' || e.ta
 function rendreAVenir() {
   const z = $('#home-avenir'); if (!z) return;
   if (PRET && SB && !AG.prom && Date.now() - AG.lu > 120000) AG.prom = chargerAgenda().then(() => { AG.prom = null; AG.err = ''; if (UI.vue === 'accueil') rendreAVenir(); });
-  if (!AG.pub) { if (!AG.prom && AG.lu) z.innerHTML = '<p class="mute" style="margin:0">Rien d’annoncé pour le moment. <a href="#agenda">Voir l’agenda</a></p>'; return; }
+  if (!AG.pub) {
+    if (!AG.prom && AG.lu) z.innerHTML = AG.panne
+      ? '<p class="mute" style="margin:0">Agenda indisponible pour le moment. Réessayez dans quelques minutes. <a href="#agenda">Voir l’agenda</a></p>'
+      : '<p class="mute" style="margin:0">Rien d’annoncé pour le moment. <a href="#agenda">Voir l’agenda</a></p>';
+    return;
+  }
   const l = agItems().filter(x => !x.passe && !/Annulé/.test(x.det)).slice(0, 3);
   z.innerHTML = l.length ? l.map(x => agLigne(x, true)).join('')
     : '<p class="mute" style="margin:0">Rien d’annoncé pour le moment.</p>';
