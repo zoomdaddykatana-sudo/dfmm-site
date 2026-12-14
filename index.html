@@ -811,7 +811,10 @@ a.act-carte:hover{border-color:var(--green2)}
 .cl-tab td:first-child{width:44px}
 .cl-tab .rk{display:inline;min-width:0;height:auto;padding:0;background:none;clip-path:none;font-size:18px;color:var(--mute)}
 .cl-tab tr.lead1 td{background:none}.cl-tab tr.lead1 .rk{background:none;color:var(--ink)}
-#cl-meta{margin-top:16px}
+#cl-meta{margin:0 0 14px;font-size:14px;line-height:1.5}
+#cl-meta:has(~ #cl-body > .cl-card){margin:0;padding:14px 16px 0;background:var(--panel);border:1px solid var(--line);border-bottom:0;color:var(--ink)}
+#cl-body > .cl-card:only-child{grid-column:1/-1;border-top:0}
+#cl-body > .cl-card:only-child .vide-cl{padding:4px 16px 14px;text-align:left;font-size:14px}
 .cl-tab tr.cl-moi-l td{background:var(--greenbg)}
 .cl-tab tr.cl-sep td{text-align:center;color:var(--mute,#888);padding:2px 0}
 .cl-tab tr.lead1 .rk,.cl-tab tr.lead1 b{color:var(--ink)}
@@ -1142,10 +1145,10 @@ a.act-carte:hover{border-color:var(--green2)}
           <button type="button" data-grp="BEST">BEST</button>
         </div>
       </div>
+      <p class="mute small" id="cl-meta">Aucun classement publié pour le moment.</p>
       <div id="cl-archives" hidden></div>
       <p class="cl-expl" id="cl-expl"></p>
       <div id="cl-body" class="cl-accs"></div>
-      <p class="mute small" id="cl-meta">Aucun classement publié pour le moment.</p>
       <p class="mute small" style="margin-top:10px">Seuls les matchs validés par l’organisation sont comptés. Les moyennes sont affichées arrondies, mais le classement compare toujours les valeurs exactes. En cas d’égalité parfaite après les trois critères : co-lauréats, titre partagé, et le lot de la catégorie n’est pas attribué.</p>
     </div>
   </div>
