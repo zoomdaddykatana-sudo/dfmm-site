@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Règle de sécurité (CSP, audit de décembre 2026, n° 12) : scripts du site et de jsDelivr seulement, aucun script écrit dans la page ;
      échanges et images : le site et le projet Supabase seulement. Si l'adresse Supabase de config.js change, la changer aussi ici. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://ijpbplzbjohfrqwnvrqv.supabase.co; connect-src 'self' https://ijpbplzbjohfrqwnvrqv.supabase.co wss://ijpbplzbjohfrqwnvrqv.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://ijpbplzbjohfrqwnvrqv.supabase.co; connect-src 'self' https://ijpbplzbjohfrqwnvrqv.supabase.co wss://ijpbplzbjohfrqwnvrqv.supabase.co https://*.livekit.cloud wss://*.livekit.cloud; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>DFMM Community — Delta Force Mobile Madagascar</title>
 <meta name="theme-color" content="#080A0A">
 <link rel="manifest" href="manifest.webmanifest">
@@ -439,6 +439,39 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 #ag-zone .vert,#home-avenir .vert{color:var(--green)}
 #ag-zone button.btn-contour{background:none;cursor:pointer;font-family:inherit;font-size:15px}
 #di-zone button.btn-contour{background:none;cursor:pointer;font-family:inherit;font-size:15px}
+/* Salle de briefing (migration 0045) */
+#br-zone button.btn-contour{background:none;cursor:pointer;font-family:inherit;font-size:15px}
+.br-btns{display:flex;flex-wrap:wrap;gap:8px}.br-btns>*{flex:0 0 auto}
+.br-cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.br-carte-l{background:var(--panel);border:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:6px}
+.br-carte-l img{aspect-ratio:1;object-fit:cover;width:100%;background:#000}
+.br-inv{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.br-inv-l{display:flex;align-items:center;gap:8px}.br-inv-l b{flex:1}
+.br-salle{display:flex;flex-direction:column;gap:10px}
+.br-voix,.br-outils{display:flex;flex-direction:column;gap:8px}
+.br-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.br-ligne select{max-width:200px}
+.br-o,.br-c,.br-i{cursor:pointer;font-family:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line2);min-width:40px;height:40px;font-size:18px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 8px}
+.br-o.on,.br-i.on{border-color:var(--red);background:var(--redbg)}
+.br-c{min-width:30px;width:30px;height:30px;padding:0;border-radius:50%;border:2px solid var(--line2)}
+.br-c.on{border-color:#fff;box-shadow:0 0 0 2px var(--red)}
+.br-i{font-size:12px;height:36px}.br-i canvas{width:22px;height:22px}
+.br-sep{width:1px;height:28px;background:var(--line2);margin:0 4px}
+.br-ep{display:inline-flex;align-items:center;gap:6px;color:var(--mute)}.br-ep input{width:90px}
+.br-scene{position:relative;height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:340px;background:#0B100E;border:1px solid var(--line2);overflow:hidden}
+.br-scene canvas{display:block;touch-action:none;cursor:crosshair}
+.br-zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.br-zoom button{width:40px;height:40px;font-size:20px;background:rgba(15,21,19,.92);color:#fff;border:1px solid var(--line2);cursor:pointer}
+.br-suivre{position:absolute;left:8px;bottom:8px}
+.br-msg{position:absolute;left:8px;right:56px;top:8px;background:rgba(229,57,53,.92);color:#fff;padding:8px 10px;font-size:14px}
+.br-gens{display:flex;flex-wrap:wrap;gap:6px}
+.br-p{font-size:13px;padding:3px 9px;border:1px solid var(--line2);color:var(--dim);background:var(--panel)}
+.br-p.la{color:var(--ink);border-color:var(--green2)}
+.br-p.parle{background:var(--greenbg);border-color:var(--green);box-shadow:0 0 0 2px rgba(53,214,111,.35)}
+.br-pastille{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:6px;align-items:center;background:#111;border:1px solid var(--red);padding:6px 8px;font-size:14px;max-width:calc(100vw - 16px)}
+.br-pastille a{color:#fff;font-weight:700;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br-pastille button{background:var(--panel2);color:#fff;border:1px solid var(--line2);font:inherit;font-size:13px;padding:4px 8px;cursor:pointer;white-space:nowrap}
+@media (min-width:900px){.br-pastille{bottom:16px}}
 .di-grp{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:inherit}
 .di-grp .eq-ligne{gap:8px}
 .di-ext{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1690,6 +1723,13 @@ a.act-carte:hover{border-color:var(--green2)}
 <section class="view" data-view="discussions" hidden>
   <div class="band">
     <div class="wrap eq-wrap" id="di-zone"></div>
+  </div>
+</section>
+
+<!-- ============ SALLE DE BRIEFING (migration 0045) ============ -->
+<section class="view" data-view="briefing" hidden>
+  <div class="band">
+    <div class="wrap eq-wrap" id="br-zone"></div>
   </div>
 </section>
 
