@@ -14,6 +14,15 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+## 2026-12-14 — Codex — Audit UX/UI et plan actualisé (lot 0b)
+
+- **Fait** — Reprise de l’[audit et du plan](ux-ui/AUDIT-ET-PLAN.md) de la PR #107 sur `main` après #117. Les contrastes (n° 1) et le bouton « Supprimer » de Discussions (n° 2) sont faits. Aucun changement du site.
+- **À savoir pour Claude Code** — Sur l’accueil, `rendreAVenir` efface `AG.err` après `chargerAgenda()`. Une panne peut donc afficher « Rien d’annoncé pour le moment ». La PR #118 concerne uniquement les filtres. Toute correction de la gestion de l’erreur relève d’un travail séparé.
+- **À faire** — Claude Code relit ces notes, relance les tests et fusionne. Pour la suite, reprendre la PR choisie parmi celles déjà ouvertes — 3. Classements (#115), 4. Accueil visiteur (#116), 5. Agenda (#118), 6. Connexion et recherche (#119).
+- **Questions pour Katana** — Par quelle amélioration veux-tu continuer parmi les n° 3 à 6, en gardant pour l’Agenda la possibilité d’afficher « Agenda indisponible » en cas de panne lors d’une correction séparée ? Je recommande la n° 3 pour que les joueurs voient la période et le délai de réclamation avant les cartes.
+
+---
+
 ## 2026-12-14 — Codex — Contrastes et lisibilité (n° 1 de la PR #110)
 
 - **Fait** — Sur `codex/ux-ui-contrastes`, le CSS de `index.html` passe les badges de Mon compte, les compteurs et les boutons sur fond rouge de 4,23:1 à 4,70:1. Les petits libellés rouges sur panneau passent de 4,37:1 à 6,64:1. Autres corrections sur les champs, les boutons à contour, les squads, les disponibilités et les textes secondaires. [Comparatif téléphone et ordinateur](contrastes-avant-apres.png).
