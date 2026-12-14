@@ -27,14 +27,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,700;1,800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;display=swap">
 <style id="app-style">/* VOICE work, with esport energy: the league's official office
    IDEA the end-of-match scoreboard of Delta Force, worn as a tactical HUD
    PICTURE the 11-distinction scoreboard beside the official DFMM logo
    COLOUR ground #080A0A, ink #FFFFFF, green #35D66F leads, red #E53935 for alerts, helmet greys
-   TYPE Exo 2 italic 800 (from the logo lettering) + system sans for text
+   TYPE DM Sans
    LAYOUT laptop: logo and title left, scoreboard right; phone: logo, title, scoreboard stacked */
-:root{color-scheme:dark;--bg:#080A0A;--bg2:#0B100E;--panel:#0F1513;--panel2:#141C19;--line:#1E2924;--line2:#2C3B34;--ink:#FFFFFF;--mute:#AAB5AF;--dim:#8C9692;--control:#7B8781;--green:#35D66F;--green2:#27B15A;--greenbg:rgba(53,214,111,.10);--red:#E53935;--red-text:#FF6B66;--redbg:rgba(229,57,53,.13);--amber:#E53935;--amberbg:rgba(229,57,53,.07);--steel:#8C9692;--display:"Exo 2","Arial Narrow",system-ui,sans-serif;--text:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--cut:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);--plate:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+:root{color-scheme:dark;--bg:#080A0A;--bg2:#0B100E;--panel:#0F1513;--panel2:#141C19;--line:#1E2924;--line2:#2C3B34;--ink:#FFFFFF;--mute:#AAB5AF;--dim:#8C9692;--control:#7B8781;--green:#35D66F;--green2:#27B15A;--greenbg:rgba(53,214,111,.10);--red:#E53935;--red-text:#FF6B66;--redbg:rgba(229,57,53,.13);--amber:#E53935;--amberbg:rgba(229,57,53,.07);--steel:#8C9692;--display:var(--text);--text:"DM Sans",system-ui,sans-serif;--cut:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);--plate:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.55 var(--text);overflow-x:clip;-webkit-text-size-adjust:100%}
@@ -1003,6 +1003,75 @@ a.act-carte:hover{border-color:var(--green2)}
 .don-code-b{border:1px dashed var(--green);padding:8px 26px}.don-code-b .cg-code{margin:0}
 .don-fin p{margin:0}
 @media(min-width:900px){.cg-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}}
+/* Interface compacte DFMM */
+:root{
+  --bg:#0b0c10;--bg2:#101116;--panel:#16181e;--panel2:#1e2129;
+  --line:#2a2d36;--line2:#393e49;
+}
+body{font-size:15px;line-height:1.48}
+.band{padding-block:clamp(18px,3vw,36px)}
+.grid-fond,.hero.grid-fond{
+  background:radial-gradient(ellipse at 83% 0%,rgba(229,57,53,.22),transparent 54%),
+    radial-gradient(ellipse at 6% 90%,rgba(53,214,111,.12),transparent 55%),var(--bg);
+}
+.top,.nav{background:var(--bg)}
+.nav a.on{background:linear-gradient(0deg,var(--greenbg),transparent)}
+h1,h2,h3,.brand b,.hero .sous,.act-carte b,.rdv-t,.lg-rdv-t,.facts b,.eq-rub-t,.kpi b{font-style:normal;letter-spacing:-.025em;line-height:1.15}
+.view h1,.view .eq-h1{font-size:clamp(25px,3.4vw,36px)}
+.view h2{font-size:clamp(20px,2.4vw,26px)}
+h3,.rdv-t{font-size:17px}
+.hero .hero-t{gap:10px;padding-block:0}
+.view .hero h1{font-size:clamp(34px,5vw,58px);letter-spacing:-.045em}
+.hero .sous{font-size:17px}
+.hero .lead{font-size:15px}
+.hero .hero-cta{gap:8px}
+@media(min-width:380px) and (max-width:899px){
+  .hero .hero-cta{display:grid;grid-template-columns:1fr 1fr;max-width:410px}
+  .hero .btn.btn-xl{padding-inline:6px;gap:4px;font-size:13px}
+}
+.btn,.btn.btn-xl,.btn-contour,.carte-cg .btn-contour,.modal.don .modal-f .btn{
+  min-height:40px;padding:7px 14px;font-size:14px;border-radius:9px;clip-path:none;
+}
+.btn.sm,.btn-contour.sm{min-height:34px;padding:5px 10px;font-size:13px}
+.btn:not(.ghost):not(.danger){background-image:linear-gradient(115deg,#ffffff24,transparent)}
+.panel,.carte-coins,.carte-cg,.act-carte,.cg-info,.don-num{
+  border-radius:14px;clip-path:none;padding:13px;
+  background-image:linear-gradient(130deg,#ffffff06,transparent 65%);
+}
+.carte-coins:before,.carte-coins:after{content:none}
+.carte-coins{background:linear-gradient(115deg,var(--redbg),transparent 60%),var(--panel)}
+.carte-coins .ic-carre{background:var(--redbg);color:var(--red-text)}
+.ic-carre{width:42px;height:42px;border-radius:11px}
+.chip-saison,.cg-barre,.cg-barre span{border-radius:20px}
+.act-carte b{font-size:16px}
+input:not([type=checkbox],[type=radio]),select,textarea,.modal-c{border-radius:10px}
+@media(max-width:899px),(pointer:coarse){
+  .btn,.btn.sm,.btn.btn-xl,.btn-contour,.btn-contour.sm,.carte-cg .btn-contour,.modal.don .modal-f .btn{min-height:44px}
+  input,select,textarea{font-size:16px}
+}
+@media(min-width:900px){
+  .nav a{font-size:14px;padding-inline:10px}
+  .hero .hero-t{padding-block:24px;max-width:65%}
+  .hero .logo-full{width:min(29%,250px)}
+}
+/* Le libellé de chargement reste disponible aux lecteurs d'écran. */
+p.attente>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.attente::before,.attente::after{
+  content:"";height:78px;border:1px solid var(--line);border-radius:12px;
+  background:linear-gradient(var(--line2),var(--line2)) 12px 16px/42% 9px no-repeat,
+    linear-gradient(var(--line),var(--line)) 12px 38px/74% 6px no-repeat,
+    linear-gradient(var(--line),var(--line)) 12px 52px/58% 6px no-repeat,var(--panel);
+}
+@media(prefers-reduced-motion:no-preference){
+  .view:not([hidden]),#adm-shell> :first-child{animation:entree .19s ease-out}
+  .attente{animation:pulsation .85s ease-in-out infinite alternate}
+  .btn,.nav a,.act-carte{transition:background-color .16s,color .16s,border-color .16s,transform .16s}
+  .btn:active{transform:scale(.98)}
+  @media(hover:hover){a.act-carte:hover{transform:translateY(-2px)}}
+}
+@keyframes entree{from{opacity:.45;transform:translateY(5px)}}
+@keyframes pulsation{to{opacity:.55}}
 </style>
 </head>
 <body>
@@ -1102,7 +1171,7 @@ a.act-carte:hover{border-color:var(--green2)}
   <div class="band">
     <div class="wrap">
       <div class="hm-titre"><h2 class="hm-h2" style="margin:0">À venir</h2><a href="#agenda">Agenda</a></div>
-      <div class="eq-col" id="home-avenir"><p class="mute" style="margin:0">Chargement…</p></div>
+      <div class="eq-col" id="home-avenir"><p class="mute attente" role="status" style="margin:0"><span>Chargement…</span></p></div>
     </div>
   </div>
 
@@ -1196,7 +1265,7 @@ a.act-carte:hover{border-color:var(--green2)}
   <div class="band">
     <div class="wrap">
       <div class="sec-head"><h1>Cagnotte / Don</h1><p>La cagnotte finance les lots de la saison. Tout le monde peut donner, membre ou non, sans compte, par MVola.</p></div>
-      <div id="cg-zone"><p class="mute">Chargement…</p></div>
+      <div id="cg-zone"><p class="mute attente" role="status"><span>Chargement…</span></p></div>
     </div>
   </div>
 </section>

@@ -781,7 +781,7 @@ function rendreCompte() {
   $('#compte-wrap').className = 'wrap';
   const tete = $('#compte-tete'); if (tete) tete.hidden = !SESSION;
   if (!SB) { z.innerHTML = note('Connexion impossible pour le moment.', 'r'); return; }
-  if (!PRET) { z.innerHTML = '<p class="mute">Chargement…</p>'; return; }
+  if (!PRET) { z.innerHTML = '<p class="mute attente" role="status"><span>Chargement…</span></p>'; return; }
   const lienPerime = !SESSION && (RETOUR_LIEN.erreur || RECUP);
   if (SESSION && RECUP) {
     z.innerHTML = '<form id="f-mdp" class="panel" novalidate><h3>Choisir un nouveau mot de passe</h3><label class="lab" for="n-mdp">Nouveau mot de passe (8 caractères au moins)</label><input type="password" id="n-mdp" autocomplete="new-password"><label class="lab" for="n-mdp2">Le même, une seconde fois</label><input type="password" id="n-mdp2" autocomplete="new-password"><div id="n-err" class="err" role="alert"></div><div class="row-btns"><button class="btn" type="submit">Enregistrer</button></div></form>';
@@ -793,8 +793,8 @@ function rendreCompte() {
     const sous = SOUS_COMPTE[UI.compteSous] ? UI.compteSous : '';
     if (tete) tete.hidden = true;
     $('#compte-wrap').className = 'wrap ' + (sous ? 'cm-moyen' : 'cm-large');
-    z.innerHTML = sous ? '<a class="cm-retour" href="#compte">‹ Mon compte</a><h1 class="cm-sous-t">' + esc(SOUS_COMPTE[sous]) + '</h1><div id="mon-dossier" data-sous="' + sous + '"><p class="mute">Chargement…</p></div>' + (sous === 'dispos' ? '<div id="mes-dispos" class="panel" hidden></div>' : '')
-      : '<div id="mon-dossier"><p class="mute">Chargement de ton dossier…</p></div>';
+    z.innerHTML = sous ? '<a class="cm-retour" href="#compte">‹ Mon compte</a><h1 class="cm-sous-t">' + esc(SOUS_COMPTE[sous]) + '</h1><div id="mon-dossier" data-sous="' + sous + '"><p class="mute attente" role="status"><span>Chargement…</span></p></div>' + (sous === 'dispos' ? '<div id="mes-dispos" class="panel" hidden></div>' : '')
+      : '<div id="mon-dossier"><p class="mute attente" role="status"><span>Chargement de ton dossier…</span></p></div>';
     chargerMonDossier(); if (sous === 'dispos') afficherMesDispos();
     return;
   }
@@ -908,7 +908,7 @@ async function chargerHistorique() {
 /* ----- Administration : accès des joueurs ----- */
 TAB.acces = {
   charger: () => chargerVolsever(),
-  shell: () => '<div class="panel" id="vs-panneau"><h3>Appels à volsever</h3><p class="mute small">Chargement…</p></div><div class="panel"><h3>Lien de réinitialisation du mot de passe</h3><p class="mute small">Aucun e-mail n’est envoyé. Copiez le lien et envoyez-le au joueur en privé sur Messenger. Il ne sert qu’une fois et expire vite (1 heure par défaut).</p><label class="lab" for="l-email">E-mail du compte du joueur</label><input type="email" id="l-email" autocomplete="off"><div class="row-btns"><button class="btn" type="button" data-act="lien-creer">Créer le lien</button></div><div id="l-sortie"></div></div>',
+  shell: () => '<div class="panel" id="vs-panneau"><h3>Appels à volsever</h3><p class="mute small attente" role="status"><span>Chargement…</span></p></div><div class="panel"><h3>Lien de réinitialisation du mot de passe</h3><p class="mute small">Aucun e-mail n’est envoyé. Copiez le lien et envoyez-le au joueur en privé sur Messenger. Il ne sert qu’une fois et expire vite (1 heure par défaut).</p><label class="lab" for="l-email">E-mail du compte du joueur</label><input type="email" id="l-email" autocomplete="off"><div class="row-btns"><button class="btn" type="button" data-act="lien-creer">Créer le lien</button></div><div id="l-sortie"></div></div>',
   body: () => ''
 };
 async function creerLien(b) {
@@ -1023,7 +1023,7 @@ ACTIONS['ins-retour'] = () => { const n = Number($('#f-inscription').dataset.pag
 document.addEventListener('change', e => { if (e.target.id === 'i-capture') { const f = e.target.files[0], b = $('#i-capture-nom'); if (b) b.textContent = f ? 'Capture ajoutée : ' + f.name : 'Ajouter la capture'; } });
 function rendreInscription() {
   const z = $('#ins-zone');
-  if (!PRET) { z.innerHTML = '<p class="mute">Chargement…</p>'; return; }
+  if (!PRET) { z.innerHTML = '<p class="mute attente" role="status"><span>Chargement…</span></p>'; return; }
   if (!SB) { z.innerHTML = note('Inscription impossible pour le moment : connexion à la base indisponible.', 'r'); return; }
   if (PARAM.inscriptions_ouvertes !== true) { z.innerHTML = note('Les inscriptions à DFMM Community sont fermées pour le moment. Les membres déjà approuvés (DFMM-1 à DFMM-25) se réinscriront à ce moment-là et garderont leur matricule.'); return; }
   if (SESSION) { z.innerHTML = note('Vous êtes connecté : votre inscription est déjà enregistrée. Suivez-la dans « Mon compte ».') + '<a class="btn" href="#compte">Mon compte</a>'; return; }
@@ -1296,7 +1296,7 @@ async function notifLues() {
 }
 
 /* ----- Administration : demandes des membres ----- */
-TAB.demandes = { shell: () => '<div id="dem-liste"><p class="mute">Chargement…</p></div>', body: () => '', charger: chargerDemandes };
+TAB.demandes = { shell: () => '<div id="dem-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>', body: () => '', charger: chargerDemandes };
 let DEMS = [];
 async function chargerDemandes() {
   const z = $('#dem-liste'); if (!z) return;
@@ -1484,7 +1484,7 @@ ACTIONS['dem-effacer'] = b => effacerDemande(b);
 
 /* ----- Administration : inscriptions ----- */
 TAB.inscriptions = {
-  shell: () => '<div id="ins-liste"><p class="mute">Chargement…</p></div>',
+  shell: () => '<div id="ins-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
   body: () => '',
   charger: chargerInscriptions
 };
@@ -1579,7 +1579,7 @@ async function deciderInscriptionSB(b) {
 
 /* ----- Administration : membres ----- */
 TAB.membres = {
-  shell: () => '<label class="lab" for="mb2-rech">Rechercher</label><input type="search" id="mb2-rech" placeholder="Nom de gamer, matricule, pseudo, UID…"><div id="mb2-liste" style="margin-top:12px"><p class="mute">Chargement…</p></div>',
+  shell: () => '<label class="lab" for="mb2-rech">Rechercher</label><input type="search" id="mb2-rech" placeholder="Nom de gamer, matricule, pseudo, UID…"><div id="mb2-liste" style="margin-top:12px"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
   body: () => '',
   charger: chargerMembres
 };
@@ -1696,7 +1696,7 @@ async function chargerSaisons() {
 
 /* Saisons */
 TAB.saison = {
-  shell: () => '<div class="row-btns" style="margin:0 0 12px"><button class="btn" type="button" data-act="sa-nouvelle">Nouvelle saison</button></div><div id="sa-liste"><p class="mute">Chargement…</p></div>',
+  shell: () => '<div class="row-btns" style="margin:0 0 12px"><button class="btn" type="button" data-act="sa-nouvelle">Nouvelle saison</button></div><div id="sa-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
   body: () => '',
   charger: afficherSaisons
 };
@@ -1812,7 +1812,7 @@ function matchJS(m) {
 
 /* Liste des matchs */
 TAB.matchs = {
-  shell: () => '<div class="row-btns" style="margin:0 0 12px;align-items:flex-end"><div style="min-width:220px"><label class="lab" for="ma-s">Saison</label><select id="ma-s"></select></div><button class="btn" type="button" data-act="m-nouveau">Nouveau match de Katana</button></div><div id="ma-liste"><p class="mute">Chargement…</p></div>',
+  shell: () => '<div class="row-btns" style="margin:0 0 12px;align-items:flex-end"><div style="min-width:220px"><label class="lab" for="ma-s">Saison</label><select id="ma-s"></select></div><button class="btn" type="button" data-act="m-nouveau">Nouveau match de Katana</button></div><div id="ma-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
   body: () => '',
   charger: afficherMatchs
 };
@@ -2207,7 +2207,7 @@ TAB.classements = {
     + '<div><label class="lab" for="cl-type">Type</label><select id="cl-type"><option value="Provisoire">Provisoire</option><option value="Final">Final</option></select></div>'
     + '<div id="cl-date-z"><label class="lab" for="cl-date">Date de publication (un dimanche)</label><input type="date" id="cl-date"></div></div>'
     + '<p class="mute small" id="cl-coupure-txt"></p><div class="row-btns"><button class="btn" type="button" data-act="cl-calculer">Calculer le classement</button></div></div>'
-    + '<div id="cl-res"></div><div class="panel"><h3>Classements publiés</h3><div id="cl-liste"><p class="mute">Chargement…</p></div></div>',
+    + '<div id="cl-res"></div><div class="panel"><h3>Classements publiés</h3><div id="cl-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div></div>',
   body: () => '',
   charger: initClassements
 };
@@ -2417,7 +2417,7 @@ function periodeSanc(s) {
   return s.type === 'suspension' ? 'du ' + dateLoc(s.debut) + ' au ' + dateLoc(s.fin) : 'le ' + dateLoc(s.debut);
 }
 TAB.sanctions = {
-  shell: () => '<div class="row-btns" style="margin:0 0 12px"><button class="btn" type="button" data-act="sa2-nouvelle">Nouvelle sanction</button></div>' + note('Les sanctions ne sont jamais publiées (ni nom, ni motif). Le joueur reçoit le motif et peut contester dans le délai réglé (« Recours »).') + '<div id="sa2-liste"><p class="mute">Chargement…</p></div>',
+  shell: () => '<div class="row-btns" style="margin:0 0 12px"><button class="btn" type="button" data-act="sa2-nouvelle">Nouvelle sanction</button></div>' + note('Les sanctions ne sont jamais publiées (ni nom, ni motif). Le joueur reçoit le motif et peut contester dans le délai réglé (« Recours »).') + '<div id="sa2-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
   body: () => '',
   charger: afficherSanctions
 };
@@ -2509,7 +2509,7 @@ const ST_DOS = { ouvert: 'En cours', tranche: 'Tranché', archive: 'Archivé' };
 const PROMPT_SYNTHESE = 'Tu rédiges la synthèse d’un dossier de litige de la LEAGUE UV (ligue communautaire de Delta Force Mobile, Madagascar). Le dossier complet suit.\nUtilise uniquement ce qui est écrit dans le dossier : n’invente rien, ne juge pas, garde les matricules (DFMM-…) et les heures.\nPlan, en français simple :\n1. Faits constatés.\n2. Témoignages : qui a dit quoi, avec l’heure du message d’origine.\n3. Participants consultés.\n4. Décision et motif.\n5. Sanction éventuelle et motif.\n6. Délai de recours et suppression des captures écartées.\nRéponds seulement avec la synthèse, en texte simple, sans tableau.';
 let DOSS = [], DL = null;
 TAB.litiges = {
-  shell: () => note('Un dossier s’ouvre tout seul quand un match passe « en attente ». Tout est confidentiel : seuls vous et les personnes convoquées voyez un dossier.') + '<div id="li-liste"><p class="mute">Chargement…</p></div>',
+  shell: () => note('Un dossier s’ouvre tout seul quand un match passe « en attente ». Tout est confidentiel : seuls vous et les personnes convoquées voyez un dossier.') + '<div id="li-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
   body: () => '',
   charger: afficherDossiers
 };
@@ -2680,7 +2680,7 @@ let LOTS = [], LOTA = null;
 TAB.lots = {
   shell: () => '<div class="row-btns" style="margin:0 0 12px;align-items:flex-end"><div style="min-width:220px"><label class="lab" for="lo2-s">Saison</label><select id="lo2-s"></select></div></div>'
     + note('Les lots sont débloqués par la cagnotte, un par un dans l’ordre officiel (page publique « Cagnotte / Don »). L’attribution reste réservée à l’administration. Un joueur reçoit au plus un lot, dans l’ordre de priorité du cahier ; des co-lauréats gardent le titre sans lot.', 'a')
-    + '<div id="lo-liste"><p class="mute">Chargement…</p></div><div id="lo-attr"></div>',
+    + '<div id="lo-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div><div id="lo-attr"></div>',
   body: () => '',
   charger: afficherLots
 };
@@ -2793,9 +2793,9 @@ function majBoutonDon() {
 }
 function rendreCagnotte() {
   const z = $('#cg-zone'); if (!z) return;
-  if (!PRET) { z.innerHTML = '<p class="mute">Chargement…</p>'; return; }
+  if (!PRET) { z.innerHTML = '<p class="mute attente" role="status"><span>Chargement…</span></p>'; return; }
   if (!cagOuverte()) { z.innerHTML = note('La cagnotte ouvrira bientôt. Elle financera les lots de la saison.'); return; }
-  if (!CAG) { z.innerHTML = CAG_ERR ? note('Cagnotte indisponible pour le moment. Réessayez plus tard.', 'r') : '<p class="mute">Chargement…</p>'; if (!CAG_ERR) chargerCagnotte().then(() => { if (UI.vue === 'cagnotte' && CAG) rendreCagnotte(); }); return; }
+  if (!CAG) { z.innerHTML = CAG_ERR ? note('Cagnotte indisponible pour le moment. Réessayez plus tard.', 'r') : '<p class="mute attente" role="status"><span>Chargement…</span></p>'; if (!CAG_ERR) chargerCagnotte().then(() => { if (UI.vue === 'cagnotte' && CAG) rendreCagnotte(); }); return; }
   if (!CAG.saison) { z.innerHTML = note('Aucune saison en cours : la cagnotte est fermée.'); return; }
   const v = Number(PARAM.cagnotte_valeur_lot), c = L.cagnotte(CAG.total, v), et = etatCag(), fin = et === 'fermee';
   const horsLots = Number(CAG.hors_lots) || 0, nonAttr = Number(CAG.non_attribues) || 0;
@@ -2893,7 +2893,7 @@ function donEcran3(r) {
 // Administration > Cagnotte : dons à vérifier (du plus ancien au plus récent), confirmer, refuser, ajouter, rembourser.
 let DONS = [];
 TAB.cagnotte = {
-  shell: () => '<div id="cg-adm"><p class="mute">Chargement…</p></div>',
+  shell: () => '<div id="cg-adm"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
   body: () => '',
   charger: afficherCagnotteAdmin
 };
@@ -3019,7 +3019,7 @@ function majPastilleActus() {
 TAB.actualites = {
   shell: () => '<div class="panel"><h3>Nouvelle actualité</h3><p class="mute small">Visible seulement par les membres connectés (pas par le public). Les membres lisent, sans pouvoir répondre ici.</p>'
     + '<label class="lab" for="ac-titre">Titre</label><input type="text" id="ac-titre"><label class="lab" for="ac-texte">Texte</label><textarea id="ac-texte" rows="5"></textarea>'
-    + '<div class="row-btns"><button class="btn" type="button" data-act="ac-publier">Publier</button></div></div><div id="ac-liste"><p class="mute">Chargement…</p></div>',
+    + '<div class="row-btns"><button class="btn" type="button" data-act="ac-publier">Publier</button></div></div><div id="ac-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
   body: () => '',
   charger: afficherActualitesAdmin
 };
@@ -3048,7 +3048,7 @@ ACTIONS['ac-retirer'] = async b => {
 /* Administration : messages */
 TAB.messages = {
   shell: () => '<div class="row-btns" style="margin:0 0 12px;align-items:flex-end"><div style="min-width:240px"><label class="lab" for="ms-mb">Écrire à un membre</label><select id="ms-mb"><option value="">Choisir…</option></select></div><button class="btn sm ghost" type="button" data-act="ms-nouveau">Ouvrir la conversation</button></div>'
-    + note('Messagerie privée entre vous et chaque membre. Pas de messagerie entre joueurs. Les réclamations sur un classement arrivent ici (48 h après sa publication).') + '<div id="ms-liste"><p class="mute">Chargement…</p></div>',
+    + note('Messagerie privée entre vous et chaque membre. Pas de messagerie entre joueurs. Les réclamations sur un classement arrivent ici (48 h après sa publication).') + '<div id="ms-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
   body: () => '',
   charger: afficherConversations
 };
@@ -3183,7 +3183,7 @@ ACTIONS['ed-retard'] = b => accepterRetardSB(Number(b.dataset.id));
 
 /* Administration : créneaux des matchs libres */
 TAB.creneaux = {
-  shell: () => '<div id="cr-etat"></div><div id="cr-liste"><p class="mute">Chargement…</p></div>',
+  shell: () => '<div id="cr-etat"></div><div id="cr-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
   body: () => '',
   charger: afficherCreneaux
 };
@@ -3517,7 +3517,7 @@ ACTIONS['dispo-enregistrer'] = async b => {
 /* Administration > Disponibilités : grille des réponses (membres actifs), listes par case, obstacles, préavis, export CSV. */
 let DPA = null;
 TAB.disponibilites = {
-  shell: () => '<div id="dp-adm"><p class="mute">Chargement…</p></div>',
+  shell: () => '<div id="dp-adm"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
   body: () => '',
   charger: afficherDisposAdmin
 };
@@ -3611,10 +3611,10 @@ let EVT_SEQ = 0, EVT = null;
 async function rendreEvenements() {
   const z = $('#ev-zone'); if (!z) return;
   if (!SB) { z.innerHTML = note('Connexion impossible pour le moment.', 'r'); return; }
-  if (!PRET) { z.innerHTML = '<p class="mute">Chargement…</p>'; return; }
+  if (!PRET) { z.innerHTML = '<p class="mute attente" role="status"><span>Chargement…</span></p>'; return; }
   if (!SESSION) { z.innerHTML = '<div class="ev-visiteur carte-coins"><span class="ic-carre">' + icoSvg(ICO_CAL, 28) + '</span><h2>Réservé aux membres</h2><p class="mute">Les dates des matchs, les cartes, le code de la salle et les matchs libres sont visibles une fois connecté.</p><div class="row-btns"><a class="btn" href="#compte">Se connecter</a><a class="btn ghost" href="#inscription">Rejoindre la ligue</a></div></div>'; return; }
   const n = ++EVT_SEQ;
-  if (!EVT) z.innerHTML = '<p class="mute">Chargement…</p>';
+  if (!EVT) z.innerHTML = '<p class="mute attente" role="status"><span>Chargement…</span></p>';
   const { data, error } = await SB.rpc('prochains_evenements');
   if (n !== EVT_SEQ || !z.isConnected) return;
   if (error) { z.innerHTML = note(esc(erreurRpc(error)) + (/membres/.test(error.message || '') ? ' Votre inscription doit être approuvée.' : ''), 'a'); return; }
@@ -3686,7 +3686,7 @@ function htmlEvenements(d) {
   if ((d.rotation || []).length) h += '<div class="panel ev-rot"><p class="surtitre">ROTATION DES MATCHS DE KATANA</p><div class="ev-cartes">' + d.rotation.map(x => '<div class="ev-cm' + (carteIndispo(x) ? ' indispo' : '') + '"><span class="ev-cm-img">' + (carteIndispo(x) ? '<span class="badge r">' + icoSvg(ICO_CADENAS, 11) + ' INDISPONIBLE</span>' : '') + '</span><span>' + esc(x) + '</span></div>').join('') + '</div>'
     + '<p class="small mute">En boucle : ' + d.rotation.map(x => esc(x) + (carteIndispo(x) ? ' (indisponible pour le moment)' : '')).join(' → ') + '. Chaque mercredi et samedi, début à ' + esc(heureK) + '. Une carte indisponible est sautée.</p></div>';
   if (d.peut_participer) h += '<div class="ev-orga"><span class="ic-vert">' + icoSvg(ICO_CAL, 28) + '</span><h3>Tu veux organiser un match ?</h3><p class="mute">Déclare un match libre au moins 2 h avant, depuis Mon compte. Katana est averti ; le match apparaît ici, avec les responsables de chaque faction.</p><a class="btn-contour" href="#compte">Déclarer un match libre</a></div>';
-  h += '<div class="panel" id="ev-rappels">' + (RAP.html || '<p class="mute">Chargement…</p>') + '</div></aside></div>';
+  h += '<div class="panel" id="ev-rappels">' + (RAP.html || '<p class="mute attente" role="status"><span>Chargement…</span></p>') + '</div></aside></div>';
   return h;
 }
 ACTIONS['ev-ouvrir'] = b => { const k = b.dataset.cle; UI.evOuvert[k] = !UI.evOuvert[k]; const c = b.closest('.ev-carte'); c.classList.toggle('ouvert', UI.evOuvert[k]); b.setAttribute('aria-expanded', UI.evOuvert[k]); };
@@ -3818,7 +3818,7 @@ async function afficherRappelsAdmin() {
 /* Administration : calendrier des matchs de Katana et événements communautaires */
 TAB.calendrier = {
   shell: () => note('Calendrier automatique : chaque mercredi et samedi, début à 16 h 05 (réglages dans Paramètres > Calendrier). Carte manquante : « Reporter » (la date suivante garde la carte). « Annuler la date » : pas de carte, la rotation continue.')
-    + '<div id="cal-rappels"></div><div id="cal-liste"><p class="mute">Chargement…</p></div>'
+    + '<div id="cal-rappels"></div><div id="cal-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>'
     + '<div class="panel" style="margin-top:16px"><h3>Nouvel événement communautaire</h3><p class="mute small">Visible seulement par les membres connectés, dans « Prochains événements », jusqu’à sa fin (ou jusqu’au lendemain s’il n’a pas de fin).</p>'
     + '<label class="lab" for="evc-titre">Titre</label><input type="text" id="evc-titre" maxlength="100">'
     + '<div class="grid-f"><div><label class="lab" for="evc-debut">Début (heure de Madagascar)</label><input type="datetime-local" id="evc-debut"></div><div><label class="lab" for="evc-fin">Fin (facultative)</label><input type="datetime-local" id="evc-fin"></div></div>'
@@ -4136,7 +4136,7 @@ function htmlAlertesAdmin() {
 // « Cette semaine » (ordinateur) : matchs de Katana et matchs libres des 7 prochains jours, lus par la même fonction que la page Événements.
 let ADM_SEM = null, ADM_SEM_T = 0;
 function htmlSemaineAdmin() {
-  if (!ADM_SEM) return '<p class="cm-corps mute small">Chargement…</p>';
+  if (!ADM_SEM) return '<p class="cm-corps mute small attente" role="status"><span>Chargement…</span></p>';
   if (ADM_SEM.err) return '<p class="cm-corps mute small">' + esc(ADM_SEM.err) + '</p>';
   const d = ADM_SEM.d, maint = new Date(d.maintenant || Date.now()).getTime(), fin = maint + 7 * 86400000;
   const dans = iso => { const t = new Date(iso).getTime(); return t >= maint - 3 * 3600000 && t <= fin; };
@@ -4173,7 +4173,7 @@ TAB.cartes = {
 // Onglet « Journal » (rubrique Système) : lecture seule de la table journal, la plus récente d’abord.
 let JRN = null;
 TAB.journal = {
-  shell: () => '<p class="mute small">Toutes les actions de l’administration, de la plus récente à la plus ancienne. Rien ne s’efface.</p><div class="grid-f"><div><label class="lab" for="j-type">Filtrer</label><select id="j-type"><option value="">Toutes les actions</option></select></div><div><label class="lab" for="j-rech">Rechercher</label><input type="search" id="j-rech" placeholder="Matricule, match, mot du motif…"></div></div><section class="cm-carte adm-jrn" id="j-liste"><p class="cm-corps mute">Chargement…</p></section>',
+  shell: () => '<p class="mute small">Toutes les actions de l’administration, de la plus récente à la plus ancienne. Rien ne s’efface.</p><div class="grid-f"><div><label class="lab" for="j-type">Filtrer</label><select id="j-type"><option value="">Toutes les actions</option></select></div><div><label class="lab" for="j-rech">Rechercher</label><input type="search" id="j-rech" placeholder="Matricule, match, mot du motif…"></div></div><section class="cm-carte adm-jrn" id="j-liste"><p class="cm-corps mute attente" role="status"><span>Chargement…</span></p></section>',
   apres: () => { $('#j-type').addEventListener('change', afficherJournal); $('#j-rech').addEventListener('input', afficherJournal); },
   charger: () => chargerJournal(),
   body: () => ''
@@ -4336,7 +4336,7 @@ function eqRecharger() { EQ.pub = null; EQ.prom = null; rendreEquipe(); }
 function rendreEquipe() {
   const z = $('#eq-zone'); if (!z) return;
   if (!PRET || (!EQ.pub && !EQ.err)) {
-    z.innerHTML = '<p class="mute">Chargement de l’équipe nationale…</p>';
+    z.innerHTML = '<p class="mute attente" role="status"><span>Chargement de l’équipe nationale…</span></p>';
     if (PRET && !EQ.prom) EQ.prom = chargerEquipe().then(() => { EQ.prom = null; if (UI.vue === 'equipe') rendreEquipe(); });
     return;
   }
@@ -4451,7 +4451,7 @@ function eqVueFiche(id) {
   if (av && !j.ancien) { const p = eqPlace(av, id); h += '<div class="eq-carte">' + eqLbl(eqTitre(av)) + '<p style="margin:0"><b class="' + p.cls + '"' + (p.c ? ' style="color:' + p.c + '"' : '') + '>' + esc(p.t) + '</b></p></div>'; }
   h += '<div class="eq-carte">' + eqLbl('Disponibilités habituelles');
   if (!j.inscrit) h += '<p style="margin:0"><b class="mute">Pas inscrit sur le site</b></p><p class="mute small" style="margin:0">La grille apparaîtra quand le joueur s’inscrira : son UID reliera sa fiche à son compte.</p>';
-  else if (adm) h += '<div id="eq-dispos"><p class="mute small">Chargement…</p></div>';
+  else if (adm) h += '<div id="eq-dispos"><p class="mute small attente" role="status"><span>Chargement…</span></p></div>';
   else h += '<p style="margin:0"><b>Inscrit sur le site</b></p><p class="mute small" style="margin:0">Ses disponibilités sont vues par Katana pour préparer les matchs.</p>';
   h += '</div><div class="eq-carte">' + eqLbl('Matchs avec l’équipe')
     + (joues.length ? joues.map(m => { const p = eqPlace(m, id); return '<a class="eq-li" href="#equipe-match-' + m.id + '"><b>' + esc(eqTitre(m)) + '</b><span class="mute small">' + esc(fDc(eqLoc(m.debut)) + ' · ' + p.t) + '</span></a>'; }).join('')
@@ -4807,7 +4807,7 @@ function agRecharger() { AG.pub = null; AG.prom = null; rendreAgenda(); }
 function rendreAgenda() {
   const z = $('#ag-zone'); if (!z) return;
   if (!PRET || (!AG.pub && !AG.err)) {
-    z.innerHTML = '<p class="mute">Chargement de l’agenda…</p>';
+    z.innerHTML = '<p class="mute attente" role="status"><span>Chargement de l’agenda…</span></p>';
     if (PRET && !AG.prom) AG.prom = chargerAgenda().then(() => { AG.prom = null; if (UI.vue === 'agenda') rendreAgenda(); if (UI.vue === 'accueil') rendreAVenir(); });
     return;
   }
@@ -5150,7 +5150,7 @@ function rendreDiscussions() {
   if (s) return rendreDiscFil(z, s);
   diArreter(); DI.cle = '';
   if (!PRET || (!DI.liste && !DI.err)) {
-    z.innerHTML = '<p class="mute">Chargement des discussions…</p>';
+    z.innerHTML = '<p class="mute attente" role="status"><span>Chargement des discussions…</span></p>';
     if (PRET && !DI.prom) DI.prom = chargerDiscussions().then(() => { DI.prom = null; if (UI.vue === 'discussions' && !UI.diSous) rendreDiscussions(); });
     return;
   }
@@ -5185,7 +5185,7 @@ function diMsg(x) {
 function rendreDiscFil(z, cle) {
   if (DI.cle !== cle) { DI.cle = cle; DI.fil = null; DI.dernier = 0; diArreter(); }
   if (!DI.fil) {
-    z.innerHTML = '<a class="cm-retour" href="#discussions">‹ Discussions</a><p class="mute">Chargement des messages…</p>';
+    z.innerHTML = '<a class="cm-retour" href="#discussions">‹ Discussions</a><p class="mute attente" role="status"><span>Chargement des messages…</span></p>';
     if (!DI.prom) DI.prom = SB.rpc('discussions_lire', { p_cle: cle }).then(({ data, error }) => {
       DI.prom = null;
       if (DI.cle !== cle) return;
@@ -5321,7 +5321,7 @@ function rendreBriefing() {
   if (/^t\d+$/.test(UI.brSous)) return rendreTraceur(z, Number(UI.brSous.slice(1)));
   if (UI.brSous) return rendreBrSalle(z, Number(UI.brSous) || 0);
   if (!PRET || (!BR.liste && !BR.err)) {
-    z.innerHTML = '<p class="mute">Chargement de la salle de briefing…</p>';
+    z.innerHTML = '<p class="mute attente" role="status"><span>Chargement de la salle de briefing…</span></p>';
     if (PRET && !BR.prom) BR.prom = chargerBriefing().then(() => { BR.prom = null; if (UI.vue === 'briefing' && !UI.brSous) rendreBriefing(); });
     return;
   }
@@ -5417,7 +5417,7 @@ ACTIONS['br-supprimer'] = b => modal('Supprimer la séance', '<p>La séance et l
 
 // ----- Invités (Katana) -----
 async function brModalInvites(id) {
-  modal('Invités de la séance', '<p class="mute">Chargement…</p>', [{ label: 'Fermer', cls: 'ghost' }]);
+  modal('Invités de la séance', '<p class="mute attente" role="status"><span>Chargement…</span></p>', [{ label: 'Fermer', cls: 'ghost' }]);
   const [r1, r2] = await Promise.all([SB.rpc('briefing_seance', { p_seance: id }), BR.membres ? Promise.resolve({ data: BR.membres }) : SB.rpc('briefing_membres')]);
   if (r1.error || r2.error) { $('#modal-b').innerHTML = note(esc(erreurRpc(r1.error || r2.error)), 'r'); return; }
   BR.membres = r2.data || [];
@@ -5849,7 +5849,7 @@ const TQ_OUTILS = [['main', '✋', 'Déplacer et zoomer'], ['zone', '⬠', 'Zone
 async function rendreTraceur(z, carteId) {
   brQuitterSalle();
   if (!BR.liste || !BR.liste.admin) {
-    z.innerHTML = '<p class="mute">Chargement…</p>';
+    z.innerHTML = '<p class="mute attente" role="status"><span>Chargement…</span></p>';
     if (!BR.liste && !BR.prom) BR.prom = chargerBriefing().then(() => { BR.prom = null; if (UI.vue === 'briefing' && UI.brSous === 't' + carteId) rendreBriefing(); });
     else if (BR.liste && !BR.liste.admin) z.innerHTML = note('Le traçage des phases est réservé à Katana.', 'r');
     return;

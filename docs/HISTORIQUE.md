@@ -423,3 +423,7 @@ Fait (migration **0046**) :
 ## 14/12/2026 — Code de confirmation par e-mail mis en service
 
 Katana a installé le script Google (`outils/envoi-code-email.gs`, déployé en application Web) et placé les secrets `GMAIL_SCRIPT_URL` et `GMAIL_SCRIPT_SECRET` dans Supabase. Essai réel par Claude Code : faux membre (matricule 99461, adresse `@test.invalid`, inscription en attente), connexion par mot de passe, appel de la fonction `code-email` : réponse 200 `{"ok":true}`, un code préparé (empreinte seulement) et un envoi compté. Comme l'adresse est factice, Gmail renverra un avis de non-distribution à Katana : normal. Nettoyage vérifié (0 faux membre, 0 faux compte, 0 identité, 0 session, 0 code). Réglage `code_email_actif` mis à **oui** : les textes validés le 13/12 (chapitre 13, Parcours, Processus) s'affichent désormais.
+
+### 14/12/2026 — Interface plus compacte
+
+Katana souhaite des transitions inspirées de Linear, une police moins carrée et des boutons plus petits sur téléphone et ordinateur. Le texte courant passe à 15 px en DM Sans. Les actions principales restent vertes et les dégradés reprennent le rouge DFMM. Les grilles de chargement conservent leur libellé pour les lecteurs d’écran. Les animations suivent la préférence de réduction des mouvements.
