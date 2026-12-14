@@ -32,3 +32,5 @@ grant usage on schema public to service_role;
 create function storage.foldername(name text) returns text[] language sql immutable as $$
   select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
 grant execute on function storage.foldername(text) to anon, authenticated, service_role;
+-- Salle de briefing (migration 0045) : publication du direct (Realtime), présente sur tout projet Supabase.
+create publication supabase_realtime;

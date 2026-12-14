@@ -1,0 +1,296 @@
+// Essai de bout en bout de la Salle de briefing (14/12/2026, migration 0045) : cartes envoyées par Katana, séance,
+// invités (parle, écoute), carte partagée zoomable, outils de dessin (stylo, itinéraire, cercle, icône, texte, gomme),
+// direct (Realtime imité), vue de l'hôte suivie, droit de dessiner retiré, voix (LiveKit imité), pastille « Briefing en cours ».
+// Fausse base en mémoire (faux-supabase.js + briefing-faux.js) : faux membres, aucune donnée réelle.
+// Lancer : node tests/e2e/briefing.e2e.js [dossier des captures]   (Playwright et Chromium requis)
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
+const SITE = path.join(__dirname, '..', '..'), ICI = fs.mkdtempSync(path.join(os.tmpdir(), 'dfmm-briefing-')), WWW = path.join(ICI, 'www');
+const CAPTURES = process.argv[2] ? path.resolve(process.argv[2]) : ICI;
+fs.mkdirSync(CAPTURES, { recursive: true });
+fs.cpSync(SITE, WWW, { recursive: true, filter: s => !s.includes('/.git') && !s.includes('/tests') && !s.includes('/docs') });
+const PARAMS = {}; const dm = path.join(SITE, 'supabase/migrations');
+for (const f of fs.readdirSync(dm).sort()) {
+  const sql = fs.readFileSync(path.join(dm, f), 'utf8');
+  for (const m of sql.matchAll(/^\s*\('([a-z0-9_]+)',\s*'((?:[^']|'')*)',\s*'(entier|decimal|heure|jour|booleen|texte)',\s*'((?:[^']|'')*)',\s*'([^']*)',\s*(\d+)/gm)) PARAMS[m[1]] = { cle: m[1], valeur: JSON.parse(m[2]), type: m[3], libelle: m[4].replace(/''/g, "'"), section: m[5], ordre: +m[6] };
+  for (const m of sql.matchAll(/delete from public\.parametres where cle = '([a-z0-9_]+)'/g)) delete PARAMS[m[1]];
+}
+PARAMS.inscriptions_ouvertes.valeur = true; PARAMS.version_test.valeur = false;
+const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], comptes_jeu: [], comptes_periodes: [], pseudos_historique: [],
+  saisons: [{ id: 1, nom: 'Aurora', debut: '2026-11-10', fin: '2027-01-21', active: true, statut: 'en_cours' }], sanctions: [], dossiers: [], convocations: [], messages_litige: [], lots: [], actualites: [], messages: [],
+  publications: [], matchs: [], matchs_exceptions: [], match_lignes: [], captures: [], registre: [], journal: [], demandes: [], notifications: [], volsever_appels: [], parametres_historique: [], membres_prives: [],
+  jours_match: [], salles: [], participations: [], evenements: [], contributions: [], cagnotte_compteur: [{ id: 1, dernier: 0 }], creneaux: [], disponibilites: [],
+  briefing_cartes: [], briefing_seances: [], briefing_invites: [], briefing_flux: [] };
+for (let i = 1; i <= 6; i++) base.membres.push({ id: i, matricule: 99450 + i, nom_gamer: 'Faux ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' });
+fs.writeFileSync(path.join(WWW, 'base.js'), 'window.FAUSSE_BASE = ' + JSON.stringify(base) + ';');
+for (const f of ['faux-supabase.js', 'discussions-faux.js', 'briefing-faux.js']) fs.copyFileSync(path.join(__dirname, f), path.join(WWW, f));
+let html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
+html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/, '<script src="base.js"></script><script src="faux-supabase.js"></script><script src="discussions-faux.js"></script><script src="briefing-faux.js"></script>');
+fs.writeFileSync(path.join(WWW, 'index.html'), html);
+
+const PORT = 8779, URL0 = 'http://localhost:' + PORT + '/';
+const srv = http.createServer((q, r) => { let f = path.join(WWW, decodeURIComponent(q.url.split('?')[0].split('#')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.webmanifest') ? 'application/manifest+json' : 'application/octet-stream' }); r.end(d); }); });
+const TELEPHONE = { viewport: { width: 380, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+const ORDINATEUR = { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 };
+
+srv.listen(PORT, async () => {
+  const b = await chromium.launch();
+  const erreurs = []; let echecs = 0, n = 0;
+  const etape = async (nom, fn) => { n++; try { await fn(); console.log('OK  ' + nom); } catch (e) { echecs++; console.log('ÉCHEC ' + nom + ' : ' + e.message.split('\n')[0]); } };
+  let ETAT = null;
+  async function fenetre(opts, role, moi, voixPrete) {
+    const c = await b.newContext(opts);
+    await c.addInitScript(([role, moi, etat, voixPrete]) => {
+      if (role === 'visiteur') localStorage.setItem('faux-visiteur', '1');
+      if (role === 'membre') localStorage.setItem('faux-membre', '1');
+      window.FAUX_ROLE = role; window.FAUX_MOI = moi; window.ETAT_BR = etat;
+      window.FAUX_INVOKE = async (n, o) => {
+        if (n !== 'briefing-voix') return { data: null, error: null };
+        if (!voixPrete) return { data: null, error: { message: 'Edge Function returned a non-2xx status code', context: { json: async () => ({ erreur: 'La voix n’est pas encore configurée (secrets LiveKit à placer par Katana).', non_configuree: true }) } } };
+        const r = role === 'admin' ? 'hote' : (window.FAUX_ROLE_VOIX || 'parle');
+        return { data: { url: 'wss://essai.livekit.cloud', jeton: (r === 'hote' ? 'hote' : 'm' + moi) + '|jeton-essai', role: r, parle: r !== 'ecoute' }, error: null };
+      };
+      document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.top{position:static!important}'; document.head.appendChild(st); });
+    }, [role, moi || 1, ETAT, !!voixPrete]);
+    const p = await c.newPage();
+    await p.clock.setFixedTime(new Date('2026-12-14T15:00:00Z'));
+    p.on('pageerror', e => erreurs.push(role + ' page : ' + e.message)); p.on('console', m => { if (m.type() === 'error') erreurs.push(role + ' console : ' + m.text()); });
+    return { c, p };
+  }
+  const fermer = async (c, p) => { ETAT = await p.evaluate(() => { const D = window.FAUSSE_BASE, o = {}; Object.keys(D).filter(k => k.indexOf('briefing_') === 0 || k === 'notifications').forEach(k => { o[k] = D[k]; }); return o; }); await c.close(); };
+  const cap = async (p, nom, page) => p.screenshot({ path: path.join(CAPTURES, nom + '.png'), fullPage: !!page });
+  const zone = async p => (await p.textContent('#br-zone')).replace(/\s+/g, ' ');
+  const aller = async (p, h) => { await p.goto(URL0 + h); await p.waitForTimeout(900); };
+  const hash = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(600); };
+  const contient = (t, mots) => { for (const m of mots) if (t.indexOf(m) < 0) throw new Error('« ' + m + ' » absent : ' + t.slice(0, 400)); };
+  const absent = (t, mots) => { for (const m of mots) if (t.indexOf(m) >= 0) throw new Error('« ' + m + ' » affiché à tort'); };
+  const visible = async (p, sel) => p.$eval(sel, e => !!(e.offsetWidth || e.offsetHeight)).catch(() => false);
+  const clic = async (p, sel) => { await p.click(sel, { timeout: 5000 }); await p.waitForTimeout(400); };
+  const bouton = async (p, txt) => { await p.click('#modal-f button:has-text("' + txt + '")', { timeout: 5000 }); await p.waitForTimeout(500); };
+  const flux = p => p.evaluate(() => window.FAUSSE_BASE.briefing_flux.map(f => f.type + (f.donnees && f.donnees.o ? ':' + f.donnees.o : '')));
+  const toastTxt = p => p.textContent('#toast').catch(() => '');
+  // Rectangle de la carte à l'écran (le canevas couvre toute la scène).
+  const scene = p => p.$eval('#br-cv', e => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+  const glisser = async (p, pts) => { await p.mouse.move(pts[0][0], pts[0][1]); await p.mouse.down(); for (const q of pts.slice(1)) await p.mouse.move(q[0], q[1], { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(300); };
+  // Couleur d'un pixel du canevas (pour vérifier qu'un dessin est bien peint).
+  const pixel = (p, x, y) => p.evaluate(([x, y]) => { const cv = document.getElementById('br-cv'), r = cv.getBoundingClientRect(), k = cv.width / r.width; return [...cv.getContext('2d').getImageData(Math.round((x - r.left) * k), Math.round((y - r.top) * k), 1, 1).data]; }, [x, y]);
+  try {
+    // ---------- Visiteur ----------
+    let { c, p } = await fenetre(TELEPHONE, 'visiteur');
+    await aller(p, '#briefing');
+    await etape('Visiteur : salle réservée aux membres connectés', async () => { contient(await zone(p), ['Salle de briefing', 'réservée aux membres connectés', 'Se connecter']); });
+    await fermer(c, p);
+
+    // ---------- Katana, ordinateur : cartes, séance, invités ----------
+    ({ c, p } = await fenetre(ORDINATEUR, 'admin', 6, true));
+    await aller(p, '#discussions');
+    await etape('Discussions : carte « Salle de briefing » pour Katana', async () => { if (!(await visible(p, '#di-zone a[href="#briefing"]'))) throw new Error('carte absente'); });
+    await aller(p, '#briefing');
+    await etape('Katana : page vide (aucune séance, aucune carte)', async () => { contient(await zone(p), ['Ouvrir une séance', 'Aucune séance pour le moment', 'Cartes du jeu', 'Aucune carte pour le moment']); });
+    await etape('Katana : ajoute une carte (capture réduite puis envoyée)', async () => {
+      const png = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 600; c.height = 450; const x = c.getContext('2d'); x.fillStyle = '#345'; x.fillRect(0, 0, 600, 450); return c.toDataURL('image/png').split(',')[1]; });
+      await p.fill('#br-cnom', 'Cyclone');
+      await p.setInputFiles('#br-cfic', { name: 'cyclone.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+      await clic(p, 'button[data-act="br-carte-ajout"]'); await p.waitForTimeout(600);
+      const f = await p.evaluate(() => (window.FAUX_FICHIERS || []).filter(x => x.dossier === 'briefing-cartes'));
+      if (f.length !== 1 || !/^c-[0-9a-z]+-[0-9a-z]+\.jpg$/.test(f[0].nom)) throw new Error(JSON.stringify(f));
+      const c0 = await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes[0]);
+      if (!c0 || c0.nom !== 'Cyclone' || c0.largeur !== 600 || c0.hauteur !== 450) throw new Error(JSON.stringify(c0));
+      contient(await zone(p), ['Cyclone']);
+    });
+    await etape('Katana : ouvre une séance, la fenêtre des invités s’ouvre', async () => {
+      await p.fill('#br-titre', 'Briefing contre 7G');
+      await p.selectOption('#br-carte', { label: 'Cyclone' });
+      await clic(p, 'button[data-act="br-creer"]'); await p.waitForTimeout(500);
+      contient((await p.textContent('#modal-b')).replace(/\s+/g, ' '), ['Aucun invité pour le moment', 'Inviter un membre']);
+    });
+    await etape('Katana : invite Faux 2 (parle) et Faux 3 (écoute), recherche par nom', async () => {
+      await p.fill('#br-inv-q', 'faux 2');
+      const vis = await p.$$eval('#br-inv-m option', o => o.filter(x => !x.hidden).map(x => x.textContent));
+      if (vis.length !== 1 || vis[0].indexOf('Faux 2') < 0) throw new Error(JSON.stringify(vis));
+      await p.selectOption('#br-inv-m', '2'); await p.selectOption('#br-inv-r', 'parle'); await clic(p, 'button[data-act="br-inv-ajouter"]'); await p.waitForTimeout(400);
+      await p.selectOption('#br-inv-m', '3'); await p.selectOption('#br-inv-r', 'ecoute'); await clic(p, 'button[data-act="br-inv-ajouter"]'); await p.waitForTimeout(400);
+      const inv = await p.evaluate(() => window.FAUSSE_BASE.briefing_invites.map(i => i.membre_id + ':' + i.role));
+      if (inv.join() !== '2:parle,3:ecoute') throw new Error(inv.join());
+      contient((await p.textContent('#modal-b')).replace(/\s+/g, ' '), ['Faux 2', 'Faux 3', '1 parle · 1 écoute']);
+      await cap(p, 'briefing-1-invites');
+      await bouton(p, 'Fermer');
+      contient(await zone(p), ['Briefing contre 7G', 'Ouverte', '1 parle', '1 écoute']);
+      await cap(p, 'briefing-2-liste-katana', true);
+    });
+
+    // ---------- Katana dans la salle ----------
+    await hash(p, '#briefing-1'); await p.waitForTimeout(500);
+    let R = await scene(p);
+    await etape('Salle : carte affichée, outils de l’hôte, participants', async () => {
+      contient(await zone(p), ['Briefing contre 7G', 'Hôte', 'Tout le monde me suit', 'Les invités dessinent', 'Tout effacer', 'Enregistrer l’image', 'Katana', 'Faux 2', 'Faux 3', 'Rejoindre la voix']);
+      if (R.h < 300) throw new Error('scène trop petite : ' + R.h);
+      const px = await pixel(p, R.x + R.w / 2, R.y + 30);
+      if (px[0] > 120) throw new Error('carte non peinte : ' + px);
+    });
+    await etape('Stylo : un trait rouge envoyé et peint', async () => {
+      await clic(p, 'button[data-act="br-outil"][data-o="stylo"]');
+      R = await scene(p);
+      await glisser(p, [[R.x + R.w * 0.3, R.y + R.h * 0.5], [R.x + R.w * 0.4, R.y + R.h * 0.52], [R.x + R.w * 0.5, R.y + R.h * 0.5]]);
+      const f = await flux(p); if (f.join() !== 'trait:stylo') throw new Error(f.join());
+      const px = await pixel(p, R.x + R.w * 0.4, R.y + R.h * 0.52);
+      if (!(px[0] > 150 && px[1] < 110)) throw new Error('trait non peint : ' + px);
+    });
+    await etape('Itinéraire (3 points + Terminer), cercle, icône, texte', async () => {
+      await clic(p, 'button[data-act="br-outil"][data-o="route"]');
+      R = await scene(p);
+      for (const [a, bb] of [[0.2, 0.2], [0.3, 0.3], [0.45, 0.25]]) { await p.mouse.click(R.x + R.w * a, R.y + R.h * bb); await p.waitForTimeout(150); }
+      contient(await zone(p), ['3 points placés', 'Terminer l’itinéraire']);
+      await clic(p, 'button[data-act="br-route-fin"]');
+      await clic(p, 'button[data-act="br-couleur"][data-c="#FFC107"]');
+      await clic(p, 'button[data-act="br-outil"][data-o="cercle"]');
+      R = await scene(p);
+      await glisser(p, [[R.x + R.w * 0.7, R.y + R.h * 0.6], [R.x + R.w * 0.76, R.y + R.h * 0.66]]);
+      await clic(p, 'button[data-act="br-outil"][data-o="icone"]');
+      contient(await zone(p), ['Objectif', 'Attaque', 'Défense', 'Ennemi', 'Tireur']);
+      await clic(p, 'button[data-act="br-icone"][data-i="attaque"]');
+      R = await scene(p);
+      await p.mouse.click(R.x + R.w * 0.6, R.y + R.h * 0.3); await p.waitForTimeout(300);
+      await clic(p, 'button[data-act="br-outil"][data-o="texte"]');
+      R = await scene(p);
+      await p.mouse.click(R.x + R.w * 0.6, R.y + R.h * 0.75); await p.waitForTimeout(300);
+      await p.fill('#br-txt', 'Point A'); await bouton(p, 'Placer');
+      const f = await flux(p); if (f.join() !== 'trait:stylo,trait:route,trait:cercle,trait:icone,trait:texte') throw new Error(f.join());
+      const ic = await p.evaluate(() => window.FAUSSE_BASE.briefing_flux.find(x => x.donnees.o === 'icone').donnees);
+      if (ic.i !== 'attaque' || ic.c !== '#FFC107') throw new Error(JSON.stringify(ic));
+      await cap(p, 'briefing-3-salle-katana');
+    });
+    await etape('Gomme : touche le trait rouge, il est effacé', async () => {
+      await clic(p, 'button[data-act="br-outil"][data-o="gomme"]');
+      R = await scene(p); await p.mouse.click(R.x + R.w * 0.4, R.y + R.h * 0.52); await p.waitForTimeout(400);
+      const f = await flux(p); if (f[f.length - 1] !== 'efface') throw new Error(f.join());
+      const px = await pixel(p, R.x + R.w * 0.4, R.y + R.h * 0.52);
+      if (px[0] > 150 && px[1] < 110) throw new Error('trait encore peint : ' + px);
+    });
+    await etape('Zoom : la vue de l’hôte est envoyée aux participants (une seule gardée)', async () => {
+      await clic(p, 'button[data-act="br-zoom"][data-k="1.4"]'); await clic(p, 'button[data-act="br-zoom"][data-k="1.4"]'); await p.waitForTimeout(600);
+      const v = await p.evaluate(() => window.FAUSSE_BASE.briefing_flux.filter(f => f.type === 'vue').map(f => f.donnees));
+      if (v.length !== 1 || !(v[0].z > 1.9 && v[0].z < 2.0) || Math.abs(v[0].x - 0.5) > 0.01) throw new Error(JSON.stringify(v));
+    });
+    await etape('Voix : Katana rejoint (micro ouvert d’office), puis la pastille suit hors de la salle', async () => {
+      await clic(p, 'button[data-act="br-voix"]'); await p.waitForTimeout(500);
+      const V = await p.evaluate(() => window.FAUX_VOIX);
+      if (!V.connecte || !V.micro || V.appels.indexOf('connect:wss://essai.livekit.cloud') < 0) throw new Error(JSON.stringify(V));
+      contient(await zone(p), ['Micro ouvert', 'Quitter la voix']);
+      if (!(await p.$eval('.br-p[title^="Parle"]', e => e.classList.contains('la')))) throw new Error('Faux 2 pas montré dans la voix');
+      await cap(p, 'briefing-4-voix-katana');
+      await hash(p, '#accueil');
+      if (!(await visible(p, '#br-pastille'))) throw new Error('pastille absente');
+      contient(await p.textContent('#br-pastille'), ['Briefing en cours', 'Briefing contre 7G']);
+      if (await p.evaluate(() => window.FAUX_NB_CANAUX()) !== 0) throw new Error('direct non arrêté hors de la salle');
+      await cap(p, 'briefing-5-pastille');
+      await clic(p, '#br-pastille a'); await p.waitForTimeout(500);
+      if (await visible(p, '#br-pastille')) throw new Error('pastille encore là dans la salle');
+      if (await p.evaluate(() => window.FAUX_NB_CANAUX()) !== 1) throw new Error('direct non repris');
+      await clic(p, 'button[data-act="br-micro"]');
+      if (await p.evaluate(() => window.FAUX_VOIX.micro)) throw new Error('micro toujours ouvert');
+      contient(await zone(p), ['Micro coupé']);
+      await clic(p, 'button[data-act="br-voix-quitter"]');
+      if (await p.evaluate(() => window.FAUX_VOIX.connecte)) throw new Error('toujours connecté');
+    });
+    await fermer(c, p);
+
+    // ---------- Faux 2 (parle), téléphone ----------
+    ({ c, p } = await fenetre(TELEPHONE, 'membre', 2, true));
+    await aller(p, '#discussions');
+    await etape('Faux 2 : carte « Salle de briefing » dans Discussions', async () => { if (!(await visible(p, '#di-zone a[href="#briefing"]'))) throw new Error('carte absente'); });
+    await aller(p, '#briefing');
+    await etape('Faux 2 : sa séance (« Tu parles »)', async () => { const t = await zone(p); contient(t, ['Briefing contre 7G', 'Tu parles', 'Entrer dans la salle']); absent(t, ['Ouvrir une séance', 'Cartes du jeu']); });
+    await clic(p, '#br-zone a[href="#briefing-1"]'); await p.waitForTimeout(600);
+    R = await scene(p);
+    await etape('Faux 2 : dessins en place, vue de l’hôte suivie, outils sans réglages de l’hôte', async () => {
+      const t = await zone(p); contient(t, ['Tu parles', 'Rejoindre la voix']); absent(t, ['Tout effacer', 'Tout le monde me suit']);
+      if (!(await visible(p, 'button[data-act="br-outil"][data-o="stylo"]'))) throw new Error('outils absents');
+      await cap(p, 'briefing-6-telephone-faux2');
+    });
+    await etape('Faux 2 : dessine au doigt (stylo)', async () => {
+      await clic(p, 'button[data-act="br-outil"][data-o="stylo"]');
+      R = await scene(p);
+      await glisser(p, [[R.x + R.w * 0.2, R.y + R.h * 0.8], [R.x + R.w * 0.5, R.y + R.h * 0.85]]);
+      const d = await p.evaluate(() => window.FAUSSE_BASE.briefing_flux.filter(f => f.membre_id === 2).map(f => f.type));
+      if (d.join() !== 'trait') throw new Error(d.join());
+    });
+    await etape('Faux 2 : ne gomme pas un dessin de Katana', async () => {
+      await clic(p, 'button[data-act="br-outil"][data-o="gomme"]');
+      const avant = (await flux(p)).length;
+      R = await scene(p);
+      await p.mouse.click(R.x + R.w * 0.5, R.y + R.h * 0.5); await p.waitForTimeout(300);
+      if ((await flux(p)).length !== avant) throw new Error('gomme acceptée');
+    });
+    await etape('Direct : un dessin de Katana arrive, puis le droit de dessiner est retiré', async () => {
+      await p.evaluate(() => window.FAUX_DIRECT({ type: 'trait', membre_id: 6, donnees: { o: 'stylo', c: '#2F80ED', e: 8, p: [[0.05, 0.05], [0.95, 0.05]] } }));
+      await p.waitForTimeout(300);
+      await p.evaluate(() => { window.FAUSSE_BASE.briefing_seances[0].dessin_invites = false; window.FAUX_DIRECT({ type: 'dessin', membre_id: 6, donnees: { invites: false } }); });
+      await p.waitForTimeout(400);
+      const t = await zone(p); contient(t, ['Katana a retiré le droit de dessiner']);
+      if (await visible(p, 'button[data-act="br-outil"][data-o="stylo"]')) throw new Error('outils encore là');
+      await cap(p, 'briefing-7-droit-retire');
+    });
+    await etape('Faux 2 bouge la carte : « Revenir à la vue de l’hôte », puis retour', async () => {
+      await p.evaluate(() => window.FAUX_DIRECT({ type: 'vue', membre_id: 6, donnees: { x: 0.25, y: 0.25, z: 3 } })); await p.waitForTimeout(300);
+      await clic(p, 'button[data-act="br-zoom"][data-k="0.7"]');
+      if (!(await visible(p, 'button[data-act="br-suivre"]'))) throw new Error('bouton absent');
+      await clic(p, 'button[data-act="br-suivre"]');
+      if (await visible(p, 'button[data-act="br-suivre"]')) throw new Error('bouton encore là');
+    });
+    await etape('Voix de Faux 2 : micro coupé à l’arrivée, l’ouvrir', async () => {
+      await clic(p, 'button[data-act="br-voix"]'); await p.waitForTimeout(500);
+      contient(await zone(p), ['Micro coupé']);
+      if (await p.evaluate(() => window.FAUX_VOIX.micro)) throw new Error('micro ouvert d’office');
+      await clic(p, 'button[data-act="br-micro"]');
+      if (!(await p.evaluate(() => window.FAUX_VOIX.micro))) throw new Error('micro pas ouvert');
+    });
+    await fermer(c, p);
+
+    // ---------- Faux 3 (spectateur), téléphone, voix pas encore configurée ----------
+    ({ c, p } = await fenetre(TELEPHONE, 'membre', 3, false));
+    await aller(p, '#briefing-1');
+    await etape('Faux 3 : spectateur, pas d’outils de dessin, « Écouter la voix »', async () => {
+      const t = await zone(p); contient(t, ['Spectateur', 'Écouter la voix']);
+      if (await p.$('button[data-act="br-outil"]')) throw new Error('outils affichés');
+    });
+    await etape('Voix pas encore configurée : message clair', async () => {
+      await clic(p, 'button[data-act="br-voix"]'); await p.waitForTimeout(500);
+      contient(await toastTxt(p), ['La voix n’est pas encore configurée']);
+      contient(await zone(p), ['Écouter la voix']);
+      await cap(p, 'briefing-8-spectateur');
+    });
+    await fermer(c, p);
+
+    // ---------- Faux 4 (non invité) ----------
+    ({ c, p } = await fenetre(TELEPHONE, 'membre', 4));
+    await aller(p, '#briefing');
+    await etape('Faux 4 (non invité) : aucune séance, pas de carte dans Discussions', async () => {
+      contient(await zone(p), ['Aucune séance ouverte pour toi']);
+      await aller(p, '#discussions');
+      if (await visible(p, '#di-zone a[href="#briefing"]')) throw new Error('carte visible');
+    });
+    await aller(p, '#briefing-1');
+    await etape('Faux 4 : adresse directe refusée', async () => { contient(await p.textContent('#br-msg'), ['réservée aux invités']); });
+    await fermer(c, p);
+
+    // ---------- Katana : fermer la séance ----------
+    ({ c, p } = await fenetre(ORDINATEUR, 'admin', 6));
+    await aller(p, '#briefing');
+    await etape('Katana : fermer la séance efface ses dessins', async () => {
+      await clic(p, 'button[data-act="br-fermer"]'); await bouton(p, 'Fermer la séance');
+      const f = await flux(p); if (f.length) throw new Error(f.join());
+      contient(await zone(p), ['Fermée', 'Rouvrir', 'Supprimer']);
+    });
+    await etape('Recherche rapide : « briefing » trouve la salle', async () => {
+      await p.keyboard.press('Control+k'); await p.waitForTimeout(200); await p.fill('#cherche-q', 'briefing'); await p.waitForTimeout(300);
+      contient(await p.textContent('#cherche-res'), ['Salle de briefing']);
+    });
+    await fermer(c, p);
+  } catch (e) { echecs++; console.log('ARRÊT : ' + e.message); }
+  await b.close(); srv.close();
+  const err = erreurs.filter(e => !/Failed to load resource|favicon/.test(e));
+  if (err.length) { echecs++; console.log('ERREURS DE LA PAGE :\n' + err.join('\n')); }
+  console.log((echecs ? 'ÉCHEC' : 'RÉUSSI') + ' : ' + (n - Math.min(echecs, n)) + ' étape(s) sur ' + n + '. Captures : ' + CAPTURES);
+  process.exit(echecs ? 1 : 0);
+});
