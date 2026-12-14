@@ -92,7 +92,7 @@ Ordre de priorité en cas de contradiction : **base Supabase et site → ce CLAU
 
 ## 6. Prochaine étape et à surveiller
 
-- **Salle de briefing** : secrets LiveKit en place (14/12/2026), fonction vérifiée ; reste l’essai réel à deux personnes (une même personne sur deux appareils est déconnectée du premier) ; étape 2 = éditeur de calques.
+- **Salle de briefing** : essai réel réussi le 14/12/2026 (voix et carte entre Katana et un invité ; un invité qui ne voit pas la carte ferme complètement l’application et la rouvre) ; étape 2 = éditeur de calques.
 - **Rencontres** : vérification en ligne par Katana ; à décider plus tard : accompagnants, règle pour les mineurs aux rencontres en vrai. Chapitre 13 : « Rencontres » ajouté à la ligne Agenda (validé par Katana le 13/12/2026).
 - **Code e-mail** : Katana installe le script et les 2 secrets (guide `outils/envoi-code-email.md`) ; ensuite Claude Code fait un essai avec un faux membre et met `code_email_actif` à oui (les textes validés apparaissent alors seuls).
 - Classement provisoire suivant (tous les 14 jours, coupure le samedi à 16 h).
