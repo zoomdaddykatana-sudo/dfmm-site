@@ -136,6 +136,20 @@ srv.listen(PORT, async () => {
       await cap(p, 'agenda-3-accueil-visiteur');
     });
     await fermer(c, p);
+    // Agenda en panne : l'accueil dit « Agenda indisponible », jamais « Rien d'annoncé » (relevé par Codex, 14/12/2026).
+    {
+      const { c: c2, p: p2 } = await fenetre({ viewport: { width: 380, height: 800 } }, 'visiteur');
+      // agenda-faux.js remplit FAUX_RPC ensuite : agenda_public y est remplacé par une panne à chaque écriture.
+      await c2.addInitScript(() => { let v = {}; Object.defineProperty(window, 'FAUX_RPC', { configurable: true, get: () => v,
+        set: x => { v = Object.assign(x || {}, { agenda_public: () => { throw new Error('panne imitée'); } }); } }); });
+      await etape('Accueil : agenda en panne, « Agenda indisponible » au lieu de « Rien d’annoncé »', async () => {
+        await aller(p2, '#accueil'); await p2.waitForTimeout(600);
+        const t = (await p2.textContent('#home-avenir')).replace(/\s+/g, ' ');
+        contient(t, ['Agenda indisponible pour le moment', 'Voir l’agenda']); absent(t, ['Rien d’annoncé']);
+        await cap(p2, 'agenda-3b-accueil-panne');
+      });
+      await c2.close();
+    }
 
     // ---------- Membre actif (Faux 1), téléphone ----------
     ({ c, p } = await fenetre(TELEPHONE, 'membre', 1));
