@@ -16,7 +16,7 @@ Modèle d'entrée :
 
 ## 2026-12-15 — Codex — Agenda sur téléphone et ordinateur (codex/agenda-compact)
 
-- **Fait** — Filtres arrondis, coche de sélection, couleurs par activité et bouton de création près du titre. Captures dans `docs/captures/agenda-compact`. Cache `dfmm-agenda-compact-1`.
+- **Fait** — Filtres arrondis, coche de sélection, vert pour LEAGUE UV, bleu pour Extraction, rouge pour Détonation, violet pour l’équipe nationale, orange pour Rencontres et jaune pour Communauté et bouton de création près du titre. Captures dans `docs/captures/agenda-compact`. Cache `dfmm-agenda-compact-2`.
 - **À savoir pour Claude Code** — Les filtres et les cartes de `agLigne` utilisent `data-ag` pour partager la couleur de chaque activité dans l’agenda et sur l’accueil. Les liens et les droits restent identiques.
 - **À faire** — Claude Code relit, teste et fusionne si tout est bon.
 - **Questions pour Katana** — Aucune.

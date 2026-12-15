@@ -427,3 +427,7 @@ Katana a installé le script Google (`outils/envoi-code-email.gs`, déployé en 
 ### 14/12/2026 — Interface plus compacte
 
 Katana souhaite des transitions inspirées de Linear, une police moins carrée et des boutons plus petits sur téléphone et ordinateur. Le texte courant passe à 15 px en DM Sans. Les actions principales restent vertes et les dégradés reprennent le rouge DFMM. Les grilles de chargement conservent leur libellé pour les lecteurs d’écran. Les animations suivent la préférence de réduction des mouvements.
+
+### 15/12/2026 — Couleurs des activités
+
+Katana demande de garder des touches de couleur discrètes, sans rose ni nuances trop proches. Dans l’agenda et sur l’accueil, LEAGUE UV garde le vert, Extraction le bleu, Détonation le rouge et l’équipe nationale le violet. Rencontres passe à l’orange et Communauté au jaune. La coche indique aussi le filtre actif.

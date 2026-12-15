@@ -423,25 +423,25 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 .eq-sq:disabled{opacity:.3;cursor:not-allowed}
 /* Agenda : même repère sur le filtre et le rendez-vous. */
 [data-ag]{--activite:var(--green)}
-[data-ag="extraction"]{--activite:#54D9FF}
-[data-ag="detonation"]{--activite:#FF817B}
-[data-ag="equipe"]{--activite:#B3A0FF}
-[data-ag="rencontre"]{--activite:#FF97CF}
-[data-ag="communaute"]{--activite:#84ADFF}
+[data-ag="extraction"]{--activite:#58B4FF}
+[data-ag="detonation"]{--activite:#FF5848}
+[data-ag="equipe"]{--activite:#B592FF}
+[data-ag="rencontre"]{--activite:#FF912E}
+[data-ag="communaute"]{--activite:#F5E542}
 .ag-entete h1,.ag-fuseau{margin:0}
 .ag-entete .btn.sm{border-radius:22px;padding-inline:14px}
 .ag-filtres{margin:10px 0 16px;gap:0 6px}
 .ag-filtres .eq-chip{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:12px;text-decoration:none;
   min-height:44px;padding:0 8px;border:0;border-radius:24px;isolation:isolate;background:none;color:var(--ink)}
 .ag-filtres .eq-chip::before{content:"";position:absolute;inset:5px 0;z-index:-1;border-radius:24px;
-  background:var(--panel2);background:color-mix(in srgb,var(--activite) 9%,var(--panel))}
+  background:var(--panel2);background:color-mix(in srgb,var(--activite) 6%,var(--panel))}
 .ag-filtres .eq-chip::after{content:"";order:-1;width:7px;height:7px;border-radius:50%;background:var(--activite)}
 .ag-filtres .eq-chip:hover::before{box-shadow:inset 0 0 0 1px var(--activite)}
 .ag-filtres .on{color:#07100C;font-weight:800}
 .ag-filtres .on::before{background:var(--activite)}
 .ag-filtres .on::after{background:none;border-radius:0;width:5px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 .ag-li{flex-direction:row;align-items:center;gap:14px;border-radius:16px;clip-path:none;
-  background:linear-gradient(105deg,color-mix(in srgb,var(--activite) 10%,var(--panel)),var(--panel) 65%)}
+  background:linear-gradient(105deg,color-mix(in srgb,var(--activite) 6%,var(--panel)),var(--panel) 65%)}
 .ag-li:hover,.ag-li:focus-visible{border-color:var(--activite)}
 .ag-li::after{content:"";margin-left:auto;flex:none;width:7px;height:7px;border:solid var(--dim);border-width:2px 2px 0 0;transform:rotate(45deg)}
 .ag-h{flex:none;font:800 18px var(--display);font-variant-numeric:tabular-nums;padding:8px 12px 8px 0;border-right:1px solid var(--line2)}
