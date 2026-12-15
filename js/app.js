@@ -5603,15 +5603,44 @@ function brEntrer(z, id) {
   cv.addEventListener('dblclick', () => { if (BR.outil === 'route') brFinirRoute(); });
   BR.obs = new ResizeObserver(() => brTaille()); BR.obs.observe($('#br-scene'));
   brTaille();
-  brRecharger(true);
-  // Canal en direct : chaque ligne ajoutée au flux de la séance arrive ici (selon les droits de lecture).
+  // S'abonner avant la lecture initiale, sans bloquer l'entrée si le direct tarde.
+  const suivi = BR.suivi = { direct: false, tours: 0, recus: new Set() };
+  suivi.depart = setTimeout(() => brRecharger(), 1000);
   BR.canal = SB.channel('briefing-' + id + '-' + Date.now().toString(36))
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'briefing_flux', filter: 'seance_id=eq.' + id }, p => brAppliquer(p.new))
-    .subscribe(st => { if (st === 'SUBSCRIBED' && BR.s) brRecharger(); if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') brMsg('Connexion au direct perdue : nouvelle tentative…'); });
-  // Relecture complète régulière (rattrape un message manqué, une séance fermée, un nouvel invité).
-  BR.minuterie = setInterval(() => { if (document.visibilityState !== 'hidden') brRecharger(); }, 45000);
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'briefing_flux', filter: 'seance_id=eq.' + id }, p => {
+      if (BR.suivi === suivi) brAppliquer(p.new);
+    })
+    .subscribe(st => {
+      if (BR.suivi !== suivi) return;
+      clearTimeout(suivi.depart);
+      suivi.direct = st === 'SUBSCRIBED';
+      if (suivi.direct) brRecharger();
+      else {
+        if (!BR.s && !suivi.lecture) brRecharger();
+        brMsg('Connexion au direct perdue : nouvelle tentative…');
+      }
+    });
+  BR.minuterie = setInterval(brVerifierSeance, 45000);
+  document.addEventListener('visibilitychange', brRetourSalle);
+}
+function brRetourSalle() {
+  if (document.visibilityState === 'visible' && BR.suivi) brRecharger();
+}
+async function brVerifierSeance() {
+  const suivi = BR.suivi;
+  if (!suivi || document.hidden || suivi.lecture || suivi.verification) return;
+  // Les droits restent vérifiés à chaque tour. En direct, relire les dessins et les phases tous les quatre tours.
+  if (!suivi.direct || !BR.s || (BR.s.carte && !BR.imgFichier) || ++suivi.tours >= 4) return brRecharger();
+  suivi.verification = true;
+  try {
+    const { data, error } = await SB.rpc('briefing_role', { p_seance: BR.id });
+    if (BR.suivi === suivi && !suivi.lecture && (error || data !== BR.s?.role)) return brRecharger();
+  } finally { suivi.verification = false; }
 }
 function brQuitterSalle() {
+  document.removeEventListener('visibilitychange', brRetourSalle);
+  if (BR.suivi) clearTimeout(BR.suivi.depart);
+  BR.suivi = null;
   if (BR.canal) { SB.removeChannel(BR.canal); BR.canal = null; }
   if (BR.minuterie) { clearInterval(BR.minuterie); BR.minuterie = null; }
   if (BR.obs) { BR.obs.disconnect(); BR.obs = null; }
@@ -5621,31 +5650,39 @@ function brQuitterSalle() {
   BR.id = 0; BR.ptrs.clear(); BR.pan = null; BR.pinch = null;
 }
 function brMsg(t) { const m = $('#br-msg'); if (!m) return; m.hidden = !t; m.textContent = t || ''; }
-async function brRecharger(premiere) {
-  const id = BR.id; if (!id) return;
-  if (BR.sProm) return BR.sProm;
-  BR.sProm = SB.rpc('briefing_seance', { p_seance: id }).then(({ data, error }) => {
-    BR.sProm = null;
-    if (BR.id !== id) return;
+async function brRecharger() {
+  const id = BR.id, suivi = BR.suivi;
+  if (!id || !suivi) return;
+  clearTimeout(suivi.depart);
+  if (suivi.lecture) { suivi.relire = true; return; }
+  const pendant = suivi.lecture = [];
+  suivi.tours = 0;
+  try {
+    const { data, error } = await SB.rpc('briefing_seance', { p_seance: id });
+    if (BR.suivi !== suivi) return;
     if (error || !data) {
-      BR.s = null; BR.traits.clear(); brDessiner(); $('#br-outils').innerHTML = '';
+      BR.s = null; BR.img = null; BR.imgFichier = ''; BR.traits.clear(); brDessiner(); $('#br-outils').innerHTML = '';
       brMsg(error ? erreurRpc(error) : 'Séance introuvable.');
       if (BR.lk && BR.voixSeance === id) brQuitterVoix();
       brMajVoix(); return;
     }
-    brMsg('');
+    brMsg(suivi.direct ? '' : 'Connexion au direct perdue : nouvelle tentative…');
     if (!BR.s || BR.s.depuis !== data.depuis || BR.s.moi !== data.moi) brViderHistorique(data);
     BR.s = data;
     BR.traits = new Map((data.traits || []).map(t => [t.id, { membre_id: t.membre_id, d: t.d }]));
-    if (data.vue) BR.vueHote = data.vue;
+    BR.vueHote = data.vue || null;
     $('#br-t').textContent = data.titre;
     $('#br-role').innerHTML = eqTag(data.role === 'hote' ? 'Hôte' : data.role === 'parle' ? 'Tu parles' : 'Spectateur', data.role === 'ecoute' ? '' : 'g');
     const f = data.carte ? data.carte.fichier : '';
     if (f !== BR.imgFichier) brChargerImage(data.carte);
-    else if (premiere && BR.vueHote && !brHote()) brAppliquerVue(BR.vueHote);
+    else if (BR.suivre && BR.vueHote && !brHote()) brAppliquerVue(BR.vueHote);
     brMajOutils(); brMajVoix(); brDessiner();
-  });
-  return BR.sProm;
+    // Ne pas perdre les messages reçus pendant le téléchargement de la séance.
+    for (const r of pendant) if (r.id > data.dernier) brIntegrer(r);
+  } finally {
+    suivi.lecture = null;
+    if (BR.suivi === suivi && suivi.relire) { suivi.relire = false; brRecharger(); }
+  }
 }
 // Chaque ajout reçoit un nom unique. Partager uniquement le dernier fond, jamais les données de séance.
 let brFond = null;
@@ -5681,7 +5718,15 @@ async function brChargerImage(c) {
   brDessiner();
 }
 function brAppliquer(r) {
-  if (!r || r.seance_id !== BR.id || !BR.s) return;
+  const suivi = BR.suivi;
+  if (!suivi || !r || r.seance_id !== BR.id || suivi.recus.has(r.id)) return;
+  // Le retour de l'envoi et son écho en direct portent le même identifiant.
+  suivi.recus.add(r.id);
+  if (suivi.recus.size > 256) suivi.recus.delete(suivi.recus.values().next().value);
+  if (suivi.lecture) { suivi.lecture.push(r); return; }
+  if (BR.s) brIntegrer(r);
+}
+function brIntegrer(r) {
   const d = r.donnees || {};
   if (r.type === 'vide' || r.type === 'carte') brViderHistorique();
   if (r.type === 'trait') { if (r.id > (BR.s.depuis || 0)) BR.traits.set(r.id, { membre_id: r.membre_id, d }); }
@@ -5738,13 +5783,16 @@ function brVueBougee() {
   if (brHote()) {
     if (!BR.meSuivent) return;
     clearTimeout(BR.vueT);
-    BR.vueT = setTimeout(() => { const c = brCentre(); if (c && BR.s) brEnvoyer('vue', c); }, 350);
+    BR.vueT = setTimeout(() => {
+      const c = brCentre(), v = BR.vueHote;
+      if (c && BR.s && BR.meSuivent && (!v || c.x !== v.x || c.y !== v.y || c.z !== v.z)) brEnvoyer('vue', c);
+    }, 350);
   } else if (BR.suivre) { BR.suivre = false; brMajSuivre(); }
 }
 ACTIONS['br-zoom'] = b => brZoomer(Number(b.dataset.k));
 ACTIONS['br-recadrer'] = () => { brRecadrer(); brVueBougee(); };
 ACTIONS['br-suivre'] = () => { BR.suivre = true; if (BR.vueHote) brAppliquerVue(BR.vueHote); brMajSuivre(); };
-ACTIONS['br-me-suivent'] = () => { BR.meSuivent = !BR.meSuivent; brMajOutils(); if (BR.meSuivent) { const c = brCentre(); if (c) brEnvoyer('vue', c); } };
+ACTIONS['br-me-suivent'] = () => { clearTimeout(BR.vueT); BR.meSuivent = !BR.meSuivent; brMajOutils(); if (BR.meSuivent) { const c = brCentre(); if (c) brEnvoyer('vue', c); } };
 function brMajSuivre() {
   const z = $('#br-suivre'); if (!z) return;
   z.innerHTML = !brHote() && !BR.suivre && BR.vueHote ? '<button type="button" class="btn sm" data-act="br-suivre">Revenir à la vue de l’hôte</button>' : '';
@@ -5857,11 +5905,11 @@ function brEnvoyer(type, d) {
   });
 }
 async function brTransmettre(type, d) {
-  const id = BR.id;
+  const id = BR.id, suivi = BR.suivi;
   const { data, error } = await SB.rpc('briefing_envoyer', { p_seance: id, p_type: type, p_donnees: d });
-  if (BR.id !== id) return;
+  if (BR.suivi !== suivi) return;
   if (error) { toast(erreurRpc(error), true); brDessiner(); return; }
-  // Affiché tout de suite, sans attendre le direct (qui l'ignorera, déjà présent).
+  // La première réponse reçue (envoi ou direct) suffit.
   brAppliquer({ id: data, seance_id: id, membre_id: BR.s ? BR.s.moi : null, type, donnees: type === 'efface' ? { id: d.id } : d });
   return data;
 }
