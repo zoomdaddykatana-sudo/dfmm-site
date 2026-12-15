@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, session 8 terminée en laboratoire sur la version publiée `20ebba0` avec 9 tests techniques et 48 étapes du briefing réussis. <br>
+**À savoir pour Claude Code** — Les [12 appels locaux](HISTORIQUE.md#bilan-briefing) donnent à dix une projection de 12,79 Mo par personne en mode Économique contre 25,03 Mo auparavant sur 30 minutes de voix seule. <br>
+**À faire** — Mesurer le trafic mobile sur 30 minutes avec carte et annotations, puis répéter avec le cache rempli. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, durée, connexion et estimation des données audio dans le réglage du briefing, aussi en écoute seule. <br>
 **À savoir pour Claude Code** — Les compteurs WebRTC restent en mémoire pour la durée de l’appel, hors carte et synchronisation. <br>
 **À faire** — Comparer les estimations en appel réel pendant la session 8. <br>
@@ -42,6 +47,11 @@ Modèle d'entrée :
 **Fait** — 15/12/2026, plafond audio à 16 kb/s et préférence mono dans le briefing (`codex/briefing-voix-mono`). <br>
 **À savoir pour Claude Code** — DTX et redondance conservés, interface et droits inchangés. <br>
 **À faire** — Vérifier la voix et le trafic en appel réel, relire, tester et fusionner. <br>
+**Questions pour Katana** — Aucune.
+
+**Fait** — 15/12/2026, session 1 consignée après coup, diagnostic du micro, des cartes et des relectures de séance. <br>
+**À savoir pour Claude Code** — Le profil initial plafonnait le micro à 48 kb/s et la salle visible rechargeait la séance toutes les 45 secondes. <br>
+**À faire** — Diagnostic repris dans les sessions 2 à 8, voir le [bilan](HISTORIQUE.md#bilan-briefing). <br>
 **Questions pour Katana** — Aucune.
 
 **Fait** — 15/12/2026, noms lisibles, rôles compacts, recherche et lignes alternées dans les invités du briefing (`codex/briefing-invites`). <br>

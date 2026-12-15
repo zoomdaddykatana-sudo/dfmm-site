@@ -455,3 +455,37 @@ Katana demande de garder des touches de couleur discrètes, sans rose ni nuances
 ### Démarrage de DFMM (15/12/2026)
 
 Après réinstallation, Katana voit un carré noir autour du maki au lancement. Le rechargement donne le rendu souhaité. Les deux icônes générales du manifeste reprennent le maki transparent de la PR 127. Le raccourci adaptatif Android et celui d’Apple gardent leur fond noir. Les lanceurs qui utilisent l’icône générale choisissent eux-mêmes son fond. Le site précharge le grand maki en mode installé. Android contrôle le premier écran et ses dimensions.
+
+<a id="bilan-briefing"></a>
+
+## 15/12/2026 — Consommation de la salle de briefing, sessions 1 à 8
+
+Le travail vise à réduire la consommation sur réseau mobile en préservant les conversations libres et la place de la carte. Les six PR fonctionnelles sont fusionnées. La version publique de `js/app.js` a été comparée à celle du commit `20ebba0` après la PR 155. Les fichiers étaient identiques. La version du cache était `dfmm-briefing-compteur-1`.
+
+1. **Diagnostic.** Le profil musique de LiveKit plafonnait le micro à 48 kb/s. Toutes les 45 secondes, la salle visible relisait les traits et les calques. Pour 100 traits fictifs de 100 points conservés pendant 40 lectures, le champ des dessins seul représentait 6,58 Mo de JSON brut ou 2,12 Mo avec la compression gzip testée localement.
+2. **Voix — PR #148.** Préférence mono et premier plafond de 16 kb/s, devenu le mode Standard. Maintien de la réduction des silences (DTX), de la redondance audio, de la réduction du bruit et de la suppression de l’écho.
+3. **Micros et participants — PR #150.** Couper le micro arrête la capture. Le silence seul laisse la parole libre. Plusieurs personnes peuvent parler ensemble. La salle évite les sorties audio en double et conserve les boutons quand le locuteur change.
+4. **Cartes — PR #152.** Au-delà de 2 Mio après conversion, une seconde compression JPEG est essayée à dimensions identiques. Le fichier le plus léger est retenu. Le cache demandé pour les nouveaux fichiers est de sept jours. La salle et le traceur partagent le dernier fond. Les contours des phases sont réutilisés au zoom. Une image synthétique de 4 096 × 3 072 pixels est passée de 6,70 à 6,10 Mo.
+5. **Synchronisation — PR #153.** En direct stable, sur 40 contrôles simulés à 45 secondes d’intervalle, 30 vérifient le rôle et 10 relisent la séance complète. Les changements hors flux peuvent prendre trois minutes. La salle recharge aussi à la reconnexion et au retour au premier plan. La baisse de 75 % porte sur les relectures complètes périodiques.
+6. **Modes — PR #154.** Économique (12 kb/s par défaut), Standard (16) et Haute qualité (32). Le choix est mémorisé par compte sur l’appareil. Il règle le micro émis, sans modifier les voix reçues ni la carte.
+7. **Compteur — PR #155.** Le bouton de réglage affiche pendant l’appel la durée, la connexion et le volume audio estimé en émission et en réception, y compris pour les auditeurs. Le mode du micro apparaît pour les membres qui peuvent parler. Les relevés restent en mémoire jusqu’à la fin de l’appel.
+8. **Validation.** Les 9 tests techniques et les 48 étapes du briefing ont réussi. Les essais ont couvert les largeurs de 320, 380 et 1 280 pixels, les changements de phase, de droits et de mode, le micro coupé, la reprise de la signalisation et une simulation de débit limité à 40 kb/s.
+
+### Mesures locales et projection sur 30 minutes
+
+Douze appels locaux ont combiné quatre profils et trois tailles de groupe avec Chromium, LiveKit Server 1.14.0 et le client 2.26.3. Chaque scénario a été joué une fois sur une seule machine. Chaque participant fictif a parlé à son tour avec une voix synthétique pendant 5 secondes à deux, 4 secondes à cinq ou 3 secondes à dix. Les autres micros étaient coupés. Le profil initial a été reconstitué avec le même SDK.
+
+**Voix seule, en Mo par personne**, envoi et réception cumulés. Les appels ont duré environ 10,5 à 30,8 secondes. Pour chaque client, le volume estimé a été multiplié par 1 800 et divisé par la durée en secondes, puis les résultats ont été moyennés par groupe.
+
+| Profil du micro | 2 personnes | 5 personnes | 10 personnes |
+|---|---:|---:|---:|
+| Initial, 48 kb/s | 24,27 | 24,79 | 25,03 |
+| Économique, 12 kb/s | 10,88 | 12,06 | 12,79 |
+| Standard, 16 kb/s | 12,90 | 14,14 | 14,61 |
+| Haute qualité, 32 kb/s | 18,60 | 19,92 | 20,67 |
+
+À dix, la projection en mode Économique est inférieure d’environ 49 % à celle du profil initial. Le compteur additionne les octets audio WebRTC, les en-têtes RTP et une estimation de 38 octets de transport par paquet. Il exclut notamment les cartes, les annotations, la synchronisation et la signalisation. Les prises de parole courtes et les conditions réseau limitent la précision de l’extrapolation.
+
+### Validation mobile restante
+
+L’objectif initial de 7 à 12 Mo par personne pour 30 minutes avec carte reste à vérifier. À dix, la projection de la voix seule dépasse déjà 12 Mo. Sur un téléphone isolé du trafic des autres applications, relever le compteur réseau du système avant et après 30 minutes sur DFMM avec une carte et des annotations. Relever le compteur audio avant de quitter l’appel. Refaire le test avec la même carte en cache. Vérifier aussi les petits détails au zoom, la clarté sur réseau faible et la reprise du micro avec un casque Bluetooth.
