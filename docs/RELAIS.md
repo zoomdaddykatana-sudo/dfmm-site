@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, la Salle de briefing reprend la présentation des groupes avec un contour et un badge jaunes (`codex/briefing-jaune`).<br>
+**À savoir pour Claude Code** — Le style .di-briefing reste limité à Discussions.<br>
+**À faire** — Relire, tester et fusionner la PR.<br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, un seul bouton turquoise « Mettre à jour » reste sur la page principale de Mon compte (`codex/maj-mon-compte`).<br>
 **À savoir pour Claude Code** — L’avis `#maj` reste dans Mon compte, sans deuxième bouton de mise à jour.<br>
 **À faire** — Relire, tester et fusionner la PR.<br>

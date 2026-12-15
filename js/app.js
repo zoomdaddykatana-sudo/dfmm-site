@@ -5222,7 +5222,13 @@ function rendreDiscussions() {
   if (!L0.ouvertes) h += note('Discussions en lecture seule pour le moment : seul Katana peut écrire.', 'a');
   // Salle de briefing (migration 0045) : Katana, et les membres invités à une séance ouverte.
   const brS = BR.liste ? (BR.liste.seances || []).filter(x => BR.liste.admin ? x.statut === 'ouverte' : true) : [];
-  if (BR.liste && (BR.liste.admin || brS.length)) h += '<a class="eq-carte di-grp" href="#briefing" style="border-color:#E53935"><span class="eq-ligne"><b>🎙 Salle de briefing</b>' + eqTag(brS.length ? brS.length + (brS.length > 1 ? ' séances ouvertes' : ' séance ouverte') : 'Réservé', 'r') + '</span><span class="mute small">Voix, carte du jeu et dessins en direct · sur invitation de Katana</span></a>';
+  if (BR.liste && (BR.liste.admin || brS.length)) {
+    const statut = brS.length ? brS.length + (brS.length > 1 ? ' séances ouvertes' : ' séance ouverte') : 'Réservé';
+    h += '<a class="eq-carte di-grp di-salon di-briefing" href="#briefing">'
+      + '<span class="di-embleme">' + diIcone('briefing') + '</span><span class="di-info">'
+      + '<span class="eq-ligne"><b>Salle de briefing</b>' + eqTag(statut) + '</span>'
+      + '<span class="mute small">Voix, carte du jeu et dessins en direct · sur invitation de Katana</span></span></a>';
+  }
   ['tous', 'reserve', 'temporaire'].forEach(c => {
     const g = (L0.groupes || []).filter(x => x.categorie === c);
     if (!g.length) return;
@@ -5232,6 +5238,7 @@ function rendreDiscussions() {
   z.innerHTML = h;
 }
 const DI_ICONES = {
+  briefing: 'M9 5a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0z M5 10a7 7 0 0 0 14 0 M12 17v5 M8 22h8',
   tous: 'M3 4h18v13H9l-6 4z M8 10h.1m4 0h.1m4 0h.1',
   reserve: 'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3m-4 5v2',
   temporaire: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l3 2',
