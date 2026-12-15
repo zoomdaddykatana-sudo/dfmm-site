@@ -1197,7 +1197,7 @@ function htmlMonDossier(m) {
 }
 // Bouton « Se déconnecter » bien visible, tout en bas de Mon compte (demande de Katana du 13/12/2026).
 // Bloc « Application » (15/12/2026) : bouton « Mettre à jour l’application » juste au-dessus de « Se déconnecter ».
-const BLOC_MAJ_APPLI = () => '<div class="cm-appli"><p class="small mute">Application : <span class="maj-version">' + esc(texteVersionAppli()) + '</span></p><button class="btn ghost" type="button" data-act="maj-appli">🔄 Mettre à jour l’application</button></div>';
+const BLOC_MAJ_APPLI = () => '<div class="cm-appli"><p class="small mute"><strong>Application DFMM</strong><span class="maj-version">' + esc(texteVersionAppli()) + '</span></p><button class="btn ghost" type="button" data-act="maj-appli"><svg aria-hidden="true" width="18" height="18"><use href="#icone-maj"/></svg>Mettre à jour l’application</button></div>';
 const BOUTON_SORTIE = '<div class="cm-sortie"><button class="btn cm-deco" type="button" data-act="deconnexion"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Se déconnecter</button></div>';
 const boutonDeconnexion = () => BLOC_MAJ_APPLI() + BOUTON_SORTIE;
 // Sous-écran « Mes informations » : fiche, connexion, effacement des données.
@@ -4030,7 +4030,7 @@ function texteVersionAppli() {
 function majTexteVersion() { document.querySelectorAll('.maj-version').forEach(x => { x.textContent = texteVersionAppli(); }); }
 function montrerBandeauMaj() {
   const z = $('#maj'); if (!z || !z.hidden) return;
-  z.innerHTML = '<img src="icons/icone-192.png" alt=""><b>Nouvelle version disponible</b><p>Le site DFMM Community a été amélioré. Touchez « Mettre à jour » pour l’avoir tout de suite.</p><div class="row-btns"><button class="btn" type="button" data-act="maj-appli">🔄 Mettre à jour</button><button class="btn sm ghost" type="button" data-act="maj-plus-tard">Plus tard</button></div>';
+  z.innerHTML = '<img src="icons/icone-192.png" alt=""><b>Nouvelle version disponible</b><p>La page se rechargera après la mise à jour.</p><div class="row-btns"><button class="btn" type="button" data-act="maj-appli"><svg aria-hidden="true" width="18" height="18"><use href="#icone-maj"/></svg>Mettre à jour</button><button class="btn sm ghost" type="button" data-act="maj-plus-tard">Plus tard</button></div>';
   z.hidden = false;
 }
 async function verifierMiseAJour(force) {

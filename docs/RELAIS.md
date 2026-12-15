@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, Codex a modernisé le bouton du pied de page, le bloc de Mon compte et le bandeau de mise à jour (`codex/bouton-maj`).<br>
+**À savoir pour Claude Code** — Les identifiants, les actions et la logique sont conservés, les trois boutons utilisent le symbole SVG `#icone-maj`.<br>
+**À faire** — Relire, tester et fusionner la PR.<br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, Codex a séparé les icônes transparentes de démarrage du raccourci adaptatif noir (codex/demarrage-maki).<br>
 **À savoir pour Claude Code** — Android choisit la taille et peut utiliser le raccourci adaptatif au lancement.<br>
 **À faire** — Vérifier sur Android après fusion, puis traiter le bouton de mise à jour dans une autre session.<br>
