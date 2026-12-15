@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, carte agrandie en paysage et panneau Outils à gauche pendant une séance (`codex/briefing-paysage`).<br>
+**À savoir pour Claude Code** — `.br-direct` cible uniquement la séance, le bouton ⟲ recentre après rotation.<br>
+**À faire** — Relire, tester et fusionner.<br>
+**Questions pour Katana** — Autoriser le maintien automatique du centre et du zoom à la rotation ?
+
 **Fait** — 15/12/2026, « Se connecter » en haut de l’accueil reprend le bouton vert en dégradé (`codex/connexion-visible`).<br>
 **À savoir pour Claude Code** — Seule la classe `ghost` a été retirée, le lien reste `#compte`.<br>
 **À faire** — Claude Code relit, teste et fusionne.<br>

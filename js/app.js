@@ -5555,10 +5555,12 @@ function rendreBrSalle(z, id) {
 function brEntrer(z, id) {
   brQuitterSalle();
   BR.id = id; BR.s = null; BR.traits = new Map(); BR.vueHote = null; BR.suivre = true; BR.place = false; BR.route = null; BR.enCours = null;
-  z.innerHTML = '<div class="br-salle"><a class="cm-retour" href="#briefing">‹ Salle de briefing</a>'
+  z.innerHTML = '<div class="br-salle br-direct">'
+    + '<label class="br-menu"><input type="checkbox" aria-controls="br-panneau"><span>Outils</span></label>'
+    + '<div id="br-panneau"><a class="cm-retour" href="#briefing">‹ Salle de briefing</a>'
     + '<div class="eq-ligne"><h1 class="eq-h1" style="margin:0" id="br-t">Séance</h1><span id="br-role"></span></div>'
     + '<div id="br-voix" class="br-voix"></div>'
-    + '<div id="br-outils" class="br-outils"></div>'
+    + '<div id="br-outils" class="br-outils"></div></div>'
     + '<div class="br-scene" id="br-scene"><canvas id="br-cv" aria-label="Carte partagée"></canvas>'
     + '<div class="br-zoom"><button type="button" data-act="br-zoom" data-k="1.4" aria-label="Zoomer">+</button><button type="button" data-act="br-zoom" data-k="0.7" aria-label="Dézoomer">−</button><button type="button" data-act="br-recadrer" aria-label="Revenir à la vue de départ">⟲</button></div>'
     + '<div id="br-suivre" class="br-suivre"></div><div id="br-msg" class="br-msg" hidden></div></div>'
