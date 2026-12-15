@@ -129,6 +129,18 @@ srv.listen(PORT, async () => {
       if (!c0 || c0.nom !== 'Cyclone' || c0.largeur !== 600 || c0.hauteur !== 450) throw new Error(JSON.stringify(c0));
       contient(await zone(p), ['Cyclone']);
     });
+    await etape('Katana : ajoute une carte TacForce Hub (image du site, nom affiché sous la carte)', async () => {
+      await p.selectOption('#br-tfh', 'cracked');
+      await clic(p, 'button[data-act="br-carte-tfh"]'); await p.waitForTimeout(2500);
+      const f = await p.evaluate(() => (window.FAUX_FICHIERS || []).filter(x => x.dossier === 'briefing-cartes'));
+      if (f.length !== 2 || !/^tfh-cracked-[0-9a-z]+-[0-9a-z]+\.jpg$/.test(f[1].nom)) throw new Error(JSON.stringify(f));
+      const c1 = await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes.find(c => c.nom === 'Cracked'));
+      if (!c1 || c1.largeur !== 4096 || c1.hauteur !== 4096) throw new Error(JSON.stringify(c1));
+      contient(await zone(p), ['Cracked', 'TacForce Hub', 'reprise avec leur accord']);
+      // Retirer l'essai pour garder les étapes suivantes identiques.
+      await p.evaluate(() => { const b = window.FAUSSE_BASE.briefing_cartes; b.splice(b.findIndex(c => c.nom === 'Cracked'), 1); window.FAUX_FICHIERS.pop(); });
+      await aller(p, '#discussions'); await aller(p, '#briefing');
+    });
     await etape('Katana : ouvre une séance, la fenêtre des invités s’ouvre', async () => {
       await p.fill('#br-titre', 'Briefing contre 7G');
       await p.selectOption('#br-carte', { label: 'Cyclone' });

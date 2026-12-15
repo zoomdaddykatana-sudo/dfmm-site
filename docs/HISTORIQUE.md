@@ -503,3 +503,10 @@ Douze appels locaux ont combiné quatre profils et trois tailles de groupe avec 
 ### Validation mobile restante
 
 L’objectif initial de 7 à 12 Mo par personne pour 30 minutes avec carte reste à vérifier. À dix, la projection de la voix seule dépasse déjà 12 Mo. Sur un téléphone isolé du trafic des autres applications, relever le compteur réseau du système avant et après 30 minutes sur DFMM avec une carte et des annotations. Relever le compteur audio avant de quitter l’appel. Refaire le test avec la même carte en cache. Vérifier aussi les petits détails au zoom, la clarté sur réseau faible et la reprise du micro avec un casque Bluetooth.
+
+## Cartes TacForce Hub dans la salle de briefing (15/12/2026)
+
+- Besoin : Katana n'arrive pas à faire des captures nettes des cartes dans le jeu, et des matchs ont lieu le dimanche 20/12.
+- Katana a demandé par e-mail à TacForce Hub l'autorisation de montrer leurs images de cartes dans la salle de briefing, avec leur nom et un lien vers leur site. Réponse : oui (selon Katana ; la connexion Gmail de Claude était coupée, la réponse n'a pas été relue par Claude).
+- Fait : les 14 images Warfare (4096 × 4096) sont copiées dans `cartes/tacforcehub/` (voir `LISEZMOI.md`). Dans Discussions > Salle de briefing > Cartes du jeu, un menu « Carte TacForce Hub » et un bouton « Ajouter cette carte » envoient l'image dans l'espace `briefing-cartes`, avec un nom de fichier qui commence par `tfh-`. Sous ces cartes (liste, séance, « Tracer les phases ») s'affiche : « Image de la carte : TacForce Hub, reprise avec leur accord », avec le lien.
+- Non repris : leurs repères, leurs données et leurs phases dessinées (pas demandés).
