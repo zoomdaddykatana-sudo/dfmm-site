@@ -4846,7 +4846,7 @@ function agItems() {
   return items.sort((x, y) => x.t - y.t);
 }
 function agLigne(x, avecJour) {
-  return '<a class="eq-carte eq-tap ag-li" href="' + x.href + '"><span class="ag-h">' + esc(agHeure(x.iso)) + '</span><span class="ag-tx">'
+  return '<a class="eq-carte eq-tap ag-li" data-ag="' + esc(x.f) + '" href="' + x.href + '"><span class="ag-h">' + esc(agHeure(x.iso)) + '</span><span class="ag-tx">'
     + (avecJour ? '<span class="mute small">' + esc(agJourTitre((isoLoc(x.iso) || '').slice(0, 10))) + '</span>' : '') + '<span class="ag-tags">' + x.tag + '</span><b>' + esc(x.titre) + '</b>'
     + (x.det ? '<span class="mute small">' + esc(x.det) + '</span>' : '') + '</span></a>';
 }
@@ -4858,9 +4858,10 @@ function agParJour(l) {
 function agVueListe(f) {
   if (!AG_FILTRES.some(x => x[0] === f)) f = 'tout';
   const tous = agItems().filter(x => f === 'tout' || x.f === f), av = tous.filter(x => !x.passe), passes = tous.filter(x => x.passe).reverse();
-  let h = '<div class="eq-ligne"><div class="eq-tete" style="margin:0"><h1 class="eq-h1" style="margin-top:0">Agenda</h1><p class="mute">Tous les événements de DFMM, jour par jour · heure de Madagascar</p></div>'
-    + (AG.pub.admin ? '<a class="btn" href="#agenda-nouveau">+ Nouvel événement</a>' : '') + '</div>'
-    + '<div class="eq-chips ag-filtres" role="tablist">' + AG_FILTRES.map(x => '<a role="tab" class="eq-chip' + (x[0] === f ? ' on' : '') + '" aria-selected="' + (x[0] === f) + '" href="' + (x[0] === 'tout' ? '#agenda' : '#agenda-f-' + x[0]) + '">' + x[1] + '</a>').join('') + '</div>';
+  let h = '<div class="eq-ligne ag-entete"><h1 class="eq-h1">Agenda</h1>'
+    + (AG.pub.admin ? '<a class="btn sm" href="#agenda-nouveau">+ Nouvel événement</a>' : '') + '</div>'
+    + '<p class="mute small ag-fuseau">Heure de Madagascar</p>'
+    + '<div class="eq-chips ag-filtres" role="tablist" aria-label="Filtrer par activité">' + AG_FILTRES.map(x => '<a role="tab" data-ag="' + x[0] + '" class="eq-chip' + (x[0] === f ? ' on' : '') + '" aria-selected="' + (x[0] === f) + '" href="' + (x[0] === 'tout' ? '#agenda' : '#agenda-f-' + x[0]) + '">' + x[1] + '</a>').join('') + '</div>';
   if (f === 'tout' || f === 'ligue') {
     if (!SESSION) {
       const j1 = JOURS[PARAM.calendrier_jour_1], j2 = JOURS[PARAM.calendrier_jour_2];

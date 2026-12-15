@@ -421,28 +421,42 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 /* Les couleurs de squad en ligne restent sur les bordures. */
 .eq-leg,.eq-grp .eq-lbl[style],.eq-carte b.vert[style]{color:var(--ink)!important}
 .eq-sq:disabled{opacity:.3;cursor:not-allowed}
-.ag-li{flex-direction:row;align-items:center;gap:12px}
-.ag-h{width:54px;flex:none;font:italic 800 18px var(--display)}
-.ag-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+/* Agenda : même repère sur le filtre et le rendez-vous. */
+[data-ag]{--activite:var(--green)}
+[data-ag="extraction"]{--activite:#58B4FF}
+[data-ag="detonation"]{--activite:#FF5848}
+[data-ag="equipe"]{--activite:#B592FF}
+[data-ag="rencontre"]{--activite:#FF912E}
+[data-ag="communaute"]{--activite:#F5E542}
+.ag-entete h1,.ag-fuseau{margin:0}
+.ag-entete .btn.sm{border-radius:22px;padding-inline:14px}
+.ag-filtres{margin:10px 0 16px;gap:0 6px}
+.ag-filtres .eq-chip{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:12px;text-decoration:none;
+  min-height:44px;padding:0 8px;border:0;border-radius:24px;isolation:isolate;background:none;color:var(--ink)}
+.ag-filtres .eq-chip::before{content:"";position:absolute;inset:5px 0;z-index:-1;border-radius:24px;
+  background:var(--panel2);background:color-mix(in srgb,var(--activite) 6%,var(--panel))}
+.ag-filtres .eq-chip::after{content:"";order:-1;width:7px;height:7px;border-radius:50%;background:var(--activite)}
+.ag-filtres .eq-chip:hover::before{box-shadow:inset 0 0 0 1px var(--activite)}
+.ag-filtres .on{color:#07100C;font-weight:800}
+.ag-filtres .on::before{background:var(--activite)}
+.ag-filtres .on::after{background:none;border-radius:0;width:5px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.ag-li{flex-direction:row;align-items:center;gap:14px;border-radius:16px;clip-path:none;
+  background:linear-gradient(105deg,color-mix(in srgb,var(--activite) 6%,var(--panel)),var(--panel) 65%)}
+.ag-li:hover,.ag-li:focus-visible{border-color:var(--activite)}
+.ag-li::after{content:"";margin-left:auto;flex:none;width:7px;height:7px;border:solid var(--dim);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.ag-h{flex:none;font:800 18px var(--display);font-variant-numeric:tabular-nums;padding:8px 12px 8px 0;border-right:1px solid var(--line2)}
+.ag-tx{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
 .ag-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.eq-lbl.ag-jour{margin-top:6px}
-.ag-filtres{margin:14px 0}
-.ag-filtres .eq-chip{display:inline-flex;align-items:center;text-decoration:none}
-@media(max-width:899px){
-  @media(max-height:600px){
-    .ag-filtres{margin:4px 0;row-gap:4px}
-    .ag-filtres + .note{margin-top:4px}
-  }
-  .ag-filtres .eq-chip{flex:1 1 auto;justify-content:center;min-height:44px;padding:0 6px;white-space:nowrap}
-  /* Quatre puis trois filtres, ou trois puis deux paires sur les petits écrans. */
-  @media(max-width:739px){
-    .ag-filtres .eq-chip{flex-basis:22%}
-    .ag-filtres .eq-chip:nth-child(n+5){flex-basis:30%}
-  }
-  @media(max-width:399px){
-    .ag-filtres .eq-chip{flex-basis:28%}
-    .ag-filtres .eq-chip:nth-child(n+4){flex-basis:45%}
-  }
+.ag-tags .eq-tag{border-radius:10px}
+.ag-tags .eq-tag:first-child:not(.r),[data-ag="equipe"] .ag-tags .eq-tag:first-child{padding:0;border:0;color:var(--activite)}
+.eq-lbl.ag-jour{display:flex;align-items:center;gap:12px;margin:6px 0 -4px;color:var(--mute)}
+.ag-jour::after{content:"";flex:1;height:1px;background:var(--line2)}
+@media(max-width:480px){
+  .ag-filtres{margin:6px 0 10px;column-gap:5px}
+  .ag-li{padding:12px;gap:10px}
+}
+@media(min-width:350px) and (max-width:379px){
+  .ag-filtres .eq-chip{padding-inline:5px;gap:4px}
 }
 .ag-noms{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
 .ag-nom{border:1px solid var(--line2);padding:8px 10px;font-size:14px;overflow-wrap:anywhere}
