@@ -13,6 +13,11 @@ Modèle d'entrée :
 - **À faire** : ...
 - **Questions pour Katana** : ...
 ```
+**Fait** — 15/12/2026, Katana a validé sept priorités pour DFMM Community, à développer dans cet ordre. <br>
+**À savoir pour Claude Code** — 1) Vignettes personnalisées par événement · 2) Publication sur la page Facebook depuis l’administration · 3) Vérification automatique des codes d’inscription via Messenger · 4) Assistant Messenger DFMM · 5) Statistiques Facebook dans l’administration · 6) Réponses automatiques aux commentaires Facebook · 7) Connexion avec Facebook. <br>
+**À faire** — Commencer par les vignettes des événements et vérifier les autorisations Meta nécessaires avant chaque intégration. <br>
+**Questions pour Katana** — Aucune.
+
 
 **Fait** — 15/12/2026, session 8 terminée en laboratoire sur la version publiée `20ebba0` avec 9 tests techniques et 48 étapes du briefing réussis. <br>
 **À savoir pour Claude Code** — Les [12 appels locaux](HISTORIQUE.md#bilan-briefing) donnent à dix une projection de 12,79 Mo par personne en mode Économique contre 25,03 Mo auparavant sur 30 minutes de voix seule. <br>
