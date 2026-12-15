@@ -231,7 +231,7 @@ srv.listen(PORT, async () => {
       await p.fill('#ag-titre', 'Rendez-vous de Noël'); await p.fill('#ag-date', '2026-12-27'); await p.fill('#ag-heure', '20:00');
       await p.fill('#ag-carte', 'Carte C'); await p.fill('#ag-param', 'Difficulté élevée'); await p.fill('#ag-taille', '4');
       await cap(p, 'agenda-6-formulaire-katana');
-      await clic(p, '[data-act="ag-enregistrer"]'); await p.waitForTimeout(500);
+      await clic(p, '[data-act="ag-enregistrer"]'); await p.waitForTimeout(1500);
       const e = await p.evaluate(() => window.FAUSSE_BASE.agenda_evenements.find(x => x.titre === 'Rendez-vous de Noël'));
       if (!e || e.activite !== 'extraction' || e.type !== 'rendez_vous' || e.debut !== '2026-12-27T20:00:00+03:00' || e.taille_equipe !== 4 || e.rdv_min !== 10) throw new Error(JSON.stringify(e));
       const t = await zone(p); contient(t, ['Rendez-vous de Noël', 'Carte C', '4 joueurs', '19 h 50', 'Gestion', 'Katana seul', 'Inscrits · 0']);
@@ -251,21 +251,26 @@ srv.listen(PORT, async () => {
       const png = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 600; c.height = 400; const x = c.getContext('2d'); x.fillStyle = '#E53935'; x.fillRect(0, 0, 600, 400); return c.toDataURL('image/png').split(',')[1]; });
       await p.setInputFiles('#ag-affiche', { name: 'affiche.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
       await cap(p, 'agenda-6b-formulaire-rencontre');
-      await clic(p, '[data-act="ag-enregistrer"]'); await p.waitForTimeout(500);
+      await clic(p, '[data-act="ag-enregistrer"]'); await p.waitForTimeout(1500);
       const e = await p.evaluate(() => window.FAUSSE_BASE.agenda_evenements.find(x => x.titre === 'Sortie de janvier'));
       if (!e || e.activite !== 'rencontre' || e.type !== 'rencontre' || e.lieu !== 'Antsirabe' || e.adresse !== 'Adresse fictive 7' || e.participation !== '5 000 Ar'
         || e.places !== null || e.taille_equipe !== null || e.rdv_min !== null || e.carte !== null || e.debut !== '2027-01-10T14:00:00+03:00'
         || !/^e-[0-9a-z]+-[0-9a-z]+\.jpg$/.test(e.affiche || '')) throw new Error(JSON.stringify(e));
-      const envoi = await p.evaluate(() => (window.FAUX_FICHIERS || []).filter(f => f.dossier === 'affiches' && f.action === 'envoye'));
+      const envoi = await p.evaluate(() => (window.FAUX_FICHIERS || []).filter(f => f.dossier === 'affiches' && f.action === 'envoye' && !/^vignette-/.test(f.nom)));
       if (envoi.length !== 1 || envoi[0].nom !== e.affiche || !(envoi[0].octets > 0)) throw new Error('envoi de l’affiche : ' + JSON.stringify(envoi));
       if (!(await p.$('#ag-zone img.ag-affiche'))) throw new Error('affiche absente de la page');
+      // Vignette de partage (migration 0047) : dessinée, envoyée dans « affiches » et notée dans l'événement.
+      const vig = await p.evaluate(id => (window.FAUX_FICHIERS || []).filter(f => f.action === 'envoye' && f.nom.startsWith('vignette-e' + id + '-')), e.id);
+      if (!/^vignette-e\d+-[0-9a-z]+-[0-9a-z]+\.jpg$/.test(e.vignette || '') || vig.length !== 1 || vig[0].nom !== e.vignette || !(vig[0].octets > 20000)) throw new Error('vignette : ' + JSON.stringify({ v: e.vignette, vig }));
+      if (!(await p.$('#ag-zone img.ag-vignette')) || !(await p.$('#ag-zone [data-act="ag-partager"]'))) throw new Error('vignette ou bouton Partager absent');
       const t = await zone(p); contient(t, ['Sortie de janvier', 'Antsirabe', 'Adresse fictive 7', 'sans limite', '5 000 Ar', 'Gestion', 'changement d’heure ou de lieu']);
       await clic(p, '#ag-zone a[href^="#agenda-modifier-"]');
       if (await p.$eval('#ag-lieu', x => x.value) !== 'Antsirabe' || !(await visible(p, '#ag-lieu'))) throw new Error('lieu pas repris dans la modification');
       if (!(await p.$('#ag-affiche-retirer'))) throw new Error('« Retirer l’affiche » absent');
-      await p.fill('#ag-adresse', 'Adresse fictive 8'); await p.check('#ag-affiche-retirer'); await clic(p, '[data-act="ag-enregistrer"]'); await p.waitForTimeout(500);
+      await p.fill('#ag-adresse', 'Adresse fictive 8'); await p.check('#ag-affiche-retirer'); await clic(p, '[data-act="ag-enregistrer"]'); await p.waitForTimeout(1500);
       contient(await zone(p), ['Adresse fictive 8']);
-      const apres = await p.evaluate(() => ({ e: window.FAUSSE_BASE.agenda_evenements.find(x => x.titre === 'Sortie de janvier'), f: window.FAUX_FICHIERS.filter(f => f.action === 'supprime') }));
+      const apres = await p.evaluate(() => ({ e: window.FAUSSE_BASE.agenda_evenements.find(x => x.titre === 'Sortie de janvier'), f: window.FAUX_FICHIERS.filter(f => f.action === 'supprime' && !/^vignette-/.test(f.nom)), v: window.FAUX_FICHIERS.filter(f => f.action === 'supprime' && /^vignette-/.test(f.nom)) }));
+      if (apres.v.length !== 1 || apres.v[0].nom === apres.e.vignette) throw new Error('ancienne vignette non remplacée : ' + JSON.stringify(apres.v));
       if (apres.e.affiche !== null || apres.f.length !== 1 || apres.f[0].dossier !== 'affiches') throw new Error('retrait de l’affiche : ' + JSON.stringify(apres));
       if (await p.$('#ag-zone img.ag-affiche')) throw new Error('affiche encore affichée après retrait');
       const noel = await p.evaluate(() => window.FAUSSE_BASE.agenda_evenements.find(x => x.titre === 'Rendez-vous de Noël').id);
@@ -274,7 +279,7 @@ srv.listen(PORT, async () => {
     await etape('Katana : modifier l’heure de l’événement', async () => {
       await clic(p, '#ag-zone a[href^="#agenda-modifier-"]');
       if (!(await p.$eval('#ag-type', s => s.disabled))) throw new Error('activité modifiable');
-      await p.fill('#ag-heure', '21:00'); await clic(p, '[data-act="ag-enregistrer"]'); await p.waitForTimeout(500);
+      await p.fill('#ag-heure', '21:00'); await clic(p, '[data-act="ag-enregistrer"]'); await p.waitForTimeout(1500);
       const e = await p.evaluate(() => window.FAUSSE_BASE.agenda_evenements.find(x => x.titre === 'Rendez-vous de Noël'));
       if (e.debut !== '2026-12-27T21:00:00+03:00' || !e.modifie_le) throw new Error(JSON.stringify(e));
       contient(await zone(p), ['21 h 00 pile']);

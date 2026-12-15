@@ -4980,9 +4980,84 @@ function agVueEvt(id) {
     : '<button class="btn" type="button" data-act="ag-participer" data-id="' + e.id + '" data-oui="1">' + (ren ? 'Je viens' : 'Je participe') + '</button>' + (ext ? '<p class="mute small" style="margin:0">Pas encore de squad ? Inscris-toi : tu pourras en créer un ou en rejoindre un ensuite.</p>' : '');
   if (tou) h += agTableau(e);
   if (SESSION && e.inscriptions && (e.moi_inscrit || P.admin)) h += '<a class="btn-contour" href="#discussions-e-' + e.id + '">Groupe ' + (ext ? 'du rendez-vous' : ren ? 'de la rencontre' : 'de l’événement') + '</a>';
+  if (!e.retire_le) h += '<button class="btn-contour" type="button" data-act="ag-partager" data-id="' + e.id + '">Partager l’événement</button>';
   if (P.admin) h += agGestion(e);
   return h + '</div>';
 }
+// ---- Vignette de partage (migration 0047, décision de Katana du 15/12/2026) ----
+// Image 1200 × 630 dessinée ici quand Katana enregistre l'événement, rangée dans l'espace public « affiches ».
+// GitHub crée ensuite e/<n°>.html (outils/pages-evenements.mjs) : Facebook et Messenger y lisent cette image.
+// Rien de privé : activité, titre, date, heure, lieu public (jamais l'adresse exacte ni les inscrits).
+const AG_COULEUR = { extraction: '#58B4FF', detonation: '#FF5848', rencontre: '#FF912E' };
+const agLienPartage = id => location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '') + 'e/' + id + '.html';
+function agLignes(x, t, larg, max) {
+  const mots = String(t).split(/\s+/), l = []; let c = '';
+  for (const m of mots) { const essai = c ? c + ' ' + m : m; if (x.measureText(essai).width <= larg || !c) c = essai; else { l.push(c); c = m; } }
+  if (c) l.push(c);
+  if (l.length > max) { l.length = max; let d = l[max - 1]; while (d && x.measureText(d + '…').width > larg) d = d.slice(0, -1); l[max - 1] = d.trimEnd() + '…'; }
+  return l;
+}
+async function agDessinerVignette(e) {
+  const W = 1200, H = 630, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d'), coul = AG_COULEUR[e.activite] || '#E53935', police = '"DM Sans", system-ui, sans-serif';
+  try { await Promise.all([document.fonts.load('italic 800 60px "DM Sans"'), document.fonts.load('700 30px "DM Sans"')]); } catch (_) { /* police du système */ }
+  x.fillStyle = '#080A0A'; x.fillRect(0, 0, W, H);
+  const g = x.createRadialGradient(250, 315, 40, 250, 315, 520); g.addColorStop(0, coul + '33'); g.addColorStop(1, '#080A0A00');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = coul; x.fillRect(0, 0, 14, H);
+  const logo = new Image(); logo.src = 'icons/logo-complet.webp';
+  await logo.decode();
+  const lh = 420, lw = Math.round(lh * logo.naturalWidth / logo.naturalHeight); x.drawImage(logo, 250 - lw / 2, 105, lw, lh);
+  const X = 500, L = 640, l = isoLoc(e.debut) || '';
+  let y = 120;
+  x.fillStyle = coul; x.font = '700 30px ' + police; x.fillText((AG_TAG[e.activite] || 'Événement').toUpperCase(), X, y);
+  // Titre sur 3 lignes au plus : la police rapetisse (64 à 44 px) avant de couper le titre.
+  let taille = 64;
+  for (; taille > 44; taille -= 4) { x.font = 'italic 800 ' + taille + 'px ' + police; if (agLignes(x, e.titre || '', L, 99).length <= 3) break; }
+  x.font = 'italic 800 ' + taille + 'px ' + police; const lignes = agLignes(x, e.titre || '', L, 3);
+  x.fillStyle = '#FFFFFF'; y += 30;
+  for (const t of lignes) { y += taille + 10; x.fillText(t, X, y); }
+  y += 70; x.font = '700 40px ' + police; x.fillText(l ? fD(l.slice(0, 10)).replace(/ \d{4}$/, '').replace(/^./, c => c.toUpperCase()) : '', X, y);
+  y += 48; x.fillStyle = '#AAB5AF'; x.font = '500 32px ' + police; x.fillText(l ? l.slice(11, 13) + ' h ' + l.slice(14, 16) + ' · heure de Madagascar' : '', X, y);
+  if (e.activite === 'rencontre' && e.lieu) { y += 44; x.fillText(agLignes(x, 'Lieu : ' + e.lieu, L, 1)[0], X, y); }
+  x.fillStyle = '#E53935'; x.font = 'italic 800 30px ' + police; x.fillText('DFMM COMMUNITY', X, H - 50);
+  const apres = X + x.measureText('DFMM COMMUNITY').width + 18;
+  x.fillStyle = '#8C9692'; x.font = '500 22px ' + police; x.fillText('Delta Force Mobile Madagascar', apres, H - 52);
+  return new Promise((ok, ko) => cv.toBlob(b => b ? ok(b) : ko(new Error('image')), 'image/jpeg', 0.88));
+}
+// Envoie la nouvelle vignette, la note dans l'événement, puis supprime l'ancienne. Renvoie vrai si tout a marché.
+async function agMajVignette(e, ancienne) {
+  try {
+    const img = await agDessinerVignette(e), nom = 'vignette-e' + e.id + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6) + '.jpg';
+    const up = await SB.storage.from('affiches').upload(nom, img, { contentType: 'image/jpeg', cacheControl: '604800' });
+    if (up.error) return false;
+    const { error } = await SB.from('agenda_evenements').update({ vignette: nom }).eq('id', e.id);
+    if (error) { SB.storage.from('affiches').remove([nom]); return false; }
+    if (ancienne && ancienne !== nom) SB.storage.from('affiches').remove([ancienne]);
+    return true;
+  } catch (_) { return false; }
+}
+ACTIONS['ag-vignette'] = async b => {
+  const e = agEvt(b.dataset.id); if (!e) return;
+  b.disabled = true;
+  const ok = await agMajVignette(e, e.vignette || null);
+  b.disabled = false;
+  if (!ok) { toast('Vignette impossible à créer pour le moment. Réessaie dans quelques minutes.', true); return; }
+  toast('Vignette prête. La page de partage sera en ligne dans quelques minutes.'); agRecharger();
+};
+ACTIONS['ag-partager'] = async b => {
+  const e = agEvt(b.dataset.id); if (!e) return;
+  let url = agLienPartage(e.id), pret = false;
+  try { pret = (await fetch(url, { method: 'HEAD', cache: 'no-store' })).ok; } catch (_) { /* hors ligne */ }
+  if (!pret) url = location.href.replace(/[#?].*$/, '') + '#agenda-e-' + e.id;
+  const texte = e.titre + ' · ' + eqQuand(e.debut) + ' (heure de Madagascar)';
+  if (navigator.share) {
+    try { await navigator.share({ title: e.titre, text: texte, url }); } catch (_) { return; }
+  } else {
+    try { await navigator.clipboard.writeText(url); toast('Lien copié : colle-le dans Facebook ou Messenger.'); } catch (_) { modal('Lien de l’événement', '<input type="text" readonly value="' + esc(url) + '">', [{ label: 'Fermer' }]); }
+  }
+  if (!pret) toast('La vignette de cet événement sera prête dans quelques minutes : ce lien montre pour l’instant l’image générale de DFMM.');
+};
 function agEquipes(e, peut) {
   const tou = e.type === 'tournoi', l = e.equipes || [], nbJ = l.reduce((n, q) => n + q.membres.length, 0);
   let h = '<div class="eq-ligne">' + eqLbl(tou ? 'Équipes' : 'Squads') + '<span class="mute small">' + agNb(l.length, tou ? 'équipe' : 'squad', tou ? 'équipes' : 'squads') + ' · ' + agNb(nbJ, 'joueur', 'joueurs')
@@ -5031,6 +5106,8 @@ function agGestion(e) {
   const l = e.inscrits || [], nomQ = id => { const q = (e.equipes || []).find(x => String(x.id) === String(id)); return q ? q.nom : ''; };
   return '<div class="eq-carte rouge"><div class="eq-ligne">' + eqLbl('Gestion', 'r') + eqTag('Katana seul', 'r') + '</div>'
     + (e.retire_le ? '' : '<a class="btn" href="#agenda-modifier-' + e.id + '">Modifier l’événement</a><button class="btn-contour" type="button" data-act="ag-retirer" data-id="' + e.id + '">Annuler l’événement</button>')
+    + eqLbl('Vignette de partage') + (e.vignette ? '<img class="ag-vignette" src="' + esc(agAffiche(e.vignette)) + '" alt="Vignette de « ' + esc(e.titre) + ' »" loading="lazy">' : '<p class="mute small" style="margin:0">Pas encore de vignette pour cet événement.</p>')
+    + (e.retire_le ? '' : '<button class="btn-contour sm" type="button" data-act="ag-vignette" data-id="' + e.id + '">' + (e.vignette ? 'Refaire la vignette' : 'Créer la vignette') + '</button>')
     + eqLbl('Inscrits · ' + l.length) + (l.length ? l.map(m => '<div class="eq-ligne eq-li"><span><b>' + esc(m.nom_gamer) + '</b><span class="mute small"> · ' + esc(matTxt(m.matricule)) + (m.equipe_id ? ' · ' + esc(nomQ(m.equipe_id)) : '') + '</span></span>'
       + (e.retire_le ? '' : '<button class="btn-contour sm" type="button" data-act="ag-retirer-inscrit" data-id="' + e.id + '" data-m="' + m.membre_id + '" data-n="' + esc(m.nom_gamer) + '">Retirer</button>') + '</div>').join('') : '<p class="mute small" style="margin:0">Personne pour le moment.</p>')
     + '<p class="mute small" style="margin:0">Un inscrit retiré, un changement d’heure' + (e.type === 'rencontre' ? ' ou de lieu' : '') + ' ou une annulation : les membres concernés reçoivent une notification.</p></div>';
@@ -5179,7 +5256,11 @@ ACTIONS['ag-enregistrer'] = async b => {
   b.disabled = false;
   if (error) { if (nouvelle) SB.storage.from('affiches').remove([nouvelle]); return faux(erreurRpc(error)); }
   if (ancienne && 'affiche' in row && row.affiche !== ancienne) SB.storage.from('affiches').remove([ancienne]);
-  toast(id ? 'Événement modifié.' : 'Événement publié dans l’agenda.');
+  // Vignette de partage (migration 0047) : refaite à chaque enregistrement ; un échec n'empêche pas l'enregistrement.
+  const avant = id ? agEvt(id) : null;
+  const vigOk = await agMajVignette({ ...row, id: id || data.id, activite: row.activite || (avant && avant.activite), lieu: row.lieu }, avant ? avant.vignette || null : null);
+  if (!vigOk) toast((id ? 'Événement modifié' : 'Événement publié') + ', mais la vignette de partage n’a pas pu être créée : bouton « Créer la vignette » dans la gestion.', true);
+  else toast(id ? 'Événement modifié.' : 'Événement publié dans l’agenda.');
   AG.pub = null; location.hash = '#agenda-e-' + (id || data.id);
 };
 
