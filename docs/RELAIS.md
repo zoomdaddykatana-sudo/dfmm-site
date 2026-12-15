@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, compression ciblée des nouvelles cartes, réutilisation du fond et des contours des phases. <br>
+**À savoir pour Claude Code** — Les nouveaux JPEG ont une durée de cache de sept jours et un nom unique, sans mise en cache des séances. <br>
+**À faire** — Contrôler la lisibilité des petites annotations au zoom sur une grande capture réelle. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, arrêt de la capture sur coupure volontaire et gestion des voix simultanées. <br>
 **À savoir pour Claude Code** — Aucune limite de parole, les changements de locuteur préservent les commandes. <br>
 **À faire** — Vérifier la réouverture du micro sur téléphone avec casque Bluetooth et mesurer le trafic. <br>

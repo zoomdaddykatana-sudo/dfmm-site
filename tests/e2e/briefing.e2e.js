@@ -124,6 +124,7 @@ srv.listen(PORT, async () => {
       await clic(p, 'button[data-act="br-carte-ajout"]'); await p.waitForTimeout(600);
       const f = await p.evaluate(() => (window.FAUX_FICHIERS || []).filter(x => x.dossier === 'briefing-cartes'));
       if (f.length !== 1 || !/^c-[0-9a-z]+-[0-9a-z]+\.jpg$/.test(f[0].nom)) throw new Error(JSON.stringify(f));
+      if (await p.evaluate(() => window.FAUX_CACHE_CARTE) !== '604800') throw new Error('cache de la carte');
       const c0 = await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes[0]);
       if (!c0 || c0.nom !== 'Cyclone' || c0.largeur !== 600 || c0.hauteur !== 450) throw new Error(JSON.stringify(c0));
       contient(await zone(p), ['Cyclone']);
@@ -404,6 +405,14 @@ srv.listen(PORT, async () => {
     // ---------- Katana : tracer les phases (migration 0046) ----------
     ({ c, p } = await fenetre(ORDINATEUR, 'admin', 6));
     await aller(p, '#briefing');
+    await p.evaluate(() => {
+      window.FAUX_FONDS = 0;
+      const original = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+      Object.defineProperty(HTMLImageElement.prototype, 'src', { ...original, set(url) {
+        if (this.crossOrigin === 'anonymous' && url.startsWith('data:image/png')) window.FAUX_FONDS++;
+        original.set.call(this, url);
+      } });
+    });
     const carteId = await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes[0].id);
     await etape('Traceur : bouton « Tracer les phases » sous la carte', async () => {
       if (!(await visible(p, 'a[href="#briefing-t' + carteId + '"]'))) throw new Error('bouton absent');
@@ -497,6 +506,7 @@ srv.listen(PORT, async () => {
       await clic(p, 'button[data-act="br-recadrer"]');
       const R = await scene(p), px = await pixel(p, R.x + R.w * 0.5, R.y + R.h * 0.5);
       if (!px) throw new Error('pixel');
+      if (await p.evaluate(() => window.FAUX_FONDS) !== 1) throw new Error('fond rechargé entre traceur et salle');
       await cap(p, 'briefing-10-phase-hote');
     });
     await fermer(c, p);
