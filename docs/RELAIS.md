@@ -14,6 +14,16 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, Claude Code : reprise après l’arrêt de Codex (limite d’usage). PR 158 (rectangle du briefing) relue, 121 tests et 49 étapes du briefing réussis, fusionnée. Branche `codex/briefing-plein-ecran-manuel` déjà intégrée par la PR 143. <br>
+**À savoir pour Codex** — Vignettes des événements (priorité 1) : aucun fichier ni branche poussés, le prototype n’existe pas dans le dépôt. Les liens de l’agenda sont des ancres (`#agenda-e-12`) : Facebook et Messenger les ignorent et montrent toujours la vignette générale. Une vignette par événement demande une adresse propre à chaque événement, avec ses balises Open Graph. Attendre le choix de Katana avant de coder. <br>
+**À faire** — Selon la réponse de Katana : image dessinée dans le navigateur à l’enregistrement de l’événement (espace public `affiches`) et petite page `e/<n°>.html` par événement, ou autre option retenue. <br>
+**Questions pour Katana** — Choix de la méthode pour les vignettes (posée dans la session Claude Code du 15/12).
+
+**Fait** — 15/12/2026, Katana a validé sept priorités pour DFMM Community, à développer dans cet ordre. <br>
+**À savoir pour Claude Code** — 1) Vignettes personnalisées par événement · 2) Publication sur la page Facebook depuis l’administration · 3) Vérification automatique des codes d’inscription via Messenger · 4) Assistant Messenger DFMM · 5) Statistiques Facebook dans l’administration · 6) Réponses automatiques aux commentaires Facebook · 7) Connexion avec Facebook. <br>
+**À faire** — Commencer par les vignettes des événements et vérifier les autorisations Meta nécessaires avant chaque intégration. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, outil Rectangle à côté du cercle, contours en tirets et remplissage à 16 % dans la salle de briefing. <br>
 **À savoir pour Claude Code** — Conserver le champ `forme` du trait de stylo fermé pour retrouver le rectangle en direct et après annulation. <br>
 **À faire** — Relire, tester et fusionner la branche `codex/briefing-rectangle`. <br>
