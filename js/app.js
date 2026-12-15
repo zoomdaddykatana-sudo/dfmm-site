@@ -6346,7 +6346,12 @@ ACTIONS['br-voix'] = async () => {
   const { data, error } = await SB.functions.invoke('briefing-voix', { body: { seance: id } });
   if (error || !data || !data.jeton) return echec(await erreurFonction(data, error, 'La voix est indisponible pour le moment.'));
   const LK = window.LivekitClient;
-  const room = new LK.Room({ adaptiveStream: false, dynacast: false, audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  const room = new LK.Room({
+    adaptiveStream: false, dynacast: false,
+    audioCaptureDefaults: { channelCount: { ideal: 1 }, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    // Plafond Opus pour la parole en bit/s. Conserver la redondance sur les réseaux instables.
+    publishDefaults: { audioPreset: { maxBitrate: 16000 }, forceStereo: false, dtx: true, red: true }
+  });
   room.on(LK.RoomEvent.TrackSubscribed, t => { if (t.kind === 'audio') brAudio().appendChild(t.attach()); })
     .on(LK.RoomEvent.TrackUnsubscribed, t => t.detach().forEach(el => el.remove()))
     .on(LK.RoomEvent.ActiveSpeakersChanged, sp => { BR.actifs = new Set(sp.map(p => p.identity)); brMajVoix(); })

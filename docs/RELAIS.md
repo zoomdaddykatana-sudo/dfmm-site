@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, plafond audio à 16 kb/s et préférence mono dans le briefing (`codex/briefing-voix-mono`). <br>
+**À savoir pour Claude Code** — DTX et redondance conservés, interface et droits inchangés. <br>
+**À faire** — Vérifier la voix et le trafic en appel réel, relire, tester et fusionner. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, noms lisibles, rôles compacts, recherche et lignes alternées dans les invités du briefing (`codex/briefing-invites`). <br>
 **À savoir pour Claude Code** — Le champ de recherche conserve son identifiant et les lignes alternent entre les options visibles. <br>
 **À faire** — Relire, tester et fusionner. <br>
