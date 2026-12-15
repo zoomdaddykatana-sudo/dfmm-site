@@ -500,7 +500,16 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 .br-carte-l{background:var(--panel);border:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:6px}
 .br-carte-l img{aspect-ratio:1;object-fit:cover;width:100%;background:#000}
 .br-inv{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
-.br-inv-l{display:flex;align-items:center;gap:8px}.br-inv-l b{flex:1}
+.br-inv-l{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px}
+.br-inv-l b{overflow-wrap:anywhere}
+.br-inv-l select,#br-inv-r{width:auto;padding-inline:8px}
+label[for=br-inv-q]{display:block;font-weight:600;margin:14px 0 6px}
+#br-inv-m{display:block;margin:8px 0;padding:0}
+#br-inv-m option{padding:6px 10px}
+#br-inv-m option:not(:checked){background:rgba(255,255,255,.055)}
+#br-inv-m option:nth-child(odd of :not([hidden])):not(:checked){background:rgba(0,210,120,.12)}
+#br-inv-m option:checked{background:#196044;color:#fff}
+#br-inv-m + .br-btns{justify-content:flex-end}
 .br-salle{display:flex;flex-direction:column;gap:10px}
 .br-voix,.br-outils{display:flex;flex-direction:column;gap:8px}
 .br-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
