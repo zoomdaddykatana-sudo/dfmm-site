@@ -240,6 +240,26 @@ srv.listen(PORT, async () => {
       if (voix.audioPreset.maxBitrate !== 16000 || voix.forceStereo !== false || !voix.dtx || !voix.red)
         throw new Error('réglages de publication vocale incorrects');
       if (!(await p.$eval('.br-p[title^="Parle"]', e => e.classList.contains('la')))) throw new Error('Faux 2 pas montré dans la voix');
+      await p.evaluate(() => {
+        const { events, options } = window.FAUX_VOIX;
+        if (!options.publishDefaults.stopMicTrackOnMute) throw new Error('capture maintenue après coupure');
+        const bouton = document.querySelector('#br-voix [data-act="br-micro"]');
+        const voix = [{ identity: 'hote' }, { identity: 'm2' }];
+        const pistes = Array.from({ length: 10 }, () => ({
+          kind: 'audio', attach: () => document.createElement('audio'), detach: () => {}
+        }));
+        pistes.forEach(t => events.TrackSubscribed(t));
+        events.TrackSubscribed(pistes[0]);
+        events.ActiveSpeakersChanged(voix);
+        events.ActiveSpeakersChanged(voix.slice().reverse());
+        if (document.querySelectorAll('#br-voix .br-p.parle').length !== 2 || !bouton.isConnected)
+          throw new Error('voix simultanées ou bouton remplacé');
+        events.ActiveSpeakersChanged([]);
+        if (document.querySelector('#br-voix .br-p.parle') || !window.FAUX_VOIX.micro ||
+            document.querySelectorAll('#br-audio audio').length !== 10) throw new Error('flux interrompu ou dupliqué');
+        pistes.forEach(t => events.TrackUnsubscribed(t));
+        if (document.querySelector('#br-audio audio')) throw new Error('sortie audio restante');
+      });
       await cap(p, 'briefing-4-voix-katana');
       for (const width of [320, 380]) {
         await p.setViewportSize({ width, height: 800 });
