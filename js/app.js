@@ -5556,11 +5556,14 @@ function brEntrer(z, id) {
   brQuitterSalle();
   BR.id = id; BR.dim = null; BR.s = null; BR.traits = new Map(); BR.vueHote = null; BR.suivre = true; BR.place = false; BR.route = null; BR.enCours = null;
   z.innerHTML = '<div class="br-salle br-direct">'
-    + '<label class="br-menu"><input type="checkbox" aria-controls="br-panneau"><span>Outils</span></label>'
-    + '<div id="br-panneau"><a class="cm-retour" href="#briefing">‹ Salle de briefing</a>'
+    + '<a class="cm-retour" href="#briefing" aria-label="Retour à la salle de briefing">‹ <span>Salle de briefing</span></a>'
     + '<div class="eq-ligne"><h1 class="eq-h1" style="margin:0" id="br-t">Séance</h1><span id="br-role"></span></div>'
-    + '<div id="br-voix" class="br-voix"></div>'
-    + '<div id="br-outils" class="br-outils"></div></div>'
+    + '<div class="br-commandes"><div class="br-historique">'
+    + '<button type="button" data-act="br-annuler" aria-label="Annuler" title="Annuler">↶</button>'
+    + '<button type="button" data-act="br-retablir" aria-label="Rétablir" title="Rétablir" disabled>↷</button></div>'
+    + '<div id="br-voix" class="br-voix"></div></div>'
+    + '<label class="br-menu"><input type="checkbox" aria-controls="br-panneau"><span>Outils</span></label>'
+    + '<div id="br-panneau"><div id="br-outils" class="br-outils"></div></div>'
     + '<div class="br-scene" id="br-scene"><canvas id="br-cv" aria-label="Carte partagée"></canvas>'
     + '<div class="br-zoom"><button type="button" data-act="br-zoom" data-k="1.4" aria-label="Zoomer">+</button><button type="button" data-act="br-zoom" data-k="0.7" aria-label="Dézoomer">−</button><button type="button" data-act="br-recadrer" aria-label="Revenir à la vue de départ">⟲</button></div>'
     + '<div id="br-suivre" class="br-suivre"></div><div id="br-msg" class="br-msg" hidden></div></div>'
@@ -6285,7 +6288,7 @@ function brMajVoix() {
   let h = '<div class="br-ligne">';
   if (!ici) h += '<button type="button" class="btn sm" data-act="br-voix"' + (BR.voix === 'connexion' ? ' disabled' : '') + '>' + (BR.voix === 'connexion' ? 'Connexion à la voix…' : BR.s.role === 'ecoute' ? '🎧 Écouter la voix' : '🎧 Rejoindre la voix') + '</button>';
   else {
-    if (BR.parle) h += '<button type="button" class="btn sm ' + (BR.micro ? '' : 'danger') + '" data-act="br-micro" aria-pressed="' + BR.micro + '">' + (BR.micro ? '🎙 Micro ouvert' : '🔇 Micro coupé') + '</button>';
+    if (BR.parle) h += '<button type="button" class="btn sm ' + (BR.micro ? '' : 'danger') + '" data-act="br-micro" aria-label="' + (BR.micro ? 'Couper le micro' : 'Ouvrir le micro') + '" aria-pressed="' + BR.micro + '">' + '<svg class="br-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/>' + (BR.micro ? '' : '<path d="M2 2l20 20"/>') + '</svg><span>' + (BR.micro ? '🎙 Micro ouvert' : '🔇 Micro coupé') + '</span>'  + '</button>';
     if (!BR.lk.canPlaybackAudio) h += '<button type="button" class="btn sm" data-act="br-son">🔊 Activer le son</button>';
     h += '<button type="button" class="btn sm ghost" data-act="br-voix-quitter">Quitter la voix</button>';
   }

@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, outils sur deux colonnes, recentrage seul en haut à droite, annulation et micro en bas à droite (`codex/briefing-commandes`).<br>
+**À savoir pour Claude Code** — La voix se rejoint en portrait et le bouton Rétablir reste désactivé en attendant la logique.<br>
+**À faire** — Attendre la réponse avant de finaliser et de fusionner.<br>
+**Questions pour Katana** — Autoriser la gestion de Rétablir et la protection contre les gestes à deux doigts dans js/app.js ?
+
 **Fait** — 15/12/2026, carte agrandie en paysage et panneau Outils à gauche pendant une séance (`codex/briefing-paysage`).<br>
 **À savoir pour Claude Code** — `.br-direct` cible uniquement la séance, le bouton ⟲ recentre après rotation.<br>
 **À faire** — Relire, tester et fusionner.<br>
