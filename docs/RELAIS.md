@@ -14,6 +14,13 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+## 2026-12-15 — Codex — Groupes de discussion (codex/groupes-discussions)
+
+- **Fait** — Emblèmes, couleurs, rubriques espacées et aperçu du dernier message sur mobile et ordinateur. Captures avec membres fictifs dans `docs/captures/discussions`.
+- **À savoir pour Claude Code** — `diCarteGroupe` conserve les liens et la classe `di-grp`. Les rubriques portent le statut dans Discussions, les cartes le gardent sur l’accueil. Prévoir une icône pour toute nouvelle clé permanente. Cache `dfmm-groupes-discussions-1`.
+- **À faire** — Relire, tester et fusionner.
+- **Questions pour Katana** — Aucune.
+
 ## 2026-12-15 — Codex — Fond noir des raccourcis (codex/raccourci-noir)
 
 - **Fait** — Fond noir opaque pour les raccourcis Android, Apple et ordinateur, sans redimensionnement du maki.

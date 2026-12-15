@@ -510,6 +510,31 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 .di-grp{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:inherit}
 .di-grp .eq-ligne{gap:8px}
 .di-ext{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.di-section{display:grid;gap:9px;margin-top:22px}
+.di-section h2.eq-lbl{font-size:14px;display:flex;align-items:center;gap:8px;color:#cbd1da;margin-bottom:2px}
+.di-section h2 svg{width:17px;height:17px}
+.di-section h2::after{content:"";height:1px;background:var(--line);flex:1}
+.di-salon{--accent:#55e3ac;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;background:linear-gradient(105deg,color-mix(in srgb,var(--accent) 9%,transparent),transparent 65%),var(--panel);border-left:3px solid var(--accent)}
+.di-league{--accent:#70bdff}
+.di-equipe{--accent:#b6a2ff}
+.di-commandants{--accent:#83dce9}
+.di-agenda{--accent:#ff7871;border-left-color:#E53935}
+.di-embleme{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:var(--accent);background:color-mix(in srgb,currentColor 12%,#101318);border:1px solid color-mix(in srgb,currentColor 30%,transparent)}
+.di-embleme svg{width:26px;height:26px}
+.di-embleme img{height:40px}
+.di-info{display:grid;gap:3px;overflow-wrap:anywhere;line-height:1.35;min-width:0;grid-template-columns:minmax(0,1fr)}
+.di-info .eq-ligne{gap:4px 8px}
+.di-apercu{display:flex;justify-content:space-between;gap:8px;margin-top:3px;font-size:12px;color:var(--mute);white-space:nowrap;align-items:baseline}
+.di-apercu strong,.di-nouveau .di-ext{color:#f4f6fa}
+.di-salon::after{content:"";width:7px;height:7px;border:solid var(--mute);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.di-salon:hover,.di-salon:focus-visible{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+@media(max-width:540px){
+  .di-salon{gap:10px;padding:12px}
+  .di-embleme{width:40px;height:40px;border-radius:11px}
+  .di-embleme svg{width:23px;height:23px}
+  .di-embleme img{height:34px}
+  .di-info .small{font-size:13px}
+}
 .di-fil{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 330px);min-height:220px;overflow-y:auto;padding:2px}
 .di-msg{align-self:flex-start;max-width:85%;background:#141C19;border:1px solid var(--line2);padding:8px 11px}
 .di-msg.moi{align-self:flex-end;background:#0F2A1A;border-color:#27B15A}

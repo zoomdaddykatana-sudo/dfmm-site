@@ -5165,18 +5165,37 @@ function rendreDiscussions() {
   ['tous', 'reserve', 'temporaire'].forEach(c => {
     const g = (L0.groupes || []).filter(x => x.categorie === c);
     if (!g.length) return;
-    h += eqLbl(DI_CAT[c]) + g.map(diCarteGroupe).join('');
+    h += '<section class="di-section"><h2 class="eq-lbl">' + diIcone(c) + DI_CAT[c] + '</h2>'
+      + g.map(groupe => diCarteGroupe(groupe)).join('') + '</section>';
   });
   z.innerHTML = h;
 }
-function diCarteGroupe(g) {
+const DI_ICONES = {
+  tous: 'M3 4h18v13H9l-6 4z M8 10h.1m4 0h.1m4 0h.1',
+  reserve: 'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3m-4 5v2',
+  temporaire: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l3 2',
+  league: 'M6 3h12v6a6 6 0 0 1-12 0z M6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v6m-5 0h10',
+  equipe: 'M12 2l9 3v6q0 6-9 11-9-5-9-11V5z M12 7l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z',
+  commandants: 'M4 9l8-5 8 5v4l-8-5-8 5z M4 17l8-5 8 5v4l-8-5-8 5z',
+  agenda: 'M3 5h18v16H3z M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5'
+};
+function diIcone(type) {
+  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + DI_ICONES[type] + '"/></svg>';
+}
+function diCarteGroupe(g, accueil = false) {
   const d = g.dernier;
-  const tag = g.non_lus > 0 ? eqTag(g.non_lus + (g.non_lus > 1 ? ' nouveaux' : ' nouveau'), 'g')
-    : g.categorie === 'temporaire' ? eqTag(g.ferme ? 'Fermé' : 'Temporaire', 'r') : g.categorie === 'reserve' ? eqTag('Réservé') : '';
-  return '<a class="eq-carte di-grp" href="#discussions-' + esc(g.cle) + '"' + (g.non_lus > 0 ? ' style="border-color:#27B15A"' : '') + '>'
-    + '<span class="eq-ligne"><b>' + esc(g.titre) + '</b>' + tag + '</span>'
+  const type = g.categorie === 'temporaire' ? 'agenda' : g.cle;
+  const statut = g.ferme ? eqTag('Fermé', 'r')
+    : accueil && g.categorie === 'reserve' ? eqTag('Réservé')
+    : accueil && g.categorie === 'temporaire' ? eqTag('Temporaire', 'r') : '';
+  const image = type === 'general' ? '<img src="icons/logo-entete.webp" alt="">' : diIcone(type);
+  const tag = g.non_lus > 0 ? eqTag(g.non_lus + (g.non_lus > 1 ? ' nouveaux' : ' nouveau'), 'g') : '';
+  return '<a class="eq-carte di-grp di-salon di-' + esc(type) + (tag ? ' di-nouveau' : '') + '" href="#discussions-' + esc(g.cle) + '">'
+    + '<span class="di-embleme">' + image + '</span><span class="di-info">'
+    + '<span class="eq-ligne"><b>' + esc(g.titre) + '</b>' + statut + tag + '</span>'
     + '<span class="mute small">' + esc(g.sous_titre || '') + '</span>'
-    + (d ? '<span class="di-ext">' + esc(d.nom) + ' · ' + esc(diHeure(d.le)) + ' : ' + esc(d.texte) + '</span>' : '<span class="di-ext">Aucun message pour le moment.</span>') + '</a>';
+    + (d ? '<span class="di-apercu"><span class="di-ext"><strong>' + esc(d.nom) + '</strong> · ' + esc(d.texte) + '</span><span>' + esc(diHeure(d.le)) + '</span></span>' : '')
+    + '</span></a>';
 }
 function diMsg(x) {
   return '<div class="di-msg' + (x.moi ? ' moi' : '') + '" data-mid="' + x.id + '"><span class="di-qui">' + esc(x.moi ? 'Toi' : x.nom) + (x.katana ? ' ' + eqTag('Katana', 'g') : '')
@@ -5282,7 +5301,7 @@ function rendreDiscRecentes() {
   }
   const l = DI.recentes ? (DI.recentes.groupes || []).filter(g => g.dernier).sort((a, b) => (b.dernier.le > a.dernier.le ? 1 : -1)).slice(0, 3) : [];
   band.hidden = !DI.recentes;
-  z.innerHTML = l.length ? l.map(diCarteGroupe).join('') : '<p class="mute" style="margin:0">Aucun message pour le moment. <a href="#discussions">Ouvrir les discussions</a></p>';
+  z.innerHTML = l.length ? l.map(g => diCarteGroupe(g, true)).join('') : '<p class="mute" style="margin:0">Aucun message pour le moment. <a href="#discussions">Ouvrir les discussions</a></p>';
 }
 
 // =====================================================================
