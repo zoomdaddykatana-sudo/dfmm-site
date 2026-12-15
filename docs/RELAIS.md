@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, Codex a ajouté les règles d’économie de Katana dans AGENTS.md.<br>
+**À savoir pour Claude Code** — La section 7 exige désormais l’accord préalable de Katana pour modifier la logique.<br>
+**À faire** — Relire, tester et fusionner.<br>
+**Questions pour Katana** — Aucune.
+
 ## 2026-12-15 — Codex — Groupes de discussion (codex/groupes-discussions)
 
 - **Fait** — Emblèmes, couleurs, rubriques espacées et aperçu du dernier message sur mobile et ordinateur. Captures avec membres fictifs dans `docs/captures/discussions`.
