@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, trois modes de micro dans le briefing, accessibles via le bouton de réglage près de la voix. <br>
+**À savoir pour Claude Code** — Plafonds de 12, 16 et 32 kb/s, choix par compte sur cet appareil, mode économique par défaut. <br>
+**À faire** — Écouter les trois modes en appel réel et vérifier la transition sur téléphone. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, synchronisation du briefing allégée et suppression des doubles traitements. <br>
 **À savoir pour Claude Code** — Contrôle du rôle toutes les 45 s et relecture complète tous les quatre tours en direct stable, sans migration. <br>
 **À faire** — Comparer le trafic en séance réelle, notamment après une reconnexion. <br>

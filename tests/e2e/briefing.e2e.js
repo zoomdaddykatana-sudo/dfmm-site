@@ -240,7 +240,7 @@ srv.listen(PORT, async () => {
       const { audioCaptureDefaults: capture, publishDefaults: voix } = await p.evaluate(() => window.FAUX_VOIX.options);
       if (capture.channelCount.ideal !== 1 || !capture.echoCancellation || !capture.noiseSuppression || !capture.autoGainControl)
         throw new Error('capture mono ou traitement du micro incorrect');
-      if (voix.audioPreset.maxBitrate !== 16000 || voix.forceStereo !== false || !voix.dtx || !voix.red)
+      if (voix.audioPreset.maxBitrate !== 12000 || voix.forceStereo !== false || !voix.dtx || !voix.red)
         throw new Error('réglages de publication vocale incorrects');
       if (!(await p.$eval('.br-p[title^="Parle"]', e => e.classList.contains('la')))) throw new Error('Faux 2 pas montré dans la voix');
       await p.evaluate(() => {
@@ -264,6 +264,12 @@ srv.listen(PORT, async () => {
         if (document.querySelector('#br-audio audio')) throw new Error('sortie audio restante');
       });
       await cap(p, 'briefing-4-voix-katana');
+      await clic(p, '[data-act="br-mode"]');
+      if (await p.inputValue('[name="br-mode"]:checked') !== '12') throw new Error('défaut économique');
+      await cap(p, 'modes-ordinateur');
+      await p.check('[name="br-mode"][value="16"]');
+      await bouton(p, 'Annuler');
+      if (await p.evaluate(() => window.FAUX_VOIX.debit) !== 12000) throw new Error('annulation ignorée');
       for (const width of [320, 380]) {
         await p.setViewportSize({ width, height: 800 });
         await commandesPortrait(p, true);
@@ -374,6 +380,16 @@ srv.listen(PORT, async () => {
       await clic(p, 'button[data-act="br-suivre"]');
       if (await visible(p, 'button[data-act="br-suivre"]')) throw new Error('bouton encore là');
     });
+    await etape('Réglage du micro avant l’appel sur téléphone', async () => {
+      await p.setViewportSize({ width: 320, height: 800 });
+      await clic(p, '[data-act="br-mode"]');
+      if (await p.$eval('#modal-b', el => el.scrollWidth > el.clientWidth)) throw new Error('débordement du réglage');
+      await p.waitForSelector('#toast', { state: 'hidden', timeout: 5000 });
+      await cap(p, 'modes-telephone');
+      await p.check('[name="br-mode"][value="16"]');
+      await bouton(p, 'Appliquer');
+      await p.setViewportSize(TELEPHONE.viewport);
+    });
     await etape('Voix de Faux 2 : micro coupé à l’arrivée, l’ouvrir', async () => {
       await clic(p, 'button[data-act="br-voix"]'); await p.waitForTimeout(500);
       await commandesPortrait(p, false);
@@ -381,9 +397,36 @@ srv.listen(PORT, async () => {
       if (await p.evaluate(() => window.FAUX_VOIX.micro)) throw new Error('micro ouvert d’office');
       await clic(p, 'button[data-act="br-micro"]');
       if (!(await p.evaluate(() => window.FAUX_VOIX.micro))) throw new Error('micro pas ouvert');
+      if (await p.evaluate(() => window.FAUX_VOIX.debit) !== 16000) throw new Error('standard ignoré');
+      await clic(p, '[data-act="br-mode"]');
+      await p.check('[name="br-mode"][value="32"]');
+      await bouton(p, 'Appliquer');
+      if (!await p.evaluate(() => window.FAUX_VOIX.micro && window.FAUX_VOIX.debit === 32000 && window.FAUX_VOIX.connecte))
+        throw new Error('changement en cours de voix');
+      await clic(p, '[data-act="br-mode"]');
+      await p.check('[name="br-mode"][value="12"]');
+      await p.evaluate(() => { window.FAUX_VOIX.refus = true; });
+      await bouton(p, 'Appliquer');
+      if (!await visible(p, '#modal') || !await p.evaluate(() => window.FAUX_VOIX.debit === 32000 && window.FAUX_VOIX.micro))
+        throw new Error('échec de publication non signalé');
+      await p.evaluate(() => { window.FAUX_VOIX.refus = false; });
+      await bouton(p, 'Annuler');
       await p.tap('[aria-label="Couper le micro"]', { timeout: 5000 });
       await p.waitForSelector('[aria-label="Ouvrir le micro"]', { timeout: 5000 });
       if (await p.evaluate(() => window.FAUX_VOIX.micro)) throw new Error('micro invité toujours ouvert');
+    });
+    await etape('Changer à micro coupé, rouvrir puis retrouver le choix après rechargement', async () => {
+      await clic(p, '[data-act="br-mode"]');
+      if (await p.inputValue('[name="br-mode"]:checked') !== '32') throw new Error('choix perdu après un échec');
+      await p.check('[name="br-mode"][value="16"]');
+      await bouton(p, 'Appliquer');
+      if (await p.evaluate(() => window.FAUX_VOIX.micro)) throw new Error('réouverture involontaire');
+      await clic(p, '[data-act="br-micro"]');
+      if (await p.evaluate(() => window.FAUX_VOIX.debit) !== 16000) throw new Error('débit après coupure');
+      await p.reload(); await p.waitForSelector('[data-act="br-mode"]', { timeout: 5000 });
+      await clic(p, '[data-act="br-mode"]');
+      if (await p.inputValue('[name="br-mode"]:checked') !== '16') throw new Error('choix oublié');
+      await bouton(p, 'Annuler');
     });
     await fermer(c, p);
 
@@ -393,6 +436,7 @@ srv.listen(PORT, async () => {
     await etape('Faux 3 : spectateur, pas d’outils de dessin, « Écouter la voix »', async () => {
       const t = await zone(p); contient(t, ['Spectateur', 'Écouter la voix']);
       if (await p.$('button[data-act="br-outil"]')) throw new Error('outils affichés');
+      if (await p.$('[data-act="br-mode"]')) throw new Error('réglage micro en écoute seule');
     });
     await etape('Voix pas encore configurée : message clair', async () => {
       await clic(p, 'button[data-act="br-voix"]'); await p.waitForTimeout(500);
