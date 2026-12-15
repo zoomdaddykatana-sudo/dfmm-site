@@ -77,7 +77,7 @@ Codex n'a pas accès aux Google Docs du Drive ni au connecteur Supabase : **le d
 
 - `index.html` et `js/app.js` sont partagés : **petites PR, rebasées souvent sur `main`**, une seule zone de l'écran à la fois.
 - Avant de toucher à un écran, regarder dans `docs/RELAIS.md` et dans les PR ouvertes si Claude Code y travaille. Si oui : attendre ou demander à Katana.
-- Si tu dois modifier la logique d'un écran pour réaliser ton design : le faire **minimal**, le dire en haut de la PR, et ne pas toucher aux règles de calcul.
+- Si le design exige de modifier la logique, arrête-toi et demande d’abord l’accord de Katana (section 10).
 
 ## 8. Fusion et mise en ligne
 
@@ -86,3 +86,42 @@ Règle confirmée par Katana le 14/12/2026 : Codex ouvre la PR et s'arrête ; **
 ## 9. Parler à Katana
 
 Court, en français simple, sans jargon. Dire ce qui a été fait et le résultat. S'il doit agir : le chemin exact de clics et ce qu'il doit voir après. Toujours donner un prompt ou un texte à copier dans un bloc à copier.
+
+## 10. Règles d'économie, 15/12/2026
+
+Katana veut que Claude Code puisse relire vite, sans rien avoir à réparer. Applique ces règles à chaque PR.
+
+1. **Une seule PR ouverte à la fois.** Attends la fusion de la précédente pour éviter les conflits sur `index.html` et `js/app.js`. Avant de commencer, lance `git fetch` et repars de `main` à jour.
+
+2. **Une seule zone d’écran par PR.** Limite par exemple la PR aux filtres de l’agenda. Vise moins de 300 lignes changées. Au-delà, découpe le travail en plusieurs PR successives. Ne reformate et ne réindente que le code que tu modifies.
+
+3. **Fais les tests avant d’ouvrir la PR.**
+   - Lance `node --test tests/*.test.js`, puis `node tests/e2e/<nom>.e2e.js` pour chaque écran touché. Tous les tests doivent réussir.
+   - Vérifie l’absence de débordement horizontal sur téléphone (320 et 380 px) et ordinateur (1 280 px).
+   - Si tu ne comprends pas un échec, n’ouvre pas la PR. Note le problème dans `docs/RELAIS.md` et pose la question à Katana.
+
+4. **Description de PR courte et précise.** Utilise uniquement ce modèle.
+
+   ```text
+   Pour les joueurs : 1 à 2 phrases.
+   Fichiers touchés : liste des fichiers avec la zone de chacun (ex. « index.html, CSS de .ag-filtres seulement »).
+   Logique touchée : « aucune » ou nom exact de la fonction de js/app.js et raison du changement.
+   Tests : commandes lancées et résultats, avec le nombre de tests réussis.
+   Cache : nouvelle valeur de VERSION dans sw.js.
+   ```
+
+5. **Captures d’écran.** Deux au maximum par PR (une téléphone, une ordinateur), compressées à moins de 300 Ko chacune, avec de faux membres uniquement. Le dossier `docs/captures` dépasse déjà 3 Mo. N’y ajoute plus de séries avant/après.
+
+6. **Relais court.** Dans `docs/RELAIS.md`, limite chaque entrée à quatre lignes, une phrase par rubrique (« Fait », « À savoir pour Claude Code », « À faire », « Questions pour Katana »). Réserve les mesures et le détail des essais à la PR.
+
+7. **Zones protégées.** Ne touche pas à `supabase/`, `js/regles.js`, `config.js`, `.github/`, aux droits, aux classements ni aux textes validés mot pour mot par Katana. Si le design exige de modifier la logique, arrête-toi et demande son accord avant toute modification.
+
+8. **Décisions de design de Katana.**
+   - Rouge `#E53935` en accent, gris en tertiaire seulement, pas de rose.
+   - Utilise les couleurs avec parcimonie, distingue clairement les rubriques et garde un seul bleu dans l’agenda.
+   - Garde une présentation compacte sur téléphone et ordinateur, avec des dégradés et des transitions discrets.
+   - Utilise le maki de Madagascar sans texte, sur fond transparent pour le site et sur fond noir pur pour les raccourcis.
+
+9. **Un seul message pour Katana.** Regroupe toutes tes questions et ta recommandation dans un seul message en français simple.
+
+Ouvre la PR et arrête-toi. Claude Code relit, teste et fusionne.
