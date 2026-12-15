@@ -536,9 +536,9 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
   .br-menu,#br-panneau{position:absolute;left:max(8px,env(safe-area-inset-left));z-index:1;background:var(--panel);border:1px solid var(--line2);border-radius:10px}
   .br-direct>.cm-retour,.br-commandes button,#br-scene .br-zoom [data-act="br-recadrer"]{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:10px;background:rgba(15,21,19,.94);border:1px solid var(--line2);font:26px/1 system-ui;color:var(--ink);cursor:pointer}
   .br-direct>.cm-retour{position:absolute;z-index:1;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left))}
-  .br-commandes{position:absolute;z-index:1;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom))}
+  .br-commandes{position:absolute;z-index:1;right:max(8px,env(safe-area-inset-right));top:clamp(60px,calc(68% - 72px),calc(100% - 152px - env(safe-area-inset-bottom)))}
   .br-commandes button:disabled{opacity:.5;cursor:default}
-  .br-commandes,.br-historique{display:flex;gap:6px}
+  .br-commandes,.br-historique{display:flex;flex-direction:column;gap:6px}
   .br-direct:not(:has([role="toolbar"])) :is(.br-menu,.br-historique,#br-panneau),
   #br-voix:not(:has([data-act="br-micro"])){display:none}
   #br-voix .br-mic{display:block;width:24px;height:24px}
