@@ -81,6 +81,8 @@ srv.listen(PORT, async () => {
     await p.waitForTimeout(300);
   }
   async function commandesPortrait(p, dessin) {
+    // La carte reprend sa taille après le changement de largeur (ResizeObserver) : attendre deux images.
+    await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     await p.$eval('#br-cv', e => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
     if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('débordement horizontal');
     if (await visible(p, '[data-act="br-zoom"]')) throw new Error('zoom visible en portrait');
