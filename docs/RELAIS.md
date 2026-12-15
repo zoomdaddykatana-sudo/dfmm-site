@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, outil Rectangle à côté du cercle, contours en tirets et remplissage à 16 % dans la salle de briefing. <br>
+**À savoir pour Claude Code** — Conserver le champ `forme` du trait de stylo fermé pour retrouver le rectangle en direct et après annulation. <br>
+**À faire** — Relire, tester et fusionner la branche `codex/briefing-rectangle`. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, session 8 terminée en laboratoire sur la version publiée `20ebba0` avec 9 tests techniques et 48 étapes du briefing réussis. <br>
 **À savoir pour Claude Code** — Les [12 appels locaux](HISTORIQUE.md#bilan-briefing) donnent à dix une projection de 12,79 Mo par personne en mode Économique contre 25,03 Mo auparavant sur 30 minutes de voix seule. <br>
 **À faire** — Mesurer le trafic mobile sur 30 minutes avec carte et annotations, puis répéter avec le cache rempli. <br>
