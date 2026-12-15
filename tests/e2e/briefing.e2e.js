@@ -222,6 +222,30 @@ srv.listen(PORT, async () => {
       await p.mouse.click(R.x + R.w * 0.5, R.y + R.h * 0.5); await p.waitForTimeout(300);
       if ((await flux(p)).length !== avant) throw new Error('gomme acceptée');
     });
+    await etape('Faux 2 : tourner le téléphone garde le centre de la carte (paysage plein écran)', async () => {
+      // Un petit trait au centre de l'écran avant, pendant et après la rotation : il doit tomber au même endroit de la carte.
+      await clic(p, 'button[data-act="br-zoom"][data-k="1.4"]'); await clic(p, 'button[data-act="br-outil"][data-o="stylo"]');
+      const auCentre = async () => {
+        const r = await p.$eval('#br-cv', e => { const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; });
+        await glisser(p, [[r.x, r.y], [r.x + 2, r.y]]);
+        const t = await p.evaluate(() => window.FAUSSE_BASE.briefing_flux.filter(f => f.membre_id === 2 && f.type === 'trait').pop().donnees.p[0]);
+        return t;
+      };
+      await p.$eval('#br-cv', e => e.scrollIntoView({ block: 'center' }));
+      const avant = await auCentre();
+      await p.setViewportSize({ width: 800, height: 380 }); await p.waitForTimeout(500);
+      const etat = await p.evaluate(() => ({ r: document.querySelector('#br-scene').getBoundingClientRect().toJSON(), panneau: getComputedStyle(document.querySelector('#br-panneau')).display }));
+      await cap(p, 'briefing-6b-paysage');
+      const pay = await auCentre();
+      await p.setViewportSize({ width: 380, height: 800 }); await p.waitForTimeout(500);
+      await p.$eval('#br-cv', e => e.scrollIntoView({ block: 'center' }));
+      const apres = await auCentre();
+      if (etat.r.width !== 800 || etat.r.height !== 380) throw new Error('carte pas en plein écran : ' + JSON.stringify(etat.r));
+      if (etat.panneau !== 'none') throw new Error('panneau Outils ouvert d’office');
+      if (await visible(p, 'button[data-act="br-suivre"]')) await clic(p, 'button[data-act="br-suivre"]');
+      const proche = (u, v) => Math.abs(u[0] - v[0]) < 0.01 && Math.abs(u[1] - v[1]) < 0.01;
+      if (!proche(avant, pay) || !proche(avant, apres)) throw new Error('centre perdu : ' + JSON.stringify([avant, pay, apres]));
+    });
     await etape('Direct : un dessin de Katana arrive, puis le droit de dessiner est retiré', async () => {
       await p.evaluate(() => window.FAUX_DIRECT({ type: 'trait', membre_id: 6, donnees: { o: 'stylo', c: '#2F80ED', e: 8, p: [[0.05, 0.05], [0.95, 0.05]] } }));
       await p.waitForTimeout(300);

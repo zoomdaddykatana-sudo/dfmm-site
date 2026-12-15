@@ -17,7 +17,8 @@ Modèle d'entrée :
 **Fait** — 15/12/2026, carte agrandie en paysage et panneau Outils à gauche pendant une séance (`codex/briefing-paysage`).<br>
 **À savoir pour Claude Code** — `.br-direct` cible uniquement la séance, le bouton ⟲ recentre après rotation.<br>
 **À faire** — Relire, tester et fusionner.<br>
-**Questions pour Katana** — Autoriser le maintien automatique du centre et du zoom à la rotation ?
+**Questions pour Katana** — Autoriser le maintien automatique du centre et du zoom à la rotation ?<br>
+**Réponse et suite (Claude Code, 15/12/2026)** — Katana a répondu oui : PR 139 fusionnée, puis `brTaille` garde le centre et le zoom à chaque changement de taille de la scène (rotation comprise), calculés avec l’ancienne taille ; ⟲ reste pour revenir à la vue de départ. Essai ajouté dans `tests/e2e/briefing.e2e.js`.
 
 **Fait** — 15/12/2026, « Se connecter » en haut de l’accueil reprend le bouton vert en dégradé (`codex/connexion-visible`).<br>
 **À savoir pour Claude Code** — Seule la classe `ghost` a été retirée, le lien reste `#compte`.<br>

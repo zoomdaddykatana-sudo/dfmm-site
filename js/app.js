@@ -5554,7 +5554,7 @@ function rendreBrSalle(z, id) {
 }
 function brEntrer(z, id) {
   brQuitterSalle();
-  BR.id = id; BR.s = null; BR.traits = new Map(); BR.vueHote = null; BR.suivre = true; BR.place = false; BR.route = null; BR.enCours = null;
+  BR.id = id; BR.dim = null; BR.s = null; BR.traits = new Map(); BR.vueHote = null; BR.suivre = true; BR.place = false; BR.route = null; BR.enCours = null;
   z.innerHTML = '<div class="br-salle br-direct">'
     + '<label class="br-menu"><input type="checkbox" aria-controls="br-panneau"><span>Outils</span></label>'
     + '<div id="br-panneau"><a class="cm-retour" href="#briefing">‹ Salle de briefing</a>'
@@ -5638,7 +5638,9 @@ function brAppliquer(r) {
 function brTaille() {
   const sc = $('#br-scene'), cv = $('#br-cv'); if (!sc || !cv) return;
   const dpr = window.devicePixelRatio || 1, W = sc.clientWidth, H = sc.clientHeight;
-  const c = BR.place ? brCentre() : null;
+  // Rotation ou nouvelle taille (15/12/2026) : garder le centre et le zoom, calculés avec l'ancienne taille de la scène.
+  const avant = BR.dim; BR.dim = { W, H };
+  const c = BR.place && BR.img ? (avant ? brCentreDe(avant.W, avant.H) : brCentreDe(W, H)) : null;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
   if (c) brAppliquerVue(c, true); else brRecadrer();
   brDessiner();
@@ -5650,8 +5652,12 @@ function brRecadrer() {
 }
 // Vue partagée : centre (fractions de la carte) et zoom par rapport à la carte entière, identique sur tous les écrans.
 function brCentre() {
-  const sc = $('#br-scene'), im = BR.img; if (!sc || !im) return null;
-  return { x: brArr((sc.clientWidth / 2 - BR.v.tx) / BR.v.s / im.naturalWidth), y: brArr((sc.clientHeight / 2 - BR.v.ty) / BR.v.s / im.naturalHeight), z: brArr(BR.v.s / brAjuste()) };
+  const sc = $('#br-scene'); if (!sc || !BR.img) return null;
+  const c = brCentreDe(sc.clientWidth, sc.clientHeight); return { x: brArr(c.x), y: brArr(c.y), z: brArr(c.z) };
+}
+function brCentreDe(W, H) {
+  const im = BR.img, aj = Math.min(W / im.naturalWidth, H / im.naturalHeight) || 1;
+  return { x: (W / 2 - BR.v.tx) / BR.v.s / im.naturalWidth, y: (H / 2 - BR.v.ty) / BR.v.s / im.naturalHeight, z: BR.v.s / aj };
 }
 function brAppliquerVue(o, sansDessin) {
   const sc = $('#br-scene'), im = BR.img; if (!sc || !im || !o) return;
