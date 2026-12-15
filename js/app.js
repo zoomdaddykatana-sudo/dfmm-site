@@ -5523,8 +5523,8 @@ async function brModalInvites(id) {
   $('#modal-b').innerHTML = '<p class="mute small" style="margin-top:0">« Parle » : voix et dessin. « Écoute » : spectateur, voit la carte et entend. ' + parlent + ' parle' + (parlent > 1 ? 'nt' : '') + ' · ' + (inv.length - parlent) + ' écoute' + (inv.length - parlent > 1 ? 'nt' : '') + '. Conseillé : 10 qui parlent au plus.</p>'
     + (inv.length ? '<div class="br-inv">' + inv.map(x => '<div class="br-inv-l"><b>' + esc(x.nom) + '</b><select data-br-role="' + x.membre_id + '" aria-label="Rôle de ' + esc(x.nom) + '"><option value="parle"' + (x.role === 'parle' ? ' selected' : '') + '>Parle</option><option value="ecoute"' + (x.role === 'ecoute' ? ' selected' : '') + '>Écoute</option></select>'
         + '<button type="button" class="btn sm ghost" data-act="br-inv-retirer" data-s="' + id + '" data-m="' + x.membre_id + '">Retirer</button></div>').join('') + '</div>' : '<p>Aucun invité pour le moment.</p>')
-    + '<label class="lbl" for="br-inv-q">Inviter un membre</label><input id="br-inv-q" placeholder="Chercher un nom…" autocomplete="off">'
-    + '<select id="br-inv-m" size="6" style="width:100%">' + options + '</select>'
+    + '<label class="lbl" for="br-inv-q">Inviter un membre</label><input type="search" id="br-inv-q" placeholder="Chercher un nom…" autocomplete="off">'
+    + '<select id="br-inv-m" size="6" aria-label="Membres disponibles">' + options + '</select>'
     + '<div class="br-btns"><select id="br-inv-r" aria-label="Rôle"><option value="parle">Parle</option><option value="ecoute">Écoute</option></select><button type="button" class="btn sm" data-act="br-inv-ajouter" data-s="' + id + '">Inviter</button></div>'
     + '<p class="mute small">Le membre invité est prévenu dans « Mon compte ».</p>';
   const q = $('#br-inv-q'), sel = $('#br-inv-m');

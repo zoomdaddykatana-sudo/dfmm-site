@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, noms lisibles, rôles compacts, recherche et lignes alternées dans les invités du briefing (`codex/briefing-invites`). <br>
+**À savoir pour Claude Code** — Le champ de recherche conserve son identifiant et les lignes alternent entre les options visibles. <br>
+**À faire** — Relire, tester et fusionner. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, nouveaux pictogrammes et palette de la carte dans le briefing et le traceur (`codex/briefing-icones`). <br>
 **À savoir pour Claude Code** — Les neuf repères partagent le rendu de `brIcone` dans les outils, sur la carte et à l’export, avec les mêmes identifiants. <br>
 **À faire** — Relire, tester et fusionner. <br>
