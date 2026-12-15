@@ -148,12 +148,19 @@
       V.options = options; V.events = this.h = {}; this.canPlaybackAudio = true; this.remoteParticipants = new Map();
       let piste;
       this.localParticipant = {
-        identity: '',
+        identity: '', connectionQuality: 'good',
         get isMicrophoneEnabled() { return V.micro; },
         getTrackPublication: source => source === 'microphone' && piste ? { track: piste } : undefined,
         setMicrophoneEnabled: async (on, capture, profil) => {
           if (on && !piste) {
-            piste = { stop() { V.micro = false; } };
+            V.octets = 250000;
+            piste = {
+              stop() { V.micro = false; },
+              getRTCStatsReport: async () => [
+                { id: 'a', type: 'outbound-rtp', kind: 'audio', bytesSent: V.octets, headerBytesSent: 12000, packetsSent: 1000 },
+                { id: 'b', type: 'remote-inbound-rtp', bytesReceived: 999999 }
+              ]
+            };
             V.debit = profil.audioPreset.maxBitrate;
           }
           if (piste) piste.isMuted = !on;

@@ -249,7 +249,8 @@ srv.listen(PORT, async () => {
         const bouton = document.querySelector('#br-voix [data-act="br-micro"]');
         const voix = [{ identity: 'hote' }, { identity: 'm2' }];
         const pistes = Array.from({ length: 10 }, () => ({
-          kind: 'audio', attach: () => document.createElement('audio'), detach: () => {}
+          kind: 'audio', attach: () => document.createElement('audio'), detach: () => {},
+          getRTCStatsReport: async () => [{ id: 'son', type: 'inbound-rtp', bytesReceived: 95000, packetsReceived: 100 }]
         }));
         pistes.forEach(t => events.TrackSubscribed(t));
         events.TrackSubscribed(pistes[0]);
@@ -266,7 +267,12 @@ srv.listen(PORT, async () => {
       await cap(p, 'briefing-4-voix-katana');
       await clic(p, '[data-act="br-mode"]');
       if (await p.inputValue('[name="br-mode"]:checked') !== '12') throw new Error('défaut économique');
-      await cap(p, 'modes-ordinateur');
+      contient(await p.textContent('#br-stats'), ['Bonne', '1,30 Mo', 'Envoyé 300 ko', 'Reçu 1,00 Mo']);
+      await cap(p, 'compteur-ordinateur');
+      await p.evaluate(() => { window.FAUX_VOIX.octets += 100000; });
+      await p.waitForFunction(() => document.querySelector('#br-total').textContent === '1,40 Mo', null, { timeout: 3500 });
+      await p.evaluate(() => { window.FAUX_VOIX.octets = 50000; });
+      await p.waitForFunction(() => document.querySelector('#br-total').textContent === '1,50 Mo', null, { timeout: 3500 });
       await p.check('[name="br-mode"][value="16"]');
       await bouton(p, 'Annuler');
       if (await p.evaluate(() => window.FAUX_VOIX.debit) !== 12000) throw new Error('annulation ignorée');
@@ -399,6 +405,10 @@ srv.listen(PORT, async () => {
       if (!(await p.evaluate(() => window.FAUX_VOIX.micro))) throw new Error('micro pas ouvert');
       if (await p.evaluate(() => window.FAUX_VOIX.debit) !== 16000) throw new Error('standard ignoré');
       await clic(p, '[data-act="br-mode"]');
+      await p.setViewportSize({ width: 320, height: 800 });
+      if (await p.$eval('#modal-b', el => el.scrollWidth > el.clientWidth)) throw new Error('débordement du compteur');
+      await cap(p, 'compteur-telephone');
+      await p.setViewportSize(TELEPHONE.viewport);
       await p.check('[name="br-mode"][value="32"]');
       await bouton(p, 'Appliquer');
       if (!await p.evaluate(() => window.FAUX_VOIX.micro && window.FAUX_VOIX.debit === 32000 && window.FAUX_VOIX.connecte))
@@ -443,6 +453,29 @@ srv.listen(PORT, async () => {
       contient(await toastTxt(p), ['La voix n’est pas encore configurée']);
       contient(await zone(p), ['Écouter la voix']);
       await cap(p, 'briefing-8-spectateur');
+    });
+    await fermer(c, p);
+
+    ({ c, p } = await fenetre(TELEPHONE, 'membre', 3, true));
+    await aller(p, '#briefing-1');
+    await etape('Écoute seule : compteur, durée, données indisponibles et nouvel appel', async () => {
+      await p.evaluate(() => { window.FAUX_ROLE_VOIX = 'ecoute'; });
+      await clic(p, '[data-act="br-voix"]');
+      await p.evaluate(() => window.FAUX_VOIX.events.TrackSubscribed({
+        kind: 'audio', attach: () => document.createElement('audio'), detach: () => {},
+        getRTCStatsReport: async () => { throw new Error('Statistiques absentes'); }
+      }));
+      await p.clock.setFixedTime(new Date('2026-12-14T15:05:12Z'));
+      await clic(p, '[data-act="br-mode"]');
+      contient(await p.textContent('#br-stats'), ['00:05:12', 'Mesure indisponible']);
+      if (await p.$('[name="br-mode"]')) throw new Error('réglage du micro proposé en écoute');
+      await bouton(p, 'Fermer');
+      await clic(p, '[data-act="br-voix-quitter"]');
+      await clic(p, '[data-act="br-voix"]');
+      await clic(p, '[data-act="br-mode"]');
+      contient(await p.textContent('#br-stats'), ['00:00:00', 'En attente de données audio']);
+      await p.evaluate(() => window.FAUX_VOIX.events.Disconnected());
+      if (await visible(p, '#modal')) throw new Error('compteur visible après déconnexion');
     });
     await fermer(c, p);
 
