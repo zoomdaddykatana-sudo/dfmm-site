@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, Codex a uniformisé le noir au démarrage et agrandi le maki pendant le chargement.<br>
+**À savoir pour Claude Code** — Le premier rendu de #app remplace automatiquement .demarrage.<br>
+**À faire** — Vérifier le lancement sur Android après actualisation du manifeste.<br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, Codex a ajouté les règles d’économie de Katana dans AGENTS.md.<br>
 **À savoir pour Claude Code** — La section 7 exige désormais l’accord préalable de Katana pour modifier la logique.<br>
 **À faire** — Relire, tester et fusionner.<br>
