@@ -5556,11 +5556,14 @@ function brEntrer(z, id) {
   brQuitterSalle();
   BR.id = id; BR.dim = null; BR.s = null; BR.traits = new Map(); BR.vueHote = null; BR.suivre = true; BR.place = false; BR.route = null; BR.enCours = null;
   z.innerHTML = '<div class="br-salle br-direct">'
-    + '<label class="br-menu"><input type="checkbox" aria-controls="br-panneau"><span>Outils</span></label>'
-    + '<div id="br-panneau"><a class="cm-retour" href="#briefing">‹ Salle de briefing</a>'
+    + '<a class="cm-retour" href="#briefing" aria-label="Retour à la salle de briefing">‹ <span>Salle de briefing</span></a>'
     + '<div class="eq-ligne"><h1 class="eq-h1" style="margin:0" id="br-t">Séance</h1><span id="br-role"></span></div>'
-    + '<div id="br-voix" class="br-voix"></div>'
-    + '<div id="br-outils" class="br-outils"></div></div>'
+    + '<div class="br-commandes"><div class="br-historique">'
+    + '<button type="button" data-act="br-annuler" aria-label="Annuler" title="Annuler">↶</button>'
+    + '<button type="button" data-act="br-retablir" aria-label="Rétablir" title="Rétablir" disabled>↷</button></div>'
+    + '<div id="br-voix" class="br-voix"></div></div>'
+    + '<label class="br-menu"><input type="checkbox" aria-controls="br-panneau"><span>Outils</span></label>'
+    + '<div id="br-panneau"><div id="br-outils" class="br-outils"></div></div>'
     + '<div class="br-scene" id="br-scene"><canvas id="br-cv" aria-label="Carte partagée"></canvas>'
     + '<div class="br-zoom"><button type="button" data-act="br-zoom" data-k="1.4" aria-label="Zoomer">+</button><button type="button" data-act="br-zoom" data-k="0.7" aria-label="Dézoomer">−</button><button type="button" data-act="br-recadrer" aria-label="Revenir à la vue de départ">⟲</button></div>'
     + '<div id="br-suivre" class="br-suivre"></div><div id="br-msg" class="br-msg" hidden></div></div>'
@@ -5585,6 +5588,7 @@ function brQuitterSalle() {
   if (BR.minuterie) { clearInterval(BR.minuterie); BR.minuterie = null; }
   if (BR.obs) { BR.obs.disconnect(); BR.obs = null; }
   if (BR.vueT) { clearTimeout(BR.vueT); BR.vueT = null; }
+  BR.retablir = []; BR.appui = null; BR.historiqueOccupe = false;
   BR.id = 0; BR.ptrs.clear(); BR.pan = null; BR.pinch = null;
 }
 function brMsg(t) { const m = $('#br-msg'); if (!m) return; m.hidden = !t; m.textContent = t || ''; }
@@ -5601,6 +5605,7 @@ async function brRecharger(premiere) {
       brMajVoix(); return;
     }
     brMsg('');
+    if (!BR.s || BR.s.depuis !== data.depuis || BR.s.moi !== data.moi) brViderHistorique();
     BR.s = data;
     BR.traits = new Map((data.traits || []).map(t => [t.id, { membre_id: t.membre_id, d: t.d }]));
     if (data.vue) BR.vueHote = data.vue;
@@ -5624,6 +5629,7 @@ function brChargerImage(c) {
 function brAppliquer(r) {
   if (!r || r.seance_id !== BR.id || !BR.s) return;
   const d = r.donnees || {};
+  if (r.type === 'vide' || r.type === 'carte') brViderHistorique();
   if (r.type === 'trait') { if (r.id > (BR.s.depuis || 0)) BR.traits.set(r.id, { membre_id: r.membre_id, d }); }
   else if (r.type === 'efface') BR.traits.delete(Number(d.id));
   else if (r.type === 'vide') { BR.traits.clear(); BR.s.depuis = r.id; }
@@ -5699,7 +5705,7 @@ function brDown(e) {
   e.currentTarget.setPointerCapture(e.pointerId);
   const p = brPt(e); BR.ptrs.set(e.pointerId, p);
   if (BR.ptrs.size === 2) {
-    BR.enCours = null; BR.pan = null;
+    BR.enCours = null; BR.pan = null; BR.appui = null;
     const [a, b] = [...BR.ptrs.values()];
     BR.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, v: Object.assign({}, BR.v) };
     brDessiner(); return;
@@ -5710,7 +5716,12 @@ function brDown(e) {
   const c = brCarteDe(p);
   if (o === 'stylo') BR.enCours = { o: 'stylo', c: BR.couleur, e: BR.ep, p: [c], dernier: p };
   else if (o === 'cercle') BR.enCours = { o: 'cercle', c: BR.couleur, e: BR.ep, p: [c], r: 0, depart: p };
-  else if (o === 'route') { BR.route = BR.route || { o: 'route', c: BR.couleur, e: BR.ep, p: [] }; BR.route.p.push(c); brMajOutils(); brDessiner(); }
+  // Attendre le relâchement pour distinguer un toucher du début d’un pincement.
+  else if (e.pointerType === 'touch') BR.appui = { o, p, c };
+  else brPointer(o, p, c);
+}
+function brPointer(o, p, c) {
+  if (o === 'route') { BR.route = BR.route || { o: 'route', c: BR.couleur, e: BR.ep, p: [] }; BR.route.p.push(c); brMajOutils(); brDessiner(); }
   else if (o === 'icone') brEnvoyer('trait', { o: 'icone', c: BR.couleur, e: BR.ep, i: BR.icone, p: [c] });
   else if (o === 'texte') brDemanderTexte(c);
   else if (o === 'gomme') { const id = brToucher(p); if (id) brEnvoyer('efface', { id }); else toast('Touche un dessin pour le gommer.'); }
@@ -5735,6 +5746,9 @@ function brUp(e) {
   BR.ptrs.delete(e.pointerId);
   if (BR.pinch) { if (BR.ptrs.size < 2) BR.pinch = null; return; }
   BR.pan = null;
+  const appui = BR.appui; BR.appui = null;
+  if (e.type === 'pointercancel') { BR.enCours = null; brDessiner(); return; }
+  if (appui && brPeutDessiner()) brPointer(appui.o, appui.p, appui.c);
   const E = BR.enCours; if (!E) return;
   BR.enCours = null;
   if (E.o === 'stylo') { if (E.p.length === 1) E.p.push(E.p[0]); brEnvoyer('trait', { o: 'stylo', c: E.c, e: E.e, p: E.p }); }
@@ -5772,22 +5786,50 @@ function brToucher(p) {
   }
   return 0;
 }
-async function brEnvoyer(type, d) {
+async function brEnvoyer(type, d, historique = false) {
   const id = BR.id;
   const { data, error } = await SB.rpc('briefing_envoyer', { p_seance: id, p_type: type, p_donnees: d });
   if (BR.id !== id) return;
   if (error) { toast(erreurRpc(error), true); brDessiner(); return; }
+  if (!historique && (type === 'trait' || type === 'efface')) brViderHistorique();
   // Affiché tout de suite, sans attendre le direct (qui l'ignorera, déjà présent).
   brAppliquer({ id: data, seance_id: id, membre_id: BR.s ? BR.s.moi : null, type, donnees: type === 'efface' ? { id: d.id } : d });
+  return true;
 }
 ACTIONS['br-outil'] = b => { if (BR.route && b.dataset.o !== 'route') brFinirRoute(); BR.outil = b.dataset.o; brMajOutils(); };
 ACTIONS['br-couleur'] = b => { BR.couleur = b.dataset.c; brMajOutils(); };
 ACTIONS['br-icone'] = b => { BR.icone = b.dataset.i; BR.outil = 'icone'; brMajOutils(); };
-ACTIONS['br-annuler'] = () => {
-  const moi = BR.s && BR.s.moi, ids = [...BR.traits.keys()].filter(i => brHote() ? BR.traits.get(i).membre_id === moi : BR.traits.get(i).membre_id === moi).sort((a, b) => b - a);
-  if (!ids.length) { toast('Rien à annuler.'); return; }
-  brEnvoyer('efface', { id: ids[0] });
-};
+function brMajHistorique() {
+  const bouton = $('.br-historique [data-act="br-retablir"]');
+  if (bouton) bouton.disabled = BR.historiqueOccupe || !BR.retablir.length;
+}
+function brViderHistorique() {
+  BR.retablir = [];
+  brMajHistorique();
+}
+async function brHistorique(retablir) {
+  if (!brPeutDessiner() || BR.historiqueOccupe) return;
+  const pile = BR.retablir;
+  if (retablir && !pile.length) return;
+  let id, trait;
+  if (!retablir) {
+    for (const [i, t] of BR.traits) {
+      if (t.membre_id === BR.s.moi && (id == null || i > id)) { id = i; trait = t.d; }
+    }
+    if (!trait) { toast('Rien à annuler.'); return; }
+  }
+  BR.historiqueOccupe = true; brMajHistorique();
+  try {
+    // Ne déplacer le dessin dans l’historique qu’après confirmation de l’envoi.
+    if (retablir) {
+      if (await brEnvoyer('trait', pile[pile.length - 1], true)) pile.pop();
+    } else if (await brEnvoyer('efface', { id }, true)) pile.push(trait);
+  } finally {
+    BR.historiqueOccupe = false; brMajHistorique();
+  }
+}
+ACTIONS['br-annuler'] = () => brHistorique(false);
+ACTIONS['br-retablir'] = () => brHistorique(true);
 ACTIONS['br-vider'] = () => modal('Tout effacer', '<p>Tous les dessins de la carte sont effacés pour tout le monde.</p>', [
   { label: 'Annuler', cls: 'ghost' }, { label: 'Tout effacer', cls: 'danger', onClick: async () => { await brEnvoyer('vide', {}); return true; } }]);
 ACTIONS['br-dessin-invites'] = () => { if (BR.s) brEnvoyer('dessin', { invites: !BR.s.dessin_invites }); };
@@ -6260,7 +6302,6 @@ ACTIONS['br-voix'] = async () => {
   try { await room.startAudio(); } catch (x) { /* le bouton « Activer le son » s'affiche */ }
   if (data.role === 'hote') await brMicro(true);
   brMajVoix();
-  toast(BR.parle ? 'Tu es dans la voix. ' + (BR.micro ? 'Ton micro est ouvert.' : 'Ouvre ton micro pour parler.') : 'Tu écoutes le briefing.');
 };
 async function brMicro(on) {
   if (!BR.lk || !BR.parle) return;
@@ -6285,7 +6326,7 @@ function brMajVoix() {
   let h = '<div class="br-ligne">';
   if (!ici) h += '<button type="button" class="btn sm" data-act="br-voix"' + (BR.voix === 'connexion' ? ' disabled' : '') + '>' + (BR.voix === 'connexion' ? 'Connexion à la voix…' : BR.s.role === 'ecoute' ? '🎧 Écouter la voix' : '🎧 Rejoindre la voix') + '</button>';
   else {
-    if (BR.parle) h += '<button type="button" class="btn sm ' + (BR.micro ? '' : 'danger') + '" data-act="br-micro" aria-pressed="' + BR.micro + '">' + (BR.micro ? '🎙 Micro ouvert' : '🔇 Micro coupé') + '</button>';
+    if (BR.parle) h += '<button type="button" class="btn sm ' + (BR.micro ? '' : 'danger') + '" data-act="br-micro" aria-label="' + (BR.micro ? 'Couper le micro' : 'Ouvrir le micro') + '" aria-pressed="' + BR.micro + '">' + '<svg class="br-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/>' + (BR.micro ? '' : '<path d="M2 2l20 20" stroke="#a12121" stroke-width="5"/><path d="M2 2l20 20"/>') + '</svg><span>' + (BR.micro ? '🎙 Micro ouvert' : '🔇 Micro coupé') + '</span>'  + '</button>';
     if (!BR.lk.canPlaybackAudio) h += '<button type="button" class="btn sm" data-act="br-son">🔊 Activer le son</button>';
     h += '<button type="button" class="btn sm ghost" data-act="br-voix-quitter">Quitter la voix</button>';
   }

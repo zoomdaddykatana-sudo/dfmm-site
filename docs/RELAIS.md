@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, PR 141, outils sur deux colonnes à gauche, Annuler, Rétablir et micro alignés verticalement à droite, sans message de connexion réussie.<br>
+**À savoir pour Claude Code** — L’historique est local à la séance, les actions ponctuelles attendent la fin du toucher et le micro se commande après connexion en portrait.<br>
+**À faire** — Relire, tester et fusionner.<br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, carte agrandie en paysage et panneau Outils à gauche pendant une séance (`codex/briefing-paysage`).<br>
 **À savoir pour Claude Code** — `.br-direct` cible uniquement la séance, le bouton ⟲ recentre après rotation.<br>
 **À faire** — Relire, tester et fusionner.<br>
