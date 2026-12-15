@@ -112,7 +112,11 @@
   const CARTE = cv.toDataURL('image/png');
   const client = window.supabase.createClient();
   const from0 = client.storage.from;
-  client.storage.from = d => { const o = from0(d); if (d === 'briefing-cartes') o.getPublicUrl = () => ({ data: { publicUrl: CARTE } }); return o; };
+  client.storage.from = d => { const o = from0(d); if (d === 'briefing-cartes') {
+    const upload = o.upload;
+    o.upload = (nom, f, options) => { window.FAUX_CACHE_CARTE = options.cacheControl; return upload(nom, f, options); };
+    o.getPublicUrl = () => ({ data: { publicUrl: CARTE } });
+  } return o; };
   client.channel = nomCanal => {
     const c = { nom: nomCanal, cb: null, filtre: '' };
     return { on(type, opt, cb) { c.cb = cb; c.filtre = opt && opt.filter; canaux.push(c); return this; }, subscribe(f) { setTimeout(() => f && f('SUBSCRIBED'), 20); c.objet = this; return this; }, _c: c };

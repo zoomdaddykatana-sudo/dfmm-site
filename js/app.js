@@ -468,14 +468,19 @@ function erreurA(t) { $('#a-err').textContent = t; return false; }
 // Actions de fiche, réutilisées par l’onglet Demandes (dem = demande d’origine, pre = valeurs pré-remplies)
 /* ----- Demandes des membres ----- */
 /* ----- Matchs ----- */
-function reduireImage(file, max, q) {
+function reduireImage(file, max, q, compression) {
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file), img = new Image();
     img.onload = () => {
       const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
       const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
       cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
-      cv.toBlob(b => b ? res(b) : rej(new Error('conversion impossible')), 'image/jpeg', q);
+      cv.toBlob(b => {
+        if (!b) return rej(new Error('conversion impossible'));
+        if (!compression || b.size <= compression.seuil) return res(b);
+        // Repartir du même canevas pour éviter de recompresser un JPEG déjà dégradé.
+        cv.toBlob(leger => res(leger && leger.size < b.size ? leger : b), 'image/jpeg', compression.qualite);
+      }, 'image/jpeg', q);
     };
     img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image illisible')); };
     img.src = url;
@@ -5411,7 +5416,7 @@ async function chargerBriefing() {
 }
 function rendreBriefing() {
   const z = $('#br-zone'); if (!z) return;
-  if (BR.qui !== diQui()) { BR.liste = null; BR.membres = null; BR.qui = diQui(); brQuitterSalle(); brQuitterVoix(); }
+  if (BR.qui !== diQui()) { BR.liste = null; BR.membres = null; BR.qui = diQui(); brFond = null; brQuitterSalle(); brQuitterVoix(); }
   const tete = '<div class="eq-tete">' + eqTag('Réservé', 'g') + '<h1 class="eq-h1">Salle de briefing</h1><p class="mute">Voix, carte du jeu et dessins en direct, pour les commandants et les briefings de stratégie. Sur invitation de Katana.</p></div>';
   if (!SESSION) { z.innerHTML = tete + '<div class="eq-carte"><p style="margin:0">La salle de briefing est réservée aux membres connectés et invités par Katana.</p><div class="eq-2btn"><a class="btn" href="#compte">Se connecter</a></div></div>'; return; }
   if (/^t\d+$/.test(UI.brSous)) return rendreTraceur(z, Number(UI.brSous.slice(1)));
@@ -5451,7 +5456,7 @@ function rendreBriefing() {
   }).join('') : '<p class="mute">Aucune séance pour le moment.</p>')
     + '<p class="mute small">Fermer une séance efface ses dessins ; ses invités sont gardés si tu la rouvres. Une séance oubliée se ferme seule après <span data-param="briefing_duree_h">' + esc(String(PARAM.briefing_duree_h == null ? 12 : PARAM.briefing_duree_h)) + '</span> heures ; une séance fermée est supprimée 30 jours après.</p>';
   h += eqLbl('Cartes du jeu')
-    + (cartes.length ? '<div class="br-cartes">' + cartes.map(c => '<div class="br-carte-l"><img src="' + esc(brUrlCarte(c.fichier)) + '" alt="" loading="lazy"><b>' + esc(c.nom) + '</b><a class="btn sm" href="#briefing-t' + c.id + '">Tracer les phases</a><button type="button" class="btn sm ghost" data-act="br-carte-sup" data-id="' + c.id + '">Supprimer</button></div>').join('') + '</div>' : '<p class="mute">Aucune carte pour le moment.</p>')
+    + (cartes.length ? '<div class="br-cartes">' + cartes.map(c => '<div class="br-carte-l"><img crossorigin="anonymous" decoding="async" fetchpriority="low" src="' + esc(brUrlCarte(c.fichier)) + '" alt="" loading="lazy"><b>' + esc(c.nom) + '</b><a class="btn sm" href="#briefing-t' + c.id + '">Tracer les phases</a><button type="button" class="btn sm ghost" data-act="br-carte-sup" data-id="' + c.id + '">Supprimer</button></div>').join('') + '</div>' : '<p class="mute">Aucune carte pour le moment.</p>')
     + '<div class="eq-carte"><p class="mute small" style="margin:0">Ouvre la carte tactique en grand dans le jeu, fais une capture d’écran (la plus grande possible), recadre-la sur la carte, puis envoie-la ici. Elle est réduite à 4096 pixels au plus. Les cartes sont visibles par tous les participants.</p>'
     + '<label class="lbl" for="br-cnom">Nom de la carte</label><input id="br-cnom" maxlength="60" placeholder="Ex. : Cyclone">'
     + '<label class="lbl" for="br-cfic">Capture (JPEG ou PNG)</label><input type="file" id="br-cfic" accept="image/jpeg,image/png,image/webp">'
@@ -5476,12 +5481,14 @@ ACTIONS['br-carte-ajout'] = async b => {
   const fin = (m, err) => { b.disabled = false; b.textContent = 'Ajouter la carte'; if (m) toast(m, err); };
   let img, dim;
   try {
-    img = await reduireImage(f[0], 4096, 0.86);
-    dim = await createImageBitmap(img);
+    img = await reduireImage(f[0], 4096, 0.86, { seuil: 2 * 1024 * 1024, qualite: 0.82 });
+    const bitmap = await createImageBitmap(img);
+    dim = { width: bitmap.width, height: bitmap.height };
+    bitmap.close();
   } catch (x) { return fin('Image illisible : choisis une capture JPEG ou PNG.', true); }
   if (img.size > 8388608) return fin('Image trop lourde même réduite (8 Mo au plus).', true);
   const fichier = 'c-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
-  const up = await SB.storage.from('briefing-cartes').upload(fichier, img, { contentType: 'image/jpeg' });
+  const up = await SB.storage.from('briefing-cartes').upload(fichier, img, { contentType: 'image/jpeg', cacheControl: '604800' });
   if (up.error) return fin('Envoi impossible : ' + up.error.message, true);
   const { error } = await SB.rpc('briefing_carte_ajouter', { p_nom: nom, p_fichier: fichier, p_largeur: dim.width, p_hauteur: dim.height });
   if (error) { SB.storage.from('briefing-cartes').remove([fichier]); return fin(erreurRpc(error), true); }
@@ -5495,6 +5502,7 @@ ACTIONS['br-carte-sup'] = b => {
     { label: 'Supprimer', cls: 'danger', onClick: async () => {
       const { data, error } = await SB.rpc('briefing_carte_supprimer', { p_carte: id });
       if (error) { toast(erreurRpc(error), true); return false; }
+      if (brFond && brFond.fichier === c.fichier) brFond = null;
       if (data) SB.storage.from('briefing-cartes').remove([data]);
       BR.liste = null; rendreBriefing(); toast('Carte supprimée.'); return true;
     } }
@@ -5609,6 +5617,7 @@ function brQuitterSalle() {
   if (BR.obs) { BR.obs.disconnect(); BR.obs = null; }
   if (BR.vueT) { clearTimeout(BR.vueT); BR.vueT = null; }
   BR.historique = null; BR.appui = null;
+  BR.img = null; BR.imgFichier = '';
   BR.id = 0; BR.ptrs.clear(); BR.pan = null; BR.pinch = null;
 }
 function brMsg(t) { const m = $('#br-msg'); if (!m) return; m.hidden = !t; m.textContent = t || ''; }
@@ -5638,13 +5647,38 @@ async function brRecharger(premiere) {
   });
   return BR.sProm;
 }
-function brChargerImage(c) {
+// Chaque ajout reçoit un nom unique. Partager uniquement le dernier fond, jamais les données de séance.
+let brFond = null;
+function brLireFond(fichier) {
+  if (brFond && brFond.fichier === fichier) return brFond.promesse;
+  const im = new Image();
+  im.crossOrigin = 'anonymous'; im.decoding = 'async';
+  const promesse = new Promise((resolve, reject) => {
+    im.onload = () => resolve(im);
+    im.onerror = () => reject(new Error('Image de la carte introuvable.'));
+    im.src = brUrlCarte(fichier);
+  });
+  brFond = { fichier, promesse };
+  promesse.catch(() => { if (brFond && brFond.promesse === promesse) brFond = null; });
+  return promesse;
+}
+async function brChargerImage(c) {
   BR.imgFichier = c ? c.fichier : ''; BR.img = null; BR.place = false; brDessiner();
   if (!c) return;
-  const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async';
-  im.onload = () => { if (BR.imgFichier !== c.fichier) return; BR.img = im; brRecadrer(); if (BR.vueHote && BR.suivre && !brHote()) brAppliquerVue(BR.vueHote); brDessiner(); };
-  im.onerror = () => { brMsg('Image de la carte introuvable.'); };
-  im.src = brUrlCarte(c.fichier);
+  const cv = $('#br-cv');
+  let im;
+  try { im = await brLireFond(c.fichier); }
+  catch (e) {
+    if (cv === $('#br-cv') && BR.imgFichier === c.fichier) {
+      BR.imgFichier = ''; // Réessayer à la prochaine synchronisation.
+      brMsg('Image de la carte introuvable.');
+    }
+    return;
+  }
+  if (cv !== $('#br-cv') || BR.imgFichier !== c.fichier) return;
+  BR.img = im; brRecadrer();
+  if (BR.vueHote && BR.suivre && !brHote()) brAppliquerVue(BR.vueHote);
+  brDessiner();
 }
 function brAppliquer(r) {
   if (!r || r.seance_id !== BR.id || !BR.s) return;
@@ -6005,17 +6039,29 @@ function brExporter() {
 const BRC_ZONES = { verte: ['Zone verte', '#35D66F', 'rgba(53,214,111,.16)'], rouge: ['Zone rouge', '#E53935', 'rgba(229,57,53,.16)'],
   grise: ['Zone grise (les deux camps)', '#C9CED6', 'rgba(201,206,214,.10)'], objectif: ['Zone d’objectif', '#FFFFFF', 'rgba(255,255,255,.20)'] };
 const BRC_REPERES = Object.assign({ lettre: 'Lettre (A, D1…)' }, BR_ICONES);
+// Les contours fermés ne changent pas au zoom. Un nouveau tableau de points crée un nouveau tracé.
+const brcContours = new WeakMap();
+function brcContour(points, W, H) {
+  const ancien = brcContours.get(points);
+  if (ancien && ancien.W === W && ancien.H === H) return ancien.trace;
+  const trace = new Path2D();
+  trace.moveTo(points[0][0] * W, points[0][1] * H);
+  for (let i = 1; i < points.length; i++) trace.lineTo(points[i][0] * W, points[i][1] * H);
+  trace.closePath();
+  brcContours.set(points, { W, H, trace });
+  return trace;
+}
 function brcPeindre(x, d, W, H, k) {
   if (!d) return;
   const Z = (d.z || []).slice().sort((a, b) => (a.t === 'objectif') - (b.t === 'objectif'));
   Z.forEach(z => {
-    const P = (z.p || []).map(q => [q[0] * W, q[1] * H]); if (P.length < 3) return;
+    if (!z.p || z.p.length < 3) return;
+    const trace = brcContour(z.p, W, H);
     const st = BRC_ZONES[z.t] || BRC_ZONES.grise;
-    x.save(); x.beginPath(); x.moveTo(P[0][0], P[0][1]); P.slice(1).forEach(q => x.lineTo(q[0], q[1])); x.closePath();
-    x.fillStyle = st[2]; x.fill();
+    x.save(); x.fillStyle = st[2]; x.fill(trace);
     x.strokeStyle = st[1]; x.lineWidth = (z.t === 'objectif' ? 2.5 : 2) / k; x.lineJoin = 'round';
     if (z.t === 'grise') x.setLineDash([7 / k, 5 / k]);
-    x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 2; x.stroke(); x.restore();
+    x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 2; x.stroke(trace); x.restore();
   });
   (d.m || []).forEach(m => brcRepere(x, m, m.x * W, m.y * H, k));
 }
@@ -6068,13 +6114,13 @@ async function rendreTraceur(z, carteId) {
   cv.addEventListener('dblclick', () => { if (TQ.outil === 'zone') tqFermerZone(); });
   if (TQ.obs) TQ.obs.disconnect();
   TQ.obs = new ResizeObserver(() => tqTaille()); TQ.obs.observe($('#tq-scene'));
-  const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async';
-  im.onload = () => { if (!TQ.carte || TQ.carte.id !== carteId) return; TQ.img = im; tqTaille(); };
-  im.onerror = () => tqMsg('Image de la carte introuvable.');
-  im.src = brUrlCarte(c.fichier);
+  brLireFond(c.fichier).then(im => {
+    if (cv !== $('#tq-cv')) return;
+    TQ.img = im; tqTaille();
+  }, () => { if (cv === $('#tq-cv')) tqMsg('Image de la carte introuvable.'); });
   tqBarre(); tqTaille();
   const { data, error } = await SB.rpc('briefing_calques', { p_carte: carteId });
-  if (!TQ.carte || TQ.carte.id !== carteId) return;
+  if (cv !== $('#tq-cv')) return;
   if (error) { tqMsg(erreurRpc(error)); return; }
   TQ.calques = data || [];
   if (TQ.calques.length) tqOuvrir(TQ.calques[0].id); else { TQ.ordre = 1; tqBarre(); }
