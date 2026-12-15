@@ -5386,8 +5386,16 @@ const BR = { liste: null, err: '', prom: null, qui: '', id: 0, s: null, sProm: n
   membres: null, lk: null, voix: '', voixSeance: 0, voixTitre: '', parle: false, micro: false, actifs: new Set() };
 const BR_COULEURS = ['#E53935', '#FFFFFF', '#FFC107', '#35D66F', '#2F80ED', '#B06CFF', '#FF7A1A', '#111111'];
 const BR_ICONES = { objectif: 'Objectif', attaque: 'Attaque', defense: 'Défense', ennemi: 'Ennemi', danger: 'Danger', tireur: 'Tireur', vehicule: 'Véhicule', soin: 'Soin', apparition: 'Apparition' };
-const BR_OUTILS = [['main', '✋', 'Déplacer et zoomer'], ['stylo', '✎', 'Stylo'], ['route', '↗', 'Itinéraire : touche les points, puis « Terminer »'],
-  ['cercle', '◎', 'Cercle : appuie au centre puis tire'], ['icone', '📍', 'Icône'], ['texte', 'T', 'Texte'], ['gomme', '⌫', 'Gomme : touche un dessin']];
+// Tracés des commandes de la carte, sur une grille de 24 unités.
+function brPicto(d) {
+  return '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
+}
+const BR_STYLO = brPicto('M3 21l1-5L17 3l4 4L8 20ZM14 6l4 4');
+const BR_MAIN = brPicto('M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3');
+const BR_POINT = brPicto('M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z');
+const BR_GOMME = brPicto('M7 20l-5-5L14 3l7 7-10 10ZM7 10l7 7M10 20h12');
+const BR_OUTILS = [['main', BR_MAIN, 'Déplacer et zoomer'], ['stylo', BR_STYLO, 'Stylo'], ['route', brPicto('M7 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM7 18h10a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h14m-3-3 3 3-3 3'), 'Itinéraire : touche les points, puis « Terminer »'],
+  ['cercle', brPicto('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM11 12h2'), 'Cercle : appuie au centre puis tire'], ['icone', BR_POINT, 'Icône'], ['texte', brPicto('M4 8V4h16v4M12 4v16M8 20h8'), 'Texte'], ['gomme', BR_GOMME, 'Gomme : touche un dessin']];
 const LK_SRC = 'https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.js';
 const LK_SRI = 'sha384-g+JnYDMRw2v8aUuqGfwPsYxX6Zm+G0OyBebeLZJV60vNdvpbiNvrywpMOVpM5j0b';
 const brUrlCarte = f => SB.storage.from('briefing-cartes').getPublicUrl(f).data.publicUrl;
@@ -5560,13 +5568,13 @@ function brEntrer(z, id) {
     + '<div class="eq-ligne"><h1 class="eq-h1" style="margin:0" id="br-t">Séance</h1><span id="br-role"></span><button type="button" class="btn" id="br-plein">Plein écran</button></div>'
     + '<button type="button" class="br-sortie">← Retour</button>'
     + '<div class="br-espace"><div class="br-commandes"><div class="br-historique">'
-    + '<button type="button" data-act="br-annuler" aria-label="Annuler" title="Annuler">↶</button>'
-    + '<button type="button" data-act="br-retablir" aria-label="Rétablir" title="Rétablir" disabled>↷</button></div>'
+    + '<button type="button" data-act="br-annuler" aria-label="Annuler" title="Annuler">' + brPicto('M9 4L3 10l6 6M3 10h11a7 7 0 0 1 7 7v2') + '</button>'
+    + '<button type="button" data-act="br-retablir" aria-label="Rétablir" title="Rétablir" disabled>' + brPicto('M15 4l6 6-6 6M21 10H10a7 7 0 0 0-7 7v2') + '</button></div>'
     + '<div id="br-voix" class="br-voix"></div></div>'
     + '<label class="br-menu"><input type="checkbox" aria-controls="br-panneau"><span>Outils</span></label>'
     + '<div id="br-panneau"><div id="br-outils" class="br-outils"></div></div>'
     + '<div class="br-scene" id="br-scene"><canvas id="br-cv" aria-label="Carte partagée"></canvas>'
-    + '<div class="br-zoom"><button type="button" data-act="br-zoom" data-k="1.4" aria-label="Zoomer">+</button><button type="button" data-act="br-zoom" data-k="0.7" aria-label="Dézoomer">−</button><button type="button" data-act="br-recadrer" aria-label="Revenir à la vue de départ">⟲</button></div>'
+    + '<div class="br-zoom"><button type="button" data-act="br-zoom" data-k="1.4" aria-label="Zoomer">+</button><button type="button" data-act="br-zoom" data-k="0.7" aria-label="Dézoomer">−</button><button type="button" data-act="br-recadrer" aria-label="Revenir à la vue de départ">' + brPicto('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6M9 12h6M12 9v6') + '</button></div>'
     + '<div id="br-suivre" class="br-suivre"></div><div id="br-msg" class="br-msg" hidden></div></div></div>'
     + '<p class="mute small">Cartes : captures du jeu Delta Force, © son éditeur · DFMM est un projet de fans non officiel. Les dessins sont vus par tous les participants et effacés à la fermeture de la séance. La voix n’est pas enregistrée.</p></div>';
   const salle = z.querySelector('.br-direct');
@@ -5881,20 +5889,20 @@ function brMajOutils() {
   if (!BR.s) { z.innerHTML = ''; return; }
   let h = '';
   if (brHote()) {
-    h += '<div class="br-ligne"><label class="small" for="br-carte-s">Carte</label><select id="br-carte-s"><option value="">—</option>' + (BR.s.cartes || []).map(c => '<option value="' + c.id + '"' + (BR.s.carte && BR.s.carte.id === c.id ? ' selected' : '') + '>' + esc(c.nom) + '</option>').join('') + '</select>'
+    h += '<div class="br-ligne br-hote"><label class="small" for="br-carte-s">Carte</label><select id="br-carte-s"><option value="">—</option>' + (BR.s.cartes || []).map(c => '<option value="' + c.id + '"' + (BR.s.carte && BR.s.carte.id === c.id ? ' selected' : '') + '>' + esc(c.nom) + '</option>').join('') + '</select>'
       + ((BR.s.calques || []).length ? '<label class="small" for="br-phase-s">Phase</label><select id="br-phase-s"><option value="">Aucune</option>' + BR.s.calques.map(k => '<option value="' + k.id + '"' + (BR.s.calque && BR.s.calque.id === k.id ? ' selected' : '') + '>' + esc(k.nom) + '</option>').join('') + '</select>' : '')
-      + '<button type="button" class="btn sm ' + (BR.meSuivent ? '' : 'ghost') + '" data-act="br-me-suivent" aria-pressed="' + BR.meSuivent + '">' + (BR.meSuivent ? '👁 Tout le monde me suit' : '👁 Chacun regarde librement') + '</button>'
-      + '<button type="button" class="btn sm ' + (BR.s.dessin_invites ? '' : 'ghost') + '" data-act="br-dessin-invites" aria-pressed="' + BR.s.dessin_invites + '">' + (BR.s.dessin_invites ? '✎ Les invités dessinent' : '✎ Toi seul dessines') + '</button>'
+      + '<button type="button" class="btn sm ' + (BR.meSuivent ? '' : 'ghost') + '" data-act="br-me-suivent" aria-pressed="' + BR.meSuivent + '">' + brPicto('M2 12Q12-3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z') + (BR.meSuivent ? 'Tout le monde me suit' : 'Chacun regarde librement') + '</button>'
+      + '<button type="button" class="btn sm ' + (BR.s.dessin_invites ? '' : 'ghost') + '" data-act="br-dessin-invites" aria-pressed="' + BR.s.dessin_invites + '">' + BR_STYLO + (BR.s.dessin_invites ? 'Les invités dessinent' : 'Toi seul dessines') + '</button>'
       + '<button type="button" class="btn sm ghost" data-act="br-vider">Tout effacer</button><button type="button" class="btn sm ghost" data-act="br-image">Enregistrer l’image</button>'
       + '<button type="button" class="btn sm ghost" data-act="br-invites" data-id="' + BR.id + '">Invités</button></div>';
   }
   if (brPeutDessiner()) {
     h += '<div class="br-ligne" role="toolbar" aria-label="Outils de dessin">' + BR_OUTILS.map(([k, ic, t]) => '<button type="button" class="br-o' + (BR.outil === k ? ' on' : '') + '" data-act="br-outil" data-o="' + k + '" title="' + esc(t) + '" aria-label="' + esc(t) + '" aria-pressed="' + (BR.outil === k) + '">' + ic + '</button>').join('')
-      + '<span class="br-sep"></span>' + BR_COULEURS.map(c => '<button type="button" class="br-c' + (BR.couleur === c ? ' on' : '') + '" data-act="br-couleur" data-c="' + c + '" style="background:' + c + '" aria-label="Couleur ' + c + '"></button>').join('')
+      + '<span class="br-sep"></span>' + BR_COULEURS.map(c => '<button type="button" class="br-c' + (BR.couleur === c ? ' on' : '') + '" aria-pressed="' + (BR.couleur === c) + '" data-act="br-couleur" data-c="' + c + '" style="background:' + c + '" aria-label="Couleur ' + c + '"></button>').join('')
       + '<label class="br-ep small">Épaisseur <input type="range" id="br-ep" min="2" max="12" step="1" value="' + BR.ep + '"></label>'
       + '<button type="button" class="btn sm ghost" data-act="br-annuler">Annuler</button>'
       + '<button type="button" class="btn sm ghost" data-act="br-retablir">Rétablir</button></div>';
-    if (BR.outil === 'icone') h += '<div class="br-ligne">' + Object.keys(BR_ICONES).map(k => '<button type="button" class="br-i' + (BR.icone === k ? ' on' : '') + '" data-act="br-icone" data-i="' + k + '" title="' + esc(BR_ICONES[k]) + '"><canvas width="30" height="30" data-ico="' + k + '"></canvas><span>' + esc(BR_ICONES[k]) + '</span></button>').join('') + '</div>';
+    if (BR.outil === 'icone') h += '<div class="br-ligne">' + Object.keys(BR_ICONES).map(k => '<button type="button" class="br-i' + (BR.icone === k ? ' on' : '') + '" aria-pressed="' + (BR.icone === k) + '" data-act="br-icone" data-i="' + k + '" title="' + esc(BR_ICONES[k]) + '"><canvas width="90" height="90" aria-hidden="true" data-ico="' + k + '"></canvas><span>' + esc(BR_ICONES[k]) + '</span></button>').join('') + '</div>';
     if (BR.route) h += '<div class="br-ligne"><span class="small">' + BR.route.p.length + ' point' + (BR.route.p.length > 1 ? 's' : '') + ' placé' + (BR.route.p.length > 1 ? 's' : '') + '</span><button type="button" class="btn sm" data-act="br-route-fin">Terminer l’itinéraire</button><button type="button" class="btn sm ghost" data-act="br-route-annuler">Annuler l’itinéraire</button></div>';
   } else if (BR.s.role === 'parle' && !BR.s.dessin_invites) h += '<p class="mute small" style="margin:0">Katana a retiré le droit de dessiner pour le moment : tu peux zoomer et regarder.</p>';
   else if (BR.s.role === 'ecoute') h += '<p class="mute small" style="margin:0">Spectateur : tu vois la carte et les dessins en direct, et tu entends la voix.</p>';
@@ -5903,7 +5911,7 @@ function brMajOutils() {
   const ep = $('#br-ep'); if (ep) ep.addEventListener('input', () => { BR.ep = Number(ep.value) || 4; });
   const cs = $('#br-carte-s'); if (cs) cs.addEventListener('change', () => { if (cs.value) brEnvoyer('carte', { carte_id: Number(cs.value) }); });
   brMajPhase();
-  $$('#br-outils canvas[data-ico]').forEach(c => { const x = c.getContext('2d'); brIcone(x, c.dataset.ico, 15, 15, 26, BR.couleur); });
+  $$('#br-outils canvas[data-ico]').forEach(c => { const x = c.getContext('2d'); brIcone(x, c.dataset.ico, 45, 45, 81, BR.couleur); });
 }
 
 // ----- Dessin de la carte et des traits -----
@@ -5952,22 +5960,28 @@ function brTracer(x, d, W, H, k) {
   x.restore();
 }
 // Icônes originales DFMM (formes simples), dessinées dans un disque de la couleur choisie.
+// Même insigne dans les deux palettes, sur la carte et dans l’image exportée.
+const BR_INSIGNE = new Path2D('M-10-14H10L14-10V10L10 14H-10L-14 10V-10Z');
+const BR_SYMBOLES = {
+  objectif: 'M-7 9V-9H-5V-8H9L5-3 9 2H-5V9Z',
+  attaque: 'M-8-4L0-10 8-4V1L0-5-8 1ZM-8 4L0-2 8 4V9L0 3-8 9Z',
+  defense: 'M0-10L9-7 8 2Q7 6 0 10Q-7 6-8 2L-9-7ZM0-7V7Q5 4 5 1L6-5Z',
+  ennemi: 'M0-11L11 0 0 11-11 0ZM0-7L-7 0 0 7 7 0ZM0-3L3 0 0 3-3 0Z',
+  danger: 'M0-10L11 9H-11ZM-1.5-3L-1 3H1L1.5-3ZM-1.2 4.5V7H1.2V4.5Z',
+  tireur: 'M9 0A9 9 0 1 1-9 0A9 9 0 1 1 9 0ZM7 0A7 7 0 1 0-7 0A7 7 0 1 0 7 0ZM-1-7H1V-4H-1ZM-1 7H1V4H-1ZM-7-1H-4V1H-7ZM4-1H7V1H4ZM-1-1H1V1H-1Z',
+  vehicule: 'M-10-5H-1L3-2 10 0V4H8A3.5 3.5 0 0 0 1 4H-2A3.5 3.5 0 0 0-9 4H-10ZM-5-3V-1H0L-2-3ZM-3 4A2.5 2.5 0 1 1-8 4A2.5 2.5 0 1 1-3 4ZM7 4A2.5 2.5 0 1 1 2 4A2.5 2.5 0 1 1 7 4Z',
+  soin: 'M-3-9H3V-3H9V3H3V9H-3V3H-9V-3H-3Z',
+  apparition: 'M-10 0A10 10 0 0 1 10 0Q5-3 0 0Q-5-3-10 0ZM-9 1L-6 1-1 7V1H1V7L6 1H9L2 9V11H-2V9Z'
+};
+const BR_FORMES = new Map(Object.entries(BR_SYMBOLES).map(([nom, d]) => [nom, new Path2D(d)]));
 function brIcone(x, i, cx, cy, t, c) {
-  const r = t / 2, w = t / 14;
-  x.save(); x.translate(cx, cy);
-  x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.fillStyle = c; x.fill(); x.lineWidth = w; x.strokeStyle = c === '#FFFFFF' ? '#111111' : '#FFFFFF'; x.stroke();
-  const fg = c === '#FFFFFF' || c === '#FFC107' || c === '#35D66F' ? '#111111' : '#FFFFFF';
-  x.strokeStyle = fg; x.fillStyle = fg; x.lineWidth = w * 1.4; x.lineCap = 'round'; x.lineJoin = 'round';
-  const s = r * 0.55; x.beginPath();
-  if (i === 'objectif') { x.moveTo(-s * 0.6, s); x.lineTo(-s * 0.6, -s); x.lineTo(s, -s * 0.5); x.lineTo(-s * 0.6, 0); x.stroke(); }
-  else if (i === 'attaque') { x.moveTo(-s, s * 0.6); x.lineTo(0, -s * 0.6); x.lineTo(s, s * 0.6); x.stroke(); x.beginPath(); x.moveTo(-s * 0.6, s); x.lineTo(0, 0); x.lineTo(s * 0.6, s); x.stroke(); }
-  else if (i === 'defense') { x.moveTo(0, -s); x.lineTo(s, -s * 0.55); x.lineTo(s * 0.8, s * 0.35); x.lineTo(0, s); x.lineTo(-s * 0.8, s * 0.35); x.lineTo(-s, -s * 0.55); x.closePath(); x.stroke(); }
-  else if (i === 'ennemi') { x.moveTo(-s, -s); x.lineTo(s, s); x.moveTo(s, -s); x.lineTo(-s, s); x.stroke(); }
-  else if (i === 'danger') { x.moveTo(0, -s); x.lineTo(s, s * 0.85); x.lineTo(-s, s * 0.85); x.closePath(); x.stroke(); x.beginPath(); x.moveTo(0, -s * 0.3); x.lineTo(0, s * 0.3); x.stroke(); x.beginPath(); x.arc(0, s * 0.6, w * 0.9, 0, 7); x.fill(); }
-  else if (i === 'tireur') { x.arc(0, 0, s * 0.75, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.moveTo(0, -s * 1.15); x.lineTo(0, s * 1.15); x.moveTo(-s * 1.15, 0); x.lineTo(s * 1.15, 0); x.stroke(); }
-  else if (i === 'vehicule') { x.rect(-s, -s * 0.45, s * 2, s * 0.9); x.stroke(); x.beginPath(); x.arc(-s * 0.5, s * 0.6, w * 1.3, 0, 7); x.arc(s * 0.5, s * 0.6, w * 1.3, 0, 7); x.fill(); x.beginPath(); x.moveTo(0, -s * 0.45); x.lineTo(s * 0.4, -s); x.stroke(); }
-  else if (i === 'soin') { x.moveTo(0, -s); x.lineTo(0, s); x.moveTo(-s, 0); x.lineTo(s, 0); x.lineWidth = w * 2.4; x.stroke(); }
-  else { x.arc(0, 0, s * 0.45, 0, Math.PI * 2); x.fill(); x.beginPath(); x.arc(0, 0, s, 0, Math.PI * 2); x.stroke(); }
+  x.save(); x.translate(cx, cy); x.scale(t / 30, t / 30);
+  x.lineJoin = 'round';
+  x.strokeStyle = '#080d11'; x.lineWidth = 4; x.stroke(BR_INSIGNE);
+  x.fillStyle = c; x.fill(BR_INSIGNE);
+  x.strokeStyle = '#fff'; x.lineWidth = 1.4; x.stroke(BR_INSIGNE);
+  x.fillStyle = ['#111111', '#E53935', '#2F80ED'].includes(c) ? '#fff' : '#080d11';
+  x.fill(BR_FORMES.get(i) || BR_FORMES.get('apparition'), 'evenodd');
   x.restore();
 }
 // Image de la carte annotée, enregistrée sur l'appareil de l'hôte (rien n'est gardé sur le site).
@@ -6025,8 +6039,8 @@ function brMajPhase() {
 // ----- Traceur des phases (Katana) : adresse #briefing-t<n° de carte> -----
 const TQ = { carte: null, calques: [], id: null, nom: '', ordre: 1, z: [], m: [], hist: [], modif: false, outil: 'main', zt: 'verte', zn: '', enCours: null,
   mt: 'lettre', mc: '#FFFFFF', mn: 'A', ref: null, refOp: 0.5, img: null, v: { s: 1, tx: 0, ty: 0 }, place: false, ptrs: new Map(), pan: null, pinch: null, obs: null, raf: 0, err: '' };
-const TQ_OUTILS = [['main', '✋', 'Déplacer et zoomer'], ['zone', '⬠', 'Zone : touche chaque coin de la frontière, puis « Fermer la zone »'], ['repere', '📍', 'Repère : touche l’endroit'],
-  ['gomme', '⌫', 'Gomme : touche un repère ou une zone'], ['ajuster', '⤧', 'Ajuster la capture : la faire glisser et la mettre à l’échelle']];
+const TQ_OUTILS = [['main', BR_MAIN, 'Déplacer et zoomer'], ['zone', brPicto('M4 7l10-4 7 8-4 10-14-3ZM3 6h2v2H3ZM16 20h2v2h-2Z'), 'Zone : touche chaque coin de la frontière, puis « Fermer la zone »'], ['repere', BR_POINT, 'Repère : touche l’endroit'],
+  ['gomme', BR_GOMME, 'Gomme : touche un repère ou une zone'], ['ajuster', brPicto('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6M8 8h8v8H8Z'), 'Ajuster la capture : la faire glisser et la mettre à l’échelle']];
 async function rendreTraceur(z, carteId) {
   brQuitterSalle();
   if (!BR.liste || !BR.liste.admin) {
@@ -6105,8 +6119,8 @@ function tqBarre() {
       : '<span class="small mute">Touche le premier coin de la frontière, puis les suivants dans l’ordre. Touche le premier point (ou « Fermer la zone ») pour finir.</span>') + '</div>';
   }
   if (TQ.outil === 'repere') {
-    h += '<div class="br-ligne">' + Object.keys(BRC_REPERES).map(k => '<button type="button" class="br-i' + (TQ.mt === k ? ' on' : '') + '" data-act="tq-mt" data-t="' + k + '" title="' + esc(BRC_REPERES[k]) + '">' + (k === 'lettre' ? '<b style="font-size:14px">A</b>' : '<canvas width="30" height="30" data-ico="' + k + '"></canvas>') + '<span>' + esc(BRC_REPERES[k]) + '</span></button>').join('') + '</div>'
-      + '<div class="br-ligne">' + BR_COULEURS.map(c => '<button type="button" class="br-c' + (TQ.mc === c ? ' on' : '') + '" data-act="tq-mc" data-c="' + c + '" style="background:' + c + '" aria-label="Couleur ' + c + '"></button>').join('')
+    h += '<div class="br-ligne">' + Object.keys(BRC_REPERES).map(k => '<button type="button" class="br-i' + (TQ.mt === k ? ' on' : '') + '" aria-pressed="' + (TQ.mt === k) + '" data-act="tq-mt" data-t="' + k + '" title="' + esc(BRC_REPERES[k]) + '">' + (k === 'lettre' ? '<b style="font-size:14px">A</b>' : '<canvas width="90" height="90" aria-hidden="true" data-ico="' + k + '"></canvas>') + '<span>' + esc(BRC_REPERES[k]) + '</span></button>').join('') + '</div>'
+      + '<div class="br-ligne">' + BR_COULEURS.map(c => '<button type="button" class="br-c' + (TQ.mc === c ? ' on' : '') + '" aria-pressed="' + (TQ.mc === c) + '" data-act="tq-mc" data-c="' + c + '" style="background:' + c + '" aria-label="Couleur ' + c + '"></button>').join('')
       + (TQ.mt === 'lettre' ? '<label class="small" for="tq-mn">Texte</label><input id="tq-mn" maxlength="12" style="width:90px" value="' + esc(TQ.mn) + '">' : '') + '</div>';
   }
   z.innerHTML = h;
@@ -6116,7 +6130,7 @@ function tqBarre() {
   const op = $('#tq-op'); if (op) op.addEventListener('input', () => { TQ.refOp = Number(op.value) / 100; tqDessiner(); });
   const mn = $('#tq-mn'); if (mn) mn.addEventListener('input', () => { TQ.mn = mn.value.trim(); });
   const rf = $('#tq-ref'); if (rf) rf.addEventListener('change', () => { if (rf.files && rf.files[0]) tqPoserRef(rf.files[0]); });
-  $$('#tq-barre canvas[data-ico]').forEach(c => brIcone(c.getContext('2d'), c.dataset.ico, 15, 15, 26, TQ.mc));
+  $$('#tq-barre canvas[data-ico]').forEach(c => brIcone(c.getContext('2d'), c.dataset.ico, 45, 45, 81, TQ.mc));
 }
 // Le bouton « Enregistrer » montre s'il reste des changements (sans redessiner toute la barre pendant la saisie).
 function tqModifie(snap) {
