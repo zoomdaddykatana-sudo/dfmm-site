@@ -568,6 +568,9 @@ label[for=br-inv-q]{display:block;font-weight:600;margin:14px 0 6px}
 .br-zoom button{width:40px;height:40px;font-size:20px;background:rgba(15,21,19,.92);color:#fff;border:1px solid var(--line2);cursor:pointer}
 .br-suivre{position:absolute;left:8px;bottom:8px}
 .br-msg{position:absolute;left:8px;right:56px;top:8px;background:rgba(229,57,53,.92);color:#fff;padding:8px 10px;font-size:14px}
+.br-veh{margin-top:8px;padding:10px 12px;border:1px solid var(--line,#2a2f2c);border-left:3px solid #E53935;background:rgba(255,255,255,.03)}
+.br-veh-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 16px;margin-top:6px}
+.br-veh-l{margin:2px 0;padding-left:18px}
 #br-panneau{display:flex;flex-direction:column;gap:10px}
 .br-menu,.br-historique,.br-mic{display:none}
 .br-sortie{display:none}
@@ -595,7 +598,7 @@ label[for=br-inv-q]{display:block;font-weight:600;margin:14px 0 6px}
 body:has([data-view="briefing"]:not([hidden]) .br-direct.br-plein){
   overflow:hidden;
   & .top,
-  .br-direct>p,.br-direct>.eq-ligne,.br-direct>.cm-retour,
+  .br-direct>p,.br-direct>.eq-ligne,.br-direct>.cm-retour,.br-direct>#br-veh,
   #br-scene [data-act="br-zoom"],#br-outils [data-act="br-annuler"],#br-outils [data-act="br-retablir"],
   #br-voix>:not(.br-ligne),#br-voix .br-ligne>:not([data-act="br-micro"]),#br-voix button span{display:none}
   .br-direct{position:fixed;inset:0;z-index:46;background:#0B100E}

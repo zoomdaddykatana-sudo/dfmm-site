@@ -706,6 +706,75 @@ srv.listen(PORT, async () => {
     await etape('Recherche rapide : « briefing » trouve la salle', async () => {
       await p.keyboard.press('Control+k'); await p.waitForTimeout(200); await p.fill('#cherche-q', 'briefing'); await p.waitForTimeout(300);
       contient(await p.textContent('#cherche-res'), ['Salle de briefing']);
+      await p.keyboard.press('Escape');
+    });
+    // ---------- Phases reprises de TacForce Hub (migration 0048) ----------
+    await aller(p, '#briefing-t' + carteId);
+    await etape('Traceur : pas de bouton TacForce Hub sur une carte envoyée par Katana', async () => {
+      contient(await zone(p), ['Tracer les phases — Cyclone']);
+      if (await visible(p, 'button[data-act="tq-tfh"]')) throw new Error('bouton visible sur une carte c-');
+    });
+    await aller(p, '#briefing');
+    let tfhId;
+    await etape('TacForce Hub : « Créer les phases » fait les phases A à C de Cracked (zones, repères, véhicules)', async () => {
+      await p.selectOption('#br-tfh', 'cracked');
+      await clic(p, 'button[data-act="br-carte-tfh"]'); await p.waitForTimeout(2500);
+      tfhId = await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes.find(c => c.nom === 'Cracked').id);
+      // Une phase « Phase B » déjà tracée à la main doit être gardée telle quelle.
+      await p.evaluate(id => { window.FAUSSE_BASE.briefing_calques.push({ id: 900, carte_id: id, nom: 'Phase B', ordre: 2, donnees: { z: [], m: [] } }); }, tfhId);
+      await aller(p, '#briefing-t' + tfhId); await p.waitForTimeout(800);
+      await clic(p, 'button[data-act="tq-tfh"]');
+      contient(await p.textContent('#modal-b'), ['Une phase par secteur', 'gardées telles quelles']);
+      await bouton(p, 'Créer les phases'); await p.waitForTimeout(1200);
+      const k = await p.evaluate(id => window.FAUSSE_BASE.briefing_calques.filter(x => x.carte_id === id).sort((a, b) => a.ordre - b.ordre).map(x => ({ nom: x.nom, src: x.donnees.src || '', z: x.donnees.z.length, m: x.donnees.m.length, v: (x.donnees.v || []).length, t: x.donnees.m.map(m => m.t + (m.i || '')).join() })), tfhId);
+      if (k.map(x => x.nom).join() !== 'Phase A,Phase B,Phase C') throw new Error(JSON.stringify(k));
+      const B = k.find(x => x.nom === 'Phase B'); if (B.src || B.z) throw new Error('phase B écrasée');
+      const A = k.find(x => x.nom === 'Phase A'), C = k.find(x => x.nom === 'Phase C');
+      if (A.src !== 'tfh' || A.z !== 4 || A.m !== 5 || C.z !== 5 || C.m !== 7) throw new Error(JSON.stringify(k));
+      if (/ammo|q_gddyx|q_zjbjz/.test(A.t + C.t)) throw new Error('caisses ou ravitaillement repris');
+      contient(await p.textContent('#toast'), ['2 phases créées', 'gardée : Phase B']);
+      if ((await p.inputValue('#tq-nom')) !== 'Phase A') throw new Error('phase ouverte : ' + (await p.inputValue('#tq-nom')));
+      contient(await p.textContent('#tq-veh'), ['Véhicules disponibles — Phase A', 'Aucun véhicule à déployer', 'TacForce Hub', 'repris avec leur accord']);
+      if (!(await p.$('#tq-veh a[href="https://tacforcehub.com/"]'))) throw new Error('lien TacForce Hub');
+      contient(await zone(p), ['4 zones · 5 repères']);
+      await cap(p, 'briefing-20-tfh-phase-a');
+    });
+    await etape('TacForce Hub : icônes dessinées, retouche à la main, véhicules gardés à l’enregistrement', async () => {
+      const charges = await p.evaluate(() => fetch('cartes/tacforcehub/icons/q_jd_a.png').then(r => r.ok));
+      if (!charges) throw new Error('icône introuvable');
+      const idC = await p.evaluate(id => String(window.FAUSSE_BASE.briefing_calques.find(x => x.carte_id === id && x.nom === 'Phase C').id), tfhId);
+      await p.selectOption('#tq-phase', idC); await p.waitForTimeout(300);
+      contient(await p.textContent('#tq-veh'), ['Véhicules disponibles — Phase C']);
+      const idBtfh = await p.evaluate(id => String(window.FAUSSE_BASE.briefing_calques.find(x => x.carte_id === id && x.nom === 'Phase A').id), tfhId);
+      await p.selectOption('#tq-phase', idBtfh); await p.waitForTimeout(300);
+      // Phase B de Cracked (secteur 2) a des véhicules : on la recrée sous un autre nom pour la vérifier.
+      await p.evaluate(id => { window.FAUSSE_BASE.briefing_calques = window.FAUSSE_BASE.briefing_calques.filter(x => x.id !== 900); }, tfhId);
+      await aller(p, '#briefing'); await aller(p, '#briefing-t' + tfhId); await p.waitForTimeout(800);
+      await clic(p, 'button[data-act="tq-tfh"]'); await bouton(p, 'Créer les phases'); await p.waitForTimeout(1000);
+      contient(await p.textContent('#toast'), ['1 phase créée']);
+      if ((await p.inputValue('#tq-nom')) !== 'Phase B') throw new Error('phase ouverte : ' + (await p.inputValue('#tq-nom')));
+      contient(await p.textContent('#tq-veh'), ['Attaque', 'M1A4 Battle Tank', 'réapparition 120 s', 'Défense', 'LAV-G1 IFV', 'réapparition 90 s']);
+      await clic(p, 'button[data-act="tq-outil"][data-o="gomme"]');
+      await clic(p, 'button[data-act="tq-recadrer"]');
+      const m0 = await p.evaluate(id => { const k = window.FAUSSE_BASE.briefing_calques.find(x => x.carte_id === id && x.nom === 'Phase B'); return [k.donnees.m[0].x, k.donnees.m[0].y]; }, tfhId);
+      // La fausse base remplace l'image par une carte d'essai de 800 × 600, centrée dans la scène.
+      const R = await tqScene(), k = Math.min(R.w / 800, R.h / 600);
+      await p.mouse.click(R.x + (R.w - 800 * k) / 2 + m0[0] * 800 * k, R.y + (R.h - 600 * k) / 2 + m0[1] * 600 * k); await p.waitForTimeout(200);
+      contient(await zone(p), ['6 repères']);
+      await clic(p, 'button[data-act="tq-enregistrer"]'); await p.waitForTimeout(400);
+      const d = await p.evaluate(id => window.FAUSSE_BASE.briefing_calques.find(x => x.carte_id === id && x.nom === 'Phase B').donnees, tfhId);
+      if (d.m.length !== 6 || d.src !== 'tfh' || (d.v || []).length !== 2) throw new Error(JSON.stringify({ m: d.m.length, src: d.src, v: d.v }));
+      await cap(p, 'briefing-21-tfh-retouche');
+    });
+    await etape('Séance : les véhicules de la phase affichée sont vus, avec le nom de TacForce Hub', async () => {
+      await p.evaluate(id => { const s = window.FAUSSE_BASE.briefing_seances[0], k = window.FAUSSE_BASE.briefing_calques.find(x => x.carte_id === id && x.nom === 'Phase B'); s.statut = 'ouverte'; s.carte_id = id; s.calque_id = k.id; }, tfhId);
+      await aller(p, '#briefing-1'); await p.waitForTimeout(1500);
+      contient(await p.textContent('#br-veh'), ['Véhicules disponibles — Phase B', 'M1A4 Battle Tank', 'LAV-G1 IFV', 'TacForce Hub', 'repris avec leur accord']);
+      contient(await p.textContent('#br-credit'), ['TacForce Hub']);
+      await cap(p, 'briefing-22-tfh-seance');
+      await p.evaluate(() => { const s = window.FAUSSE_BASE.briefing_seances[0]; s.calque_id = null; });
+      await aller(p, '#briefing'); await aller(p, '#briefing-1'); await p.waitForTimeout(800);
+      if ((await p.textContent('#br-veh')).trim()) throw new Error('véhicules affichés sans phase');
     });
     await fermer(c, p);
   } catch (e) { echecs++; console.log('ARRÊT : ' + e.message); }
