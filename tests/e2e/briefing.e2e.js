@@ -234,6 +234,11 @@ srv.listen(PORT, async () => {
       const V = await p.evaluate(() => window.FAUX_VOIX);
       if (!V.connecte || !V.micro || V.appels.indexOf('connect:wss://essai.livekit.cloud') < 0) throw new Error(JSON.stringify(V));
       contient(await zone(p), ['Micro ouvert', 'Quitter la voix']);
+      const { audioCaptureDefaults: capture, publishDefaults: voix } = await p.evaluate(() => window.FAUX_VOIX.options);
+      if (capture.channelCount.ideal !== 1 || !capture.echoCancellation || !capture.noiseSuppression || !capture.autoGainControl)
+        throw new Error('capture mono ou traitement du micro incorrect');
+      if (voix.audioPreset.maxBitrate !== 16000 || voix.forceStereo !== false || !voix.dtx || !voix.red)
+        throw new Error('réglages de publication vocale incorrects');
       if (!(await p.$eval('.br-p[title^="Parle"]', e => e.classList.contains('la')))) throw new Error('Faux 2 pas montré dans la voix');
       await cap(p, 'briefing-4-voix-katana');
       for (const width of [320, 380]) {

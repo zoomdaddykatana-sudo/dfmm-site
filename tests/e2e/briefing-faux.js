@@ -123,7 +123,7 @@
   // Faux LiveKit : salon vocal imité (personne d'autre ; window.FAUX_VOIX garde les appels).
   const V = window.FAUX_VOIX = { appels: [], micro: false, connecte: false };
   class Room {
-    constructor() { this.h = {}; this.canPlaybackAudio = true; this.remoteParticipants = new Map(); this.localParticipant = { identity: '', setMicrophoneEnabled: async on => { V.micro = on; V.appels.push('micro:' + on); } }; }
+    constructor(options) { V.options = options; this.h = {}; this.canPlaybackAudio = true; this.remoteParticipants = new Map(); this.localParticipant = { identity: '', setMicrophoneEnabled: async on => { V.micro = on; V.appels.push('micro:' + on); } }; }
     on(ev, f) { this.h[ev] = f; return this; }
     async connect(url, jeton) { V.appels.push('connect:' + url); V.connecte = true; this.localParticipant.identity = jeton.split('|')[0]; this.remoteParticipants.set('m2', { identity: 'm2' }); }
     async startAudio() { V.appels.push('startAudio'); }
