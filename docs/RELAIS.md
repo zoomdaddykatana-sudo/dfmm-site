@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, les trois boutons « Mettre à jour » passent au bleu turquoise à la demande de Katana (`codex/maj-turquoise`).<br>
+**À savoir pour Claude Code** — La couleur est limitée à l’action `maj-appli`, avec texte et icône foncés.<br>
+**À faire** — Relire, tester et fusionner la PR.<br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, Codex a modernisé le bouton du pied de page, le bloc de Mon compte et le bandeau de mise à jour (`codex/bouton-maj`).<br>
 **À savoir pour Claude Code** — Les identifiants, les actions et la logique sont conservés, les trois boutons utilisent le symbole SVG `#icone-maj`.<br>
 **À faire** — Relire, tester et fusionner la PR.<br>

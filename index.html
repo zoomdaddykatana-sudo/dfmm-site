@@ -373,12 +373,11 @@ input[type=radio]{accent-color:var(--green);width:18px;height:18px}
 .maj p{font-size:13px;line-height:1.35}
 .maj .row-btns{margin-top:6px}
 .maj .row-btns .btn,.btn[data-act="maj-appli"]{min-height:44px;padding:7px 11px;font-size:14px}
-.maj .row-btns .btn[data-act="maj-appli"]{background:linear-gradient(115deg,#C52925,#A91D19);color:white;box-shadow:inset 0 0 0 1px var(--red)}
-.maj .row-btns .btn[data-act="maj-appli"]:hover{background:#C52925}
-.maj .btn.ghost:hover,.btn.ghost[data-act="maj-appli"]:hover{color:white;background:var(--redbg);box-shadow:inset 0 0 0 1px var(--red)}
-.btn.ghost[data-act="maj-appli"]{background:linear-gradient(115deg,#E539351A,transparent);box-shadow:inset 0 0 0 1px var(--red)}
+.maj .btn.ghost:hover{color:white;background:var(--redbg);box-shadow:inset 0 0 0 1px var(--red)}
+.btn.ghost[data-act="maj-appli"],.maj .row-btns .btn[data-act="maj-appli"]{
+  background:linear-gradient(115deg,#36DCE4,#00BACC);color:#041B20;box-shadow:none}
+.btn[data-act="maj-appli"]:enabled:hover{background:#53E6EC;color:#041B20;box-shadow:none}
 .btn[data-act="maj-appli"] svg{flex:none}
-.btn.ghost[data-act="maj-appli"] svg{color:var(--red)}
 .cm-appli{margin-top:14px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px;
   border:1px solid var(--line2);border-radius:12px;background:var(--bg)}
 .cm-appli p{margin:0;flex:1 1 195px;line-height:1.4}
