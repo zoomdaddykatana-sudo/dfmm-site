@@ -160,12 +160,41 @@ srv.listen(PORT, async () => {
       if (ic.i !== 'attaque' || ic.c !== '#FFC107') throw new Error(JSON.stringify(ic));
       await cap(p, 'briefing-3-salle-katana');
     });
+    await etape('Historique : gommer A laisse B, annuler restaure A, puis retire B et A dans cet ordre', async () => {
+      const verifier = async attendu => {
+        const textes = await p.evaluate(() => {
+          const f = window.FAUSSE_BASE.briefing_flux;
+          const effaces = new Set(f.filter(x => x.type === 'efface').map(x => x.donnees.id));
+          return f.filter(x => x.type === 'trait' && x.donnees.o === 'texte' && !effaces.has(x.id))
+            .map(x => x.donnees.t).sort().join();
+        });
+        if (textes !== attendu) throw new Error('attendu « ' + attendu + ' », obtenu « ' + textes + ' »');
+      };
+      const annuler = () => clic(p, '[data-act="br-annuler"]:visible');
+      const retablir = () => clic(p, '[data-act="br-retablir"]:visible');
+      R = await scene(p);
+      await p.mouse.click(R.x + R.w * 0.4, R.y + R.h * 0.75);
+      await p.fill('#br-txt', 'Point B'); await bouton(p, 'Placer');
+      await verifier('Point A,Point B');
+      await clic(p, 'button[data-act="br-outil"][data-o="gomme"]');
+      R = await scene(p);
+      await p.mouse.click(R.x + R.w * 0.6, R.y + R.h * 0.75); await p.waitForTimeout(400);
+      await verifier('Point B');
+      await annuler(); await verifier('Point A,Point B');
+      await annuler(); await verifier('Point A');
+      await annuler(); await verifier('');
+      await retablir(); await verifier('Point A');
+      await retablir(); await verifier('Point A,Point B');
+      await retablir(); await verifier('Point B');
+      await annuler(); await annuler(); await verifier('Point A');
+    });
     await etape('Gomme : touche le trait rouge, il est effacé', async () => {
       await clic(p, 'button[data-act="br-outil"][data-o="gomme"]');
       R = await scene(p); await p.mouse.click(R.x + R.w * 0.4, R.y + R.h * 0.52); await p.waitForTimeout(400);
       const f = await flux(p); if (f[f.length - 1] !== 'efface') throw new Error(f.join());
       const px = await pixel(p, R.x + R.w * 0.4, R.y + R.h * 0.52);
       if (px[0] > 150 && px[1] < 110) throw new Error('trait encore peint : ' + px);
+      if (!await p.isDisabled('[data-act="br-retablir"]:visible')) throw new Error('ancien rétablissement disponible');
     });
     await etape('Zoom : la vue de l’hôte est envoyée aux participants (une seule gardée)', async () => {
       await clic(p, 'button[data-act="br-zoom"][data-k="1.4"]'); await clic(p, 'button[data-act="br-zoom"][data-k="1.4"]'); await p.waitForTimeout(600);
@@ -207,6 +236,13 @@ srv.listen(PORT, async () => {
       const t = await zone(p); contient(t, ['Tu parles', 'Rejoindre la voix']); absent(t, ['Tout effacer', 'Tout le monde me suit']);
       if (!(await visible(p, 'button[data-act="br-outil"][data-o="stylo"]'))) throw new Error('outils absents');
       await cap(p, 'briefing-6-telephone-faux2');
+    });
+    await etape('Salle sans débordement à 320, 380 et 1 280 px', async () => {
+      for (const width of [320, 1280, 380]) {
+        await p.setViewportSize({ width, height: 800 });
+        await p.waitForTimeout(250);
+        if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error(width + ' px');
+      }
     });
     await etape('Faux 2 : dessine au doigt (stylo)', async () => {
       await clic(p, 'button[data-act="br-outil"][data-o="stylo"]');

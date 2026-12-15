@@ -413,6 +413,10 @@ Fait (migration **0045**, fonction **`briefing-voix`**) :
 - Chapitre 13 : 3 phrases (Ce qui est gardé, Qui peut les voir, Combien de temps) validées mot pour mot par Katana le 14/12/2026 et ajoutées au règlement (PR suivante).
 - À faire : 2e étape : éditeur de calques (zones, secteurs, marqueurs posés par Katana sur chaque carte).
 
+### 15/12/2026 — Historique de la carte
+
+Après avoir posé A puis B, deux annulations retirent B puis A. Si on gomme A en laissant B, Annuler fait revenir A et Rétablir le gomme de nouveau. Un nouvel ajout ou coup de gomme remplace la suite des actions à rétablir. Cet historique reste local pendant la séance. Changer de carte ou tout effacer le réinitialise. Un dessin restauré est renvoyé par la personne qui annule, avec un nouvel identifiant.
+
 ## 14/12/2026 — Salle de briefing, étape 2 : calques des phases (migration 0046)
 
 Constat (dossier Drive « Cartographie tactique — Cyclone — 2026-12-14 ») : les images générées par ChatGPT redessinent la carte (frontières déplacées, D1 et D2 fusionnés, marqueurs perdus) ; inutilisables comme référence. Le site de référence (lu pour comprendre, rien n'est repris) utilise **une seule image par carte** et un fichier de coordonnées (zones en polygones et marqueurs, par secteur) dessiné par-dessus. Les captures en match de Katana ont le même cadrage d'une phase à l'autre (C et E légèrement décalées) : **fond tactique de Cyclone assemblé** par Claude Code en recalant les 5 captures sur la A puis en gardant, pixel par pixel, la valeur médiane (frontières, objectifs, étoile bleue et icônes de déploiement disparaissent ; menus du jeu retirés) ; zones jamais visibles laissées transparentes, rien d'inventé. Déposé dans le dossier Drive (fichier 18, PNG transparent, et 19, JPEG prêt à envoyer). Pas d'image propre trouvée sur internet.
