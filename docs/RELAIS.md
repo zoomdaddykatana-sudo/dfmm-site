@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, briefing en portrait hors plein écran, micro et historique en bas à droite de la carte, zoom à deux doigts. <br>
+**À savoir pour Claude Code** — Garder la carte en dernier dans .br-espace pour ancrer les boutons au bord inférieur. <br>
+**À faire** — Relire, tester et fusionner. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, salle de briefing, la gomme devient une action annulable (`codex/briefing-gomme`).<br>
 **À savoir pour Claude Code** — L’historique local utilise les envois existants et Rétablir est aussi accessible en portrait et sur ordinateur.<br>
 **À faire** — Relire, tester et fusionner.<br>

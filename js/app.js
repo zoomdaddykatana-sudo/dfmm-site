@@ -5559,7 +5559,7 @@ function brEntrer(z, id) {
     + '<a class="cm-retour" href="#briefing" aria-label="Retour à la salle de briefing">‹ <span>Salle de briefing</span></a>'
     + '<div class="eq-ligne"><h1 class="eq-h1" style="margin:0" id="br-t">Séance</h1><span id="br-role"></span><button type="button" class="btn" id="br-plein">Plein écran</button></div>'
     + '<button type="button" class="br-sortie">← Retour</button>'
-    + '<div class="br-commandes"><div class="br-historique">'
+    + '<div class="br-espace"><div class="br-commandes"><div class="br-historique">'
     + '<button type="button" data-act="br-annuler" aria-label="Annuler" title="Annuler">↶</button>'
     + '<button type="button" data-act="br-retablir" aria-label="Rétablir" title="Rétablir" disabled>↷</button></div>'
     + '<div id="br-voix" class="br-voix"></div></div>'
@@ -5567,7 +5567,7 @@ function brEntrer(z, id) {
     + '<div id="br-panneau"><div id="br-outils" class="br-outils"></div></div>'
     + '<div class="br-scene" id="br-scene"><canvas id="br-cv" aria-label="Carte partagée"></canvas>'
     + '<div class="br-zoom"><button type="button" data-act="br-zoom" data-k="1.4" aria-label="Zoomer">+</button><button type="button" data-act="br-zoom" data-k="0.7" aria-label="Dézoomer">−</button><button type="button" data-act="br-recadrer" aria-label="Revenir à la vue de départ">⟲</button></div>'
-    + '<div id="br-suivre" class="br-suivre"></div><div id="br-msg" class="br-msg" hidden></div></div>'
+    + '<div id="br-suivre" class="br-suivre"></div><div id="br-msg" class="br-msg" hidden></div></div></div>'
     + '<p class="mute small">Cartes : captures du jeu Delta Force, © son éditeur · DFMM est un projet de fans non officiel. Les dessins sont vus par tous les participants et effacés à la fermeture de la séance. La voix n’est pas enregistrée.</p></div>';
   const salle = z.querySelector('.br-direct');
   const ouvrir = salle.querySelector('#br-plein'), retour = salle.querySelector('.br-sortie');

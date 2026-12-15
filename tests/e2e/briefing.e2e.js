@@ -71,6 +71,34 @@ srv.listen(PORT, async () => {
   const toastTxt = p => p.textContent('#toast').catch(() => '');
   // Rectangle de la carte à l'écran (le canevas couvre toute la scène).
   const scene = p => p.$eval('#br-cv', e => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+  async function pincer(p, distance) {
+    const r = await scene(p), session = await p.context().newCDPSession(p);
+    const points = d => [-1, 1].map((sens, id) => ({ id, x: r.x + r.w / 2 + sens * d, y: r.y + r.h / 2 }));
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points(50) });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: points(distance) });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await session.detach();
+    await p.waitForTimeout(300);
+  }
+  async function commandesPortrait(p, dessin) {
+    await p.$eval('#br-cv', e => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('débordement horizontal');
+    if (await visible(p, '[data-act="br-zoom"]')) throw new Error('zoom visible en portrait');
+    // Mesurer dans la même frame, même pendant le défilement vers la carte.
+    const positions = await p.evaluate(() => {
+      const carte = document.querySelector('#br-cv').getBoundingClientRect();
+      return ['br-micro', 'br-retablir', 'br-annuler'].flatMap(act => {
+        const bouton = document.querySelector('.br-commandes [data-act="' + act + '"]');
+        if (!bouton?.offsetWidth) return [];
+        const r = bouton.getBoundingClientRect();
+        return [{ act, droite: carte.right - r.right, bas: carte.bottom - r.bottom }];
+      });
+    });
+    if (positions.length !== (dessin ? 3 : 1)) throw new Error('commandes inattendues');
+    positions.forEach(({ act, droite, bas }, i) => {
+      if (Math.abs(droite - 8) > 1 || Math.abs(bas - 8 - 50 * i) > 1) throw new Error([act, droite, bas].join());
+    });
+  }
   const glisser = async (p, pts) => { await p.mouse.move(pts[0][0], pts[0][1]); await p.mouse.down(); for (const q of pts.slice(1)) await p.mouse.move(q[0], q[1], { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(300); };
   // Couleur d'un pixel du canevas (pour vérifier qu'un dessin est bien peint).
   const pixel = (p, x, y) => p.evaluate(([x, y]) => { const cv = document.getElementById('br-cv'), r = cv.getBoundingClientRect(), k = cv.width / r.width; return [...cv.getContext('2d').getImageData(Math.round((x - r.left) * k), Math.round((y - r.top) * k), 1, 1).data]; }, [x, y]);
@@ -208,6 +236,17 @@ srv.listen(PORT, async () => {
       contient(await zone(p), ['Micro ouvert', 'Quitter la voix']);
       if (!(await p.$eval('.br-p[title^="Parle"]', e => e.classList.contains('la')))) throw new Error('Faux 2 pas montré dans la voix');
       await cap(p, 'briefing-4-voix-katana');
+      for (const width of [320, 380]) {
+        await p.setViewportSize({ width, height: 800 });
+        await commandesPortrait(p, true);
+      }
+      await cap(p, 'briefing-portrait');
+      await clic(p, '.br-historique [data-act="br-annuler"]');
+      await clic(p, '.br-historique [data-act="br-retablir"]');
+      await clic(p, '[aria-label="Couper le micro"]');
+      if (await p.evaluate(() => window.FAUX_VOIX.micro)) throw new Error('micro hôte toujours ouvert');
+      await clic(p, '[aria-label="Ouvrir le micro"]');
+      await p.setViewportSize(ORDINATEUR.viewport);
       await hash(p, '#accueil');
       if (!(await visible(p, '#br-pastille'))) throw new Error('pastille absente');
       contient(await p.textContent('#br-pastille'), ['Briefing en cours', 'Briefing contre 7G']);
@@ -260,7 +299,7 @@ srv.listen(PORT, async () => {
     });
     await etape('Faux 2 : tourner le téléphone garde le centre de la carte (Plein écran sur demande, puis Retour)', async () => {
       // Un petit trait au centre de l'écran avant, pendant et après la rotation : il doit tomber au même endroit de la carte.
-      await clic(p, 'button[data-act="br-zoom"][data-k="1.4"]'); await clic(p, 'button[data-act="br-outil"][data-o="stylo"]');
+      await pincer(p, 70); await clic(p, 'button[data-act="br-outil"][data-o="stylo"]');
       const auCentre = async () => {
         const r = await p.$eval('#br-cv', e => { const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; });
         await glisser(p, [[r.x, r.y], [r.x + 2, r.y]]);
@@ -289,7 +328,7 @@ srv.listen(PORT, async () => {
       if (!proche(avant, pay) || !proche(avant, apres)) throw new Error('centre perdu : ' + JSON.stringify([avant, pay, apres]));
       await clic(p, '.br-sortie'); await p.waitForTimeout(300);
       if (await visible(p, '.br-sortie') || !(await visible(p, '#br-plein'))) throw new Error('Retour ne réaffiche pas la séance');
-      if (!(await visible(p, 'button[data-act="br-zoom"][data-k="0.7"]'))) throw new Error('zoom absent après Retour');
+      if (await visible(p, '[data-act="br-zoom"]') || !(await visible(p, '[data-act="br-recadrer"]'))) throw new Error('commandes incorrectes après Retour');
     });
     await etape('Direct : un dessin de Katana arrive, puis le droit de dessiner est retiré', async () => {
       await p.evaluate(() => window.FAUX_DIRECT({ type: 'trait', membre_id: 6, donnees: { o: 'stylo', c: '#2F80ED', e: 8, p: [[0.05, 0.05], [0.95, 0.05]] } }));
@@ -302,17 +341,21 @@ srv.listen(PORT, async () => {
     });
     await etape('Faux 2 bouge la carte : « Revenir à la vue de l’hôte », puis retour', async () => {
       await p.evaluate(() => window.FAUX_DIRECT({ type: 'vue', membre_id: 6, donnees: { x: 0.25, y: 0.25, z: 3 } })); await p.waitForTimeout(300);
-      await clic(p, 'button[data-act="br-zoom"][data-k="0.7"]');
+      await pincer(p, 35);
       if (!(await visible(p, 'button[data-act="br-suivre"]'))) throw new Error('bouton absent');
       await clic(p, 'button[data-act="br-suivre"]');
       if (await visible(p, 'button[data-act="br-suivre"]')) throw new Error('bouton encore là');
     });
     await etape('Voix de Faux 2 : micro coupé à l’arrivée, l’ouvrir', async () => {
       await clic(p, 'button[data-act="br-voix"]'); await p.waitForTimeout(500);
-      contient(await zone(p), ['Micro coupé']);
+      await commandesPortrait(p, false);
+      if (!(await visible(p, '[aria-label="Ouvrir le micro"]'))) throw new Error('micro coupé absent');
       if (await p.evaluate(() => window.FAUX_VOIX.micro)) throw new Error('micro ouvert d’office');
       await clic(p, 'button[data-act="br-micro"]');
       if (!(await p.evaluate(() => window.FAUX_VOIX.micro))) throw new Error('micro pas ouvert');
+      await p.tap('[aria-label="Couper le micro"]', { timeout: 5000 });
+      await p.waitForSelector('[aria-label="Ouvrir le micro"]', { timeout: 5000 });
+      if (await p.evaluate(() => window.FAUX_VOIX.micro)) throw new Error('micro invité toujours ouvert');
     });
     await fermer(c, p);
 
