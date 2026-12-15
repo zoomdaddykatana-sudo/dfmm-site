@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, « Se connecter » en haut de l’accueil reprend le bouton vert en dégradé (`codex/connexion-visible`).<br>
+**À savoir pour Claude Code** — Seule la classe `ghost` a été retirée, le lien reste `#compte`.<br>
+**À faire** — Claude Code relit, teste et fusionne.<br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, la Salle de briefing reprend la présentation des groupes avec un contour et un badge jaunes (`codex/briefing-jaune`).<br>
 **À savoir pour Claude Code** — Le style .di-briefing reste limité à Discussions.<br>
 **À faire** — Relire, tester et fusionner la PR.<br>
