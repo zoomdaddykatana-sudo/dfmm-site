@@ -521,6 +521,25 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 #br-panneau{display:flex;flex-direction:column;gap:10px}
 .br-menu,.br-historique,.br-mic{display:none}
 .br-sortie{display:none}
+.br-espace{display:contents}
+@media (orientation:portrait) and (max-width:900px){
+  /* Le bas de cet espace suit celui de la carte, même quand les outils changent de hauteur. */
+  .br-direct:not(.br-plein){
+    .br-espace{position:relative;display:flex;flex-direction:column;gap:10px}
+    #br-scene [data-act="br-zoom"],#br-outils [data-act="br-annuler"],#br-outils [data-act="br-retablir"],
+    #br-voix [data-act="br-micro"] span{display:none}
+    .br-historique,#br-voix [data-act="br-micro"]{position:absolute;right:9px;bottom:9px;z-index:1}
+    &:has([role="toolbar"]) .br-historique{display:flex;flex-direction:column;gap:6px}
+    &:has(#br-voix [data-act="br-micro"]) .br-historique{bottom:59px}
+    .br-historique button,#br-voix [data-act="br-micro"],#br-scene [data-act="br-recadrer"]{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:10px;background:rgba(15,21,19,.94);border:1px solid var(--line2);font:26px/1 system-ui;color:var(--ink);cursor:pointer}
+    .br-historique button:disabled{opacity:.5;cursor:default}
+    #br-voix .br-mic{display:block;width:24px;height:24px}
+    #br-voix button[aria-pressed="true"]{background:var(--green);color:#08100c}
+    #br-voix button[aria-pressed="false"]{background:#a12121;color:white}
+    .br-suivre{right:60px}
+    .br-suivre button{white-space:normal}
+  }
+}
 body:has([data-view="briefing"]:not([hidden]) .br-direct.br-plein){
   overflow:hidden;
   & .top,
