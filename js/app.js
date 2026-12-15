@@ -5557,7 +5557,8 @@ function brEntrer(z, id) {
   BR.id = id; BR.dim = null; BR.s = null; BR.traits = new Map(); BR.vueHote = null; BR.suivre = true; BR.place = false; BR.route = null; BR.enCours = null;
   z.innerHTML = '<div class="br-salle br-direct">'
     + '<a class="cm-retour" href="#briefing" aria-label="Retour à la salle de briefing">‹ <span>Salle de briefing</span></a>'
-    + '<div class="eq-ligne"><h1 class="eq-h1" style="margin:0" id="br-t">Séance</h1><span id="br-role"></span></div>'
+    + '<div class="eq-ligne"><h1 class="eq-h1" style="margin:0" id="br-t">Séance</h1><span id="br-role"></span><button type="button" class="btn" id="br-plein">Plein écran</button></div>'
+    + '<button type="button" class="br-sortie">← Retour</button>'
     + '<div class="br-commandes"><div class="br-historique">'
     + '<button type="button" data-act="br-annuler" aria-label="Annuler" title="Annuler">↶</button>'
     + '<button type="button" data-act="br-retablir" aria-label="Rétablir" title="Rétablir" disabled>↷</button></div>'
@@ -5568,6 +5569,17 @@ function brEntrer(z, id) {
     + '<div class="br-zoom"><button type="button" data-act="br-zoom" data-k="1.4" aria-label="Zoomer">+</button><button type="button" data-act="br-zoom" data-k="0.7" aria-label="Dézoomer">−</button><button type="button" data-act="br-recadrer" aria-label="Revenir à la vue de départ">⟲</button></div>'
     + '<div id="br-suivre" class="br-suivre"></div><div id="br-msg" class="br-msg" hidden></div></div>'
     + '<p class="mute small">Cartes : captures du jeu Delta Force, © son éditeur · DFMM est un projet de fans non officiel. Les dessins sont vus par tous les participants et effacés à la fermeture de la séance. La voix n’est pas enregistrée.</p></div>';
+  const salle = z.querySelector('.br-direct');
+  const ouvrir = salle.querySelector('#br-plein'), retour = salle.querySelector('.br-sortie');
+  function pleinEcran(actif) {
+    salle.classList.toggle('br-plein', actif);
+    (actif ? retour : ouvrir).focus({ preventScroll: true });
+  }
+  ouvrir.onclick = () => pleinEcran(true);
+  retour.onclick = () => pleinEcran(false);
+  salle.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && salle.classList.contains('br-plein')) pleinEcran(false);
+  });
   const cv = $('#br-cv');
   cv.addEventListener('pointerdown', brDown); cv.addEventListener('pointermove', brMove);
   cv.addEventListener('pointerup', brUp); cv.addEventListener('pointercancel', brUp);
