@@ -1,5 +1,5 @@
 // Essai de bout en bout de la Salle de briefing (14/12/2026, migration 0045) : cartes envoyées par Katana, séance,
-// invités (parle, écoute), carte partagée zoomable, outils de dessin (stylo, itinéraire, cercle, icône, texte, gomme),
+// invités (parle, écoute), carte partagée zoomable, outils de dessin (stylo, itinéraire, cercle, rectangle, icône, texte, gomme),
 // direct (Realtime imité), vue de l'hôte suivie, droit de dessiner retiré, voix (LiveKit imité), pastille « Briefing en cours ».
 // Fausse base en mémoire (faux-supabase.js + briefing-faux.js) : faux membres, aucune donnée réelle.
 // Lancer : node tests/e2e/briefing.e2e.js [dossier des captures]   (Playwright et Chromium requis)
@@ -226,6 +226,27 @@ srv.listen(PORT, async () => {
       const px = await pixel(p, R.x + R.w * 0.4, R.y + R.h * 0.52);
       if (px[0] > 150 && px[1] < 110) throw new Error('trait encore peint : ' + px);
       if (!await p.isDisabled('[data-act="br-retablir"]:visible')) throw new Error('ancien rétablissement disponible');
+    });
+    await etape('Rectangle tracé en sens inverse, remplissage translucide, gomme et annulation', async () => {
+      await clic(p, 'button[data-act="br-outil"][data-o="rectangle"]');
+      R = await scene(p);
+      const x = R.x + R.w * 0.44, y = R.y + R.h * 0.55;
+      const fond = await pixel(p, x, y);
+      await glisser(p, [[x + 75, y + 40], [x - 75, y - 40]]);
+      const t = await p.evaluate(() => window.FAUSSE_BASE.briefing_flux.at(-1));
+      const d = t.donnees;
+      if (d.o !== 'stylo' || d.forme !== 'rectangle' || d.p.length !== 5 || d.p[0].join() !== d.p[4].join()) throw new Error('contour incorrect');
+      const centre = await pixel(p, x, y);
+      if (Math.abs(centre[0] - (fond[0] * 0.84 + 255 * 0.16)) > 2) throw new Error('opacité incorrecte');
+      await cap(p, 'rectangle-ordinateur');
+      await clic(p, 'button[data-act="br-outil"][data-o="gomme"]');
+      R = await scene(p);
+      await p.mouse.click(R.x + R.w * 0.44, R.y + R.h * 0.55 - 40);
+      await p.waitForTimeout(350);
+      if (!await p.evaluate(id => window.FAUSSE_BASE.briefing_flux.at(-1).donnees.id === id, t.id)) throw new Error('rectangle non effacé');
+      await clic(p, '[data-act="br-annuler"]:visible');
+      R = await scene(p);
+      if ((await pixel(p, R.x + R.w * 0.44, R.y + R.h * 0.55))[0] !== centre[0]) throw new Error('rectangle non restauré');
     });
     await etape('Zoom : la vue de l’hôte est envoyée aux participants (une seule gardée)', async () => {
       await clic(p, 'button[data-act="br-zoom"][data-k="1.4"]'); await clic(p, 'button[data-act="br-zoom"][data-k="1.4"]'); await p.waitForTimeout(600);

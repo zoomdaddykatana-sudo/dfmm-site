@@ -5400,7 +5400,8 @@ const BR_MAIN = brPicto('M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M
 const BR_POINT = brPicto('M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z');
 const BR_GOMME = brPicto('M7 20l-5-5L14 3l7 7-10 10ZM7 10l7 7M10 20h12');
 const BR_OUTILS = [['main', BR_MAIN, 'Déplacer et zoomer'], ['stylo', BR_STYLO, 'Stylo'], ['route', brPicto('M7 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM7 18h10a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h14m-3-3 3 3-3 3'), 'Itinéraire : touche les points, puis « Terminer »'],
-  ['cercle', brPicto('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM11 12h2'), 'Cercle : appuie au centre puis tire'], ['icone', BR_POINT, 'Icône'], ['texte', brPicto('M4 8V4h16v4M12 4v16M8 20h8'), 'Texte'], ['gomme', BR_GOMME, 'Gomme : touche un dessin']];
+  ['cercle', brPicto('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM11 12h2'), 'Cercle : appuie au centre puis tire'],
+  ['rectangle', brPicto('M2 5h20v14H2Z'), 'Rectangle : glisse d’un coin au coin opposé'], ['icone', BR_POINT, 'Icône'], ['texte', brPicto('M4 8V4h16v4M12 4v16M8 20h8'), 'Texte'], ['gomme', BR_GOMME, 'Gomme : touche un dessin']];
 const LK_SRC = 'https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.js';
 const LK_SRI = 'sha384-g+JnYDMRw2v8aUuqGfwPsYxX6Zm+G0OyBebeLZJV60vNdvpbiNvrywpMOVpM5j0b';
 const brUrlCarte = f => SB.storage.from('briefing-cartes').getPublicUrl(f).data.publicUrl;
@@ -5817,6 +5818,7 @@ function brDown(e) {
   if (o === 'main' || !brPeutDessiner()) { BR.pan = { x: p.x, y: p.y, tx: BR.v.tx, ty: BR.v.ty }; return; }
   const c = brCarteDe(p);
   if (o === 'stylo') BR.enCours = { o: 'stylo', c: BR.couleur, e: BR.ep, p: [c], dernier: p };
+  else if (o === 'rectangle') BR.enCours = { o, c: BR.couleur, e: BR.ep, p: [c, c] };
   else if (o === 'cercle') BR.enCours = { o: 'cercle', c: BR.couleur, e: BR.ep, p: [c], r: 0, depart: p };
   // Attendre le relâchement pour distinguer un toucher du début d’un pincement.
   else if (e.pointerType === 'touch') BR.appui = { o, p, c };
@@ -5841,6 +5843,7 @@ function brMove(e) {
   if (BR.pan) { BR.v.tx = BR.pan.tx + p.x - BR.pan.x; BR.v.ty = BR.pan.ty + p.y - BR.pan.y; brVueBougee(); return; }
   const E = BR.enCours; if (!E) return;
   if (E.o === 'stylo') { if (Math.hypot(p.x - E.dernier.x, p.y - E.dernier.y) >= 3 && E.p.length < 3000) { E.p.push(brCarteDe(p)); E.dernier = p; } }
+  else if (E.o === 'rectangle') E.p[1] = brCarteDe(p);
   else if (E.o === 'cercle') E.r = brArr(Math.hypot(p.x - E.depart.x, p.y - E.depart.y) / BR.v.s / BR.img.naturalWidth);
   brDessiner();
 }
@@ -5854,6 +5857,12 @@ function brUp(e) {
   const E = BR.enCours; if (!E) return;
   BR.enCours = null;
   if (E.o === 'stylo') { if (E.p.length === 1) E.p.push(E.p[0]); brEnvoyer('trait', { o: 'stylo', c: E.c, e: E.e, p: E.p }); }
+  else if (E.o === 'rectangle') {
+    const [a, b] = E.p, im = BR.img;
+    if (Math.min(Math.abs(b[0] - a[0]) * im.naturalWidth, Math.abs(b[1] - a[1]) * im.naturalHeight) * BR.v.s < 6) return brDessiner();
+    // Un seul trait fermé pour le direct, la gomme et les anciennes versions.
+    brEnvoyer('trait', { o: 'stylo', forme: 'rectangle', c: E.c, e: E.e, p: [a, [b[0], a[1]], b, [a[0], b[1]], a] });
+  }
   else if (E.o === 'cercle') { if (E.r * BR.img.naturalWidth * BR.v.s >= 6) brEnvoyer('trait', { o: 'cercle', c: E.c, e: E.e, p: E.p, r: E.r }); else brDessiner(); }
 }
 function brFinirRoute() {
@@ -6021,7 +6030,14 @@ function brTracer(x, d, W, H, k) {
   const P = (d.p || []).map(q => [q[0] * W, q[1] * H]); if (!P.length) return;
   const c = /^#[0-9A-Fa-f]{6}$/.test(d.c || '') ? d.c : '#E53935', e = Math.min(12, Math.max(1, Number(d.e) || 4)) / k;
   x.save(); x.strokeStyle = c; x.fillStyle = c; x.lineWidth = e; x.lineCap = 'round'; x.lineJoin = 'round';
-  if (d.o === 'stylo' || d.o === 'route') {
+  const coin = d.o === 'rectangle' ? P[1] : d.o === 'stylo' && d.forme === 'rectangle' && P[2];
+  if (d.o === 'cercle' || coin) {
+    x.beginPath();
+    if (coin) x.rect(P[0][0], P[0][1], coin[0] - P[0][0], coin[1] - P[0][1]);
+    else x.arc(P[0][0], P[0][1], (Number(d.r) || 0) * W, 0, Math.PI * 2);
+    x.globalAlpha = 0.16; x.fill(); x.globalAlpha = 1;
+    x.setLineDash([Math.max(6 / k, e * 2.5), Math.max(5 / k, e * 1.8)]); x.stroke();
+  } else if (d.o === 'stylo' || d.o === 'route') {
     x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 3;
     if (d.o === 'route') x.setLineDash([e * 2.5, e * 1.6]);
     x.beginPath(); x.moveTo(P[0][0], P[0][1]); P.slice(1).forEach(q => x.lineTo(q[0], q[1])); x.stroke();
@@ -6029,9 +6045,6 @@ function brTracer(x, d, W, H, k) {
       x.setLineDash([]); const a = P[P.length - 2], b = P[P.length - 1], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), t = Math.max(12 / k, e * 3.2);
       x.beginPath(); x.moveTo(b[0], b[1]); x.lineTo(b[0] - t * Math.cos(ang - 0.45), b[1] - t * Math.sin(ang - 0.45)); x.lineTo(b[0] - t * Math.cos(ang + 0.45), b[1] - t * Math.sin(ang + 0.45)); x.closePath(); x.fill();
     }
-  } else if (d.o === 'cercle') {
-    const r = (Number(d.r) || 0) * W;
-    x.beginPath(); x.arc(P[0][0], P[0][1], r, 0, Math.PI * 2); x.globalAlpha = 0.16; x.fill(); x.globalAlpha = 1; x.stroke();
   } else if (d.o === 'icone') {
     brIcone(x, d.i, P[0][0], P[0][1], 28 / k, c);
   } else if (d.o === 'texte') {

@@ -2,6 +2,10 @@
 
 Copie complète de l'ancien CLAUDE.md, rangée ici le 29/11/2026 pour alléger le CLAUDE.md lu à chaque session. Rien n'a été retiré : toutes les décisions, tous les lots et les détails techniques sont ici. Le CLAUDE.md du dépôt reste le point d'entrée ; ce fichier sert quand on travaille sur une partie précise (chercher le nom du lot, de la migration ou de la fonction). Les ajouts faits après le 29/11/2026 vont dans le CLAUDE.md ; un lot terminé peut être déplacé ici en une ligne. Depuis le 12/12/2026, le CLAUDE.md ne garde qu'une ligne par décision : le détail va ici (copie complète du CLAUDE.md du 12/12/2026 en annexe, à la fin de ce fichier).
 
+## 15/12/2026 — Rectangle et cercle en salle de briefing
+
+Katana a validé le tracé du rectangle par glissement entre deux coins opposés, dans tous les sens. Les deux formes gardent la couleur choisie à 16 % d’opacité avec un contour en tirets. Le rectangle est partagé en un seul trait de stylo fermé marqué `forme: 'rectangle'`. La gomme et l’historique le traitent en une seule action. Les anciennes versions affichent uniquement le contour continu du rectangle.
+
 ## 15/12/2026 — Logo DFMM
 
 Katana a choisi le maki de Madagascar seul pour l’en-tête, l’accueil et les icônes. Le détourage conserve les noirs du dessin. Les largeurs affichées restent identiques. La variante Android garde une marge pour les découpes rondes.
