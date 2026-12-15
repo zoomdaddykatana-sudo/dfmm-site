@@ -70,7 +70,9 @@ srv.listen(PORT, async () => {
   const etape = async (nom, fn) => { n++; try { await fn(); console.log('OK  ' + nom); } catch (e) { echecs++; console.log('ÉCHEC ' + nom + ' : ' + e.message.split('\n')[0]); } };
   const cap = async (p, nom) => p.screenshot({ path: path.join(CAPTURES, nom + '.png') });
   try {
-    fs.utimesSync(path.join(WWW, 'js/app.js'), new Date('2026-12-15T11:30:00Z'), new Date('2026-12-15T11:30:00Z'));
+    // Le site affiche la date la plus récente des 3 fichiers surveillés (FICHIERS_MAJ de js/app.js) : les fixer tous les trois.
+    const VERSION_FIXE = new Date('2026-12-15T11:30:00Z');
+    for (const f of ['index.html', 'js/app.js', 'js/regles.js']) fs.utimesSync(path.join(WWW, f), VERSION_FIXE, VERSION_FIXE);
     const c = await b.newContext(TELEPHONE);
     await c.addInitScript(() => localStorage.setItem('faux-membre', '1'));
     const p = await c.newPage();
