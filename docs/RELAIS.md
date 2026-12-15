@@ -14,6 +14,13 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+## 2026-12-15 — Codex — Logo transparent (codex/logo-transparent)
+
+- **Fait** — Panda détouré dans l’en-tête, l’accueil, les raccourcis, les notifications et la carte de partage. Captures dans `docs/captures/logo`.
+- **À savoir pour Claude Code** — Les icônes du manifeste utilisent ?v=2. Cache `dfmm-logo-transparent-1`. Aucune règle de jeu modifiée.
+- **À faire** — Relire, tester et fusionner. Vérifier le raccourci installé après publication.
+- **Questions pour Katana** — Aucune.
+
 ## 2026-12-15 — Codex — Agenda sur téléphone et ordinateur (codex/agenda-compact)
 
 - **Fait** — Filtres arrondis, coche de sélection, vert pour LEAGUE UV, bleu pour Extraction, rouge pour Détonation, violet pour l’équipe nationale, orange pour Rencontres et jaune pour Communauté et bouton de création près du titre. Captures dans `docs/captures/agenda-compact`. Cache `dfmm-agenda-compact-2`.
