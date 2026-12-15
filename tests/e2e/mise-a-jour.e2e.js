@@ -1,5 +1,5 @@
 // Essai de bout en bout du bouton « Mettre à jour l’application » (demande de Katana du 15/12/2026) :
-// le raccourci installé n'a pas de bouton « Actualiser ». Vérifie : bouton en bas de page, bloc dans Mon compte
+// le raccourci installé n'a pas de bouton « Actualiser ». Vérifie : bouton uniquement dans Mon compte
 // avec la date de la version, bandeau « Nouvelle version disponible » quand le site change en ligne, et rechargement.
 // Lancer : node tests/e2e/mise-a-jour.e2e.js [dossier des captures]   (Playwright et Chromium requis)
 const { chromium } = require('playwright');
@@ -26,7 +26,8 @@ base.comptes_jeu.push({ id: 11, membre_id: 1, uid: '9944001', pseudo: 'FauxJoueu
 base.comptes_periodes.push({ id: 201, compte_id: 11, debut: '2026-11-17T21:00:00Z', fin: null });
 base.pseudos_historique.push({ id: 301, compte_id: 11, pseudo: 'FauxJoueur', debut: '2026-11-17T21:00:00Z', fin: null });
 fs.writeFileSync(path.join(WWW, 'base.js'), 'window.FAUSSE_BASE = ' + JSON.stringify(base) + ';');
-fs.copyFileSync(path.join(__dirname, 'faux-supabase.js'), path.join(WWW, 'faux-supabase.js'));
+const scripts = ['faux-supabase.js', 'equipe-faux.js', 'agenda-faux.js', 'discussions-faux.js'];
+for (const f of scripts) fs.copyFileSync(path.join(__dirname, f), path.join(WWW, f));
 // Fausse connexion : garde la session dans le stockage donné par le site (options auth.storage), comme la vraie bibliothèque.
 fs.writeFileSync(path.join(WWW, 'fausse-connexion.js'), `(() => {
   const creer = window.supabase.createClient, CLE = 'sb-faux-auth-token';
@@ -45,7 +46,7 @@ fs.writeFileSync(path.join(WWW, 'fausse-connexion.js'), `(() => {
   };
 })();`);
 let html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
-html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/, '<script src="base.js"></script><script src="faux-supabase.js"></script><script src="fausse-connexion.js"></script>');
+html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/, '<script src="base.js"></script>' + scripts.map(f => '<script src="' + f + '"></script>').join('') + '<script src="fausse-connexion.js"></script>');
 fs.writeFileSync(path.join(WWW, 'index.html'), html);
 
 // Serveur avec ETag et Last-Modified (comme GitHub Pages), y compris pour les requêtes HEAD.
@@ -77,9 +78,14 @@ srv.listen(PORT, async () => {
     const trenteMinutes = async () => { await p.clock.runFor(30 * 60 * 1000 + 1000); await p.waitForTimeout(800); };
     p.on('pageerror', e => erreurs.push('page : ' + e.message)); p.on('console', m => { if (m.type() === 'error') erreurs.push('console : ' + m.text()); });
 
-    await etape('Bouton « Mettre à jour l’application » en bas de page', async () => {
-      await p.goto(URL0 + '#accueil'); await p.waitForSelector('#maj-pied');
-      if (!(await p.isVisible('#maj-pied'))) throw new Error('bouton du pied de page caché');
+    const bouton = '.cm-appli [data-act=maj-appli]';
+    const verifierBouton = async nombre => {
+      const n = await p.locator('[data-act=maj-appli]:visible').count();
+      if (n !== nombre) throw new Error(p.url() + ' : ' + n + ' bouton(s) au lieu de ' + nombre);
+    };
+    await etape('Aucun bouton de mise à jour sur l’accueil', async () => {
+      await p.goto(URL0 + '#accueil'); await p.waitForSelector('.foot');
+      await verifierBouton(0);
     });
     await etape('Mon compte : bloc Application avec la date de la version', async () => {
       await p.evaluate(() => { const s = { user: { id: 'admin-faux', email: 'joueur@test.invalid' } }; localStorage.setItem('sb-faux-auth-token', JSON.stringify(s)); });
@@ -88,6 +94,7 @@ srv.listen(PORT, async () => {
       const t = await p.textContent('.cm-appli .maj-version');
       if (!/version du \d\d\/\d\d\/\d{4} à \d\d h \d\d/.test(t)) throw new Error('texte : ' + t);
       if (!t.includes('15/12/2026 à 14 h 30')) throw new Error('heure de Madagascar attendue, lu : ' + t);
+      await verifierBouton(1);
       await p.locator('.cm-appli').scrollIntoViewIfNeeded(); await cap(p, 'maj-1-mon-compte');
     });
     await etape('Pas de bandeau tant que le site n’a pas changé', async () => {
@@ -97,7 +104,17 @@ srv.listen(PORT, async () => {
     await etape('Nouvelle version en ligne : bandeau « Nouvelle version disponible »', async () => {
       fs.appendFileSync(path.join(WWW, 'js/app.js'), '\n// nouvelle version\n');
       await trenteMinutes();
-      await p.waitForSelector('#maj:not([hidden])'); await cap(p, 'maj-2-bandeau');
+      await p.waitForSelector('#maj:not([hidden])'); await verifierBouton(1);
+    });
+    await etape('Ni bouton ni avis hors de la page principale de Mon compte', async () => {
+      for (const onglet of ['accueil', 'agenda', 'equipe', 'discussions', 'compte-infos']) {
+        await p.goto(URL0 + '#' + onglet);
+        await p.waitForSelector(onglet === 'compte-infos' ? '#mon-dossier .cm-sortie' : '[data-view="' + onglet + '"]');
+        await verifierBouton(0);
+        if (await p.isVisible('#maj')) throw new Error('avis visible sur ' + onglet);
+      }
+      await p.goto(URL0 + '#compte'); await p.waitForSelector(bouton);
+      await p.waitForSelector('#maj'); await verifierBouton(1);
     });
     await etape('« Plus tard » cache le bandeau pour cette version', async () => {
       await p.click('#maj [data-act=maj-plus-tard]'); await p.waitForTimeout(300);
@@ -106,8 +123,8 @@ srv.listen(PORT, async () => {
     });
     await etape('« Mettre à jour » vide les copies et recharge la page', async () => {
       await p.evaluate(async () => { window.ANCIENNE_PAGE = true; const k = await caches.open('essai'); await k.put('x', new Response('x')); });
-      await Promise.all([p.waitForNavigation(), p.click('#maj-pied')]);
-      await p.waitForSelector('#maj-pied');
+      await Promise.all([p.waitForNavigation(), p.click(bouton)]);
+      await p.waitForSelector(bouton);
       const r = await p.evaluate(async () => ({ ancienne: !!window.ANCIENNE_PAGE, caches: await caches.keys() }));
       if (r.ancienne) throw new Error('page non rechargée');
       if (r.caches.includes('essai')) throw new Error('copies non vidées');

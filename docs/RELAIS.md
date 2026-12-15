@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, un seul bouton turquoise « Mettre à jour » reste sur la page principale de Mon compte (`codex/maj-mon-compte`).<br>
+**À savoir pour Claude Code** — L’avis `#maj` reste dans Mon compte, sans deuxième bouton de mise à jour.<br>
+**À faire** — Relire, tester et fusionner la PR.<br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, les trois boutons « Mettre à jour » passent au bleu turquoise à la demande de Katana (`codex/maj-turquoise`).<br>
 **À savoir pour Claude Code** — La couleur est limitée à l’action `maj-appli`, avec texte et icône foncés.<br>
 **À faire** — Relire, tester et fusionner la PR.<br>

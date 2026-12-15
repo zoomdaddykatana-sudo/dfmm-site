@@ -1192,20 +1192,20 @@ function htmlMonDossier(m) {
   }
   if (cpts.length) c2 += carteCm('Mes comptes de jeu', comptes);
   h += '<div class="cm-grille"><div class="cm-col">' + c1 + '</div><div class="cm-col">' + c2
-    + '<nav class="cm-liens"><a href="#compte-infos">Mes informations</a>' + (m.statut === 'actif' && !ADMIN ? '<button type="button" class="lien" data-act="moi-retrait">Demander mon retrait</button>' : '') + '</nav></div></div>' + boutonDeconnexion();
+    + '<nav class="cm-liens"><a href="#compte-infos">Mes informations</a>' + (m.statut === 'actif' && !ADMIN ? '<button type="button" class="lien" data-act="moi-retrait">Demander mon retrait</button>' : '') + '</nav></div></div>' + BLOC_MAJ_APPLI() + BOUTON_SORTIE;
   return h;
 }
 // Bouton « Se déconnecter » bien visible, tout en bas de Mon compte (demande de Katana du 13/12/2026).
 // Bloc « Application » (15/12/2026) : bouton « Mettre à jour l’application » juste au-dessus de « Se déconnecter ».
-const BLOC_MAJ_APPLI = () => '<div class="cm-appli"><p class="small mute"><strong>Application DFMM</strong><span class="maj-version">' + esc(texteVersionAppli()) + '</span></p><button class="btn ghost" type="button" data-act="maj-appli"><svg aria-hidden="true" width="18" height="18"><use href="#icone-maj"/></svg>Mettre à jour l’application</button></div>';
+const BLOC_MAJ_APPLI = () => '<div class="cm-appli"><p class="small mute"><strong>Application DFMM</strong><span class="maj-version">' + esc(texteVersionAppli()) + '</span></p><button class="btn ghost" type="button" data-act="maj-appli"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 16-1l1 2M3 14l1 2a8.5 8.5 0 0 0 16-1"/></svg>Mettre à jour l’application</button></div>';
 const BOUTON_SORTIE = '<div class="cm-sortie"><button class="btn cm-deco" type="button" data-act="deconnexion"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Se déconnecter</button></div>';
-const boutonDeconnexion = () => BLOC_MAJ_APPLI() + BOUTON_SORTIE;
+
 // Sous-écran « Mes informations » : fiche, connexion, effacement des données.
 function htmlMesInfos(m) {
   let h = carteCm('Mon dossier', '<div class="cm-corps"><dl class="kv"><dt>Nom de gamer</dt><dd>' + esc(m.nom_gamer) + '</dd><dt>Matricule</dt><dd>' + matTxt(m.matricule) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_MB[m.statut] || m.statut) + '</dd>' + (m.hors_concours === true ? '<dt>Classement</dt><dd>Hors concours : « HC » à la place du rang, ni titre ni lot.</dd>' : '') + '<dt>Connexion</dt><dd>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</dd></dl></div>');
   h += '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + ''
     + (!ADMIN && !m.donnees_effacees && !DOS.dem.some(d => d.type === 'effacement' && (d.statut === 'en_attente' || d.statut === 'precisions')) ? '<button class="btn ghost" type="button" data-act="moi-effacement">Demander l’effacement de mes données</button>' : '') + '</div>'
-    + '<p class="small"><a href="#reglement" data-act="voir-donnees">Données personnelles</a> : ce qui est gardé, pourquoi, qui peut le voir, combien de temps.</p>' + boutonDeconnexion();
+    + '<p class="small"><a href="#reglement" data-act="voir-donnees">Données personnelles</a> : ce qui est gardé, pourquoi, qui peut le voir, combien de temps.</p>' + BOUTON_SORTIE;
   return h;
 }
 function htmlMesNotifs() {
@@ -1220,7 +1220,7 @@ async function chargerMonDossier() {
   if (!z.isConnected) return;
   if (a.error) { z.innerHTML = note('Lecture impossible : ' + esc(a.error.message), 'r'); return; }
   const m = a.data;
-  if (!m) { DOS = null; z.innerHTML = '<div class="panel"><h3>Tu es connecté</h3><p>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</p>' + (ADMIN ? '' : '<p class="mute">Aucune inscription n’est liée à ce compte.</p>') + '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + '</div></div>' + boutonDeconnexion(); return; }
+  if (!m) { DOS = null; z.innerHTML = '<div class="panel"><h3>Tu es connecté</h3><p>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</p>' + (ADMIN ? '' : '<p class="mute">Aucune inscription n’est liée à ce compte.</p>') + '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + '</div></div>' + (z.dataset.sous ? '' : BLOC_MAJ_APPLI()) + BOUTON_SORTIE; return; }
   const [b, c] = await Promise.all([
     ADMIN ? Promise.resolve({ data: [] }) : SB.from('demandes').select('id, type, statut, motif_decision, cree_le, decide_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20),
     SB.from('notifications').select('id, texte, lu, cree_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20)
@@ -4007,8 +4007,8 @@ ACTIONS['inst-montrer'] = () => { const m = modeInstallation() || (estAndroid() 
    Le raccourci installé n'a pas de bouton « Actualiser » : sans cela, il fallait désinstaller et réinstaller.
    1) Détection automatique : à l'ouverture, au retour sur l'application et toutes les 30 minutes, on compare
       les empreintes (ETag) de index.html, js/app.js et js/regles.js avec celles de la page ouverte ;
-      si elles ont changé, un bandeau « Nouvelle version disponible » propose « Mettre à jour ».
-   2) Bouton manuel « Mettre à jour l’application » : en bas de Mon compte et en bas de chaque page.
+      si elles ont changé, un avis apparaît dans Mon compte.
+   2) Bouton manuel « Mettre à jour l’application » : en bas de Mon compte uniquement.
    Mettre à jour = vider les copies du service worker, lui demander de se mettre à jour, puis recharger la page.
    Les données (connexion, réglages) ne sont pas touchées. */
 var MAJ = { version: null, date: null, dernier: 0, refuse: null };
@@ -4030,7 +4030,7 @@ function texteVersionAppli() {
 function majTexteVersion() { document.querySelectorAll('.maj-version').forEach(x => { x.textContent = texteVersionAppli(); }); }
 function montrerBandeauMaj() {
   const z = $('#maj'); if (!z || !z.hidden) return;
-  z.innerHTML = '<img src="icons/icone-192.png" alt=""><b>Nouvelle version disponible</b><p>La page se rechargera après la mise à jour.</p><div class="row-btns"><button class="btn" type="button" data-act="maj-appli"><svg aria-hidden="true" width="18" height="18"><use href="#icone-maj"/></svg>Mettre à jour</button><button class="btn sm ghost" type="button" data-act="maj-plus-tard">Plus tard</button></div>';
+  z.innerHTML = '<b>Nouvelle version disponible</b><button class="btn sm ghost" type="button" data-act="maj-plus-tard">Plus tard</button>';
   z.hidden = false;
 }
 async function verifierMiseAJour(force) {

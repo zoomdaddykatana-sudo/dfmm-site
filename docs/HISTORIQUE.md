@@ -446,6 +446,7 @@ Katana demande de garder des touches de couleur discrètes, sans rose ni nuances
 - **Fonctionnement** : requêtes HEAD sans copie sur `index.html`, `js/app.js`, `js/regles.js` (ETag de GitHub Pages) à l'ouverture, au retour sur l'application (au plus toutes les 10 min) et toutes les 30 min ; « Mettre à jour » vide les copies du service worker, demande sa mise à jour (attente de 5 s au plus), puis recharge la page. Connexion et réglages gardés. Le contrôle de publication des classements (`empreinteSite`) n'a pas changé.
 - **Limite** : le nom et l'icône du raccourci ne changent pas avec ce bouton (Android les met à jour seul après quelques jours ; iPhone jamais sans réinstaller).
 - Essai : `tests/e2e/mise-a-jour.e2e.js`. Cache `dfmm-mise-a-jour-1`.
+- **Décision de Katana après la PR #135** — Un seul bouton turquoise de mise à jour sur la page principale de Mon compte, au-dessus de « Se déconnecter ». Retrait du bouton du pied de page et de Mes informations. L’avis de nouvelle version reste dans Mon compte avec « Plus tard ».
 
 ### Démarrage de DFMM (15/12/2026)
 
