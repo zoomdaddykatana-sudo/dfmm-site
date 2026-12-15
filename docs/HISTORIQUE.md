@@ -2,6 +2,16 @@
 
 Copie complète de l'ancien CLAUDE.md, rangée ici le 29/11/2026 pour alléger le CLAUDE.md lu à chaque session. Rien n'a été retiré : toutes les décisions, tous les lots et les détails techniques sont ici. Le CLAUDE.md du dépôt reste le point d'entrée ; ce fichier sert quand on travaille sur une partie précise (chercher le nom du lot, de la migration ou de la fonction). Les ajouts faits après le 29/11/2026 vont dans le CLAUDE.md ; un lot terminé peut être déplacé ici en une ligne. Depuis le 12/12/2026, le CLAUDE.md ne garde qu'une ligne par décision : le détail va ici (copie complète du CLAUDE.md du 12/12/2026 en annexe, à la fin de ce fichier).
 
+## 15/12/2026 — Vignettes de partage des événements (migration 0047) {#vignettes-evenements}
+
+Priorité 1 des sept priorités Facebook validées par Katana. Choix de Katana : vignette dessinée à l’enregistrement et petite page par événement (et non un service Supabase, qui ne sert pas de page web sur son adresse gratuite).
+- Quand Katana enregistre (ou modifie) un événement, le site dessine une image 1200 × 630 : maki DFMM à gauche, couleur de l’activité de l’agenda (Extraction #58B4FF, Détonation #FF5848, Rencontre #FF912E), titre (police réduite jusqu’à 44 px puis coupé à 3 lignes), date et heure de Madagascar, lieu public d’une rencontre, « DFMM COMMUNITY ». Fichier `vignette-e<n°>-<horodatage>-<hasard>.jpg` dans l’espace public `affiches` (règles de 0043), noté dans `agenda_evenements.vignette` ; l’ancienne est supprimée. Un échec n’empêche pas l’enregistrement : bouton « Créer la vignette » / « Refaire la vignette » dans la gestion de l’événement.
+- `agenda_public` renvoie `vignette` ; `stockage_etat` ne compte pas une vignette citée comme orpheline (version de 0045 reprise).
+- GitHub (`.github/workflows/pages-evenements.yml`, toutes les 10 min environ, ou à la main dans Actions) lance `outils/pages-evenements.mjs` : lecture de l’agenda public comme un visiteur, écriture de `e/<n°>.html` (balises Open Graph, puis `js/aller-evenement.js` envoie sur `#agenda-e-<n°>`), publication sur `main` seulement si une page change. Les pages déjà écrites restent (liens déjà partagés).
+- Bouton « Partager l’événement » pour tous : partage du téléphone, ou lien copié sur ordinateur. Si la page n’existe pas encore, le lien de l’agenda est donné avec un message (« vignette prête dans quelques minutes »).
+- Facebook garde en mémoire l’aperçu d’un lien : après une modification, l’ancienne vignette peut rester affichée pour un lien déjà partagé.
+- Tests : `supabase/tests/0047_vignettes_evenements_test.sql` (6 essais), `tests/e2e/agenda.e2e.js` (22 étapes). Exemple : `docs/captures/vignette-evenement-exemple.jpg`.
+
 ## 15/12/2026 — Rectangle et cercle en salle de briefing
 
 Katana a validé le tracé du rectangle par glissement entre deux coins opposés, dans tous les sens. Les deux formes gardent la couleur choisie à 16 % d’opacité avec un contour en tirets. Le rectangle est partagé en un seul trait de stylo fermé marqué `forme: 'rectangle'`. La gomme et l’historique le traitent en une seule action. Les anciennes versions affichent uniquement le contour continu du rectangle.

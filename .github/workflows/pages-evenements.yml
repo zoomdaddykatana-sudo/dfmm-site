@@ -1,0 +1,35 @@
+# Petites pages de partage des événements (e/<n°>.html), décision de Katana du 15/12/2026 (migration 0047).
+# Toutes les 10 minutes environ (GitHub peut prendre du retard), ou à la main dans Actions > « Pages des événements » > Run workflow.
+# Lit seulement l'agenda public (comme un visiteur) ; publie sur main uniquement si une page a changé.
+name: Pages des événements
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['outils/pages-evenements.mjs', '.github/workflows/pages-evenements.yml']
+permissions:
+  contents: write
+concurrency:
+  group: pages-evenements
+  cancel-in-progress: false
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Écrire les pages
+        run: node outils/pages-evenements.mjs
+      - name: Publier si quelque chose a changé
+        run: |
+          git add e
+          if git diff --cached --quiet; then echo "Aucune page changée."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Pages de partage des événements"
+          git pull --rebase origin main
+          git push origin HEAD:main

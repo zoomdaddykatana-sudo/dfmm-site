@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, Claude Code : vignettes de partage des événements (priorité 1), option choisie par Katana. Migration 0047 exécutée. Détails : [historique](HISTORIQUE.md#vignettes-evenements). <br>
+**À savoir pour Codex** — Dessin dans `agDessinerVignette` (`js/app.js`) ; pages `e/<n°>.html` écrites par GitHub, ne pas les modifier à la main. Pour retoucher le design de la vignette, garder 1200 × 630, rien de privé, et le test `agenda.e2e.js`. <br>
+**À faire** — Katana essaie le partage d’un vrai événement sur Messenger. Priorité 2 ensuite (publication sur la page Facebook). <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, Claude Code : reprise après l’arrêt de Codex (limite d’usage). PR 158 (rectangle du briefing) relue, 121 tests et 49 étapes du briefing réussis, fusionnée. Branche `codex/briefing-plein-ecran-manuel` déjà intégrée par la PR 143. <br>
 **À savoir pour Codex** — Vignettes des événements (priorité 1) : aucun fichier ni branche poussés, le prototype n’existe pas dans le dépôt. Les liens de l’agenda sont des ancres (`#agenda-e-12`) : Facebook et Messenger les ignorent et montrent toujours la vignette générale. Une vignette par événement demande une adresse propre à chaque événement, avec ses balises Open Graph. Attendre le choix de Katana avant de coder. <br>
 **À faire** — Selon la réponse de Katana : image dessinée dans le navigateur à l’enregistrement de l’événement (espace public `affiches`) et petite page `e/<n°>.html` par événement, ou autre option retenue. <br>
