@@ -5,6 +5,8 @@ Copie complète de l'ancien CLAUDE.md, rangée ici le 29/11/2026 pour alléger l
 ## 15/12/2026 — Logo DFMM
 
 Katana a choisi le maki de Madagascar seul pour l’en-tête, l’accueil et les icônes. Le détourage conserve les noirs du dessin. Les largeurs affichées restent identiques. La variante Android garde une marge pour les découpes rondes.
+Après vérification sur Android, le téléphone affichait du blanc derrière le maki. Les icônes d’installation ont désormais un fond noir opaque (#000000), avec le même cadrage. Les images du site restent transparentes.
+
 
 À lire en entier au début de chaque session. État au 25/11/2026 (soir) : toutes les PR fusionnées (dernière : n° 39, pseudos avant publication, le 29/11/2026) ; migrations 0001 à 0022 toutes exécutées dans le vrai projet (0023 exécutée le 29/11/2026, test 13/13 dans le vrai projet) ; hors concours en place et vérifié par Katana sur le site (voir section 7, « État au 25/11/2026 »).
 

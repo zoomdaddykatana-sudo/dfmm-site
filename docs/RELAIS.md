@@ -14,6 +14,13 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+## 2026-12-15 — Codex — Fond noir des raccourcis (codex/raccourci-noir)
+
+- **Fait** — Fond noir opaque pour les raccourcis Android, Apple et ordinateur, sans redimensionnement du maki.
+- **À savoir pour Claude Code** — Le fichier `icone-192.png` reste transparent pour le site et les notifications. Le manifeste utilise `raccourci-192.png`. Cache `dfmm-raccourci-noir-1`.
+- **À faire** — Relire, tester et fusionner puis vérifier le raccourci sur Android.
+- **Questions pour Katana** — Aucune.
+
 ## 2026-12-15 — Codex — Logo transparent (codex/logo-transparent)
 
 - **Fait** — Maki de Madagascar détouré dans l’en-tête, l’accueil, les raccourcis, les notifications et la carte de partage. Captures dans `docs/captures/logo`.
