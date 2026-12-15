@@ -446,3 +446,7 @@ Katana demande de garder des touches de couleur discrètes, sans rose ni nuances
 - **Fonctionnement** : requêtes HEAD sans copie sur `index.html`, `js/app.js`, `js/regles.js` (ETag de GitHub Pages) à l'ouverture, au retour sur l'application (au plus toutes les 10 min) et toutes les 30 min ; « Mettre à jour » vide les copies du service worker, demande sa mise à jour (attente de 5 s au plus), puis recharge la page. Connexion et réglages gardés. Le contrôle de publication des classements (`empreinteSite`) n'a pas changé.
 - **Limite** : le nom et l'icône du raccourci ne changent pas avec ce bouton (Android les met à jour seul après quelques jours ; iPhone jamais sans réinstaller).
 - Essai : `tests/e2e/mise-a-jour.e2e.js`. Cache `dfmm-mise-a-jour-1`.
+
+### Démarrage de DFMM (15/12/2026)
+
+Après réinstallation, Katana voit un carré noir autour du maki au lancement. Le rechargement donne le rendu souhaité. Les deux icônes générales du manifeste reprennent le maki transparent de la PR 127. Le raccourci adaptatif Android et celui d’Apple gardent leur fond noir. Les lanceurs qui utilisent l’icône générale choisissent eux-mêmes son fond. Le site précharge le grand maki en mode installé. Android contrôle le premier écran et ses dimensions.

@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, Codex a séparé les icônes transparentes de démarrage du raccourci adaptatif noir (codex/demarrage-maki).<br>
+**À savoir pour Claude Code** — Android choisit la taille et peut utiliser le raccourci adaptatif au lancement.<br>
+**À faire** — Vérifier sur Android après fusion, puis traiter le bouton de mise à jour dans une autre session.<br>
+**Questions pour Katana** — Aucune.
+
 ## 2026-12-15 — Claude Code — Bouton « Mettre à jour l’application »
 
 - **Fait** — Bandeau `#maj` « Nouvelle version disponible » (réutilise la classe `.inst`, plus `.maj`), bouton `#maj-pied` en bas de page, bloc `.cm-appli` (texte `.maj-version` + bouton) au-dessus de « Se déconnecter » dans Mon compte. Cache `dfmm-mise-a-jour-1`. Essai `tests/e2e/mise-a-jour.e2e.js`.
