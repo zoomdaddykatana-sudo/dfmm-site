@@ -14,6 +14,13 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+## 2026-12-15 — Claude Code — Bouton « Mettre à jour l’application »
+
+- **Fait** — Bandeau `#maj` « Nouvelle version disponible » (réutilise la classe `.inst`, plus `.maj`), bouton `#maj-pied` en bas de page, bloc `.cm-appli` (texte `.maj-version` + bouton) au-dessus de « Se déconnecter » dans Mon compte. Cache `dfmm-mise-a-jour-1`. Essai `tests/e2e/mise-a-jour.e2e.js`.
+- **À savoir pour Codex** — Présentation volontairement brute : à moderniser (compact, rouge, pas de rose). Garder `data-act="maj-appli"` et `data-act="maj-plus-tard"`, les identifiants `#maj` et `#maj-pied`, et les classes `.cm-appli` et `.maj-version`. Le bandeau peut s'afficher en même temps que le menu du bas sur téléphone.
+- **À faire** — Codex : styliser le bandeau, le bouton du pied et le bloc de Mon compte.
+- **Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, Codex a uniformisé le noir au démarrage et agrandi le maki pendant le chargement.<br>
 **À savoir pour Claude Code** — Le premier rendu de #app remplace automatiquement .demarrage.<br>
 **À faire** — Vérifier le lancement sur Android après actualisation du manifeste.<br>

@@ -438,3 +438,11 @@ Katana souhaite des transitions inspirées de Linear, une police moins carrée e
 ### 15/12/2026 — Couleurs des activités
 
 Katana demande de garder des touches de couleur discrètes, sans rose ni nuances trop proches. Dans l’agenda et sur l’accueil, LEAGUE UV garde le vert, Extraction le bleu, Détonation le rouge et l’équipe nationale le violet. Rencontres passe à l’orange et Communauté au jaune. La coche indique aussi le filtre actif.
+
+## 15/12/2026 — Mise à jour de l'application installée
+
+- **Demande de Katana** : le raccourci installé n'a pas de bouton « Actualiser » ; les joueurs pensaient devoir désinstaller et réinstaller à chaque changement du site.
+- **Choix (pratique habituelle des applications web installables)** : 1) détection automatique et bandeau « Nouvelle version disponible » avec « Mettre à jour » et « Plus tard » (cache le bandeau pour cette version seulement) ; 2) bouton manuel « Mettre à jour l’application » à deux endroits : en bas de Mon compte (au-dessus de « Se déconnecter », avec la date de la version chargée, heure de Madagascar) et en bas de chaque page (pour les visiteurs non connectés).
+- **Fonctionnement** : requêtes HEAD sans copie sur `index.html`, `js/app.js`, `js/regles.js` (ETag de GitHub Pages) à l'ouverture, au retour sur l'application (au plus toutes les 10 min) et toutes les 30 min ; « Mettre à jour » vide les copies du service worker, demande sa mise à jour (attente de 5 s au plus), puis recharge la page. Connexion et réglages gardés. Le contrôle de publication des classements (`empreinteSite`) n'a pas changé.
+- **Limite** : le nom et l'icône du raccourci ne changent pas avec ce bouton (Android les met à jour seul après quelques jours ; iPhone jamais sans réinstaller).
+- Essai : `tests/e2e/mise-a-jour.e2e.js`. Cache `dfmm-mise-a-jour-1`.
