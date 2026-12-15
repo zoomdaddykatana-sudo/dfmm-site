@@ -144,12 +144,36 @@
   // Faux LiveKit : salon vocal imité (personne d'autre ; window.FAUX_VOIX garde les appels).
   const V = window.FAUX_VOIX = { appels: [], micro: false, connecte: false };
   class Room {
-    constructor(options) { V.options = options; V.events = this.h = {}; this.canPlaybackAudio = true; this.remoteParticipants = new Map(); this.localParticipant = { identity: '', setMicrophoneEnabled: async on => { V.micro = on; V.appels.push('micro:' + on); } }; }
+    constructor(options) {
+      V.options = options; V.events = this.h = {}; this.canPlaybackAudio = true; this.remoteParticipants = new Map();
+      let piste;
+      this.localParticipant = {
+        identity: '',
+        get isMicrophoneEnabled() { return V.micro; },
+        getTrackPublication: source => source === 'microphone' && piste ? { track: piste } : undefined,
+        setMicrophoneEnabled: async (on, capture, profil) => {
+          if (on && !piste) {
+            piste = { stop() { V.micro = false; } };
+            V.debit = profil.audioPreset.maxBitrate;
+          }
+          if (piste) piste.isMuted = !on;
+          V.micro = on; V.appels.push('micro:' + on);
+        },
+        unpublishTrack: async t => {
+          if (!t.isMuted) throw new Error('micro encore ouvert');
+          piste = null;
+        },
+        republishAllTracks: async (profil, relancer) => {
+          if (relancer !== false || !V.micro || V.refus) throw new Error('publication refusée');
+          V.debit = profil.audioPreset.maxBitrate;
+        }
+      };
+    }
     on(ev, f) { this.h[ev] = f; return this; }
     async connect(url, jeton) { V.appels.push('connect:' + url); V.connecte = true; this.localParticipant.identity = jeton.split('|')[0]; this.remoteParticipants.set('m2', { identity: 'm2' }); }
     async startAudio() { V.appels.push('startAudio'); }
     disconnect() { V.connecte = false; V.appels.push('disconnect'); if (this.h.Disconnected) this.h.Disconnected(); }
   }
-  window.LivekitClient = { Room, RoomEvent: { TrackSubscribed: 'TrackSubscribed', TrackUnsubscribed: 'TrackUnsubscribed', ActiveSpeakersChanged: 'ActiveSpeakersChanged',
+  window.LivekitClient = { Room, Track: { Source: { Microphone: 'microphone' } }, RoomEvent: { TrackSubscribed: 'TrackSubscribed', TrackUnsubscribed: 'TrackUnsubscribed', ActiveSpeakersChanged: 'ActiveSpeakersChanged',
     ParticipantConnected: 'ParticipantConnected', ParticipantDisconnected: 'ParticipantDisconnected', AudioPlaybackStatusChanged: 'AudioPlaybackStatusChanged', Disconnected: 'Disconnected' } };
 })();

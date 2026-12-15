@@ -6430,6 +6430,61 @@ function brChargerLK() {
   });
 }
 function brAudio() { let a = $('#br-audio'); if (!a) { a = document.createElement('div'); a.id = 'br-audio'; a.hidden = true; document.body.appendChild(a); } return a; }
+const BR_MODES = [
+  { nom: 'Économique', debit: 12 },
+  { nom: 'Standard', debit: 16 },
+  { nom: 'Haute qualité', debit: 32 }
+];
+const brCleMode = () => 'dfmm-briefing-audio-' + diQui();
+const brModesSession = new Map();
+function brMode() {
+  const cle = brCleMode(), debit = brModesSession.get(cle) || Number(lireLS(cle));
+  return BR_MODES.find(m => m.debit === debit) || BR_MODES[0];
+}
+const brProfil = mode => ({ audioPreset: { maxBitrate: mode.debit * 1000 } });
+ACTIONS['br-mode'] = () => {
+  const cle = brCleMode(), actuel = brMode(), id = BR.id;
+  modal('Qualité du micro',
+    '<div class="choix br-modes" role="radiogroup" aria-label="Qualité du micro">' + BR_MODES.map(m =>
+      '<label><input type="radio" name="br-mode" value="' + m.debit + '"' + (m === actuel ? ' checked' : '') + '>'
+      + m.nom + '<span class="small mute">' + m.debit + ' kb/s</span></label>').join('') + '</div>'
+    + '<p class="small mute">Ce plafond concerne ta voix. Le son reçu et la carte restent inchangés.</p>',
+    [{ label: 'Annuler', cls: 'ghost' }, { label: 'Appliquer', onClick: async bouton => {
+      const mode = BR_MODES.find(m => m.debit === Number(radio('br-mode')));
+      if (!mode || mode === actuel || cle !== brCleMode() || id !== BR.id) return true;
+      const room = BR.voixSeance === id ? BR.lk : null;
+      if (BR.reglage || BR.microEnCours || BR.voix === 'connexion') {
+        toast('Attends la fin du réglage du micro.', true); return false;
+      }
+      if (room) {
+        const local = room.localParticipant;
+        const piste = local.getTrackPublication(window.LivekitClient.Track.Source.Microphone)?.track;
+        if (piste) {
+          BR.reglage = true;
+          try {
+            // Le briefing ne publie que le micro. Garder la capture active et la connexion à la salle.
+            if (piste.isMuted) await local.unpublishTrack(piste, true);
+            else await local.republishAllTracks(brProfil(mode), false);
+          } catch (e) {
+            // Une publication interrompue peut laisser une capture sans destinataire.
+            if (!local.isMicrophoneEnabled) piste.stop();
+            if (BR.lk === room) {
+              BR.micro = local.isMicrophoneEnabled; brMajVoix();
+              toast('Changement impossible. Réessaie ou rejoins de nouveau la voix.', true);
+            }
+            return false;
+          } finally { BR.reglage = false; }
+        }
+      }
+      if (cle !== brCleMode()) return false;
+      brModesSession.set(cle, mode.debit);
+      ecrireLS(cle, String(mode.debit));
+      brMajVoix();
+      if (lireLS(cle) !== String(mode.debit)) toast('Choix conservé uniquement pour cette session.');
+      return bouton.isConnected;
+    } }]);
+  $('#modal-b input:checked').focus();
+};
 ACTIONS['br-voix'] = async () => {
   if (BR.lk || BR.voix === 'connexion' || !BR.s) return;
   if (BR.voixSeance && BR.voixSeance !== BR.id) brQuitterVoix();
@@ -6444,7 +6499,7 @@ ACTIONS['br-voix'] = async () => {
     adaptiveStream: false, dynacast: false,
     audioCaptureDefaults: { channelCount: { ideal: 1 }, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     // Plafond Opus pour la parole en bit/s. Conserver la redondance sur les réseaux instables.
-    publishDefaults: { audioPreset: { maxBitrate: 16000 }, forceStereo: false, dtx: true, red: true, stopMicTrackOnMute: true }
+    publishDefaults: { ...brProfil(brMode()), forceStereo: false, dtx: true, red: true, stopMicTrackOnMute: true }
   });
   // Une seule sortie par piste, même si plusieurs voix se chevauchent.
   const pistes = new Map();
@@ -6494,16 +6549,18 @@ ACTIONS['br-voix'] = async () => {
 };
 async function brMicro(on) {
   const room = BR.lk;
-  if (!room || !BR.parle) return;
+  if (!room || !BR.parle || BR.microEnCours) return;
+  if (BR.reglage) { toast('Changement de qualité en cours.'); return; }
+  BR.microEnCours = true;
   try {
-    await room.localParticipant.setMicrophoneEnabled(on);
+    await room.localParticipant.setMicrophoneEnabled(on, undefined, brProfil(brMode()));
     if (BR.lk !== room) return;
     BR.micro = on;
   } catch (x) {
     if (BR.lk !== room) return;
     BR.micro = room.localParticipant.isMicrophoneEnabled;
     toast('Micro refusé : autorise le micro pour ce site dans ton navigateur.', true);
-  }
+  } finally { BR.microEnCours = false; }
   brMajVoix();
 }
 function brQuitterVoix() {
@@ -6526,6 +6583,11 @@ function brMajVoix() {
     if (BR.parle) h += '<button type="button" class="btn sm ' + (BR.micro ? '' : 'danger') + '" data-act="br-micro" aria-label="' + (BR.micro ? 'Couper le micro' : 'Ouvrir le micro') + '" aria-pressed="' + BR.micro + '">' + '<svg class="br-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/>' + (BR.micro ? '' : '<path d="M2 2l20 20" stroke="#a12121" stroke-width="5"/><path d="M2 2l20 20"/>') + '</svg><span>' + (BR.micro ? '🎙 Micro ouvert' : '🔇 Micro coupé') + '</span>'  + '</button>';
     if (!BR.lk.canPlaybackAudio) h += '<button type="button" class="btn sm" data-act="br-son">🔊 Activer le son</button>';
     h += '<button type="button" class="btn sm ghost" data-act="br-voix-quitter">Quitter la voix</button>';
+  }
+  if ((ici ? BR.parle : BR.s.role !== 'ecoute') && BR.voix !== 'connexion') {
+    const titre = 'Qualité du micro · ' + brMode().nom;
+    h += '<button type="button" class="btn sm ghost" data-act="br-mode" aria-label="' + titre + '" title="' + titre + '" aria-haspopup="dialog">'
+      + brPicto('M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0') + '</button>';
   }
   h += '</div>';
   const enLigne = new Set();
