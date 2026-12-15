@@ -6442,10 +6442,86 @@ function brMode() {
   return BR_MODES.find(m => m.debit === debit) || BR_MODES[0];
 }
 const brProfil = mode => ({ audioPreset: { maxBitrate: mode.debit * 1000 } });
+// Statistiques locales du seul appel en cours. Aucun relevé envoyé ou enregistré.
+const brQualites = { excellent: 'Excellente', good: 'Bonne', poor: 'Faible', lost: 'Perdue' };
+const brVolume = n => n < 1000000 ? Math.round(n / 1000) + ' ko' : (n / 1000000).toFixed(2).replace('.', ',') + ' Mo';
+function brCompteur(room, pistes) {
+  const c = { room, pistes, debut: Date.now(), envoi: 0, reception: 0, suivis: new WeakMap(), mesures: false };
+  BR.compteur = c;
+  c.horloge = setInterval(() => {
+    const ouvert = brAfficherStats(c);
+    if (ouvert || Date.now() - (c.dernier || 0) >= 15000) brMesurer(c);
+  }, 1000);
+}
+function brArreterCompteur(room) {
+  const c = BR.compteur;
+  if (!c || c.room !== room) return;
+  clearInterval(c.horloge);
+  BR.compteur = null;
+  if ($('#br-stats') && !$('#modal').hidden) fermerModal();
+}
+async function brRelever(c, piste, envoi) {
+  let suivi = c.suivis.get(piste);
+  if (!suivi) { suivi = { flux: new Map() }; c.suivis.set(piste, suivi); }
+  if (suivi.occupe) return;
+  suivi.occupe = true;
+  try {
+    const rapport = await piste.getRTCStatsReport();
+    if (BR.compteur !== c) return;
+    if (!rapport) { c.partiel = true; return; }
+    rapport.forEach(r => {
+      if (r.type !== (envoi ? 'outbound-rtp' : 'inbound-rtp') || (r.kind && r.kind !== 'audio')) return;
+      const octets = envoi ? r.bytesSent : r.bytesReceived;
+      if (!Number.isFinite(octets)) { c.partiel = true; return; }
+      const paquets = (envoi ? r.packetsSent : r.packetsReceived) || 0;
+      const entetes = envoi ? r.headerBytesSent : r.headerBytesReceived;
+      // Approximation IPv4 + UDP + authentification SRTP, plus l'en-tête RTP si absent.
+      const total = octets + (entetes ?? 12 * paquets) + 38 * paquets;
+      const cle = r.id + '/' + r.ssrc;
+      const avant = suivi.flux.get(cle) || 0;
+      c[envoi ? 'envoi' : 'reception'] += total >= avant ? total - avant : total;
+      suivi.flux.set(cle, total);
+      c.mesures = true;
+    });
+  } catch (e) { c.partiel = true; }
+  finally { suivi.occupe = false; }
+}
+async function brMesurer(c) {
+  c.dernier = Date.now();
+  const micro = c.room.localParticipant.getTrackPublication(window.LivekitClient.Track.Source.Microphone)?.track;
+  const lectures = Array.from(c.pistes.keys(), piste => brRelever(c, piste, false));
+  if (micro) lectures.push(brRelever(c, micro, true));
+  await Promise.all(lectures);
+  brAfficherStats(c);
+}
+function brAfficherStats(c) {
+  if (BR.compteur !== c || !$('#br-stats') || $('#modal').hidden) return false;
+  const s = Math.max(0, Math.floor((Date.now() - c.debut) / 1000));
+  $('#br-duree').textContent = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, '0')).join(':');
+  $('#br-liaison').textContent = brQualites[c.room.localParticipant.connectionQuality] || 'En attente';
+  $('#br-total').textContent = c.mesures ? brVolume(c.envoi + c.reception) : '—';
+  $('#br-volumes').textContent = c.mesures
+    ? 'Envoyé ' + brVolume(c.envoi) + ' · Reçu ' + brVolume(c.reception) + (c.partiel ? ' · Partiel' : '')
+    : c.partiel ? 'Mesure indisponible' : 'En attente de données audio';
+  return true;
+}
+function brBlocStats() {
+  return '<section id="br-stats"><div><span>Durée de l’appel</span><b id="br-duree"></b></div>'
+    + '<div><span>Connexion</span><b id="br-liaison"></b></div>'
+    + '<div><span>Audio estimé</span><b id="br-total"></b></div><p id="br-volumes"></p>'
+    + '<p>Hors carte et synchronisation.</p></section>';
+}
 ACTIONS['br-mode'] = () => {
   const cle = brCleMode(), actuel = brMode(), id = BR.id;
-  modal('Qualité du micro',
-    '<div class="choix br-modes" role="radiogroup" aria-label="Qualité du micro">' + BR_MODES.map(m =>
+  const c = BR.voixSeance === id ? BR.compteur : null;
+  if (c && !BR.parle) {
+    modal('Appel en écoute', brBlocStats(), [{ label: 'Fermer' }]);
+    brAfficherStats(c); brMesurer(c);
+    return;
+  }
+  modal(c ? 'Appel vocal' : 'Qualité du micro',
+    (c ? brBlocStats() + '<h4 class="br-mode-actif">Micro · ' + actuel.nom + '</h4>' : '')
+    + '<div class="choix br-modes" role="radiogroup" aria-label="Qualité du micro">' + BR_MODES.map(m =>
       '<label><input type="radio" name="br-mode" value="' + m.debit + '"' + (m === actuel ? ' checked' : '') + '>'
       + m.nom + '<span class="small mute">' + m.debit + ' kb/s</span></label>').join('') + '</div>'
     + '<p class="small mute">Ce plafond concerne ta voix. Le son reçu et la carte restent inchangés.</p>',
@@ -6461,6 +6537,7 @@ ACTIONS['br-mode'] = () => {
         const piste = local.getTrackPublication(window.LivekitClient.Track.Source.Microphone)?.track;
         if (piste) {
           BR.reglage = true;
+          if (c) brRelever(c, piste, true);
           try {
             // Le briefing ne publie que le micro. Garder la capture active et la connexion à la salle.
             if (piste.isMuted) await local.unpublishTrack(piste, true);
@@ -6483,7 +6560,8 @@ ACTIONS['br-mode'] = () => {
       if (lireLS(cle) !== String(mode.debit)) toast('Choix conservé uniquement pour cette session.');
       return bouton.isConnected;
     } }]);
-  $('#modal-b input:checked').focus();
+  if (c) { brAfficherStats(c); brMesurer(c); }
+  $('#modal-b input:checked').focus({ preventScroll: true });
 };
 ACTIONS['br-voix'] = async () => {
   if (BR.lk || BR.voix === 'connexion' || !BR.s) return;
@@ -6506,6 +6584,7 @@ ACTIONS['br-voix'] = async () => {
   function retirer(t) {
     const el = pistes.get(t);
     if (!el) return;
+    if (!fermee && BR.compteur?.room === room) brRelever(BR.compteur, t, false);
     pistes.delete(t);
     t.detach(el);
     el.remove();
@@ -6537,12 +6616,14 @@ ACTIONS['br-voix'] = async () => {
     .on(LK.RoomEvent.AudioPlaybackStatusChanged, presence)
     .on(LK.RoomEvent.Disconnected, () => {
       fermee = true;
+      brArreterCompteur(room);
       cancelAnimationFrame(raf);
       for (const t of pistes.keys()) retirer(t);
       if (BR.lk === room) { BR.lk = null; BR.voix = ''; BR.micro = false; BR.actifs = new Set(); brMajVoix(); }
     });
   try { await room.connect(data.url, data.jeton); } catch (x) { return echec('Connexion à la voix impossible. Réessaie dans un instant.'); }
   BR.lk = room; BR.voix = 'ok'; BR.voixSeance = id; BR.voixTitre = (BR.s && BR.s.titre) || ''; BR.parle = !!data.parle;
+  brCompteur(room, pistes);
   try { await room.startAudio(); } catch (x) { /* le bouton « Activer le son » s'affiche */ }
   if (BR.lk === room && data.role === 'hote') await brMicro(true);
   brMajVoix();
@@ -6565,7 +6646,7 @@ async function brMicro(on) {
 }
 function brQuitterVoix() {
   const r = BR.lk; BR.lk = null; BR.voix = ''; BR.micro = false; BR.voixSeance = 0; BR.actifs = new Set();
-  if (r) r.disconnect();
+  if (r) { brArreterCompteur(r); r.disconnect(); }
   const a = $('#br-audio'); if (a) a.innerHTML = '';
   brMajVoix();
 }
@@ -6584,8 +6665,8 @@ function brMajVoix() {
     if (!BR.lk.canPlaybackAudio) h += '<button type="button" class="btn sm" data-act="br-son">🔊 Activer le son</button>';
     h += '<button type="button" class="btn sm ghost" data-act="br-voix-quitter">Quitter la voix</button>';
   }
-  if ((ici ? BR.parle : BR.s.role !== 'ecoute') && BR.voix !== 'connexion') {
-    const titre = 'Qualité du micro · ' + brMode().nom;
+  if ((ici || BR.s.role !== 'ecoute') && BR.voix !== 'connexion') {
+    const titre = ici && !BR.parle ? 'Statistiques de l’appel' : (ici ? 'Appel et micro · ' : 'Qualité du micro · ') + brMode().nom;
     h += '<button type="button" class="btn sm ghost" data-act="br-mode" aria-label="' + titre + '" title="' + titre + '" aria-haspopup="dialog">'
       + brPicto('M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0') + '</button>';
   }

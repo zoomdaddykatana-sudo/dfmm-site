@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, durée, connexion et estimation des données audio dans le réglage du briefing, aussi en écoute seule. <br>
+**À savoir pour Claude Code** — Les compteurs WebRTC restent en mémoire pour la durée de l’appel, hors carte et synchronisation. <br>
+**À faire** — Comparer les estimations en appel réel pendant la session 8. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, trois modes de micro dans le briefing, accessibles via le bouton de réglage près de la voix. <br>
 **À savoir pour Claude Code** — Plafonds de 12, 16 et 32 kb/s, choix par compte sur cet appareil, mode économique par défaut. <br>
 **À faire** — Écouter les trois modes en appel réel et vérifier la transition sur téléphone. <br>
