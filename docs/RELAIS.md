@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, arrêt de la capture sur coupure volontaire et gestion des voix simultanées. <br>
+**À savoir pour Claude Code** — Aucune limite de parole, les changements de locuteur préservent les commandes. <br>
+**À faire** — Vérifier la réouverture du micro sur téléphone avec casque Bluetooth et mesurer le trafic. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, plafond audio à 16 kb/s et préférence mono dans le briefing (`codex/briefing-voix-mono`). <br>
 **À savoir pour Claude Code** — DTX et redondance conservés, interface et droits inchangés. <br>
 **À faire** — Vérifier la voix et le trafic en appel réel, relire, tester et fusionner. <br>

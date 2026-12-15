@@ -6350,25 +6350,66 @@ ACTIONS['br-voix'] = async () => {
     adaptiveStream: false, dynacast: false,
     audioCaptureDefaults: { channelCount: { ideal: 1 }, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     // Plafond Opus pour la parole en bit/s. Conserver la redondance sur les réseaux instables.
-    publishDefaults: { audioPreset: { maxBitrate: 16000 }, forceStereo: false, dtx: true, red: true }
+    publishDefaults: { audioPreset: { maxBitrate: 16000 }, forceStereo: false, dtx: true, red: true, stopMicTrackOnMute: true }
   });
-  room.on(LK.RoomEvent.TrackSubscribed, t => { if (t.kind === 'audio') brAudio().appendChild(t.attach()); })
-    .on(LK.RoomEvent.TrackUnsubscribed, t => t.detach().forEach(el => el.remove()))
-    .on(LK.RoomEvent.ActiveSpeakersChanged, sp => { BR.actifs = new Set(sp.map(p => p.identity)); brMajVoix(); })
-    .on(LK.RoomEvent.ParticipantConnected, () => brMajVoix())
-    .on(LK.RoomEvent.ParticipantDisconnected, () => brMajVoix())
-    .on(LK.RoomEvent.AudioPlaybackStatusChanged, () => brMajVoix())
-    .on(LK.RoomEvent.Disconnected, () => { if (BR.lk === room) { BR.lk = null; BR.voix = ''; BR.micro = false; BR.actifs = new Set(); brMajVoix(); } });
+  // Une seule sortie par piste, même si plusieurs voix se chevauchent.
+  const pistes = new Map();
+  function retirer(t) {
+    const el = pistes.get(t);
+    if (!el) return;
+    pistes.delete(t);
+    t.detach(el);
+    el.remove();
+  }
+  let raf = 0, fermee = false;
+  function presence() {
+    if (raf || fermee) return;
+    raf = requestAnimationFrame(() => { raf = 0; if (BR.lk === room) brMajVoix(); });
+  }
+  room.on(LK.RoomEvent.TrackSubscribed, t => {
+    if (fermee || t.kind !== 'audio' || pistes.has(t)) return;
+    const el = t.attach();
+    pistes.set(t, el);
+    brAudio().appendChild(el);
+  })
+    .on(LK.RoomEvent.TrackUnsubscribed, retirer)
+    .on(LK.RoomEvent.ActiveSpeakersChanged, sp => {
+      if (BR.lk !== room) return;
+      const actifs = new Set(sp.map(p => p.identity));
+      // L'ordre varie avec le volume. Conserver les boutons et le focus.
+      if (actifs.size === BR.actifs.size && sp.every(p => BR.actifs.has(p.identity))) return;
+      BR.actifs = actifs;
+      if (BR.voixSeance === BR.id) {
+        document.querySelectorAll('#br-voix .br-p').forEach(el => el.classList.toggle('parle', actifs.has(el.dataset.voix)));
+      }
+    })
+    .on(LK.RoomEvent.ParticipantConnected, presence)
+    .on(LK.RoomEvent.ParticipantDisconnected, presence)
+    .on(LK.RoomEvent.AudioPlaybackStatusChanged, presence)
+    .on(LK.RoomEvent.Disconnected, () => {
+      fermee = true;
+      cancelAnimationFrame(raf);
+      for (const t of pistes.keys()) retirer(t);
+      if (BR.lk === room) { BR.lk = null; BR.voix = ''; BR.micro = false; BR.actifs = new Set(); brMajVoix(); }
+    });
   try { await room.connect(data.url, data.jeton); } catch (x) { return echec('Connexion à la voix impossible. Réessaie dans un instant.'); }
   BR.lk = room; BR.voix = 'ok'; BR.voixSeance = id; BR.voixTitre = (BR.s && BR.s.titre) || ''; BR.parle = !!data.parle;
   try { await room.startAudio(); } catch (x) { /* le bouton « Activer le son » s'affiche */ }
-  if (data.role === 'hote') await brMicro(true);
+  if (BR.lk === room && data.role === 'hote') await brMicro(true);
   brMajVoix();
 };
 async function brMicro(on) {
-  if (!BR.lk || !BR.parle) return;
-  try { await BR.lk.localParticipant.setMicrophoneEnabled(on); BR.micro = on; }
-  catch (x) { BR.micro = false; toast('Micro refusé : autorise le micro pour ce site dans ton navigateur.', true); }
+  const room = BR.lk;
+  if (!room || !BR.parle) return;
+  try {
+    await room.localParticipant.setMicrophoneEnabled(on);
+    if (BR.lk !== room) return;
+    BR.micro = on;
+  } catch (x) {
+    if (BR.lk !== room) return;
+    BR.micro = room.localParticipant.isMicrophoneEnabled;
+    toast('Micro refusé : autorise le micro pour ce site dans ton navigateur.', true);
+  }
   brMajVoix();
 }
 function brQuitterVoix() {
@@ -6396,7 +6437,7 @@ function brMajVoix() {
   const enLigne = new Set();
   if (ici) { enLigne.add(BR.lk.localParticipant.identity); BR.lk.remoteParticipants.forEach(p => enLigne.add(p.identity)); }
   const gens = [{ id: 'hote', nom: 'Katana', role: 'hote' }].concat((BR.s.invites || []).map(x => ({ id: 'm' + x.membre_id, nom: x.nom, role: x.role })));
-  h += '<div class="br-gens">' + gens.map(g => '<span class="br-p' + (enLigne.has(g.id) ? ' la' : '') + (BR.actifs.has(g.id) ? ' parle' : '') + '" title="' + (g.role === 'hote' ? 'Hôte' : g.role === 'parle' ? 'Parle' : 'Écoute') + (enLigne.has(g.id) ? ' · dans la voix' : '') + '">'
+  h += '<div class="br-gens">' + gens.map(g => '<span data-voix="' + esc(g.id) + '" class="br-p' + (enLigne.has(g.id) ? ' la' : '') + (ici && BR.actifs.has(g.id) ? ' parle' : '') + '" title="' + (g.role === 'hote' ? 'Hôte' : g.role === 'parle' ? 'Parle' : 'Écoute') + (enLigne.has(g.id) ? ' · dans la voix' : '') + '">'
     + (g.role === 'ecoute' ? '🎧 ' : g.role === 'hote' ? '★ ' : '') + esc(g.nom) + '</span>').join('') + '</div>';
   if (!ici) h += '<p class="mute small" style="margin:0">Les noms en vert sont dans la voix une fois que tu l’as rejointe. Garde cette page ouverte : sur téléphone, la voix peut se couper si l’écran se verrouille.</p>';
   z.innerHTML = h;
