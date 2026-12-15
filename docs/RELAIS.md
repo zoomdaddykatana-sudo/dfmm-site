@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, synchronisation du briefing allégée et suppression des doubles traitements. <br>
+**À savoir pour Claude Code** — Contrôle du rôle toutes les 45 s et relecture complète tous les quatre tours en direct stable, sans migration. <br>
+**À faire** — Comparer le trafic en séance réelle, notamment après une reconnexion. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, compression ciblée des nouvelles cartes, réutilisation du fond et des contours des phases. <br>
 **À savoir pour Claude Code** — Les nouveaux JPEG ont une durée de cache de sept jours et un nom unique, sans mise en cache des séances. <br>
 **À faire** — Contrôler la lisibilité des petites annotations au zoom sur une grande capture réelle. <br>

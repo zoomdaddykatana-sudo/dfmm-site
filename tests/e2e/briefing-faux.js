@@ -7,7 +7,9 @@
   const DB = window.FAUSSE_BASE;
   if (window.ETAT_BR) Object.assign(DB, window.ETAT_BR);   // état gardé par le test d'une fenêtre à l'autre
   const T = k => (DB[k] = DB[k] || []);
-  let seq = 500 + T('briefing_flux').length + T('briefing_seances').length * 10 + T('briefing_cartes').length;
+  // Une nouvelle fenêtre doit continuer la séquence, même après la suppression des anciennes vues.
+  let seq = ['briefing_flux', 'briefing_cartes', 'briefing_calques'].reduce(
+    (max, table) => T(table).reduce((n, r) => Math.max(n, r.id), max), 500);
   const role = () => localStorage.getItem('faux-visiteur') ? 'visiteur' : localStorage.getItem('faux-membre') ? 'membre' : 'admin';
   const moi = () => role() === 'membre' ? (window.FAUX_MOI || 1) : 6;   // Katana = faux membre 6
   const exiger = (ok, msg) => { if (!ok) throw new Error(msg); };
@@ -37,6 +39,7 @@
       return { admin: false, seances: T('briefing_seances').filter(s => roleDans(s.id)).map(s => ({ id: s.id, titre: s.titre, role: roleDans(s.id), ouvert_le: s.ouvert_le,
         carte: (T('briefing_cartes').find(c => c.id === s.carte_id) || {}).nom || null })) };
     },
+    briefing_role: p => roleDans(p.p_seance),
     briefing_seance: p => {
       const r = roleDans(p.p_seance); exiger(r, 'Séance fermée ou réservée aux invités.');
       const s = T('briefing_seances').find(x => x.id === p.p_seance), F = T('briefing_flux').filter(f => f.seance_id === s.id);
@@ -49,6 +52,7 @@
         cartes: r === 'hote' ? T('briefing_cartes').map(x => ({ id: x.id, nom: x.nom })) : null,
         invites: T('briefing_invites').filter(i => i.seance_id === s.id).map(i => ({ membre_id: i.membre_id, nom: nom(i.membre_id), role: i.role })),
         traits: F.filter(f => f.type === 'trait' && f.id > dep && !effaces.has(f.id)).map(f => ({ id: f.id, membre_id: f.membre_id, d: f.donnees })),
+        dernier: F.reduce((max, f) => Math.max(max, f.id), 0),
         vue: vues.length ? vues[vues.length - 1].donnees : null,
         calques: T('briefing_calques').filter(k => k.carte_id === s.carte_id).sort((a, b) => a.ordre - b.ordre).map(k => ({ id: k.id, nom: k.nom })),
         calque: (k => k ? { id: k.id, nom: k.nom, donnees: k.donnees } : null)(T('briefing_calques').find(k => k.id === s.calque_id && k.carte_id === s.carte_id)) };
@@ -111,6 +115,18 @@
   x.fillStyle = '#c9b46b'; x.font = 'bold 40px sans-serif'; x.fillText('CARTE D’ESSAI', 250, 310);
   const CARTE = cv.toDataURL('image/png');
   const client = window.supabase.createClient();
+  // Déclencher manuellement les contrôles de 45 secondes et simuler une réponse lente.
+  const intervalle = window.setInterval;
+  window.setInterval = (fn, ms, ...args) => {
+    if (ms === 45000) window.FAUX_TOUR = fn;
+    return intervalle(fn, ms, ...args);
+  };
+  const rpc = client.rpc.bind(client);
+  client.rpc = async (nom, params) => {
+    const r = await rpc(nom, params);
+    if (nom === 'briefing_seance' && window.FAUX_RETARD) await window.FAUX_RETARD;
+    return r;
+  };
   const from0 = client.storage.from;
   client.storage.from = d => { const o = from0(d); if (d === 'briefing-cartes') {
     const upload = o.upload;
@@ -119,9 +135,10 @@
   } return o; };
   client.channel = nomCanal => {
     const c = { nom: nomCanal, cb: null, filtre: '' };
-    return { on(type, opt, cb) { c.cb = cb; c.filtre = opt && opt.filter; canaux.push(c); return this; }, subscribe(f) { setTimeout(() => f && f('SUBSCRIBED'), 20); c.objet = this; return this; }, _c: c };
+    return { on(type, opt, cb) { c.cb = cb; c.filtre = opt && opt.filter; canaux.push(c); return this; }, subscribe(f) { c.statut = f; setTimeout(() => f && f('SUBSCRIBED'), 20); c.objet = this; return this; }, _c: c };
   };
   client.removeChannel = ch => { const i = canaux.indexOf(ch && ch._c); if (i >= 0) canaux.splice(i, 1); return Promise.resolve('ok'); };
+  window.FAUX_STATUT = st => canaux.forEach(c => c.statut(st));
   window.FAUX_NB_CANAUX = () => canaux.length;
 
   // Faux LiveKit : salon vocal imité (personne d'autre ; window.FAUX_VOIX garde les appels).

@@ -499,7 +499,10 @@ srv.listen(PORT, async () => {
     await etape('Salle : l’hôte choisit la phase affichée', async () => {
       contient(await zone(p), ['Phase']);
       const idA = await p.evaluate(() => String(window.FAUSSE_BASE.briefing_calques[0].id));
+      const avant = await p.evaluate(() => window.APPELS.filter(([n]) => n === 'briefing_seance').length);
       await p.selectOption('#br-phase-s', idA); await p.waitForTimeout(700);
+      const apres = await p.evaluate(() => window.APPELS.filter(([n]) => n === 'briefing_seance').length);
+      if (apres !== avant + 1) throw new Error('double lecture de phase');
       const s = await p.evaluate(() => window.FAUSSE_BASE.briefing_seances[0].calque_id);
       if (String(s) !== idA) throw new Error('phase de la séance : ' + s);
       const f = await flux(p); if (f[f.length - 1] !== 'calque') throw new Error(f.join());
@@ -518,12 +521,51 @@ srv.listen(PORT, async () => {
       if (await visible(p, '#br-phase-s')) throw new Error('le spectateur ne choisit pas la phase');
       await cap(p, 'briefing-11-phase-spectateur');
     });
+    await etape('Direct stable : 40 contrôles dont 10 lectures complètes', async () => {
+      const stats = await p.evaluate(async () => {
+        const debut = window.APPELS.length;
+        for (let i = 0; i < 40; i++) await window.FAUX_TOUR();
+        const suite = window.APPELS.slice(debut);
+        return ['briefing_role', 'briefing_seance'].map(n => suite.filter(([f]) => f === n).length);
+      });
+      if (stats.join() !== '30,10') throw new Error('contrôles : ' + stats);
+    });
+    await etape('Direct interrompu : relecture de secours puis rattrapage à la reconnexion', async () => {
+      const n = await p.evaluate(async () => {
+        const debut = window.APPELS.length;
+        window.FAUX_STATUT('CHANNEL_ERROR');
+        await window.FAUX_TOUR();
+        window.FAUX_STATUT('SUBSCRIBED');
+        return window.APPELS.slice(debut).filter(([f]) => f === 'briefing_seance').length;
+      });
+      if (n !== 2) throw new Error('lectures de secours : ' + n);
+    });
     await etape('Spectateur : la phase change en direct quand Katana en choisit une autre', async () => {
       const idB = await p.evaluate(() => window.FAUSSE_BASE.briefing_calques[1].id);
       await p.evaluate(id => { window.FAUSSE_BASE.briefing_seances[0].calque_id = id; window.FAUX_DIRECT({ seance_id: 1, membre_id: 6, type: 'calque', donnees: { calque_id: id } }); }, idB);
       await p.waitForTimeout(600);
       const k = await p.evaluate(() => (window.FAUX_SEANCE_LUE || {}).calque && window.FAUX_SEANCE_LUE.calque.nom);
       if (k !== 'Phase B') throw new Error('phase reçue : ' + k);
+    });
+    await etape('Phase reçue pendant une relecture lente et retrait des droits', async () => {
+      await p.evaluate(() => {
+        window.FAUX_RETARD = new Promise(resolve => { window.FAUX_LIBERER = resolve; });
+        window.FAUX_STATUT('SUBSCRIBED');
+      });
+      await p.evaluate(() => {
+        window.FAUSSE_BASE.briefing_seances[0].calque_id = null;
+        window.FAUX_DIRECT({ type: 'calque', donnees: { calque_id: null } });
+      });
+      await p.waitForTimeout(100);
+      await p.evaluate(() => { window.FAUX_RETARD = null; window.FAUX_LIBERER(); });
+      await p.waitForFunction(() => window.FAUX_SEANCE_LUE.calque === null, null, { timeout: 3000 });
+      await p.evaluate(async () => {
+        const s = window.FAUSSE_BASE.briefing_seances[0];
+        s.statut = 'fermee';
+        await window.FAUX_TOUR();
+        s.statut = 'ouverte';
+      });
+      contient(await p.textContent('#br-msg'), ['réservée aux invités']);
     });
     await fermer(c, p);
     ({ c, p } = await fenetre(TELEPHONE, 'membre', 2));
