@@ -9,8 +9,8 @@
 <title>DFMM Community — Delta Force Mobile Madagascar</title>
 <meta name="theme-color" content="#080A0A">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icone-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icone-192.png?v=2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <!-- Aperçu du lien sur Facebook, Messenger et ailleurs (audit du 23/11/2026) ; image faite à partir du logo officiel -->
 <meta name="description" content="DFMM Community : la communauté des joueurs malgaches de Delta Force Mobile. LEAGUE UV, équipe nationale, rendez-vous et rencontres.">
 <meta property="og:type" content="website">
@@ -19,7 +19,7 @@
 <meta property="og:title" content="DFMM Community — Delta Force Mobile Madagascar">
 <meta property="og:description" content="La communauté des joueurs malgaches de Delta Force Mobile : LEAGUE UV, équipe nationale, rendez-vous et rencontres.">
 <meta property="og:url" content="https://zoomdaddykatana-sudo.github.io/dfmm-site/">
-<meta property="og:image" content="https://zoomdaddykatana-sudo.github.io/dfmm-site/icons/og-league-uv-1200x630.png">
+<meta property="og:image" content="https://zoomdaddykatana-sudo.github.io/dfmm-site/icons/og-league-uv-1200x630.png?v=2">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -61,7 +61,7 @@ p{margin:.5em 0}
 .top{position:sticky;top:0;z-index:20;background:rgba(8,10,10,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
 .top-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px max(4vw,16px)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-.brand img{width:38px;height:auto;mix-blend-mode:lighten}
+.brand img{width:38px;height:auto}
 .brand b{display:block;font-family:var(--display);font-style:italic;font-weight:800;font-size:21px;line-height:1;color:var(--ink)}
 .brand small{display:block;font-size:12px;color:var(--mute);line-height:1.3}
 .saison-chip{font-size:13px;color:var(--mute);border:1px solid var(--line2);padding:4px 10px;white-space:nowrap;clip-path:var(--plate)}
@@ -98,7 +98,7 @@ p{margin:.5em 0}
 .hero-id{grid-area:id;display:flex;align-items:center;gap:16px}
 .hero-more{grid-area:more;display:grid;gap:18px;align-content:start}
 .board{grid-area:board}
-.logo-full{width:132px;height:auto;mix-blend-mode:lighten;flex:none}
+.logo-full{width:132px;height:auto;flex:none}
 .hero-t{display:grid;gap:6px}
 .hero-id .sous{font-family:var(--display);font-style:italic;font-weight:700;color:var(--green);font-size:18px;margin:0}
 .lead{font-size:17px;color:var(--mute);max-width:60ch;margin:0}
@@ -757,7 +757,6 @@ a.act-carte:hover{border-color:var(--green2)}
 
 /* Connexion (refonte du 06/12/2026) */
 .cx-tete{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:10px 0 22px}
-.cx-tete img{mix-blend-mode:lighten}
 .cx-tete h1{font-size:30px}
 .cx-tete p{margin:0}
 .cx-form{display:grid;gap:4px}
@@ -1093,7 +1092,7 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
 <template id="tpl"><header class="top">
   <div class="top-in">
     <a class="brand" href="#accueil">
-      <img src="icons/logo-entete.webp" alt="Logo DFMM" width="161" height="176">
+      <img src="icons/logo-entete.webp" alt="Logo DFMM" width="161" height="181">
       <span><b>DFMM Community</b><small>Delta Force Mobile Madagascar</small></span>
     </a>
     <nav class="nav" id="nav" aria-label="Navigation principale">
@@ -1145,7 +1144,7 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
     <div class="hero-grid">
       <div class="hero-t">
         <span class="chip-saison" id="home-saison" hidden></span>
-        <img class="logo-full" src="icons/logo-complet.webp" alt="Logo officiel de la Communauté Delta Force Mobile Madagascar" width="600" height="659">
+        <img class="logo-full" src="icons/logo-complet.webp" alt="Logo officiel de la Communauté Delta Force Mobile Madagascar" width="600" height="674">
         <p class="sous">La communauté</p>
         <h1>Jouer ensemble, à Madagascar</h1>
         <p class="lead">Ligue, rendez-vous, tournois, équipe nationale et rencontres : toute la vie de DFMM au même endroit.</p>
