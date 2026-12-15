@@ -5600,7 +5600,7 @@ function brQuitterSalle() {
   if (BR.minuterie) { clearInterval(BR.minuterie); BR.minuterie = null; }
   if (BR.obs) { BR.obs.disconnect(); BR.obs = null; }
   if (BR.vueT) { clearTimeout(BR.vueT); BR.vueT = null; }
-  BR.retablir = []; BR.appui = null; BR.historiqueOccupe = false;
+  BR.historique = null; BR.appui = null;
   BR.id = 0; BR.ptrs.clear(); BR.pan = null; BR.pinch = null;
 }
 function brMsg(t) { const m = $('#br-msg'); if (!m) return; m.hidden = !t; m.textContent = t || ''; }
@@ -5617,7 +5617,7 @@ async function brRecharger(premiere) {
       brMajVoix(); return;
     }
     brMsg('');
-    if (!BR.s || BR.s.depuis !== data.depuis || BR.s.moi !== data.moi) brViderHistorique();
+    if (!BR.s || BR.s.depuis !== data.depuis || BR.s.moi !== data.moi) brViderHistorique(data);
     BR.s = data;
     BR.traits = new Map((data.traits || []).map(t => [t.id, { membre_id: t.membre_id, d: t.d }]));
     if (data.vue) BR.vueHote = data.vue;
@@ -5798,47 +5798,76 @@ function brToucher(p) {
   }
   return 0;
 }
-async function brEnvoyer(type, d, historique = false) {
+function brEnvoyer(type, d) {
+  if (type !== 'trait' && type !== 'efface') return brTransmettre(type, d);
+  return brEnChaine(async h => {
+    const gomme = type === 'efface';
+    const cible = gomme && BR.traits.get(d.id);
+    if (gomme && !cible) return;
+    // L’ajout et la gomme partagent le même dessin, même si le serveur lui redonne un autre id.
+    const dessin = gomme ? h.dessins.get(d.id) || { id: d.id, d: cible.d } : { d };
+    const id = await brTransmettre(type, d);
+    if (!id || BR.historique !== h) return;
+    if (gomme) h.dessins.delete(d.id);
+    else { dessin.id = id; h.dessins.set(id, dessin); }
+    h.annuler.push({ gomme, dessin });
+    h.retablir.length = 0;
+  });
+}
+async function brTransmettre(type, d) {
   const id = BR.id;
   const { data, error } = await SB.rpc('briefing_envoyer', { p_seance: id, p_type: type, p_donnees: d });
   if (BR.id !== id) return;
   if (error) { toast(erreurRpc(error), true); brDessiner(); return; }
-  if (!historique && (type === 'trait' || type === 'efface')) brViderHistorique();
   // Affiché tout de suite, sans attendre le direct (qui l'ignorera, déjà présent).
   brAppliquer({ id: data, seance_id: id, membre_id: BR.s ? BR.s.moi : null, type, donnees: type === 'efface' ? { id: d.id } : d });
-  return true;
+  return data;
 }
 ACTIONS['br-outil'] = b => { if (BR.route && b.dataset.o !== 'route') brFinirRoute(); BR.outil = b.dataset.o; brMajOutils(); };
 ACTIONS['br-couleur'] = b => { BR.couleur = b.dataset.c; brMajOutils(); };
 ACTIONS['br-icone'] = b => { BR.icone = b.dataset.i; BR.outil = 'icone'; brMajOutils(); };
 function brMajHistorique() {
-  const bouton = $('.br-historique [data-act="br-retablir"]');
-  if (bouton) bouton.disabled = BR.historiqueOccupe || !BR.retablir.length;
+  $$('[data-act="br-retablir"]').forEach(b => { b.disabled = !BR.historique?.retablir.length; });
 }
-function brViderHistorique() {
-  BR.retablir = [];
+function brViderHistorique(seance) {
+  const h = BR.historique = { annuler: [], retablir: [], dessins: new Map(), file: Promise.resolve() };
+  // En rejoignant la salle, on peut encore annuler ses propres dessins visibles.
+  for (const t of (seance?.traits || []).filter(t => t.membre_id === seance.moi).sort((a, b) => a.id - b.id)) {
+    const dessin = { id: t.id, d: t.d };
+    h.dessins.set(t.id, dessin);
+    h.annuler.push({ gomme: false, dessin });
+  }
   brMajHistorique();
 }
-async function brHistorique(retablir) {
-  if (!brPeutDessiner() || BR.historiqueOccupe) return;
-  const pile = BR.retablir;
-  if (retablir && !pile.length) return;
-  let id, trait;
-  if (!retablir) {
-    for (const [i, t] of BR.traits) {
-      if (t.membre_id === BR.s.moi && (id == null || i > id)) { id = i; trait = t.d; }
+// Respecter l’ordre des appuis même quand le réseau tarde à confirmer un dessin.
+function brEnChaine(action) {
+  const h = BR.historique;
+  if (!h) return;
+  h.file = h.file.then(async () => {
+    if (h !== BR.historique || !brPeutDessiner()) return;
+    await action(h);
+    brMajHistorique();
+  }).catch(e => toast(erreurRpc(e), true));
+  return h.file;
+}
+function brHistorique(retablir) {
+  return brEnChaine(async h => {
+    const source = retablir ? h.retablir : h.annuler;
+    const destination = retablir ? h.annuler : h.retablir;
+    while (source.length) {
+      const action = source[source.length - 1], dessin = action.dessin;
+      const effacer = retablir === action.gomme;
+      // Un autre participant a pu gommer ce dessin entre-temps.
+      if (effacer && !BR.traits.has(dessin.id)) { source.pop(); continue; }
+      const id = effacer ? await brTransmettre('efface', { id: dessin.id }) : await brTransmettre('trait', dessin.d);
+      if (!id || BR.historique !== h) return;
+      if (effacer) h.dessins.delete(dessin.id);
+      else { dessin.id = id; h.dessins.set(id, dessin); }
+      destination.push(source.pop());
+      return;
     }
-    if (!trait) { toast('Rien à annuler.'); return; }
-  }
-  BR.historiqueOccupe = true; brMajHistorique();
-  try {
-    // Ne déplacer le dessin dans l’historique qu’après confirmation de l’envoi.
-    if (retablir) {
-      if (await brEnvoyer('trait', pile[pile.length - 1], true)) pile.pop();
-    } else if (await brEnvoyer('efface', { id }, true)) pile.push(trait);
-  } finally {
-    BR.historiqueOccupe = false; brMajHistorique();
-  }
+    if (!retablir) toast('Rien à annuler.');
+  });
 }
 ACTIONS['br-annuler'] = () => brHistorique(false);
 ACTIONS['br-retablir'] = () => brHistorique(true);
@@ -5863,12 +5892,14 @@ function brMajOutils() {
     h += '<div class="br-ligne" role="toolbar" aria-label="Outils de dessin">' + BR_OUTILS.map(([k, ic, t]) => '<button type="button" class="br-o' + (BR.outil === k ? ' on' : '') + '" data-act="br-outil" data-o="' + k + '" title="' + esc(t) + '" aria-label="' + esc(t) + '" aria-pressed="' + (BR.outil === k) + '">' + ic + '</button>').join('')
       + '<span class="br-sep"></span>' + BR_COULEURS.map(c => '<button type="button" class="br-c' + (BR.couleur === c ? ' on' : '') + '" data-act="br-couleur" data-c="' + c + '" style="background:' + c + '" aria-label="Couleur ' + c + '"></button>').join('')
       + '<label class="br-ep small">Épaisseur <input type="range" id="br-ep" min="2" max="12" step="1" value="' + BR.ep + '"></label>'
-      + '<button type="button" class="btn sm ghost" data-act="br-annuler">Annuler</button></div>';
+      + '<button type="button" class="btn sm ghost" data-act="br-annuler">Annuler</button>'
+      + '<button type="button" class="btn sm ghost" data-act="br-retablir">Rétablir</button></div>';
     if (BR.outil === 'icone') h += '<div class="br-ligne">' + Object.keys(BR_ICONES).map(k => '<button type="button" class="br-i' + (BR.icone === k ? ' on' : '') + '" data-act="br-icone" data-i="' + k + '" title="' + esc(BR_ICONES[k]) + '"><canvas width="30" height="30" data-ico="' + k + '"></canvas><span>' + esc(BR_ICONES[k]) + '</span></button>').join('') + '</div>';
     if (BR.route) h += '<div class="br-ligne"><span class="small">' + BR.route.p.length + ' point' + (BR.route.p.length > 1 ? 's' : '') + ' placé' + (BR.route.p.length > 1 ? 's' : '') + '</span><button type="button" class="btn sm" data-act="br-route-fin">Terminer l’itinéraire</button><button type="button" class="btn sm ghost" data-act="br-route-annuler">Annuler l’itinéraire</button></div>';
   } else if (BR.s.role === 'parle' && !BR.s.dessin_invites) h += '<p class="mute small" style="margin:0">Katana a retiré le droit de dessiner pour le moment : tu peux zoomer et regarder.</p>';
   else if (BR.s.role === 'ecoute') h += '<p class="mute small" style="margin:0">Spectateur : tu vois la carte et les dessins en direct, et tu entends la voix.</p>';
   z.innerHTML = h;
+  brMajHistorique();
   const ep = $('#br-ep'); if (ep) ep.addEventListener('input', () => { BR.ep = Number(ep.value) || 4; });
   const cs = $('#br-carte-s'); if (cs) cs.addEventListener('change', () => { if (cs.value) brEnvoyer('carte', { carte_id: Number(cs.value) }); });
   brMajPhase();

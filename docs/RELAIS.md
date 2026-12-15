@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 15/12/2026, salle de briefing, la gomme devient une action annulable (`codex/briefing-gomme`).<br>
+**À savoir pour Claude Code** — L’historique local utilise les envois existants et Rétablir est aussi accessible en portrait et sur ordinateur.<br>
+**À faire** — Relire, tester et fusionner.<br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, PR 141, outils sur deux colonnes à gauche, Annuler, Rétablir et micro alignés verticalement à droite, sans message de connexion réussie.<br>
 **À savoir pour Claude Code** — L’historique est local à la séance, les actions ponctuelles attendent la fin du toucher et le micro se commande après connexion en portrait.<br>
 **À faire** — Relire, tester et fusionner.<br>
