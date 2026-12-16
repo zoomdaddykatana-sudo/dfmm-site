@@ -5463,8 +5463,7 @@ function rendreDiscRecentes() {
 // Katana est l'hôte ; ses invités « parlent » (voix et dessin) ou « écoutent » (spectateurs).
 // Carte du jeu zoomable (captures de Katana) ; dessins partagés en direct par Supabase Realtime (table briefing_flux) ;
 // voix par LiveKit Cloud (fonction « briefing-voix », bibliothèque chargée seulement quand on rejoint la voix).
-// Fonctionnement inspiré de l'outil « Warfare — Interactive Map » de TacForce Hub, sans rien reprendre de leur code,
-// de leurs images ni de leurs données. Coordonnées des dessins : fractions de la largeur et de la hauteur de la carte.
+// Coordonnées des dessins : fractions de la largeur et de la hauteur de la carte.
 // =====================================================================
 const BR = { liste: null, err: '', prom: null, qui: '', id: 0, s: null, sProm: null, canal: null, minuterie: null, obs: null,
   traits: new Map(), img: null, imgFichier: '', v: { s: 1, tx: 0, ty: 0 }, vueHote: null, suivre: true, meSuivent: true, vueT: null, place: false,

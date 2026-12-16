@@ -414,7 +414,7 @@ Katana : après la PR n° 102, le bouton restait gris malgré plusieurs réactua
 
 Katana : « appels vocaux en même temps qu'on regarde des photos visibles par tout le monde en temps réel, genre meeting, pour les commandants et les briefings ». Décisions du même jour :
 - **Hôte unique : Katana** ; il invite des membres inscrits (actifs). Chacun « parle » (voix et dessin) ou « écoute » (spectateur). Environ 10 qui parlent et une dizaine de spectateurs.
-- La « photo » est une **carte topographique zoomable avec graffitis**. Référence de fonctionnement : l'outil « Warfare — Interactive Map » de TacForce Hub (tacforcehub.com, ajouté aux hôtes de l'environnement « dfmm-site » pour le lire). Leur page « Copyright » réserve leur code, leurs textes et leurs données (zones, secteurs, marqueurs) ; les images des cartes appartiennent à l'éditeur du jeu. Décision : **rien n'est repris d'eux** ; les images des cartes sont des **captures faites par Katana dans le jeu** ; mention « Cartes © éditeur de Delta Force · projet de fans non officiel » sous la carte ; icônes originales DFMM (formes simples dessinées par le site).
+- La carte est une capture de Katana dans le jeu, avec zoom, dessins, icônes originales DFMM et mention « Cartes © éditeur de Delta Force · projet de fans non officiel ».
 - Dessin : Katana et les invités « parle » (interrupteur de Katana pour le retirer) ; spectateurs : regardent. Dessins effacés à la fermeture ; « Enregistrer l'image » pour Katana (sur son appareil).
 
 Fait (migration **0045**, fonction **`briefing-voix`**) :
@@ -503,3 +503,7 @@ Douze appels locaux ont combiné quatre profils et trois tailles de groupe avec 
 ### Validation mobile restante
 
 L’objectif initial de 7 à 12 Mo par personne pour 30 minutes avec carte reste à vérifier. À dix, la projection de la voix seule dépasse déjà 12 Mo. Sur un téléphone isolé du trafic des autres applications, relever le compteur réseau du système avant et après 30 minutes sur DFMM avec une carte et des annotations. Relever le compteur audio avant de quitter l’appel. Refaire le test avec la même carte en cache. Vérifier aussi les petits détails au zoom, la clarté sur réseau faible et la reprise du micro avec un casque Bluetooth.
+
+## Calques de briefing (16/12/2026)
+
+La migration 0048 déjà exécutée élargit la validation des calques sans ajouter de données. Conserver sa numérotation et ses tests. Utiliser uniquement les captures de Katana en attendant toute autorisation écrite de tiers.

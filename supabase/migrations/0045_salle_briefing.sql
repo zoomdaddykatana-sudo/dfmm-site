@@ -4,9 +4,7 @@
 -- et les briefings ») ; décisions du même jour :
 --   - Katana est le seul hôte ; il invite des membres inscrits (actifs), chacun « parle » ou « écoute » (spectateur) ;
 --     jusqu'à 10 personnes qui parlent et une dizaine de spectateurs ;
---   - la « photo » est une carte topographique zoomable avec graffitis (référence de fonctionnement : l'outil
---     « Warfare — Interactive Map » de TacForce Hub, sans rien reprendre de leur code, de leurs images ni de leurs
---     données) ; les images des cartes sont des captures faites par Katana dans le jeu ;
+--   - la carte est une capture de jeu de Katana, avec zoom et dessins ;
 --   - l'hôte et les invités « parlent » dessinent (stylo, itinéraire, cercle, icônes, texte), les spectateurs
 --     regardent ; un interrupteur de l'hôte retire le droit de dessiner aux invités ;
 --   - les dessins disparaissent à la fermeture de la séance (l'hôte peut enregistrer l'image sur son appareil).

@@ -7,7 +7,7 @@
 --   - un calque = une phase d'une carte ; coordonnées en fractions de la largeur et de la hauteur de la carte
 --     (comme les dessins de la salle), donc nettes à tous les zooms ;
 --   - dans une séance, Katana choisit la phase affichée ; tous les participants la voient sous les dessins.
--- Rien n'est repris de TacForce Hub (référence de fonctionnement seulement) : les tracés sont faits par Katana.
+-- Les tracés sont faits par Katana.
 -- Contenu : 1 table, 1 colonne, des fonctions ; briefing_seance et briefing_envoyer remplacées (ajout du calque).
 -- Aucune donnée existante n'est modifiée ni supprimée.
 -- =====================================================================
