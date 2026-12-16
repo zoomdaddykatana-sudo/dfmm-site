@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 16/12/2026, Codex. Retour du menu Carte TacForce Hub et du bouton Importer dans Cartes du jeu. <br>
+**À savoir pour Claude Code** — Les 14 fonds sont servis par le site et seule la carte choisie est envoyée au stockage habituel avec le préfixe « TFH - ». <br>
+**À faire** — Conserver le crédit et le choix direct sans ZIP, Drive reste réservé aux sauvegardes. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 16/12/2026, Codex. Couches personnelles, repères interactifs et import JSON dans le briefing. <br>
 **À savoir pour Claude Code** — La phase commune utilise le format 0048, avec « tfh » et « ravitaillement » pour la caisse DFMM. <br>
 **À faire** — Vérifier que 0048 est déployée et importer uniquement les phases autorisées selon le modèle fictif. <br>

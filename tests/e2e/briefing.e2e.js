@@ -28,7 +28,7 @@ let html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
 html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/, '<script src="base.js"></script><script src="faux-supabase.js"></script><script src="discussions-faux.js"></script><script src="briefing-faux.js"></script>');
 fs.writeFileSync(path.join(WWW, 'index.html'), html);
 
-const PORT = 8779, URL0 = 'http://localhost:' + PORT + '/';
+const PORT = Number(process.env.DFMM_BRIEFING_PORT || 8779), URL0 = 'http://localhost:' + PORT + '/';
 const srv = http.createServer((q, r) => { let f = path.join(WWW, decodeURIComponent(q.url.split('?')[0].split('#')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.webmanifest') ? 'application/manifest+json' : 'application/octet-stream' }); r.end(d); }); });
 const TELEPHONE = { viewport: { width: 380, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const ORDINATEUR = { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 };
@@ -130,11 +130,12 @@ srv.listen(PORT, async () => {
     await etape('Discussions : carte « Salle de briefing » pour Katana', async () => { if (!(await visible(p, '#di-zone a[href="#briefing"]'))) throw new Error('carte absente'); });
     await aller(p, '#briefing');
     await etape('Katana : page vide (aucune séance, aucune carte)', async () => { contient(await zone(p), ['Ouvrir une séance', 'Aucune séance pour le moment', 'Cartes du jeu', 'Aucune carte pour le moment']); });
-    await etape('Warfare : refuse une archive inconnue sans envoyer de carte', async () => {
-      await p.setInputFiles('#br-tfh', { name: 'test.zip', mimeType: 'application/zip', buffer: Buffer.from('test') });
+    await etape('Warfare : 14 fonds disponibles et aucune importation sans choix', async () => {
+      const cles = await p.locator('#br-tfh option[value]:not([value=""])').evaluateAll(options => options.map(o => o.value));
+      if (new Set(cles).size !== 14 || cles.some(k => !fs.existsSync(path.join(WWW, 'cartes/tacforcehub', k + '.webp')))) throw Error('catalogue incomplet');
       await clic(p, '[data-act="br-tfh-import"]');
-      await p.waitForSelector('#toast:has-text("original")');
-      if (await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes.length)) throw new Error('archive acceptée');
+      contient(await toastTxt(p), ['Choisis une carte']);
+      if (await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes.length)) throw Error('import sans sélection');
     });
     await etape('Katana : ajoute une carte (capture réduite puis envoyée)', async () => {
       const png = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 600; c.height = 450; const x = c.getContext('2d'); x.fillStyle = '#345'; x.fillRect(0, 0, 600, 450); return c.toDataURL('image/png').split(',')[1]; });
@@ -148,15 +149,17 @@ srv.listen(PORT, async () => {
       if (!c0 || c0.nom !== 'TFH - Cyclone' || c0.largeur !== 600 || c0.hauteur !== 450) throw new Error(JSON.stringify(c0));
       contient(await zone(p), ['TFH - Cyclone']);
     });
-    // Le ZIP autorisé reste hors du dépôt public.
-    if (process.env.DFMM_WARFARE_ZIP) await etape('Warfare : importe le lot et ignore les doublons', async () => {
-      for (let i = 0; i < 2; i++) {
-        await p.setInputFiles('#br-tfh', process.env.DFMM_WARFARE_ZIP);
-        await clic(p, '[data-act="br-tfh-import"]');
-        await p.waitForSelector(i ? '#toast:has-text("déjà présentes")' : '.br-carte-l:nth-child(14)', { timeout: 90000 });
-        if (await p.locator('.br-carte-l .br-credit').count() !== 14 ||
-            await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes.length) !== 14) throw new Error('nombre de cartes');
-      }
+    await etape('Warfare : importer une seule carte sans fichier, avec crédit et sans doublon', async () => {
+      await p.setViewportSize({ width: 380, height: 800 });
+      await p.selectOption('#br-tfh', 'cracked');
+      await cap(p, 'import-mobile', true);
+      await clic(p, '[data-act="br-tfh-import"]');
+      await p.waitForSelector('.br-carte-l:nth-child(2) .br-credit');
+      const cartes = await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes);
+      if (cartes.length !== 2 || cartes[1].nom !== 'TFH - Cracked' || cartes[1].largeur !== 4096 || cartes[1].hauteur !== 4096) throw Error('carte inattendue');
+      if (await p.locator('#br-tfh option:disabled').count() !== 2) throw Error('doublon possible');
+      await p.setViewportSize(ORDINATEUR.viewport);
+      await cap(p, 'import-bureau', true);
     });
     await etape('Katana : ouvre une séance, la fenêtre des invités s’ouvre', async () => {
       await p.fill('#br-titre', 'Briefing contre 7G');
@@ -181,6 +184,9 @@ srv.listen(PORT, async () => {
 
     // ---------- Katana dans la salle ----------
     await hash(p, '#briefing-1'); await p.waitForTimeout(500);
+    await etape('Séance ouverte : la carte importée figure dans le choix de l’hôte', async () => {
+      if (await p.locator('#br-carte-s option', { hasText: 'TFH - Cracked' }).count() !== 1) throw Error('carte absente');
+    });
     let R = await scene(p);
     await etape('Salle : carte affichée, outils de l’hôte, participants', async () => {
       contient(await zone(p), ['Briefing contre 7G', 'Hôte', 'Tout le monde me suit', 'Les invités dessinent', 'Tout effacer', 'Enregistrer l’image', 'Katana', 'Faux 2', 'Faux 3', 'Rejoindre la voix']);
