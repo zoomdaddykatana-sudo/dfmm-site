@@ -5494,7 +5494,10 @@ const brTfhPresente = (cartes, cle, nom) => cartes.some(c =>
   c.nom.toLowerCase() === ('TFH - ' + nom).toLowerCase() || c.fichier?.startsWith('tfh-' + cle + '-'));
 const brCreditTFH = '<a class="br-credit" href="https://tacforcehub.com/" target="_blank" rel="noopener noreferrer">Maps by TacForce Hub</a>';
 const brCreditCarte = c => (c?.nom?.startsWith('TFH - ') || c?.fichier?.startsWith('tfh-')) ? brCreditTFH : '';
-const brUrlCarte = f => SB.storage.from('briefing-cartes').getPublicUrl(f).data.publicUrl;
+const TFH_LOTS = ['cyclone', 'cracked', 'trenchlines'];
+// Références locales compatibles avec le champ fichier (.jpg) de la salle.
+const brFondLocal = f => TFH_LOTS.find(cle => f === 'tfh-' + cle + '-local.jpg');
+const brUrlCarte = f => brFondLocal(f) ? 'cartes/tacforcehub/' + brFondLocal(f) + '.webp' : SB.storage.from('briefing-cartes').getPublicUrl(f).data.publicUrl;
 const brHote = () => !!(BR.s && BR.s.role === 'hote');
 const brPeutDessiner = () => !!(BR.s && BR.s.statut === 'ouverte' && (BR.s.role === 'hote' || (BR.s.role === 'parle' && BR.s.dessin_invites)));
 const brArr = x => Math.round(x * 10000) / 10000;
@@ -5551,21 +5554,26 @@ function rendreBriefing() {
   const complet = TFH_CARTES.every(([cle, nom]) => brTfhPresente(cartes, cle, nom));
   h += eqLbl('Cartes du jeu')
     + (cartes.length ? '<div class="br-cartes">' + cartes.map(c => '<div class="br-carte-l"><img crossorigin="anonymous" decoding="async" fetchpriority="low" src="' + esc(brUrlCarte(c.fichier)) + '" alt="" loading="lazy"><b>' + esc(c.nom) + '</b>' + brCreditCarte(c) + '<a class="btn sm" href="#briefing-t' + c.id + '">Tracer les phases</a><button type="button" class="btn sm ghost" data-act="br-carte-sup" data-id="' + c.id + '">Supprimer</button></div>').join('') + '</div>' : '<p class="mute">Aucune carte pour le moment.</p>')
-    + '<div class="eq-carte"><p class="mute small" style="margin:0">Ouvre la carte tactique en grand dans le jeu, fais une capture d’écran (la plus grande possible), recadre-la sur la carte, puis envoie-la ici. Elle est réduite à 4096 pixels au plus. Les cartes sont visibles par tous les participants.</p>'
-    + '<label class="lbl" for="br-cnom">Nom de la carte</label><input id="br-cnom" maxlength="60" placeholder="Ex. : Cyclone">'
-    + '<label class="lbl" for="br-cfic">Capture (JPEG, PNG ou WebP)</label><input type="file" id="br-cfic" accept="image/jpeg,image/png,image/webp">'
-    + '<button type="button" class="btn" data-act="br-carte-ajout">Ajouter la carte</button></div>'
-    + '<div class="eq-carte"><label class="lbl" for="br-tfh">Carte TacForce Hub</label>'
+    + '<div class="eq-carte"><b>Cartes avec phases tactiques</b>'
+    + '<small>Cyclone, Cracked et Trench Lines · Zones, objectifs, repères et véhicules par camp.</small>'
+    + '<button type="button" class="btn" data-act="br-trio">Importer les 3 cartes et leurs phases</button>'
+    + '<small>Seuls les éléments manquants seront ajoutés.</small>'
+    + '<label class="lbl" for="br-tfh">Importer une seule carte</label>'
     + '<select id="br-tfh"' + (complet ? ' disabled' : '') + '><option value="">' + (complet ? 'Les 14 cartes sont disponibles' : 'Choisir une carte Warfare') + '</option>'
     + TFH_CARTES.map(([cle, nom]) => {
       const presente = brTfhPresente(cartes, cle, nom);
       return '<option value="' + cle + '"' + (presente ? ' disabled' : '') + '>' + esc(nom) + (presente ? ' · Déjà disponible' : '') + '</option>';
     }).join('') + '</select>'
     + '<button type="button" class="btn" data-act="br-tfh-import"' + (complet ? ' disabled' : '') + '>Importer</button>'
-    + '<span class="small">' + brCreditTFH + ' · Usage non commercial</span>'
-    + '<label class="lbl" for="br-lot">Importer plusieurs phases DFMM (.json)</label>'
+    + '<span class="small">' + brCreditTFH + ' · Usage non commercial</span></div>'
+    + '<details id="br-manuel"><summary>Import manuel · capture ou fichier JSON</summary>'
+    + '<div class="eq-carte"><p class="mute small" style="margin:0">Ouvre la carte tactique en grand dans le jeu, fais une capture d’écran (la plus grande possible), recadre-la sur la carte, puis envoie-la ici. Elle est réduite à 4096 pixels au plus. Les cartes sont visibles par tous les participants.</p>'
+    + '<label class="lbl" for="br-cnom">Nom de la carte</label><input id="br-cnom" maxlength="60" placeholder="Ex. : Cyclone">'
+    + '<label class="lbl" for="br-cfic">Capture (JPEG, PNG ou WebP)</label><input type="file" id="br-cfic" accept="image/jpeg,image/png,image/webp">'
+    + '<button type="button" class="btn" data-act="br-carte-ajout">Ajouter la carte</button></div>'
+    + '<div class="eq-carte"><label class="lbl" for="br-lot">Importer plusieurs phases DFMM (.json)</label>'
     + '<input id="br-lot" type="file" accept=".json,application/json" aria-describedby="br-lot-info">'
-    + '<small id="br-lot-info">Ajoute les fonds concernés avant de choisir ton fichier. Tu pourras vérifier le lot avant de l’enregistrer.</small></div>';
+    + '<small id="br-lot-info">Ajoute les fonds concernés avant de choisir ton fichier. Tu pourras vérifier le lot avant de l’enregistrer.</small></div></details>';
   z.innerHTML = h;
   $('#br-lot').onchange = e => tqLot(e.target);
 }
@@ -5607,6 +5615,65 @@ async function brEnvoyerCarte(nom, file) {
   if (error) { SB.storage.from('briefing-cartes').remove([fichier]); throw new Error(erreurRpc(error)); }
 }
 
+// Contrôler les lots avant tout ajout. Une reprise conserve les phases déjà enregistrées.
+async function brImporterTactique(b, cles) {
+  const liste = BR.liste;
+  if (!liste?.admin || BR.importTFH || BR.importLot) return;
+  BR.importTFH = b.disabled = true;
+  const titre = b.textContent;
+  b.textContent = 'Vérification des phases…';
+  let n = 0;
+  try {
+    const lots = [];
+    for (const cle of cles) {
+      const carte = TFH_CARTES.find(c => c[0] === cle);
+      const fonds = liste.cartes.filter(c => brTfhPresente([c], ...carte));
+      const fond = fonds[0];
+      if (fonds.length > 1 || (fond && (fond.largeur !== 4096 || fond.hauteur !== 4096)))
+        throw Error('Vérifie le fond TFH de ' + carte[1] + ' (4096 × 4096).');
+      const reponse = await fetch('cartes/tacforcehub/' + cle + '.json');
+      if (!reponse.ok) throw Error();
+      const phases = (await reponse.json()).map(p => {
+        if (p.carte !== cle || !Number.isInteger(p.ordre)) throw Error();
+        return tqPhase(p);
+      });
+      if (!phases.length) throw Error();
+      const { data, error } = fond ? await SB.rpc('briefing_calques', { p_carte: fond.id }) : { data: [] };
+      if (error) throw Error();
+      const manque = phases.filter(p => !data.some(k => k.nom.trim().toLowerCase() === p.nom.toLowerCase()));
+      if (data.length + manque.length > 30) throw Error('Limite de 30 phases pour ' + carte[1] + '.');
+      if (!fond) await brLireFond('tfh-' + cle + '-local.jpg');
+      lots.push({ cle, nom: carte[1], fond, manque });
+    }
+    for (const { cle, nom, fond, manque } of lots) {
+      if (!b.isConnected || BR.liste !== liste) throw Error();
+      b.textContent = 'Import de ' + nom + '…';
+      let id = fond?.id;
+      if (!fond) {
+        const { data, error } = await SB.rpc('briefing_carte_ajouter', { p_nom: 'TFH - ' + nom,
+          p_fichier: 'tfh-' + cle + '-local.jpg', p_largeur: 4096, p_hauteur: 4096 });
+        if (error || !data) throw Error();
+        id = data;
+      }
+      for (const p of manque) {
+        const { error } = await SB.rpc('briefing_calque_enregistrer', { p_carte: id, p_id: null,
+          p_nom: p.nom, p_ordre: p.ordre, p_donnees: p.donnees });
+        if (error) throw Error();
+        n++;
+      }
+    }
+    toast(n ? 'Phases tactiques ajoutées : ' + n + '.' : 'Cartes et phases déjà disponibles.');
+  } catch (e) {
+    toast((e.message?.startsWith('Vérifie') || e.message?.startsWith('Limite')) ? e.message :
+      'Import interrompu. Relance l’import pour reprendre sans doublon.', true);
+  } finally {
+    BR.importTFH = b.disabled = false; b.textContent = titre;
+    BR.liste = null;
+    if (UI.vue === 'briefing' && !UI.brSous) rendreBriefing();
+  }
+}
+ACTIONS['br-trio'] = b => brImporterTactique(b, TFH_LOTS);
+
 // Fonds Warfare autorisés pour le briefing. Charger uniquement la carte choisie.
 ACTIONS['br-tfh-import'] = async b => {
   if (BR.importTFH || !BR.liste?.admin) return;
@@ -5614,6 +5681,7 @@ ACTIONS['br-tfh-import'] = async b => {
   if (!carte) { toast('Choisis une carte Warfare.', true); return; }
   const [cle, nom] = carte;
   if (brTfhPresente(BR.liste.cartes, cle, nom)) { toast('Cette carte est déjà disponible.'); return; }
+  if (TFH_LOTS.includes(cle)) return brImporterTactique(b, [cle]);
   BR.importTFH = true; b.disabled = choix.disabled = true; b.textContent = 'Import en cours…';
   try {
     const reponse = await fetch('cartes/tacforcehub/' + cle + '.webp');
@@ -5635,7 +5703,7 @@ ACTIONS['br-carte-sup'] = b => {
       const { data, error } = await SB.rpc('briefing_carte_supprimer', { p_carte: id });
       if (error) { toast(erreurRpc(error), true); return false; }
       if (brFond && brFond.fichier === c.fichier) brFond = null;
-      if (data) SB.storage.from('briefing-cartes').remove([data]);
+      if (data && !brFondLocal(data)) SB.storage.from('briefing-cartes').remove([data]);
       BR.liste = null; rendreBriefing(); toast('Carte supprimée.'); return true;
     } }
   ]);
@@ -6229,6 +6297,10 @@ const BR_SYMBOLES = {
   danger: 'M0-10L11 9H-11ZM-1.5-3L-1 3H1L1.5-3ZM-1.2 4.5V7H1.2V4.5Z',
   tireur: 'M9 0A9 9 0 1 1-9 0A9 9 0 1 1 9 0ZM7 0A7 7 0 1 0-7 0A7 7 0 1 0 7 0ZM-1-7H1V-4H-1ZM-1 7H1V4H-1ZM-7-1H-4V1H-7ZM4-1H7V1H4ZM-1-1H1V1H-1Z',
   vehicule: 'M-10-5H-1L3-2 10 0V4H8A3.5 3.5 0 0 0 1 4H-2A3.5 3.5 0 0 0-9 4H-10ZM-5-3V-1H0L-2-3ZM-3 4A2.5 2.5 0 1 1-8 4A2.5 2.5 0 1 1-3 4ZM7 4A2.5 2.5 0 1 1 2 4A2.5 2.5 0 1 1 7 4Z',
+  station: 'M-8-9H4V9H-8ZM-6-7V-2H2V-7ZM4-5H8L10-2V6H6V1H4Z',
+  tourelle: 'M-10 5H10V9H-10ZM-7 5A7 7 0 0 1 7 5ZM-1.6-11H1.6V-1H-1.6Z',
+  artillerie: 'M-10 4H10V9H-10ZM-6 4L-1-10H3L0 4Z',
+  antiaerien: 'M-9 5H9V9H-9ZM-6 5V-10H-2V5ZM2 5V-10H6V5Z',
   ravitaillement: 'M-10-7H10V8H-10ZM-8-5V-2H8V-5ZM-8 0V6H8V0ZM-2 0H2V4H-2Z',
   soin: 'M-3-9H3V-3H9V3H3V9H-3V3H-9V-3H-3Z',
   apparition: 'M-10 0A10 10 0 0 1 10 0Q5-3 0 0Q-5-3-10 0ZM-9 1L-6 1-1 7V1H1V7L6 1H9L2 9V11H-2V9Z'
@@ -6270,7 +6342,9 @@ function brExporter() {
 // donnees = { z: [{ t: 'verte'|'rouge'|'grise'|'objectif', n, p: [[x, y], …] }], m: [{ t, c, n, x, y }] } (fractions de la carte).
 const BRC_ZONES = { verte: ['Zone verte', '#35D66F', 'rgba(53,214,111,.16)'], rouge: ['Zone rouge', '#E53935', 'rgba(229,57,53,.16)'],
   grise: ['Zone grise (les deux camps)', '#C9CED6', 'rgba(201,206,214,.10)'], objectif: ['Zone d’objectif', '#FFFFFF', 'rgba(255,255,255,.20)'] };
-const BRC_REPERES = Object.assign({ lettre: 'Lettre (A, D1…)' }, BR_ICONES, { ravitaillement: 'Ravitaillement' });
+const BRC_VEHICULES = { auto_assaut: 'Assault Vehicle', bateau: 'Assault Boat' };
+const BRC_REPERES = Object.assign({ lettre: 'Lettre (A, D1…)' }, BR_ICONES, { ravitaillement: 'Ravitaillement',
+  station: 'Ravitaillement des véhicules', tourelle: 'Mitrailleuse fixe', antiaerien: 'Canon antiaérien', artillerie: 'Artillerie côtière' });
 // Affichage personnel, indépendant de la phase choisie par l’hôte.
 const BRC_COUCHES = { zones: 'Zones', contours: 'Frontières', objectif: 'Objectifs', attaque: 'Attaque', defense: 'Défense',
   vehicule: 'Véhicules', ravitaillement: 'Ravitaillements', autres: 'Autres repères' };
@@ -6278,12 +6352,14 @@ const brcMasques = new Set();
 function brcType(m) {
   if (m.t !== 'tfh') return m.t;
   const i = m.i;
+  if (Object.hasOwn(BRC_VEHICULES, i)) return 'vehicule';
   return ({ __proto__: null, vehicle: 'vehicule', supply: 'ravitaillement', resupply: 'ravitaillement',
     objective: 'objectif', attack: 'attaque', defense: 'defense' })[i] || i;
 }
 function brcCouche(m) {
   const t = brcType(m);
   if (t === 'lettre') return 'objectif';
+  if (t === 'station') return 'ravitaillement';
   return Object.hasOwn(BRC_COUCHES, t) ? t : 'autres';
 }
 function brcVisible(m) {
@@ -6332,9 +6408,10 @@ function brcInspecter(p) {
   if (cible) {
     const t = brcType(cible);
     const nom = t === 'lettre' ? 'Objectif' : (Object.hasOwn(BRC_REPERES, t) ? BRC_REPERES[t] : t);
-    const parc = t === 'vehicule' && cible.n ? (d.v || []).filter(v => v.n === cible.n && !brcMasques.has(v.s)) : [];
+    const libelle = Object.hasOwn(BRC_VEHICULES, cible.i) ? BRC_VEHICULES[cible.i] : cible.n;
+    const parc = t === 'vehicule' && libelle ? (d.v || []).filter(v => v.n === libelle && !brcMasques.has(v.s)) : [];
     const infos = parc.map(v => BRC_COUCHES[v.s] + (v.cd == null ? '' : ' ' + v.cd + ' s'));
-    toast([nom, cible.n, ...infos].filter(Boolean).join(' · '));
+    toast([nom, libelle, ...infos].filter(Boolean).join(' · '));
     return;
   }
   const zones = (d.z || []).filter(z => brcVisible(z) && brcDedans(c, z.p));
@@ -6492,7 +6569,7 @@ function tqPhase({ nom, ordre, donnees }) {
 async function tqLot(input) {
   const fichier = input.files[0], liste = BR.liste;
   if (!fichier || !liste?.admin) return;
-  if (BR.importLot) { input.value = ''; toast('Un import est déjà en cours.'); return; }
+  if (BR.importLot || BR.importTFH) { input.value = ''; toast('Un import est déjà en cours.'); return; }
   input.value = '';
   input.disabled = true;
   const lot = [], groupes = new Map();
