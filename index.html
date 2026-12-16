@@ -563,6 +563,9 @@ label[for=br-inv-q]{display:block;font-weight:600;margin:14px 0 6px}
 }
 @media(max-width:365px){.br-i{flex-direction:column;height:51px;gap:1px}}
 .br-scene{position:relative;height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:340px;background:#0B100E;border:1px solid var(--line2);overflow:hidden}
+.br-credit{display:inline-block;color:#fff;background:#151918;padding:5px 8px;font:600 12px/1.4 system-ui;text-decoration:underline;border-radius:5px}
+.br-scene .br-credit{position:absolute;bottom:max(6px,env(safe-area-inset-bottom));left:max(6px,env(safe-area-inset-left))}
+#br-scene:has(.br-credit) .br-suivre{bottom:calc(38px + env(safe-area-inset-bottom))}
 .br-scene canvas{display:block;touch-action:none;cursor:crosshair}
 .br-zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
 .br-zoom button{width:40px;height:40px;font-size:20px;background:rgba(15,21,19,.92);color:#fff;border:1px solid var(--line2);cursor:pointer}

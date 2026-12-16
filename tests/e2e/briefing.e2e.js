@@ -130,21 +130,37 @@ srv.listen(PORT, async () => {
     await etape('Discussions : carte « Salle de briefing » pour Katana', async () => { if (!(await visible(p, '#di-zone a[href="#briefing"]'))) throw new Error('carte absente'); });
     await aller(p, '#briefing');
     await etape('Katana : page vide (aucune séance, aucune carte)', async () => { contient(await zone(p), ['Ouvrir une séance', 'Aucune séance pour le moment', 'Cartes du jeu', 'Aucune carte pour le moment']); });
+    await etape('Warfare : refuse une archive inconnue sans envoyer de carte', async () => {
+      await p.setInputFiles('#br-tfh', { name: 'test.zip', mimeType: 'application/zip', buffer: Buffer.from('test') });
+      await clic(p, '[data-act="br-tfh-import"]');
+      await p.waitForSelector('#toast:has-text("original")');
+      if (await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes.length)) throw new Error('archive acceptée');
+    });
     await etape('Katana : ajoute une carte (capture réduite puis envoyée)', async () => {
       const png = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 600; c.height = 450; const x = c.getContext('2d'); x.fillStyle = '#345'; x.fillRect(0, 0, 600, 450); return c.toDataURL('image/png').split(',')[1]; });
-      await p.fill('#br-cnom', 'Cyclone');
+      await p.fill('#br-cnom', 'TFH - Cyclone');
       await p.setInputFiles('#br-cfic', { name: 'cyclone.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
       await clic(p, 'button[data-act="br-carte-ajout"]'); await p.waitForTimeout(600);
       const f = await p.evaluate(() => (window.FAUX_FICHIERS || []).filter(x => x.dossier === 'briefing-cartes'));
       if (f.length !== 1 || !/^c-[0-9a-z]+-[0-9a-z]+\.jpg$/.test(f[0].nom)) throw new Error(JSON.stringify(f));
       if (await p.evaluate(() => window.FAUX_CACHE_CARTE) !== '604800') throw new Error('cache de la carte');
       const c0 = await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes[0]);
-      if (!c0 || c0.nom !== 'Cyclone' || c0.largeur !== 600 || c0.hauteur !== 450) throw new Error(JSON.stringify(c0));
-      contient(await zone(p), ['Cyclone']);
+      if (!c0 || c0.nom !== 'TFH - Cyclone' || c0.largeur !== 600 || c0.hauteur !== 450) throw new Error(JSON.stringify(c0));
+      contient(await zone(p), ['TFH - Cyclone']);
+    });
+    // Le ZIP autorisé reste hors du dépôt public.
+    if (process.env.DFMM_WARFARE_ZIP) await etape('Warfare : importe le lot et ignore les doublons', async () => {
+      for (let i = 0; i < 2; i++) {
+        await p.setInputFiles('#br-tfh', process.env.DFMM_WARFARE_ZIP);
+        await clic(p, '[data-act="br-tfh-import"]');
+        await p.waitForSelector(i ? '#toast:has-text("déjà présentes")' : '.br-carte-l:nth-child(14)', { timeout: 90000 });
+        if (await p.locator('.br-carte-l .br-credit').count() !== 14 ||
+            await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes.length) !== 14) throw new Error('nombre de cartes');
+      }
     });
     await etape('Katana : ouvre une séance, la fenêtre des invités s’ouvre', async () => {
       await p.fill('#br-titre', 'Briefing contre 7G');
-      await p.selectOption('#br-carte', { label: 'Cyclone' });
+      await p.selectOption('#br-carte', { label: 'TFH - Cyclone' });
       await clic(p, 'button[data-act="br-creer"]'); await p.waitForTimeout(500);
       contient((await p.textContent('#modal-b')).replace(/\s+/g, ' '), ['Aucun invité pour le moment', 'Inviter un membre']);
     });
@@ -354,6 +370,7 @@ srv.listen(PORT, async () => {
       for (const width of [320, 1280, 380]) {
         await p.setViewportSize({ width, height: 800 });
         await p.waitForTimeout(250);
+        if (!(await visible(p, '#br-source a[href="https://tacforcehub.com/"]'))) throw new Error('crédit absent');
         if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error(width + ' px');
       }
     });
@@ -528,7 +545,8 @@ srv.listen(PORT, async () => {
     await etape('Traceur : bouton « Tracer les phases » sous la carte', async () => {
       if (!(await visible(p, 'a[href="#briefing-t' + carteId + '"]'))) throw new Error('bouton absent');
       await clic(p, 'a[href="#briefing-t' + carteId + '"]'); await p.waitForTimeout(800);
-      contient(await zone(p), ['Tracer les phases — Cyclone', 'Poser la capture de la phase', '0 zone', '0 repère']);
+      if (!(await visible(p, '#tq-scene .br-credit'))) throw new Error('crédit absent');
+      contient(await zone(p), ['Tracer les phases — TFH - Cyclone', 'Poser la capture de la phase', '0 zone', '0 repère']);
       if ((await p.inputValue('#tq-nom')) !== 'Phase A') throw new Error('nom proposé : ' + (await p.inputValue('#tq-nom')));
     });
     const tqScene = () => p.$eval('#tq-cv', e => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
