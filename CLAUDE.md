@@ -52,6 +52,7 @@ Ordre de priorité en cas de contradiction : **base Supabase et site → ce CLAU
 - **Connexion** (13/12/2026) : grand bouton rouge « Se déconnecter » en bas de « Mon compte » (cet appareil seulement) ; case « Se souvenir de moi sur cet appareil » cochée par défaut (connexion gardée, e-mail proposé, mot de passe proposé au gestionnaire du téléphone) ; décochée = onglet seulement.
 - Pas d'API Claude : Katana fait lire les captures dans claude.ai (`PROMPT_CLAUDE`) et colle la réponse. Pas d'e-mail aux joueurs ; mot de passe oublié = lien créé par Katana, envoyé par Messenger.
 - **Saisons** au nom de la saison du jeu (actuelle : **Aurora**, 10/11/2026 → 21/01/2027, fin non confirmée). Anciens membres DFMM-1 à DFMM-25 gardent matricule et date d'origine ; nouveaux à partir de DFMM-26.
+- **Facebook DFMM** — [Page officielle et contact Messenger](https://www.facebook.com/share/1HwLd6ddVX/) · [Groupe de la communauté](https://www.facebook.com/share/g/18yZyifZL9/)
 - **Inscription** : UID vérifié par volsever, e-mail jetable refusé, code Messenger `UV-XXXXXX` envoyé à la page DFMM (https://www.facebook.com/share/1HwLd6ddVX/), aucun âge minimum.
 
 ## 3. Règles de travail
