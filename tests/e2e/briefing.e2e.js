@@ -28,7 +28,7 @@ let html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
 html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/, '<script src="base.js"></script><script src="faux-supabase.js"></script><script src="discussions-faux.js"></script><script src="briefing-faux.js"></script>');
 fs.writeFileSync(path.join(WWW, 'index.html'), html);
 
-const PORT = 8779, URL0 = 'http://localhost:' + PORT + '/';
+const PORT = Number(process.env.DFMM_BRIEFING_PORT || 8779), URL0 = 'http://localhost:' + PORT + '/';
 const srv = http.createServer((q, r) => { let f = path.join(WWW, decodeURIComponent(q.url.split('?')[0].split('#')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.webmanifest') ? 'application/manifest+json' : 'application/octet-stream' }); r.end(d); }); });
 const TELEPHONE = { viewport: { width: 380, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const ORDINATEUR = { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 };
@@ -130,21 +130,117 @@ srv.listen(PORT, async () => {
     await etape('Discussions : carte « Salle de briefing » pour Katana', async () => { if (!(await visible(p, '#di-zone a[href="#briefing"]'))) throw new Error('carte absente'); });
     await aller(p, '#briefing');
     await etape('Katana : page vide (aucune séance, aucune carte)', async () => { contient(await zone(p), ['Ouvrir une séance', 'Aucune séance pour le moment', 'Cartes du jeu', 'Aucune carte pour le moment']); });
+    await etape('Warfare : 14 fonds disponibles et aucune importation sans choix', async () => {
+      const cles = await p.locator('#br-tfh option[value]:not([value=""])').evaluateAll(options => options.map(o => o.value));
+      if (new Set(cles).size !== 14 || cles.some(k => !fs.existsSync(path.join(WWW, 'cartes/tacforcehub', k + '.webp')))) throw Error('catalogue incomplet');
+      await clic(p, '[data-act="br-tfh-import"]');
+      contient(await toastTxt(p), ['Choisis une carte']);
+      if (await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes.length)) throw Error('import sans sélection');
+    });
+    await etape('Trois cartes tactiques en un clic, sans doublon à la reprise', async () => {
+      const essai = await fenetre(TELEPHONE, 'admin', 6);
+      const page = essai.p;
+      try {
+        await aller(page, '#briefing');
+        for (const width of [320, 380, 1280]) {
+          await page.setViewportSize({ width, height: 820 });
+          await clic(page, '[data-act="br-trio"]');
+          await page.waitForSelector('.br-carte-l:nth-child(3)');
+          await page.waitForSelector('[data-act="br-trio"]:enabled');
+          if (width !== 320) await page.locator('[data-act="br-trio"]').locator('..').screenshot({ path: path.join(CAPTURES, 'trio-' + width + '.png') });
+          const res = await page.evaluate(() => {
+            const { briefing_cartes: c, briefing_calques: k } = window.FAUSSE_BASE;
+            return [document.documentElement.scrollWidth > innerWidth, c.length,
+              ...c.map(f => k.filter(x => x.carte_id === f.id).length),
+              ...['z','m','v'].map(t => k.reduce((n, x) => n + (x.donnees[t] || []).length, 0))];
+          });
+          if (res.join() !== 'false,3,5,3,5,69,358,37') throw Error(res.join());
+        }
+      } finally { await essai.c.close(); }
+    });
     await etape('Katana : ajoute une carte (capture réduite puis envoyée)', async () => {
       const png = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 600; c.height = 450; const x = c.getContext('2d'); x.fillStyle = '#345'; x.fillRect(0, 0, 600, 450); return c.toDataURL('image/png').split(',')[1]; });
-      await p.fill('#br-cnom', 'Cyclone');
+      await clic(p, '#br-manuel summary');
+      await p.fill('#br-cnom', 'TFH - Cyclone');
       await p.setInputFiles('#br-cfic', { name: 'cyclone.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
       await clic(p, 'button[data-act="br-carte-ajout"]'); await p.waitForTimeout(600);
       const f = await p.evaluate(() => (window.FAUX_FICHIERS || []).filter(x => x.dossier === 'briefing-cartes'));
       if (f.length !== 1 || !/^c-[0-9a-z]+-[0-9a-z]+\.jpg$/.test(f[0].nom)) throw new Error(JSON.stringify(f));
       if (await p.evaluate(() => window.FAUX_CACHE_CARTE) !== '604800') throw new Error('cache de la carte');
       const c0 = await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes[0]);
-      if (!c0 || c0.nom !== 'Cyclone' || c0.largeur !== 600 || c0.hauteur !== 450) throw new Error(JSON.stringify(c0));
-      contient(await zone(p), ['Cyclone']);
+      if (!c0 || c0.nom !== 'TFH - Cyclone' || c0.largeur !== 600 || c0.hauteur !== 450) throw new Error(JSON.stringify(c0));
+      contient(await zone(p), ['TFH - Cyclone']);
+    });
+    await etape('Warfare : importer une seule carte sans fichier, avec crédit et sans doublon', async () => {
+      await p.setViewportSize({ width: 380, height: 800 });
+      await p.selectOption('#br-tfh', 'cracked');
+      await cap(p, 'import-mobile', true);
+      await clic(p, '[data-act="br-tfh-import"]');
+      await p.waitForSelector('.br-carte-l:nth-child(2) .br-credit');
+      const cartes = await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes);
+      if (cartes.length !== 2 || cartes[1].nom !== 'TFH - Cracked' || cartes[1].largeur !== 4096 || cartes[1].hauteur !== 4096) throw Error('carte inattendue');
+      if (await p.locator('#br-tfh option:disabled').count() !== 2) throw Error('doublon possible');
+      if (await p.evaluate(() => window.FAUSSE_BASE.briefing_calques.length) !== 3) throw Error('phases de Cracked absentes');
+      await p.evaluate(() => { window.FAUSSE_BASE.briefing_calques.length = 0; });
+      await p.setViewportSize(ORDINATEUR.viewport);
+      await cap(p, 'import-bureau', true);
+    });
+    await etape('Lots Warfare : Cyclone, puis plusieurs fonds, contrôle avant ajout et reprise', async () => {
+      await clic(p, '#br-manuel summary');
+      const pilote = { ...require('../../outils/exemple-phase-dfmm.json'), carte: 'cyclone' };
+      const suite = { ...pilote, carte: 'cracked' };
+      const choisir = phases => p.setInputFiles('#br-lot', { name: 'lot.json', mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(phases)) });
+      const total = () => p.evaluate(() => window.FAUSSE_BASE.briefing_calques.length);
+      await choisir([pilote, { ...suite, donnees: { m: [{ ...suite.donnees.m[0], x: 2 }] } }]);
+      await p.waitForSelector('#toast:has-text("Lot refusé")');
+      if (await total()) throw Error('ajout partiel');
+      await choisir([pilote]);
+      await p.waitForSelector('#br-lot-ajout');
+      if (await total()) throw Error('écriture avant accord');
+      for (const width of [320, 380, 1280]) {
+        await p.setViewportSize({ width, height: 800 });
+        if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth || document.querySelector('#modal-b').scrollWidth > document.querySelector('#modal-b').clientWidth)) throw Error('débordement ' + width);
+        if (width !== 320) await cap(p, 'lot-' + width);
+      }
+      await clic(p, '#br-lot-ajout');
+      await p.waitForSelector('#modal', { state: 'hidden' });
+      if (await total() !== 1) throw Error('pilote absent');
+      await choisir([pilote, { ...pilote, nom: 'Suite fictive', ordre: 2 }, suite]);
+      await p.waitForSelector('#br-lot-ajout:has-text("(2)")');
+      contient(await p.innerText('#modal-b'), ['Cyclone', 'Cracked', 'ignorées : 1']);
+      await clic(p, '#br-lot-ajout');
+      await p.waitForSelector('#modal', { state: 'hidden' });
+      const ok = await p.evaluate(() => {
+        const { briefing_calques: k, briefing_cartes: c } = window.FAUSSE_BASE;
+        return k.length === 3 && k[0].carte_id === c[0].id && k[1].ordre === 2 && k[2].carte_id === c[1].id
+          && k.every(x => x.donnees.z.length === 3 && x.donnees.v.length === 2 && x.donnees.m[4].i === 'ravitaillement');
+      });
+      if (!ok) throw Error('lot incomplet');
+      await p.evaluate(() => { window.FAUSSE_BASE.briefing_calques.length = 0; });
+      await p.setViewportSize(ORDINATEUR.viewport);
+    });
+    await etape('Téléphone : lot fictif sur les 14 fonds Warfare', async () => {
+      const cartes = await p.locator('#br-tfh option:not([value=""])').evaluateAll(options =>
+        options.map(o => [o.value, o.textContent.split(' · ')[0]]));
+      const modele = await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes[0]);
+      const ancien = ETAT;
+      ETAT = { briefing_cartes: cartes.map(([, nom], i) => ({ ...modele, nom: 'TFH - ' + nom, id: i + 1 })) };
+      const essai = await fenetre(TELEPHONE, 'admin', 6);
+      ETAT = ancien;
+      try {
+        await aller(essai.p, '#briefing');
+        await clic(essai.p, '#br-manuel summary');
+        const lot = cartes.map(([carte]) => ({ ...require('../../outils/exemple-phase-dfmm.json'), carte }));
+        await essai.p.setInputFiles('#br-lot', { name: 'lot.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(lot)) });
+        await clic(essai.p, '#br-lot-ajout');
+        await essai.p.waitForSelector('#modal', { state: 'hidden' });
+        if (await essai.p.evaluate(() => new Set(window.FAUSSE_BASE.briefing_calques.map(k => k.carte_id)).size) !== 14) throw Error('fond oublié');
+      } finally { await essai.c.close(); }
     });
     await etape('Katana : ouvre une séance, la fenêtre des invités s’ouvre', async () => {
       await p.fill('#br-titre', 'Briefing contre 7G');
-      await p.selectOption('#br-carte', { label: 'Cyclone' });
+      await p.selectOption('#br-carte', { label: 'TFH - Cyclone' });
       await clic(p, 'button[data-act="br-creer"]'); await p.waitForTimeout(500);
       contient((await p.textContent('#modal-b')).replace(/\s+/g, ' '), ['Aucun invité pour le moment', 'Inviter un membre']);
     });
@@ -165,6 +261,9 @@ srv.listen(PORT, async () => {
 
     // ---------- Katana dans la salle ----------
     await hash(p, '#briefing-1'); await p.waitForTimeout(500);
+    await etape('Séance ouverte : la carte importée figure dans le choix de l’hôte', async () => {
+      if (await p.locator('#br-carte-s option', { hasText: 'TFH - Cracked' }).count() !== 1) throw Error('carte absente');
+    });
     let R = await scene(p);
     await etape('Salle : carte affichée, outils de l’hôte, participants', async () => {
       contient(await zone(p), ['Briefing contre 7G', 'Hôte', 'Tout le monde me suit', 'Les invités dessinent', 'Tout effacer', 'Enregistrer l’image', 'Katana', 'Faux 2', 'Faux 3', 'Rejoindre la voix']);
@@ -354,6 +453,7 @@ srv.listen(PORT, async () => {
       for (const width of [320, 1280, 380]) {
         await p.setViewportSize({ width, height: 800 });
         await p.waitForTimeout(250);
+        if (!(await visible(p, '#br-source a[href="https://tacforcehub.com/"]'))) throw new Error('crédit absent');
         if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error(width + ' px');
       }
     });
@@ -528,7 +628,8 @@ srv.listen(PORT, async () => {
     await etape('Traceur : bouton « Tracer les phases » sous la carte', async () => {
       if (!(await visible(p, 'a[href="#briefing-t' + carteId + '"]'))) throw new Error('bouton absent');
       await clic(p, 'a[href="#briefing-t' + carteId + '"]'); await p.waitForTimeout(800);
-      contient(await zone(p), ['Tracer les phases — Cyclone', 'Poser la capture de la phase', '0 zone', '0 repère']);
+      if (!(await visible(p, '#tq-scene .br-credit'))) throw new Error('crédit absent');
+      contient(await zone(p), ['Tracer les phases — TFH - Cyclone', 'Poser la capture de la phase', '0 zone', '0 repère']);
       if ((await p.inputValue('#tq-nom')) !== 'Phase A') throw new Error('nom proposé : ' + (await p.inputValue('#tq-nom')));
     });
     const tqScene = () => p.$eval('#tq-cv', e => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
@@ -603,10 +704,58 @@ srv.listen(PORT, async () => {
       await bouton(p, 'Abandonner les changements');
       if ((await p.inputValue('#tq-nom')) !== 'Phase A') throw new Error('phase ouverte : ' + (await p.inputValue('#tq-nom')));
     });
+    await etape('Import DFMM : coordonnées contrôlées et aperçu avant enregistrement', async () => {
+      const m = { t: 'tfh', i: 'supply', x: 5, y: .5, c: '#FFFFFF', r: 45 };
+      const importer = () => p.setInputFiles('#tq-json', { name: 'phase.json', mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify({ nom: 'Phase C', donnees: { src: 'tfh', m: [m], v: [{ s: 'attaque', n: 'Bus', cd: 40 }] } })) });
+      await importer();
+      await p.waitForSelector('#toast:has-text("Phase refusée")');
+      if (await p.inputValue('#tq-nom') !== 'Phase A') throw Error('phase remplacée');
+      m.x = .5;
+      await importer();
+      await p.waitForFunction(() => document.querySelector('#tq-nom').value === 'Phase C');
+      if (await p.evaluate(() => window.FAUSSE_BASE.briefing_calques.length !== 2)) throw Error('enregistrement automatique');
+      await clic(p, '[data-act="tq-enregistrer"]');
+      const d = await p.evaluate(() => window.FAUSSE_BASE.briefing_calques[2].donnees);
+      if (d.v[0].cd !== 40 || d.src !== 'tfh' || d.m[0].r !== 45) throw Error('phase incomplète');
+    });
+    await etape('Traceur : modèle fictif et ajout manuel d’un ravitaillement nommé', async () => {
+      await p.setInputFiles('#tq-json', path.join(SITE, 'outils/exemple-phase-dfmm.json'));
+      await p.waitForFunction(() => document.querySelector('#tq-nom').value === 'Exemple fictif');
+      await clic(p, '[data-act="tq-outil"][data-o="repere"]');
+      await clic(p, '[data-act="tq-mt"][data-t="ravitaillement"]');
+      await p.fill('#tq-libelle', 'Dépôt');
+      const R = await tqScene();
+      await p.mouse.click(R.x + R.w * .4, R.y + R.h * .4);
+      await clic(p, '[data-act="tq-enregistrer"]');
+      const d = await p.evaluate(() => window.FAUSSE_BASE.briefing_calques[3].donnees);
+      if (d.m[5].i !== 'ravitaillement' || d.m[5].n !== 'Dépôt' || d.v.length !== 2) throw Error('repère ou véhicules absents');
+    });
     // Séance : Katana affiche la phase A, les participants la voient.
     await hash(p, '#briefing'); await p.waitForTimeout(300);
     if (!(await p.evaluate(() => window.FAUSSE_BASE.briefing_seances[0].statut === 'ouverte'))) throw new Error('séance fermée');
     await hash(p, '#briefing-1'); await p.waitForTimeout(700);
+    await etape('Couches locales : ravitaillement interactif et véhicules par camp', async () => {
+      await p.selectOption('#br-phase-s', await p.evaluate(() => String(window.FAUSSE_BASE.briefing_calques[2].id)));
+      await p.waitForSelector('#br-couches summary:has-text("Phase C")');
+      await clic(p, '[data-act="br-recadrer"]');
+      await clic(p, '[data-act="br-outil"][data-o="main"]');
+      const R = await scene(p), x = R.x + R.w / 2, y = R.y + R.h / 2;
+      await p.mouse.click(x, y);
+      contient(await toastTxt(p), ['Ravitaillement']);
+      const avant = await pixel(p, x, y);
+      await clic(p, '#br-couches summary');
+      contient(await p.innerText('#br-couches'), ['Bus · 40 s']);
+      await clic(p, '#br-couches input[value="contours"]');
+      if (!await p.isChecked('#br-couches input[value="zones"]')) throw Error('zones masquées avec les frontières');
+      await clic(p, '#br-couches input[value="attaque"]');
+      absent(await p.innerText('#br-couches'), ['Bus']);
+      await clic(p, '#br-couches input[value="ravitaillement"]');
+      if (avant.join() === (await pixel(p, x, y)).join()) throw Error('repère encore visible');
+      await clic(p, '#br-couches button');
+      if (avant.join() !== (await pixel(p, x, y)).join()) throw Error('repère absent');
+      await cap(p, 'couches-bureau');
+    });
     await etape('Salle : l’hôte choisit la phase affichée', async () => {
       contient(await zone(p), ['Phase']);
       const idA = await p.evaluate(() => String(window.FAUSSE_BASE.briefing_calques[0].id));
@@ -631,6 +780,16 @@ srv.listen(PORT, async () => {
       if (k !== 'Phase A') throw new Error('phase reçue : ' + k);
       if (await visible(p, '#br-phase-s')) throw new Error('le spectateur ne choisit pas la phase');
       await cap(p, 'briefing-11-phase-spectateur');
+      await clic(p, '#br-couches summary');
+      for (const width of [320, 380, 1280]) {
+        await p.setViewportSize({ width, height: 800 });
+        if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('débordement ' + width);
+        if (width === 380) await cap(p, 'couches-mobile');
+      }
+      await p.setViewportSize(TELEPHONE.viewport);
+      await clic(p, '#br-couches button');
+      if (await p.locator('#br-couches input:checked').count()) throw Error('couches encore actives');
+      await clic(p, '#br-couches summary');
     });
     await etape('Direct stable : 40 contrôles dont 10 lectures complètes', async () => {
       const stats = await p.evaluate(async () => {

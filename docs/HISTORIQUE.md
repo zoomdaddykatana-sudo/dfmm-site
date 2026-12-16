@@ -2,6 +2,10 @@
 
 Copie complète de l'ancien CLAUDE.md, rangée ici le 29/11/2026 pour alléger le CLAUDE.md lu à chaque session. Rien n'a été retiré : toutes les décisions, tous les lots et les détails techniques sont ici. Le CLAUDE.md du dépôt reste le point d'entrée ; ce fichier sert quand on travaille sur une partie précise (chercher le nom du lot, de la migration ou de la fonction). Les ajouts faits après le 29/11/2026 vont dans le CLAUDE.md ; un lot terminé peut être déplacé ici en une ligne. Depuis le 12/12/2026, le CLAUDE.md ne garde qu'une ligne par décision : le détail va ici (copie complète du CLAUDE.md du 12/12/2026 en annexe, à la fin de ce fichier).
 
+## 16/12/2026 — Import direct des fonds Warfare
+
+Katana demande de retrouver le choix d’une carte dans la salle de briefing sans manipuler de fichier. Les 14 images autorisées de la PR 161 sont servies par DFMM avec le crédit « Maps by TacForce Hub » et le lien. Seul le fond choisi est chargé à la demande et ajouté par le circuit habituel. Les cartes déjà ajoutées restent disponibles. Les calques DFMM sont conservés. Drive reste une sauvegarde indépendante.
+
 ## 15/12/2026 — Vignettes de partage des événements (migration 0047) {#vignettes-evenements}
 
 Priorité 1 des sept priorités Facebook validées par Katana. Choix de Katana : vignette dessinée à l’enregistrement et petite page par événement (et non un service Supabase, qui ne sert pas de page web sur son adresse gratuite).
@@ -511,3 +515,7 @@ La migration 0048 déjà exécutée élargit la validation des calques sans ajou
 ## Visiteurs du briefing (16/12/2026)
 
 Accès extérieur demandé par Katana. Le compte Auth porte un rôle défini côté serveur. Dans Invités, ouvrir Visiteur extérieur, créer le compte une fois puis inviter pour une séance. Durée proposée de deux heures au maximum, sans renouvellement à la réouverture. Le retrait empêche toute nouvelle autorisation. La déconnexion audio d’un client déjà connecté dépend du contrôle périodique de l’application. La migration 0049 et la fonction briefing-visiteur sont en attente de déploiement.
+
+### 16/12/2026 — Cartes et phases TacForce Hub
+
+Accord écrit reçu pour les données JSON Warfare dans le briefing. À la demande de Katana, le bouton commun regroupe seulement Cyclone, Cracked et Trench Lines. Les phases TFH coexistent avec les tracés de Cyclone. La reprise ignore les phases de même nom. Voir cartes/tacforcehub/LISEZMOI.md.

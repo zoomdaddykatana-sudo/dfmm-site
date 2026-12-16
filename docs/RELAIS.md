@@ -19,6 +19,31 @@ Modèle d'entrée :
 **À faire** — Inclure les deux liens dans les présentations de la communauté. <br>
 **Questions pour Katana** — Aucune.
 
+**Fait** — 16/12/2026, Codex. Import en un clic pour Cyclone, Cracked et Trench Lines avec 13 phases TFH. <br>
+**À savoir pour Claude Code** — brUrlCarte résout les références tfh-…-local.jpg vers les WebP du site, sans modifier les anciens fonds. <br>
+**À faire** — Conserver les crédits et les anciens tracés de Cyclone. <br>
+**Questions pour Katana** — Aucune.
+
+**Fait** — 16/12/2026, Codex. Import groupé de phases DFMM et affichage indépendant des frontières dans le briefing. <br>
+**À savoir pour Claude Code** — Le [format du lot](../cartes/tacforcehub/LISEZMOI.md) reprend 0048 et ignore les phases existantes, sans changement de base. <br>
+**À faire** — Vérifier sur Cyclone un export autorisé avant de généraliser aux 13 autres fonds. <br>
+**Questions pour Katana** — TacForce Hub peut-il fournir les données et autoriser leur réutilisation au-delà des images ?
+
+**Fait** — 16/12/2026, Codex. Retour du menu Carte TacForce Hub et du bouton Importer dans Cartes du jeu. <br>
+**À savoir pour Claude Code** — Les 14 fonds sont servis par le site et seule la carte choisie est envoyée au stockage habituel avec le préfixe « TFH - ». <br>
+**À faire** — Conserver le crédit et le choix direct sans ZIP, Drive reste réservé aux sauvegardes. <br>
+**Questions pour Katana** — Aucune.
+
+**Fait** — 16/12/2026, Codex. Couches personnelles, repères interactifs et import JSON dans le briefing. <br>
+**À savoir pour Claude Code** — La phase commune utilise le format 0048, avec « tfh » et « ravitaillement » pour la caisse DFMM. <br>
+**À faire** — Vérifier que 0048 est déployée et importer uniquement les phases autorisées selon le modèle fictif. <br>
+**Questions pour Katana** — Aucune.
+
+**Fait** — 16/12/2026, Codex. Import groupé de 14 fonds Warfare et crédit TacForce Hub dans le briefing. <br>
+**À savoir pour Claude Code** — Le préfixe « TFH - » déclenche le crédit, à conserver sur les cartes importées. <br>
+**À faire** — Relire et fusionner, puis importer DFMM-Warfare.zip depuis Cartes du jeu avec le compte administrateur. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 16/12/2026, Codex. Accès visiteur en écoute seule dans les invitations de la salle. <br>
 **À savoir pour Claude Code** — Migration 0049 et fonction briefing-visiteur à déployer avant utilisation. Aucun compte réel créé. <br>
 **À faire** — Vérifier les accès en préproduction et la coupure de la voix à la révocation. <br>
