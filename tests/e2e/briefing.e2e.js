@@ -705,18 +705,6 @@ srv.listen(PORT, async () => {
       const d = await p.evaluate(() => window.FAUSSE_BASE.briefing_calques[3].donnees);
       if (d.m[5].i !== 'ravitaillement' || d.m[5].n !== 'Dépôt' || d.v.length !== 2) throw Error('repère ou véhicules absents');
     });
-    await etape('Traceur : objets du terrain (arme fixe, lance-missile, réparation)', async () => {
-      const R = await tqScene();
-      for (const [t, f] of [['tourelle', .55], ['missile', .6], ['reparation', .65]]) {
-        await clic(p, '[data-act="tq-mt"][data-t="' + t + '"]');
-        await p.fill('#tq-libelle', '');
-        await p.mouse.click(R.x + R.w * f, R.y + R.h * f);
-      }
-      await cap(p, 'objets-terrain');
-      await clic(p, '[data-act="tq-enregistrer"]');
-      const m = await p.evaluate(() => window.FAUSSE_BASE.briefing_calques[3].donnees.m.slice(6));
-      if (m.map(x => x.t + ':' + x.i).join() !== 'tfh:tourelle,tfh:missile,tfh:reparation') throw Error('objets absents : ' + JSON.stringify(m));
-    });
     // Séance : Katana affiche la phase A, les participants la voient.
     await hash(p, '#briefing'); await p.waitForTimeout(300);
     if (!(await p.evaluate(() => window.FAUSSE_BASE.briefing_seances[0].statut === 'ouverte'))) throw new Error('séance fermée');

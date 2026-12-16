@@ -6230,9 +6230,6 @@ const BR_SYMBOLES = {
   tireur: 'M9 0A9 9 0 1 1-9 0A9 9 0 1 1 9 0ZM7 0A7 7 0 1 0-7 0A7 7 0 1 0 7 0ZM-1-7H1V-4H-1ZM-1 7H1V4H-1ZM-7-1H-4V1H-7ZM4-1H7V1H4ZM-1-1H1V1H-1Z',
   vehicule: 'M-10-5H-1L3-2 10 0V4H8A3.5 3.5 0 0 0 1 4H-2A3.5 3.5 0 0 0-9 4H-10ZM-5-3V-1H0L-2-3ZM-3 4A2.5 2.5 0 1 1-8 4A2.5 2.5 0 1 1-3 4ZM7 4A2.5 2.5 0 1 1 2 4A2.5 2.5 0 1 1 7 4Z',
   ravitaillement: 'M-10-7H10V8H-10ZM-8-5V-2H8V-5ZM-8 0V6H8V0ZM-2 0H2V4H-2Z',
-  tourelle: 'M-10 5H10V9H-10ZM-7 5A7 7 0 0 1 7 5ZM-1.6-11H1.6V-1H-1.6Z',
-  missile: 'M0-11L3.5-6V4L7 8V10H-7V8L-3.5 4V-6ZM-1.5-4V2H1.5V-4Z',
-  reparation: 'M-9 7L1-3A5.5 5.5 0 0 1 8-10L4-6 6-4 10-8A5.5 5.5 0 0 1 3-1L-7 9Z',
   soin: 'M-3-9H3V-3H9V3H3V9H-3V3H-9V-3H-3Z',
   apparition: 'M-10 0A10 10 0 0 1 10 0Q5-3 0 0Q-5-3-10 0ZM-9 1L-6 1-1 7V1H1V7L6 1H9L2 9V11H-2V9Z'
 };
@@ -6273,12 +6270,10 @@ function brExporter() {
 // donnees = { z: [{ t: 'verte'|'rouge'|'grise'|'objectif', n, p: [[x, y], …] }], m: [{ t, c, n, x, y }] } (fractions de la carte).
 const BRC_ZONES = { verte: ['Zone verte', '#35D66F', 'rgba(53,214,111,.16)'], rouge: ['Zone rouge', '#E53935', 'rgba(229,57,53,.16)'],
   grise: ['Zone grise (les deux camps)', '#C9CED6', 'rgba(201,206,214,.10)'], objectif: ['Zone d’objectif', '#FFFFFF', 'rgba(255,255,255,.20)'] };
-// Objets du terrain (dessins DFMM) : enregistrés comme repères « tfh » avec leur icône, sans migration.
-const BRC_OBJETS = { ravitaillement: 'Ravitaillement', tourelle: 'Arme fixe', missile: 'Lance-missile', reparation: 'Réparation' };
-const BRC_REPERES = Object.assign({ lettre: 'Lettre (A, D1…)' }, BR_ICONES, BRC_OBJETS);
+const BRC_REPERES = Object.assign({ lettre: 'Lettre (A, D1…)' }, BR_ICONES, { ravitaillement: 'Ravitaillement' });
 // Affichage personnel, indépendant de la phase choisie par l’hôte.
 const BRC_COUCHES = { zones: 'Zones', contours: 'Frontières', objectif: 'Objectifs', attaque: 'Attaque', defense: 'Défense',
-  vehicule: 'Véhicules', ravitaillement: 'Ravitaillements', armes: 'Armes fixes', reparation: 'Réparations', autres: 'Autres repères' };
+  vehicule: 'Véhicules', ravitaillement: 'Ravitaillements', autres: 'Autres repères' };
 const brcMasques = new Set();
 function brcType(m) {
   if (m.t !== 'tfh') return m.t;
@@ -6289,7 +6284,6 @@ function brcType(m) {
 function brcCouche(m) {
   const t = brcType(m);
   if (t === 'lettre') return 'objectif';
-  if (t === 'tourelle' || t === 'missile') return 'armes';
   return Object.hasOwn(BRC_COUCHES, t) ? t : 'autres';
 }
 function brcVisible(m) {
@@ -6771,7 +6765,7 @@ function tqUp(e) {
   if (o === 'zone') { TQ.enCours = TQ.enCours || []; if (TQ.enCours.length < 600) TQ.enCours.push(c); tqBarre(); tqDessiner(); }
   else if (o === 'repere') {
     if (TQ.mt === 'lettre' && !TQ.mn) { toast('Écris le texte de la lettre (ex. : D1).', true); return; }
-    tqHist(); TQ.m.push({ ...(Object.hasOwn(BRC_OBJETS, TQ.mt) ? { t: 'tfh', i: TQ.mt } : { t: TQ.mt }), c: TQ.mc, n: TQ.mt === 'lettre' ? TQ.mn.slice(0, 12) : TQ.libelle, x: c[0], y: c[1] });
+    tqHist(); TQ.m.push({ ...(TQ.mt === 'ravitaillement' ? { t: 'tfh', i: TQ.mt } : { t: TQ.mt }), c: TQ.mc, n: TQ.mt === 'lettre' ? TQ.mn.slice(0, 12) : TQ.libelle, x: c[0], y: c[1] });
     if (TQ.mt === 'lettre') TQ.mn = tqLettreSuivante(TQ.mn);
     tqModifie(); tqBarre();
   } else if (o === 'gomme') tqGommer(t);
