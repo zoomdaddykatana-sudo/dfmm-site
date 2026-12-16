@@ -1,12 +1,16 @@
 [Maps by TacForce Hub](https://tacforcehub.com/)
 
-Ces 14 fonds Warfare sont utilisés avec autorisation du 16 décembre 2026 dans la salle de briefing non commerciale de DFMM Community. Conserver le crédit et le lien visibles dans le briefing. L’autorisation porte sur les images des cartes.
+Ces 14 fonds Warfare sont utilisés avec autorisation du 16 décembre 2026 dans la salle de briefing non commerciale de DFMM Community. Conserver le crédit et le lien visibles dans le briefing.
 
-## Ajouter des phases vérifiées
+## Import en un clic
 
-Le [mode Warfare](https://tacforcehub.com/warfare.html) présente les secteurs et leurs couches. L’accord sur les fonds ne mentionne ni tracés ni coordonnées. Obtenir un accord écrit et un export pour réutiliser les données de TacForce Hub. Voir leurs [conditions de réutilisation](https://tacforcehub.com/copyright.html). Ne pas réutiliser les icônes externes.
+Dans **Salle de briefing → Cartes du jeu**, choisir **Importer les 3 cartes et leurs phases**. Le site garde les phases existantes et complète uniquement Cyclone (5 phases), Cracked (3) et Trench Lines (5). Les phases de la source commencent par « TFH · ». Relancer après une interruption complète les ajouts manquants. Pour une seule de ces cartes absente, le choix individuel inclut aussi ses phases.
 
-Dans **Salle de briefing → Cartes du jeu**, ajouter le fond Cyclone puis choisir **Importer plusieurs phases DFMM (.json)**. Vérifier le fond et les noms avant de confirmer. Contrôler dans **Tracer les phases** le cadrage des zones, chaque objectif et sous-objectif et les repères avant de passer aux autres cartes. Ne pas reporter des coordonnées depuis une capture cadrée autrement.
+Accord écrit du 16 décembre 2026 pour les données JSON de [Warfare](https://tacforcehub.com/warfare.html). Les fichiers du dossier sont des lots DFMM convertis depuis les données [Cyclone](https://tacforcehub.com/data/warfare/cyclone.json), [Cracked](https://tacforcehub.com/data/warfare/cracked.json) et [Trench Lines](https://tacforcehub.com/data/warfare/trenchlines.json). Coordonnées divisées par 4096 sur chaque axe, icônes DFMM, véhicules et délais par camp. Pour les nouveaux fonds intégrés, la référence tfh-…-local.jpg en base désigne le WebP du site, sans copie dans le stockage. Les fonds déjà envoyés restent utilisables.
+
+## Import manuel
+
+Ouvrir **Import manuel → Importer plusieurs phases DFMM (.json)** pour ajouter des tracés personnalisés sur des fonds déjà présents.
 
 Le lot est un tableau JSON de phases au [format DFMM](../../outils/exemple-phase-dfmm.json). Ce modèle est fictif et réservé aux tests. Chaque entrée contient les champs suivants.
 

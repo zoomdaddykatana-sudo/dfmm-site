@@ -515,3 +515,7 @@ La migration 0048 déjà exécutée élargit la validation des calques sans ajou
 ## Visiteurs du briefing (16/12/2026)
 
 Accès extérieur demandé par Katana. Le compte Auth porte un rôle défini côté serveur. Dans Invités, ouvrir Visiteur extérieur, créer le compte une fois puis inviter pour une séance. Durée proposée de deux heures au maximum, sans renouvellement à la réouverture. Le retrait empêche toute nouvelle autorisation. La déconnexion audio d’un client déjà connecté dépend du contrôle périodique de l’application. La migration 0049 et la fonction briefing-visiteur sont en attente de déploiement.
+
+### 16/12/2026 — Cartes et phases TacForce Hub
+
+Accord écrit reçu pour les données JSON Warfare dans le briefing. À la demande de Katana, le bouton commun regroupe seulement Cyclone, Cracked et Trench Lines. Les phases TFH coexistent avec les tracés de Cyclone. La reprise ignore les phases de même nom. Voir cartes/tacforcehub/LISEZMOI.md.

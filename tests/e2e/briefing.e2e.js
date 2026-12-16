@@ -137,8 +137,30 @@ srv.listen(PORT, async () => {
       contient(await toastTxt(p), ['Choisis une carte']);
       if (await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes.length)) throw Error('import sans sélection');
     });
+    await etape('Trois cartes tactiques en un clic, sans doublon à la reprise', async () => {
+      const essai = await fenetre(TELEPHONE, 'admin', 6);
+      const page = essai.p;
+      try {
+        await aller(page, '#briefing');
+        for (const width of [320, 380, 1280]) {
+          await page.setViewportSize({ width, height: 820 });
+          await clic(page, '[data-act="br-trio"]');
+          await page.waitForSelector('.br-carte-l:nth-child(3)');
+          await page.waitForSelector('[data-act="br-trio"]:enabled');
+          if (width !== 320) await page.locator('[data-act="br-trio"]').locator('..').screenshot({ path: path.join(CAPTURES, 'trio-' + width + '.png') });
+          const res = await page.evaluate(() => {
+            const { briefing_cartes: c, briefing_calques: k } = window.FAUSSE_BASE;
+            return [document.documentElement.scrollWidth > innerWidth, c.length,
+              ...c.map(f => k.filter(x => x.carte_id === f.id).length),
+              ...['z','m','v'].map(t => k.reduce((n, x) => n + (x.donnees[t] || []).length, 0))];
+          });
+          if (res.join() !== 'false,3,5,3,5,69,358,37') throw Error(res.join());
+        }
+      } finally { await essai.c.close(); }
+    });
     await etape('Katana : ajoute une carte (capture réduite puis envoyée)', async () => {
       const png = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 600; c.height = 450; const x = c.getContext('2d'); x.fillStyle = '#345'; x.fillRect(0, 0, 600, 450); return c.toDataURL('image/png').split(',')[1]; });
+      await clic(p, '#br-manuel summary');
       await p.fill('#br-cnom', 'TFH - Cyclone');
       await p.setInputFiles('#br-cfic', { name: 'cyclone.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
       await clic(p, 'button[data-act="br-carte-ajout"]'); await p.waitForTimeout(600);
@@ -158,10 +180,13 @@ srv.listen(PORT, async () => {
       const cartes = await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes);
       if (cartes.length !== 2 || cartes[1].nom !== 'TFH - Cracked' || cartes[1].largeur !== 4096 || cartes[1].hauteur !== 4096) throw Error('carte inattendue');
       if (await p.locator('#br-tfh option:disabled').count() !== 2) throw Error('doublon possible');
+      if (await p.evaluate(() => window.FAUSSE_BASE.briefing_calques.length) !== 3) throw Error('phases de Cracked absentes');
+      await p.evaluate(() => { window.FAUSSE_BASE.briefing_calques.length = 0; });
       await p.setViewportSize(ORDINATEUR.viewport);
       await cap(p, 'import-bureau', true);
     });
     await etape('Lots Warfare : Cyclone, puis plusieurs fonds, contrôle avant ajout et reprise', async () => {
+      await clic(p, '#br-manuel summary');
       const pilote = { ...require('../../outils/exemple-phase-dfmm.json'), carte: 'cyclone' };
       const suite = { ...pilote, carte: 'cracked' };
       const choisir = phases => p.setInputFiles('#br-lot', { name: 'lot.json', mimeType: 'application/json',
@@ -205,6 +230,7 @@ srv.listen(PORT, async () => {
       ETAT = ancien;
       try {
         await aller(essai.p, '#briefing');
+        await clic(essai.p, '#br-manuel summary');
         const lot = cartes.map(([carte]) => ({ ...require('../../outils/exemple-phase-dfmm.json'), carte }));
         await essai.p.setInputFiles('#br-lot', { name: 'lot.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(lot)) });
         await clic(essai.p, '#br-lot-ajout');
