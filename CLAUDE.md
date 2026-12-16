@@ -103,7 +103,7 @@ Ordre de priorité en cas de contradiction : **base Supabase et site → ce CLAU
 
 ## 6. Prochaine étape et à surveiller
 
-- **Salle de briefing** : essai réel réussi le 14/12/2026 (voix et carte entre Katana et un invité ; un invité qui ne voit pas la carte ferme complètement l’application et la rouvre). Calques (0046) : Katana envoie le fond de Cyclone, trace les phases A à E ; trous du fond (haut de l'île du nord, bout du porte-avions) à combler avec une capture de plus.
+- **Salle de briefing** : essai réel réussi le 14/12/2026 (voix et carte entre Katana et un invité ; un invité qui ne voit pas la carte ferme complètement l’application et la rouvre). Depuis le 16/12/2026, Cyclone, Trench Lines et Cracked avec leurs 13 phases TFH sont proposés automatiquement à l’ouverture du briefing par l’administrateur. Tracés dans « Cartes et phases ».
 - **Rencontres** : vérification en ligne par Katana ; à décider plus tard : accompagnants, règle pour les mineurs aux rencontres en vrai. Chapitre 13 : « Rencontres » ajouté à la ligne Agenda (validé par Katana le 13/12/2026).
 - **Code e-mail** (en service le 14/12/2026) : surveiller la première vraie inscription (code reçu et confirmé dans « Mon compte ») ; limite Gmail de 100 e-mails par jour.
 - Classement provisoire suivant (tous les 14 jours, coupure le samedi à 16 h).

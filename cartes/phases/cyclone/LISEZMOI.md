@@ -2,7 +2,7 @@
 
 Origine : les 5 captures du jeu prises par Katana, une par phase (dossier Drive « Cartographie tactique — Cyclone »). Aucune donnée de TacForce Hub n'est utilisée. Seul le fond « TFH - Cyclone » vient de TacForce Hub : garder « Maps by TacForce Hub » et le lien visibles. Les captures restent hors du dépôt, car elles montrent un UID.
 
-Les positions sont des fractions du fond `cartes/tacforcehub/cyclone.webp`, depuis le coin supérieur gauche. Chaque fichier suit le format des lots DFMM (`cartes/tacforcehub/LISEZMOI.md`) et peut être importé avec « Importer plusieurs phases DFMM (.json) ».
+Les positions sont des fractions du fond `cartes/tacforcehub/cyclone.webp`, depuis le coin supérieur gauche. Chaque fichier suit le format des lots DFMM (`cartes/tacforcehub/LISEZMOI.md`). Ces fichiers restent des archives distinctes des phases TFH intégrées.
 
 | Fichier | Contenu | État |
 |---|---|---|

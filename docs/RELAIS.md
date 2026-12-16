@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 16/12/2026, Codex. Les trois cartes TFH et leurs 13 phases sont automatiques, avec un onglet « Cartes et phases » et des repères adaptés au zoom. <br>
+**À savoir pour Claude Code** — Au premier affichage administrateur, `brPreparerCartes` complète les phases manquantes par nom via les fonctions existantes, sans migration. <br>
+**À faire** — Relire, tester et fusionner la branche `codex/briefing-cartes-auto`. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 16/12/2026, Codex. Ajout du [groupe Facebook de la communauté DFMM](https://www.facebook.com/share/g/18yZyifZL9/) aux notes du projet. <br>
 **À savoir pour Claude Code** — Le groupe complète la [page officielle](https://www.facebook.com/share/1HwLd6ddVX/), qui reste le contact Messenger pour les inscriptions. <br>
 **À faire** — Inclure les deux liens dans les présentations de la communauté. <br>
