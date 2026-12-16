@@ -5489,8 +5489,11 @@ const BR_OUTILS = [['main', BR_MAIN, 'Déplacer et zoomer'], ['stylo', BR_STYLO,
   ['rectangle', brPicto('M2 5h20v14H2Z'), 'Rectangle : glisse d’un coin au coin opposé'], ['icone', BR_POINT, 'Icône'], ['texte', brPicto('M4 8V4h16v4M12 4v16M8 20h8'), 'Texte'], ['gomme', BR_GOMME, 'Gomme : touche un dessin']];
 const LK_SRC = 'https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.js';
 const LK_SRI = 'sha384-g+JnYDMRw2v8aUuqGfwPsYxX6Zm+G0OyBebeLZJV60vNdvpbiNvrywpMOVpM5j0b';
+const TFH_CARTES = [['ascension', 'Ascension'], ['threshold', 'Threshold'], ['shafted', 'Shafted'], ['cracked', 'Cracked'], ['trenchlines', 'Trench Lines'], ['knifeedge', 'Knife Edge'], ['trainwreck', 'Trainwreck'], ['cyclone', 'Cyclone'], ['monument', 'Monument'], ['fault', 'Fault'], ['aftershock', 'Aftershock'], ['akhcanal', 'Akh Canal'], ['coliseum', 'Coliseum'], ['mog', 'The Mog']];
+const brTfhPresente = (cartes, cle, nom) => cartes.some(c =>
+  c.nom.toLowerCase() === ('TFH - ' + nom).toLowerCase() || c.fichier?.startsWith('tfh-' + cle + '-'));
 const brCreditTFH = '<a class="br-credit" href="https://tacforcehub.com/" target="_blank" rel="noopener noreferrer">Maps by TacForce Hub</a>';
-const brCreditCarte = c => c?.nom?.startsWith('TFH - ') ? brCreditTFH : '';
+const brCreditCarte = c => (c?.nom?.startsWith('TFH - ') || c?.fichier?.startsWith('tfh-')) ? brCreditTFH : '';
 const brUrlCarte = f => SB.storage.from('briefing-cartes').getPublicUrl(f).data.publicUrl;
 const brHote = () => !!(BR.s && BR.s.role === 'hote');
 const brPeutDessiner = () => !!(BR.s && BR.s.statut === 'ouverte' && (BR.s.role === 'hote' || (BR.s.role === 'parle' && BR.s.dessin_invites)));
@@ -5545,16 +5548,21 @@ function rendreBriefing() {
       + '</div></div>';
   }).join('') : '<p class="mute">Aucune séance pour le moment.</p>')
     + '<p class="mute small">Fermer une séance efface ses dessins ; ses invités sont gardés si tu la rouvres. Une séance oubliée se ferme seule après <span data-param="briefing_duree_h">' + esc(String(PARAM.briefing_duree_h == null ? 12 : PARAM.briefing_duree_h)) + '</span> heures ; une séance fermée est supprimée 30 jours après.</p>';
+  const complet = TFH_CARTES.every(([cle, nom]) => brTfhPresente(cartes, cle, nom));
   h += eqLbl('Cartes du jeu')
     + (cartes.length ? '<div class="br-cartes">' + cartes.map(c => '<div class="br-carte-l"><img crossorigin="anonymous" decoding="async" fetchpriority="low" src="' + esc(brUrlCarte(c.fichier)) + '" alt="" loading="lazy"><b>' + esc(c.nom) + '</b>' + brCreditCarte(c) + '<a class="btn sm" href="#briefing-t' + c.id + '">Tracer les phases</a><button type="button" class="btn sm ghost" data-act="br-carte-sup" data-id="' + c.id + '">Supprimer</button></div>').join('') + '</div>' : '<p class="mute">Aucune carte pour le moment.</p>')
     + '<div class="eq-carte"><p class="mute small" style="margin:0">Ouvre la carte tactique en grand dans le jeu, fais une capture d’écran (la plus grande possible), recadre-la sur la carte, puis envoie-la ici. Elle est réduite à 4096 pixels au plus. Les cartes sont visibles par tous les participants.</p>'
     + '<label class="lbl" for="br-cnom">Nom de la carte</label><input id="br-cnom" maxlength="60" placeholder="Ex. : Cyclone">'
     + '<label class="lbl" for="br-cfic">Capture (JPEG, PNG ou WebP)</label><input type="file" id="br-cfic" accept="image/jpeg,image/png,image/webp">'
     + '<button type="button" class="btn" data-act="br-carte-ajout">Ajouter la carte</button></div>'
-    + '<div class="eq-carte"><label class="lbl" for="br-tfh">14 cartes Warfare · TacForce Hub</label>'
-    + '<p class="small">Choisis DFMM-Warfare.zip sans le décompresser. Les cartes déjà importées seront ignorées. Usage non commercial uniquement.</p>'
-    + brCreditTFH + '<input type="file" id="br-tfh" accept=".zip">'
-    + '<button type="button" class="btn" data-act="br-tfh-import">Importer les cartes Warfare</button></div>';
+    + '<div class="eq-carte"><label class="lbl" for="br-tfh">Carte TacForce Hub</label>'
+    + '<select id="br-tfh"' + (complet ? ' disabled' : '') + '><option value="">' + (complet ? 'Les 14 cartes sont disponibles' : 'Choisir une carte Warfare') + '</option>'
+    + TFH_CARTES.map(([cle, nom]) => {
+      const presente = brTfhPresente(cartes, cle, nom);
+      return '<option value="' + cle + '"' + (presente ? ' disabled' : '') + '>' + esc(nom) + (presente ? ' · Déjà disponible' : '') + '</option>';
+    }).join('') + '</select>'
+    + '<button type="button" class="btn" data-act="br-tfh-import"' + (complet ? ' disabled' : '') + '>Importer</button>'
+    + '<span class="small">' + brCreditTFH + ' · Usage non commercial</span></div>';
   z.innerHTML = h;
 }
 ACTIONS['br-creer'] = async b => {
@@ -5595,48 +5603,25 @@ async function brEnvoyerCarte(nom, file) {
   if (error) { SB.storage.from('briefing-cartes').remove([fichier]); throw new Error(erreurRpc(error)); }
 }
 
-// Archive DFMM privée, sans compression. Vérifier son empreinte avant toute lecture ou écriture.
-async function brLireWarfare(zip) {
-  const invalide = 'Choisis le fichier DFMM-Warfare.zip original, sans le modifier.';
-  if (!zip || zip.size > 12 * 1024 * 1024) throw new Error(invalide);
-  const octets = await zip.arrayBuffer();
-  const empreinte = new Uint8Array(await crypto.subtle.digest('SHA-256', octets));
-  const hex = Array.from(empreinte, n => n.toString(16).padStart(2, '0')).join('');
-  if (hex !== '95255e91c4113c8bfb0925988557aad6501d9cf6b3f987738a7c05957abbfde2') throw new Error(invalide);
-  const vue = new DataView(octets), cartes = [];
-  for (let pos = 0; vue.getUint32(pos, true) === 0x04034b50;) {
-    const taille = vue.getUint32(pos + 18, true), longueur = vue.getUint16(pos + 26, true);
-    const debut = pos + 30 + longueur + vue.getUint16(pos + 28, true);
-    const nom = new TextDecoder().decode(new Uint8Array(octets, pos + 30, longueur));
-    pos = debut + taille;
-    if (nom.endsWith('.webp')) cartes.push({ nom: nom.slice(0, -5).replace('TFH - Mog', 'TFH - The Mog'), file: zip.slice(debut, pos, 'image/webp') });
-  }
-  if (cartes.length !== 14) throw new Error(invalide);
-  return cartes;
-}
+// Fonds Warfare autorisés pour le briefing. Charger uniquement la carte choisie.
 ACTIONS['br-tfh-import'] = async b => {
   if (BR.importTFH || !BR.liste?.admin) return;
-  const existantes = new Set(BR.liste.cartes.map(c => c.nom.toLowerCase()));
-  let fait = 0;
-  BR.importTFH = true; b.disabled = true;
+  const choix = $('#br-tfh'), carte = TFH_CARTES.find(([cle]) => cle === choix.value);
+  if (!carte) { toast('Choisis une carte Warfare.', true); return; }
+  const [cle, nom] = carte;
+  if (brTfhPresente(BR.liste.cartes, cle, nom)) { toast('Cette carte est déjà disponible.'); return; }
+  BR.importTFH = true; b.disabled = choix.disabled = true; b.textContent = 'Import en cours…';
   try {
-    const cartes = await brLireWarfare($('#br-tfh').files[0]);
-    const ajout = cartes.filter(c => !existantes.has(c.nom.toLowerCase()));
-    for (const c of ajout) {
-      if (!b.isConnected) throw new Error('Import interrompu.');
-      b.textContent = (fait + 1) + ' / ' + ajout.length + ' · ' + c.nom;
-      await brEnvoyerCarte(c.nom, c.file);
-      fait++;
-    }
-    toast(fait ? 'Cartes ajoutées : ' + fait + '. Les 14 cartes Warfare sont disponibles.' : 'Les 14 cartes sont déjà présentes.');
-  } catch (e) { toast(e.message + (fait ? ' Cartes ajoutées : ' + fait + '. Relance l’import pour continuer.' : ''), true); }
-  finally {
-    BR.importTFH = false; b.disabled = false; b.textContent = 'Importer les cartes Warfare';
-    if (fait) {
-      BR.liste = null;
-      if (UI.vue === 'briefing' && !UI.brSous) rendreBriefing();
-    }
-  }
+    const reponse = await fetch('cartes/tacforcehub/' + cle + '.webp');
+    if (!reponse.ok) throw new Error('Carte indisponible. Réessaie dans un instant.');
+    const image = await reponse.blob();
+    if (!b.isConnected) return;
+    await brEnvoyerCarte('TFH - ' + nom, image);
+    toast('TFH - ' + nom + ' est disponible dans la liste des cartes de la séance.');
+    BR.liste = null;
+    if (UI.vue === 'briefing' && !UI.brSous) rendreBriefing();
+  } catch (e) { toast(e.message, true); }
+  finally { BR.importTFH = false; b.disabled = choix.disabled = false; b.textContent = 'Importer'; }
 };
 ACTIONS['br-carte-sup'] = b => {
   const id = Number(b.dataset.id), c = ((BR.liste && BR.liste.cartes) || []).find(x => x.id === id); if (!c) return;
