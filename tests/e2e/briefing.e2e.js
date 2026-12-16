@@ -621,10 +621,56 @@ srv.listen(PORT, async () => {
       await bouton(p, 'Abandonner les changements');
       if ((await p.inputValue('#tq-nom')) !== 'Phase A') throw new Error('phase ouverte : ' + (await p.inputValue('#tq-nom')));
     });
+    await etape('Import DFMM : coordonnées contrôlées et aperçu avant enregistrement', async () => {
+      const m = { t: 'tfh', i: 'supply', x: 5, y: .5, c: '#FFFFFF', r: 45 };
+      const importer = () => p.setInputFiles('#tq-json', { name: 'phase.json', mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify({ nom: 'Phase C', donnees: { src: 'tfh', m: [m], v: [{ s: 'attaque', n: 'Bus', cd: 40 }] } })) });
+      await importer();
+      await p.waitForSelector('#toast:has-text("Phase refusée")');
+      if (await p.inputValue('#tq-nom') !== 'Phase A') throw Error('phase remplacée');
+      m.x = .5;
+      await importer();
+      await p.waitForFunction(() => document.querySelector('#tq-nom').value === 'Phase C');
+      if (await p.evaluate(() => window.FAUSSE_BASE.briefing_calques.length !== 2)) throw Error('enregistrement automatique');
+      await clic(p, '[data-act="tq-enregistrer"]');
+      const d = await p.evaluate(() => window.FAUSSE_BASE.briefing_calques[2].donnees);
+      if (d.v[0].cd !== 40 || d.src !== 'tfh' || d.m[0].r !== 45) throw Error('phase incomplète');
+    });
+    await etape('Traceur : modèle fictif et ajout manuel d’un ravitaillement nommé', async () => {
+      await p.setInputFiles('#tq-json', path.join(SITE, 'outils/exemple-phase-dfmm.json'));
+      await p.waitForFunction(() => document.querySelector('#tq-nom').value === 'Exemple fictif');
+      await clic(p, '[data-act="tq-outil"][data-o="repere"]');
+      await clic(p, '[data-act="tq-mt"][data-t="ravitaillement"]');
+      await p.fill('#tq-libelle', 'Dépôt');
+      const R = await tqScene();
+      await p.mouse.click(R.x + R.w * .4, R.y + R.h * .4);
+      await clic(p, '[data-act="tq-enregistrer"]');
+      const d = await p.evaluate(() => window.FAUSSE_BASE.briefing_calques[3].donnees);
+      if (d.m[5].i !== 'ravitaillement' || d.m[5].n !== 'Dépôt' || d.v.length !== 2) throw Error('repère ou véhicules absents');
+    });
     // Séance : Katana affiche la phase A, les participants la voient.
     await hash(p, '#briefing'); await p.waitForTimeout(300);
     if (!(await p.evaluate(() => window.FAUSSE_BASE.briefing_seances[0].statut === 'ouverte'))) throw new Error('séance fermée');
     await hash(p, '#briefing-1'); await p.waitForTimeout(700);
+    await etape('Couches locales : ravitaillement interactif et véhicules par camp', async () => {
+      await p.selectOption('#br-phase-s', await p.evaluate(() => String(window.FAUSSE_BASE.briefing_calques[2].id)));
+      await p.waitForSelector('#br-couches summary:has-text("Phase C")');
+      await clic(p, '[data-act="br-recadrer"]');
+      await clic(p, '[data-act="br-outil"][data-o="main"]');
+      const R = await scene(p), x = R.x + R.w / 2, y = R.y + R.h / 2;
+      await p.mouse.click(x, y);
+      contient(await toastTxt(p), ['Ravitaillement']);
+      const avant = await pixel(p, x, y);
+      await clic(p, '#br-couches summary');
+      contient(await p.innerText('#br-couches'), ['Bus · 40 s']);
+      await clic(p, '#br-couches input[value="attaque"]');
+      absent(await p.innerText('#br-couches'), ['Bus']);
+      await clic(p, '#br-couches input[value="ravitaillement"]');
+      if (avant.join() === (await pixel(p, x, y)).join()) throw Error('repère encore visible');
+      await clic(p, '#br-couches button');
+      if (avant.join() !== (await pixel(p, x, y)).join()) throw Error('repère absent');
+      await cap(p, 'couches-bureau');
+    });
     await etape('Salle : l’hôte choisit la phase affichée', async () => {
       contient(await zone(p), ['Phase']);
       const idA = await p.evaluate(() => String(window.FAUSSE_BASE.briefing_calques[0].id));
@@ -649,6 +695,16 @@ srv.listen(PORT, async () => {
       if (k !== 'Phase A') throw new Error('phase reçue : ' + k);
       if (await visible(p, '#br-phase-s')) throw new Error('le spectateur ne choisit pas la phase');
       await cap(p, 'briefing-11-phase-spectateur');
+      await clic(p, '#br-couches summary');
+      for (const width of [320, 380, 1280]) {
+        await p.setViewportSize({ width, height: 800 });
+        if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('débordement ' + width);
+        if (width === 380) await cap(p, 'couches-mobile');
+      }
+      await p.setViewportSize(TELEPHONE.viewport);
+      await clic(p, '#br-couches button');
+      if (await p.locator('#br-couches input:checked').count()) throw Error('couches encore actives');
+      await clic(p, '#br-couches summary');
     });
     await etape('Direct stable : 40 contrôles dont 10 lectures complètes', async () => {
       const stats = await p.evaluate(async () => {
