@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 16/12/2026, Codex. Import groupé de 14 fonds Warfare et crédit TacForce Hub dans le briefing. <br>
+**À savoir pour Claude Code** — Le préfixe « TFH - » déclenche le crédit, à conserver sur les cartes importées. <br>
+**À faire** — Relire et fusionner, puis importer DFMM-Warfare.zip depuis Cartes du jeu avec le compte administrateur. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 16/12/2026, Codex. Accès visiteur en écoute seule dans les invitations de la salle. <br>
 **À savoir pour Claude Code** — Migration 0049 et fonction briefing-visiteur à déployer avant utilisation. Aucun compte réel créé. <br>
 **À faire** — Vérifier les accès en préproduction et la coupure de la voix à la révocation. <br>
