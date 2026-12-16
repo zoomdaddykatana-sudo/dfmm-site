@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 16/12/2026, Codex. Ajout du [groupe Facebook de la communauté DFMM](https://www.facebook.com/share/g/18yZyifZL9/) aux notes du projet. <br>
+**À savoir pour Claude Code** — Le groupe complète la [page officielle](https://www.facebook.com/share/1HwLd6ddVX/), qui reste le contact Messenger pour les inscriptions. <br>
+**À faire** — Inclure les deux liens dans les présentations de la communauté. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 16/12/2026, Codex. Import en un clic pour Cyclone, Cracked et Trench Lines avec 13 phases TFH. <br>
 **À savoir pour Claude Code** — brUrlCarte résout les références tfh-…-local.jpg vers les WebP du site, sans modifier les anciens fonds. <br>
 **À faire** — Conserver les crédits et les anciens tracés de Cyclone. <br>
