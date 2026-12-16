@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 16/12/2026, Codex. Accès visiteur en écoute seule dans les invitations de la salle. <br>
+**À savoir pour Claude Code** — Migration 0049 et fonction briefing-visiteur à déployer avant utilisation. Aucun compte réel créé. <br>
+**À faire** — Vérifier les accès en préproduction et la coupure de la voix à la révocation. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 15/12/2026, Claude Code : vignettes de partage des événements (priorité 1), option choisie par Katana. Migration 0047 exécutée. Détails : [historique](HISTORIQUE.md#vignettes-evenements). <br>
 **À savoir pour Codex** — Dessin dans `agDessinerVignette` (`js/app.js`) ; pages `e/<n°>.html` écrites par GitHub, ne pas les modifier à la main. Pour retoucher le design de la vignette, garder 1200 × 630, rien de privé, et le test `agenda.e2e.js`. <br>
 **À faire** — Katana essaie le partage d’un vrai événement sur Messenger. Priorité 2 ensuite (publication sur la page Facebook). <br>

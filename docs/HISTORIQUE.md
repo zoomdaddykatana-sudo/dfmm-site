@@ -507,3 +507,7 @@ L’objectif initial de 7 à 12 Mo par personne pour 30 minutes avec carte reste
 ## Calques de briefing (16/12/2026)
 
 La migration 0048 déjà exécutée élargit la validation des calques sans ajouter de données. Conserver sa numérotation et ses tests. Utiliser uniquement les captures de Katana en attendant toute autorisation écrite de tiers.
+
+## Visiteurs du briefing (16/12/2026)
+
+Accès extérieur demandé par Katana. Le compte Auth porte un rôle défini côté serveur. Dans Invités, ouvrir Visiteur extérieur, créer le compte une fois puis inviter pour une séance. Durée proposée de deux heures au maximum, sans renouvellement à la réouverture. Le retrait empêche toute nouvelle autorisation. La déconnexion audio d’un client déjà connecté dépend du contrôle périodique de l’application. La migration 0049 et la fonction briefing-visiteur sont en attente de déploiement.

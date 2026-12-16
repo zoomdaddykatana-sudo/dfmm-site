@@ -111,6 +111,19 @@ srv.listen(PORT, async () => {
     await etape('Visiteur : salle réservée aux membres connectés', async () => { contient(await zone(p), ['Salle de briefing', 'réservée aux membres connectés', 'Se connecter']); });
     await fermer(c, p);
 
+    ({ c, p } = await fenetre(TELEPHONE, 'membre', 4));
+    await c.addInitScript(() => { window.FAUX_VISITEUR_BR = true; });
+    await aller(p, '#compte');
+    await etape('Visiteur externe : redirection, attente et déconnexion', async () => {
+      await p.waitForSelector('#br-zone [data-act="br-refresh-guest"]', { timeout: 5000 });
+      await clic(p, '[data-act="br-refresh-guest"]');
+      await p.evaluate(() => { location.hash = '#admin'; });
+      await p.waitForTimeout(300);
+      contient(await zone(p), ['Guest access', 'Sign out', 'No invitation yet']);
+      if (await visible(p, '#br-zone [data-act="br-creer"]')) throw new Error('Création accessible');
+    });
+    await fermer(c, p);
+
     // ---------- Katana, ordinateur : cartes, séance, invités ----------
     ({ c, p } = await fenetre(ORDINATEUR, 'admin', 6, true));
     await aller(p, '#discussions');
