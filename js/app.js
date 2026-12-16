@@ -582,6 +582,7 @@ function entreesRecherche() {
     Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire katana message', notifs: 'alertes cloche notification', infos: 'profil pseudo uid donnees informations' }[k] || '', { hash: '#compte-' + k }));
   }
   if (ADMIN) {
+    aj('Cartes et phases', 'Salle de briefing', 'tfh cyclone cracked craqué trench lines lignes tranchées tracer', { hash: '#briefing-cartes' });
     aj('Tableau de bord', 'Administration', 'admin accueil a faire rappels', { hash: '#admin' }, 2);
     ADM_GRP.forEach(g => aj(g.t, 'Administration › rubrique', g.tabs.map(libTab).join(' '), { hash: '#admin-r-' + g.k }));
     TABS.filter(t => TABS_ACTIFS.indexOf(t[0]) >= 0).forEach(([k, lib]) => aj(lib, 'Administration › ' + grpDe(k).t, ((ADM_TAB_INFO[k] || [])[1] || '') + ' ' + (SYN_TAB[k] || ''), { hash: '#admin-' + k, sous: (ADM_TAB_INFO[k] || [])[1] || '' }, 3));
@@ -676,8 +677,11 @@ function router() {
   if (chg && vue === 'reglement') UI.chap = '';
   if (chg && vue === 'equipe' && UI.vue !== 'equipe') { EQ.pub = null; EQ.prom = null; }
   if (chg && vue === 'discussions') { DI.liste = null; DI.prom = null; DI.fil = null; }
-  if (!(vue === 'briefing' && UI.brSous) && BR.id) brQuitterSalle();   // salle de briefing quittée : plus de direct (la voix continue)
-  if (chg && vue === 'briefing' && !UI.brSous) { BR.liste = null; BR.prom = null; }   // discussions relues à chaque arrivée
+  if (!(vue === 'briefing' && UI.brSous && UI.brSous !== 'cartes') && BR.id) brQuitterSalle();   // salle de briefing quittée : plus de direct (la voix continue)
+  if (chg && vue === 'briefing' && (!UI.brSous || UI.brSous === 'cartes') && !BR.prom && BR.preparation !== 'en cours') {
+    BR.liste = null;
+    if (BR.avertissement) { BR.preparation = null; BR.avertissement = null; }
+  }
   if (chg && vue === 'agenda' && UI.vue !== 'agenda') { AG.pub = null; AG.prom = null; }   // agenda relu à chaque arrivée   // données relues à chaque arrivée sur l'onglet   // cartes dépliées d'office recalculées à chaque arrivée
   UI.vue = vue;
   if (vue === 'admin') UI.admVue = !t ? 'bord' : t.indexOf('r-') === 0 && ADM_GRP.some(g => g.k === t.slice(2)) ? 'rub:' + t.slice(2) : 'tab';
@@ -5489,14 +5493,13 @@ const BR_OUTILS = [['main', BR_MAIN, 'Déplacer et zoomer'], ['stylo', BR_STYLO,
   ['rectangle', brPicto('M2 5h20v14H2Z'), 'Rectangle : glisse d’un coin au coin opposé'], ['icone', BR_POINT, 'Icône'], ['texte', brPicto('M4 8V4h16v4M12 4v16M8 20h8'), 'Texte'], ['gomme', BR_GOMME, 'Gomme : touche un dessin']];
 const LK_SRC = 'https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.js';
 const LK_SRI = 'sha384-g+JnYDMRw2v8aUuqGfwPsYxX6Zm+G0OyBebeLZJV60vNdvpbiNvrywpMOVpM5j0b';
-const TFH_CARTES = [['ascension', 'Ascension'], ['threshold', 'Threshold'], ['shafted', 'Shafted'], ['cracked', 'Cracked'], ['trenchlines', 'Trench Lines'], ['knifeedge', 'Knife Edge'], ['trainwreck', 'Trainwreck'], ['cyclone', 'Cyclone'], ['monument', 'Monument'], ['fault', 'Fault'], ['aftershock', 'Aftershock'], ['akhcanal', 'Akh Canal'], ['coliseum', 'Coliseum'], ['mog', 'The Mog']];
-const brTfhPresente = (cartes, cle, nom) => cartes.some(c =>
-  c.nom.toLowerCase() === ('TFH - ' + nom).toLowerCase() || c.fichier?.startsWith('tfh-' + cle + '-'));
+const TFH_CARTES = { cyclone: 'Cyclone', trenchlines: 'Trench Lines', cracked: 'Cracked' };
+const brTfh = c => Object.keys(TFH_CARTES).find(cle =>
+  c.nom.toLowerCase() === ('TFH - ' + TFH_CARTES[cle]).toLowerCase() || c.fichier?.startsWith('tfh-' + cle + '-'));
 const brCreditTFH = '<a class="br-credit" href="https://tacforcehub.com/" target="_blank" rel="noopener noreferrer">Maps by TacForce Hub</a>';
 const brCreditCarte = c => (c?.nom?.startsWith('TFH - ') || c?.fichier?.startsWith('tfh-')) ? brCreditTFH : '';
-const TFH_LOTS = ['cyclone', 'cracked', 'trenchlines'];
 // Références locales compatibles avec le champ fichier (.jpg) de la salle.
-const brFondLocal = f => TFH_LOTS.find(cle => f === 'tfh-' + cle + '-local.jpg');
+const brFondLocal = f => Object.keys(TFH_CARTES).find(cle => f === 'tfh-' + cle + '-local.jpg');
 const brUrlCarte = f => brFondLocal(f) ? 'cartes/tacforcehub/' + brFondLocal(f) + '.webp' : SB.storage.from('briefing-cartes').getPublicUrl(f).data.publicUrl;
 const brHote = () => !!(BR.s && BR.s.role === 'hote');
 const brPeutDessiner = () => !!(BR.s && BR.s.statut === 'ouverte' && (BR.s.role === 'hote' || (BR.s.role === 'parle' && BR.s.dessin_invites)));
@@ -5511,14 +5514,15 @@ async function chargerBriefing() {
 function estVisiteur() { return SESSION?.user?.app_metadata?.dfmm_role === 'visiteur'; }
 function rendreBriefing() {
   const z = $('#br-zone'); if (!z) return;
-  if (BR.qui !== diQui()) { BR.liste = null; BR.membres = null; BR.qui = diQui(); brFond = null; brQuitterSalle(); brQuitterVoix(); }
+  if (BR.qui !== diQui()) { BR.liste = null; BR.membres = null; BR.qui = diQui(); BR.preparation = null; BR.avertissement = null; brFond = null; brQuitterSalle(); brQuitterVoix(); }
   const tete = estVisiteur() ? '<h1>Salle de briefing</h1><p>Guest access · Listen only</p><button class="btn sm ghost" data-act="deconnexion">Sign out</button>' : '<div class="eq-tete">' + eqTag('Réservé', 'g') + '<h1 class="eq-h1">Salle de briefing</h1><p class="mute">Voix, carte du jeu et dessins en direct, pour les commandants et les briefings de stratégie. Sur invitation de Katana.</p></div>';
   if (!SESSION) { z.innerHTML = tete + '<div class="eq-carte"><p style="margin:0">La salle de briefing est réservée aux membres connectés et invités par Katana.</p><div class="eq-2btn"><a class="btn" href="#compte">Se connecter</a></div></div>'; return; }
   if (/^t\d+$/.test(UI.brSous)) return rendreTraceur(z, Number(UI.brSous.slice(1)));
-  if (UI.brSous) return rendreBrSalle(z, Number(UI.brSous) || 0);
+  const catalogue = UI.brSous === 'cartes';
+  if (UI.brSous && !catalogue) return rendreBrSalle(z, Number(UI.brSous) || 0);
   if (!PRET || (!BR.liste && !BR.err)) {
     z.innerHTML = '<p class="mute attente" role="status"><span>Chargement de la salle de briefing…</span></p>';
-    if (PRET && !BR.prom) BR.prom = chargerBriefing().then(() => { BR.prom = null; if (UI.vue === 'briefing' && !UI.brSous) rendreBriefing(); });
+    if (PRET && !BR.prom) BR.prom = chargerBriefing().then(() => { BR.prom = null; if (UI.vue === 'briefing') rendreBriefing(); });
     return;
   }
   if (BR.err) { z.innerHTML = tete + note(esc(BR.err), 'r'); BR.err = ''; return; }
@@ -5531,6 +5535,32 @@ function rendreBriefing() {
       : estVisiteur() ? '<p>No invitation yet. Refresh when Katana opens the session.</p><button class="btn" data-act="br-refresh-guest">Refresh</button>'
       : '<div class="eq-carte"><p style="margin:0">Aucune séance ouverte pour toi en ce moment. Quand Katana t’invite, tu reçois une notification dans « Mon compte » et la séance apparaît ici.</p></div>';
     z.innerHTML = h; return;
+  }
+  if (!BR.preparation) {
+    const qui = BR.qui;
+    BR.preparation = 'en cours';
+    brPreparerCartes(L0).then(message => {
+      if (BR.qui !== qui) return;
+      BR.avertissement = message;
+      BR.preparation = 'terminée';
+      if (UI.vue === 'briefing' && (!UI.brSous || UI.brSous === 'cartes')) rendreBriefing();
+    });
+  }
+  if (BR.preparation === 'en cours') {
+    z.innerHTML = tete + '<p role="status">Préparation des cartes et des phases…</p>';
+    return;
+  }
+  h += '<nav class="br-onglets" aria-label="Salle de briefing">'
+    + '<a href="#briefing"' + (!catalogue ? ' aria-current="page"' : '') + '>Séances</a>'
+    + '<a href="#briefing-cartes"' + (catalogue ? ' aria-current="page"' : '') + '>Cartes et phases</a></nav>';
+  if (BR.avertissement) h += note(esc(BR.avertissement), 'r');
+  if (catalogue) {
+    const cartes = L0.cartes || [];
+    z.innerHTML = h + '<div class="br-cartes">' + cartes.map(c =>
+      '<a class="br-carte-l" href="#briefing-t' + c.id + '"><span class="br-apercu"><img decoding="async" loading="lazy" src="' + esc(brUrlCarte(c.fichier)) + '" alt=""></span>'
+      + '<span><b>' + esc(c.nom.replace(/^TFH - /, '')) + '</b><small>Tracer les phases</small></span>'
+      + '<span aria-hidden="true">›</span></a>').join('') + '</div>' + brCreditTFH;
+    return;
   }
   if (!L0.ouvert) h += note('Salle fermée aux invités (réglage « Salle de briefing ouverte aux invités » à non) : toi seul peux entrer.', 'a');
   const cartes = L0.cartes || [];
@@ -5551,31 +5581,7 @@ function rendreBriefing() {
       + '</div></div>';
   }).join('') : '<p class="mute">Aucune séance pour le moment.</p>')
     + '<p class="mute small">Fermer une séance efface ses dessins ; ses invités sont gardés si tu la rouvres. Une séance oubliée se ferme seule après <span data-param="briefing_duree_h">' + esc(String(PARAM.briefing_duree_h == null ? 12 : PARAM.briefing_duree_h)) + '</span> heures ; une séance fermée est supprimée 30 jours après.</p>';
-  const complet = TFH_CARTES.every(([cle, nom]) => brTfhPresente(cartes, cle, nom));
-  h += eqLbl('Cartes du jeu')
-    + (cartes.length ? '<div class="br-cartes">' + cartes.map(c => '<div class="br-carte-l"><img crossorigin="anonymous" decoding="async" fetchpriority="low" src="' + esc(brUrlCarte(c.fichier)) + '" alt="" loading="lazy"><b>' + esc(c.nom) + '</b>' + brCreditCarte(c) + '<a class="btn sm" href="#briefing-t' + c.id + '">Tracer les phases</a><button type="button" class="btn sm ghost" data-act="br-carte-sup" data-id="' + c.id + '">Supprimer</button></div>').join('') + '</div>' : '<p class="mute">Aucune carte pour le moment.</p>')
-    + '<div class="eq-carte"><b>Cartes avec phases tactiques</b>'
-    + '<small>Cyclone, Cracked et Trench Lines · Zones, objectifs, repères et véhicules par camp.</small>'
-    + '<button type="button" class="btn" data-act="br-trio">Importer les 3 cartes et leurs phases</button>'
-    + '<small>Seuls les éléments manquants seront ajoutés.</small>'
-    + '<label class="lbl" for="br-tfh">Importer une seule carte</label>'
-    + '<select id="br-tfh"' + (complet ? ' disabled' : '') + '><option value="">' + (complet ? 'Les 14 cartes sont disponibles' : 'Choisir une carte Warfare') + '</option>'
-    + TFH_CARTES.map(([cle, nom]) => {
-      const presente = brTfhPresente(cartes, cle, nom);
-      return '<option value="' + cle + '"' + (presente ? ' disabled' : '') + '>' + esc(nom) + (presente ? ' · Déjà disponible' : '') + '</option>';
-    }).join('') + '</select>'
-    + '<button type="button" class="btn" data-act="br-tfh-import"' + (complet ? ' disabled' : '') + '>Importer</button>'
-    + '<span class="small">' + brCreditTFH + ' · Usage non commercial</span></div>'
-    + '<details id="br-manuel"><summary>Import manuel · capture ou fichier JSON</summary>'
-    + '<div class="eq-carte"><p class="mute small" style="margin:0">Ouvre la carte tactique en grand dans le jeu, fais une capture d’écran (la plus grande possible), recadre-la sur la carte, puis envoie-la ici. Elle est réduite à 4096 pixels au plus. Les cartes sont visibles par tous les participants.</p>'
-    + '<label class="lbl" for="br-cnom">Nom de la carte</label><input id="br-cnom" maxlength="60" placeholder="Ex. : Cyclone">'
-    + '<label class="lbl" for="br-cfic">Capture (JPEG, PNG ou WebP)</label><input type="file" id="br-cfic" accept="image/jpeg,image/png,image/webp">'
-    + '<button type="button" class="btn" data-act="br-carte-ajout">Ajouter la carte</button></div>'
-    + '<div class="eq-carte"><label class="lbl" for="br-lot">Importer plusieurs phases DFMM (.json)</label>'
-    + '<input id="br-lot" type="file" accept=".json,application/json" aria-describedby="br-lot-info">'
-    + '<small id="br-lot-info">Ajoute les fonds concernés avant de choisir ton fichier. Tu pourras vérifier le lot avant de l’enregistrer.</small></div></details>';
-  z.innerHTML = h;
-  $('#br-lot').onchange = e => tqLot(e.target);
+  z.innerHTML = h + brCreditTFH;
 }
 ACTIONS['br-creer'] = async b => {
   const t = v('br-titre'); if (!t) { toast('Donne un titre à la séance.', true); return; }
@@ -5587,50 +5593,16 @@ ACTIONS['br-creer'] = async b => {
   brModalInvites(data);
   rendreBriefing();
 };
-ACTIONS['br-carte-ajout'] = async b => {
-  const nom = v('br-cnom'), f = ($('#br-cfic') || {}).files;
-  if (!nom) { toast('Donne un nom à la carte.', true); return; }
-  if (!f || !f[0]) { toast('Choisis la capture de la carte.', true); return; }
-  b.disabled = true; b.textContent = 'Envoi en cours…';
-  try {
-    await brEnvoyerCarte(nom, f[0]);
-    toast('Carte « ' + nom + ' » ajoutée.');
-    BR.liste = null; rendreBriefing();
-  } catch (e) { toast(e.message, true); }
-  finally { b.disabled = false; b.textContent = 'Ajouter la carte'; }
-};
-async function brEnvoyerCarte(nom, file) {
-  let img, dim;
-  try {
-    img = await reduireImage(file, 4096, 0.86, { seuil: 2 * 1024 * 1024, qualite: 0.82 });
-    const bitmap = await createImageBitmap(img);
-    dim = { width: bitmap.width, height: bitmap.height };
-    bitmap.close();
-  } catch (x) { throw new Error('Image illisible. Choisis une capture JPEG, PNG ou WebP.'); }
-  if (img.size > 8388608) throw new Error('Image trop lourde même réduite (8 Mo au plus).');
-  const fichier = 'c-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
-  const up = await SB.storage.from('briefing-cartes').upload(fichier, img, { contentType: 'image/jpeg', cacheControl: '604800' });
-  if (up.error) throw new Error('Envoi impossible : ' + up.error.message);
-  const { error } = await SB.rpc('briefing_carte_ajouter', { p_nom: nom, p_fichier: fichier, p_largeur: dim.width, p_hauteur: dim.height });
-  if (error) { SB.storage.from('briefing-cartes').remove([fichier]); throw new Error(erreurRpc(error)); }
-}
-
-// Contrôler les lots avant tout ajout. Une reprise conserve les phases déjà enregistrées.
-async function brImporterTactique(b, cles) {
-  const liste = BR.liste;
-  if (!liste?.admin || BR.importTFH || BR.importLot) return;
-  BR.importTFH = b.disabled = true;
-  const titre = b.textContent;
-  b.textContent = 'Vérification des phases…';
-  let n = 0;
-  try {
-    const lots = [];
-    for (const cle of cles) {
-      const carte = TFH_CARTES.find(c => c[0] === cle);
-      const fonds = liste.cartes.filter(c => brTfhPresente([c], ...carte));
+// Les séances partagées exigent les identifiants du serveur. Ne compléter que les phases absentes.
+async function brPreparerCartes(liste) {
+  const qui = BR.qui;
+  const erreurs = [];
+  await Promise.all(Object.entries(TFH_CARTES).map(async ([cle, nom]) => {
+    try {
+      const fonds = liste.cartes.filter(c => brTfh(c) === cle);
       const fond = fonds[0];
       if (fonds.length > 1 || (fond && (fond.largeur !== 4096 || fond.hauteur !== 4096)))
-        throw Error('Vérifie le fond TFH de ' + carte[1] + ' (4096 × 4096).');
+        throw Error('fond incompatible');
       const reponse = await fetch('cartes/tacforcehub/' + cle + '.json');
       if (!reponse.ok) throw Error();
       const phases = (await reponse.json()).map(p => {
@@ -5641,73 +5613,28 @@ async function brImporterTactique(b, cles) {
       const { data, error } = fond ? await SB.rpc('briefing_calques', { p_carte: fond.id }) : { data: [] };
       if (error) throw Error();
       const manque = phases.filter(p => !data.some(k => k.nom.trim().toLowerCase() === p.nom.toLowerCase()));
-      if (data.length + manque.length > 30) throw Error('Limite de 30 phases pour ' + carte[1] + '.');
-      if (!fond) await brLireFond('tfh-' + cle + '-local.jpg');
-      lots.push({ cle, nom: carte[1], fond, manque });
-    }
-    for (const { cle, nom, fond, manque } of lots) {
-      if (!b.isConnected || BR.liste !== liste) throw Error();
-      b.textContent = 'Import de ' + nom + '…';
+      if (data.length + manque.length > 30) throw Error('limite de 30 phases');
+      if (BR.qui !== qui) return;
       let id = fond?.id;
       if (!fond) {
         const { data, error } = await SB.rpc('briefing_carte_ajouter', { p_nom: 'TFH - ' + nom,
           p_fichier: 'tfh-' + cle + '-local.jpg', p_largeur: 4096, p_hauteur: 4096 });
         if (error || !data) throw Error();
         id = data;
+        liste.cartes.push({ id, nom: 'TFH - ' + nom, fichier: 'tfh-' + cle + '-local.jpg', largeur: 4096, hauteur: 4096 });
       }
       for (const p of manque) {
+        if (BR.qui !== qui) return;
         const { error } = await SB.rpc('briefing_calque_enregistrer', { p_carte: id, p_id: null,
           p_nom: p.nom, p_ordre: p.ordre, p_donnees: p.donnees });
         if (error) throw Error();
-        n++;
       }
+    } catch (e) {
+      erreurs.push(nom + (['fond incompatible', 'limite de 30 phases'].includes(e.message) ? ' (' + e.message + ')' : ''));
     }
-    toast(n ? 'Phases tactiques ajoutées : ' + n + '.' : 'Cartes et phases déjà disponibles.');
-  } catch (e) {
-    toast((e.message?.startsWith('Vérifie') || e.message?.startsWith('Limite')) ? e.message :
-      'Import interrompu. Relance l’import pour reprendre sans doublon.', true);
-  } finally {
-    BR.importTFH = b.disabled = false; b.textContent = titre;
-    BR.liste = null;
-    if (UI.vue === 'briefing' && !UI.brSous) rendreBriefing();
-  }
+  }));
+  return erreurs.length ? 'Préparation incomplète pour ' + erreurs.join(', ') + '. Nouvelle tentative à la prochaine ouverture.' : '';
 }
-ACTIONS['br-trio'] = b => brImporterTactique(b, TFH_LOTS);
-
-// Fonds Warfare autorisés pour le briefing. Charger uniquement la carte choisie.
-ACTIONS['br-tfh-import'] = async b => {
-  if (BR.importTFH || !BR.liste?.admin) return;
-  const choix = $('#br-tfh'), carte = TFH_CARTES.find(([cle]) => cle === choix.value);
-  if (!carte) { toast('Choisis une carte Warfare.', true); return; }
-  const [cle, nom] = carte;
-  if (brTfhPresente(BR.liste.cartes, cle, nom)) { toast('Cette carte est déjà disponible.'); return; }
-  if (TFH_LOTS.includes(cle)) return brImporterTactique(b, [cle]);
-  BR.importTFH = true; b.disabled = choix.disabled = true; b.textContent = 'Import en cours…';
-  try {
-    const reponse = await fetch('cartes/tacforcehub/' + cle + '.webp');
-    if (!reponse.ok) throw new Error('Carte indisponible. Réessaie dans un instant.');
-    const image = await reponse.blob();
-    if (!b.isConnected) return;
-    await brEnvoyerCarte('TFH - ' + nom, image);
-    toast('TFH - ' + nom + ' est disponible dans la liste des cartes de la séance.');
-    BR.liste = null;
-    if (UI.vue === 'briefing' && !UI.brSous) rendreBriefing();
-  } catch (e) { toast(e.message, true); }
-  finally { BR.importTFH = false; b.disabled = choix.disabled = false; b.textContent = 'Importer'; }
-};
-ACTIONS['br-carte-sup'] = b => {
-  const id = Number(b.dataset.id), c = ((BR.liste && BR.liste.cartes) || []).find(x => x.id === id); if (!c) return;
-  modal('Supprimer la carte', '<p>La carte « ' + esc(c.nom) + ' » est supprimée pour toutes les séances.</p>', [
-    { label: 'Annuler', cls: 'ghost' },
-    { label: 'Supprimer', cls: 'danger', onClick: async () => {
-      const { data, error } = await SB.rpc('briefing_carte_supprimer', { p_carte: id });
-      if (error) { toast(erreurRpc(error), true); return false; }
-      if (brFond && brFond.fichier === c.fichier) brFond = null;
-      if (data && !brFondLocal(data)) SB.storage.from('briefing-cartes').remove([data]);
-      BR.liste = null; rendreBriefing(); toast('Carte supprimée.'); return true;
-    } }
-  ]);
-};
 async function brAction(fn, id, msg) {
   const { error } = await SB.rpc(fn, { p_seance: id });
   if (error) { toast(erreurRpc(error), true); return false; }
@@ -6286,9 +6213,10 @@ function brTracer(x, d, W, H, k) {
   }
   x.restore();
 }
-// Icônes originales DFMM (formes simples), dessinées dans un disque de la couleur choisie.
+// Icônes originales DFMM (formes simples), avec contour contrasté.
 // Même insigne dans les deux palettes, sur la carte et dans l’image exportée.
-const BR_INSIGNE = new Path2D('M-10-14H10L14-10V10L10 14H-10L-14 10V-10Z');
+const BR_INSIGNE = new Path2D();
+BR_INSIGNE.arc(0, 0, 13, 0, 2 * Math.PI);
 const BR_SYMBOLES = {
   objectif: 'M-7 9V-9H-5V-8H9L5-3 9 2H-5V9Z',
   attaque: 'M-8-4L0-10 8-4V1L0-5-8 1ZM-8 4L0-2 8 4V9L0 3-8 9Z',
@@ -6297,11 +6225,12 @@ const BR_SYMBOLES = {
   danger: 'M0-10L11 9H-11ZM-1.5-3L-1 3H1L1.5-3ZM-1.2 4.5V7H1.2V4.5Z',
   tireur: 'M9 0A9 9 0 1 1-9 0A9 9 0 1 1 9 0ZM7 0A7 7 0 1 0-7 0A7 7 0 1 0 7 0ZM-1-7H1V-4H-1ZM-1 7H1V4H-1ZM-7-1H-4V1H-7ZM4-1H7V1H4ZM-1-1H1V1H-1Z',
   vehicule: 'M-10-5H-1L3-2 10 0V4H8A3.5 3.5 0 0 0 1 4H-2A3.5 3.5 0 0 0-9 4H-10ZM-5-3V-1H0L-2-3ZM-3 4A2.5 2.5 0 1 1-8 4A2.5 2.5 0 1 1-3 4ZM7 4A2.5 2.5 0 1 1 2 4A2.5 2.5 0 1 1 7 4Z',
+  bateau: 'M-11 1H11L6 7H-7ZM-6-1L-3-7H3L6-1ZM-8 9Q-4 7 0 9T8 9V11Q4 13 0 11T-8 11Z',
   station: 'M-8-9H4V9H-8ZM-6-7V-2H2V-7ZM4-5H8L10-2V6H6V1H4Z',
   tourelle: 'M-10 5H10V9H-10ZM-7 5A7 7 0 0 1 7 5ZM-1.6-11H1.6V-1H-1.6Z',
   artillerie: 'M-10 4H10V9H-10ZM-6 4L-1-10H3L0 4Z',
   antiaerien: 'M-9 5H9V9H-9ZM-6 5V-10H-2V5ZM2 5V-10H6V5Z',
-  ravitaillement: 'M-10-7H10V8H-10ZM-8-5V-2H8V-5ZM-8 0V6H8V0ZM-2 0H2V4H-2Z',
+  ravitaillement: 'M-10-8H10V-4H-10ZM-9-2H-2V2H2V-2H9V8H-9Z',
   soin: 'M-3-9H3V-3H9V3H3V9H-3V3H-9V-3H-3Z',
   apparition: 'M-10 0A10 10 0 0 1 10 0Q5-3 0 0Q-5-3-10 0ZM-9 1L-6 1-1 7V1H1V7L6 1H9L2 9V11H-2V9Z'
 };
@@ -6309,11 +6238,24 @@ const BR_FORMES = new Map(Object.entries(BR_SYMBOLES).map(([nom, d]) => [nom, ne
 function brIcone(x, i, cx, cy, t, c) {
   x.save(); x.translate(cx, cy); x.scale(t / 30, t / 30);
   x.lineJoin = 'round';
-  x.strokeStyle = '#080d11'; x.lineWidth = 4; x.stroke(BR_INSIGNE);
-  x.fillStyle = c; x.fill(BR_INSIGNE);
-  x.strokeStyle = '#fff'; x.lineWidth = 1.4; x.stroke(BR_INSIGNE);
-  x.fillStyle = ['#111111', '#E53935', '#2F80ED'].includes(c) ? '#fff' : '#080d11';
-  x.fill(BR_FORMES.get(i) || BR_FORMES.get('apparition'), 'evenodd');
+  const forme = BR_FORMES.get(i) || BR_FORMES.get('apparition');
+  const encre = c.toUpperCase() === '#111111' ? '#cdd4da' : c;
+  x.strokeStyle = '#070b10';
+  if (['attaque', 'defense', 'ravitaillement', 'station'].includes(i)) {
+    x.scale(1.24, 1.24);
+    x.lineWidth = 3;
+    x.stroke(forme);
+  } else {
+    x.lineWidth = 3;
+    x.stroke(BR_INSIGNE);
+    x.fillStyle = '#101820';
+    x.fill(BR_INSIGNE);
+    x.strokeStyle = encre;
+    x.lineWidth = 1.5;
+    x.stroke(BR_INSIGNE);
+  }
+  x.fillStyle = encre;
+  x.fill(forme, 'evenodd');
   x.restore();
 }
 // Image de la carte annotée, enregistrée sur l'appareil de l'hôte (rien n'est gardé sur le site).
@@ -6447,13 +6389,18 @@ function brcPeindre(x, d, W, H, k, salle = false) {
     if (z.t === 'grise') x.setLineDash([7 / k, 5 / k]);
     x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 2; x.stroke(trace); x.restore();
   });
-  for (const m of d.m || []) if (!salle || brcVisible(m)) brcRepere(x, m, m.x * W, m.y * H, k);
+  // En vue d’ensemble, laisser de la place aux repères proches. Garder les objectifs au premier plan.
+  const taille = Math.max(13, Math.min(24, W * k / 45));
+  const reperes = (d.m || []).filter(m => !salle || brcVisible(m));
+  for (const m of reperes) if (m.t !== 'lettre') brcRepere(x, m, m.x * W, m.y * H, k, taille);
+  for (const m of reperes) if (m.t === 'lettre') brcRepere(x, m, m.x * W, m.y * H, k, taille);
 }
-function brcRepere(x, m, cx, cy, k) {
+function brcRepere(x, m, cx, cy, k, taille) {
   const type = brcType(m);
   if (type !== 'lettre') {
     x.save(); x.translate(cx, cy); x.rotate((m.r || 0) * Math.PI / 180);
-    brIcone(x, BR_FORMES.has(type) ? type : 'objectif', 0, 0, 24 / k, m.c); x.restore();
+    const symbole = type === 'vehicule' && m.i === 'bateau' ? 'bateau' : type;
+    brIcone(x, BR_FORMES.has(symbole) ? symbole : 'objectif', 0, 0, (m.t === 'tfh' ? taille : 24) / k, m.c); x.restore();
     if (!m.n) return;
     cy += 25 / k;
   }
@@ -6486,10 +6433,10 @@ async function rendreTraceur(z, carteId) {
     return;
   }
   const c = (BR.liste.cartes || []).find(x => x.id === carteId);
-  if (!c) { z.innerHTML = '<a class="cm-retour" href="#briefing">‹ Salle de briefing</a>' + note('Carte introuvable.', 'r'); return; }
+  if (!c) { z.innerHTML = '<a class="cm-retour" href="#briefing-cartes">‹ Cartes et phases</a>' + note('Carte introuvable.', 'r'); return; }
   if (TQ.carte && TQ.carte.id === carteId && $('#tq-cv')) return;
   Object.assign(TQ, { carte: c, libelle: '', extra: {}, calques: [], id: null, nom: 'Phase A', ordre: 1, z: [], m: [], hist: [], modif: false, outil: 'main', enCours: null, ref: null, img: null, place: false });
-  z.innerHTML = '<div class="br-salle"><a class="cm-retour" href="#briefing">‹ Salle de briefing</a>'
+  z.innerHTML = '<div class="br-salle"><a class="cm-retour" href="#briefing-cartes">‹ Cartes et phases</a>'
     + '<h1 class="eq-h1" style="margin:0">Tracer les phases — ' + esc(c.nom) + '</h1>'
     + '<p class="mute small" style="margin:0">Pose la capture d’une phase en transparence sur la carte, puis suis ses frontières en touchant chaque coin. Tout est enregistré comme des traits : net à tous les zooms. Toi seul vois cette page.</p>'
     + '<div id="tq-barre" class="br-outils"></div>'
@@ -6513,7 +6460,9 @@ async function rendreTraceur(z, carteId) {
   if (cv !== $('#tq-cv')) return;
   if (error) { tqMsg(erreurRpc(error)); return; }
   TQ.calques = data || [];
-  if (TQ.calques.length) tqOuvrir(TQ.calques[0].id); else { TQ.ordre = 1; tqBarre(); }
+  // L’ancienne Phase A de Cyclone ne contient que les zones.
+  const initiale = (brTfh(c) && TQ.calques.find(k => k.nom === 'TFH · A')) || TQ.calques[0];
+  if (initiale) tqOuvrir(initiale.id); else { TQ.ordre = 1; tqBarre(); }
 }
 function tqMsg(t) { const m = $('#tq-msg'); if (!m) return; m.hidden = !t; m.textContent = t || ''; }
 function tqOuvrir(id) {
@@ -6566,105 +6515,20 @@ function tqPhase({ nom, ordre, donnees }) {
   return { nom: nom.trim(), ordre, donnees: { z: zones, m: reperes, v: parc, src: src ?? undefined } };
 }
 
-async function tqLot(input) {
-  const fichier = input.files[0], liste = BR.liste;
-  if (!fichier || !liste?.admin) return;
-  if (BR.importLot || BR.importTFH) { input.value = ''; toast('Un import est déjà en cours.'); return; }
-  input.value = '';
-  input.disabled = true;
-  const lot = [], groupes = new Map();
-  let refus = 'Vérifie le fichier JSON DFMM (10 Mo maximum).';
-  try {
-    if (fichier.size > 10000000) throw Error();
-    const phases = JSON.parse(await fichier.text());
-    if (!Array.isArray(phases) || !phases.length || phases.length > 30 * TFH_CARTES.length) throw Error();
-    for (const [index, phase] of phases.entries()) {
-      refus = 'Phase ' + (index + 1) + ' du fichier. Vérifie la carte, le nom, l’ordre et les coordonnées.';
-      const carte = TFH_CARTES.find(([cle]) => cle === phase.carte);
-      if (!carte || !Number.isInteger(phase.ordre) || JSON.stringify(phase).length > 400000) throw Error();
-      const fonds = liste.cartes.filter(c => brTfhPresente([c], ...carte));
-      refus = carte[1] + ' doit être disponible une seule fois dans Cartes du jeu.';
-      if (fonds.length !== 1) throw Error();
-      const fond = fonds[0];
-      if (!groupes.has(fond)) groupes.set(fond, new Map());
-      const groupe = groupes.get(fond);
-      refus = carte[1] + ' · phase ' + (index + 1) + ' invalide ou en double.';
-      const propre = tqPhase(phase), cle = propre.nom.toLowerCase();
-      if (groupe.has(cle) || groupe.size >= 30) throw Error();
-      groupe.set(cle, propre);
-    }
-    let resume = '', ignores = 0;
-    for (const [fond, groupe] of groupes) {
-      if (!input.isConnected || BR.liste !== liste) return;
-      refus = 'Lecture des phases impossible pour ' + fond.nom + '.';
-      const { data, error } = await SB.rpc('briefing_calques', { p_carte: fond.id });
-      if (error || !Array.isArray(data)) throw Error();
-      for (const k of data) if (groupe.delete(k.nom.trim().toLowerCase())) ignores++;
-      refus = fond.nom + ' dépasserait la limite de 30 phases.';
-      if (data.length + groupe.size > 30) throw Error();
-      if (!groupe.size) continue;
-      resume += '<p><b>' + esc(fond.nom) + '</b><br>' + [...groupe.values()].map(p => esc(p.nom)).join(' · ') + '</p>';
-      for (const p of groupe.values()) lot.push({ fond, ...p });
-    }
-    if (!input.isConnected || BR.liste !== liste) return;
-    if (!lot.length) { toast('Toutes ces phases existent déjà. Aucun changement.'); return; }
-    $('#toast').hidden = true;
-    modal('Vérifier les phases', '<div style="overflow-wrap:anywhere">' + resume + '</div>'
-      + '<p>Phases existantes ignorées : ' + ignores + '. Vérifie les fonds et les droits de réutilisation avant de continuer.</p>'
-      + brCreditTFH, [{ label: 'Annuler', cls: 'ghost' }, { label: 'Ajouter les phases (' + lot.length + ')', id: 'br-lot-ajout',
-        onClick: async bouton => {
-          if (BR.importLot || BR.liste !== liste || !input.isConnected) return true;
-          BR.importLot = true;
-          let n = 0;
-          try {
-            for (const { fond, nom, ordre, donnees } of lot) {
-              if (!input.isConnected || BR.liste !== liste || !bouton.isConnected || $('#modal').hidden) throw Error();
-              bouton.textContent = 'Enregistrement ' + (n + 1) + '/' + lot.length;
-              const { error } = await SB.rpc('briefing_calque_enregistrer', {
-                p_carte: fond.id, p_id: null, p_nom: nom, p_ordre: ordre, p_donnees: donnees });
-              if (error) throw error;
-              n++;
-            }
-            toast('Phases ajoutées : ' + n + '.');
-          } catch {
-            toast('Import interrompu après ' + n + '/' + lot.length + '. Réimporte le fichier pour reprendre.', true);
-          } finally { BR.importLot = false; }
-          return bouton.isConnected;
-        } }]);
-  } catch { if (input.isConnected) toast('Lot refusé. ' + refus, true); }
-  finally { input.disabled = false; }
-}
-
-// Une phase au format DFMM (0048). Aucune écriture avant « Enregistrer ».
-async function tqImporter(input) {
-  const fichier = input.files[0], carte = TQ.carte;
-  if (!fichier) return;
-  input.value = '';
-  try {
-    if (fichier.size > 400000) throw Error();
-    const { nom, ordre, donnees: { z: zones, m: reperes, v: parc, src } } = tqPhase(JSON.parse(await fichier.text()));
-    if (!input.isConnected || carte !== TQ.carte) return;
-    tqSiEnregistre(() => {
-      tqOuvrir(null);
-      Object.assign(TQ, { nom: nom.trim(), ordre: ordre ?? TQ.ordre, z: zones, m: reperes, extra: { v: parc, src: src ?? undefined }, modif: true });
-      tqBarre(); tqDessiner(); toast('Vérifie la nouvelle phase avant de l’enregistrer.');
-    });
-  } catch { toast('Phase refusée. Vérifie le format JSON DFMM et les coordonnées.', true); }
-}
 function tqBarre() {
   const z = $('#tq-barre'); if (!z) return;
   $('#tq-source').innerHTML = TQ.extra.src === 'tfh' ? brCreditTFH : brCreditCarte(TQ.carte);
+  const integree = brTfh(TQ.carte) && TQ.calques.some(k => k.id === TQ.id && k.nom.startsWith('TFH · '));
   const opts = TQ.calques.map(k => '<option value="' + k.id + '"' + (k.id === TQ.id ? ' selected' : '') + '>' + esc(k.nom) + '</option>').join('')
     + '<option value=""' + (TQ.id === null ? ' selected' : '') + '>+ Nouvelle phase</option>';
   let h = '<div class="br-ligne"><label class="small" for="tq-phase">Phase</label><select id="tq-phase">' + opts + '</select>'
-    + '<label class="small" for="tq-nom">Nom</label><input id="tq-nom" maxlength="30" style="width:110px" value="' + esc(TQ.nom) + '">'
+    + '<label class="small" for="tq-nom">Nom</label><input id="tq-nom"' + (integree ? ' readonly' : '') + ' maxlength="30" style="width:110px" value="' + esc(TQ.nom) + '">'
     + '<label class="small" for="tq-ordre">Ordre</label><input id="tq-ordre" type="number" min="1" max="50" style="width:64px" value="' + TQ.ordre + '">'
     + '<button type="button" class="btn sm" data-act="tq-enregistrer">' + (TQ.modif || TQ.id === null ? 'Enregistrer' : 'Enregistré ✓') + '</button>'
-    + (TQ.id !== null ? '<button type="button" class="btn sm ghost" data-act="tq-dupliquer" title="Nouvelle phase qui part des tracés de celle-ci">Dupliquer</button><button type="button" class="btn sm danger" data-act="tq-supprimer">Supprimer</button>' : '')
+    + (TQ.id !== null ? '<button type="button" class="btn sm ghost" data-act="tq-dupliquer" title="Nouvelle phase qui part des tracés de celle-ci">Dupliquer</button>' : '')
+    + (TQ.id !== null && !integree ? '<button type="button" class="btn sm danger" data-act="tq-supprimer">Supprimer</button>' : '')
     + '</div>';
   h += '<div class="br-ligne"><label class="btn sm ghost" style="cursor:pointer">📷 ' + (TQ.ref ? 'Changer la capture' : 'Poser la capture de la phase') + '<input type="file" id="tq-ref" accept="image/*" hidden></label>'
-    + '<label class="btn sm ghost" style="cursor:pointer">Importer une phase DFMM (.json)<input type="file" id="tq-json" accept=".json,application/json" hidden></label>'
-    + '<a class="small" href="outils/exemple-phase-dfmm.json" download>Modèle fictif JSON</a>'
     + (TQ.ref ? '<label class="br-ep small">Transparence <input type="range" id="tq-op" min="0" max="100" step="5" value="' + Math.round(TQ.refOp * 100) + '"></label>'
       + '<button type="button" class="btn sm ghost" data-act="tq-ref-taille" data-k="1.01" title="Agrandir la capture">⊕</button><button type="button" class="btn sm ghost" data-act="tq-ref-taille" data-k="0.99" title="Réduire la capture">⊖</button>'
       + '<button type="button" class="btn sm ghost" data-act="tq-ref-retirer">Retirer la capture</button>' : '') + '</div>';
@@ -6689,7 +6553,6 @@ function tqBarre() {
   const op = $('#tq-op'); if (op) op.addEventListener('input', () => { TQ.refOp = Number(op.value) / 100; tqDessiner(); });
   const lib = $('#tq-libelle'); if (lib) lib.addEventListener('input', () => { TQ.libelle = lib.value.trim(); });
   const mn = $('#tq-mn'); if (mn) mn.addEventListener('input', () => { TQ.mn = mn.value.trim(); });
-  $('#tq-json').addEventListener('change', e => tqImporter(e.target));
   const rf = $('#tq-ref'); if (rf) rf.addEventListener('change', () => { if (rf.files && rf.files[0]) tqPoserRef(rf.files[0]); });
   $$('#tq-barre canvas[data-ico]').forEach(c => brIcone(c.getContext('2d'), c.dataset.ico, 45, 45, 81, TQ.mc));
 }
