@@ -536,6 +536,7 @@ label[for=br-inv-q]{display:block;font-weight:600;margin:14px 0 6px}
 .br-c:is([data-c="#FFFFFF"],[data-c="#FFC107"],[data-c="#35D66F"]):after{border-color:#121719;filter:none}
 .br-outils .br-ligne:has(.br-i){display:grid;grid-template-columns:repeat(auto-fit,minmax(91px,1fr))}
 .br-i{font-size:12px;font-weight:600;padding:0 3px;gap:4px}.br-i canvas{width:26px;height:26px}
+.br-i[data-t="ravitaillement"]{grid-column:span 2}
 .br-sep{width:1px;height:28px;background:var(--line2);margin:0 4px}
 .br-ep{display:inline-flex;align-items:center;gap:6px;color:#c3cfd4}.br-ep input{width:90px;accent-color:#E53935}
 .br-hote select{flex:1 1 100px;min-width:0}
@@ -566,6 +567,16 @@ label[for=br-inv-q]{display:block;font-weight:600;margin:14px 0 6px}
 .br-credit{display:inline-block;color:#fff;background:#151918;padding:5px 8px;font:600 12px/1.4 system-ui;text-decoration:underline;border-radius:5px}
 .br-scene .br-credit{position:absolute;bottom:max(6px,env(safe-area-inset-bottom));left:max(6px,env(safe-area-inset-left))}
 #br-scene:has(.br-credit) .br-suivre{bottom:calc(38px + env(safe-area-inset-bottom))}
+#br-couches{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;max-width:calc(100% - 70px);max-height:calc(100% - 66px);overflow:auto;overscroll-behavior:contain;background:#101619f5;border:1px solid #475359;border-radius:10px;color:#fff;font-size:14px}
+#br-couches summary{cursor:pointer;padding:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#br-couches[open]{width:234px}
+#br-couches[open] summary{position:sticky;top:0;background:#202a2f;border-bottom:2px solid #E53935}
+#br-couches>div{padding:8px 12px 12px;overflow-wrap:anywhere}
+#br-couches label{display:flex;align-items:center;gap:9px;min-height:38px;cursor:pointer}
+#br-couches input{width:18px;height:18px;margin:0;accent-color:#E53935}
+#br-couches [data-parc]{padding-left:27px;color:#c4cfd3}
+#br-couches button{width:100%;margin-top:5px}
+.br-plein #br-couches{left:max(8px,env(safe-area-inset-left));top:calc(58px + env(safe-area-inset-top));max-height:calc(100% - 110px)}
 .br-scene canvas{display:block;touch-action:none;cursor:crosshair}
 .br-zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
 .br-zoom button{width:40px;height:40px;font-size:20px;background:rgba(15,21,19,.92);color:#fff;border:1px solid var(--line2);cursor:pointer}

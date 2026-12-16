@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 16/12/2026, Codex. Couches personnelles, repères interactifs et import JSON dans le briefing. <br>
+**À savoir pour Claude Code** — La phase commune utilise le format 0048, avec « tfh » et « ravitaillement » pour la caisse DFMM. <br>
+**À faire** — Vérifier que 0048 est déployée et importer uniquement les phases autorisées selon le modèle fictif. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 16/12/2026, Codex. Import groupé de 14 fonds Warfare et crédit TacForce Hub dans le briefing. <br>
 **À savoir pour Claude Code** — Le préfixe « TFH - » déclenche le crédit, à conserver sur les cartes importées. <br>
 **À faire** — Relire et fusionner, puis importer DFMM-Warfare.zip depuis Cartes du jeu avec le compte administrateur. <br>

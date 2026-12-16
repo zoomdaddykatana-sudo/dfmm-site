@@ -5749,10 +5749,11 @@ function brEntrer(z, id) {
     + '<div id="br-voix" class="br-voix"></div></div>'
     + '<label class="br-menu"><input type="checkbox" aria-controls="br-panneau"><span>Outils</span></label>'
     + '<div id="br-panneau"><div id="br-outils" class="br-outils"></div></div>'
-    + '<div class="br-scene" id="br-scene"><canvas id="br-cv" aria-label="Carte partagée"></canvas><span id="br-source"></span>'
+    + '<div class="br-scene" id="br-scene"><canvas id="br-cv" aria-label="Carte partagée"></canvas><span id="br-source"></span><details id="br-couches" hidden></details>'
     + '<div class="br-zoom"><button type="button" data-act="br-zoom" data-k="1.4" aria-label="Zoomer">+</button><button type="button" data-act="br-zoom" data-k="0.7" aria-label="Dézoomer">−</button><button type="button" data-act="br-recadrer" aria-label="Revenir à la vue de départ">' + brPicto('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6M9 12h6M12 9v6') + '</button></div>'
     + '<div id="br-suivre" class="br-suivre"></div><div id="br-msg" class="br-msg" hidden></div></div></div>'
     + '<p class="mute small">Cartes : captures du jeu Delta Force, © son éditeur · DFMM est un projet de fans non officiel. Les dessins sont vus par tous les participants et effacés à la fermeture de la séance. La voix n’est pas enregistrée.</p></div>';
+  brcMasques.clear();
   const salle = z.querySelector('.br-direct');
   const ouvrir = salle.querySelector('#br-plein'), retour = salle.querySelector('.br-sortie');
   function pleinEcran(actif) {
@@ -5830,7 +5831,7 @@ async function brRecharger() {
     const { data, error } = await SB.rpc('briefing_seance', { p_seance: id });
     if (BR.suivi !== suivi) return;
     if (error || !data) {
-      BR.s = null; BR.img = null; BR.imgFichier = ''; BR.traits.clear(); brDessiner(); $('#br-outils').innerHTML = '';
+      BR.s = null; BR.img = null; BR.imgFichier = ''; BR.traits.clear(); brcMenu(); brDessiner(); $('#br-outils').innerHTML = '';
       brMsg(error ? erreurRpc(error) : 'Séance introuvable.');
       if (BR.lk && BR.voixSeance === id) brQuitterVoix();
       brMajVoix(); return;
@@ -5843,9 +5844,9 @@ async function brRecharger() {
     $('#br-t').textContent = data.titre;
     $('#br-role').innerHTML = eqTag(data.role === 'hote' ? 'Hôte' : data.role === 'parle' ? 'Tu parles' : 'Spectateur', data.role === 'ecoute' ? '' : 'g');
     const f = data.carte ? data.carte.fichier : '';
-    if (f !== BR.imgFichier) brChargerImage(data.carte);
+    if (f !== BR.imgFichier) { brcMasques.clear(); brChargerImage(data.carte); }
     else if (BR.suivre && BR.vueHote && !brHote()) brAppliquerVue(BR.vueHote);
-    brMajOutils(); brMajVoix(); brDessiner();
+    brcMenu(); brMajOutils(); brMajVoix(); brDessiner();
     // Ne pas perdre les messages reçus pendant le téléchargement de la séance.
     for (const r of pendant) if (r.id > data.dernier) brIntegrer(r);
   } finally {
@@ -5869,7 +5870,6 @@ function brLireFond(fichier) {
   return promesse;
 }
 async function brChargerImage(c) {
-  $('#br-source').innerHTML = brCreditCarte(c);
   BR.imgFichier = c ? c.fichier : ''; BR.img = null; BR.place = false; brDessiner();
   if (!c) return;
   const cv = $('#br-cv');
@@ -6009,7 +6009,9 @@ function brMove(e) {
     const cx = (P.m.x - P.v.tx) / P.v.s, cy = (P.m.y - P.v.ty) / P.v.s;
     BR.v = { s, tx: m.x - cx * s, ty: m.y - cy * s }; brVueBougee(); return;
   }
-  if (BR.pan) { BR.v.tx = BR.pan.tx + p.x - BR.pan.x; BR.v.ty = BR.pan.ty + p.y - BR.pan.y; brVueBougee(); return; }
+  if (BR.pan) {
+    if (!BR.pan.bouge && Math.hypot(p.x - BR.pan.x, p.y - BR.pan.y) < 5) return;
+    BR.pan.bouge = true; BR.v.tx = BR.pan.tx + p.x - BR.pan.x; BR.v.ty = BR.pan.ty + p.y - BR.pan.y; brVueBougee(); return; }
   const E = BR.enCours; if (!E) return;
   if (E.o === 'stylo') { if (Math.hypot(p.x - E.dernier.x, p.y - E.dernier.y) >= 3 && E.p.length < 3000) { E.p.push(brCarteDe(p)); E.dernier = p; } }
   else if (E.o === 'rectangle') E.p[1] = brCarteDe(p);
@@ -6019,6 +6021,10 @@ function brMove(e) {
 function brUp(e) {
   BR.ptrs.delete(e.pointerId);
   if (BR.pinch) { if (BR.ptrs.size < 2) BR.pinch = null; return; }
+  if (BR.pan && !BR.pan.bouge && e.type === 'pointerup') {
+    const menu = $('#br-couches');
+    if (menu.open) menu.open = false; else brcInspecter(brPt(e));
+  }
   BR.pan = null;
   const appui = BR.appui; BR.appui = null;
   if (e.type === 'pointercancel') { BR.enCours = null; brDessiner(); return; }
@@ -6189,7 +6195,7 @@ function brPeindre() {
   x.setTransform(dpr * k, 0, 0, dpr * k, dpr * BR.v.tx, dpr * BR.v.ty);
   x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
   x.drawImage(im, 0, 0);
-  if (BR.s && BR.s.calque) brcPeindre(x, BR.s.calque.donnees, im.naturalWidth, im.naturalHeight, k);
+  if (BR.s && BR.s.calque) brcPeindre(x, BR.s.calque.donnees, im.naturalWidth, im.naturalHeight, k, true);
   [...BR.traits.keys()].sort((a, b) => a - b).forEach(id => brTracer(x, BR.traits.get(id).d, im.naturalWidth, im.naturalHeight, k));
   if (BR.enCours) brTracer(x, BR.enCours, im.naturalWidth, im.naturalHeight, k);
   if (BR.route) { brTracer(x, BR.route, im.naturalWidth, im.naturalHeight, k); BR.route.p.forEach(q => { x.beginPath(); x.arc(q[0] * im.naturalWidth, q[1] * im.naturalHeight, 5 / k, 0, 7); x.fillStyle = BR.route.c; x.fill(); }); }
@@ -6234,6 +6240,7 @@ const BR_SYMBOLES = {
   danger: 'M0-10L11 9H-11ZM-1.5-3L-1 3H1L1.5-3ZM-1.2 4.5V7H1.2V4.5Z',
   tireur: 'M9 0A9 9 0 1 1-9 0A9 9 0 1 1 9 0ZM7 0A7 7 0 1 0-7 0A7 7 0 1 0 7 0ZM-1-7H1V-4H-1ZM-1 7H1V4H-1ZM-7-1H-4V1H-7ZM4-1H7V1H4ZM-1-1H1V1H-1Z',
   vehicule: 'M-10-5H-1L3-2 10 0V4H8A3.5 3.5 0 0 0 1 4H-2A3.5 3.5 0 0 0-9 4H-10ZM-5-3V-1H0L-2-3ZM-3 4A2.5 2.5 0 1 1-8 4A2.5 2.5 0 1 1-3 4ZM7 4A2.5 2.5 0 1 1 2 4A2.5 2.5 0 1 1 7 4Z',
+  ravitaillement: 'M-10-7H10V8H-10ZM-8-5V-2H8V-5ZM-8 0V6H8V0ZM-2 0H2V4H-2Z',
   soin: 'M-3-9H3V-3H9V3H3V9H-3V3H-9V-3H-3Z',
   apparition: 'M-10 0A10 10 0 0 1 10 0Q5-3 0 0Q-5-3-10 0ZM-9 1L-6 1-1 7V1H1V7L6 1H9L2 9V11H-2V9Z'
 };
@@ -6254,9 +6261,9 @@ function brExporter() {
   const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
   const x = cv.getContext('2d'), k = Math.max(0.35, Math.min(2, im.naturalWidth / 1400));
   x.drawImage(im, 0, 0);
-  if (BR.s && BR.s.calque) brcPeindre(x, BR.s.calque.donnees, im.naturalWidth, im.naturalHeight, 1 / k);
+  if (BR.s && BR.s.calque) brcPeindre(x, BR.s.calque.donnees, im.naturalWidth, im.naturalHeight, 1 / k, true);
   [...BR.traits.keys()].sort((a, b) => a - b).forEach(id => brTracer(x, BR.traits.get(id).d, im.naturalWidth, im.naturalHeight, 1 / k));
-  if (brCreditCarte(BR.s?.carte)) {
+  if (brCreditCarte(BR.s?.carte) || BR.s?.calque?.donnees.src === 'tfh') {
     const credit = 'Maps by TacForce Hub · https://tacforcehub.com/';
     x.font = 'bold ' + Math.round(18 * k) + 'px system-ui';
     x.fillStyle = '#151918'; x.fillRect(0, cv.height - 34 * k, x.measureText(credit).width + 20 * k, 34 * k);
@@ -6274,7 +6281,75 @@ function brExporter() {
 // donnees = { z: [{ t: 'verte'|'rouge'|'grise'|'objectif', n, p: [[x, y], …] }], m: [{ t, c, n, x, y }] } (fractions de la carte).
 const BRC_ZONES = { verte: ['Zone verte', '#35D66F', 'rgba(53,214,111,.16)'], rouge: ['Zone rouge', '#E53935', 'rgba(229,57,53,.16)'],
   grise: ['Zone grise (les deux camps)', '#C9CED6', 'rgba(201,206,214,.10)'], objectif: ['Zone d’objectif', '#FFFFFF', 'rgba(255,255,255,.20)'] };
-const BRC_REPERES = Object.assign({ lettre: 'Lettre (A, D1…)' }, BR_ICONES);
+const BRC_REPERES = Object.assign({ lettre: 'Lettre (A, D1…)' }, BR_ICONES, { ravitaillement: 'Ravitaillement' });
+// Affichage personnel, indépendant de la phase choisie par l’hôte.
+const BRC_COUCHES = { zones: 'Zones', objectif: 'Objectifs', attaque: 'Attaque', defense: 'Défense',
+  vehicule: 'Véhicules', ravitaillement: 'Ravitaillements', autres: 'Autres repères' };
+const brcMasques = new Set();
+function brcType(m) {
+  if (m.t !== 'tfh') return m.t;
+  const i = m.i;
+  return ({ __proto__: null, vehicle: 'vehicule', supply: 'ravitaillement', resupply: 'ravitaillement',
+    objective: 'objectif', attack: 'attaque', defense: 'defense' })[i] || i;
+}
+function brcCouche(m) {
+  const t = brcType(m);
+  if (t === 'lettre') return 'objectif';
+  return Object.hasOwn(BRC_COUCHES, t) ? t : 'autres';
+}
+function brcVisible(m) {
+  return !brcMasques.has(Array.isArray(m.p) ? (m.t === 'objectif' ? 'objectif' : 'zones') : brcCouche(m));
+}
+function brcMenu() {
+  const menu = $('#br-couches'), phase = BR.s?.calque;
+  $('#br-source').innerHTML = phase?.donnees.src === 'tfh' ? brCreditTFH : brCreditCarte(BR.s?.carte);
+  menu.hidden = !phase;
+  if (!phase) { menu.open = false; menu.replaceChildren(); return; }
+  const d = phase.donnees;
+  if (menu.dataset.phase !== String(phase.id)) menu.open = false;
+  menu.dataset.phase = phase.id;
+  const lignes = Object.entries(BRC_COUCHES).map(([t, nom]) => {
+    const actifs = !brcMasques.has(t);
+    const parc = t === 'attaque' || t === 'defense' ? (d.v || []).filter(v => v.s === t) : [];
+    const liste = parc.map(v => esc(v.n) + (v.cd == null ? '' : ' · ' + v.cd + ' s')).join('<br>');
+    return '<label><input type="checkbox" value="' + t + '"' + (actifs ? ' checked' : '') + '>' + nom + '</label>'
+      + (liste ? '<div class="small" data-parc="' + t + '"' + (actifs && !brcMasques.has('vehicule') ? '' : ' hidden') + '>' + liste + '</div>' : '');
+  });
+  menu.innerHTML = '<summary>Couches · ' + esc(phase.nom) + '</summary><div><small>Sur mon écran · Touche un repère en mode déplacement pour lire son nom.</small>' + lignes.join('')
+    + '<button class="btn sm ghost" type="button" data-act="br-couches">' + (brcMasques.size ? 'Tout afficher' : 'Tout masquer') + '</button></div>';
+  menu.onchange = e => {
+    const t = e.target.value;
+    if (e.target.checked) brcMasques.delete(t); else brcMasques.add(t);
+    menu.querySelectorAll('[data-parc]').forEach(el => { el.hidden = brcMasques.has(el.dataset.parc) || brcMasques.has('vehicule'); });
+    menu.querySelector('button').textContent = brcMasques.size ? 'Tout afficher' : 'Tout masquer';
+    brDessiner();
+  };
+}
+ACTIONS['br-couches'] = () => {
+  if (brcMasques.size) brcMasques.clear(); else Object.keys(BRC_COUCHES).forEach(t => brcMasques.add(t));
+  brcMenu(); brDessiner();
+  $('#br-couches button').focus();
+};
+function brcInspecter(p) {
+  const d = BR.s?.calque?.donnees;
+  if (!d || !BR.img) return;
+  const c = brCarteDe(p);
+  let cible, distance = 20;
+  for (const m of d.m || []) {
+    if (!brcVisible(m)) continue;
+    const r = Math.hypot((m.x - c[0]) * BR.img.naturalWidth, (m.y - c[1]) * BR.img.naturalHeight) * BR.v.s;
+    if (r <= distance) { cible = m; distance = r; }
+  }
+  if (cible) {
+    const t = brcType(cible);
+    const nom = t === 'lettre' ? 'Objectif' : (Object.hasOwn(BRC_REPERES, t) ? BRC_REPERES[t] : t);
+    toast([nom, cible.n].filter(Boolean).join(' · '));
+    return;
+  }
+  const zones = (d.z || []).filter(z => brcVisible(z) && brcDedans(c, z.p));
+  if (zones.length) toast(zones.map(z => [BRC_ZONES[z.t][0], z.n].filter(Boolean).join(' ')).join(' · '));
+}
+
 // Les contours fermés ne changent pas au zoom. Un nouveau tableau de points crée un nouveau tracé.
 const brcContours = new WeakMap();
 function brcContour(points, W, H) {
@@ -6287,11 +6362,11 @@ function brcContour(points, W, H) {
   brcContours.set(points, { W, H, trace });
   return trace;
 }
-function brcPeindre(x, d, W, H, k) {
+function brcPeindre(x, d, W, H, k, salle = false) {
   if (!d) return;
   const Z = (d.z || []).slice().sort((a, b) => (a.t === 'objectif') - (b.t === 'objectif'));
   Z.forEach(z => {
-    if (!z.p || z.p.length < 3) return;
+    if ((salle && !brcVisible(z)) || !z.p || z.p.length < 3) return;
     const trace = brcContour(z.p, W, H);
     const st = BRC_ZONES[z.t] || BRC_ZONES.grise;
     x.save(); x.fillStyle = st[2]; x.fill(trace);
@@ -6299,10 +6374,16 @@ function brcPeindre(x, d, W, H, k) {
     if (z.t === 'grise') x.setLineDash([7 / k, 5 / k]);
     x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 2; x.stroke(trace); x.restore();
   });
-  (d.m || []).forEach(m => brcRepere(x, m, m.x * W, m.y * H, k));
+  for (const m of d.m || []) if (!salle || brcVisible(m)) brcRepere(x, m, m.x * W, m.y * H, k);
 }
 function brcRepere(x, m, cx, cy, k) {
-  if (m.t !== 'lettre') { brIcone(x, m.t, cx, cy, 24 / k, m.c); return; }
+  const type = brcType(m);
+  if (type !== 'lettre') {
+    x.save(); x.translate(cx, cy); x.rotate((m.r || 0) * Math.PI / 180);
+    brIcone(x, BR_FORMES.has(type) ? type : 'objectif', 0, 0, 24 / k, m.c); x.restore();
+    if (!m.n) return;
+    cy += 25 / k;
+  }
   const t = String(m.n || '').slice(0, 12), f = 13 / k;
   x.save(); x.font = '800 ' + f + 'px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
   const w = Math.max(22 / k, x.measureText(t).width + 10 / k), h = 22 / k;
@@ -6320,7 +6401,7 @@ function brMajPhase() {
 
 // ----- Traceur des phases (Katana) : adresse #briefing-t<n° de carte> -----
 const TQ = { carte: null, calques: [], id: null, nom: '', ordre: 1, z: [], m: [], hist: [], modif: false, outil: 'main', zt: 'verte', zn: '', enCours: null,
-  mt: 'lettre', mc: '#FFFFFF', mn: 'A', ref: null, refOp: 0.5, img: null, v: { s: 1, tx: 0, ty: 0 }, place: false, ptrs: new Map(), pan: null, pinch: null, obs: null, raf: 0, err: '' };
+  libelle: '', mt: 'lettre', mc: '#FFFFFF', mn: 'A', ref: null, refOp: 0.5, img: null, v: { s: 1, tx: 0, ty: 0 }, place: false, ptrs: new Map(), pan: null, pinch: null, obs: null, raf: 0, err: '' };
 const TQ_OUTILS = [['main', BR_MAIN, 'Déplacer et zoomer'], ['zone', brPicto('M4 7l10-4 7 8-4 10-14-3ZM3 6h2v2H3ZM16 20h2v2h-2Z'), 'Zone : touche chaque coin de la frontière, puis « Fermer la zone »'], ['repere', BR_POINT, 'Repère : touche l’endroit'],
   ['gomme', BR_GOMME, 'Gomme : touche un repère ou une zone'], ['ajuster', brPicto('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6M8 8h8v8H8Z'), 'Ajuster la capture : la faire glisser et la mettre à l’échelle']];
 async function rendreTraceur(z, carteId) {
@@ -6334,12 +6415,12 @@ async function rendreTraceur(z, carteId) {
   const c = (BR.liste.cartes || []).find(x => x.id === carteId);
   if (!c) { z.innerHTML = '<a class="cm-retour" href="#briefing">‹ Salle de briefing</a>' + note('Carte introuvable.', 'r'); return; }
   if (TQ.carte && TQ.carte.id === carteId && $('#tq-cv')) return;
-  Object.assign(TQ, { carte: c, calques: [], id: null, nom: 'Phase A', ordre: 1, z: [], m: [], hist: [], modif: false, outil: 'main', enCours: null, ref: null, img: null, place: false });
+  Object.assign(TQ, { carte: c, libelle: '', extra: {}, calques: [], id: null, nom: 'Phase A', ordre: 1, z: [], m: [], hist: [], modif: false, outil: 'main', enCours: null, ref: null, img: null, place: false });
   z.innerHTML = '<div class="br-salle"><a class="cm-retour" href="#briefing">‹ Salle de briefing</a>'
     + '<h1 class="eq-h1" style="margin:0">Tracer les phases — ' + esc(c.nom) + '</h1>'
     + '<p class="mute small" style="margin:0">Pose la capture d’une phase en transparence sur la carte, puis suis ses frontières en touchant chaque coin. Tout est enregistré comme des traits : net à tous les zooms. Toi seul vois cette page.</p>'
     + '<div id="tq-barre" class="br-outils"></div>'
-    + '<div class="br-scene" id="tq-scene"><canvas id="tq-cv" aria-label="Carte à tracer"></canvas>' + brCreditCarte(c)
+    + '<div class="br-scene" id="tq-scene"><canvas id="tq-cv" aria-label="Carte à tracer"></canvas><span id="tq-source">' + brCreditCarte(c) + '</span>'
     + '<div class="br-zoom"><button type="button" data-act="tq-zoom" data-k="1.4" aria-label="Zoomer">+</button><button type="button" data-act="tq-zoom" data-k="0.7" aria-label="Dézoomer">−</button><button type="button" data-act="tq-recadrer" aria-label="Revenir à la vue de départ">⟲</button></div>'
     + '<div id="tq-msg" class="br-msg" hidden></div></div>'
     + '<p class="mute small">La capture posée en transparence reste sur ton appareil : elle n’est pas envoyée. Cartes : captures du jeu Delta Force, © son éditeur · DFMM est un projet de fans non officiel.</p></div>';
@@ -6364,6 +6445,7 @@ async function rendreTraceur(z, carteId) {
 function tqMsg(t) { const m = $('#tq-msg'); if (!m) return; m.hidden = !t; m.textContent = t || ''; }
 function tqOuvrir(id) {
   const k = TQ.calques.find(x => x.id === id);
+  TQ.extra = k ? { v: k.donnees.v, src: k.donnees.src } : {};
   if (k) Object.assign(TQ, { id: k.id, nom: k.nom, ordre: k.ordre, z: JSON.parse(JSON.stringify(k.donnees.z || [])), m: JSON.parse(JSON.stringify(k.donnees.m || [])) });
   else {
     const n = TQ.calques.length, L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.min(25, n)];
@@ -6378,8 +6460,53 @@ function tqSiEnregistre(suite) {
     { label: 'Rester', cls: 'ghost' },
     { label: 'Abandonner les changements', cls: 'danger', onClick: () => { TQ.modif = false; suite(); return true; } }]);
 }
+// Une phase au format DFMM (0048). Aucune écriture avant « Enregistrer ».
+async function tqImporter(input) {
+  const fichier = input.files[0], carte = TQ.carte;
+  if (!fichier) return;
+  input.value = '';
+  const coord = x => Number.isFinite(x) && x >= -.1 && x <= 1.1;
+  const texte = (s, n) => typeof s === 'string' && s.length <= n;
+  try {
+    if (fichier.size > 400000) throw Error();
+    const { nom, ordre, donnees } = JSON.parse(await fichier.text());
+    const { z = [], m = [], v = [], src } = donnees;
+    if (!texte(nom, 30) || !nom.trim() || (ordre != null && (!Number.isInteger(ordre) || ordre < 1 || ordre > 50))
+        || ![z, m, v].every(Array.isArray) || z.length > 80 || m.length > 300 || v.length > 40
+        || !(z.length + m.length + v.length) || (src != null && src !== 'tfh')) throw Error();
+    let points = 0;
+    for (const a of z) {
+      if (typeof a.t !== 'string' || !Object.hasOwn(BRC_ZONES, a.t) || !texte(a.n ?? '', 4) || !Array.isArray(a.p) || a.p.length < 3 || a.p.length > 600
+          || !a.p.every(p => Array.isArray(p) && p.length === 2 && p.every(coord))) throw Error();
+      points += a.p.length;
+    }
+    if (points > 12000) throw Error();
+    for (const a of m) {
+      if (typeof a.t !== 'string' || !coord(a.x) || !coord(a.y) || !texte(a.c, 7) || !/^#[a-f0-9]{6}$/i.test(a.c)
+          || !texte(a.n ?? '', 12) || (a.t === 'lettre' && !a.n?.trim())) throw Error();
+      if (a.t === 'tfh') {
+        if (!texte(a.i, 24) || !/^[a-z0-9_]+$/.test(a.i) || ('r' in a && (!Number.isFinite(a.r) || Math.abs(a.r) > 1000))) throw Error();
+      } else if (a.t !== 'lettre' && !Object.hasOwn(BR_ICONES, a.t)) throw Error();
+    }
+    for (const a of v) {
+      if (!['attaque', 'defense'].includes(a.s) || !texte(a.n, 40) || !a.n.trim()
+          || (a.cd != null && (!Number.isFinite(a.cd) || a.cd < 0 || a.cd > 3600))) throw Error();
+    }
+    if (!input.isConnected || carte !== TQ.carte) return;
+    // Le fichier ne doit pas pouvoir ajouter de champs au dessin ou aux données enregistrées.
+    const zones = z.map(({ t, n, p }) => ({ t, n, p }));
+    const reperes = m.map(({ t, n, x, y, c, i, r }) => ({ t, n, x, y, c, ...(t === 'tfh' ? { i, r } : {}) }));
+    const parc = v.map(({ s, n, cd }) => ({ s, n, cd }));
+    tqSiEnregistre(() => {
+      tqOuvrir(null);
+      Object.assign(TQ, { nom: nom.trim(), ordre: ordre ?? TQ.ordre, z: zones, m: reperes, extra: { v: parc, src: src ?? undefined }, modif: true });
+      tqBarre(); tqDessiner(); toast('Vérifie la nouvelle phase avant de l’enregistrer.');
+    });
+  } catch { toast('Phase refusée. Vérifie le format JSON DFMM et les coordonnées.', true); }
+}
 function tqBarre() {
   const z = $('#tq-barre'); if (!z) return;
+  $('#tq-source').innerHTML = TQ.extra.src === 'tfh' ? brCreditTFH : brCreditCarte(TQ.carte);
   const opts = TQ.calques.map(k => '<option value="' + k.id + '"' + (k.id === TQ.id ? ' selected' : '') + '>' + esc(k.nom) + '</option>').join('')
     + '<option value=""' + (TQ.id === null ? ' selected' : '') + '>+ Nouvelle phase</option>';
   let h = '<div class="br-ligne"><label class="small" for="tq-phase">Phase</label><select id="tq-phase">' + opts + '</select>'
@@ -6389,6 +6516,8 @@ function tqBarre() {
     + (TQ.id !== null ? '<button type="button" class="btn sm ghost" data-act="tq-dupliquer" title="Nouvelle phase qui part des tracés de celle-ci">Dupliquer</button><button type="button" class="btn sm danger" data-act="tq-supprimer">Supprimer</button>' : '')
     + '</div>';
   h += '<div class="br-ligne"><label class="btn sm ghost" style="cursor:pointer">📷 ' + (TQ.ref ? 'Changer la capture' : 'Poser la capture de la phase') + '<input type="file" id="tq-ref" accept="image/*" hidden></label>'
+    + '<label class="btn sm ghost" style="cursor:pointer">Importer une phase DFMM (.json)<input type="file" id="tq-json" accept=".json,application/json" hidden></label>'
+    + '<a class="small" href="outils/exemple-phase-dfmm.json" download>Modèle fictif JSON</a>'
     + (TQ.ref ? '<label class="br-ep small">Transparence <input type="range" id="tq-op" min="0" max="100" step="5" value="' + Math.round(TQ.refOp * 100) + '"></label>'
       + '<button type="button" class="btn sm ghost" data-act="tq-ref-taille" data-k="1.01" title="Agrandir la capture">⊕</button><button type="button" class="btn sm ghost" data-act="tq-ref-taille" data-k="0.99" title="Réduire la capture">⊖</button>'
       + '<button type="button" class="btn sm ghost" data-act="tq-ref-retirer">Retirer la capture</button>' : '') + '</div>';
@@ -6403,14 +6532,17 @@ function tqBarre() {
   if (TQ.outil === 'repere') {
     h += '<div class="br-ligne">' + Object.keys(BRC_REPERES).map(k => '<button type="button" class="br-i' + (TQ.mt === k ? ' on' : '') + '" aria-pressed="' + (TQ.mt === k) + '" data-act="tq-mt" data-t="' + k + '" title="' + esc(BRC_REPERES[k]) + '">' + (k === 'lettre' ? '<b style="font-size:14px">A</b>' : '<canvas width="90" height="90" aria-hidden="true" data-ico="' + k + '"></canvas>') + '<span>' + esc(BRC_REPERES[k]) + '</span></button>').join('') + '</div>'
       + '<div class="br-ligne">' + BR_COULEURS.map(c => '<button type="button" class="br-c' + (TQ.mc === c ? ' on' : '') + '" aria-pressed="' + (TQ.mc === c) + '" data-act="tq-mc" data-c="' + c + '" style="background:' + c + '" aria-label="Couleur ' + c + '"></button>').join('')
-      + (TQ.mt === 'lettre' ? '<label class="small" for="tq-mn">Texte</label><input id="tq-mn" maxlength="12" style="width:90px" value="' + esc(TQ.mn) + '">' : '') + '</div>';
+      + (TQ.mt === 'lettre' ? '<label class="small" for="tq-mn">Texte</label><input id="tq-mn" maxlength="12" style="width:90px" value="' + esc(TQ.mn) + '">'
+        : '<label class="small" for="tq-libelle">Nom facultatif</label><input id="tq-libelle" maxlength="12" style="width:120px" value="' + esc(TQ.libelle) + '">') + '</div>';
   }
   z.innerHTML = h;
   const ph = $('#tq-phase'); if (ph) ph.addEventListener('change', () => { const val = ph.value ? Number(ph.value) : null; ph.value = TQ.id === null ? '' : String(TQ.id); tqSiEnregistre(() => tqOuvrir(val)); });
   const nm = $('#tq-nom'); if (nm) nm.addEventListener('input', () => { TQ.nom = nm.value; tqModifie(false); });
   const od = $('#tq-ordre'); if (od) od.addEventListener('input', () => { TQ.ordre = Math.min(50, Math.max(1, Number(od.value) || 1)); tqModifie(false); });
   const op = $('#tq-op'); if (op) op.addEventListener('input', () => { TQ.refOp = Number(op.value) / 100; tqDessiner(); });
+  const lib = $('#tq-libelle'); if (lib) lib.addEventListener('input', () => { TQ.libelle = lib.value.trim(); });
   const mn = $('#tq-mn'); if (mn) mn.addEventListener('input', () => { TQ.mn = mn.value.trim(); });
+  $('#tq-json').addEventListener('change', e => tqImporter(e.target));
   const rf = $('#tq-ref'); if (rf) rf.addEventListener('change', () => { if (rf.files && rf.files[0]) tqPoserRef(rf.files[0]); });
   $$('#tq-barre canvas[data-ico]').forEach(c => brIcone(c.getContext('2d'), c.dataset.ico, 45, 45, 81, TQ.mc));
 }
@@ -6423,7 +6555,7 @@ function tqModifie(snap) {
 function tqHist() { TQ.hist.push(JSON.stringify({ z: TQ.z, m: TQ.m })); if (TQ.hist.length > 80) TQ.hist.shift(); }
 ACTIONS['tq-outil'] = b => { if (TQ.enCours && b.dataset.o !== 'zone') TQ.enCours = null; TQ.outil = b.dataset.o; tqBarre(); tqDessiner(); };
 ACTIONS['tq-zt'] = b => { TQ.zt = b.dataset.t; tqBarre(); };
-ACTIONS['tq-mt'] = b => { TQ.mt = b.dataset.t; tqBarre(); };
+ACTIONS['tq-mt'] = b => { TQ.mt = b.dataset.t; TQ.libelle = ''; tqBarre(); };
 ACTIONS['tq-mc'] = b => { TQ.mc = b.dataset.c; tqBarre(); };
 ACTIONS['tq-annuler'] = () => { const h = TQ.hist.pop(); if (!h) return; const o = JSON.parse(h); TQ.z = o.z; TQ.m = o.m; TQ.modif = true; tqBarre(); tqDessiner(); };
 ACTIONS['tq-zone-fermer'] = () => tqFermerZone();
@@ -6438,7 +6570,7 @@ ACTIONS['tq-enregistrer'] = async b => {
   if (TQ.enCours) { toast('Ferme ou annule d’abord la zone en cours.', true); return; }
   const nom = String(TQ.nom || '').trim(); if (!nom) { toast('Donne un nom à la phase.', true); return; }
   b.disabled = true;
-  const { data, error } = await SB.rpc('briefing_calque_enregistrer', { p_carte: TQ.carte.id, p_id: TQ.id, p_nom: nom, p_ordre: TQ.ordre, p_donnees: { z: TQ.z, m: TQ.m } });
+  const { data, error } = await SB.rpc('briefing_calque_enregistrer', { p_carte: TQ.carte.id, p_id: TQ.id, p_nom: nom, p_ordre: TQ.ordre, p_donnees: { ...TQ.extra, z: TQ.z, m: TQ.m } });
   b.disabled = false;
   if (error) { toast(erreurRpc(error), true); return; }
   const r = await SB.rpc('briefing_calques', { p_carte: TQ.carte.id });
@@ -6563,7 +6695,7 @@ function tqUp(e) {
   if (o === 'zone') { TQ.enCours = TQ.enCours || []; if (TQ.enCours.length < 600) TQ.enCours.push(c); tqBarre(); tqDessiner(); }
   else if (o === 'repere') {
     if (TQ.mt === 'lettre' && !TQ.mn) { toast('Écris le texte de la lettre (ex. : D1).', true); return; }
-    tqHist(); TQ.m.push({ t: TQ.mt, c: TQ.mc, n: TQ.mt === 'lettre' ? TQ.mn.slice(0, 12) : '', x: c[0], y: c[1] });
+    tqHist(); TQ.m.push({ ...(TQ.mt === 'ravitaillement' ? { t: 'tfh', i: TQ.mt } : { t: TQ.mt }), c: TQ.mc, n: TQ.mt === 'lettre' ? TQ.mn.slice(0, 12) : TQ.libelle, x: c[0], y: c[1] });
     if (TQ.mt === 'lettre') TQ.mn = tqLettreSuivante(TQ.mn);
     tqModifie(); tqBarre();
   } else if (o === 'gomme') tqGommer(t);
