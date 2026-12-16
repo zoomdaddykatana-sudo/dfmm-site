@@ -5562,8 +5562,12 @@ function rendreBriefing() {
       return '<option value="' + cle + '"' + (presente ? ' disabled' : '') + '>' + esc(nom) + (presente ? ' · Déjà disponible' : '') + '</option>';
     }).join('') + '</select>'
     + '<button type="button" class="btn" data-act="br-tfh-import"' + (complet ? ' disabled' : '') + '>Importer</button>'
-    + '<span class="small">' + brCreditTFH + ' · Usage non commercial</span></div>';
+    + '<span class="small">' + brCreditTFH + ' · Usage non commercial</span>'
+    + '<label class="lbl" for="br-lot">Importer plusieurs phases DFMM (.json)</label>'
+    + '<input id="br-lot" type="file" accept=".json,application/json" aria-describedby="br-lot-info">'
+    + '<small id="br-lot-info">Ajoute les fonds concernés avant de choisir ton fichier. Tu pourras vérifier le lot avant de l’enregistrer.</small></div>';
   z.innerHTML = h;
+  $('#br-lot').onchange = e => tqLot(e.target);
 }
 ACTIONS['br-creer'] = async b => {
   const t = v('br-titre'); if (!t) { toast('Donne un titre à la séance.', true); return; }
@@ -6268,7 +6272,7 @@ const BRC_ZONES = { verte: ['Zone verte', '#35D66F', 'rgba(53,214,111,.16)'], ro
   grise: ['Zone grise (les deux camps)', '#C9CED6', 'rgba(201,206,214,.10)'], objectif: ['Zone d’objectif', '#FFFFFF', 'rgba(255,255,255,.20)'] };
 const BRC_REPERES = Object.assign({ lettre: 'Lettre (A, D1…)' }, BR_ICONES, { ravitaillement: 'Ravitaillement' });
 // Affichage personnel, indépendant de la phase choisie par l’hôte.
-const BRC_COUCHES = { zones: 'Zones', objectif: 'Objectifs', attaque: 'Attaque', defense: 'Défense',
+const BRC_COUCHES = { zones: 'Zones', contours: 'Frontières', objectif: 'Objectifs', attaque: 'Attaque', defense: 'Défense',
   vehicule: 'Véhicules', ravitaillement: 'Ravitaillements', autres: 'Autres repères' };
 const brcMasques = new Set();
 function brcType(m) {
@@ -6328,7 +6332,9 @@ function brcInspecter(p) {
   if (cible) {
     const t = brcType(cible);
     const nom = t === 'lettre' ? 'Objectif' : (Object.hasOwn(BRC_REPERES, t) ? BRC_REPERES[t] : t);
-    toast([nom, cible.n].filter(Boolean).join(' · '));
+    const parc = t === 'vehicule' && cible.n ? (d.v || []).filter(v => v.n === cible.n && !brcMasques.has(v.s)) : [];
+    const infos = parc.map(v => BRC_COUCHES[v.s] + (v.cd == null ? '' : ' ' + v.cd + ' s'));
+    toast([nom, cible.n, ...infos].filter(Boolean).join(' · '));
     return;
   }
   const zones = (d.z || []).filter(z => brcVisible(z) && brcDedans(c, z.p));
@@ -6351,10 +6357,15 @@ function brcPeindre(x, d, W, H, k, salle = false) {
   if (!d) return;
   const Z = (d.z || []).slice().sort((a, b) => (a.t === 'objectif') - (b.t === 'objectif'));
   Z.forEach(z => {
-    if ((salle && !brcVisible(z)) || !z.p || z.p.length < 3) return;
+    if (!z.p || z.p.length < 3) return;
+    const remplir = !salle || brcVisible(z);
+    const contour = !salle || (z.t === 'objectif' ? remplir : !brcMasques.has('contours'));
+    if (!remplir && !contour) return;
     const trace = brcContour(z.p, W, H);
     const st = BRC_ZONES[z.t] || BRC_ZONES.grise;
-    x.save(); x.fillStyle = st[2]; x.fill(trace);
+    if (remplir) { x.save(); x.fillStyle = st[2]; x.fill(trace); x.restore(); }
+    if (!contour) return;
+    x.save();
     x.strokeStyle = st[1]; x.lineWidth = (z.t === 'objectif' ? 2.5 : 2) / k; x.lineJoin = 'round';
     if (z.t === 'grise') x.setLineDash([7 / k, 5 / k]);
     x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 2; x.stroke(trace); x.restore();
@@ -6445,43 +6456,117 @@ function tqSiEnregistre(suite) {
     { label: 'Rester', cls: 'ghost' },
     { label: 'Abandonner les changements', cls: 'danger', onClick: () => { TQ.modif = false; suite(); return true; } }]);
 }
+// Même validation pour le traceur et les lots Warfare.
+function tqPhase({ nom, ordre, donnees }) {
+  const coord = x => Number.isFinite(x) && x >= -.1 && x <= 1.1;
+  const texte = (s, n) => typeof s === 'string' && s.length <= n;
+  const { z = [], m = [], v = [], src } = donnees;
+  if (!texte(nom, 30) || !nom.trim() || (ordre != null && (!Number.isInteger(ordre) || ordre < 1 || ordre > 50))
+      || ![z, m, v].every(Array.isArray) || z.length > 80 || m.length > 300 || v.length > 40
+      || !(z.length + m.length + v.length) || (src != null && src !== 'tfh')) throw Error();
+  let points = 0;
+  for (const a of z) {
+    if (typeof a.t !== 'string' || !Object.hasOwn(BRC_ZONES, a.t) || !texte(a.n ?? '', 4) || !Array.isArray(a.p) || a.p.length < 3 || a.p.length > 600
+        || !a.p.every(p => Array.isArray(p) && p.length === 2 && p.every(coord))) throw Error();
+    points += a.p.length;
+  }
+  if (points > 12000) throw Error();
+  for (const a of m) {
+    if (typeof a.t !== 'string' || !coord(a.x) || !coord(a.y) || !texte(a.c, 7) || !/^#[a-f0-9]{6}$/i.test(a.c)
+        || !texte(a.n ?? '', 12) || (a.t === 'lettre' && !a.n?.trim())) throw Error();
+    if (a.t === 'tfh') {
+      if (!texte(a.i, 24) || !/^[a-z0-9_]+$/.test(a.i) || ('r' in a && (!Number.isFinite(a.r) || Math.abs(a.r) > 1000))) throw Error();
+    } else if (a.t !== 'lettre' && !Object.hasOwn(BR_ICONES, a.t)) throw Error();
+  }
+  for (const a of v) {
+    if (!['attaque', 'defense'].includes(a.s) || !texte(a.n, 40) || !a.n.trim()
+        || (a.cd != null && (!Number.isFinite(a.cd) || a.cd < 0 || a.cd > 3600))) throw Error();
+  }
+  // Le fichier ne doit pas pouvoir ajouter de champs au dessin ou aux données enregistrées.
+  const zones = z.map(({ t, n, p }) => ({ t, n, p }));
+  const reperes = m.map(({ t, n, x, y, c, i, r }) => ({ t, n, x, y, c, ...(t === 'tfh' ? { i, r } : {}) }));
+  const parc = v.map(({ s, n, cd }) => ({ s, n, cd }));
+  return { nom: nom.trim(), ordre, donnees: { z: zones, m: reperes, v: parc, src: src ?? undefined } };
+}
+
+async function tqLot(input) {
+  const fichier = input.files[0], liste = BR.liste;
+  if (!fichier || !liste?.admin) return;
+  if (BR.importLot) { input.value = ''; toast('Un import est déjà en cours.'); return; }
+  input.value = '';
+  input.disabled = true;
+  const lot = [], groupes = new Map();
+  let refus = 'Vérifie le fichier JSON DFMM (10 Mo maximum).';
+  try {
+    if (fichier.size > 10000000) throw Error();
+    const phases = JSON.parse(await fichier.text());
+    if (!Array.isArray(phases) || !phases.length || phases.length > 30 * TFH_CARTES.length) throw Error();
+    for (const [index, phase] of phases.entries()) {
+      refus = 'Phase ' + (index + 1) + ' du fichier. Vérifie la carte, le nom, l’ordre et les coordonnées.';
+      const carte = TFH_CARTES.find(([cle]) => cle === phase.carte);
+      if (!carte || !Number.isInteger(phase.ordre) || JSON.stringify(phase).length > 400000) throw Error();
+      const fonds = liste.cartes.filter(c => brTfhPresente([c], ...carte));
+      refus = carte[1] + ' doit être disponible une seule fois dans Cartes du jeu.';
+      if (fonds.length !== 1) throw Error();
+      const fond = fonds[0];
+      if (!groupes.has(fond)) groupes.set(fond, new Map());
+      const groupe = groupes.get(fond);
+      refus = carte[1] + ' · phase ' + (index + 1) + ' invalide ou en double.';
+      const propre = tqPhase(phase), cle = propre.nom.toLowerCase();
+      if (groupe.has(cle) || groupe.size >= 30) throw Error();
+      groupe.set(cle, propre);
+    }
+    let resume = '', ignores = 0;
+    for (const [fond, groupe] of groupes) {
+      if (!input.isConnected || BR.liste !== liste) return;
+      refus = 'Lecture des phases impossible pour ' + fond.nom + '.';
+      const { data, error } = await SB.rpc('briefing_calques', { p_carte: fond.id });
+      if (error || !Array.isArray(data)) throw Error();
+      for (const k of data) if (groupe.delete(k.nom.trim().toLowerCase())) ignores++;
+      refus = fond.nom + ' dépasserait la limite de 30 phases.';
+      if (data.length + groupe.size > 30) throw Error();
+      if (!groupe.size) continue;
+      resume += '<p><b>' + esc(fond.nom) + '</b><br>' + [...groupe.values()].map(p => esc(p.nom)).join(' · ') + '</p>';
+      for (const p of groupe.values()) lot.push({ fond, ...p });
+    }
+    if (!input.isConnected || BR.liste !== liste) return;
+    if (!lot.length) { toast('Toutes ces phases existent déjà. Aucun changement.'); return; }
+    $('#toast').hidden = true;
+    modal('Vérifier les phases', '<div style="overflow-wrap:anywhere">' + resume + '</div>'
+      + '<p>Phases existantes ignorées : ' + ignores + '. Vérifie les fonds et les droits de réutilisation avant de continuer.</p>'
+      + brCreditTFH, [{ label: 'Annuler', cls: 'ghost' }, { label: 'Ajouter les phases (' + lot.length + ')', id: 'br-lot-ajout',
+        onClick: async bouton => {
+          if (BR.importLot || BR.liste !== liste || !input.isConnected) return true;
+          BR.importLot = true;
+          let n = 0;
+          try {
+            for (const { fond, nom, ordre, donnees } of lot) {
+              if (!input.isConnected || BR.liste !== liste || !bouton.isConnected || $('#modal').hidden) throw Error();
+              bouton.textContent = 'Enregistrement ' + (n + 1) + '/' + lot.length;
+              const { error } = await SB.rpc('briefing_calque_enregistrer', {
+                p_carte: fond.id, p_id: null, p_nom: nom, p_ordre: ordre, p_donnees: donnees });
+              if (error) throw error;
+              n++;
+            }
+            toast('Phases ajoutées : ' + n + '.');
+          } catch {
+            toast('Import interrompu après ' + n + '/' + lot.length + '. Réimporte le fichier pour reprendre.', true);
+          } finally { BR.importLot = false; }
+          return bouton.isConnected;
+        } }]);
+  } catch { if (input.isConnected) toast('Lot refusé. ' + refus, true); }
+  finally { input.disabled = false; }
+}
+
 // Une phase au format DFMM (0048). Aucune écriture avant « Enregistrer ».
 async function tqImporter(input) {
   const fichier = input.files[0], carte = TQ.carte;
   if (!fichier) return;
   input.value = '';
-  const coord = x => Number.isFinite(x) && x >= -.1 && x <= 1.1;
-  const texte = (s, n) => typeof s === 'string' && s.length <= n;
   try {
     if (fichier.size > 400000) throw Error();
-    const { nom, ordre, donnees } = JSON.parse(await fichier.text());
-    const { z = [], m = [], v = [], src } = donnees;
-    if (!texte(nom, 30) || !nom.trim() || (ordre != null && (!Number.isInteger(ordre) || ordre < 1 || ordre > 50))
-        || ![z, m, v].every(Array.isArray) || z.length > 80 || m.length > 300 || v.length > 40
-        || !(z.length + m.length + v.length) || (src != null && src !== 'tfh')) throw Error();
-    let points = 0;
-    for (const a of z) {
-      if (typeof a.t !== 'string' || !Object.hasOwn(BRC_ZONES, a.t) || !texte(a.n ?? '', 4) || !Array.isArray(a.p) || a.p.length < 3 || a.p.length > 600
-          || !a.p.every(p => Array.isArray(p) && p.length === 2 && p.every(coord))) throw Error();
-      points += a.p.length;
-    }
-    if (points > 12000) throw Error();
-    for (const a of m) {
-      if (typeof a.t !== 'string' || !coord(a.x) || !coord(a.y) || !texte(a.c, 7) || !/^#[a-f0-9]{6}$/i.test(a.c)
-          || !texte(a.n ?? '', 12) || (a.t === 'lettre' && !a.n?.trim())) throw Error();
-      if (a.t === 'tfh') {
-        if (!texte(a.i, 24) || !/^[a-z0-9_]+$/.test(a.i) || ('r' in a && (!Number.isFinite(a.r) || Math.abs(a.r) > 1000))) throw Error();
-      } else if (a.t !== 'lettre' && !Object.hasOwn(BR_ICONES, a.t)) throw Error();
-    }
-    for (const a of v) {
-      if (!['attaque', 'defense'].includes(a.s) || !texte(a.n, 40) || !a.n.trim()
-          || (a.cd != null && (!Number.isFinite(a.cd) || a.cd < 0 || a.cd > 3600))) throw Error();
-    }
+    const { nom, ordre, donnees: { z: zones, m: reperes, v: parc, src } } = tqPhase(JSON.parse(await fichier.text()));
     if (!input.isConnected || carte !== TQ.carte) return;
-    // Le fichier ne doit pas pouvoir ajouter de champs au dessin ou aux données enregistrées.
-    const zones = z.map(({ t, n, p }) => ({ t, n, p }));
-    const reperes = m.map(({ t, n, x, y, c, i, r }) => ({ t, n, x, y, c, ...(t === 'tfh' ? { i, r } : {}) }));
-    const parc = v.map(({ s, n, cd }) => ({ s, n, cd }));
     tqSiEnregistre(() => {
       tqOuvrir(null);
       Object.assign(TQ, { nom: nom.trim(), ordre: ordre ?? TQ.ordre, z: zones, m: reperes, extra: { v: parc, src: src ?? undefined }, modif: true });

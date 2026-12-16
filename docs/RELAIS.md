@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 16/12/2026, Codex. Import groupé de phases DFMM et affichage indépendant des frontières dans le briefing. <br>
+**À savoir pour Claude Code** — Le [format du lot](../cartes/tacforcehub/LISEZMOI.md) reprend 0048 et ignore les phases existantes, sans changement de base. <br>
+**À faire** — Vérifier sur Cyclone un export autorisé avant de généraliser aux 13 autres fonds. <br>
+**Questions pour Katana** — TacForce Hub peut-il fournir les données et autoriser leur réutilisation au-delà des images ?
+
 **Fait** — 16/12/2026, Codex. Retour du menu Carte TacForce Hub et du bouton Importer dans Cartes du jeu. <br>
 **À savoir pour Claude Code** — Les 14 fonds sont servis par le site et seule la carte choisie est envoyée au stockage habituel avec le préfixe « TFH - ». <br>
 **À faire** — Conserver le crédit et le choix direct sans ZIP, Drive reste réservé aux sauvegardes. <br>

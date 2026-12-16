@@ -161,6 +161,57 @@ srv.listen(PORT, async () => {
       await p.setViewportSize(ORDINATEUR.viewport);
       await cap(p, 'import-bureau', true);
     });
+    await etape('Lots Warfare : Cyclone, puis plusieurs fonds, contrôle avant ajout et reprise', async () => {
+      const pilote = { ...require('../../outils/exemple-phase-dfmm.json'), carte: 'cyclone' };
+      const suite = { ...pilote, carte: 'cracked' };
+      const choisir = phases => p.setInputFiles('#br-lot', { name: 'lot.json', mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(phases)) });
+      const total = () => p.evaluate(() => window.FAUSSE_BASE.briefing_calques.length);
+      await choisir([pilote, { ...suite, donnees: { m: [{ ...suite.donnees.m[0], x: 2 }] } }]);
+      await p.waitForSelector('#toast:has-text("Lot refusé")');
+      if (await total()) throw Error('ajout partiel');
+      await choisir([pilote]);
+      await p.waitForSelector('#br-lot-ajout');
+      if (await total()) throw Error('écriture avant accord');
+      for (const width of [320, 380, 1280]) {
+        await p.setViewportSize({ width, height: 800 });
+        if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth || document.querySelector('#modal-b').scrollWidth > document.querySelector('#modal-b').clientWidth)) throw Error('débordement ' + width);
+        if (width !== 320) await cap(p, 'lot-' + width);
+      }
+      await clic(p, '#br-lot-ajout');
+      await p.waitForSelector('#modal', { state: 'hidden' });
+      if (await total() !== 1) throw Error('pilote absent');
+      await choisir([pilote, { ...pilote, nom: 'Suite fictive', ordre: 2 }, suite]);
+      await p.waitForSelector('#br-lot-ajout:has-text("(2)")');
+      contient(await p.innerText('#modal-b'), ['Cyclone', 'Cracked', 'ignorées : 1']);
+      await clic(p, '#br-lot-ajout');
+      await p.waitForSelector('#modal', { state: 'hidden' });
+      const ok = await p.evaluate(() => {
+        const { briefing_calques: k, briefing_cartes: c } = window.FAUSSE_BASE;
+        return k.length === 3 && k[0].carte_id === c[0].id && k[1].ordre === 2 && k[2].carte_id === c[1].id
+          && k.every(x => x.donnees.z.length === 3 && x.donnees.v.length === 2 && x.donnees.m[4].i === 'ravitaillement');
+      });
+      if (!ok) throw Error('lot incomplet');
+      await p.evaluate(() => { window.FAUSSE_BASE.briefing_calques.length = 0; });
+      await p.setViewportSize(ORDINATEUR.viewport);
+    });
+    await etape('Téléphone : lot fictif sur les 14 fonds Warfare', async () => {
+      const cartes = await p.locator('#br-tfh option:not([value=""])').evaluateAll(options =>
+        options.map(o => [o.value, o.textContent.split(' · ')[0]]));
+      const modele = await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes[0]);
+      const ancien = ETAT;
+      ETAT = { briefing_cartes: cartes.map(([, nom], i) => ({ ...modele, nom: 'TFH - ' + nom, id: i + 1 })) };
+      const essai = await fenetre(TELEPHONE, 'admin', 6);
+      ETAT = ancien;
+      try {
+        await aller(essai.p, '#briefing');
+        const lot = cartes.map(([carte]) => ({ ...require('../../outils/exemple-phase-dfmm.json'), carte }));
+        await essai.p.setInputFiles('#br-lot', { name: 'lot.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(lot)) });
+        await clic(essai.p, '#br-lot-ajout');
+        await essai.p.waitForSelector('#modal', { state: 'hidden' });
+        if (await essai.p.evaluate(() => new Set(window.FAUSSE_BASE.briefing_calques.map(k => k.carte_id)).size) !== 14) throw Error('fond oublié');
+      } finally { await essai.c.close(); }
+    });
     await etape('Katana : ouvre une séance, la fenêtre des invités s’ouvre', async () => {
       await p.fill('#br-titre', 'Briefing contre 7G');
       await p.selectOption('#br-carte', { label: 'TFH - Cyclone' });
@@ -669,6 +720,8 @@ srv.listen(PORT, async () => {
       const avant = await pixel(p, x, y);
       await clic(p, '#br-couches summary');
       contient(await p.innerText('#br-couches'), ['Bus · 40 s']);
+      await clic(p, '#br-couches input[value="contours"]');
+      if (!await p.isChecked('#br-couches input[value="zones"]')) throw Error('zones masquées avec les frontières');
       await clic(p, '#br-couches input[value="attaque"]');
       absent(await p.innerText('#br-couches'), ['Bus']);
       await clic(p, '#br-couches input[value="ravitaillement"]');
