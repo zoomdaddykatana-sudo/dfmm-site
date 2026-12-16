@@ -665,6 +665,9 @@ function router() {
   const brAvant = UI.brSous;
   UI.brSous = '';
   if (h.indexOf('briefing-') === 0) { vue = 'briefing'; UI.brSous = h.slice(9); }
+  if (estVisiteur() && (vue !== 'briefing' || !/^\d*$/.test(UI.brSous))) {
+    vue = 'briefing'; UI.brSous = '';
+  }
   if (vue === 'participer') vue = 'inscription';   // ancienne adresse de la page retirée : on garde la redirection
   if (VUES.indexOf(vue) < 0) vue = 'accueil';
   const chg = UI.vue !== vue || UI.sousPrec !== UI.compteSous || (vue === 'equipe' && eqAvant !== UI.eqSous) || (vue === 'agenda' && agAvant !== UI.agSous) || (vue === 'discussions' && diAvant !== UI.diSous) || (vue === 'briefing' && brAvant !== UI.brSous);
@@ -767,7 +770,9 @@ function rendreBandeau() {
   b.textContent = 'Version de test : ' + (PARAM.inscriptions_ouvertes === true ? '' : 'les inscriptions sont fermées et ') + 'aucune donnée n’est officielle.';
 }
 async function majSession(session) {
+  const avant = SESSION?.user?.id;
   SESSION = session || null;
+  if (estVisiteur() && avant !== SESSION.user.id) location.hash = '#briefing';
   MOI = null;
   DISPO = null; DISPO_PROM = null;
   EQ.pub = null; EQ.prom = null; EQ.sel = null; EQ.ajout = null;
@@ -1607,7 +1612,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux'];
+const TABLES_SAUVEGARDE = ['briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux'];
 TAB.sauvegarde = {
   shell: () => '<div class="panel"><h3>Sauvegarde hebdomadaire</h3><p>Le forfait gratuit de Supabase ne fait aucune sauvegarde automatique. Téléchargez une sauvegarde complète chaque semaine et gardez-la dans votre Google Drive (dossier DFMM).</p>' + note('Ce fichier contient des données personnelles : ne le partagez jamais et gardez le dossier « Sauvegarde app dfmm » du Drive privé (partagé avec personne). Ne sont pas dedans : les images (captures et photos de profil, qui restent dans Supabase) et les comptes de connexion (adresses et mots de passe, gérés par Supabase).', 'r') + '<p id="sv-derniere"></p><div class="row-btns"><button class="btn" type="button" data-act="sv2-json">Télécharger la sauvegarde complète</button></div><p id="sv-etat" class="mute small"></p></div>' + '<div class="panel"><h3>Stockage des images</h3><p class="mute small">Captures de match et captures de profil. Le forfait gratuit de Supabase donne 1 Go : surveillez la place utilisée.</p><div id="st-etat" class="mute small">Chargement…</div></div>',
   body: () => '',
@@ -5495,10 +5500,11 @@ async function chargerBriefing() {
   if (error || !data) { BR.liste = null; BR.err = 'Lecture de la salle de briefing impossible' + (error ? ' : ' + erreurRpc(error) : '.'); return; }
   BR.liste = data; BR.err = '';
 }
+function estVisiteur() { return SESSION?.user?.app_metadata?.dfmm_role === 'visiteur'; }
 function rendreBriefing() {
   const z = $('#br-zone'); if (!z) return;
   if (BR.qui !== diQui()) { BR.liste = null; BR.membres = null; BR.qui = diQui(); brFond = null; brQuitterSalle(); brQuitterVoix(); }
-  const tete = '<div class="eq-tete">' + eqTag('Réservé', 'g') + '<h1 class="eq-h1">Salle de briefing</h1><p class="mute">Voix, carte du jeu et dessins en direct, pour les commandants et les briefings de stratégie. Sur invitation de Katana.</p></div>';
+  const tete = estVisiteur() ? '<h1>Salle de briefing</h1><p>Guest access · Listen only</p><button class="btn sm ghost" data-act="deconnexion">Sign out</button>' : '<div class="eq-tete">' + eqTag('Réservé', 'g') + '<h1 class="eq-h1">Salle de briefing</h1><p class="mute">Voix, carte du jeu et dessins en direct, pour les commandants et les briefings de stratégie. Sur invitation de Katana.</p></div>';
   if (!SESSION) { z.innerHTML = tete + '<div class="eq-carte"><p style="margin:0">La salle de briefing est réservée aux membres connectés et invités par Katana.</p><div class="eq-2btn"><a class="btn" href="#compte">Se connecter</a></div></div>'; return; }
   if (/^t\d+$/.test(UI.brSous)) return rendreTraceur(z, Number(UI.brSous.slice(1)));
   if (UI.brSous) return rendreBrSalle(z, Number(UI.brSous) || 0);
@@ -5514,6 +5520,7 @@ function rendreBriefing() {
     const s = L0.seances || [];
     h += s.length ? s.map(x => '<a class="eq-carte" href="#briefing-' + x.id + '"><span class="eq-ligne"><b>' + esc(x.titre) + '</b>' + eqTag(x.role === 'parle' ? 'Tu parles' : 'Tu écoutes', x.role === 'parle' ? 'g' : '') + '</span>'
         + '<span class="mute small">' + (x.carte ? 'Carte : ' + esc(x.carte) + ' · ' : '') + 'ouverte le ' + esc(fDT(isoLoc(x.ouvert_le))) + '</span><span class="btn" style="justify-content:center">Entrer dans la salle</span></a>').join('')
+      : estVisiteur() ? '<p>No invitation yet. Refresh when Katana opens the session.</p><button class="btn" data-act="br-refresh-guest">Refresh</button>'
       : '<div class="eq-carte"><p style="margin:0">Aucune séance ouverte pour toi en ce moment. Quand Katana t’invite, tu reçois une notification dans « Mon compte » et la séance apparaît ici.</p></div>';
     z.innerHTML = h; return;
   }
@@ -5600,6 +5607,24 @@ ACTIONS['br-rouvrir'] = b => brAction('briefing_rouvrir', Number(b.dataset.id), 
 ACTIONS['br-supprimer'] = b => modal('Supprimer la séance', '<p>La séance et la liste de ses invités sont supprimées.</p>', [
   { label: 'Annuler', cls: 'ghost' }, { label: 'Supprimer', cls: 'danger', onClick: () => brAction('briefing_supprimer', Number(b.dataset.id), 'Séance supprimée.') }]);
 
+ACTIONS['br-refresh-guest'] = () => { BR.liste = null; rendreBriefing(); };
+ACTIONS['br-guest'] = async b => {
+  const email = v('br-mail'), champ = $('#br-secret'), sortie = $('#br-resultat');
+  if (!email || !$('#br-mail').checkValidity()) { sortie.textContent = 'Vérifie l’adresse.'; return; }
+  const mode = b.dataset.mode;
+  if (mode === '0' && champ.value.length < 8) { sortie.textContent = '8 caractères au minimum.'; return; }
+  const password = champ.value;
+  champ.value = '';
+  b.disabled = true;
+  try {
+    const r = mode === '0'
+      ? await SB.functions.invoke('briefing-visiteur', { body: { email, password } })
+      : await SB.rpc('briefing_visiteur', { p_email: email, p_seance: Number(b.dataset.id), p_inviter: mode === '1' });
+    if (r.error || (mode === '0' && !r.data?.ok)) throw new Error();
+    sortie.textContent = ['Compte créé. Invite-le pour ouvrir l’accès.', 'Invitation active pour deux heures au maximum.', 'Accès retiré pour cette séance.'][mode];
+  } catch { sortie.textContent = 'Action impossible. Vérifie le compte, la séance et la configuration.'; }
+  finally { b.disabled = false; }
+};
 // ----- Invités (Katana) -----
 async function brModalInvites(id) {
   modal('Invités de la séance', '<p class="mute attente" role="status"><span>Chargement…</span></p>', [{ label: 'Fermer', cls: 'ghost' }]);
@@ -5615,7 +5640,14 @@ async function brModalInvites(id) {
     + '<label class="lbl" for="br-inv-q">Inviter un membre</label><input type="search" id="br-inv-q" placeholder="Chercher un nom…" autocomplete="off">'
     + '<select id="br-inv-m" size="6" aria-label="Membres disponibles">' + options + '</select>'
     + '<div class="br-btns"><select id="br-inv-r" aria-label="Rôle"><option value="parle">Parle</option><option value="ecoute">Écoute</option></select><button type="button" class="btn sm" data-act="br-inv-ajouter" data-s="' + id + '">Inviter</button></div>'
-    + '<p class="mute small">Le membre invité est prévenu dans « Mon compte ».</p>';
+    + '<p class="mute small">Le membre invité est prévenu dans « Mon compte ».</p>'
+    + '<details><summary>Visiteur extérieur · écoute seule</summary>'
+    + '<label for="br-mail">E-mail du visiteur</label><input type="email" id="br-mail" autocomplete="off">'
+    + '<label for="br-secret">Mot de passe pour un nouveau compte uniquement</label><input type="password" autocomplete="new-password" id="br-secret">'
+    + '<p>Créer le compte une seule fois puis inviter pour cette séance. Aucun e-mail automatique.</p>'
+    + '<div class="br-btns">' + ['Créer le compte','Inviter pour 2 h','Retirer'].map((x,i) =>
+      '<button class="btn sm" data-act="br-guest" data-mode="' + i + '" data-id="' + id + '">' + x + '</button>').join('')
+    + '</div><p id="br-resultat" role="status"></p></details>';
   const q = $('#br-inv-q'), sel = $('#br-inv-m');
   q.addEventListener('input', () => { const t = sansAccents(q.value.toLowerCase()); [...sel.options].forEach(o => { o.hidden = !!t && sansAccents(o.textContent.toLowerCase()).indexOf(t) < 0; }); });
   $$('#modal-b select[data-br-role]').forEach(s => s.addEventListener('change', async () => {
@@ -5719,6 +5751,7 @@ async function brVerifierSeance() {
   } finally { suivi.verification = false; }
 }
 function brQuitterSalle() {
+  if (estVisiteur() && BR.lk) brQuitterVoix();
   document.removeEventListener('visibilitychange', brRetourSalle);
   if (BR.suivi) clearTimeout(BR.suivi.depart);
   BR.suivi = null;
