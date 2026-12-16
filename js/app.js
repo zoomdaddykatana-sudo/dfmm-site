@@ -5486,30 +5486,6 @@ const BR_OUTILS = [['main', BR_MAIN, 'Déplacer et zoomer'], ['stylo', BR_STYLO,
 const LK_SRC = 'https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.js';
 const LK_SRI = 'sha384-g+JnYDMRw2v8aUuqGfwPsYxX6Zm+G0OyBebeLZJV60vNdvpbiNvrywpMOVpM5j0b';
 const brUrlCarte = f => SB.storage.from('briefing-cartes').getPublicUrl(f).data.publicUrl;
-// Cartes de TacForce Hub (images reprises avec leur accord, 15/12/2026) : copie dans cartes/tacforcehub/, fichier stocké avec le préfixe « tfh- ».
-const TFH_CARTES = [['ascension', 'Ascension'], ['threshold', 'Threshold'], ['shafted', 'Shafted'], ['cracked', 'Cracked'], ['trenchlines', 'Trench Lines'], ['knifeedge', 'Knife Edge'], ['trainwreck', 'Trainwreck'], ['cyclone', 'Cyclone'], ['monument', 'Monument'], ['fault', 'Fault'], ['aftershock', 'Aftershock'], ['akhcanal', 'Akh Canal'], ['coliseum', 'Coliseum'], ['mog', 'The Mog']];
-const brTfh = f => /^tfh-/.test(f || '');
-// Données des cartes TacForce Hub (secteurs, zones, repères, véhicules), reprises avec leur accord : 3 cartes seulement.
-const TFH_DONNEES = ['cyclone', 'trenchlines', 'cracked'];
-const brTfhCle = f => { const k = (/^tfh-([a-z]+)-/.exec(f || '') || [])[1] || ''; return TFH_DONNEES.includes(k) ? k : ''; };
-const TFH_CREDIT_DONNEES = 'Phases, repères et véhicules : <a href="https://tacforcehub.com/" target="_blank" rel="noopener">TacForce Hub</a>, repris avec leur accord.';
-// Icônes de leurs repères (cartes/tacforcehub/icons/) : chargées une fois, la carte se redessine quand elles arrivent.
-const TFH_ICONES = new Map();
-function tfhIcone(i) {
-  let im = TFH_ICONES.get(i);
-  if (!im) { im = new Image(); im.onload = () => { brDessiner(); tqDessiner(); }; im.src = 'cartes/tacforcehub/icons/' + i + '.png'; TFH_ICONES.set(i, im); }
-  return im.complete && im.naturalWidth ? im : null;
-}
-// Véhicules disponibles d'une phase (en anglais, comme dans le jeu), avec le nom de TacForce Hub quand ils viennent d'eux.
-function brVehiculesHtml(d, nom) {
-  if (!d || (!(d.v || []).length && d.src !== 'tfh')) return '';
-  const v = d.v || [];
-  const camp = (s, t) => { const l = v.filter(x => x.s === s); return '<div><b class="small">' + t + '</b>' + (l.length ? '<ul class="br-veh-l">' + l.map(x => '<li>' + esc(x.n) + (x.cd != null ? ' <span class="mute small">· réapparition ' + x.cd + ' s</span>' : '') + '</li>').join('') + '</ul>' : '<p class="mute small" style="margin:2px 0">Aucun</p>') + '</div>'; };
-  return '<div class="br-veh"><b>Véhicules disponibles' + (nom ? ' — ' + esc(nom) : '') + '</b>'
-    + (v.length ? '<div class="br-veh-g">' + camp('attaque', 'Attaque') + camp('defense', 'Défense') + '</div>' : '<p class="mute small" style="margin:4px 0">Aucun véhicule à déployer dans cette phase.</p>')
-    + (d.src === 'tfh' ? '<p class="mute small" style="margin:4px 0 0">' + TFH_CREDIT_DONNEES + '</p>' : '') + '</div>';
-}
-const brCredit = f => brTfh(f) ? 'Image de la carte : <a href="https://tacforcehub.com/" target="_blank" rel="noopener">TacForce Hub</a>, reprise avec leur accord. ' : '';
 const brHote = () => !!(BR.s && BR.s.role === 'hote');
 const brPeutDessiner = () => !!(BR.s && BR.s.statut === 'ouverte' && (BR.s.role === 'hote' || (BR.s.role === 'parle' && BR.s.dessin_invites)));
 const brArr = x => Math.round(x * 10000) / 10000;
@@ -5562,14 +5538,11 @@ function rendreBriefing() {
   }).join('') : '<p class="mute">Aucune séance pour le moment.</p>')
     + '<p class="mute small">Fermer une séance efface ses dessins ; ses invités sont gardés si tu la rouvres. Une séance oubliée se ferme seule après <span data-param="briefing_duree_h">' + esc(String(PARAM.briefing_duree_h == null ? 12 : PARAM.briefing_duree_h)) + '</span> heures ; une séance fermée est supprimée 30 jours après.</p>';
   h += eqLbl('Cartes du jeu')
-    + (cartes.length ? '<div class="br-cartes">' + cartes.map(c => '<div class="br-carte-l"><img crossorigin="anonymous" decoding="async" fetchpriority="low" src="' + esc(brUrlCarte(c.fichier)) + '" alt="" loading="lazy"><b>' + esc(c.nom) + '</b>' + (brTfh(c.fichier) ? '<span class="mute small">' + brCredit(c.fichier) + '</span>' : '') + '<a class="btn sm" href="#briefing-t' + c.id + '">Tracer les phases</a><button type="button" class="btn sm ghost" data-act="br-carte-sup" data-id="' + c.id + '">Supprimer</button></div>').join('') + '</div>' : '<p class="mute">Aucune carte pour le moment.</p>')
+    + (cartes.length ? '<div class="br-cartes">' + cartes.map(c => '<div class="br-carte-l"><img crossorigin="anonymous" decoding="async" fetchpriority="low" src="' + esc(brUrlCarte(c.fichier)) + '" alt="" loading="lazy"><b>' + esc(c.nom) + '</b><a class="btn sm" href="#briefing-t' + c.id + '">Tracer les phases</a><button type="button" class="btn sm ghost" data-act="br-carte-sup" data-id="' + c.id + '">Supprimer</button></div>').join('') + '</div>' : '<p class="mute">Aucune carte pour le moment.</p>')
     + '<div class="eq-carte"><p class="mute small" style="margin:0">Ouvre la carte tactique en grand dans le jeu, fais une capture d’écran (la plus grande possible), recadre-la sur la carte, puis envoie-la ici. Elle est réduite à 4096 pixels au plus. Les cartes sont visibles par tous les participants.</p>'
     + '<label class="lbl" for="br-cnom">Nom de la carte</label><input id="br-cnom" maxlength="60" placeholder="Ex. : Cyclone">'
     + '<label class="lbl" for="br-cfic">Capture (JPEG ou PNG)</label><input type="file" id="br-cfic" accept="image/jpeg,image/png,image/webp">'
-    + '<button type="button" class="btn" data-act="br-carte-ajout">Ajouter la carte</button></div>'
-    + '<div class="eq-carte"><p class="mute small" style="margin:0">Ou ajoute une carte nette de <a href="https://tacforcehub.com/" target="_blank" rel="noopener">TacForce Hub</a> (images reprises avec leur accord ; leur nom est affiché sous la carte).</p>'
-    + '<label class="lbl" for="br-tfh">Carte TacForce Hub</label><select id="br-tfh">' + TFH_CARTES.map(([k, n]) => '<option value="' + k + '">' + esc(n) + '</option>').join('') + '</select>'
-    + '<button type="button" class="btn" data-act="br-carte-tfh">Ajouter cette carte</button></div>';
+    + '<button type="button" class="btn" data-act="br-carte-ajout">Ajouter la carte</button></div>';
   z.innerHTML = h;
 }
 ACTIONS['br-creer'] = async b => {
@@ -5586,37 +5559,24 @@ ACTIONS['br-carte-ajout'] = async b => {
   const nom = v('br-cnom'), f = ($('#br-cfic') || {}).files;
   if (!nom) { toast('Donne un nom à la carte.', true); return; }
   if (!f || !f[0]) { toast('Choisis la capture de la carte.', true); return; }
-  return brEnvoyerCarte(b, nom, f[0], 'c-', 0.86);
-};
-ACTIONS['br-carte-tfh'] = async b => {
-  const k = v('br-tfh'), t = TFH_CARTES.find(x => x[0] === k); if (!t) return;
-  const nom = (((BR.liste && BR.liste.cartes) || []).some(c => c.nom.toLowerCase() === t[1].toLowerCase())) ? t[1] + ' (TacForce Hub)' : t[1];
-  const lib = b.textContent; b.disabled = true; b.textContent = 'Téléchargement…';
-  let src;
-  try { const r = await fetch('cartes/tacforcehub/' + k + '.webp'); if (!r.ok) throw new Error(); src = await r.blob(); }
-  catch (e) { b.disabled = false; b.textContent = lib; toast('Image de la carte introuvable. Réessaie.', true); return; }
-  return brEnvoyerCarte(b, nom, src, 'tfh-' + k + '-', 0.9);
-};
-async function brEnvoyerCarte(b, nom, source, prefixe, qualite) {
-  const lib = b.dataset.lib || (b.dataset.lib = b.textContent);
   b.disabled = true; b.textContent = 'Envoi en cours…';
-  const fin = (m, err) => { b.disabled = false; b.textContent = lib; if (m) toast(m, err); };
+  const fin = (m, err) => { b.disabled = false; b.textContent = 'Ajouter la carte'; if (m) toast(m, err); };
   let img, dim;
   try {
-    img = await reduireImage(source, 4096, qualite, { seuil: 2 * 1024 * 1024, qualite: 0.82 });
+    img = await reduireImage(f[0], 4096, 0.86, { seuil: 2 * 1024 * 1024, qualite: 0.82 });
     const bitmap = await createImageBitmap(img);
     dim = { width: bitmap.width, height: bitmap.height };
     bitmap.close();
   } catch (x) { return fin('Image illisible : choisis une capture JPEG ou PNG.', true); }
   if (img.size > 8388608) return fin('Image trop lourde même réduite (8 Mo au plus).', true);
-  const fichier = prefixe + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+  const fichier = 'c-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
   const up = await SB.storage.from('briefing-cartes').upload(fichier, img, { contentType: 'image/jpeg', cacheControl: '604800' });
   if (up.error) return fin('Envoi impossible : ' + up.error.message, true);
   const { error } = await SB.rpc('briefing_carte_ajouter', { p_nom: nom, p_fichier: fichier, p_largeur: dim.width, p_hauteur: dim.height });
   if (error) { SB.storage.from('briefing-cartes').remove([fichier]); return fin(erreurRpc(error), true); }
   fin('Carte « ' + nom + ' » ajoutée.');
   BR.liste = null; rendreBriefing();
-}
+};
 ACTIONS['br-carte-sup'] = b => {
   const id = Number(b.dataset.id), c = ((BR.liste && BR.liste.cartes) || []).find(x => x.id === id); if (!c) return;
   modal('Supprimer la carte', '<p>La carte « ' + esc(c.nom) + ' » est supprimée pour toutes les séances.</p>', [
@@ -5706,8 +5666,7 @@ function brEntrer(z, id) {
     + '<div class="br-scene" id="br-scene"><canvas id="br-cv" aria-label="Carte partagée"></canvas>'
     + '<div class="br-zoom"><button type="button" data-act="br-zoom" data-k="1.4" aria-label="Zoomer">+</button><button type="button" data-act="br-zoom" data-k="0.7" aria-label="Dézoomer">−</button><button type="button" data-act="br-recadrer" aria-label="Revenir à la vue de départ">' + brPicto('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6M9 12h6M12 9v6') + '</button></div>'
     + '<div id="br-suivre" class="br-suivre"></div><div id="br-msg" class="br-msg" hidden></div></div></div>'
-    + '<div id="br-veh"></div>'
-    + '<p class="mute small"><span id="br-credit"></span>Cartes : captures du jeu Delta Force, © son éditeur · DFMM est un projet de fans non officiel. Les dessins sont vus par tous les participants et effacés à la fermeture de la séance. La voix n’est pas enregistrée.</p></div>';
+    + '<p class="mute small">Cartes : captures du jeu Delta Force, © son éditeur · DFMM est un projet de fans non officiel. Les dessins sont vus par tous les participants et effacés à la fermeture de la séance. La voix n’est pas enregistrée.</p></div>';
   const salle = z.querySelector('.br-direct');
   const ouvrir = salle.querySelector('#br-plein'), retour = salle.querySelector('.br-sortie');
   function pleinEcran(actif) {
@@ -5824,7 +5783,6 @@ function brLireFond(fichier) {
 }
 async function brChargerImage(c) {
   BR.imgFichier = c ? c.fichier : ''; BR.img = null; BR.place = false; brDessiner();
-  const cr = $('#br-credit'); if (cr) cr.innerHTML = brCredit(BR.imgFichier);
   if (!c) return;
   const cv = $('#br-cv');
   let im;
@@ -6100,7 +6058,7 @@ ACTIONS['br-image'] = () => brExporter();
 function brMajOutils() {
   const z = $('#br-outils'); if (!z) return;
   brMajSuivre();
-  if (!BR.s) { z.innerHTML = ''; const vh = $('#br-veh'); if (vh) vh.innerHTML = ''; return; }
+  if (!BR.s) { z.innerHTML = ''; return; }
   let h = '';
   if (brHote()) {
     h += '<div class="br-ligne br-hote"><label class="small" for="br-carte-s">Carte</label><select id="br-carte-s"><option value="">—</option>' + (BR.s.cartes || []).map(c => '<option value="' + c.id + '"' + (BR.s.carte && BR.s.carte.id === c.id ? ' selected' : '') + '>' + esc(c.nom) + '</option>').join('') + '</select>'
@@ -6121,7 +6079,6 @@ function brMajOutils() {
   } else if (BR.s.role === 'parle' && !BR.s.dessin_invites) h += '<p class="mute small" style="margin:0">Katana a retiré le droit de dessiner pour le moment : tu peux zoomer et regarder.</p>';
   else if (BR.s.role === 'ecoute') h += '<p class="mute small" style="margin:0">Spectateur : tu vois la carte et les dessins en direct, et tu entends la voix.</p>';
   z.innerHTML = h;
-  const vh = $('#br-veh'); if (vh) vh.innerHTML = BR.s.calque ? brVehiculesHtml(BR.s.calque.donnees, BR.s.calque.nom) : '';
   brMajHistorique();
   const ep = $('#br-ep'); if (ep) ep.addEventListener('input', () => { BR.ep = Number(ep.value) || 4; });
   const cs = $('#br-carte-s'); if (cs) cs.addEventListener('change', () => { if (cs.value) brEnvoyer('carte', { carte_id: Number(cs.value) }); });
@@ -6251,11 +6208,6 @@ function brcPeindre(x, d, W, H, k) {
   (d.m || []).forEach(m => brcRepere(x, m, m.x * W, m.y * H, k));
 }
 function brcRepere(x, m, cx, cy, k) {
-  if (m.t === 'tfh') {
-    const im = tfhIcone(m.i), t = 26 / k; if (!im) return;
-    x.save(); x.translate(cx, cy); if (m.r) x.rotate(m.r * Math.PI / 180);
-    x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 3; x.drawImage(im, -t / 2, -t / 2, t, t); x.restore(); return;
-  }
   if (m.t !== 'lettre') { brIcone(x, m.t, cx, cy, 24 / k, m.c); return; }
   const t = String(m.n || '').slice(0, 12), f = 13 / k;
   x.save(); x.font = '800 ' + f + 'px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -6273,7 +6225,7 @@ function brMajPhase() {
 }
 
 // ----- Traceur des phases (Katana) : adresse #briefing-t<n° de carte> -----
-const TQ = { carte: null, calques: [], id: null, nom: '', ordre: 1, z: [], m: [], veh: [], src: '', hist: [], modif: false, outil: 'main', zt: 'verte', zn: '', enCours: null,
+const TQ = { carte: null, calques: [], id: null, nom: '', ordre: 1, z: [], m: [], hist: [], modif: false, outil: 'main', zt: 'verte', zn: '', enCours: null,
   mt: 'lettre', mc: '#FFFFFF', mn: 'A', ref: null, refOp: 0.5, img: null, v: { s: 1, tx: 0, ty: 0 }, place: false, ptrs: new Map(), pan: null, pinch: null, obs: null, raf: 0, err: '' };
 const TQ_OUTILS = [['main', BR_MAIN, 'Déplacer et zoomer'], ['zone', brPicto('M4 7l10-4 7 8-4 10-14-3ZM3 6h2v2H3ZM16 20h2v2h-2Z'), 'Zone : touche chaque coin de la frontière, puis « Fermer la zone »'], ['repere', BR_POINT, 'Repère : touche l’endroit'],
   ['gomme', BR_GOMME, 'Gomme : touche un repère ou une zone'], ['ajuster', brPicto('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6M8 8h8v8H8Z'), 'Ajuster la capture : la faire glisser et la mettre à l’échelle']];
@@ -6288,15 +6240,15 @@ async function rendreTraceur(z, carteId) {
   const c = (BR.liste.cartes || []).find(x => x.id === carteId);
   if (!c) { z.innerHTML = '<a class="cm-retour" href="#briefing">‹ Salle de briefing</a>' + note('Carte introuvable.', 'r'); return; }
   if (TQ.carte && TQ.carte.id === carteId && $('#tq-cv')) return;
-  Object.assign(TQ, { carte: c, calques: [], id: null, nom: 'Phase A', ordre: 1, z: [], m: [], veh: [], src: '', hist: [], modif: false, outil: 'main', enCours: null, ref: null, img: null, place: false });
+  Object.assign(TQ, { carte: c, calques: [], id: null, nom: 'Phase A', ordre: 1, z: [], m: [], hist: [], modif: false, outil: 'main', enCours: null, ref: null, img: null, place: false });
   z.innerHTML = '<div class="br-salle"><a class="cm-retour" href="#briefing">‹ Salle de briefing</a>'
     + '<h1 class="eq-h1" style="margin:0">Tracer les phases — ' + esc(c.nom) + '</h1>'
     + '<p class="mute small" style="margin:0">Pose la capture d’une phase en transparence sur la carte, puis suis ses frontières en touchant chaque coin. Tout est enregistré comme des traits : net à tous les zooms. Toi seul vois cette page.</p>'
     + '<div id="tq-barre" class="br-outils"></div>'
     + '<div class="br-scene" id="tq-scene"><canvas id="tq-cv" aria-label="Carte à tracer"></canvas>'
     + '<div class="br-zoom"><button type="button" data-act="tq-zoom" data-k="1.4" aria-label="Zoomer">+</button><button type="button" data-act="tq-zoom" data-k="0.7" aria-label="Dézoomer">−</button><button type="button" data-act="tq-recadrer" aria-label="Revenir à la vue de départ">⟲</button></div>'
-    + '<div id="tq-msg" class="br-msg" hidden></div></div><div id="tq-veh"></div>'
-    + '<p class="mute small">La capture posée en transparence reste sur ton appareil : elle n’est pas envoyée. ' + brCredit(c.fichier) + 'Cartes : captures du jeu Delta Force, © son éditeur · DFMM est un projet de fans non officiel.</p></div>';
+    + '<div id="tq-msg" class="br-msg" hidden></div></div>'
+    + '<p class="mute small">La capture posée en transparence reste sur ton appareil : elle n’est pas envoyée. Cartes : captures du jeu Delta Force, © son éditeur · DFMM est un projet de fans non officiel.</p></div>';
   const cv = $('#tq-cv');
   cv.addEventListener('pointerdown', tqDown); cv.addEventListener('pointermove', tqMove);
   cv.addEventListener('pointerup', tqUp); cv.addEventListener('pointercancel', tqUp);
@@ -6318,10 +6270,10 @@ async function rendreTraceur(z, carteId) {
 function tqMsg(t) { const m = $('#tq-msg'); if (!m) return; m.hidden = !t; m.textContent = t || ''; }
 function tqOuvrir(id) {
   const k = TQ.calques.find(x => x.id === id);
-  if (k) Object.assign(TQ, { id: k.id, nom: k.nom, ordre: k.ordre, z: JSON.parse(JSON.stringify(k.donnees.z || [])), m: JSON.parse(JSON.stringify(k.donnees.m || [])), veh: JSON.parse(JSON.stringify(k.donnees.v || [])), src: k.donnees.src || '' });
+  if (k) Object.assign(TQ, { id: k.id, nom: k.nom, ordre: k.ordre, z: JSON.parse(JSON.stringify(k.donnees.z || [])), m: JSON.parse(JSON.stringify(k.donnees.m || [])) });
   else {
     const n = TQ.calques.length, L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.min(25, n)];
-    Object.assign(TQ, { id: null, nom: 'Phase ' + L, ordre: Math.min(50, n + 1), z: [], m: [], veh: [], src: '' });
+    Object.assign(TQ, { id: null, nom: 'Phase ' + L, ordre: Math.min(50, n + 1), z: [], m: [] });
   }
   TQ.hist = []; TQ.modif = false; TQ.enCours = null; tqBarre(); tqDessiner();
 }
@@ -6342,7 +6294,6 @@ function tqBarre() {
     + '<button type="button" class="btn sm" data-act="tq-enregistrer">' + (TQ.modif || TQ.id === null ? 'Enregistrer' : 'Enregistré ✓') + '</button>'
     + (TQ.id !== null ? '<button type="button" class="btn sm ghost" data-act="tq-dupliquer" title="Nouvelle phase qui part des tracés de celle-ci">Dupliquer</button><button type="button" class="btn sm danger" data-act="tq-supprimer">Supprimer</button>' : '')
     + '</div>';
-  if (brTfhCle(TQ.carte && TQ.carte.fichier)) h += '<div class="br-ligne"><button type="button" class="btn sm" data-act="tq-tfh">Créer les phases depuis TacForce Hub</button><span class="small mute">Zones, repères et véhicules de chaque secteur, à retoucher ensuite.</span></div>';
   h += '<div class="br-ligne"><label class="btn sm ghost" style="cursor:pointer">📷 ' + (TQ.ref ? 'Changer la capture' : 'Poser la capture de la phase') + '<input type="file" id="tq-ref" accept="image/*" hidden></label>'
     + (TQ.ref ? '<label class="br-ep small">Transparence <input type="range" id="tq-op" min="0" max="100" step="5" value="' + Math.round(TQ.refOp * 100) + '"></label>'
       + '<button type="button" class="btn sm ghost" data-act="tq-ref-taille" data-k="1.01" title="Agrandir la capture">⊕</button><button type="button" class="btn sm ghost" data-act="tq-ref-taille" data-k="0.99" title="Réduire la capture">⊖</button>'
@@ -6361,7 +6312,6 @@ function tqBarre() {
       + (TQ.mt === 'lettre' ? '<label class="small" for="tq-mn">Texte</label><input id="tq-mn" maxlength="12" style="width:90px" value="' + esc(TQ.mn) + '">' : '') + '</div>';
   }
   z.innerHTML = h;
-  const vh = $('#tq-veh'); if (vh) vh.innerHTML = brVehiculesHtml(tqDonnees(), TQ.nom);
   const ph = $('#tq-phase'); if (ph) ph.addEventListener('change', () => { const val = ph.value ? Number(ph.value) : null; ph.value = TQ.id === null ? '' : String(TQ.id); tqSiEnregistre(() => tqOuvrir(val)); });
   const nm = $('#tq-nom'); if (nm) nm.addEventListener('input', () => { TQ.nom = nm.value; tqModifie(false); });
   const od = $('#tq-ordre'); if (od) od.addEventListener('input', () => { TQ.ordre = Math.min(50, Math.max(1, Number(od.value) || 1)); tqModifie(false); });
@@ -6370,7 +6320,6 @@ function tqBarre() {
   const rf = $('#tq-ref'); if (rf) rf.addEventListener('change', () => { if (rf.files && rf.files[0]) tqPoserRef(rf.files[0]); });
   $$('#tq-barre canvas[data-ico]').forEach(c => brIcone(c.getContext('2d'), c.dataset.ico, 45, 45, 81, TQ.mc));
 }
-const tqDonnees = () => Object.assign({ z: TQ.z, m: TQ.m }, TQ.veh.length ? { v: TQ.veh } : {}, TQ.src ? { src: TQ.src } : {});
 // Le bouton « Enregistrer » montre s'il reste des changements (sans redessiner toute la barre pendant la saisie).
 function tqModifie(snap) {
   if (snap !== false) tqDessiner();
@@ -6395,7 +6344,7 @@ ACTIONS['tq-enregistrer'] = async b => {
   if (TQ.enCours) { toast('Ferme ou annule d’abord la zone en cours.', true); return; }
   const nom = String(TQ.nom || '').trim(); if (!nom) { toast('Donne un nom à la phase.', true); return; }
   b.disabled = true;
-  const { data, error } = await SB.rpc('briefing_calque_enregistrer', { p_carte: TQ.carte.id, p_id: TQ.id, p_nom: nom, p_ordre: TQ.ordre, p_donnees: tqDonnees() });
+  const { data, error } = await SB.rpc('briefing_calque_enregistrer', { p_carte: TQ.carte.id, p_id: TQ.id, p_nom: nom, p_ordre: TQ.ordre, p_donnees: { z: TQ.z, m: TQ.m } });
   b.disabled = false;
   if (error) { toast(erreurRpc(error), true); return; }
   const r = await SB.rpc('briefing_calques', { p_carte: TQ.carte.id });
@@ -6403,33 +6352,6 @@ ACTIONS['tq-enregistrer'] = async b => {
   TQ.id = data; TQ.nom = nom; TQ.modif = false; tqBarre();
   toast('Phase « ' + nom + ' » enregistrée.');
 };
-// Phases A à E en un geste à partir des secteurs de TacForce Hub ; une phase déjà là (même nom) est gardée telle quelle.
-ACTIONS['tq-tfh'] = () => tqSiEnregistre(() => {
-  const cle = brTfhCle(TQ.carte && TQ.carte.fichier); if (!cle) return;
-  modal('Créer les phases depuis TacForce Hub', '<p>Une phase par secteur de la carte (zones verte, rouge, grise, d’objectif, repères et véhicules disponibles), reprise des données de TacForce Hub avec leur accord.</p><p>Les phases déjà tracées qui portent le même nom sont gardées telles quelles. Tu pourras ensuite tout retoucher à la main.</p>', [
-    { label: 'Annuler', cls: 'ghost' },
-    { label: 'Créer les phases', onClick: async () => {
-      const carte = TQ.carte;
-      let phases;
-      try { const r = await fetch('cartes/tacforcehub/' + cle + '.json'); if (!r.ok) throw new Error(); phases = L.tfhPhases(await r.json()); }
-      catch (e) { toast('Données de la carte introuvables.', true); return false; }
-      const deja = new Set(TQ.calques.map(k => k.nom.trim().toLowerCase()));
-      const faites = [], gardees = [];
-      for (const ph of phases) {
-        if (deja.has(ph.nom.toLowerCase())) { gardees.push(ph.nom); continue; }
-        const { error } = await SB.rpc('briefing_calque_enregistrer', { p_carte: carte.id, p_id: null, p_nom: ph.nom, p_ordre: ph.ordre, p_donnees: ph.donnees });
-        if (error) { toast(erreurRpc(error), true); break; }
-        faites.push(ph.nom);
-      }
-      if (TQ.carte !== carte) return true;
-      const r = await SB.rpc('briefing_calques', { p_carte: carte.id });
-      if (!r.error) TQ.calques = r.data || [];
-      const premiere = TQ.calques.find(k => k.nom === faites[0]);
-      tqOuvrir(premiere ? premiere.id : (TQ.calques[0] || {}).id);
-      toast(faites.length ? faites.length + ' phase' + (faites.length > 1 ? 's créées' : ' créée') + (gardees.length ? ' ; déjà là, gardée' + (gardees.length > 1 ? 's' : '') + ' : ' + gardees.join(', ') : '') + '.' : 'Toutes les phases existent déjà : rien n’a été changé.');
-      return true;
-    } }]);
-});
 ACTIONS['tq-dupliquer'] = () => tqSiEnregistre(() => {
   const n = TQ.calques.length, L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.min(25, n)];
   TQ.id = null; TQ.nom = 'Phase ' + L; TQ.ordre = Math.min(50, n + 1); TQ.hist = []; TQ.modif = true;

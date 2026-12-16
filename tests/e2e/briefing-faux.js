@@ -88,9 +88,7 @@
       exiger((d.z || []).every(z => ['verte', 'rouge', 'grise', 'objectif'].includes(z.t) && z.p.length >= 3 && z.p.every(q => typeof q[0] === 'number' && q[0] >= -0.1 && q[0] <= 1.1 && q[1] >= -0.1 && q[1] <= 1.1)), 'Calque refusé : zone mal formée.');
       exiger((d.m || []).every(m => /^#[0-9A-Fa-f]{6}$/.test(m.c) && typeof m.x === 'number'), 'Calque refusé : repère mal formé.');
       exiger(!T('briefing_calques').some(k => k.carte_id === p.p_carte && k.nom.toLowerCase() === p.p_nom.trim().toLowerCase() && k.id !== p.p_id), 'Une phase porte déjà ce nom sur cette carte.');
-      const donnees = { z: (d.z || []).map(z => ({ t: z.t, n: z.n || '', p: z.p })), m: (d.m || []).map(m => Object.assign({ t: m.t, c: m.c.toUpperCase(), n: m.n || '', x: m.x, y: m.y }, m.t === 'tfh' ? { i: m.i } : {}, m.t === 'tfh' && 'r' in m ? { r: m.r } : {})) };
-      if ((d.v || []).length) donnees.v = d.v.map(v => Object.assign({ s: v.s, n: v.n }, v.cd != null ? { cd: v.cd } : {}));
-      if (d.src === 'tfh') donnees.src = 'tfh';
+      const donnees = { z: (d.z || []).map(z => ({ t: z.t, n: z.n || '', p: z.p })), m: (d.m || []).map(m => ({ t: m.t, c: m.c.toUpperCase(), n: m.n || '', x: m.x, y: m.y })) };
       if (p.p_id == null) { const k = { id: ++seq, carte_id: p.p_carte, nom: p.p_nom.trim(), ordre: p.p_ordre, donnees }; T('briefing_calques').push(k); return k.id; }
       const k = T('briefing_calques').find(x => x.id === p.p_id && x.carte_id === p.p_carte); exiger(k, 'Phase introuvable.');
       Object.assign(k, { nom: p.p_nom.trim(), ordre: p.p_ordre, donnees }); return k.id;

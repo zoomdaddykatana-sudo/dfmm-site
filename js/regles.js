@@ -848,49 +848,6 @@ var L = (function () {
     return res;
   }
 
-  // ---------- Salle de briefing : phases reprises de TacForce Hub (accord du 15/12/2026) ----------
-  // Fichier cartes/tacforcehub/<clé>.json (copie exacte du leur) -> une phase par secteur, au format des calques (migration 0046, 0048).
-  // Zones : attack -> verte, defend -> rouge, neutral -> grise, objective -> objectif (mêmes couleurs que sur leur site).
-  // Repères gardés (décision de Katana) : bases, objectifs, véhicules posés, armes fixes ; pas les caisses de munitions
-  // ni les stations de ravitaillement. Véhicules : nom anglais, comme dans le jeu. Rien n'est inventé ni recalculé.
-  var TFH_ZONES = { attack: 'verte', defend: 'rouge', neutral: 'grise', objective: 'objectif' };
-  var TFH_REPERES = { base: 1, objective: 1, vehicle: 1, weapon: 1 };
-  function tfhPhases(d) {
-    if (!d || !Array.isArray(d.sectors) || !(d.width > 0) || !(d.height > 0)) return [];
-    var W = d.width, H = d.height, LETTRES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    var arr = function (v) { return Math.round(v * 100000) / 100000; };
-    return d.sectors.slice(0, 26).map(function (s, i) {
-      var vus = {}, z = [], m = [], v = [], lettre = '';
-      (s.zones || []).forEach(function (q) {
-        var t = TFH_ZONES[q.kind];
-        if (!t || !Array.isArray(q.points) || q.points.length < 3) return;
-        var p = q.points.map(function (pt) { return [arr(pt[0] / W), arr(pt[1] / H)]; });
-        var cle = t + JSON.stringify(p);
-        if (vus[cle]) return; // même polygone écrit deux fois dans leur fichier : une seule zone
-        vus[cle] = 1;
-        var n = t === 'objectif' ? String(q.label || '').slice(0, 4) : '';
-        if (n && !lettre) lettre = n.charAt(0).toUpperCase();
-        z.push({ t: t, n: n, p: p });
-      });
-      (s.markers || []).forEach(function (r) {
-        if (!TFH_REPERES[r.type] || !/^[a-z0-9_]{1,24}$/.test(r.icon || '')) return;
-        var o = { t: 'tfh', i: r.icon, c: '#FFFFFF', n: r.type === 'objective' ? String(r.label || '').slice(0, 12) : '', x: arr(r.x / W), y: arr(r.y / H) };
-        if (typeof r.rotate === 'number' && isFinite(r.rotate)) o.r = Math.round(r.rotate * 10) / 10;
-        m.push(o);
-      });
-      (s.vehicles || []).forEach(function (q) {
-        var cote = q.side === 'attack' ? 'attaque' : q.side === 'defend' ? 'defense' : '';
-        var nom = String((q.name && (q.name.en || q.name.de)) || '').trim().slice(0, 40);
-        if (!cote || !nom) return;
-        var o = { s: cote, n: nom };
-        if (typeof q.cd === 'number' && isFinite(q.cd)) o.cd = Math.round(q.cd);
-        v.push(o);
-      });
-      if (!/^[A-Z]$/.test(lettre)) lettre = LETTRES.charAt(i);
-      return { nom: 'Phase ' + lettre, ordre: i + 1, donnees: { src: 'tfh', z: z, m: m, v: v } };
-    });
-  }
-
   return {
     STATS: STATS, CATS: CATS, PROVINCES: PROVINCES, CARTES: CARTES, PARAMS_REQUIS: PARAMS_REQUIS,
     regles: regles, nowStr: nowStr, versLocal: versLocal, validDT: validDT, validD: validD, normDT: normDT,
@@ -907,8 +864,7 @@ var L = (function () {
     clotureCagnotte: clotureCagnotte, finGraceCagnotte: finGraceCagnotte, paiementAvantCloture: paiementAvantCloture, etatCagnotte: etatCagnotte,
     encodeMsg: encodeMsg, decodeMsg: decodeMsg, parseLignes: parseLignes, nombre: nombre,
     minutesMatin: minutesMatin, agendaIcs: agendaIcs, lienGoogleAgenda: lienGoogleAgenda,
-    statsJoueurs: statsJoueurs, valeurStat: valeurStat, topStats: topStats,
-    tfhPhases: tfhPhases
+    statsJoueurs: statsJoueurs, valeurStat: valeurStat, topStats: topStats
   };
 })();
 if (typeof module !== 'undefined') module.exports = L;

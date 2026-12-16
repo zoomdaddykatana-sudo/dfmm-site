@@ -1,8 +1,9 @@
 -- =====================================================================
 -- DFMM · Salle de briefing : phases et véhicules repris de TacForce Hub · migration 0048
--- Demande de Katana du 15/12/2026, avec l'accord de TacForce Hub (données des cartes : secteurs, zones, repères,
--- véhicules) : pour Cyclone, Trench Lines et Cracked, « Tracer les phases » crée en un geste les phases à partir de
--- leurs secteurs (fichiers copiés dans cartes/tacforcehub/<clé>.json), puis Katana les retouche à la main.
+-- ATTENTION (16/12/2026) : l'accord de TacForce Hub n'avait PAS été donné. Le site qui utilisait cette migration
+-- (PR 161 et 162 : leurs images, leurs données et leurs icônes) a été retiré le 16/12/2026 ; plus aucune donnée de
+-- TacForce Hub n'est dans le dépôt ni dans la base. Cette migration reste exécutée dans le vrai projet : elle ne fait
+-- qu'élargir le contrôle des calques (aucune donnée), et ce fichier la garde pour que le dépôt reflète la base.
 -- Le contrôle des calques (briefing_calque_propre) accepte en plus :
 --   - un repère « tfh » : icône de TacForce Hub (« i », nom du fichier d'icône, copié dans cartes/tacforcehub/icons/),
 --     angle facultatif « r » (degrés), texte « n » (lettre de l'objectif, 12 caractères au plus) ;
