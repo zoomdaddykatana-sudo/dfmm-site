@@ -519,3 +519,7 @@ Accès extérieur demandé par Katana. Le compte Auth porte un rôle défini cô
 ### 16/12/2026 — Cartes et phases TacForce Hub
 
 Accord écrit reçu pour les données JSON Warfare dans le briefing. À la demande de Katana, le bouton commun regroupe seulement Cyclone, Cracked et Trench Lines. Les phases TFH coexistent avec les tracés de Cyclone. La reprise ignore les phases de même nom. Voir cartes/tacforcehub/LISEZMOI.md.
+
+## 16/12/2026 — Briefing limité aux cartes et phases TFH
+
+À la demande de Katana, retrait de la carte personnelle Cyclone, des cinq phases personnelles et des anciens traits de l’hôte. La séance ouverte conserve ses invités et passe sur TFH · A. Vérification en base de cinq phases pour Cyclone, trois pour Cracked et cinq pour Trench Lines, toutes de source tfh. Les anciens lots Cyclone et leurs scripts de fabrication sont retirés du projet. Le catalogue des 14 fonds TacForce Hub reste disponible.

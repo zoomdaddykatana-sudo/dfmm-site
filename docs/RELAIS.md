@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 16/12/2026, Codex. Seules les 3 cartes TFH et leurs 13 phases restent dans le briefing en ligne. <br>
+**À savoir pour Claude Code** — La séance ouverte affiche TFH · A sur Cyclone et les anciens lots personnels sont retirés de cette branche. <br>
+**À faire** — Après la PR 165, intégrer le nettoyage et vérifier la suppression du JPEG personnel dans Storage. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 16/12/2026, Codex. Import en un clic pour Cyclone, Cracked et Trench Lines avec 13 phases TFH. <br>
 **À savoir pour Claude Code** — brUrlCarte résout les références tfh-…-local.jpg vers les WebP du site, sans modifier les anciens fonds. <br>
 **À faire** — Conserver les crédits et les anciens tracés de Cyclone. <br>
