@@ -550,3 +550,5 @@ Script recollé par Katana le 17/12/2026 et nouvelle version publiée ; l'e-mail
 ## 17/12/2026 — Continuité du travail de Codex
 
 Katana demande à Codex de mener les tâches confiées jusqu’au bout. Les autorisations courantes, la publication de la branche et la fusion de ses propres PR après réussite des tests sont acquises. Codex vérifie la fusion et poursuit les étapes prévues. Il sollicite Katana uniquement pour une décision à trancher ou un point indispensable à clarifier. Cette décision remplace la consigne du 14/12 de confier la fusion à Claude Code.
+
+Le 17/12/2026, après la demande de confirmation pour la PR n° 214, Katana précise que son accord est permanent pour les PR de Codex liées aux tâches confiées sur DFMM. Il couvre la fusion dans `main` après réussite des tests et la publication automatique par GitHub Pages, y compris lors des prochaines sessions. Codex vérifie chaque fusion sans redemander cet accord.

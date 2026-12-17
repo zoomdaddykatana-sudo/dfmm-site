@@ -81,7 +81,7 @@ Codex n'a pas accès aux Google Docs du Drive ni au connecteur Supabase : **le d
 
 ## 8. Fusion et mise en ligne
 
-Décision de Katana du 17/12/2026. Codex est autorisé à publier sa branche et à fusionner lui-même ses PR dans `main` dès que les tests requis réussissent, y compris pour les notes de travail. Ne redemande pas d’autorisation pour les étapes courantes de la tâche confiée. Vérifie la fusion et résume le résultat. En cas de blocage technique, cherche une solution dans le périmètre autorisé et poursuis les étapes possibles.
+**Autorisation permanente de Katana du 17/12/2026.** Pour chaque tâche confiée sur DFMM, publie ta branche et fusionne toi-même tes PR dans `main` dès que les tests requis réussissent. Cet accord couvre les sessions futures, les notes de travail et la mise en ligne automatique du site par GitHub Pages. Ne redemande plus à Katana de confirmer la fusion ou la mise en ligne qui en découle. Vérifie la fusion et résume le résultat. En cas de blocage technique, cherche une solution dans le périmètre autorisé et poursuis les étapes possibles.
 
 ## 9. Parler à Katana
 

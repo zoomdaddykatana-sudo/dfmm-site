@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex a vérifié la fusion de la PR n° 214 et consigné l’accord permanent de Katana dans `AGENTS.md`. <br>
+**À savoir pour Claude Code** — Cet accord couvre les prochaines sessions et la mise en ligne automatique après fusion des PR de Codex une fois les tests réussis. <br>
+**À faire** — Poursuivre avec la priorité 4 sur les sanctions. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex, priorité 3, Administration → Matchs → Litiges, fiches avec délai restant et dossiers urgents en tête. <br>
 **À savoir pour Claude Code** — Les fiches de `#li-liste` et le détail utilisent la même échéance calculée avec `attente_h`, sans changement des règles de décision. <br>
 **À faire** — Priorité 4, regrouper les sanctions par joueur et distinguer les sanctions actives des sanctions terminées. <br>
