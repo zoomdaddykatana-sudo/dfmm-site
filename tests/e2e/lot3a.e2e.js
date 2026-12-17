@@ -119,6 +119,23 @@ srv.listen(8765, async () => {
         return { colle: getComputedStyle(b).position, apresTableau: !!(t.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING), avantMotif: !!(b.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
       if (place.colle === 'sticky' || place.colle === 'fixed' || !place.apresTableau || !place.avantMotif) throw new Error('critères mal placés : ' + JSON.stringify(place));
     });
+    await etape('saisie en cinq étapes : progression, filtre HAAVK/GTI et fiches sur téléphone', async () => {
+      if ((await p.$$('.ed-pas')).length !== 5) throw new Error('5 étapes attendues');
+      const faits = await p.$$eval('.ed-pas.fait', x => x.length); if (faits < 4) throw new Error(faits + ' étapes faites');
+      if (!/sur 5/.test(await p.textContent('#ed-prog-t'))) throw new Error('progression absente');
+      const n = await p.$$eval('#ed-filtre [data-n]', x => Object.fromEntries(x.map(e => [e.dataset.n, +e.textContent])));
+      if (n.tous !== 17 || n.HAAVK + n.GTI !== 17) throw new Error(JSON.stringify(n));
+      await p.click('[data-act="ed-filtre"][data-f="GTI"]');
+      const vis = await p.$$eval('#ed-table tr[data-i]', x => x.filter(e => e.offsetParent !== null).length); if (vis !== n.GTI) throw new Error(vis + ' lignes visibles pour ' + n.GTI + ' GTI');
+      await p.click('[data-act="ed-filtre"][data-f="tous"]');
+      await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300);
+      const f = await p.evaluate(() => ({ th: getComputedStyle(document.querySelector('#ed-table thead')).display, tr: getComputedStyle(document.querySelector('#ed-table tr[data-i]')).display, large: document.querySelector('#ed-table').scrollWidth <= document.querySelector('#modal-b').clientWidth, val: document.getElementById('ed-valider').getBoundingClientRect().width }));
+      if (f.th !== 'none' || f.tr !== 'grid' || !f.large || f.val < 300) throw new Error(JSON.stringify(f));
+      await p.click('[data-act="ed-aller"][data-e="4"]'); await p.waitForTimeout(700);
+      await p.screenshot({ path: path.join(ICI, 'saisie-etapes-telephone.png'), fullPage: false });
+      await p.setViewportSize({ width: 1280, height: 900 }); await p.waitForTimeout(200);
+      await p.click('[data-act="ed-aller"][data-e="5"]'); await p.waitForTimeout(300);
+    });
     await etape('écart de 3 → validation bloquée, critère non rempli, motif proposé', async () => {
       await p.selectOption('tr[data-i="9"] select[data-f="faction"]', 'GTI'); await p.waitForTimeout(200);
       const c = await p.textContent('#ed-ctrl'); if (!/Écart/.test(c)) throw new Error(c);

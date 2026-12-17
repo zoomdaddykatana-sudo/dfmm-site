@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Claude Code (reprise de la priorité 1, aucune branche Codex). Administration → Matchs → éditeur d’un match : barre des cinq étapes collée en haut (Infos, Captures, Lecture, Joueurs, Validation) avec coches, compteur « n étapes sur 5 », lignes à vérifier et critères bloquants ; bouton « Étape suivante » au bas de chaque étape ; filtre Toutes / HAAVK / GTI / À vérifier ; sur téléphone, une fiche par joueur (8 nombres sur deux rangées) et « Valider le match » en grand en bas. <br>
+**À savoir pour Codex** — Contrôles, règles et identifiants inchangés (`#ed-table`, `#ed-ctrl`, `#ed-valider`, `data-act` existants). Nouveaux : `#ed-prog`, `.ed-pas`, `#ed-e1` à `#ed-e5`, `#ed-filtre`, `data-act="ed-aller"` et `"ed-filtre"`, `#modal[data-mode]`. Cache `dfmm-saisie-etapes-1`. <br>
+**À faire** — Priorité 2 : gestion des matchs (recherche par numéro, filtres). <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex a consigné les huit priorités de l’administration dans l’ordre demandé par Katana. <br>
 **À savoir pour Claude Code** — Les améliorations déjà réalisées concernent le calendrier et les salles, les créneaux et leurs responsables, la liste des matchs et les motifs de blocage, les disponibilités des joueurs et la navigation de l’administration. <br>
 **À faire** — Commencer par la saisie des résultats sur téléphone, puis suivre la liste ci-dessous dans l’ordre. <br>
