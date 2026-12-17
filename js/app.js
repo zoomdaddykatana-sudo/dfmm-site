@@ -37,7 +37,7 @@ function texteSysteme(texte) {
 function toast(msg, err) { const t = $('#toast'); t.textContent = err ? texteSysteme(String(msg)) : msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, err ? 7000 : 4000); }
 function modal(titre, html, boutons, opts) {
   opts = opts || {}; MODE = opts.mode || '';
-  const m = $('#modal'); m.classList.toggle('large', !!opts.large); m.classList.toggle('don', opts.cls === 'don');
+  const m = $('#modal'); m.dataset.mode = MODE; m.classList.toggle('large', !!opts.large); m.classList.toggle('don', opts.cls === 'don');
   $('#modal-t').textContent = titre; $('#modal-b').innerHTML = html;
   const f = $('#modal-f'); f.innerHTML = '';
   (boutons || []).forEach(b => {
@@ -2231,10 +2231,10 @@ function tableLignes(lock) {
   const d = lock ? ' disabled' : '';
   let h = '<thead><tr><th>#</th><th>Faction</th><th>Pseudo</th>' + L.STATS.map(s => '<th title="' + esc(s.label) + '">' + esc(s.court) + '</th>').join('') + '<th>Joueur</th><th></th></tr></thead><tbody>';
   ED.lignes.forEach((l, i) => {
-    h += '<tr data-i="' + i + '"><td class="dim">' + (i + 1) + '</td><td><select data-f="faction"' + d + ' aria-label="Faction ligne ' + (i + 1) + '"><option value=""></option><option' + (l.faction === 'HAAVK' ? ' selected' : '') + '>HAAVK</option><option' + (l.faction === 'GTI' ? ' selected' : '') + '>GTI</option></select></td>'
-      + '<td><input class="ps" type="text" data-f="pseudo" value="' + esc(l.pseudo) + '"' + d + ' aria-label="Pseudo ligne ' + (i + 1) + '"></td>'
-      + L.STATS.map(s => '<td><input type="number" inputmode="decimal" min="0" step="any" data-f="' + s.k + '" value="' + esc(l[s.k]) + '"' + d + ' aria-label="' + esc(s.label) + ' ligne ' + (i + 1) + '"></td>').join('')
-      + '<td id="res-' + i + '">' + resCell(l, lock) + '</td><td>' + (lock ? '' : '<button type="button" class="lien" data-act="ed-suppr-ligne" data-i="' + i + '" aria-label="Supprimer la ligne ' + (i + 1) + '">✕</button>') + '</td></tr>';
+    h += '<tr data-i="' + i + '" data-fac="' + esc(l.faction || '') + '" data-v="' + (ligneAVerifier(l) ? '1' : '') + '"><td class="dim c-n">' + (i + 1) + '</td><td class="c-fac"><select data-f="faction"' + d + ' aria-label="Faction ligne ' + (i + 1) + '"><option value=""></option><option' + (l.faction === 'HAAVK' ? ' selected' : '') + '>HAAVK</option><option' + (l.faction === 'GTI' ? ' selected' : '') + '>GTI</option></select></td>'
+      + '<td class="c-ps"><input class="ps" type="text" data-f="pseudo" value="' + esc(l.pseudo) + '"' + d + ' aria-label="Pseudo ligne ' + (i + 1) + '"></td>'
+      + L.STATS.map(s => '<td class="c-st" data-l="' + esc(s.court) + '"><input type="number" inputmode="decimal" min="0" step="any" data-f="' + s.k + '" value="' + esc(l[s.k]) + '"' + d + ' aria-label="' + esc(s.label) + ' ligne ' + (i + 1) + '"></td>').join('')
+      + '<td class="c-res" id="res-' + i + '">' + resCell(l, lock) + '</td><td class="c-x">' + (lock ? '' : '<button type="button" class="lien" data-act="ed-suppr-ligne" data-i="' + i + '" aria-label="Supprimer la ligne ' + (i + 1) + '">✕</button>') + '</td></tr>';
   });
   if (!ED.lignes.length) h += '<tr><td colspan="14" class="dim">Aucune ligne. Collez la réponse de claude.ai ci-dessus, ou ajoutez les lignes à la main.</td></tr>';
   return h + '</tbody>';
@@ -2265,6 +2265,7 @@ function majControles() {
       : '<ul class="chk"><li class="o">Tous les critères automatiques sont remplis. Vérifiez la capture, puis validez.</li></ul>')
     + (c.alertes.length ? '<h4 style="margin:10px 0 0">Alertes</h4>' + chk({ W: c.alertes }) : '');
   const b = $('#ed-valider'); if (b) b.disabled = !!echec;
+  majProgression(c);
 }
 // Exceptions (décision de Katana du 02/12/2026) : un bouton à droite de chaque ligne des vérifications, motif obligatoire,
 // enregistré dans la base (matchs_exceptions, administrateur seul) ; ni l'heure de fin (indispensable aux calculs) ni l'écart
@@ -2335,6 +2336,7 @@ function surSaisieEditeur(e) {
       if (e.type === 'change' && l[f] === nv) return;
       l[f] = nv;
     }
+    tr.dataset.fac = l.faction || ''; tr.dataset.v = ligneAVerifier(l) ? '1' : '';
     ED.modifie = true; majControles(); return;
   }
   const id = el.id;
@@ -2387,7 +2389,60 @@ function rendreEditeur() {
   }
   modal((ED.dbid ? (ED.type === 'Libre' ? 'Match libre M-' : 'Match M-') + ED.dbid : 'Nouveau match de l’administration') + ' · ' + ED.statut, editeurHtmlSB(), btns, { large: true, mode: 'editeur' });
   majControles(); afficherCaptures();
+  const mb = $('#modal-b'); if (mb && !mb.dataset.edEtapes) { mb.dataset.edEtapes = '1'; mb.addEventListener('scroll', () => requestAnimationFrame(etapeVisible), { passive: true }); }
+  etapeVisible();
 }
+// Saisie guidée en cinq étapes (priorité 1 de l'administration, relais du 17/12/2026) : barre de progression collée en haut,
+// bouton « Suivant » au bas de chaque étape, fiches par joueur sur téléphone. Aucune règle ni contrôle modifié.
+const ETAPES_ED = ['Infos', 'Captures', 'Lecture', 'Joueurs', 'Validation'];
+function barreEtapes() {
+  return '<nav class="ed-prog" id="ed-prog" aria-label="Étapes de la saisie"><p class="ed-prog-t small" id="ed-prog-t"></p><div class="ed-prog-b">'
+    + ETAPES_ED.map((t, i) => '<button type="button" class="ed-pas" data-act="ed-aller" data-e="' + (i + 1) + '" id="ed-pas-' + (i + 1) + '"><span class="ed-pas-n">' + (i + 1) + '</span><span class="ed-pas-l">' + t + '</span></button>').join('')
+    + '</div></nav>';
+}
+function suivantEtape(n) {
+  return ED.lock ? '' : '<div class="row-btns ed-suiv"><button class="btn sm ghost" type="button" data-act="ed-aller" data-e="' + n + '">Étape suivante : ' + ETAPES_ED[n - 1] + ' ›</button></div>';
+}
+function ligneAVerifier(l) {
+  return !l.faction || !String(l.pseudo || '').trim() || l.res === 'à identifier' || L.STATS.some(s => l[s.k] === '' || l[s.k] == null);
+}
+function majProgression(c) {
+  if (!ED) return;
+  const nb = { tous: ED.lignes.length, HAAVK: 0, GTI: 0, verif: 0 };
+  ED.lignes.forEach(l => { if (l.faction === 'HAAVK') nb.HAAVK++; if (l.faction === 'GTI') nb.GTI++; if (ligneAVerifier(l)) nb.verif++; });
+  document.querySelectorAll('#ed-filtre [data-n]').forEach(b => { b.textContent = nb[b.dataset.n]; });
+  if (!$('#ed-prog')) return;
+  const pb = ED.lecture && ED.lecture.problemes.length;
+  const etat = [
+    ED.carte && L.validDT(ED.fin) && (ED.type === 'Libre' || L.validDT(ED.debut_annonce)) ? 'fait' : '',
+    ED.caps.filter(capValable).length ? 'fait' : '',
+    ED.lignes.length ? 'fait' : '',
+    !ED.lignes.length ? '' : nb.verif || pb ? 'alerte' : 'fait',
+    c && !(c.bloquants.length || c.attente.length) ? 'fait' : ED.lignes.length ? 'alerte' : ''
+  ];
+  etat.forEach((e, i) => { const b = $('#ed-pas-' + (i + 1)); if (b) { b.classList.toggle('fait', e === 'fait'); b.classList.toggle('alerte', e === 'alerte'); b.title = ETAPES_ED[i] + (e === 'fait' ? ' : fait' : e === 'alerte' ? ' : à corriger' : ' : à faire'); } });
+  const faits = etat.filter(e => e === 'fait').length, t = $('#ed-prog-t');
+  if (t) t.innerHTML = '<b>' + faits + ' étape' + (faits > 1 ? 's' : '') + ' sur 5</b>' + (nb.verif ? ' · ' + nb.verif + ' ligne' + (nb.verif > 1 ? 's' : '') + ' à vérifier' : '') + (c && c.bloquants.length ? ' · ' + c.bloquants.length + ' critère' + (c.bloquants.length > 1 ? 's' : '') + ' bloquant' + (c.bloquants.length > 1 ? 's' : '') : '');
+  $('#ed-prog').style.setProperty('--avance', (faits * 20) + '%');
+}
+function etapeVisible() {
+  const b = $('#modal-b'), nav = $('#ed-prog'); if (!b || !nav || MODE !== 'editeur') return;
+  const haut = nav.getBoundingClientRect().bottom + 8; let n = 1;
+  for (let i = 1; i <= 5; i++) { const s = $('#ed-e' + i); if (s && s.getBoundingClientRect().top <= haut) n = i; }
+  if (b.scrollTop + b.clientHeight >= b.scrollHeight - 4) n = 5;
+  document.querySelectorAll('.ed-pas').forEach(x => { const on = +x.dataset.e === n; x.classList.toggle('on', on); if (on) x.setAttribute('aria-current', 'step'); else x.removeAttribute('aria-current'); });
+}
+ACTIONS['ed-aller'] = b => {
+  const s = $('#ed-e' + b.dataset.e); if (!s) return;
+  s.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const champ = s.querySelector('input:not([disabled]):not([type=file]),select:not([disabled]),textarea:not([readonly])');
+  if (champ && b.closest('.ed-suiv')) setTimeout(() => champ.focus({ preventScroll: true }), 350);
+};
+ACTIONS['ed-filtre'] = b => {
+  UI.edFiltre = b.dataset.f; const t = $('#ed-table'); if (!t) return;
+  t.className = 'lignes-t f-' + UI.edFiltre;
+  document.querySelectorAll('#ed-filtre .chip-f').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+};
 function editeurHtmlSB() {
   const d = ED.lock ? ' disabled' : '';
   let h = (ED.statut !== 'Brouillon' ? note('Match ' + ED.statut.toLowerCase() + (ED.valide_le ? ' le ' + fDT(ED.valide_le) : '') + (ED.statut === 'Validé' && ED.seuil_pct !== null && ED.seuil_pct !== undefined ? ' (seuil de membres confirmés à la validation : ' + ED.seuil_pct + ' %, gardé même si le réglage change)' : '') + (ED.motif ? '. Motif : ' + esc(ED.motif) : '') + (ED.lock ? '. Pour le modifier, repassez-le en brouillon.' : '.'), ED.statut === 'Validé' ? '' : 'a') : '');
@@ -2397,25 +2452,30 @@ function editeurHtmlSB() {
   if (ED.cr) { const n = id => { const mat = CX.parId[id]; return mat ? mat + ' ' + esc(CX.membres[mat].nom_gamer) : '—'; };
     h += note('<b>Match libre L-' + ED.cr.id + '</b> · début annoncé le ' + dateLoc(ED.cr.debut) + ' · organisateur ' + n(ED.cr.organisateur_id) + ' · HAAVK ' + n(ED.cr.resp_haavk_id) + ' · GTI ' + n(ED.cr.resp_gti_id)
       + '. L’heure de fin doit tomber dans l’heure qui suit le début annoncé ; chaque capture envoyée plus de ' + PARAM.delai_capture_min + ' min après l’heure de fin est rejetée seule à la validation.' + (ED.cr.statut === 'annule' ? ' <b>Créneau annulé.</b>' : '')); }
-  h += '<div class="grid-f"><div><label class="lab" for="e-saison">Saison</label><select id="e-saison"' + d + '>' + optSaisonsSB(ED.saison_id) + '</select></div>'
+  h += '<section class="ed-etape" id="ed-e1">' + (ED.lock ? '' : '<h3 class="ed-h">1. Informations du match</h3>')
+    + '<div class="grid-f"><div><label class="lab" for="e-saison">Saison</label><select id="e-saison"' + d + '>' + optSaisonsSB(ED.saison_id) + '</select></div>'
     + '<div><label class="lab" for="e-carte">Carte</label><select id="e-carte"' + d + '><option value="">Choisir…</option>' + cartesConnues().concat(ED.carte && cartesConnues().indexOf(ED.carte) < 0 ? [ED.carte] : []).concat(['Autre']).map(c => '<option' + (c === ED.carte ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></div>'
     + '<div><label class="lab" for="e-mode">Mode</label><input type="text" id="e-mode" value="' + esc(ED.mode) + '"' + d + '></div>'
     + (ED.type === 'Libre' ? '' : '<div><label class="lab" for="e-debut">Début annoncé (heure de Madagascar' + (ED.jour_id ? ', repris du calendrier' : ', à taper pour un match joué avant le calendrier') + ')</label><input type="datetime-local" id="e-debut" value="' + esc(ED.debut_annonce || '') + '"' + d + '></div>')
     + '<div><label class="lab" for="e-fin">Fin du match (heure lue sur la capture, heure de Madagascar)</label><input type="datetime-local" id="e-fin" value="' + esc(ED.fin) + '"' + d + '></div></div>'
-    + '<label class="lab" for="e-notes">Notes</label><textarea id="e-notes" rows="2"' + d + '>' + esc(ED.notes) + '</textarea>';
-  h += '<h3 style="margin-top:16px">1. Captures</h3><div class="thumbs" id="ed-thumbs"></div>'
-    + (ED.lock ? '' : '<input type="file" id="e-files" accept="image/*" multiple><div class="row-btns"><button class="btn sm" type="button" data-act="ed-envoyer">Envoyer la ou les captures</button></div><p class="dim small" id="ed-info">Au-delà de 8 joueurs par faction, envoyez les deux captures (haut puis bas). L’heure d’envoi est notée par le serveur.</p>');
-  if (!ED.lock) h += '<h3 style="margin-top:16px">2. Lecture par claude.ai</h3><ol class="small"><li>Copiez le texte de consigne.</li><li>Dans claude.ai, nouvelle conversation : joignez la ou les captures, collez la consigne, envoyez.</li><li>Copiez toute la réponse de claude.ai et collez-la ci-dessous.</li></ol>'
+    + '<label class="lab" for="e-notes">Notes</label><textarea id="e-notes" rows="2"' + d + '>' + esc(ED.notes) + '</textarea>' + suivantEtape(2) + '</section>';
+  h += '<section class="ed-etape" id="ed-e2"><h3 class="ed-h">' + (ED.lock ? '' : '2. ') + 'Captures</h3><div class="thumbs" id="ed-thumbs"></div>'
+    + (ED.lock ? '' : '<input type="file" id="e-files" accept="image/*" multiple><div class="row-btns"><button class="btn sm" type="button" data-act="ed-envoyer">Envoyer la ou les captures</button></div><p class="dim small" id="ed-info">Au-delà de 8 joueurs par faction, envoyez les deux captures (haut puis bas). L’heure d’envoi est notée par le serveur.</p>') + suivantEtape(3) + '</section>';
+  if (!ED.lock) h += '<section class="ed-etape" id="ed-e3"><h3 class="ed-h">3. Lecture par claude.ai</h3><ol class="small"><li>Copiez le texte de consigne.</li><li>Dans claude.ai, nouvelle conversation : joignez la ou les captures, collez la consigne, envoyez.</li><li>Copiez toute la réponse de claude.ai et collez-la ci-dessous.</li></ol>'
     + '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="ed-consigne">Copier la consigne pour claude.ai</button></div><textarea id="e-consigne" rows="5" readonly hidden></textarea>'
     + '<label class="lab" for="e-coller">Réponse de claude.ai (ou lignes : faction, pseudo, puis 8 nombres)</label><textarea id="e-coller" rows="5" placeholder="{&quot;carte&quot;: …, &quot;lignes&quot;: […]}"></textarea><div class="row-btns"><button class="btn sm" type="button" data-act="ed-coller">Lire la réponse</button></div>'
-    + htmlLecturesLibre();
-  h += '<h3 style="margin-top:16px">' + (ED.lock ? 'Participants' : '3. Vérifier chaque ligne avec la capture') + '</h3><div class="scroll"><table class="lignes-t" id="ed-table">' + tableLignes(ED.lock) + '</table></div>';
+    + htmlLecturesLibre() + suivantEtape(4) + '</section>';
+  h += '<section class="ed-etape" id="ed-e4"><h3 class="ed-h">' + (ED.lock ? 'Participants' : '4. Joueurs HAAVK et GTI : vérifier chaque ligne avec la capture') + '</h3>'
+    + '<div class="ed-filtre" id="ed-filtre" role="group" aria-label="Afficher les lignes">' + [['tous', 'Toutes'], ['HAAVK', 'HAAVK'], ['GTI', 'GTI'], ['verif', 'À vérifier']].map(f => '<button type="button" class="chip-f' + ((UI.edFiltre || 'tous') === f[0] ? ' on' : '') + '" data-act="ed-filtre" data-f="' + f[0] + '" aria-pressed="' + ((UI.edFiltre || 'tous') === f[0]) + '">' + f[1] + ' <b data-n="' + f[0] + '">0</b></button>').join('') + '</div>'
+    + '<div class="scroll"><table class="lignes-t f-' + (UI.edFiltre || 'tous') + '" id="ed-table">' + tableLignes(ED.lock) + '</table></div>';
   if (!ED.lock) h += '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="ed-ajout-ligne">Ajouter une ligne</button><button class="btn sm ghost" type="button" data-act="ed-vider">Effacer toutes les lignes</button></div>';
+  h += suivantEtape(5) + '</section>';
   if (ED.reg.length) h += '<h3 style="margin-top:16px">Registre</h3><ul class="taches">' + ED.reg.map(r => '<li><span>' + esc(TYPES_REG[r.type] || r.type) + (r.detail ? ' : ' + esc(r.detail) : '') + '</span><span class="dim small nowrap">' + dateLoc(r.date) + '</span></li>').join('') + '</ul>';
   // Critères et motif tout en bas de la fenêtre (demande de Katana du 22/11/2026 : le cadre collé cachait le tableau).
-  h += '<h3 style="margin-top:16px">' + (ED.lock ? 'Critères du match' : '4. Critères du match') + '</h3><div class="ctrl-box" id="ed-ctrl" aria-live="polite"></div>';
-  h += '<label class="lab" for="e-motif">Motif (obligatoire pour mettre en attente, refuser, annuler ou repasser en brouillon)</label><textarea id="e-motif" rows="2"></textarea><div id="ed-err" class="err" role="alert"></div>';
-  return h;
+  h += '<section class="ed-etape" id="ed-e5"><h3 class="ed-h">' + (ED.lock ? 'Critères du match' : '5. Corriger les erreurs et valider') + '</h3><div class="ctrl-box" id="ed-ctrl" aria-live="polite"></div>';
+  h += '<label class="lab" for="e-motif">Motif (obligatoire pour mettre en attente, refuser, annuler ou repasser en brouillon)</label><textarea id="e-motif" rows="2"></textarea><div id="ed-err" class="err" role="alert"></div>'
+    + (ED.lock ? '' : '<p class="dim small ed-fin">Quand tout est vert, touchez « Valider le match » en bas de la fenêtre.</p>') + '</section>';
+  return (ED.lock ? '' : barreEtapes()) + h;
 }
 async function afficherCaptures() {
   const z = $('#ed-thumbs'); if (!z || !ED) return;
