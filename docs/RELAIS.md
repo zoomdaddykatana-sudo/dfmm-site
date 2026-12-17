@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex. Bulles compactes aux couleurs des photos de profil dans les discussions. <br>
+**À savoir pour Claude Code** — Le gabarit diMsg reprend GROUPES_PHOTOS et regroupe le nom, le badge et l’heure dans .di-auteur. <br>
+**À faire** — Relire, tester et fusionner, puis vérifier la version du cache à la reprise du briefing nº 175. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex. Les 13 phases TFH gardent leurs zones, avec dix objets à poser et orienter à la main. <br>
 **À savoir pour Claude Code** — Le traceur et la salle écartent les anciens repères importés et gardent les poses `pose_*` avec leur angle `r`. <br>
 **À faire** — Relire, tester et fusionner `codex/briefing-objets-manuels`. <br>
