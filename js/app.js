@@ -4264,8 +4264,11 @@ function tableauDeBord() {
   af.sort((a, b) => (b[4] ? 1 : 0) - (a[4] ? 1 : 0));   // ce qui attend une action d’abord, l’ordre d’urgence ensuite
   const rien = af.every(x => !x[4]);
   let h = '<div class="adm-bord"><div class="adm-bord-g">' + htmlAlertesAdmin();
-  h += '<h2 class="adm-titre-sec rouge">À FAIRE MAINTENANT</h2>' + (rien ? '<p class="mute small adm-rien">Rien n’attend ton action pour le moment.</p>' : '')
-    + '<div class="adm-liste">' + af.map(x => ligneAdm('#admin-' + x[0], x[1], x[2], x[3], x[4], true)).join('') + '</div>';
+  const liste = lignes => '<div class="adm-liste">' + lignes.map(x => ligneAdm('#admin-' + x[0], x[1], x[2], x[3], x[4], true)).join('') + '</div>';
+  h += '<section class="adm-actions"><h2 class="adm-titre-sec">À FAIRE MAINTENANT</h2>'
+    + (rien ? '<p class="adm-rien">Rien n’attend ton action pour le moment.</p>' : liste(af.filter(x => x[4]))) + '</section>';
+  const aJour = af.filter(x => !x[4]);
+  if (aJour.length) h += '<section class="adm-a-jour"><h2 class="adm-titre-sec">À JOUR</h2>' + liste(aJour) + '</section>';
   h += '<h2 class="adm-titre-sec adm-tel">RUBRIQUES</h2><div class="adm-rubs">' + ADM_GRP.map(g => { const n = totalGrp(g); return '<a class="adm-rub" href="#admin-r-' + g.k + '">' + icoAdm(g.ico, 26) + '<b>' + esc(g.t) + '</b><small>' + g.tabs.length + ' onglets</small>' + (n ? '<span class="cpt">' + n + '</span>' : '') + '</a>'; }).join('') + '</div>';
   h += '<section class="cm-carte adm-pc" id="adm-semaine-c"><header><h2>Cette semaine</h2><a class="cm-lien" href="#admin-calendrier">Calendrier</a></header><div id="adm-semaine">' + htmlSemaineAdmin() + '</div></section>';
   h += '</div><div class="adm-bord-d">';

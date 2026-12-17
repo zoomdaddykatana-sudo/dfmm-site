@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex. Le tableau de bord sépare les tâches à traiter des rubriques à jour. <br>
+**À savoir pour Claude Code** — La présentation reprend les compteurs et l’ordre de priorité existants, les alertes restent en tête. <br>
+**À faire** — Après la fusion de la PR 183, reprendre codex/admin-priorites sur main en conservant les deux relais et le cache dfmm-admin-priorites-1. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex. Bulles compactes aux couleurs des photos de profil dans les discussions. <br>
 **À savoir pour Claude Code** — Le gabarit diMsg reprend GROUPES_PHOTOS et regroupe le nom, le badge et l’heure dans .di-auteur. <br>
 **À faire** — Relire, tester et fusionner, puis vérifier la version du cache à la reprise du briefing nº 175. <br>
