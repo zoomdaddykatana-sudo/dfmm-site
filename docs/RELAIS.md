@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex. Dans Système et Paramètres, chaque carte est cliquable et les cartes décochées portent la mention « Indisponible ». <br>
+**À savoir pour Claude Code** — Le formulaire partagé conserve #cartes-dispo, les cases data-carte, #cd-resume et #cd-motif. <br>
+**À faire** — Relire, tester et fusionner puis vérifier le cache dfmm-admin-cartes-1. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex. Administration → Système → Sauvegarde sépare le téléchargement et le stockage des images avec une jauge et le détail par dossier. <br>
 **À savoir pour Claude Code** — Les boutons sv2-json et st-orphelins ainsi que la confirmation de suppression restent inchangés. <br>
 **À faire** — Vérifier après fusion la publication du cache dfmm-admin-sauvegarde-1. <br>
