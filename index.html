@@ -989,11 +989,16 @@ a.act-carte:hover{border-color:var(--green2)}
 .cm-photo,.photos span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:12px;padding:6px;background:#111921;color:white;font-size:12px;cursor:pointer;text-align:center;overflow-wrap:anywhere}
 .cm-photo{width:78px;min-height:72px}
 .photo-profil{background:#111921;border-radius:50%;object-fit:contain}
-.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.photos-titre{display:flex;align-items:center;gap:8px;font-size:15px;margin:18px 0 8px}
+.photos-titre i{width:12px;height:12px;border-radius:50%}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+.photos input:disabled+span{opacity:.6;cursor:not-allowed}
+.photos input:disabled+span:after{content:"Réservé";font-weight:bold}
+#photo-valider:disabled{opacity:.5;cursor:not-allowed}
 .photos label{position:relative}
 .photos span{height:100%;min-height:84px}
 .photos input{position:absolute;opacity:0;width:1px;height:1px}
-.photos input:checked+span,.cm-photo:hover,.photos label:hover span{border-color:#E53935}
+.photos input:checked+span,.cm-photo:hover,.photos label:hover input:enabled+span{border-color:#E53935}
 .photos input:checked+span{box-shadow:inset 0 0 0 1px #E53935}
 .photos input:checked+span:before{content:"✓";position:absolute;top:3px;right:6px}
 .photos input:focus-visible+span{outline:2px solid white;outline-offset:2px}

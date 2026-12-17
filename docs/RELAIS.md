@@ -14,8 +14,8 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
-**Fait** — 17/12/2026, Codex. Choix parmi 29 photos dans Mon compte et affichage dans les discussions. <br>
-**À savoir pour Claude Code** — Migration 0050 déjà appliquée et testée dans Supabase avec l’accord de Katana, sans nouvelle table. <br>
+**Fait** — 17/12/2026, Codex. PR 177, galerie par couleur, remplacement sans retrait et Commandant réservé aux membres nommés. <br>
+**À savoir pour Claude Code** — Migrations 0050 et 0051 appliquées et testées dans Supabase, le retrait du rôle remplace Commandant par Polyvalent. <br>
 **À faire** — Relire les changements, tester et fusionner la PR. <br>
 **Questions pour Katana** — Aucune.
 

@@ -98,7 +98,7 @@ srv.listen(PORT, async () => {
       await connecter(p, true);
       const s = await stock(p); if (!s.local || s.onglet || s.souvenir || s.email !== 'joueur@test.invalid') throw new Error(JSON.stringify(s));
     });
-    await etape('Photo de profil : 29 images, choix, retrait et largeur de la galerie', async () => {
+    await etape('Photo de profil : 29 images, choix, remplacement et largeur de la galerie', async () => {
       const taille = p.viewportSize();
       await p.evaluate(() => {
         window.FAUX_RPC = { choisir_photo_profil: ({p_photo}) => { window.FAUSSE_BASE.membres[0].photo_profil = p_photo; } };
@@ -106,6 +106,11 @@ srv.listen(PORT, async () => {
       for (const width of [320, 380, 1280]) {
         await p.setViewportSize({ width, height: 800 });
         await p.click('.cm-photo');
+        await p.waitForSelector('.photos');
+        if (!await p.isDisabled('#photo-valider') || await p.locator('.photos input[value=""]').count()) throw new Error('choix vide');
+        if (!await p.isDisabled('.photos input[value="commandant"]') || await p.locator('.photos input:enabled').count() !== 28) throw new Error('réservation');
+        const titres = await p.locator('.photos-titre').allTextContents();
+        if (titres.join() !== 'Rouge,Jaune,Vert,Bleu,Polyvalent,Gris,Commandant') throw new Error('ordre');
         const images = p.locator('.photos img');
         if (await images.count() !== 29) throw new Error('galerie incomplète');
         await images.evaluateAll(l => Promise.all(l.map(i => i.decode())));
@@ -116,11 +121,18 @@ srv.listen(PORT, async () => {
         await p.click('#modal-f button:last-child');
         await p.waitForSelector('.cm-photo img[src$="luna.svg"]');
         await p.click('.cm-photo');
-        await p.click('.photos input[value=""] + span');
+        await p.click('.photos input[value="nox"] + span');
         await p.click('#modal-f button:last-child');
-        await p.waitForSelector('.cm-photo img', { state: 'detached' });
+        await p.waitForSelector('.cm-photo img[src$="nox.svg"]');
       }
       await p.setViewportSize(taille);
+    });
+    await etape('Photo Commandant accessible après nomination', async () => {
+      await p.evaluate(() => { window.FAUX_RPC.photo_commandant_autorisee = () => true; });
+      await p.click('.cm-photo');
+      await p.click('.photos input[value="commandant"] + span');
+      await p.click('#photo-valider');
+      await p.waitForSelector('.cm-photo img[src$="commandant.svg"]');
     });
     await etape('Mon compte : bouton « Se déconnecter » tout en bas, visible et rouge', async () => {
       const d = await p.evaluate(() => { const bt = document.querySelector('.cm-deco'), z = document.querySelector('#mon-dossier'); const cs = getComputedStyle(bt);

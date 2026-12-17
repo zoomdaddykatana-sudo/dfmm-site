@@ -1211,25 +1211,53 @@ function imageProfil(code, taille) {
 function boutonPhoto(m) {
   return imageProfil(m.photo_profil, 56) + (m.photo_profil ? 'Modifier' : 'Choisir une photo');
 }
-ACTIONS['ma-photo'] = bouton => {
+const GROUPES_PHOTOS = [
+  ['Rouge', '#FF5058', ['d-wolf', 'vyron', 'nox', 'tempest', 'martelo', 'assaut']],
+  ['Jaune', '#FFD039', ['shepherd', 'uluru', 'sineva', 'gizmo', 'n-two', 'ingenieur', 'mecano']],
+  ['Vert', '#34DE90', ['rover', 'stinger', 'toxik', 'vlinder', 'soutien']],
+  ['Bleu', '#49ABFF', ['luna', 'hackclaw', 'raptor', 'morse', 'sniper', 'reconnaissance']],
+  ['Polyvalent', 'linear-gradient(90deg,#FF5058,#FFD039,#34DE90,#49ABFF)', ['polyvalent']],
+  ['Gris', '#ADB8C6', ['conducteur', 'infiltration', 'destructeur-de-vehicules']],
+  ['Commandant', '#E0AF54', ['commandant']]
+];
+ACTIONS['photo-demande'] = () => { fermerModal(); location.hash = '#compte-messages'; };
+ACTIONS['ma-photo'] = async bouton => {
   const m = DOS.m;
-  const choix = (code, nom) => '<label><input type="radio" name="ma-photo" value="' + code + '"' +
-    ((m.photo_profil || '') === code ? ' checked' : '') + '><span>' + imageProfil(code, 44) + esc(nom) + '</span></label>';
-  modal('Photo de profil', '<p class="mute">Ta photo apparaîtra à côté de tes messages dans les discussions.</p>' +
-    '<div class="photos" role="radiogroup" aria-label="Photo de profil">' + choix('', 'Sans photo') +
-    Array.from(PHOTOS, ([code, nom]) => choix(code, nom)).join('') + '</div>', [
+  bouton.disabled = true;
+  const { data, error } = await SB.rpc('photo_commandant_autorisee');
+  bouton.disabled = false;
+  if (!bouton.isConnected || DOS?.m !== m) return;
+  const autorise = !error && data === true;
+  const choix = code => '<label><input type="radio" name="ma-photo" value="' + code + '"' +
+    (code === 'commandant' && !autorise ? ' disabled' : m.photo_profil === code ? ' checked' : '') +
+    '><span>' + imageProfil(code, 44) + esc(PHOTOS.get(code)) + '</span></label>';
+  const groupes = GROUPES_PHOTOS.map(([titre, couleur, codes]) =>
+    '<h3 class="photos-titre"><i style="background:' + couleur + '"></i>' + titre + '</h3>' +
+    '<div class="photos">' + codes.map(choix).join('') + '</div>').join('');
+  const reserve = autorise ? '' : '<p class="mute small">' +
+    (error ? 'Autorisation impossible à vérifier. Réessaie plus tard.' :
+      'Cette photo est réservée aux commandants nommés par l’administration.' +
+      (ADMIN ? '' : ' <button type="button" class="btn ghost sm" data-act="photo-demande">Écrire à Katana</button>')) + '</p>';
+  modal('Photo de profil', '<p class="mute">Ta photo apparaît dans les discussions. Une fois choisie, tu peux la remplacer à tout moment.</p>' +
+    '<div role="radiogroup" aria-label="Photo de profil" aria-required="true">' + groupes + '</div>' + reserve, [
     { label: 'Annuler', cls: 'ghost' },
-    { label: 'Enregistrer', onClick: async el => {
-      const code = $('#modal-b input[name="ma-photo"]:checked').value || null;
-      if (code === m.photo_profil) return true;
+    { label: 'Enregistrer', id: 'photo-valider', onClick: async el => {
+      const code = $('#modal-b input[name="ma-photo"]:checked')?.value;
+      if (!code || !PHOTOS.has(code)) return false;
       const { error } = await SB.rpc('choisir_photo_profil', { p_photo: code });
-      if (error) { toast('Photo non enregistrée. Réessaie.', true); return false; }
+      if (error) {
+        toast(error.code === '42501' ? 'Photo réservée aux commandants.' : 'Photo non enregistrée. Réessaie.', true);
+        return false;
+      }
       m.photo_profil = code;
       bouton.innerHTML = boutonPhoto(m);
-      toast(code ? 'Photo enregistrée.' : 'Photo retirée.');
+      toast('Photo enregistrée.');
       return el.isConnected;
     } }
   ]);
+  const valider = $('#photo-valider');
+  valider.disabled = true;
+  $('#modal-b [role="radiogroup"]').onchange = e => { valider.disabled = e.target.value === m.photo_profil; };
 };
 
 function htmlMonDossier(m) {

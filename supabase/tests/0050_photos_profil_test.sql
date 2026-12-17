@@ -24,8 +24,7 @@ begin
   perform set_config('request.jwt.claim.sub',b::text,true);
   assert public.discussions_lire('general',msg-1)->'messages'->0->>'photo_profil'='luna';
   perform set_config('request.jwt.claim.sub',a::text,true);
-  perform public.choisir_photo_profil(null);
-  assert (select photo_profil is null from public.membres where id=auteur);
+  -- Depuis 0051, le joueur remplace sa photo sans pouvoir la retirer.
   perform public.choisir_photo_profil('nox');
   update public.membres set donnees_effacees=true where id=auteur;
   assert (select photo_profil is null from public.membres where id=auteur);
