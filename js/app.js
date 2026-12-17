@@ -4334,10 +4334,16 @@ const TEXTES_ALERTES = {
 function htmlAlertesAdmin() {
   const l = (ADM.alertes || []).filter(x => TEXTES_ALERTES[x.type]);
   if (!l.length) return '';
-  return '<section class="panel adm-alertes" id="adm-alertes"><h2 class="adm-titre-sec rouge">ALERTES</h2>'
-    + l.map(x => { const t = TEXTES_ALERTES[x.type]; return '<p><a href="' + t[2] + '"><b>' + esc(t[0]) + '</b></a>' + (x.nombre > 1 ? ' (' + x.nombre + ' fois)' : '')
-      + ' · dernière fois ' + esc(dateLoc(x.dernier_le)) + '<br><span class="small">' + esc(t[1]) + '</span></p>'; }).join('')
-    + '<button class="btn sm" type="button" data-act="alertes-vues">J’ai vu</button></section>';
+  return '<section class="adm-alertes" id="adm-alertes"><h2 class="adm-titre-sec rouge">ALERTES</h2>'
+    + l.map(x => {
+      const t = TEXTES_ALERTES[x.type];
+      return '<a class="adm-alerte" href="' + t[2] + '"><strong>' + esc(t[0])
+        + (x.nombre > 1 ? ' <span>(' + x.nombre + ' fois)</span>' : '') + '</strong>'
+        + '<small>Dernière alerte le ' + esc(dateLoc(x.dernier_le)) + '</small>'
+        + '<span>' + esc(t[1]) + '</span></a>';
+    }).join('')
+    + '<div class="adm-alertes-fin"><span>Marquer toutes les alertes comme vues</span>'
+    + '<button class="btn sm" type="button" data-act="alertes-vues">J’ai vu</button></div></section>';
 }
 // « Cette semaine » (ordinateur) : matchs de Katana et matchs libres des 7 prochains jours, lus par la même fonction que la page Événements.
 let ADM_SEM = null, ADM_SEM_T = 0;
