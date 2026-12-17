@@ -669,7 +669,7 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 .eq-li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
 .eq-li .small{text-align:right}
 .eq-mb-liste{margin-top:6px;border:1px solid var(--line);background:var(--bg2)}
-.eq-mb{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:6px 12px;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .15s}
+.eq-mb{overflow-wrap:anywhere;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:6px 12px;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .15s}
 .eq-mb:last-child{border-bottom:0}
 .eq-mb:hover,.eq-mb:focus-visible{background:var(--redbg)}
 .eq-mb:disabled{cursor:default;opacity:.6;background:transparent}
@@ -2457,7 +2457,7 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
   <div class="cherche-c">
     <div class="cherche-h">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-      <input type="text" id="cherche-q" placeholder="Où veux-tu aller ? (ex. : cal, annuler match)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Rechercher une page ou une action" aria-controls="cherche-res">
+      <input type="text" id="cherche-q" placeholder="Page, joueur classé, pseudo, matricule…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Rechercher une page, une action ou un joueur classé" aria-controls="cherche-res">
       <button type="button" class="cherche-x" data-act="cherche-fermer" aria-label="Fermer">×</button>
     </div>
     <div id="cherche-res" class="cherche-res" role="listbox" aria-label="Résultats"></div>

@@ -22,6 +22,10 @@ for (let i = 1; i <= 8; i++) {
   base.membres.push({ id: i, matricule: i, nom_gamer: 'Faux ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' });
   base.comptes_jeu.push({ id: 10 + i, membre_id: i, uid: '99' + i, pseudo: (i === 1 ? 'PKL¬Un' : 'Joueur' + i), statut: 'actif' });
 }
+PARAMS.matchs_libres_ouverts.valeur = true;
+base.membres[0].user_id = 'admin-faux';
+base.publications.push({ id: 1, type: 'provisoire', numero: 1, publie_le: '2026-12-06T18:00:00Z', coupure: '2026-12-06T17:00:00Z',
+  contenu: { categories: [{ kind: 'BEST', lignes: [{ mat: 'DFMM-123', nom: 'Faux test', pseudos: ['Essai_étoile'] }] }] } });
 base.membres.push({ id: 9, matricule: null, nom_gamer: 'Faux 9', statut: 'en_attente' }, { id: 10, matricule: null, nom_gamer: 'Faux 10', statut: 'precisions' });   // 2 inscriptions à vérifier
 base.messages.push({ id: 900, membre_id: 2, de_katana: false, texte: 'Bonjour Katana', publication_id: null, cree_le: '2026-12-05T10:00:00Z', lu_le: null });
 base.contributions.push({ id: 6000, numero: 1, saison_id: 1, montant_declare: 1000, statut: 'declaree', hors_lots: false, anonyme: true, declare_le: '2026-12-05T08:00:00Z' });
@@ -139,6 +143,43 @@ srv.listen(PORT, async () => {
     });
     await c.close();
 
+    ({ c, p } = await fenetre(TELEPHONE, 'admin'));
+    await p.goto(URL0 + '#accueil');
+    await p.waitForTimeout(1200);
+    await etape('Chef de clan par lettre, pseudo, nom et matricule sur trois largeurs', async () => {
+      await p.evaluate(() => { window.FAUX_RPC = { mes_clans: () => [] }; location.hash = '#compte-clans'; });
+      await p.click('[data-act="clan"][data-action="creer"]', { timeout: 6000 });
+      for (const width of [320, 380, 1280]) {
+        await p.setViewportSize({ width, height: 800 });
+        for (const q of ['j', 'jouéur2', 'Faux 2', 'DFMM-2']) {
+          await p.fill('#clan-chef', q);
+          await p.locator('#clan-chef-liste button').filter({ hasText: 'DFMM-2' }).first().waitFor({ timeout: 4000 });
+          if (await p.evaluate(() => [document.documentElement, document.querySelector('#modal-b')].some(e => e.scrollWidth > e.clientWidth + 1))) throw new Error('Débordement à ' + width);
+        }
+        if (width !== 320) await cap(p, 'chef-' + width);
+        await p.click('#clan-chef-liste button');
+        if ((await p.inputValue('#clan-chef')) !== 'DFMM-2') throw new Error('Matricule incorrect');
+        await p.fill('#clan-chef', 'inconnu');
+        if (await p.locator('#clan-chef-liste button').count()) throw new Error('Ancien choix conservé');
+      }
+    });
+    await c.close();
+
+    ({ c, p } = await fenetre(TELEPHONE, 'membre'));
+    await p.addInitScript(() => localStorage.setItem('faux-membre', '1'));
+    await p.goto(URL0 + '#compte');
+    await etape('Match libre côté membre : pseudo publié, nom visible et choix explicite', async () => {
+      await p.click('#mes-matchs-libres details[data-brouillon="match-libre"] summary', { timeout: 6000 });
+      for (const [texte, mat] of [['etoile', '123'], ['faux 4', '4']]) {
+        await p.fill('#ml-g', texte);
+        await p.click('#ml-g-liste button', { timeout: 3000 });
+        if (await p.inputValue('#ml-g') !== 'DFMM-' + mat) throw new Error('Mauvais responsable');
+      }
+      await p.fill('#ml-g', 'Joueur8');
+      if (await p.locator('#ml-g-liste button').count()) throw new Error('Membre non publié proposé');
+    });
+    await c.close();
+
     // ---------- Téléphone, visiteur : pas de pages d’administration ----------
     ({ c, p } = await fenetre(TELEPHONE, 'visiteur'));
     await p.goto(URL0 + '#classements'); await p.waitForTimeout(1200);
@@ -152,6 +193,14 @@ srv.listen(PORT, async () => {
       const i = await ecrire(p, 'inscri'); if (i[0] !== 'S’inscrire') throw new Error(i.join(' | '));
     });
     await cap(p, '08-visiteur-telephone');
+    await etape('Visiteur : retrouver un joueur publié par son pseudo', async () => {
+      await p.keyboard.press('Escape');
+      await p.click('#top-cherche');
+      const r = await ecrire(p, 'essai etoile');
+      if (!r.includes('Faux test · DFMM-123')) throw new Error(r.join());
+      await p.click('#cherche-res button:has-text("DFMM-123")');
+      if (await p.inputValue('#mat-copie') !== 'DFMM-123') throw new Error('Mauvais matricule');
+    });
     await c.close();
     await etape('Aucune erreur JavaScript', async () => { if (erreurs.length) throw new Error(erreurs.join(' | ')); });
   } catch (e) { echecs++; console.log('ARRÊT : ' + e.message); }
