@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex. Administration → Système → Paramètres présente chaque réglage en carte sur téléphone et en ligne sur ordinateur. <br>
+**À savoir pour Claude Code** — Les lignes tr restent en place pour la recherche, chaque libellé est lié à son champ. <br>
+**À faire** — Relire, tester et fusionner la branche codex/admin-reglages. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex. Bulles compactes aux couleurs des photos de profil dans les discussions. <br>
 **À savoir pour Claude Code** — Le gabarit diMsg reprend GROUPES_PHOTOS et regroupe le nom, le badge et l’heure dans .di-auteur. <br>
 **À faire** — Relire, tester et fusionner, puis vérifier la version du cache à la reprise du briefing nº 175. <br>

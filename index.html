@@ -234,6 +234,33 @@ input[type=radio]{accent-color:var(--green);width:18px;height:18px}
 .err{color:#FF8A86;font-size:14px;margin-top:4px}
 .msg-out{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;min-height:220px}
 
+/* Administration · Paramètres. Garder les lignes pour la recherche rapide. */
+.adm-params{container-type:inline-size;margin:22px 0;overflow-wrap:anywhere}
+.adm-params>h3{border-left:3px solid var(--red);padding-left:9px;margin:0 0 10px}
+.adm-params>table,.adm-params>table>tbody{display:block}
+.adm-params>table>tbody>tr{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px;
+  margin-bottom:8px;padding:12px;border:1px solid var(--line2);border-radius:12px;
+  background:linear-gradient(120deg,var(--panel2),var(--panel));
+}
+.adm-params>table>tbody>tr:focus-within{border-color:var(--control)}
+.adm-params>table>tbody>tr>td{min-width:0;padding:0;border:0}
+.adm-params>table>tbody>tr>td:first-child{grid-column:1/-1}
+.adm-params td>label[for^="p-"]{font-weight:600;cursor:pointer}
+.adm-params .btn.sm{min-height:44px}
+.adm-params .cartes-dispo summary .btn{margin-left:auto}
+.adm-params .cd-table{table-layout:fixed}
+.adm-params .cd-table th:last-child{width:105px}
+#param-hist{overflow-wrap:anywhere}
+#param-hist .taches li{gap:4px 12px}
+@container (max-width:340px){
+  .adm-params td:has(>input[type=text],>input[type=time]),.adm-params td:has(>input[type=text],>input[type=time])+td{grid-column:1/-1}
+  .adm-params button{width:100%}
+}
+@container (min-width:620px){
+  .adm-params>table>tbody>tr{grid-template-columns:minmax(0,1fr) minmax(0,40%) auto;gap:16px;padding:10px 16px}
+  .adm-params>table>tbody>tr>td:first-child:not([colspan]){grid-column:auto}
+}
 /* Administration */
 .adm-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px;scrollbar-width:thin}
 .adm-tabs a{flex:none;text-decoration:none;color:var(--mute);border:1px solid var(--line2);padding:7px 12px;font-size:14px;font-weight:600}

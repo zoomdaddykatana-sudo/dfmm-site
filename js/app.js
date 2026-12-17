@@ -868,7 +868,16 @@ TAB.parametres = {
   body: () => {
     if (!PARAMS.length) return note('Paramètres introuvables : la migration 0001 n’a pas encore été exécutée dans Supabase.', 'r');
     const sections = PARAMS.map(p => p.section).filter((x, i, a) => a.indexOf(x) === i);
-    return note('Chaque changement s’applique tout de suite et reste dans l’historique.') + (PARAMS.some(p => p.cle === 'cartes_indisponibles') ? '' : note('Cartes disponibles : la migration 0030 n’a pas encore été exécutée dans Supabase.', 'a')) + sections.map(sec => '<div class="panel"><h3>' + esc(sec) + '</h3><div class="scroll"><table><tbody>' + PARAMS.filter(p => p.section === sec && p.cle !== 'cartes_indisponibles_motif').map(p => p.cle === 'cartes_indisponibles' ? ligneCartes() : '<tr><td>' + esc(p.libelle) + '</td><td style="min-width:140px">' + champParam(p) + '</td><td><button class="btn sm" type="button" data-act="param-enregistrer" data-k="' + esc(p.cle) + '">Enregistrer</button></td></tr>').join('') + '</tbody></table></div></div>').join('') + '<div class="panel"><h3>Derniers changements</h3><div id="param-hist" class="mute small">Chargement…</div></div>';
+    return note('Chaque changement s’applique tout de suite et reste dans l’historique.') + (PARAMS.some(p => p.cle === 'cartes_indisponibles') ? '' : note('Cartes disponibles : la migration 0030 n’a pas encore été exécutée dans Supabase.', 'a'))
+      + sections.map(sec => '<section class="adm-params"><h3>' + esc(sec) + '</h3>'
+        + '<table role="presentation"><tbody>' + PARAMS.filter(p => p.section === sec && p.cle !== 'cartes_indisponibles_motif').map(p =>
+          p.cle === 'cartes_indisponibles' ? ligneCartes() :
+            '<tr><td><label for="p-' + esc(p.cle) + '">' + esc(p.libelle) + '</label></td>'
+            + '<td>' + champParam(p) + '</td>'
+            + '<td><button class="btn sm" type="button" data-act="param-enregistrer" data-k="' + esc(p.cle)
+            + '" aria-label="Enregistrer — ' + esc(p.libelle) + '">Enregistrer</button></td></tr>'
+        ).join('') + '</tbody></table></section>').join('')
+      + '<div class="panel"><h3>Derniers changements</h3><div id="param-hist" class="mute small">Chargement…</div></div>';
   }
 };
 // Cartes disponibles (migration 0030) : une ligne « Cartes disponibles » dans la section Matchs, avec un bouton
