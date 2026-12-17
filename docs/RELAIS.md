@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Claude Code (reprise après l’arrêt de Codex, aucune branche laissée). Administration → Joueurs → Demandes : compteur en tête, chaque demande en carte avec « Ce que demande le membre » puis « Décision pour … », effacement séparé de l’autre décision, historique lisible sur téléphone. <br>
+**À savoir pour Codex** — Les cartes reprennent `.ins-dossier` et `.ins-decision` (CSS des inscriptions) avec `.dem-dossier` ; identifiants `dd-`, `dm-`, `de-`, `dp-`, `ef-`, `dcap-` et actions `dem-decider`, `dem-effacer` inchangés. Nouvel essai « Demandes » dans `administration.e2e.js`. Cache `dfmm-admin-demandes-1`. <br>
+**À faire** — Onglets de l’Administration pas encore retouchés : Disponibilités, Accès, Calendrier, Créneaux, Matchs, Litiges, Sanctions, Classements, Statistiques, Titres et lots, Cagnotte, Messages, Actualités, Saison. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex. Dans Administration, « Les autres rubriques » permet d’ouvrir directement chaque onglet. <br>
 **À savoir pour Claude Code** — Dans pageRubrique, les titres gardent leurs liens et les raccourcis reprennent les onglets de chaque groupe. <br>
 **À faire** — Relire, tester et fusionner puis vérifier le cache dfmm-admin-rubriques-1. <br>

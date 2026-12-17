@@ -1423,8 +1423,9 @@ async function chargerDemandes() {
   if (a.error || b.error) { z.innerHTML = note('Lecture impossible : ' + esc((a.error || b.error).message), 'r'); return; }
   DEMS = a.data || [];
   const faites = b.data || [];
-  z.innerHTML = (DEMS.length ? DEMS.map(carteDemande).join('') : note('Aucune demande en attente.'))
-    + (faites.length ? '<div class="panel"><h3>Demandes traitées récemment</h3><div class="scroll"><table><thead><tr><th>Demande</th><th>Membre</th><th>État</th><th>Décidée le</th><th>Motif</th></tr></thead><tbody>' + faites.map(d => '<tr><td>' + esc(TYPES_DEM[d.type] || d.type) + '</td><td class="nowrap">' + matTxt(d.membres && d.membres.matricule) + '</td><td>' + badgeStatut(STATUTS_DEM[d.statut]) + '</td><td class="nowrap small">' + dateLoc(d.decide_le) + '</td><td class="small">' + esc(d.motif_decision || '') + '</td></tr>').join('') + '</tbody></table></div></div>' : '');
+  z.innerHTML = (DEMS.length ? '<p class="dem-compte" role="status"><b>' + DEMS.length + '</b> demande' + (DEMS.length > 1 ? 's' : '') + ' en cours' + (DEMS.some(d => d.statut === 'precisions') ? ', dont ' + DEMS.filter(d => d.statut === 'precisions').length + ' en attente de précisions' : '') + ', de la plus ancienne à la plus récente.</p>' : note('Aucune demande en attente.'))
+    + DEMS.map(carteDemande).join('')
+    + (faites.length ? '<div class="panel dem-faites"><h3>Demandes traitées récemment</h3><div class="scroll"><table><thead><tr><th>Demande</th><th>Membre</th><th>État</th><th>Décidée le</th><th>Motif</th></tr></thead><tbody>' + faites.map(d => '<tr><td><b>' + esc(TYPES_DEM[d.type] || d.type) + '</b></td><td class="nowrap" data-l="Membre">' + matTxt(d.membres && d.membres.matricule) + '</td><td>' + badgeStatut(STATUTS_DEM[d.statut]) + '</td><td class="nowrap small" data-l="Décidée le">' + dateLoc(d.decide_le) + '</td><td class="small"' + (d.motif_decision ? ' data-l="Motif"' : '') + '>' + esc(d.motif_decision || '') + '</td></tr>').join('') + '</tbody></table></div></div>' : '');
   for (const d of DEMS) {
     if (!d.details || !d.details.capture) continue;
     const { data } = await SB.storage.from('profils').createSignedUrl(d.details.capture, 600);
@@ -1441,14 +1442,16 @@ function carteDemande(d) {
   else if (d.type === 'pseudo') det = [['Compte', 'UID ' + esc(x.uid)], ['Pseudo déclaré', esc(x.pseudo_declare)], ['Pseudo lu par volsever', x.pseudo_volsever ? esc(x.pseudo_volsever) + ' (déjà appliqué)' : '—'], ['Raison', esc(x.raison || '')], ['Pseudo actuel', esc((cpts.find(c => String(c.id) === String(x.compte_id)) || {}).pseudo || '—')]];
   else if (d.type === 'effacement') return carteEffacement(d);
   else det = Object.keys(x).map(k => [k, esc(typeof x[k] === 'object' ? JSON.stringify(x[k]) : x[k])]);
-  return '<div class="card-l"><div class="t"><div><b>' + esc(TYPES_DEM[d.type] || d.type) + '</b> · ' + matTxt(m.matricule) + ' ' + esc(m.nom_gamer || '') + '<div class="small dim">déposée le ' + dateLoc(d.cree_le) + '</div></div>' + badgeStatut(STATUTS_DEM[d.statut]) + '</div>'
+  const nom = esc(m.nom_gamer || matTxt(m.matricule));
+  return '<article class="card-l ins-dossier dem-dossier"><header class="t"><div><h2>' + esc(TYPES_DEM[d.type] || d.type) + '</h2><div class="small dim">' + matTxt(m.matricule) + ' ' + esc(m.nom_gamer || '') + ' · déposée le ' + dateLoc(d.cree_le) + '</div></div>' + badgeStatut(STATUTS_DEM[d.statut]) + '</header>'
     + (d.statut === 'precisions' ? note('Précisions demandées : ' + esc(d.motif_decision || ''), 'a') : '')
-    + '<dl class="kv">' + det.map(([k, val]) => '<dt>' + k + '</dt><dd>' + val + '</dd>').join('') + '</dl>'
-    + (x.capture ? '<div class="thumbs"><a hidden target="_blank" rel="noopener"><img id="dcap-' + id + '" alt="Capture du profil du nouveau compte" style="width:220px;height:auto;max-height:none"></a></div>' : '')
+    + '<section><h3>Ce que demande le membre</h3><dl class="kv">' + det.map(([k, val]) => '<dt>' + k + '</dt><dd>' + val + '</dd>').join('') + '</dl>'
+    + (x.capture ? '<div class="thumbs"><a hidden target="_blank" rel="noopener"><img id="dcap-' + id + '" alt="Capture du profil du nouveau compte" style="width:220px;height:auto;max-height:none"></a></div>' : '') + '</section>'
+    + '<section class="ins-decision"><h3 id="ddec-' + id + '">Décision pour ' + nom + '</h3>'
     + (d.type === 'pseudo' ? '<label class="lab" for="dp-' + id + '">Pseudo vérifié (si vous acceptez)</label><input id="dp-' + id + '" type="text" value="' + esc(x.pseudo_volsever || x.pseudo_declare || '') + '">' : '')
-    + '<div class="choix" style="margin-top:10px"><label><input type="radio" name="dd-' + id + '" value="accepter"> Accepter</label><label><input type="radio" name="dd-' + id + '" value="precisions"> Demander des précisions</label><label><input type="radio" name="dd-' + id + '" value="refuser"> Refuser</label></div>'
+    + '<div class="choix" role="radiogroup" aria-labelledby="ddec-' + id + '"><label><input type="radio" name="dd-' + id + '" value="accepter"> Accepter</label><label><input type="radio" name="dd-' + id + '" value="precisions"> Demander des précisions</label><label><input type="radio" name="dd-' + id + '" value="refuser"> Refuser</label></div>'
     + '<label class="lab" for="dm-' + id + '">Motif (obligatoire pour refuser ou demander des précisions)</label><textarea id="dm-' + id + '" rows="2"></textarea><div id="de-' + id + '" class="err" role="alert"></div>'
-    + '<div class="row-btns"><button class="btn" type="button" data-act="dem-decider" data-id="' + id + '">Enregistrer la décision</button></div></div>';
+    + '<div class="row-btns"><button class="btn" type="button" data-act="dem-decider" data-id="' + id + '">Enregistrer la décision</button></div></section></article>';
 }
 async function deciderDemandeSB(b) {
   const id = b.dataset.id, dec = radio('dd-' + id), motif = v('dm-' + id), err = $('#de-' + id);
@@ -1543,12 +1546,13 @@ function moiEffacement() {
 }
 function carteEffacement(d) {
   const m = d.membres || {}, id = d.id;
-  return '<div class="card-l"><div class="t"><div><b>Effacement des données</b> · ' + matTxt(m.matricule) + ' ' + esc(m.nom_gamer || '') + '<div class="small dim">déposée le ' + dateLoc(d.cree_le) + '</div></div>' + badgeStatut(STATUTS_DEM[d.statut]) + '</div>'
-    + note('Effacement définitif : nom réel, date de naissance, genre, résidence, langues, e-mail, lien Facebook, captures de profil ; le compte de connexion est supprimé (accès fermé). Gardés : empreintes, matricule, UID, pseudos, statistiques.', 'r')
-    + '<label class="coche"><input type="checkbox" id="ef-' + id + '"><span>Je confirme l’effacement définitif des données de ce membre.</span></label><div class="row-btns"><button class="btn danger" type="button" data-act="dem-effacer" data-id="' + id + '">Effacer définitivement</button></div>'
-    + '<p class="mute small" style="margin-top:12px">Ou bien :</p><div class="choix"><label><input type="radio" name="dd-' + id + '" value="precisions"> Demander des précisions</label><label><input type="radio" name="dd-' + id + '" value="refuser"> Refuser</label></div>'
+  return '<article class="card-l ins-dossier dem-dossier"><header class="t"><div><h2>Effacement des données</h2><div class="small dim">' + matTxt(m.matricule) + ' ' + esc(m.nom_gamer || '') + ' · déposée le ' + dateLoc(d.cree_le) + '</div></div>' + badgeStatut(STATUTS_DEM[d.statut]) + '</header>'
+    + (d.statut === 'precisions' ? note('Précisions demandées : ' + esc(d.motif_decision || ''), 'a') : '')
+    + '<section class="dem-effacer"><h3>Effacer définitivement</h3>' + note('Effacement définitif : nom réel, date de naissance, genre, résidence, langues, e-mail, lien Facebook, captures de profil ; le compte de connexion est supprimé (accès fermé). Gardés : empreintes, matricule, UID, pseudos, statistiques.', 'r')
+    + '<label class="coche"><input type="checkbox" id="ef-' + id + '"><span>Je confirme l’effacement définitif des données de ce membre.</span></label><div class="row-btns"><button class="btn danger" type="button" data-act="dem-effacer" data-id="' + id + '">Effacer définitivement</button></div></section>'
+    + '<section class="ins-decision"><h3 id="ddec-' + id + '">Ou bien : autre décision</h3><div class="choix" role="radiogroup" aria-labelledby="ddec-' + id + '"><label><input type="radio" name="dd-' + id + '" value="precisions"> Demander des précisions</label><label><input type="radio" name="dd-' + id + '" value="refuser"> Refuser</label></div>'
     + '<label class="lab" for="dm-' + id + '">Motif</label><textarea id="dm-' + id + '" rows="2"></textarea><div id="de-' + id + '" class="err" role="alert"></div>'
-    + '<div class="row-btns"><button class="btn ghost" type="button" data-act="dem-decider" data-id="' + id + '">Enregistrer la décision</button></div></div>';
+    + '<div class="row-btns"><button class="btn ghost" type="button" data-act="dem-decider" data-id="' + id + '">Enregistrer la décision</button></div></section></article>';
 }
 async function effacerDemande(b) {
   const id = b.dataset.id, err = $('#de-' + id);
