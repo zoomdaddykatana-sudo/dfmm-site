@@ -1636,7 +1636,7 @@ function verifsInscription(c) {
   const reverif = !vs || vs.resultat !== 'trouve' ? '<button class="btn ghost" type="button" data-act="ins-reverifier" data-id="' + id + '">Revérifier</button>' : '';
   const nomE = { ok: 'domaine existant, qui reçoit des e-mails', non_verifie: '<span class="err">domaine non vérifié</span> (services DNS muets au moment de l’inscription)' };
   const mail = !em ? '<span class="mute">non vérifié</span>' : (nomE[em.resultat] || esc(em.resultat));
-  return '<h3 style="margin-top:12px">Vérifications automatiques</h3><dl class="kv"><dt>UID (volsever)</dt><dd>' + uid + (reverif ? ' ' + reverif : '') + '<div id="rv-' + id + '" class="err" role="alert"></div></dd><dt>E-mail</dt><dd>' + mail + '</dd>'
+  return '<h3>Vérifications automatiques</h3><dl class="kv"><dt>UID (volsever)</dt><dd>' + uid + (reverif ? ' ' + reverif : '') + '<div id="rv-' + id + '" class="err" role="alert"></div></dd><dt>E-mail</dt><dd>' + mail + '</dd>'
     + (p.email_confirme_le ? '<dt>Code par e-mail</dt><dd><b>Adresse confirmée</b> <span class="mute small">· ' + esc(dateLoc(p.email_confirme_le)) + '</span></dd>'
       : PARAM.code_email_actif === true ? '<dt>Code par e-mail</dt><dd><span class="err">Adresse pas encore confirmée</span></dd>' : '')
     + (p.code_messenger ? '<dt>Code Messenger attendu</dt><dd><b style="letter-spacing:.08em">' + esc(p.code_messenger) + '</b></dd>' : '') + '</dl>';
@@ -1658,17 +1658,21 @@ function carteInscription(c) {
   const sugg = INS.anciens.filter(x => x.nom_gamer && L.normPseudo(x.nom_gamer) === L.normPseudo(c.nom_gamer));
   const autres = INS.anciens.filter(x => sugg.indexOf(x) < 0);
   const opt = x => '<option value="' + x.matricule + '">DFMM-' + x.matricule + ' · ' + esc(x.nom_gamer || '') + ' · approuvé le ' + fDc(x.date_approbation) + '</option>';
-  return '<div class="card-l"><div class="t"><div><b>' + esc(c.nom_gamer) + '</b></div>' + badgeStatut(STATUTS_MB[c.statut]) + '</div>'
+  return '<article class="card-l ins-dossier"><header class="t"><h2>' + esc(c.nom_gamer) + '</h2>' + badgeStatut(STATUTS_MB[c.statut]) + '</header>'
     + (c.statut === 'precisions' ? note('Précisions demandées : ' + esc((c.decision || {}).motif || ''), 'a') : '')
+    + '<div class="ins-colonnes"><section><h3>Profil du candidat</h3>'
     + '<dl class="kv">' + kv.map(([k, x]) => '<dt>' + k + '</dt><dd>' + x + '</dd>').join('') + '</dl>'
     + '<div class="thumbs"><a hidden target="_blank" rel="noopener"><img id="cap-' + id + '" alt="Capture du profil de ' + esc(c.nom_gamer) + '" style="width:220px;height:auto;max-height:none"></a></div>'
-    + verifsInscription(c)
-    + '<h3 style="margin-top:12px">Vérifications</h3><label class="coche"><input type="checkbox" id="vc-' + id + '"><span>Capture du profil vérifiée : le pseudo et l’UID correspondent.</span></label><label class="coche"><input type="checkbox" id="vo-' + id + '"><span>Nationalité ou origine malgache vérifiée.</span></label>'
+    + '</section><div><section>' + verifsInscription(c) + '</section>'
+    + '<section><h3>À vérifier</h3><label class="coche"><input type="checkbox" id="vc-' + id + '"><span>Capture du profil vérifiée : le pseudo et l’UID correspondent.</span></label><label class="coche"><input type="checkbox" id="vo-' + id + '"><span>Nationalité ou origine malgache vérifiée.</span></label>'
     + (p.code_messenger ? '<label class="coche"><input type="checkbox" id="vm-' + id + '"><span>Code ' + esc(p.code_messenger) + ' reçu sur Messenger depuis le compte Facebook indiqué.</span></label>' : '')
-    + '<h3 style="margin-top:12px">Décision</h3><div class="choix"><label><input type="radio" name="dec-' + id + '" value="approuver"> Approuver</label><label><input type="radio" name="dec-' + id + '" value="precisions"> Demander des précisions</label><label><input type="radio" name="dec-' + id + '" value="refuser"> Refuser</label></div>'
-    + '<label class="lab" for="ma-' + id + '">Matricule (si vous approuvez)</label><select id="ma-' + id + '"><option value="">Nouveau matricule (numéro suivant, à partir de DFMM-26)</option>' + (sugg.length ? '<optgroup label="Même nom de gamer">' + sugg.map(opt).join('') + '</optgroup>' : '') + (autres.length ? '<optgroup label="Autres anciens matricules">' + autres.map(opt).join('') + '</optgroup>' : '') + '</select>'
+    + '</section></div></div>'
+    + '<section class="ins-decision"><h3 id="decision-' + id + '">Décision pour ' + esc(c.nom_gamer) + '</h3>'
+    + '<div class="choix" role="radiogroup" aria-labelledby="decision-' + id + '"><label><input type="radio" name="dec-' + id + '" value="approuver"> Approuver</label><label><input type="radio" name="dec-' + id + '" value="precisions"> Demander des précisions</label><label><input type="radio" name="dec-' + id + '" value="refuser"> Refuser</label></div>'
+    + '<label class="lab" for="ma-' + id + '">Matricule (si vous approuvez)</label><select id="ma-' + id + '" aria-describedby="aide-ma-' + id + '"><option value="">Nouveau matricule</option>' + (sugg.length ? '<optgroup label="Même nom de gamer">' + sugg.map(opt).join('') + '</optgroup>' : '') + (autres.length ? '<optgroup label="Autres anciens matricules">' + autres.map(opt).join('') + '</optgroup>' : '') + '</select>'
+    + '<div class="small mute" id="aide-ma-' + id + '">Pour un nouveau matricule, le site attribue le numéro suivant à partir de DFMM-26.</div>'
     + '<label class="lab" for="mo-' + id + '">Motif ou commentaire (obligatoire pour refuser ou demander des précisions)</label><textarea id="mo-' + id + '" rows="2"></textarea><div id="er-' + id + '" class="err" role="alert"></div>'
-    + '<div class="row-btns"><button class="btn" type="button" data-act="ins-decider" data-id="' + id + '">Enregistrer la décision</button></div></div>';
+    + '<div class="row-btns"><button class="btn" type="button" data-act="ins-decider" data-id="' + id + '">Enregistrer la décision</button></div></section></article>';
 }
 function messageInscription(c, dec, motif, mat) {
   const nom = c ? c.nom_gamer : '', cpt = c && (c.comptes_jeu || [])[0];
