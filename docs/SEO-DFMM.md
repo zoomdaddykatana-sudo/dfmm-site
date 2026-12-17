@@ -37,7 +37,7 @@ Les classements Google à Madagascar et les volumes de recherche n’ont pas pu 
 Suivi des priorités :
 
 1. [Matchs et tournois](https://zoomdaddykatana-sudo.github.io/dfmm-site/matchs-tournois.html) — quatrième page du sitemap, avec accès aux filtres de l’agenda. Les dates exactes et cartes de la ligue restent réservées aux membres approuvés.
-2. Ajouter des données structurées, absentes lors de l’audit. Réserver Event aux événements publics ayant chacun une adresse et des dates fiables.
+2. Données structurées ajoutées le 18/12/2026. L’accueil décrit DFMM Community et son site en JSON-LD. Chaque guide indique sa place dans le site avec un fil d’Ariane. Réserver Event aux événements publics ayant chacun une adresse et des dates fiables.
 3. Mesurer la vitesse sur mobile et tester le chargement différé des fonctions réservées aux membres. Transferts observés : HTML 52 ko, script principal 202 ko, logo 81 ko. Les performances réelles des joueurs restent à mesurer.
 4. Enrichir les guides selon les recherches réelles et rechercher des liens depuis les communautés locales, sans prise de contact sans accord.
 

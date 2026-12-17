@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 18/12/2026, Codex a ajouté les données structurées à l’accueil et aux trois guides publics. <br>
+**À savoir pour Claude Code** — Garder les titres, descriptions et liens du JSON-LD en accord avec chaque page. <br>
+**À faire** — Suivre l’indexation des quatre pages dans Search Console. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 18/12/2026, Codex a ajouté le guide Matchs et tournois, relié aux trois pages publiques et au sitemap. <br>
 **À savoir pour Claude Code** — Le guide utilise les filtres ligue, detonation et extraction de l’agenda. <br>
 **À faire** — Vérifier la lecture des quatre URL dans Search Console puis préparer les données structurées. <br>
