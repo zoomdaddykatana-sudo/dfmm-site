@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 104 104" width="128" height="128">
+<defs>
+<linearGradient id="or" x2=".3" y2="1"><stop stop-color="#995107"/><stop offset=".22" stop-color="#f1b643"/><stop offset=".37" stop-color="#fff9c5"/><stop offset=".53" stop-color="#efb638"/><stop offset=".72" stop-color="#ad600b"/><stop offset=".93" stop-color="#ffe58d"/></linearGradient>
+<linearGradient id="barre" x2="1" y2=".15"><stop stop-color="#c98412"/><stop offset=".28" stop-color="#fff6b7"/><stop offset=".61" stop-color="#c2821c"/><stop offset="1" stop-color="#ffdf72"/></linearGradient></defs>
+<path fill="url(#barre)" stroke="url(#or)" stroke-width="2" d="M30 11H70V21H30Z"/>
+<path fill="#a26412" d="M45 22H55V29H45Z"/>
+<path fill="url(#or)" d="M50 22L61 44 88 48 68 66 73 90 50 78 27 90 32 66 12 48 39 44Z"/>
+<path fill="#773500" opacity=".54" d="M50 58V22L61 44ZM50 58L88 48 68 66ZM50 58L73 90 50 78ZM50 58L27 90 32 66ZM50 58L12 48 39 44Z"/>
+<path fill="none" stroke="url(#or)" stroke-width="1.6" stroke-linejoin="round" d="M50 22L61 44 88 48 68 66 73 90 50 78 27 90 32 66 12 48 39 44Z"/>
+</svg>

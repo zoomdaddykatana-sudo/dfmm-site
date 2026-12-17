@@ -523,3 +523,6 @@ Accord écrit reçu pour les données JSON Warfare dans le briefing. À la deman
 ### 16/12/2026 — Briefing, cartes disponibles dès l’ouverture
 
 Katana retire les imports manuels de cartes et de phases. Au premier accès administrateur au briefing, le site vérifie Cyclone, Trench Lines et Cracked et enregistre les éléments manquants avec les fonctions existantes. Les séances gardent le choix de la carte. L’onglet « Cartes et phases » regroupe les vignettes et le traceur. Celui-ci ouvre « TFH · A » en priorité et garde les anciens tracés de Cyclone accessibles. Les repères changent de taille selon le zoom et le bateau a sa propre silhouette.
+
+### 17/12/2026 — Photos de profil
+Katana a autorisé la sauvegarde dans Supabase. Dans « Mon compte », chaque joueur peut choisir une des 29 icônes du dossier Drive « Icônes », la modifier ou la retirer. Seul le code figure dans membres.photo_profil. Les images sont livrées avec le site. La discussion reçoit la photo actuelle de chaque auteur. La migration 0050 efface aussi ce choix lors de l’effacement des données.

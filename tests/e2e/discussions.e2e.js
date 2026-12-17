@@ -41,7 +41,7 @@ html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^
 fs.writeFileSync(path.join(WWW, 'index.html'), html);
 
 const PORT = 8772, URL0 = 'http://localhost:' + PORT + '/';
-const srv = http.createServer((q, r) => { let f = path.join(WWW, decodeURIComponent(q.url.split('?')[0].split('#')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.webmanifest') ? 'application/manifest+json' : 'application/octet-stream' }); r.end(d); }); });
+const srv = http.createServer((q, r) => { let f = path.join(WWW, decodeURIComponent(q.url.split('?')[0].split('#')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': f.endsWith('.svg') ? 'image/svg+xml' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.webmanifest') ? 'application/manifest+json' : 'application/octet-stream' }); r.end(d); }); });
 const TELEPHONE = { viewport: { width: 380, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const ORDINATEUR = { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 };
 
@@ -120,6 +120,7 @@ srv.listen(PORT, async () => {
       contient(await zone(p), ['Général DFMM', 'Toute la communauté', 'Faux 3', 'Bonjour la communauté']);
       await p.fill('#di-texte', 'Salut tout le monde'); await p.press('#di-texte', 'Enter'); await p.waitForTimeout(700);
       const moi = await p.$$eval('.di-msg.moi p', a => a.map(x => x.textContent)); egal(moi, ['Salut tout le monde'], 'message envoyé');
+      await p.locator('.di-msg.moi .photo-profil').first().evaluate(i => i.decode());
       if ((await p.inputValue('#di-texte')) !== '') throw new Error('zone de texte pas vidée');
       await cap(p, 'discussions-3-general-membre');
     });

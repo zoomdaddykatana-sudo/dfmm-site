@@ -31,7 +31,7 @@
   const ouvertes = () => { const p = T('parametres').find(x => x.cle === 'discussions_ouvertes'); return !p || p.valeur !== false; };
   const ecrire = g => !g.ferme && (adm() || (role() === 'membre' && window.FAUX_SUSPENDU !== moi() && ouvertes()));
   const msgs = cle => T('discussions_messages').filter(x => x.cle === cle);
-  const vue = x => ({ id: x.id, texte: x.texte, le: x.le, nom: nom(x.membre_id), matricule: null, katana: x.membre_id === 6, moi: x.membre_id === moi(), supprimer: adm() || x.membre_id === moi() });
+  const vue = x => ({ id: x.id, texte: x.texte, le: x.le, nom: nom(x.membre_id), photo_profil: 'luna', matricule: null, katana: x.membre_id === 6, moi: x.membre_id === moi(), supprimer: adm() || x.membre_id === moi() });
   const lus = () => (DB.discussions_lus = DB.discussions_lus || {});
   window.FAUX_RPC = Object.assign(window.FAUX_RPC || {}, {
     discussions_liste: () => {
