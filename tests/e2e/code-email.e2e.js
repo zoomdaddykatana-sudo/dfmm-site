@@ -58,6 +58,7 @@ srv.listen(PORT, async () => {
       window.FAUX_ETAT = S;
       window.FAUX_RPC = {
         etat_code_email: () => ({ actif: true, confirme_le: S.conf, code_envoye: !S.conf, expire: false, essais_restants: S.essais, envois_restants: S.envois }),
+        confirmer_email_lien: p => (p.p_lien === 'a'.repeat(64) ? 'ok' : p.p_lien === 'e'.repeat(64) ? 'expire' : 'inconnu'),
         confirmer_code_email: p => { if (S.conf) return 'deja'; if (p.p_code === '482913') { S.conf = '2026-12-13T07:00:00Z'; return 'ok'; } S.essais--; return 'faux'; }
       };
       window.FAUX_INVOKE = (n) => {
@@ -110,7 +111,7 @@ srv.listen(PORT, async () => {
     await p.goto(URL0 + '#compte'); await p.waitForTimeout(1500);
     await etape('Téléphone : « Confirme ton adresse e-mail » sous le code Messenger, champ, essais et envois restants', async () => {
       const t = await texte(p, '#cm-code-email');
-      if (!/Confirme ton adresse e-mail/.test(t) || !/Un code à 6 chiffres/.test(t) || !/Essais restants : 5/.test(t) || !/sur 24 heures : 2/.test(t)) throw new Error(t);
+      if (!/Confirme ton adresse e-mail/.test(t) || !/Confirmer mon adresse/.test(t) || !/code à 6 chiffres/.test(t) || !/Essais restants : 5/.test(t) || !/sur 24 heures : 2/.test(t)) throw new Error(t);
       if (!(await p.isVisible('#cm-code-email-v'))) throw new Error('champ du code absent');
       const ordre = await p.evaluate(() => { const m = [...document.querySelectorAll('#mon-dossier h3')].find(h => /code Messenger/.test(h.textContent)); return m && (m.compareDocumentPosition(document.getElementById('cm-code-email')) & Node.DOCUMENT_POSITION_FOLLOWING); });
       if (!ordre) throw new Error('le bloc e-mail n’est pas sous le code Messenger');
@@ -142,7 +143,7 @@ srv.listen(PORT, async () => {
     });
     await etape('Renvoyer le code : appel de la fonction « code-email », message, essais remis à 5', async () => {
       await p.click('[data-act="moi-code-email-renvoi"]'); await p.waitForTimeout(600);
-      if (!/Code envoyé/.test(await texte(p, '#toast'))) throw new Error(await texte(p, '#toast'));
+      if (!/E-mail envoyé/.test(await texte(p, '#toast'))) throw new Error(await texte(p, '#toast'));
       const t = await texte(p, '#cm-code-email');
       if (!/Essais restants : 5/.test(t) || !/sur 24 heures : 1/.test(t)) throw new Error(t);
     });
@@ -164,6 +165,25 @@ srv.listen(PORT, async () => {
       const t = await texte(p, '#cm-code-email');
       if (!/nombre de codes permis/.test(t) || !/Plus d’envoi possible/.test(t) || await p.$('[data-act="moi-code-email-renvoi"]')) throw new Error(t);
       await cap(p, 'code-email-4-limite');
+    });
+    await c.close();
+
+    // ---------- Bouton « Confirmer mon adresse » de l'e-mail (migration 0052) : sans être connecté ----------
+    ({ c, p } = await fenetre(TELEPHONE, false));
+    await etape('Lien de l’e-mail sans connexion : « Adresse confirmée », lien retiré de l’adresse', async () => {
+      await p.goto(URL0 + '?confirmer-email=' + 'a'.repeat(64) + '#accueil'); await p.waitForTimeout(1500);
+      const t = await texte(p, '#modal');
+      if (!/Adresse confirmée/.test(t) || await p.isHidden('#modal')) throw new Error(t);
+      if (/confirmer-email/.test(p.url())) throw new Error('lien resté dans l’adresse : ' + p.url());
+      const a = await p.evaluate(() => (window.APPELS || []).filter(x => x[0] === 'confirmer_email_lien').length);
+      if (a !== 1) throw new Error(a + ' appel(s)');
+      await cap(p, 'code-email-6-lien-ok');
+    });
+    await etape('Lien expiré ou déjà utilisé : message clair', async () => {
+      await p.goto(URL0 + '?confirmer-email=' + 'e'.repeat(64) + '#accueil'); await p.waitForTimeout(1500);
+      if (!/Lien expiré/.test(await texte(p, '#modal'))) throw new Error(await texte(p, '#modal'));
+      await p.goto(URL0 + '?confirmer-email=' + 'b'.repeat(64) + '#accueil'); await p.waitForTimeout(1500);
+      if (!/déjà utilisé/.test(await texte(p, '#modal'))) throw new Error(await texte(p, '#modal'));
     });
     await c.close();
 
