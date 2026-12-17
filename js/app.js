@@ -3562,8 +3562,12 @@ async function afficherCreneaux() {
     // Captures dont le fichier est encore dans le stockage (une capture écartée ou annulée n'en a plus).
     const nFich = m ? (m.captures || []).filter(x => ['recue', 'retenue', 'refusee'].indexOf(x.statut) >= 0).length : 0;
     const passe = new Date(c.debut) < new Date(), finEnvoi = new Date(new Date(c.debut).getTime() + (Number(PARAM.plage_fin_h) * 60 + Number(PARAM.delai_capture_min)) * 60000);
-    return '<div class="card-l"><div class="t"><div><b>L-' + c.id + ' · ' + dateLoc(c.debut) + '</b>' + (c.vu_le ? '' : ' ' + badge('Nouveau', 'a'))
-      + '<div class="small dim">carte prévue : ' + esc(c.carte_prevue || '—') + ' · organisateur ' + nom(c.organisateur_id) + ' · HAAVK ' + nom(c.resp_haavk_id) + ' · GTI ' + nom(c.resp_gti_id) + '</div></div>' + badgeCr(c.statut) + '</div>'
+    return '<div class="card-l"><div class="t"><b>L-' + c.id + ' · ' + dateLoc(c.debut) + '</b>'
+      + '<div class="cr-badges">' + (c.vu_le ? '' : badge('Nouveau', 'a')) + badgeCr(c.statut) + '</div></div>'
+      + '<dl class="cr-infos"><div><dt>carte prévue : </dt><dd>' + esc(c.carte_prevue || '—') + '</dd></div>'
+      + '<div><dt>Organisateur </dt><dd>' + nom(c.organisateur_id) + '</dd></div>'
+      + '<div><dt>HAAVK </dt><dd>' + nom(c.resp_haavk_id) + '</dd></div>'
+      + '<div><dt>GTI </dt><dd>' + nom(c.resp_gti_id) + '</dd></div></dl>'
       + avertCarte(c, ' : l’organisateur a reçu une notification pour la changer')
       + (c.statut === 'retenu' ? note('Demande retenue. ' + esc(c.retenu_motif || '') + '. Le joueur a reçu un message neutre. Acceptez-la (le match est enregistré) ou refusez-la.', 'a') : '')
       + (c.motif ? '<p class="small">Motif : ' + esc(c.motif) + '</p>' : '')
@@ -3572,7 +3576,7 @@ async function afficherCreneaux() {
       + (c.statut === 'retenu' ? '<button class="btn sm" type="button" data-act="cr-decider" data-d="accepter" data-id="' + c.id + '">Accepter</button><button class="btn sm danger" type="button" data-act="cr-decider" data-d="refuser" data-id="' + c.id + '">Refuser</button>' : '')
       + ((c.statut === 'annonce' || c.statut === 'retenu') && !(m && m.statut === 'valide') ? '<button class="btn sm ghost" type="button" data-act="cr-annuler" data-id="' + c.id + '">Annuler</button>' : '')
       + (m && m.statut === 'annule' && nFich ? '<button class="btn sm danger" type="button" data-act="cr-suppr-captures" data-id="' + m.id + '">Supprimer les captures (' + nFich + ')</button>' : '') + '</div>'
-      + ((c.statut === 'annonce' || c.statut === 'retenu') && !(m && m.statut === 'valide') ? '<details><summary class="small">Changer la carte prévue</summary>' + selectCartesLibres('cr-c-' + c.id, c.carte_prevue || '') + '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="cr-carte" data-id="' + c.id + '">Enregistrer la carte prévue</button></div></details>' : '') + '</div>';
+      + ((c.statut === 'annonce' || c.statut === 'retenu') && !(m && m.statut === 'valide') ? '<details><summary class="small">Changer la carte prévue</summary><label>Nouvelle carte' + selectCartesLibres('cr-c-' + c.id, c.carte_prevue || '') + '</label><div class="row-btns"><button class="btn sm ghost" type="button" data-act="cr-carte" data-id="' + c.id + '">Enregistrer la carte prévue</button></div></details>' : '') + '</div>';
   }).join('') : note('Aucun match libre déclaré.');
   if ((data || []).some(c => !c.vu_le && c.statut !== 'retenu')) { await SB.rpc('marquer_creneaux_vus', {}); chargerCompteursAdmin().then(redessinerOnglets); }
 }
