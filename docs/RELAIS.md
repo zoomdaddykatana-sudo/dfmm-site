@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 18/12/2026, Codex a confirmé la validation de la propriété Search Console et contrôlé les trois pages publiques après la PR n° 218 ([audit SEO et plan sur 90 jours](SEO-DFMM.md)). <br>
+**À savoir pour Claude Code** — Katana utilise uniquement son téléphone, sans ordinateur : le guider une action à la fois dans son navigateur mobile, sans exiger de connexion au navigateur cloud. <br>
+**À faire** — Vérifier la lecture du sitemap puis l’indexation des trois URL, poursuivre les améliorations indépendantes de la connexion et suivre les résultats à J1, J30, J60 et J90. <br>
+**Questions pour Katana** — Aucune pour continuer le travail public.
+
 **Fait** — 18/12/2026, Codex a précisé l’accueil et ajouté les guides publics LEAGUE UV et Rejoindre DFMM au sitemap. <br>
 **À savoir pour Claude Code** — Les guides statiques renvoient aux écrans existants et doivent suivre les évolutions de l’inscription et de la ligue. <br>
 **À faire** — Confirmer la validation Search Console, soumettre sitemap.xml et suivre les trois URL. <br>
