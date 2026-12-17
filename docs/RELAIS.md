@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex. Administration → Système → Sauvegarde sépare le téléchargement et le stockage des images avec une jauge et le détail par dossier. <br>
+**À savoir pour Claude Code** — Les boutons sv2-json et st-orphelins ainsi que la confirmation de suppression restent inchangés. <br>
+**À faire** — Vérifier après fusion la publication du cache dfmm-admin-sauvegarde-1. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex. Administration → Système → Journal affiche le nombre de résultats et sépare les décisions, motifs et auteurs. <br>
 **À savoir pour Claude Code** — Les filtres et les sélecteurs .adm-jl, #j-type et #j-rech sont conservés. <br>
 **À faire** — Vérifier après fusion la publication du cache dfmm-admin-journal-1. <br>
