@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex. Les 13 phases TFH gardent leurs zones, avec dix objets à poser et orienter à la main. <br>
+**À savoir pour Claude Code** — Le traceur et la salle écartent les anciens repères importés et gardent les poses `pose_*` avec leur angle `r`. <br>
+**À faire** — Relire, tester et fusionner `codex/briefing-objets-manuels`. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 16/12/2026, Codex. Les trois cartes TFH et leurs 13 phases sont automatiques, avec un onglet « Cartes et phases » et des repères adaptés au zoom. <br>
 **À savoir pour Claude Code** — Au premier affichage administrateur, `brPreparerCartes` complète les phases manquantes par nom via les fonctions existantes, sans migration. <br>
 **À faire** — Relire, tester et fusionner la branche `codex/briefing-cartes-auto`. <br>

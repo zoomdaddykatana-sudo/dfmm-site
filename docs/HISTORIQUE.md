@@ -523,3 +523,9 @@ Accord écrit reçu pour les données JSON Warfare dans le briefing. À la deman
 ### 16/12/2026 — Briefing, cartes disponibles dès l’ouverture
 
 Katana retire les imports manuels de cartes et de phases. Au premier accès administrateur au briefing, le site vérifie Cyclone, Trench Lines et Cracked et enregistre les éléments manquants avec les fonctions existantes. Les séances gardent le choix de la carte. L’onglet « Cartes et phases » regroupe les vignettes et le traceur. Celui-ci ouvre « TFH · A » en priorité et garde les anciens tracés de Cyclone accessibles. Les repères changent de taille selon le zoom et le bateau a sa propre silhouette.
+
+### 17/12/2026 — Placement manuel des objets de briefing
+
+Katana conserve les tracés des 13 phases de Cyclone, Cracked et Trench Lines. Les 69 zones restent identiques. Les lots ne contiennent plus les 358 repères ni le parc. À la lecture des phases TFH existantes, la salle et le traceur retirent les anciens objets automatiques et les lettres d’objectif. Le prochain enregistrement de chaque phase conserve ce nettoyage. Les phases personnelles restent disponibles.
+
+Les dix PNG de `icons/briefing` proviennent de la capture fournie par Katana. Les libellés incomplets sont provisoires. Dans « Objets », Katana peut placer, orienter, nommer ou retirer chaque exemplaire. La salle et l’export utilisent les mêmes découpes. Aucun changement de structure de la base.
