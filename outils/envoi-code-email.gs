@@ -16,7 +16,7 @@
 var EXPEDITEUR = 'DFMM Community';
 var SITE = 'https://zoomdaddykatana-sudo.github.io/dfmm-site/';
 
-// Bouton « Confirmer mon adresse » (migration 0052, demande de Katana du 17/12/2026) : un clic confirme l'adresse,
+// Bouton vert en dégradé « Confirmer mon adresse » (migration 0052, demande de Katana du 17/12/2026) : un clic confirme l'adresse,
 // sans se connecter. Le code à 6 chiffres reste écrit en dessous, en secours (à taper dans « Mon compte »).
 function sujet() {
   return 'DFMM Community — confirme ton adresse e-mail';
@@ -49,8 +49,9 @@ function messageHtml(nom, code, heures, lien) {
   return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111;max-width:520px">'
     + '<p>Bonjour ' + echapper(nom) + ',</p>'
     + '<p>Pour finir ton inscription sur <b>DFMM Community</b>, confirme ton adresse e-mail :</p>'
-    + '<p style="margin:24px 0"><a href="' + echapper(url) + '" style="background:#E53935;color:#fff;text-decoration:none;'
-    + 'font-weight:bold;padding:14px 26px;border-radius:8px;display:inline-block">Confirmer mon adresse</a></p>'
+    + '<p style="margin:24px 0"><a href="' + echapper(url) + '" style="background-color:#16a34a;background-image:linear-gradient(135deg,#4ade80 0%,#16a34a 55%,#166534 100%);'
+    + 'color:#fff;text-decoration:none;font-weight:bold;font-size:16px;letter-spacing:.3px;padding:15px 30px;border-radius:999px;'
+    + 'display:inline-block;border:1px solid #15803d;box-shadow:0 6px 16px rgba(22,163,74,.35)">✓ Confirmer mon adresse</a></p>'
     + '<p style="color:#555;font-size:13px">Le bouton est valable ' + heures + ' heures. S\'il ne marche pas, tape ce code dans le site, '
     + 'page « Mon compte » : <b style="letter-spacing:2px">' + code + '</b></p>'
     + '<p>Ton inscription reste vérifiée par Katana : n\'oublie pas d\'envoyer aussi ton code Messenger (UV-…) à la page DFMM.</p>'

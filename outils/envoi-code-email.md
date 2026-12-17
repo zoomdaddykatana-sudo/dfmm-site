@@ -57,7 +57,7 @@ Après une modification : **Déployer** > **Gérer les déploiements** > crayon 
 
 ## Mise à jour du 17/12/2026 : bouton « Confirmer mon adresse » (migration 0052)
 
-L'e-mail contient maintenant un bouton rouge **Confirmer mon adresse** : un clic suffit, sans se connecter.
+L'e-mail contient maintenant un bouton vert en dégradé **Confirmer mon adresse** : un clic suffit, sans se connecter.
 Le code à 6 chiffres reste écrit en dessous, en secours. Pour l'activer, remplace le script une seule fois :
 
 1. Ouvre https://script.google.com > ton projet du code e-mail.
@@ -65,7 +65,7 @@ Le code à 6 chiffres reste écrit en dessous, en secours. Pour l'activer, rempl
 3. Colle tout le contenu de `outils/envoi-code-email.gs` (dans GitHub : ouvre le fichier > bouton **Copy raw file**).
 4. Clique l'icône disquette (**Enregistrer**).
 5. **Déployer** > **Gérer les déploiements** > crayon > Version **Nouvelle version** > **Déployer**. L'URL ne change pas.
-6. En haut, choisis la fonction **essai** > **Exécuter**. Dans ta boîte Gmail arrive « (essai) » avec le bouton rouge.
+6. En haut, choisis la fonction **essai** > **Exécuter**. Dans ta boîte Gmail arrive « (essai) » avec le bouton vert.
    Le bouton de l'essai ouvre le site avec « Lien déjà utilisé ou remplacé » : c'est normal (faux lien).
 
 Tant que ce n'est pas fait, tout marche comme avant (code seul).
