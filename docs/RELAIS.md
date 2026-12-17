@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex a ajouté le fichier HTML de validation Google à la racine du site. <br>
+**À savoir pour Claude Code** — Conserver ce fichier intact après validation pour les contrôles de Google. <br>
+**À faire** — Katana peut lancer la validation dans Search Console puis envoyer sitemap.xml. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex a ajouté l’adresse canonique, le plan XML et la présentation sans JavaScript. <br>
 **À savoir pour Claude Code** — Seul l’accueil figure dans le plan, car les rubriques utilisent des fragments #. <br>
 **À faire** — Vérifier la propriété du site dans Google Search Console et y soumettre sitemap.xml. <br>
