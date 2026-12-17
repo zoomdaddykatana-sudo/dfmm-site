@@ -4223,12 +4223,17 @@ async function afficherCalendrierAdmin() {
   z.innerHTML = CAL.length ? CAL.map(j => {
     const loc = isoLoc(j.debut);
     const etat = j.statut === 'prevu' ? (j.passe ? badge('Passé', 'o') : badge('Prévu', 'g')) : badge(ST_JOUR[j.statut], j.statut === 'reporte' ? 'a' : 'o');
-    let h = '<div class="card-l" data-jour="' + j.id + '"><div class="t"><div><b>' + esc(fD(loc.slice(0, 10))) + ' à ' + esc(heureLoc(loc)) + '</b><div class="small dim">Carte : ' + esc(j.statut === 'annule' ? '—' : (j.carte || '—')) + (j.motif ? ' · ' + esc(j.motif) : '') + '</div></div>' + etat + '</div>';
-    h += '<p class="small">Participants : <b>' + j.noms.length + '</b>' + (j.noms.length ? ' — ' + j.noms.map(x => esc(matTxt(x.matricule) + ' ' + x.nom_gamer)).join(', ') : '') + '</p>';
-    if (j.statut === 'prevu' && j.salle_ouverte) h += '<div class="grid-f"><div><label class="lab" for="cal-code-' + j.id + '">Code de la salle</label><input type="text" id="cal-code-' + j.id + '" value="' + esc(j.code || '') + '" maxlength="100" autocomplete="off"></div><div><label class="lab" for="cal-mdp-' + j.id + '">Mot de passe</label><input type="text" id="cal-mdp-' + j.id + '" value="' + esc(j.mot_de_passe || '') + '" maxlength="100" autocomplete="off"></div></div>';
-    else if (j.code || j.mot_de_passe) h += '<p class="small dim">Code ' + esc(j.code || '—') + ' · mot de passe ' + esc(j.mot_de_passe || '—') + ' (plus affichés aux membres)</p>';
+    let h = '<div class="card-l" data-jour="' + j.id + '"><div class="t"><b>' + esc(fD(loc.slice(0, 10))) + ' <span>à ' + esc(heureLoc(loc)) + '</span></b>' + etat + '</div>'
+      + '<div class="cal-carte">Carte : <strong>' + esc(j.statut === 'annule' ? '—' : (j.carte || '—')) + '</strong></div>'
+      + (j.motif ? '<p class="small">Motif : ' + esc(j.motif) + '</p>' : '');
+    h += j.noms.length ? '<details class="cal-inscrits"><summary>Participants : <b>' + j.noms.length + '</b></summary><ul>'
+      + j.noms.map(x => '<li><b>' + esc(matTxt(x.matricule)) + '</b> ' + esc(x.nom_gamer) + '</li>').join('') + '</ul></details>'
+      : '<p class="cal-vide">Participants : <b>0</b></p>';
+    if (j.statut === 'prevu' && j.salle_ouverte) h += '<div class="cal-salle"><div><label class="lab" for="cal-code-' + j.id + '">Code de la salle</label><input type="text" id="cal-code-' + j.id + '" value="' + esc(j.code || '') + '" maxlength="100" autocomplete="off"></div>'
+      + '<div><label class="lab" for="cal-mdp-' + j.id + '">Mot de passe</label><input type="text" id="cal-mdp-' + j.id + '" value="' + esc(j.mot_de_passe || '') + '" maxlength="100" autocomplete="off"></div>'
+      + '<button class="btn sm" type="button" data-act="cal-salle" data-id="' + j.id + '">Enregistrer le code</button></div>';
+    else if (j.code || j.mot_de_passe) h += '<p class="small mute">Accès masqués aux membres</p><div class="small">Code de la salle : ' + esc(j.code || '—') + '<br>Mot de passe : ' + esc(j.mot_de_passe || '—') + '</div>';
     const btn = [];
-    if (j.statut === 'prevu' && j.salle_ouverte) btn.push('<button class="btn sm" type="button" data-act="cal-salle" data-id="' + j.id + '">Enregistrer le code</button>');
     if (j.match_id) btn.push('<button class="btn sm ghost" type="button" data-act="m-ouvrir" data-id="' + j.match_id + '">Ouvrir le match M-' + j.match_id + '</button>');
     else if (j.statut === 'prevu') btn.push('<button class="btn sm ghost" type="button" data-act="cal-saisir" data-id="' + j.id + '">Saisir ce match</button>');
     if (j.modifiable && !j.match_id && j.statut === 'prevu') btn.push('<button class="btn sm ghost" type="button" data-act="cal-decider" data-d="reporter" data-id="' + j.id + '">Reporter (carte manquante)</button><button class="btn sm danger" type="button" data-act="cal-decider" data-d="annuler" data-id="' + j.id + '">Annuler la date</button>');

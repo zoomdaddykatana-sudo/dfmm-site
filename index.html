@@ -1680,6 +1680,31 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
   .cr-infos div{display:block}
   .cr-infos dd{margin-top:3px}
 }
+/* Administration – Dates du calendrier */
+#cal-liste .card-l{overflow-wrap:anywhere;background:linear-gradient(150deg,var(--panel2),var(--panel) 65%)}
+#cal-liste .t{align-items:center;gap:6px 12px}
+#cal-liste .t b::first-letter{text-transform:uppercase}
+#cal-liste .t b span{white-space:nowrap}
+.cal-carte,.cal-vide,.cal-inscrits{font-size:14px;color:var(--mute)}
+.cal-carte strong,.cal-inscrits b{color:var(--ink)}
+.cal-vide,.cal-inscrits{border-top:1px solid var(--line2);margin:8px 0 0}
+.cal-vide{padding-top:8px}
+.cal-inscrits summary{cursor:pointer;min-height:44px;padding:11px 0}
+.cal-inscrits ul{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:4px 12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.cal-inscrits li{padding:4px 0;border-top:1px solid var(--line)}
+.cal-inscrits li b{margin-right:6px}
+.cal-salle{display:grid;gap:10px;align-items:end;padding:10px;background:var(--panel2);border:1px solid var(--line2);border-radius:8px}
+.cal-salle .lab{margin:0 0 4px}
+.cal-salle input{font-size:16px;min-height:44px}
+#cal-liste .btn{min-height:44px;white-space:normal}
+#cal-liste .row-btns{border-top:1px solid var(--line2);padding-top:10px}
+@media(max-width:560px){
+  #cal-liste .row-btns .btn{width:100%}
+}
+@media(min-width:760px){
+  .cal-salle{grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+  #cal-liste [data-d="annuler"]{margin-left:auto}
+}
 </style>
 </head>
 <body>
