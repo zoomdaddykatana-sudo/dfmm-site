@@ -58,7 +58,7 @@ srv.listen(PORT, async () => {
     });
     await etape('Accueil : titre de la communauté, bouton « Rejoindre DFMM » et « Voir les activités »', async () => {
       const t = await vue(p, 'accueil');
-      contient(t, ['Jouer ensemble, à Madagascar', 'toute la vie de DFMM au même endroit', 'Rejoindre DFMM', 'Voir les activités']);
+      contient(t, ['Jouer ensemble, à Madagascar', 'Delta Force Mobile Madagascar', 'Découvrir la LEAGUE UV', 'Guide d’inscription à DFMM', 'Rejoindre DFMM', 'Voir les activités']);
     });
     await etape('Accueil : « Nos activités » avec les 5 activités (depuis l’étape 5, plus aucune « Bientôt » : Extraction, Détonation et Rencontres mènent à l’agenda)', async () => {
       const t = await vue(p, 'accueil');
