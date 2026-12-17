@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex a ajouté l’adresse canonique, le plan XML et la présentation sans JavaScript. <br>
+**À savoir pour Claude Code** — Seul l’accueil figure dans le plan, car les rubriques utilisent des fragments #. <br>
+**À faire** — Vérifier la propriété du site dans Google Search Console et y soumettre sitemap.xml. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex a vérifié la fusion de la PR n° 214 et consigné l’accord permanent de Katana dans `AGENTS.md`. <br>
 **À savoir pour Claude Code** — Cet accord couvre les prochaines sessions et la mise en ligne automatique après fusion des PR de Codex une fois les tests réussis. <br>
 **À faire** — Poursuivre avec la priorité 4 sur les sanctions. <br>
