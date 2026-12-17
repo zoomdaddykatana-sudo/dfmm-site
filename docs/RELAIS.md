@@ -14,9 +14,14 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex, Administration → Matchs → Matchs, fiches par match avec effectifs, statut et motifs de blocage dépliables. <br>
+**À savoir pour Claude Code** — Les contrôles existants sont affichés sans changer les règles de validation. <br>
+**À faire** — Codex assure la fusion à la demande de Katana pour cette intervention. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex, Administration → Matchs → Calendrier, liste des participants dépliable et enregistrement du code regroupé avec les champs de salle. <br>
 **À savoir pour Claude Code** — Les actions et conditions d’accès restent identiques. <br>
-**À faire** — Relire, tester et fusionner. <br>
+**À faire** — Aucune suite, PR n° 207 fusionnée. <br>
 **Questions pour Katana** — Aucune.
 
 **Fait** — 17/12/2026, Codex, Administration → Matchs → Créneaux, horaires et statuts en tête, carte et responsables séparés, boutons agrandis sur téléphone. <br>

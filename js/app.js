@@ -2171,7 +2171,7 @@ function matchJS(m) {
 
 /* Liste des matchs */
 TAB.matchs = {
-  shell: () => '<div class="row-btns" style="margin:0 0 12px;align-items:flex-end"><div style="min-width:220px"><label class="lab" for="ma-s">Saison</label><select id="ma-s"></select></div><button class="btn" type="button" data-act="m-nouveau">Nouveau match de l’administration</button></div><div id="ma-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
+  shell: () => '<div class="ma-outils"><div><label class="lab" for="ma-s">Saison</label><select id="ma-s"></select></div><button class="btn" type="button" data-act="m-nouveau">Nouveau match de l’administration</button></div><div id="ma-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
   body: () => '',
   charger: afficherMatchs
 };
@@ -2187,13 +2187,23 @@ async function afficherMatchs() {
   const R = reglesSite(), s = saisonJS(saisonSB(UI.matchSaison));
   MA = CX.matchsList.slice().sort((a, b) => String(b.fin || '9').localeCompare(String(a.fin || '9')) || b.dbid - a.dbid);
   if (!MA.length) { z.innerHTML = note('Aucun match pour cette saison. Cliquez sur « Nouveau match de l’administration » pour saisir un match avec sa capture.'); return; }
-  z.innerHTML = '<p class="mute small">' + MA.length + ' match(s) · ' + MA.filter(m => m.statut === 'Validé').length + ' validé(s)</p><div class="scroll"><table><thead><tr><th>Match</th><th>Fin</th><th>Carte</th><th class="r">HAAVK–GTI</th><th class="r">Membres</th><th>Statut</th><th>Contrôles</th><th></th></tr></thead><tbody>' + MA.map(m => {
+  z.innerHTML = '<p class="mute small">Matchs : <b>' + MA.length + '</b> · Validés : <b>' + MA.filter(m => m.statut === 'Validé').length + '</b></p><div class="ma-grille">' + MA.map(m => {
     const c = R ? L.controlesMatch(m, CX, s, R) : { bloquants: [], alertes: [], h: 0, g: 0, membres: 0, total: 0 };
     const aid = m.lignes.filter(l => l.res === 'à identifier').length;
-    return '<tr><td class="nowrap"><b>' + esc(m.id) + '</b>' + (m.demarrage ? '<div class="dim small">démarrage</div>' : '') + (m.type === 'Libre' ? '<div class="dim small">libre' + (m.creneau_id ? ' · L-' + m.creneau_id : '') + '</div>' : '') + '</td><td class="nowrap">' + fDT(m.fin) + '</td><td>' + esc(m.carte || '—') + '</td><td class="num">' + c.h + '–' + c.g + '</td><td class="num">' + c.membres + '/' + c.total + '</td><td>' + badgeStatut(m.statut) + '</td>'
-      + '<td class="small">' + (m.statut === 'Brouillon' || m.statut === 'En attente' ? (c.bloquants.length ? '<span class="err">' + c.bloquants.length + ' bloquant(s)</span>' : '<span class="res auto">prêt</span>') : '') + (aid ? ' <span class="res aid">' + aid + ' à identifier</span>' : '') + '</td>'
-      + '<td><button class="btn sm ghost" type="button" data-act="m-ouvrir" data-id="' + m.dbid + '">Ouvrir</button></td></tr>';
-  }).join('') + '</tbody></table></div>';
+    const type = m.type === 'Libre' ? 'Libre' + (m.creneau_id ? ' · L-' + esc(m.creneau_id) : '') : 'Administration';
+    const controles = m.statut === 'Brouillon' || m.statut === 'En attente';
+    return '<article class="card-l"><div class="t"><b>' + esc(m.id) + '</b>' + badgeStatut(m.statut) + '</div>'
+      + '<div class="small mute">' + type + (m.demarrage ? ' · Démarrage' : '') + '</div>'
+      + '<div class="ma-carte">' + esc(m.carte || 'Carte à préciser') + '</div>'
+      + '<div class="small mute">' + (m.fin ? 'Fin : ' + fDT(m.fin) : 'Fin à préciser') + '</div>'
+      + '<dl class="ma-effectif"><div><dt>HAAVK</dt><dd>' + c.h + '</dd></div><div><dt>GTI</dt><dd>' + c.g + '</dd></div>'
+      + '<div><dt>Membres</dt><dd>' + c.membres + '/' + c.total + '</dd></div></dl>'
+      + (controles ? (!R ? '<span class="small">Contrôles indisponibles</span>' : c.bloquants.length
+        ? '<details><summary>Blocages (' + c.bloquants.length + ')</summary><ul>' + c.bloquants.map(msg => '<li>' + esc(msg) + '</li>').join('') + '</ul></details>'
+        : '<span class="res auto">Aucun blocage</span>') : '')
+      + (aid ? '<span class="res aid">' + aid + ' à identifier</span>' : '')
+      + '<button class="btn sm ghost" type="button" data-act="m-ouvrir" data-id="' + m.dbid + '" aria-label="Ouvrir le match ' + esc(m.id) + '">Ouvrir</button></article>';
+  }).join('') + '</div>';
 }
 
 /* Éditeur d'un match */
