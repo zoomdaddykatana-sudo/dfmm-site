@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex. Administration → Système → Journal affiche le nombre de résultats et sépare les décisions, motifs et auteurs. <br>
+**À savoir pour Claude Code** — Les filtres et les sélecteurs .adm-jl, #j-type et #j-rech sont conservés. <br>
+**À faire** — Vérifier après fusion la publication du cache dfmm-admin-journal-1. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex. Administration → Joueurs → Membres présente une carte par membre et sépare les comptes et les actions dans la fiche. <br>
 **À savoir pour Claude Code** — Les cartes gardent le bouton fiche-ouvrir, les contrôles hors concours et la réintégration restent inchangés. <br>
 **À faire** — Vérifier la publication du cache dfmm-admin-membres-1. <br>

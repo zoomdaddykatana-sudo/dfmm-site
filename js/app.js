@@ -4364,7 +4364,7 @@ TAB.cartes = {
 // Onglet « Journal » (rubrique Système) : lecture seule de la table journal, la plus récente d’abord.
 let JRN = null;
 TAB.journal = {
-  shell: () => '<p class="mute small">Toutes les actions de l’administration, de la plus récente à la plus ancienne. Rien ne s’efface.</p><div class="grid-f"><div><label class="lab" for="j-type">Filtrer</label><select id="j-type"><option value="">Toutes les actions</option></select></div><div><label class="lab" for="j-rech">Rechercher</label><input type="search" id="j-rech" placeholder="Matricule, match, mot du motif…"></div></div><section class="cm-carte adm-jrn" id="j-liste"><p class="cm-corps mute attente" role="status"><span>Chargement…</span></p></section>',
+  shell: () => '<p class="mute small">Les actions les plus récentes apparaissent en premier. Rien ne s’efface.</p><div class="grid-f"><div><label class="lab" for="j-type">Type d’action</label><select id="j-type"><option value="">Toutes les actions</option></select></div><div><label class="lab" for="j-rech">Rechercher</label><input type="search" id="j-rech" placeholder="Matricule, match, motif…"></div></div><section class="cm-carte adm-jrn" id="j-liste" aria-label="Actions du journal"><p class="cm-corps mute attente" role="status"><span>Chargement…</span></p></section>',
   apres: () => { $('#j-type').addEventListener('change', afficherJournal); $('#j-rech').addEventListener('input', afficherJournal); },
   charger: () => chargerJournal(),
   body: () => ''
@@ -4478,7 +4478,14 @@ function afficherJournal() {
   const ty = $('#j-type').value, q = L.normPseudo($('#j-rech').value || '');
   const moi = SESSION && SESSION.user ? SESSION.user.id : '';
   const l = JRN.filter(x => (!ty || x.type === ty) && (!q || L.normPseudo([x.type, x.objet, x.decision, x.motif].join(' ')).indexOf(q) >= 0));
-  z.innerHTML = (l.length ? l.map(x => '<div class="adm-jl"><b>' + esc(x.decision) + (x.objet ? ' <span class="mute">· ' + esc(x.objet) + '</span>' : '') + '</b>' + (x.motif ? '<span class="small mute">' + esc(x.motif) + '</span>' : '') + '<span class="small dim">' + esc(x.type) + ' · ' + (!x.auteur ? 'Site (automatique)' : x.auteur === moi ? 'Katana' : 'Membre') + ' · ' + esc(jourTxt(x.date)) + '</span></div>').join('') : '<p class="cm-corps mute">Aucune action ne correspond.</p>')
+  z.innerHTML = '<div class="adm-j-total small" role="status">' + l.length + (l.length === 1 ? ' action affichée' : ' actions affichées') + '</div>'
+    + (l.length ? l.map(x => '<article class="adm-jl">'
+      + '<div class="adm-j-meta small"><strong>' + esc(x.type) + '</strong><span class="mute">' + esc(jourTxt(x.date)) + '</span></div>'
+      + '<div class="adm-j-detail"><b>' + esc(x.decision) + '</b>'
+      + (x.objet ? ' <span class="adm-j-objet small">' + esc(x.objet) + '</span>' : '')
+      + (x.motif ? '<div class="adm-j-motif small"><b>Motif</b> ' + esc(x.motif) + '</div>' : '') + '</div>'
+      + '<span class="adm-j-auteur small mute">' + (!x.auteur ? 'Site (automatique)' : x.auteur === moi ? 'Katana' : 'Membre') + '</span></article>').join('')
+      : '<p class="cm-corps mute">' + (ty || q ? 'Aucune action ne correspond. Modifie la recherche ou le type d’action.' : 'Aucune action enregistrée.') + '</p>')
     + (JRN.length >= UI.jMax ? '<div class="cm-corps"><button class="btn sm ghost" type="button" data-act="jrn-plus">Voir plus</button></div>' : '');
 }
 ACTIONS['jrn-plus'] = () => { UI.jMax += 100; chargerJournal(); };
