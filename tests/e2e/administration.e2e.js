@@ -73,7 +73,7 @@ srv.listen(PORT, async () => {
     await p.goto(URL0 + '#admin'); await p.waitForTimeout(1200);
     await etape('Téléphone : tableau de bord (Bonjour Katana, à faire, rubriques, rappels)', async () => {
       const t = (await p.textContent('#adm-page')).replace(/\s+/g, ' ');
-      if (!/Bonjour Katana/.test(await p.textContent('#adm-tete'))) throw new Error('titre');
+      if (!/Bonjour, l’administration/.test(await p.textContent('#adm-tete'))) throw new Error('titre');
       const af = await p.$$eval('#adm-page .adm-af', a => a.map(x => x.querySelector('b').textContent + ' ' + (x.querySelector('.adm-n') || {}).textContent));
       for (const x of ['Inscriptions à vérifier 2', 'Dons à vérifier 1', 'Nouveaux matchs libres 1', 'Messages non lus 1']) if (af.indexOf(x) < 0) throw new Error(x + ' absent : ' + af.join(' | '));
       if (af.indexOf('Inscriptions à vérifier 2') !== 0 || af[af.length - 1].slice(-2) !== ' 0') throw new Error('ordre : ' + af.join(' | '));
@@ -98,13 +98,13 @@ srv.listen(PORT, async () => {
     });
     await cap(p, '03-onglet-membres-telephone');
     await p.click('.adm-retour'); await p.waitForTimeout(400); await p.click('.adm-retour'); await p.waitForTimeout(600);
-    await etape('Téléphone : deux retours ramènent au tableau de bord', async () => { if (!/Bonjour Katana/.test(await p.textContent('#adm-tete'))) throw new Error(await p.textContent('#adm-tete')); });
+    await etape('Téléphone : deux retours ramènent au tableau de bord', async () => { if (!/Bonjour, l’administration/.test(await p.textContent('#adm-tete'))) throw new Error(await p.textContent('#adm-tete')); });
     await p.goto(URL0 + '#admin-r-systeme'); await p.waitForTimeout(500);
     await cap(p, '04-rubrique-systeme-telephone');
     await p.goto(URL0 + '#admin-journal'); await p.waitForTimeout(900);
     await etape('Téléphone : Journal (plus récent d’abord, auteur, filtre par type)', async () => {
       const l = await p.$$eval('.adm-jl', a => a.map(x => x.textContent));
-      if (l.length !== 4 || !/Match validé/.test(l[0]) || !/Katana/.test(l[0]) || !/Site \(automatique\)/.test(l[2])) throw new Error(l.join(' | '));
+      if (l.length !== 4 || !/Match validé/.test(l[0]) || !/L’administration/.test(l[0]) || !/Site \(automatique\)/.test(l[2])) throw new Error(l.join(' | '));
       await p.selectOption('#j-type', 'Inscription'); await p.waitForTimeout(200);
       const n = await p.$$eval('.adm-jl', a => a.length); if (n !== 1) throw new Error(n + ' lignes après filtre');
       await p.selectOption('#j-type', '');
@@ -185,7 +185,7 @@ srv.listen(PORT, async () => {
       if (!/Inscriptions2/.test((await p.textContent('#adm-tabs')).replace(/\s+/g, ''))) throw new Error('compteur');
       if (await p.isVisible('.adm-rubs')) throw new Error('rubriques en double');
       const s = (await p.textContent('#adm-semaine')).replace(/\s+/g, ' ');
-      if (!/Match libre/.test(s) || !/Match de Katana/.test(s) || !/Accident de train/.test(s) || /Craqué/.test(s)) throw new Error(s);
+      if (!/Match libre/.test(s) || !/Match de l’administration/.test(s) || !/Accident de train/.test(s) || /Craqué/.test(s)) throw new Error(s);
     });
     await cap(p, '07-tableau-de-bord-ordinateur');
     await p.click('#adm-tabs a[href="#admin-creneaux"]'); await p.waitForTimeout(1000);

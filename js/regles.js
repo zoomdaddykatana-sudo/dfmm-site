@@ -736,7 +736,7 @@ var L = (function () {
   function heureTxt(iso) { var l = versLocal(iso); return l ? Number(l.slice(11, 13)) + ' h ' + l.slice(14, 16) : ''; }
   // Description d'une date du calendrier (jamais de code de salle).
   function agendaTexte(j, o) {
-    return 'Match LEAGUE UV de Katana · carte ' + (j.carte || '—') + ' · début à ' + heureTxt(j.debut)
+    return 'Match LEAGUE UV de l’administration · carte ' + (j.carte || '—') + ' · début à ' + heureTxt(j.debut)
       + ' · salle ouverte à ' + heureTxt(new Date(new Date(j.debut).getTime() - (Number(o.ouvertureMin) || 0) * 60000).toISOString())
       + '. Le code de la salle est sur le site (Prochains événements) : ' + (o.url || '') + '#evenements'
       + ' — Date prévue : en cas de report ou d’annulation, le site et les notifications font foi.';

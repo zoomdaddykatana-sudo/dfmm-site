@@ -178,7 +178,7 @@ srv.listen(PORT, async () => {
     });
     await etape('Membre : mini-tournoi (inscription par équipe, places, date limite, tableau pas encore tiré)', async () => {
       await hash(p, '#agenda-e-2'); let t = await zone(p);
-      contient(t, ['Détonation', 'Mini-tournoi 2 contre 2', 'Élimination directe, BO1', '2 sur 4', 'jusqu’au 16/12/2026 à 23 h 00', 'Alpha', 'Bravo', 'Inscrire mon équipe', 'sera tiré au sort par Katana']);
+      contient(t, ['Détonation', 'Mini-tournoi 2 contre 2', 'Élimination directe, BO1', '2 sur 4', 'jusqu’au 16/12/2026 à 23 h 00', 'Alpha', 'Bravo', 'Inscrire mon équipe', 'sera tiré au sort par l’administration']);
       absent(t, ['Je participe', 'Tirer le tableau']);
       await p.fill('#ag-nom', 'Charlie'); await clic(p, '[data-act="ag-creer"]');
       t = await zone(p); contient(t, ['3 sur 4', 'Charlie', 'Mon équipe', 'Quitter l’équipe (désinscription)']);
@@ -234,7 +234,7 @@ srv.listen(PORT, async () => {
       await clic(p, '[data-act="ag-enregistrer"]'); await p.waitForTimeout(1500);
       const e = await p.evaluate(() => window.FAUSSE_BASE.agenda_evenements.find(x => x.titre === 'Rendez-vous de Noël'));
       if (!e || e.activite !== 'extraction' || e.type !== 'rendez_vous' || e.debut !== '2026-12-27T20:00:00+03:00' || e.taille_equipe !== 4 || e.rdv_min !== 10) throw new Error(JSON.stringify(e));
-      const t = await zone(p); contient(t, ['Rendez-vous de Noël', 'Carte C', '4 joueurs', '19 h 50', 'Gestion', 'Katana seul', 'Inscrits · 0']);
+      const t = await zone(p); contient(t, ['Rendez-vous de Noël', 'Carte C', '4 joueurs', '19 h 50', 'Gestion', 'L’administration seule', 'Inscrits · 0']);
     });
     await etape('Katana : nouvelle rencontre (lieu, adresse, participation, places ; pas de carte ni de squad)', async () => {
       await aller(p, '#agenda-nouveau');

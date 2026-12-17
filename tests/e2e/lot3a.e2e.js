@@ -392,7 +392,7 @@ srv.listen(8765, async () => {
       });
       await p.goto('http://localhost:8765/#admin-creneaux'); await p.waitForTimeout(900);
       const t = await p.textContent('#cr-liste');
-      if (!/L-700/.test(t) || !/En attente de Katana/.test(t) || !/responsable GTI DFMM-3/.test(t) || !/carte prévue : Le Mog/.test(t)) throw new Error(t.slice(0, 300));
+      if (!/L-700/.test(t) || !/En attente de l’administration/.test(t) || !/responsable GTI DFMM-3/.test(t) || !/carte prévue : Le Mog/.test(t)) throw new Error(t.slice(0, 300));
       if ((await p.evaluate(() => window.FAUSSE_BASE.creneaux[0].vu_le)) === null) throw new Error('alerte non marquée vue');
       await p.click('[data-act="cr-decider"][data-d="accepter"]'); await p.waitForTimeout(700);
       if ((await p.evaluate(() => window.FAUSSE_BASE.creneaux[1].statut)) !== 'annonce') throw new Error('non acceptée');
@@ -506,7 +506,7 @@ srv.listen(8765, async () => {
       if (await q.isHidden('#nav-admin')) throw new Error('menu Administration absent');
       const t = (await q.textContent('#mon-dossier')) || '';
       if (!/DFMM-6/.test(t) || !/Hors concours/.test(t)) throw new Error('dossier : ' + t.replace(/\s+/g, ' ').slice(0, 300));
-      if (/Mes démarches|Mes demandes|Messages avec Katana|Notification d’un autre membre/.test(t)) throw new Error('partie à cacher affichée : ' + t.replace(/\s+/g, ' ').slice(0, 400));
+      if (/Mes démarches|Mes demandes|Messages avec l’administration|Notification d’un autre membre/.test(t)) throw new Error('partie à cacher affichée : ' + t.replace(/\s+/g, ' ').slice(0, 400));
       if (await q.$('[data-act="moi-effacement"], [data-act="moi-retrait"], [data-act="moi-compte2"], [data-act="moi-pseudo"], #mes-messages, #mes-sanctions, #mes-convocations')) throw new Error('bouton ou partie à cacher présent');
       // Refonte du 06/12/2026 : fiche dans « Mes informations », notifications dans leur propre écran.
       await q.goto('http://localhost:8765/#compte-infos'); await q.waitForTimeout(900);
@@ -632,9 +632,9 @@ srv.listen(8765, async () => {
       await p.evaluate(() => { window.FAUSSE_BASE.participations.push({ jour_id: 800, membre_id: 3, cree_le: '2026-11-22T06:00:00Z' }); });
       await p.goto('http://localhost:8765/#evenements'); await p.waitForTimeout(800);
       const t = await p.textContent('#ev-zone');
-      for (const x of ['Prochain match de Katana', 'mercredi 25 novembre 2026 à 16 h 05', 'Ascension', 'vers 15 h 50', '4242', 'DFMM-3 Faux 3', 'Craqué → Ascension', 'Tournoi de Noël', 'MATCH LIBRE'])
+      for (const x of ['Prochain match de l’administration', 'mercredi 25 novembre 2026 à 16 h 05', 'Ascension', 'vers 15 h 50', '4242', 'DFMM-3 Faux 3', 'Craqué → Ascension', 'Tournoi de Noël', 'MATCH LIBRE'])
         if (t.indexOf(x) < 0) throw new Error('absent : ' + x + ' — ' + t.slice(0, 300));
-      if (await p.$('[data-act="ev-participer"]')) throw new Error('« Je participe » affiché à Katana (pas membre)');
+      if (await p.$('[data-act="ev-participer"]')) throw new Error('« Je participe » affiché à l’administration (pas membre)');
     });
     await etape('rappels : bloc du téléphone, agenda (.ics) et liens Google Agenda, état pour Katana', async () => {
       const t = await p.textContent('#ev-rappels');
