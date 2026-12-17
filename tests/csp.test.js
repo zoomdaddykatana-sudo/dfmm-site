@@ -31,7 +31,8 @@ test('aucun script écrit dans la page (seulement des fichiers, ou des données 
   assert.ok(scripts.length >= 4);
   for (const [, attrs, contenu] of scripts) {
     if (/\bsrc=/.test(attrs)) { assert.equal(contenu.trim(), '', 'un script avec src ne doit rien contenir'); continue; }
-    assert.match(attrs, /type="application\/json"/, 'script écrit dans la page : à mettre dans js/app.js');
+    assert.match(attrs, /(?:^|\s)type="application\/(?:ld\+)?json"(?:\s|$)/, 'script écrit dans la page : à mettre dans js/app.js');
+    assert.doesNotThrow(() => JSON.parse(contenu), 'données JSON invalides');
   }
 });
 
