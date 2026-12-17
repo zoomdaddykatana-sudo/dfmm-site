@@ -84,7 +84,7 @@ srv.listen(PORT, async () => {
     });
     await etape('« anuler match » : annuler un match de Katana et un match libre', async () => {
       const r = await ecrire(p, 'anuler match');
-      if (r.indexOf('Annuler un match de Katana') < 0 || r.indexOf('Annuler un match libre') < 0) throw new Error(r.join(' | '));
+      if (r.indexOf('Annuler un match de l’administration') < 0 || r.indexOf('Annuler un match libre') < 0) throw new Error(r.join(' | '));
     });
     await cap(p, '04-anuler-match-telephone');
     await ecrire(p, 'cal');

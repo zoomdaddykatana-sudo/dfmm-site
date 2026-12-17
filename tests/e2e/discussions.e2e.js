@@ -110,7 +110,7 @@ srv.listen(PORT, async () => {
     await aller(p, '#discussions');
     await etape('Membre : groupes pour tous et groupe du rendez-vous, pas les groupes réservés ; 1 nouveau message', async () => {
       const t = await zone(p);
-      contient(t, ['Pour tous', 'Général DFMM', 'LEAGUE UV', 'Groupes temporaires', 'Rendez-vous Extraction (13/12)', '1 nouveau', 'Faux 3', 'Bonjour la communauté', 'Katana peut lire toutes les discussions']);
+      contient(t, ['Pour tous', 'Général DFMM', 'LEAGUE UV', 'Groupes temporaires', 'Rendez-vous Extraction (13/12)', '1 nouveau', 'Faux 3', 'Bonjour la communauté', 'L’administration peut lire toutes les discussions']);
       absent(t, ['Commandants', 'Équipe nationale', 'Réservés']);
       egal(await groupes(p), ['Général DFMM', 'LEAGUE UV', 'Rendez-vous Extraction (13/12)', 'Mini-tournoi 2 contre 2 (17/12)'], 'groupes (inscrit au rendez-vous et au tournoi)');
       await cap(p, 'discussions-2-liste-membre');
@@ -191,7 +191,7 @@ srv.listen(PORT, async () => {
     await aller(p, '#discussions');
     await etape('Katana : tous les groupes (pour tous, réservés, temporaires du match et du rendez-vous)', async () => {
       const t = await zone(p); contient(t, ['Réservés', 'Équipe nationale', 'Commandants', 'DFMM contre Adversaire A (20/12)', 'Rendez-vous Extraction (13/12)']);
-      egal(await groupes(p), ['Général DFMM', 'LEAGUE UV', 'Équipe nationale', 'Commandants', 'DFMM contre Adversaire A (20/12)', 'Rendez-vous Extraction (13/12)', 'Mini-tournoi 2 contre 2 (17/12)', 'Soirée Détonation (18/12)'], 'groupes de Katana');
+      egal(await groupes(p), ['Général DFMM', 'LEAGUE UV', 'Équipe nationale', 'Commandants', 'DFMM contre Adversaire A (20/12)', 'Rendez-vous Extraction (13/12)', 'Mini-tournoi 2 contre 2 (17/12)', 'Soirée Détonation (18/12)'], 'groupes de l’administration');
       await cap(p, 'discussions-5-liste-katana-ordinateur');
     });
     await etape('Katana : supprime le message d’un membre, avec un motif (noté au journal)', async () => {
@@ -202,9 +202,9 @@ srv.listen(PORT, async () => {
       absent(await zone(p), ['Rendez-vous ce soir ?']);
       const j = await p.evaluate(() => window.FAUSSE_BASE.journal.filter(x => x.type === 'Discussions').map(x => x.motif)); egal(j, ['Hors sujet'], 'journal');
     });
-    await etape('Katana : groupe Commandants (étiquette Katana sur ses messages) et lien « Groupe du match »', async () => {
+    await etape('Katana : groupe Commandants (étiquette L’administration sur ses messages) et lien « Groupe du match »', async () => {
       await hash(p, '#discussions-commandants'); await p.waitForTimeout(500);
-      const t = await zone(p); contient(t, ['Commandants', 'Réservé', 'Toi', 'Katana', 'Composition jeudi.']);
+      const t = await zone(p); contient(t, ['Commandants', 'Réservé', 'Toi', 'L’administration', 'Stratégie · commandants et l’administration', 'Composition jeudi.']);
       await p.fill('#di-texte', 'Je publie la sélection demain midi.'); await clic(p, '#di-envoyer'); await p.waitForTimeout(500);
       contient(await zone(p), ['Je publie la sélection demain midi.']);
       await cap(p, 'discussions-6-commandants-katana-ordinateur');

@@ -256,7 +256,7 @@ srv.listen(PORT, async () => {
     });
     let R = await scene(p);
     await etape('Salle : carte affichée, outils de l’hôte, participants', async () => {
-      contient(await zone(p), ['Briefing contre 7G', 'Hôte', 'Tout le monde me suit', 'Les invités dessinent', 'Tout effacer', 'Enregistrer l’image', 'Katana', 'Faux 2', 'Faux 3', 'Rejoindre la voix']);
+      contient(await zone(p), ['Briefing contre 7G', 'Hôte', 'Tout le monde me suit', 'Les invités dessinent', 'Tout effacer', 'Enregistrer l’image', 'L’administration', 'Faux 2', 'Faux 3', 'Rejoindre la voix']);
       if (R.h < 300) throw new Error('scène trop petite : ' + R.h);
       const px = await pixel(p, R.x + R.w / 2, R.y + 30);
       if (px[0] > 120) throw new Error('carte non peinte : ' + px);
@@ -499,7 +499,7 @@ srv.listen(PORT, async () => {
       await p.waitForTimeout(300);
       await p.evaluate(() => { window.FAUSSE_BASE.briefing_seances[0].dessin_invites = false; window.FAUX_DIRECT({ type: 'dessin', membre_id: 6, donnees: { invites: false } }); });
       await p.waitForTimeout(400);
-      const t = await zone(p); contient(t, ['Katana a retiré le droit de dessiner']);
+      const t = await zone(p); contient(t, ['L’administration a retiré le droit de dessiner']);
       if (await visible(p, 'button[data-act="br-outil"][data-o="stylo"]')) throw new Error('outils encore là');
       await cap(p, 'briefing-7-droit-retire');
     });
@@ -829,7 +829,7 @@ srv.listen(PORT, async () => {
     await fermer(c, p);
     ({ c, p } = await fenetre(TELEPHONE, 'membre', 2));
     await aller(p, '#briefing-t' + carteId);
-    await etape('Membre : le traceur lui est fermé', async () => { contient(await zone(p), ['réservé à Katana']); });
+    await etape('Membre : le traceur lui est fermé', async () => { contient(await zone(p), ['réservé à l’administration']); });
     await fermer(c, p);
 
     // ---------- Faux 4 (non invité) ----------

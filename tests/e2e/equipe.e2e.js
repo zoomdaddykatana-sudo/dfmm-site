@@ -124,7 +124,7 @@ srv.listen(PORT, async () => {
       await cap(p, 'equipe-3-rejoindre-visiteur');
     });
     await etape('Visiteur : les écrans réservés refusent l’accès', async () => {
-      for (const [h, msg] of [['#equipe-demandes', 'Réservé aux commandants'], ['#equipe-ajout', 'Réservé à Katana'], ['#equipe-composition-1', 'Réservé à Katana'], ['#equipe-selection-1', 'Réservé aux commandants']]) {
+      for (const [h, msg] of [['#equipe-demandes', 'Réservé aux commandants'], ['#equipe-ajout', 'Réservé à l’administration'], ['#equipe-composition-1', 'Réservé à l’administration'], ['#equipe-selection-1', 'Réservé aux commandants']]) {
         await hash(p, h); if ((await zone(p)).indexOf(msg) < 0) throw new Error(h);
       }
     });
@@ -157,7 +157,7 @@ srv.listen(PORT, async () => {
       contient(t, ['Faux 4 · DFMM-99344', '6 matchs validés', 'Contribution médicale, 2e sur 20', 'En attente', 'Faux 5']); absent(t, ['Accepter (UID)', '99340']);
       await p.click('[data-act="eq-proposer-dem"][data-id="1"]'); await p.waitForTimeout(600);
       if (process.env.TRACE) console.log('  toast : ' + await p.textContent('#toast'));
-      contient(await zone(p), ['Proposée à Katana']);
+      contient(await zone(p), ['Proposée à l’administration']);
       await cap(p, 'equipe-5-demandes-commandant');
     });
     await etape('Commandant : sélection avec squads (4 au plus, squad pleine bloquée), remplaçant, proposition envoyée', async () => {

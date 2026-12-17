@@ -26,7 +26,15 @@ const UI = { vue: 'accueil', admVue: 'bord', tab: 'parametres', tabRendu: '', gr
 
 /* ---------------- Interface générale ---------------- */
 let toastT = 0;
-function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, err ? 7000 : 4000); }
+// Les anciens libellés du serveur restent inchangés en base.
+function texteSysteme(texte) {
+  if (typeof texte !== 'string') return texte;
+  return texte.replace(/seul Katana\b/g, 'seule l’administration')
+    .replace(/Katana, organisateur de ce match/g, 'l’administration, organisatrice de ce match')
+    .replace(/(^|[.!?]\s+)Katana\b/g, '$1L’administration')
+    .replace(/\bKatana\b/g, 'l’administration');
+}
+function toast(msg, err) { const t = $('#toast'); t.textContent = err ? texteSysteme(String(msg)) : msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, err ? 7000 : 4000); }
 function modal(titre, html, boutons, opts) {
   opts = opts || {}; MODE = opts.mode || '';
   const m = $('#modal'); m.classList.toggle('large', !!opts.large); m.classList.toggle('don', opts.cls === 'don');
@@ -522,7 +530,7 @@ const SYN_TAB = {
   membres: 'chercher joueur joueurs pseudo nom gamer fiche matricule dfmm statut hors concours liste suspendu',
   disponibilites: 'sondage horaires heures dispo disponibilite quand jouer',
   acces: 'mot de passe oublie mdp reinitialiser lien volsever connexion',
-  calendrier: 'annuler match date reporter report carte rotation code salle mercredi samedi katana heure 16h',
+  calendrier: 'annuler match date reporter report carte rotation code salle mercredi samedi administration heure 16h',
   creneaux: 'match libre matchs libres annuler declares organisateur supprimer captures',
   matchs: 'valider validation capture captures lecture claude saisir resultat resultats editeur exception verifier',
   litiges: 'litige convocation en attente contestation 48h',
@@ -541,8 +549,8 @@ const SYN_TAB = {
 };
 // Tâches courantes de Katana : une phrase qui mène au bon onglet.
 const TACHES_ADM = [
-  ['Annuler un match de Katana', 'calendrier', 'annuler date mercredi samedi'],
-  ['Reporter un match de Katana', 'calendrier', 'reporter report carte manquante'],
+  ['Annuler un match de l’administration', 'calendrier', 'annuler date mercredi samedi'],
+  ['Reporter un match de l’administration', 'calendrier', 'reporter report carte manquante'],
   ['Code et mot de passe de la salle', 'calendrier', 'code salle mdp'],
   ['Annuler un match libre', 'creneaux', 'annuler libre'],
   ['Valider un match', 'matchs', 'valider captures lecture'],
@@ -578,7 +586,7 @@ function entreesRecherche() {
     aj('S’inscrire', 'Site', 'inscription inscrire rejoindre creer compte', { hash: '#inscription' });
   } else {
     aj('Mon compte', 'Site', 'profil moi compte', { hash: '#compte' });
-    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement', dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire katana message', notifs: 'alertes cloche notification', infos: 'profil pseudo uid donnees informations' }[k] || '', { hash: '#compte-' + k }));
+    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement', dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', infos: 'profil pseudo uid donnees informations' }[k] || '', { hash: '#compte-' + k }));
   }
   if (ADMIN) {
     aj('Cartes et phases', 'Salle de briefing', 'tfh cyclone cracked craqué trench lines lignes tranchées tracer', { hash: '#briefing-cartes' });
@@ -827,8 +835,8 @@ function rendreCompte() {
     chargerMonDossier(); if (sous === 'dispos') afficherMesDispos();
     return;
   }
-  z.innerHTML = (lienPerime ? note('Ce lien n’est plus valable : il a déjà servi, ou un lien plus récent l’a remplacé. Ouvrez seulement le lien le plus récent, une seule fois. Si cela ne marche pas, demandez un nouveau lien à Katana sur Messenger.', 'r') : '') + '<div class="cx-tete"><img src="' + ($('.brand img') || {}).src + '" alt="" width="72" height="79"><h1>Content de te revoir</h1><p class="mute">Connecte-toi à ton espace membre</p></div>'
-    + '<form id="f-connexion" class="cx-form" novalidate><label class="lab" for="c-email">E-mail</label><input type="email" id="c-email" name="email" autocomplete="username" placeholder="ton@email.com" value="' + esc(lireLS(EMAIL_CLE) || '') + '"><label class="lab" for="c-mdp">Mot de passe</label><div class="cx-mdp"><input type="password" id="c-mdp" name="password" autocomplete="current-password" placeholder="8 caractères au moins"><button type="button" class="cx-oeil" data-act="voir-mdp" aria-label="Afficher le mot de passe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><label class="cx-souvenir"><input type="checkbox" id="c-souvenir"' + (seSouvenir() ? ' checked' : '') + '><span><b>Se souvenir de moi sur cet appareil</b><span class="small mute">Tu restes connecté, même dans l’application installée, et ton téléphone propose d’enregistrer ton mot de passe. Décoche sur un appareil partagé.</span></span></label><div id="c-err" class="err" role="alert"></div><button class="btn btn-xl" type="submit">Se connecter</button><p class="mute small cx-oubli">Mot de passe oublié ? ' + lienPageDfmm('Écris à Katana sur Messenger') + ' : il t’enverra un lien pour en choisir un nouveau.</p></form>'
+  z.innerHTML = (lienPerime ? note('Ce lien n’est plus valable : il a déjà servi, ou un lien plus récent l’a remplacé. Ouvrez seulement le lien le plus récent, une seule fois. Si cela ne marche pas, demandez un nouveau lien à l’administration sur Messenger.', 'r') : '') + '<div class="cx-tete"><img src="' + ($('.brand img') || {}).src + '" alt="" width="72" height="79"><h1>Content de te revoir</h1><p class="mute">Connecte-toi à ton espace membre</p></div>'
+    + '<form id="f-connexion" class="cx-form" novalidate><label class="lab" for="c-email">E-mail</label><input type="email" id="c-email" name="email" autocomplete="username" placeholder="ton@email.com" value="' + esc(lireLS(EMAIL_CLE) || '') + '"><label class="lab" for="c-mdp">Mot de passe</label><div class="cx-mdp"><input type="password" id="c-mdp" name="password" autocomplete="current-password" placeholder="8 caractères au moins"><button type="button" class="cx-oeil" data-act="voir-mdp" aria-label="Afficher le mot de passe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><label class="cx-souvenir"><input type="checkbox" id="c-souvenir"' + (seSouvenir() ? ' checked' : '') + '><span><b>Se souvenir de moi sur cet appareil</b><span class="small mute">Tu restes connecté, même dans l’application installée, et ton téléphone propose d’enregistrer ton mot de passe. Décoche sur un appareil partagé.</span></span></label><div id="c-err" class="err" role="alert"></div><button class="btn btn-xl" type="submit">Se connecter</button><p class="mute small cx-oubli">Mot de passe oublié ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + ' : elle t’enverra un lien pour en choisir un nouveau.</p></form>'
     + '<div class="cx-pied"><p class="mute">Pas encore membre ?</p><a class="btn-contour" href="#inscription">Rejoindre DFMM Community</a></div>' + (PARAM.inscriptions_ouvertes === true ? '' : note('Les inscriptions à DFMM Community sont fermées pour le moment.'));
 }
 async function seConnecter(e) {
@@ -887,10 +895,10 @@ TAB.parametres = {
       + sections.map(sec => '<section class="adm-params"><h3>' + esc(sec) + '</h3>'
         + '<table role="presentation"><tbody>' + PARAMS.filter(p => p.section === sec && p.cle !== 'cartes_indisponibles_motif').map(p =>
           p.cle === 'cartes_indisponibles' ? '<tr><td colspan="3">' + ligneCartes() + '</td></tr>' :
-            '<tr><td><label for="p-' + esc(p.cle) + '">' + esc(p.libelle) + '</label></td>'
+            '<tr><td><label for="p-' + esc(p.cle) + '">' + esc(texteSysteme(p.libelle)) + '</label></td>'
             + '<td>' + champParam(p) + '</td>'
             + '<td><button class="btn sm" type="button" data-act="param-enregistrer" data-k="' + esc(p.cle)
-            + '" aria-label="Enregistrer — ' + esc(p.libelle) + '">Enregistrer</button></td></tr>'
+            + '" aria-label="Enregistrer — ' + esc(texteSysteme(p.libelle)) + '">Enregistrer</button></td></tr>'
         ).join('') + '</tbody></table></section>').join('')
       + '<div class="panel"><h3>Derniers changements</h3><div id="param-hist" class="mute small">Chargement…</div></div>';
   }
@@ -907,7 +915,7 @@ function ligneCartes(ouvert = false) {
     + cartesLibres().map((c, i) => '<label for="cd-' + i + '"><input type="checkbox" id="cd-' + i + '" data-carte="' + esc(c) + '"' + (ind.indexOf(c) < 0 ? ' checked' : '') + '><span>' + esc(c) + '<small aria-hidden="true">Indisponible</small></span></label>').join('')
     + '</div>'
     + '<div class="cd-effets small"><b>Si vous décochez une carte</b>'
-    + '<p>À l’enregistrement, la rotation de Katana saute cette carte et les dates à venir sont recalculées immédiatement.</p>'
+    + '<p>À l’enregistrement, la rotation de l’administration saute cette carte et les dates à venir sont recalculées immédiatement.</p>'
     + '<p>Pour les matchs libres, la carte ne peut plus être choisie. Si un match est déjà prévu sur cette carte, son organisateur reçoit une notification pour la changer.</p></div>'
     + '<label class="lab" for="cd-motif">Motif public (facultatif)</label><input type="text" id="cd-motif" maxlength="200" value="' + esc(PARAM.cartes_indisponibles_motif || '') + '" placeholder="Ex. Bug au démarrage">'
     + '<div class="row-btns"><button class="btn sm" type="button" data-act="cartes-enregistrer">Enregistrer les cartes</button></div>'
@@ -1093,11 +1101,11 @@ document.addEventListener('change', e => { if (e.target.closest && e.target.clos
 async function erreurFonction(data, error, defaut) {
   let t = data && data.erreur;
   if (!t && error && error.context && typeof error.context.json === 'function') { try { t = (await error.context.json()).erreur; } catch (x) { t = ''; } }
-  return t || defaut;
+  return texteSysteme(t || defaut);
 }
 // Code que le joueur envoie à la page DFMM sur Messenger, depuis le compte Facebook indiqué (preuve que le profil est le sien).
 function blocCodeMessenger(code) {
-  return '<div class="panel" style="margin:12px 0"><h3>Dernière étape : votre code Messenger</h3><p>Envoyez ce code en message privé à la ' + lienPageDfmm() + ', <b>depuis le compte Facebook que vous avez indiqué</b> :</p><p style="font-size:1.6em;letter-spacing:.12em"><b>' + esc(code) + '</b></p><p class="small">1. Touchez le bouton ci-dessous : la page DFMM s’ouvre (dans l’application Facebook si elle est installée).<br>2. Touchez « Message » (ou « Envoyer un message »).<br>3. Collez ou tapez le code, puis envoyez.</p><div class="row-btns">' + lienPageDfmm('Ouvrir la page DFMM', 'btn') + '</div><p class="mute small">Katana vérifie que le code vient bien de ce compte avant d’approuver votre inscription. Vous retrouverez ce code dans « Mon compte ».</p></div>';
+  return '<div class="panel" style="margin:12px 0"><h3>Dernière étape : votre code Messenger</h3><p>Envoyez ce code en message privé à la ' + lienPageDfmm() + ', <b>depuis le compte Facebook que vous avez indiqué</b> :</p><p style="font-size:1.6em;letter-spacing:.12em"><b>' + esc(code) + '</b></p><p class="small">1. Touchez le bouton ci-dessous : la page DFMM s’ouvre (dans l’application Facebook si elle est installée).<br>2. Touchez « Message » (ou « Envoyer un message »).<br>3. Collez ou tapez le code, puis envoyez.</p><div class="row-btns">' + lienPageDfmm('Ouvrir la page DFMM', 'btn') + '</div><p class="mute small">L’administration vérifie que le code vient bien de ce compte avant d’approuver votre inscription. Vous retrouverez ce code dans « Mon compte ».</p></div>';
 }
 // Code de confirmation par e-mail (migration 0044, choix de Katana du 13/12/2026) : bloc de « Mon compte »
 // pour une inscription en attente. Rien n'apparaît tant que le réglage « code_email_actif » est à non.
@@ -1117,7 +1125,7 @@ async function afficherCodeEmail(erreur) {
     + '<p class="err" id="cm-code-email-err">' + esc(erreur || '') + '</p>'
     + '<div class="row-btns">' + (enCours ? '<button class="btn" type="button" data-act="moi-code-email">Confirmer</button>' : '')
     + (e.envois_restants > 0 ? '<button class="btn ghost" type="button" data-act="moi-code-email-renvoi">' + (e.code_envoye ? 'Renvoyer le code' : 'Recevoir le code') + '</button>' : '') + '</div>'
-    + '<p class="mute small">' + (enCours ? 'Essais restants : ' + e.essais_restants + '. ' : '') + (e.envois_restants > 0 ? 'Envois encore possibles sur 24 heures : ' + e.envois_restants + '.' : 'Plus d’envoi possible pour le moment : réessaie dans 24 heures.') + ' Katana voit si ton adresse est confirmée.</p></div>';
+    + '<p class="mute small">' + (enCours ? 'Essais restants : ' + e.essais_restants + '. ' : '') + (e.envois_restants > 0 ? 'Envois encore possibles sur 24 heures : ' + e.envois_restants + '.' : 'Plus d’envoi possible pour le moment : réessaie dans 24 heures.') + ' L’administration voit si ton adresse est confirmée.</p></div>';
 }
 // Délai de traitement annoncé aux joueurs (réglage « delai_traitement_h », migration 0019 ; 0 ou absent = rien).
 function delaiTraitement() { const h = Number(PARAM.delai_traitement_h); return Number.isFinite(h) && h > 0 ? 'jusqu’à ' + h + ' h' : ''; }
@@ -1143,11 +1151,11 @@ async function soumettreInscription(e) {
     const { data, error } = await SB.functions.invoke('inscription', { body: fd });
     if (error || !data || !data.ok) throw new Error(await erreurFonction(data, error, 'Inscription impossible pour le moment. Réessayez plus tard.'));
     oublierBrouillon('inscription');
-    $('#ins-zone').innerHTML = note('Inscription envoyée. Katana vérifie chaque inscription à la main' + (delaiTraitement() ? ' : comptez ' + delaiTraitement() + ' après l’envoi de votre code Messenger' : '') + '. Vous pouvez déjà vous connecter avec votre e-mail et votre mot de passe pour suivre son état.')
+    $('#ins-zone').innerHTML = note('Inscription envoyée. L’administration vérifie chaque inscription à la main' + (delaiTraitement() ? ' : comptez ' + delaiTraitement() + ' après l’envoi de votre code Messenger' : '') + '. Vous pouvez déjà vous connecter avec votre e-mail et votre mot de passe pour suivre son état.')
       + (data.code_messenger ? blocCodeMessenger(data.code_messenger) : '')
       + (data.code_email === 'envoye' ? note('Un e-mail de confirmation a été envoyé à votre adresse (regardez aussi dans les spams). Appuyez sur son bouton « Confirmer mon adresse ».')
         : data.code_email === 'echec' || data.code_email === 'limite' ? note('Le code de confirmation par e-mail n’a pas pu partir : vous pourrez le redemander dans « Mon compte ».', 'a') : '')
-      + (data.ecart_pseudo ? note('Le pseudo lu sur votre profil de jeu est « ' + esc(data.pseudo_retenu) + ' » : c’est celui-ci qui est enregistré. Katana va vérifier.', 'a') : '')
+      + (data.ecart_pseudo ? note('Le pseudo lu sur votre profil de jeu est « ' + esc(data.pseudo_retenu) + ' » : c’est celui-ci qui est enregistré. L’administration va vérifier.', 'a') : '')
       + '<a class="btn" href="#compte">Me connecter</a>';
     window.scrollTo(0, 0);
   } catch (x) { err.textContent = x.message; }
@@ -1198,7 +1206,7 @@ function historiquePseudos(c) {
 // Mon compte en cartes (refonte du 06/12/2026, maquettes validées le 30/11). Les démarches, contrôles et appels à la base
 // sont inchangés : seule la mise en page change. Sous-écrans : #compte-dispos, #compte-messages, #compte-notifs, #compte-infos.
 const ICO_CHEV = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-const SOUS_COMPTE = { clans: 'Clans', dispos: 'Mes disponibilités', messages: 'Messages avec Katana', notifs: 'Notifications', infos: 'Mes informations' };
+const SOUS_COMPTE = { clans: 'Clans', dispos: 'Mes disponibilités', messages: 'Messages avec l’administration', notifs: 'Notifications', infos: 'Mes informations' };
 const ligneCm = (attr, txt, droite, badgeN) => '<a class="cm-ligne" ' + attr + '><span>' + txt + '</span><span class="cm-d">' + (droite ? '<span class="dim small">' + droite + '</span>' : '') + (badgeN ? (String(badgeN)[0] === '<' ? badgeN : '<span class="cpt">' + badgeN + '</span>') : '') + ICO_CHEV + '</span></a>';
 const boutonCm = (act, txt, droite) => '<button class="cm-ligne" type="button" data-act="' + act + '"><span>' + txt + '</span><span class="cm-d">' + (droite ? '<span class="dim small">' + droite + '</span>' : '') + ICO_CHEV + '</span></button>';
 // « Ma saison » : lue dans le classement publié (public) : matchs validés et meilleure place.
@@ -1275,7 +1283,7 @@ ACTIONS['ma-photo'] = async bouton => {
   const reserve = autorise ? '' : '<p class="mute small">' +
     (error ? 'Autorisation impossible à vérifier. Réessaie plus tard.' :
       'Cette photo est réservée aux commandants nommés par l’administration.' +
-      (ADMIN ? '' : ' <button type="button" class="btn ghost sm" data-act="photo-demande">Écrire à Katana</button>')) + '</p>';
+      (ADMIN ? '' : ' <button type="button" class="btn ghost sm" data-act="photo-demande">Écrire à l’administration</button>')) + '</p>';
   modal('Photo de profil', '<p class="mute">Ta photo apparaît dans les discussions. Une fois choisie, tu peux la remplacer à tout moment.</p>' +
     '<div role="radiogroup" aria-label="Photo de profil" aria-required="true">' + groupes + '</div>' + reserve, [
     { label: 'Annuler', cls: 'ghost' },
@@ -1300,7 +1308,7 @@ ACTIONS['ma-photo'] = async bouton => {
 
 function htmlMonDossier(m) {
   const cpts = m.comptes_jeu || [], motif = esc((m.decision || {}).motif || '');
-  const etat = { en_attente: ['Ton inscription est en attente de vérification par Katana' + (delaiTraitement() ? ' (délai : ' + delaiTraitement() + ' après l’envoi de ton code Messenger)' : '') + '.', ''], precisions: ['Katana demande des précisions : ' + motif + '. Réponds-lui sur Messenger.', 'a'], refuse: ['Ton inscription n’a pas été acceptée. Motif : ' + motif + '.', 'r'], actif: ['', ''], retire: ['Tu as quitté la ligue. Pour revenir, demande ta réintégration à Katana sur Messenger : tu garderas ton matricule.', ''], exclu: ['Ton accès à la ligue est fermé.', 'r'] }[m.statut] || ['', ''];
+  const etat = { en_attente: ['Ton inscription est en attente de vérification par l’administration' + (delaiTraitement() ? ' (délai : ' + delaiTraitement() + ' après l’envoi de ton code Messenger)' : '') + '.', ''], precisions: ['L’administration demande des précisions : ' + motif + '. Réponds-lui sur Messenger.', 'a'], refuse: ['Ton inscription n’a pas été acceptée. Motif : ' + motif + '.', 'r'], actif: ['', ''], retire: ['Tu as quitté la ligue. Pour revenir, demande ta réintégration à l’administration sur Messenger : tu garderas ton matricule.', ''], exclu: ['Ton accès à la ligue est fermé.', 'r'] }[m.statut] || ['', ''];
   const pseudo = ((cpts.find(x => x.statut === 'actif') || cpts[0] || {}).pseudo) || m.nom_gamer;
   let h = '<div class="cm-tete grid-fond">' + (m.donnees_effacees ? '' : '<button type="button" class="cm-photo" data-act="ma-photo" aria-label="Choisir ou modifier ma photo de profil">' + boutonPhoto(m) + '</button>') + '<div style="flex:1;min-width:0"><p class="mute" style="margin:0">Salut,</p><h1>' + esc(pseudo) + '</h1><div class="cm-puces">' + (m.matricule ? '<span class="puce-mat">' + matTxt(m.matricule) + '</span>' : '') + '<span class="puce-st st-' + esc(m.statut) + '">' + esc(STATUTS_MB[m.statut] || m.statut) + '</span>' + (m.hors_concours === true ? '<span class="puce-st">Hors concours</span>' : '') + '<span class="puce-st st-suspendu" id="cm-susp" hidden>Suspendu</span></div></div>'
     + '<a class="btn ghost cm-cloche" href="#compte-notifs"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="pc-seul">Notifications</span>' + (DOS.notif.some(n => !n.lu) ? '<span class="cpt">' + DOS.notif.filter(n => !n.lu).length + '</span>' : '') + '</a></div>';
@@ -1308,9 +1316,9 @@ function htmlMonDossier(m) {
   const codeM = (un(m.membres_prives) || {}).code_messenger;
   if (codeM && (m.statut === 'en_attente' || m.statut === 'precisions')) h += blocCodeMessenger(codeM);
   if (!ADMIN && (m.statut === 'en_attente' || m.statut === 'precisions')) h += '<div id="cm-code-email"></div>';
-  if (ADMIN) h += '<p class="mute small">Compte administrateur : les démarches (2e compte, compte actif, pseudo, retrait), les messages à Katana et l’effacement des données ne sont pas proposés ici.</p>';
+  if (ADMIN) h += '<p class="mute small">Compte administrateur : les démarches (2e compte, compte actif, pseudo, retrait), les messages à l’administration et l’effacement des données ne sont pas proposés ici.</p>';
   // Colonne 1 : matchs libres, messagerie, demandes, décisions et convocations.
-  let c1 = carteCm('Mes matchs libres', '<div id="mes-matchs-libres" class="cm-corps"></div>' + (ADMIN ? '' : ligneCm('href="#compte-messages"', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg> Messagerie avec Katana', '', '<span id="cm-msg-n"></span>')), '', 'coins');
+  let c1 = carteCm('Mes matchs libres', '<div id="mes-matchs-libres" class="cm-corps"></div>' + (ADMIN ? '' : ligneCm('href="#compte-messages"', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg> Messagerie avec l’administration', '', '<span id="cm-msg-n"></span>')), '', 'coins');
   if (m.matricule && !m.donnees_effacees) c1 += carteCm('Clans', ligneCm('href="#compte-clans"', 'Mon clan et les clans reconnus'));
   if (DOS.dem.length) c1 += carteCm('Mes demandes', DOS.dem.map(d => '<div class="cm-ligne statique"><span>' + esc(TYPES_DEM[d.type] || d.type) + '<span class="dim small" style="display:block">' + dateLoc(d.cree_le) + (d.motif_decision ? ' · ' + esc(d.motif_decision) : '') + '</span></span>' + badgeStatut(STATUTS_DEM[d.statut]) + '</div>').join(''));
   c1 += (ADMIN ? '' : '<div id="mes-sanctions"></div><div id="mes-convocations"></div>');
@@ -1479,7 +1487,7 @@ ACTIONS.clan = el => {
   let h = '<p style="overflow-wrap:anywhere"><b>' + esc(nom) + '</b></p>';
   if (action === 'creer') h += '<label class="lab" for="clan-nom">Nom du clan</label><input type="text" id="clan-nom" maxlength="60" required>';
   if (direction) h += champJoueur('clan-chef', 'Chef du clan') + '<p class="mute small">Le nouveau chef devient membre dès la nomination. L’ancien chef reste membre.</p>';
-  if (motif) h += '<p>' + (joueur ? 'Le joueur recevra le motif et ne pourra plus postuler tant que tu ne lèves pas le bannissement.' : 'Ton départ est immédiat. Le chef recevra ton motif. Si le clan reste sans chef, Katana sera averti.')
+  if (motif) h += '<p>' + (joueur ? 'Le joueur recevra le motif et ne pourra plus postuler tant que tu ne lèves pas le bannissement.' : 'Ton départ est immédiat. Le chef recevra ton motif. Si le clan reste sans chef, l’administration sera avertie.')
     + '</p><label class="lab" for="clan-motif">Motif obligatoire</label><textarea id="clan-motif" maxlength="500" required></textarea>';
   modal(CLAN_ACTIONS[action], h + '<div id="clan-erreur" role="alert" class="err"></div>', [
     { label: 'Retour', cls: 'ghost' }, { label: CLAN_ACTIONS[action], onClick: async () => {
@@ -1506,7 +1514,7 @@ ACTIONS.clan = el => {
 
 function htmlMesNotifs() {
   const nonLues = DOS.notif.filter(n => !n.lu).length;
-  return DOS.notif.length ? '<ul class="taches">' + DOS.notif.map(n => '<li class="' + (n.lu ? '' : 'notif-nouv') + '"><span>' + esc(n.texte) + '</span><span class="dim small nowrap">' + dateLoc(n.cree_le) + '</span></li>').join('') + '</ul>' + (nonLues ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="notif-lues">Tout marquer comme lu</button></div>' : '') : '<p class="mute">Aucune notification.</p>';
+  return DOS.notif.length ? '<ul class="taches">' + DOS.notif.map(n => '<li class="' + (n.lu ? '' : 'notif-nouv') + '"><span>' + esc(texteSysteme(n.texte)) + '</span><span class="dim small nowrap">' + dateLoc(n.cree_le) + '</span></li>').join('') + '</ul>' + (nonLues ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="notif-lues">Tout marquer comme lu</button></div>' : '') : '<p class="mute">Aucune notification.</p>';
 }
 async function chargerMonDossier() {
   const z = $('#mon-dossier'); if (!z || !SB || !SESSION) return;
@@ -1539,19 +1547,19 @@ async function majCarteCompte() {
   const mn = $('#cm-msg-n');
   if (mn && SB && !ADMIN) { const r = await SB.from('messages').select('id', { count: 'exact', head: true }).eq('de_katana', true).is('lu_le', null); const n = (r && r.count) || 0; mn.outerHTML = n ? '<span class="cpt">' + n + '</span>' : ''; }
 }
-function erreurRpc(error) { return error ? String(error.message || error).replace(/^.*?: /, '') : ''; }
+function erreurRpc(error) { return error ? texteSysteme(String(error.message || error).replace(/^.*?: /, '')) : ''; }
 // Refus d'une règle du stockage (migration 0038) : message clair au lieu du message technique.
 function erreurStockage(error, dossier) {
   const m = String((error && error.message) || error || '');
   if (!/row-level security|violates|policy|unauthorized|403/i.test(m)) return m;
   const R = (typeof PARAM === 'object' && PARAM) || {};
   return dossier === 'profils'
-    ? 'envoi refusé. Cette démarche est réservée aux membres actifs, et le nombre de captures est limité (' + (R.profils_depots_max_jour || 3) + ' par jour, ' + (R.profils_fichiers_max || 10) + ' en tout). Réessayez demain ou écrivez à Katana.'
-    : 'envoi refusé. La période d’envoi est peut-être fermée, ou vous avez atteint la limite de ' + (R.captures_fichiers_max || 4) + ' fichiers pour ce match : annulez une capture avant d’en envoyer une autre, ou écrivez à Katana.';
+    ? 'envoi refusé. Cette démarche est réservée aux membres actifs, et le nombre de captures est limité (' + (R.profils_depots_max_jour || 3) + ' par jour, ' + (R.profils_fichiers_max || 10) + ' en tout). Réessayez demain ou écrivez à l’administration.'
+    : 'envoi refusé. La période d’envoi est peut-être fermée, ou vous avez atteint la limite de ' + (R.captures_fichiers_max || 4) + ' fichiers pour ce match : annulez une capture avant d’en envoyer une autre, ou écrivez à l’administration.';
 }
 function moiCompte2() {
   const R = reglesSite();
-  modal('Ajouter un 2e compte', '<div data-brouillon="compte2"><p class="mute small">' + (R ? R.comptes_max : 2) + ' comptes au maximum par matricule, un seul actif à la fois. Katana examine la demande.</p><label class="lab" for="d-pseudo">Pseudo exact du nouveau compte</label><input id="d-pseudo" type="text"><label class="lab" for="d-uid">UID du nouveau compte</label><input id="d-uid" type="text" inputmode="numeric"><label class="lab" for="d-capture">Capture du profil du nouveau compte (pseudo et UID visibles)</label><input id="d-capture" type="file" accept="image/*"><label class="lab" for="d-motif">Motif</label><textarea id="d-motif" rows="2"></textarea><label class="coche"><input type="checkbox" id="d-activer"><span>Je veux jouer avec ce compte dès son approbation. Le délai de ' + (R ? R.delai_changement_compte_jours : 7) + ' jours avant le changement suivant commence alors.</span></label><div id="d-err" class="err" role="alert"></div></div>',
+  modal('Ajouter un 2e compte', '<div data-brouillon="compte2"><p class="mute small">' + (R ? R.comptes_max : 2) + ' comptes au maximum par matricule, un seul actif à la fois. L’administration examine la demande.</p><label class="lab" for="d-pseudo">Pseudo exact du nouveau compte</label><input id="d-pseudo" type="text"><label class="lab" for="d-uid">UID du nouveau compte</label><input id="d-uid" type="text" inputmode="numeric"><label class="lab" for="d-capture">Capture du profil du nouveau compte (pseudo et UID visibles)</label><input id="d-capture" type="file" accept="image/*"><label class="lab" for="d-motif">Motif</label><textarea id="d-motif" rows="2"></textarea><label class="coche"><input type="checkbox" id="d-activer"><span>Je veux jouer avec ce compte dès son approbation. Le délai de ' + (R ? R.delai_changement_compte_jours : 7) + ' jours avant le changement suivant commence alors.</span></label><div id="d-err" class="err" role="alert"></div></div>',
     [{ label: 'Annuler', cls: 'ghost' }, { label: 'Envoyer la demande', onClick: async () => {
       const err = $('#d-err'), f = $('#d-capture').files[0], pseudo = $('#d-pseudo').value.trim(), uid = L.normUid(v('d-uid')), motif = v('d-motif');
       err.textContent = '';
@@ -1563,28 +1571,28 @@ function moiCompte2() {
       const { error } = await SB.rpc('demander_compte2', { p_pseudo: pseudo, p_uid: uid, p_motif: motif, p_capture: chemin, p_activer: coche('d-activer') });
       // Demande refusée par la base : la capture déjà envoyée ne sert à rien, elle est supprimée (migration 0038).
       if (error) { await SB.storage.from('profils').remove([chemin]); err.textContent = erreurRpc(error); return false; }
-      oublierBrouillon('compte2'); toast('Demande envoyée à Katana.'); chargerMonDossier(); return true;
+      oublierBrouillon('compte2'); toast('Demande envoyée à l’administration.'); chargerMonDossier(); return true;
     } }]);
 }
 function moiActif() {
   const pause = ((DOS && DOS.m.comptes_jeu) || []).filter(x => x.statut === 'en_pause');
-  modal('Changer de compte actif', '<div data-brouillon="compte-actif"><p class="mute small">Seul le compte actif est comptabilisé. Katana approuve le changement.</p><label class="lab" for="d-cpt">Compte à activer</label><select id="d-cpt">' + pause.map(x => '<option value="' + x.id + '">' + esc(x.pseudo) + ' · UID ' + esc(x.uid) + '</option>').join('') + '</select><label class="lab" for="d-motif">Motif court</label><input id="d-motif" type="text"><div id="d-err" class="err" role="alert"></div></div>',
+  modal('Changer de compte actif', '<div data-brouillon="compte-actif"><p class="mute small">Seul le compte actif est comptabilisé. L’administration approuve le changement.</p><label class="lab" for="d-cpt">Compte à activer</label><select id="d-cpt">' + pause.map(x => '<option value="' + x.id + '">' + esc(x.pseudo) + ' · UID ' + esc(x.uid) + '</option>').join('') + '</select><label class="lab" for="d-motif">Motif court</label><input id="d-motif" type="text"><div id="d-err" class="err" role="alert"></div></div>',
     [{ label: 'Annuler', cls: 'ghost' }, { label: 'Envoyer la demande', onClick: async () => {
       const err = $('#d-err'), motif = v('d-motif'); err.textContent = '';
       if (!motif) { err.textContent = 'Le motif est obligatoire.'; return false; }
       const { error } = await SB.rpc('demander_compte_actif', { p_compte: Number(v('d-cpt')), p_motif: motif });
       if (error) { err.textContent = erreurRpc(error); return false; }
-      oublierBrouillon('compte-actif'); toast('Demande envoyée à Katana.'); chargerMonDossier(); return true;
+      oublierBrouillon('compte-actif'); toast('Demande envoyée à l’administration.'); chargerMonDossier(); return true;
     } }]);
 }
 function moiRetrait() {
-  modal('Demander mon retrait', note('Si vous confirmez : votre période active se ferme, vos comptes de jeu deviennent inactifs et vos autres demandes sont annulées. Vous n’apparaissez plus dans les classements ni pour les lots. Votre matricule, vos statistiques et votre pseudo sont conservés, et vous pouvez demander votre réintégration à Katana à tout moment.', 'a') + '<label class="lab" for="d-motif">Motif (facultatif)</label><textarea id="d-motif" rows="2"></textarea><label class="coche"><input type="checkbox" id="d-ok"><span>J’ai compris les conséquences de mon retrait.</span></label><div id="d-err" class="err" role="alert"></div>',
+  modal('Demander mon retrait', note('Si vous confirmez : votre période active se ferme, vos comptes de jeu deviennent inactifs et vos autres demandes sont annulées. Vous n’apparaissez plus dans les classements ni pour les lots. Votre matricule, vos statistiques et votre pseudo sont conservés, et vous pouvez demander votre réintégration à l’administration à tout moment.', 'a') + '<label class="lab" for="d-motif">Motif (facultatif)</label><textarea id="d-motif" rows="2"></textarea><label class="coche"><input type="checkbox" id="d-ok"><span>J’ai compris les conséquences de mon retrait.</span></label><div id="d-err" class="err" role="alert"></div>',
     [{ label: 'Annuler', cls: 'ghost' }, { label: 'Confirmer mon retrait', cls: 'danger', onClick: async () => {
       const err = $('#d-err'); err.textContent = '';
       if (!coche('d-ok')) { err.textContent = 'Cochez la case pour confirmer.'; return false; }
       const { data: rr, error } = await SB.rpc('demander_retrait', { p_motif: v('d-motif') || null });
       if (error) { err.textContent = erreurRpc(error); return false; }
-      toast(rr === 'en_attente' ? 'Votre demande de retrait est transmise à Katana, qui décidera.' : 'Votre retrait est enregistré.'); chargerMonDossier(); majPastilleCompte(); return true;
+      toast(rr === 'en_attente' ? 'Votre demande de retrait est transmise à l’administration, qui décidera.' : 'Votre retrait est enregistré.'); chargerMonDossier(); majPastilleCompte(); return true;
     } }]);
 }
 async function notifLues() {
@@ -1705,7 +1713,7 @@ ACTIONS['fiche-hc'] = async b => {
 /* ----- Lot 2C : pseudo avec volsever, effacement des données ----- */
 function moiPseudo() {
   const cpts = ((DOS && DOS.m.comptes_jeu) || []).filter(x => x.statut !== 'remplace');
-  modal('Déclarer un nouveau pseudo', '<div data-brouillon="pseudo"><p class="mute small">Le site lit votre pseudo officiel à partir de votre UID. Le pseudo trouvé sur votre profil remplace l’actuel ; s’il diffère de celui que vous tapez, Katana vérifie.</p><label class="lab" for="d-cpt">Compte</label><select id="d-cpt">' + cpts.map(x => '<option value="' + x.id + '">' + esc(x.pseudo) + ' · UID ' + esc(x.uid) + '</option>').join('') + '</select><label class="lab" for="d-pseudo">Nouveau pseudo exact (avec le tag de clan)</label><input id="d-pseudo" type="text"><div id="d-err" class="err" role="alert"></div><div id="d-ok"></div></div>',
+  modal('Déclarer un nouveau pseudo', '<div data-brouillon="pseudo"><p class="mute small">Le site lit votre pseudo officiel à partir de votre UID. Le pseudo trouvé sur votre profil remplace l’actuel ; s’il diffère de celui que vous tapez, l’administration vérifie.</p><label class="lab" for="d-cpt">Compte</label><select id="d-cpt">' + cpts.map(x => '<option value="' + x.id + '">' + esc(x.pseudo) + ' · UID ' + esc(x.uid) + '</option>').join('') + '</select><label class="lab" for="d-pseudo">Nouveau pseudo exact (avec le tag de clan)</label><input id="d-pseudo" type="text"><div id="d-err" class="err" role="alert"></div><div id="d-ok"></div></div>',
     [{ label: 'Fermer', cls: 'ghost' }, { label: 'Déclarer', onClick: async b => {
       const err = $('#d-err'), ok = $('#d-ok'), pseudo = $('#d-pseudo').value.trim();
       err.textContent = ''; ok.innerHTML = '';
@@ -1714,7 +1722,7 @@ function moiPseudo() {
       const { data, error } = await SB.functions.invoke('pseudo-volsever', { body: { compte_id: Number(v('d-cpt')), pseudo } });
       if (error || !data || !data.issue) { ok.innerHTML = ''; err.textContent = await erreurFonction(data, error, 'Déclaration impossible pour le moment. Réessayez plus tard.'); return false; }
       oublierBrouillon('pseudo');
-      ok.innerHTML = note(esc(data.message) + (data.pseudo_retenu ? ' Pseudo retenu : <b>' + esc(data.pseudo_retenu) + '</b>.' : ''), data.issue === 'conforme' || data.issue === 'modifie' ? '' : 'a');
+      ok.innerHTML = note(esc(texteSysteme(data.message)) + (data.pseudo_retenu ? ' Pseudo retenu : <b>' + esc(data.pseudo_retenu) + '</b>.' : ''), data.issue === 'conforme' || data.issue === 'modifie' ? '' : 'a');
       b.hidden = true; chargerMonDossier(); majPastilleCompte();
       return false;
     } }]);
@@ -1726,7 +1734,7 @@ function moiEffacement() {
       if (!coche('d-ok')) { err.textContent = 'Cochez la case pour confirmer.'; return false; }
       const { error } = await SB.rpc('demander_effacement');
       if (error) { err.textContent = erreurRpc(error); return false; }
-      toast('Demande envoyée à Katana.'); chargerMonDossier(); return true;
+      toast('Demande envoyée à l’administration.'); chargerMonDossier(); return true;
     } }]);
 }
 function carteEffacement(d) {
@@ -1788,7 +1796,7 @@ async function confirmerEmailParLien(lien) {
   const { data, error } = await SB.rpc('confirmer_email_lien', { p_lien: lien });
   const r = error ? 'erreur' : data;
   const textes = {
-    ok: ['Adresse confirmée ✓', 'Merci ! Ton adresse e-mail est confirmée. Ton inscription reste vérifiée par Katana : si ce n’est pas déjà fait, envoie aussi ton code Messenger (UV-…) à la page DFMM.'],
+    ok: ['Adresse confirmée ✓', 'Merci ! Ton adresse e-mail est confirmée. Ton inscription reste vérifiée par l’administration : si ce n’est pas déjà fait, envoie aussi ton code Messenger (UV-…) à la page DFMM.'],
     expire: ['Lien expiré', 'Ce lien n’est plus valable. Connecte-toi, ouvre « Mon compte » et appuie sur « Renvoyer le code » : un nouvel e-mail arrive avec un nouveau bouton.'],
     inconnu: ['Lien déjà utilisé ou remplacé', 'Ce lien ne marche plus : soit ton adresse est déjà confirmée, soit un e-mail plus récent l’a remplacé (utilise le dernier reçu). Tu peux vérifier dans « Mon compte ».'],
     erreur: ['Confirmation impossible', 'La confirmation n’a pas pu se faire pour le moment. Réessaie dans quelques minutes en rouvrant le lien de l’e-mail.']
@@ -1885,9 +1893,9 @@ function carteInscription(c) {
 }
 function messageInscription(c, dec, motif, mat) {
   const nom = c ? c.nom_gamer : '', cpt = c && (c.comptes_jeu || [])[0];
-  if (dec === 'approuver') return 'Bonjour ' + nom + ',\n\nVotre inscription à DFMM Community est approuvée.\nVotre matricule : DFMM-' + mat + '\nCompte enregistré : ' + (cpt ? cpt.pseudo : '') + '\n\nGardez ce matricule : il vous sera demandé pour vos démarches.\n\nBienvenue dans la communauté !\nKatana, DFMM Community';
-  if (dec === 'refuser') return 'Bonjour ' + nom + ',\n\nVotre demande d’inscription à DFMM Community n’a pas été acceptée.\nMotif : ' + motif + '\n\nVous pouvez me répondre ici pour toute question.\nKatana, DFMM Community';
-  return 'Bonjour ' + nom + ',\n\nPour terminer l’examen de votre inscription, il me manque une information :\n' + motif + '\n\nMerci de me répondre ici.\nKatana, DFMM Community';
+  if (dec === 'approuver') return 'Bonjour ' + nom + ',\n\nVotre inscription à DFMM Community est approuvée.\nVotre matricule : DFMM-' + mat + '\nCompte enregistré : ' + (cpt ? cpt.pseudo : '') + '\n\nGardez ce matricule : il vous sera demandé pour vos démarches.\n\nBienvenue dans la communauté !\nL’administration, DFMM Community';
+  if (dec === 'refuser') return 'Bonjour ' + nom + ',\n\nVotre demande d’inscription à DFMM Community n’a pas été acceptée.\nMotif : ' + motif + '\n\nVous pouvez nous répondre ici pour toute question.\nL’administration, DFMM Community';
+  return 'Bonjour ' + nom + ',\n\nPour terminer l’examen de votre inscription, il nous manque une information :\n' + motif + '\n\nMerci de nous répondre ici.\nL’administration, DFMM Community';
 }
 async function deciderInscriptionSB(b) {
   const id = b.dataset.id, dec = radio('dec-' + id), motif = v('mo-' + id), anc = v('ma-' + id), err = $('#er-' + id);
@@ -2163,7 +2171,7 @@ function matchJS(m) {
 
 /* Liste des matchs */
 TAB.matchs = {
-  shell: () => '<div class="row-btns" style="margin:0 0 12px;align-items:flex-end"><div style="min-width:220px"><label class="lab" for="ma-s">Saison</label><select id="ma-s"></select></div><button class="btn" type="button" data-act="m-nouveau">Nouveau match de Katana</button></div><div id="ma-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
+  shell: () => '<div class="row-btns" style="margin:0 0 12px;align-items:flex-end"><div style="min-width:220px"><label class="lab" for="ma-s">Saison</label><select id="ma-s"></select></div><button class="btn" type="button" data-act="m-nouveau">Nouveau match de l’administration</button></div><div id="ma-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
   body: () => '',
   charger: afficherMatchs
 };
@@ -2178,7 +2186,7 @@ async function afficherMatchs() {
   } catch (e) { z.innerHTML = note('Lecture impossible : ' + esc(e.message), 'r'); return; }
   const R = reglesSite(), s = saisonJS(saisonSB(UI.matchSaison));
   MA = CX.matchsList.slice().sort((a, b) => String(b.fin || '9').localeCompare(String(a.fin || '9')) || b.dbid - a.dbid);
-  if (!MA.length) { z.innerHTML = note('Aucun match pour cette saison. Cliquez sur « Nouveau match de Katana » pour saisir un match avec sa capture.'); return; }
+  if (!MA.length) { z.innerHTML = note('Aucun match pour cette saison. Cliquez sur « Nouveau match de l’administration » pour saisir un match avec sa capture.'); return; }
   z.innerHTML = '<p class="mute small">' + MA.length + ' match(s) · ' + MA.filter(m => m.statut === 'Validé').length + ' validé(s)</p><div class="scroll"><table><thead><tr><th>Match</th><th>Fin</th><th>Carte</th><th class="r">HAAVK–GTI</th><th class="r">Membres</th><th>Statut</th><th>Contrôles</th><th></th></tr></thead><tbody>' + MA.map(m => {
     const c = R ? L.controlesMatch(m, CX, s, R) : { bloquants: [], alertes: [], h: 0, g: 0, membres: 0, total: 0 };
     const aid = m.lignes.filter(l => l.res === 'à identifier').length;
@@ -2367,7 +2375,7 @@ function rendreEditeur() {
     if (ED.dbid) btns.push({ label: 'Refuser', cls: 'danger', onClick: () => deciderMatchSB('refuser') });
     btns.push({ label: 'Valider le match', id: 'ed-valider', onClick: () => deciderMatchSB('valider') });
   }
-  modal((ED.dbid ? (ED.type === 'Libre' ? 'Match libre M-' : 'Match M-') + ED.dbid : 'Nouveau match de Katana') + ' · ' + ED.statut, editeurHtmlSB(), btns, { large: true, mode: 'editeur' });
+  modal((ED.dbid ? (ED.type === 'Libre' ? 'Match libre M-' : 'Match M-') + ED.dbid : 'Nouveau match de l’administration') + ' · ' + ED.statut, editeurHtmlSB(), btns, { large: true, mode: 'editeur' });
   majControles(); afficherCaptures();
 }
 function editeurHtmlSB() {
@@ -2728,7 +2736,7 @@ function afficherPubliees() {
 function texteFacebook(p) {
   const l = ['LEAGUE UV · ' + (p.type === 'Final' ? 'CLASSEMENT FINAL' : 'CLASSEMENT PROVISOIRE N° ' + p.numero), (p.saison ? p.saison.nom + ' · ' : '') + 'matchs jusqu’au ' + fDT(p.coupure), ''];
   p.categories.forEach(c => { l.push(c.label + ' : ' + (c.laureats.length ? c.laureats.map(x => x.nom).join(' et ') + ' (' + fV(c.kind, c.laureats[0].val) + ')' + (c.laureats.length > 1 ? ', co-lauréats' : '') : 'aucun joueur éligible')); });
-  l.push('', p.type === 'Final' ? 'Félicitations à tous les participants.' : 'Réclamations en message privé à Katana jusqu’au ' + fDT(p.recours_jusqu) + '.', '', '#LeagueUV #DeltaForceMobile #DeltaForceMadagascar');
+  l.push('', p.type === 'Final' ? 'Félicitations à tous les participants.' : 'Réclamations en message privé à l’administration jusqu’au ' + fDT(p.recours_jusqu) + '.', '', '#LeagueUV #DeltaForceMobile #DeltaForceMadagascar');
   return l.join('\n');
 }
 ACTIONS['cl-calculer'] = () => calculerClassement();
@@ -2838,18 +2846,18 @@ async function afficherMesSanctions() {
   const z = $('#mes-sanctions'); if (!z || !SB) return;
   const { data, error } = await SB.from('sanctions').select('id, type, motif, debut, fin, match_id, recours_jusqu, contestation, conteste_le, statut, decision_recours, motif_recours').order('debut', { ascending: false });
   if (error || !data || !data.length) { z.innerHTML = ''; return; }
-  z.innerHTML = '<h3 style="margin-top:12px">Décisions de Katana</h3>' + data.map(s => '<div class="card-l"><div class="t"><div><b>' + esc(TYPES_SANC[s.type]) + '</b><div class="small dim">' + periodeSanc(s) + (s.match_id ? ' · match M-' + s.match_id : '') + '</div></div>' + etatRecours(s) + '</div>'
+  z.innerHTML = '<h3 style="margin-top:12px">Décisions de l’administration</h3>' + data.map(s => '<div class="card-l"><div class="t"><div><b>' + esc(TYPES_SANC[s.type]) + '</b><div class="small dim">' + periodeSanc(s) + (s.match_id ? ' · match M-' + s.match_id : '') + '</div></div>' + etatRecours(s) + '</div>'
     + '<p class="small">Motif : ' + esc(s.motif) + '</p>' + (s.contestation ? '<p class="small dim">Votre contestation : ' + esc(s.contestation) + '</p>' : '') + (s.motif_recours ? '<p class="small">Réponse : ' + esc(s.motif_recours) + '</p>' : '')
     + (s.statut === 'active' && !s.conteste_le && new Date(s.recours_jusqu) > new Date() ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="moi-contester" data-id="' + s.id + '">Contester (jusqu’au ' + dateLoc(s.recours_jusqu) + ')</button></div>' : '') + '</div>').join('');
 }
 function contesterUI(id) {
-  modal('Contester la décision', '<div data-brouillon="contester-' + id + '"><p class="mute small">Expliquez à Katana pourquoi vous contestez. Une seule contestation est possible, avant la fin du délai. La décision reste appliquée en attendant sa réponse.</p><label class="lab" for="ct-txt">Votre explication</label><textarea id="ct-txt" rows="4"></textarea><div id="ct-err" class="err" role="alert"></div></div>',
+  modal('Contester la décision', '<div data-brouillon="contester-' + id + '"><p class="mute small">Expliquez à l’administration pourquoi vous contestez. Une seule contestation est possible, avant la fin du délai. La décision reste appliquée en attendant sa réponse.</p><label class="lab" for="ct-txt">Votre explication</label><textarea id="ct-txt" rows="4"></textarea><div id="ct-err" class="err" role="alert"></div></div>',
     [{ label: 'Annuler', cls: 'ghost' }, { label: 'Envoyer', onClick: async () => {
       const err = $('#ct-err'); err.textContent = '';
       if (!v('ct-txt')) { err.textContent = 'Écrivez votre explication.'; return false; }
       const { error } = await SB.rpc('contester_sanction', { p_sanction: Number(id), p_texte: v('ct-txt') });
       if (error) { err.textContent = erreurRpc(error); return false; }
-      oublierBrouillon('contester-' + id); toast('Contestation envoyée à Katana.'); afficherMesSanctions(); return true;
+      oublierBrouillon('contester-' + id); toast('Contestation envoyée à l’administration.'); afficherMesSanctions(); return true;
     } }]);
 }
 ACTIONS['moi-contester'] = b => contesterUI(b.dataset.id);
@@ -2891,7 +2899,7 @@ async function chargerDossier(id) {
   return { d, sanctions: (b.data || []), caps: caps.data || [] };
 }
 function auteurMsg(x, moi) {
-  if (!x.membre_id) return 'Katana';
+  if (!x.membre_id) return 'L’administration';
   if (moi && x.membre_id === moi) return 'Vous';
   return x.membres ? matTxt(x.membres.matricule) + ' ' + (x.membres.nom_gamer || '') : 'Participant convoqué';
 }
@@ -3022,7 +3030,7 @@ async function afficherMesConvocations() {
       return '<div class="card-l"><div class="t"><div><b>Dossier n° ' + d.id + '</b> · match M-' + d.match_id + '<div class="small dim">' + esc(ROLES_LIT[c.role]) + ' · convoqué le ' + dateLoc(c.convoque_le) + '</div></div>' + badge(ouvert ? 'En cours' : 'Tranché', ouvert ? 'a' : 'o') + '</div>'
         + (c.confirme_le ? '<p class="small dim">Réception confirmée le ' + dateLoc(c.confirme_le) + '.</p>' : '<div class="row-btns"><button class="btn sm" type="button" data-act="moi-confirmer" data-id="' + d.id + '">Je confirme la réception' + (limC ? ' (avant le ' + dateLoc(limC) + ')' : '') + '</button></div>')
         + (msgs.length ? '<ul class="taches">' + msgs.map(x => '<li><span><b>' + esc(auteurMsg(x, DOS.m.id)) + '</b> : ' + esc(x.texte) + '</span><span class="dim small nowrap">' + dateLoc(x.cree_le) + '</span></li>').join('') + '</ul>' : '<p class="mute small">Aucun message.</p>')
-        + (ouvert ? '<div data-brouillon="litige-' + d.id + '"><label class="lab" for="mc-' + d.id + '">Votre message à Katana</label><textarea id="mc-' + d.id + '" rows="2"></textarea><div class="row-btns"><button class="btn sm ghost" type="button" data-act="moi-ecrire-lit" data-id="' + d.id + '">Envoyer</button></div></div>' : '<p class="mute small">Discussion fermée.</p>') + '</div>';
+        + (ouvert ? '<div data-brouillon="litige-' + d.id + '"><label class="lab" for="mc-' + d.id + '">Votre message à l’administration</label><textarea id="mc-' + d.id + '" rows="2"></textarea><div class="row-btns"><button class="btn sm ghost" type="button" data-act="moi-ecrire-lit" data-id="' + d.id + '">Envoyer</button></div></div>' : '<p class="mute small">Discussion fermée.</p>') + '</div>';
     }).join('');
 }
 ACTIONS['moi-confirmer'] = async b => { const { error } = await SB.rpc('confirmer_convocation', { p_dossier: Number(b.dataset.id) }); if (error) { toast(erreurRpc(error), true); return; } toast('Réception confirmée.'); afficherMesConvocations(); };
@@ -3201,7 +3209,7 @@ function donEcran1() {
     + '<p class="small" style="margin:0">Titulaire du compte : <b id="don-titulaire">' + esc(String(PARAM.cagnotte_titulaire_mvola || '').trim()) + '</b></p>'
     + '<p class="small mute" style="margin:0">Minimum <b class="blanc">' + fAr(PARAM.cagnotte_minimum) + '</b> · Motif conseillé <b class="blanc">DFMM</b> (facultatif)</p></div>'
     + note('Avant de confirmer l’envoi, vérifie que MVola affiche bien ce nom. Si le nom est différent, n’envoie pas : vérifie le numéro.', 'a')
-    + '<ol class="don-etapes"><li><span>1</span>Envoie l’argent depuis ton téléphone ou dans un Cash Point, quand tu veux.</li><li><span>2</span><span>Garde le SMS MVola : il contient la <b>référence</b> de la transaction.</span></li><li><span>3</span>Déclare ton don ici. Katana le vérifie sous ' + (Number(PARAM.cagnotte_delai_verification_h) || 48) + ' h environ.</li></ol>'
+    + '<ol class="don-etapes"><li><span>1</span>Envoie l’argent depuis ton téléphone ou dans un Cash Point, quand tu veux.</li><li><span>2</span><span>Garde le SMS MVola : il contient la <b>référence</b> de la transaction.</span></li><li><span>3</span>Déclare ton don ici. L’administration le vérifie sous ' + (Number(PARAM.cagnotte_delai_verification_h) || 48) + ' h environ.</li></ol>'
     + '<p class="small mute don-centre">Aucun remboursement. Le reste est rendu à la communauté. La LEAGUE UV est indépendante de l’éditeur du jeu.</p>',
     [{ label: 'Fermer', cls: 'ghost' }, { label: 'J’ai payé, déclarer mon don', onClick: () => { donEcran2(); } }], { cls: 'don' });
 }
@@ -3450,9 +3458,9 @@ async function afficherMesMessages() {
   const R = reglesSite(), lim = R ? R.reclamation_h * 3600000 : 0;
   const recl = PUBS.filter(p => Date.now() - new Date(p.publie_le_iso || 0).getTime() < lim);
   const pubs = {}; PUBS.forEach(p => { pubs[p.id] = p; });
-  z.innerHTML = '<h3 style="margin-top:12px">Messages avec Katana</h3>' + ((data || []).length ? '<ul class="taches">' + data.map(x => '<li><span><b>' + (x.de_katana ? 'Katana' : 'Vous') + '</b>' + (x.publication_id ? ' ' + badge('Réclamation · ' + (pubs[x.publication_id] ? libPub(pubs[x.publication_id]) : 'classement'), 'a') : '') + ' : <span style="white-space:pre-line">' + esc(x.texte) + '</span></span><span class="dim small nowrap">' + dateLoc(x.cree_le) + '</span></li>').join('') + '</ul>' : '<p class="mute small">Aucun message. Écrivez à Katana pour toute question, précision ou contestation.</p>')
+  z.innerHTML = '<h3 style="margin-top:12px">Messages avec l’administration</h3>' + ((data || []).length ? '<ul class="taches">' + data.map(x => '<li><span><b>' + (x.de_katana ? 'L’administration' : 'Vous') + '</b>' + (x.publication_id ? ' ' + badge('Réclamation · ' + (pubs[x.publication_id] ? libPub(pubs[x.publication_id]) : 'classement'), 'a') : '') + ' : <span style="white-space:pre-line">' + esc(x.texte) + '</span></span><span class="dim small nowrap">' + dateLoc(x.cree_le) + '</span></li>').join('') + '</ul>' : '<p class="mute small">Aucun message. Écrivez à l’administration pour toute question, précision ou contestation.</p>')
     + '<div data-brouillon="message-katana">' + (recl.length ? '<label class="lab" for="mm-pub">Concerne</label><select id="mm-pub"><option value="">Message simple</option>' + recl.map(p => '<option value="' + p.id + '">Réclamation : ' + esc(libPub(p)) + '</option>').join('') + '</select>' : '')
-    + '<label class="lab" for="mm-txt">Votre message à Katana</label><textarea id="mm-txt" rows="3"></textarea><div class="row-btns"><button class="btn sm" type="button" data-act="mm-envoyer">Envoyer</button></div></div>';
+    + '<label class="lab" for="mm-txt">Votre message à l’administration</label><textarea id="mm-txt" rows="3"></textarea><div class="row-btns"><button class="btn sm" type="button" data-act="mm-envoyer">Envoyer</button></div></div>';
   if ((data || []).some(x => x.de_katana && !x.lu_le)) { await SB.rpc('marquer_messages_lus', {}); majPastilleCompte(); }
 }
 ACTIONS['mm-envoyer'] = async () => {
@@ -3460,16 +3468,16 @@ ACTIONS['mm-envoyer'] = async () => {
   const pub = v('mm-pub');
   const { error } = await SB.rpc('ecrire_a_katana', { p_texte: t, p_publication: pub ? Number(pub) : null });
   if (error) { toast(erreurRpc(error), true); return; }
-  oublierBrouillon('message-katana'); toast(pub ? 'Réclamation envoyée à Katana.' : 'Message envoyé à Katana.'); afficherMesMessages();
+  oublierBrouillon('message-katana'); toast(pub ? 'Réclamation envoyée à l’administration.' : 'Message envoyé à l’administration.'); afficherMesMessages();
 };
 
 /* ----- Lot 3B : matchs libres (créneaux, captures des responsables, concordance) ----- */
-const ST_CR = { annonce: 'Annoncé', retenu: 'En attente de Katana', refuse: 'Non retenu', annule: 'Annulé' };
+const ST_CR = { annonce: 'Annoncé', retenu: 'En attente de l’administration', refuse: 'Non retenu', annule: 'Annulé' };
 const PARTIES = { unique: 'capture complète', haut: 'haut du tableau', bas: 'bas du tableau' };
 function badgeCr(s) { return badge(ST_CR[s] || s, { annonce: 'g', retenu: 'a', refuse: 'r', annule: 'o' }[s] || 'o'); }
 function minutesApres(fin, iso) { return L.validDT(fin) && iso ? L.diffMinutes(fin, isoLoc(iso)) : null; }
 function nomEnvoyeur(c) {
-  if (!c.envoyeur_id) return 'Katana';
+  if (!c.envoyeur_id) return 'L’administration';
   const mat = CX && CX.parId[c.envoyeur_id]; const r = [];
   if (ED && ED.cr) { if (ED.cr.organisateur_id === c.envoyeur_id) r.push('organisateur'); if (ED.cr.resp_haavk_id === c.envoyeur_id) r.push('responsable HAAVK'); if (ED.cr.resp_gti_id === c.envoyeur_id) r.push('responsable GTI'); }
   return (mat || 'membre') + (CX && mat && CX.membres[mat] ? ' ' + CX.membres[mat].nom_gamer : '') + (r.length ? ' (' + r.join(', ') + ')' : '');
@@ -3638,7 +3646,7 @@ function majRegl() {
   const res = $('#regl-res');
   if (q) {
     const tr = arts.map(a => { const t = a.textContent.replace(/\s+/g, ' '), i = sansAccent(t).indexOf(q); return i < 0 ? null : { a, t, i }; }).filter(Boolean);
-    res.innerHTML = '<p class="surtitre">' + tr.length + ' CHAPITRE' + (tr.length > 1 ? 'S' : '') + ' POUR « ' + esc(($('#regl-q').value || '').trim()) + ' »</p>' + (tr.length ? tr.map(x => { const d = Math.max(0, x.i - 50); return '<button type="button" class="regl-r" data-goto="' + x.a.id + '"><b>' + esc(x.a.querySelector('h2').textContent.replace(/^(\d+)/, '$1. ')) + '</b><span class="small mute">' + (d ? '…' : '') + esc(x.t.slice(d, x.i)) + '<mark>' + esc(x.t.slice(x.i, x.i + q.length)) + '</mark>' + esc(x.t.slice(x.i + q.length, x.i + q.length + 90)) + '…</span></button>'; }).join('') : '<p class="mute">Aucun chapitre ne contient ce mot. Essaie un autre mot, ou écris à Katana.</p>');
+    res.innerHTML = '<p class="surtitre">' + tr.length + ' CHAPITRE' + (tr.length > 1 ? 'S' : '') + ' POUR « ' + esc(($('#regl-q').value || '').trim()) + ' »</p>' + (tr.length ? tr.map(x => { const d = Math.max(0, x.i - 50); return '<button type="button" class="regl-r" data-goto="' + x.a.id + '"><b>' + esc(x.a.querySelector('h2').textContent.replace(/^(\d+)/, '$1. ')) + '</b><span class="small mute">' + (d ? '…' : '') + esc(x.t.slice(d, x.i)) + '<mark>' + esc(x.t.slice(x.i, x.i + q.length)) + '</mark>' + esc(x.t.slice(x.i + q.length, x.i + q.length + 90)) + '…</span></button>'; }).join('') : '<p class="mute">Aucun chapitre ne contient ce mot. Essaie un autre mot, ou écris à l’administration.</p>');
     res.hidden = false; r.classList.add('regl-cherche'); return;
   }
   res.hidden = true; r.classList.remove('regl-cherche');
@@ -3659,7 +3667,7 @@ async function afficherMesMatchsLibres() {
   if (error) { z.innerHTML = ''; return; }
   const ouverts = PARAM.matchs_libres_ouverts === true, actif = DOS.m.statut === 'actif';
   let h = '<h3 style="margin-top:12px">Matchs libres</h3>';
-  if (!ouverts) h += note('Les matchs libres ouvriront au lancement de la ligue. En attendant, seuls les matchs de Katana comptent.');
+  if (!ouverts) h += note('Les matchs libres ouvriront au lancement de la ligue. En attendant, seuls les matchs de l’administration comptent.');
   const l = data || [];
   h += l.length ? l.map(c => {
     const moi = [c.moi_organisateur ? 'organisateur' : '', c.moi_haavk ? 'responsable HAAVK' : '', c.moi_gti ? 'responsable GTI' : ''].filter(Boolean);
@@ -3667,7 +3675,7 @@ async function afficherMesMatchsLibres() {
     let b = '<div class="card-l"><div class="t"><div><b>' + dateLoc(c.debut) + '</b><div class="small dim">carte prévue : ' + esc(c.carte_prevue || '—') + ' · organisateur ' + p(c.organisateur) + ' · HAAVK ' + p(c.haavk) + ' · GTI ' + p(c.gti) + '</div>'
       + (moi.length ? '<div class="small">Vous : ' + moi.join(', ') + '</div>' : '') + '</div>' + badgeCr(c.statut) + '</div>'
       + avertCarte(c, c.moi_organisateur ? ' : choisissez-en une autre avant l’heure de début' : '');
-    if (c.statut === 'retenu') b += '<p class="small">Votre demande est transmise à Katana, qui vous répondra.</p>';
+    if (c.statut === 'retenu') b += '<p class="small">Votre demande est transmise à l’administration, qui vous répondra.</p>';
     if (c.peut_envoyer) {
       b += note('Envoi des captures ouvert jusqu’au ' + dateLoc(c.fin_envoi) + '. Envoyez la capture de fin <b>au plus tard ' + PARAM.delai_capture_min + ' min après l’heure de fin affichée</b> : une capture en retard est rejetée. Au-delà de 8 joueurs par faction, envoyez le haut puis le bas du tableau.')
         + '<label class="lab" for="ml-f-' + c.id + '">Capture de fin de match</label><input type="file" id="ml-f-' + c.id + '" accept="image/*">'
@@ -3700,7 +3708,7 @@ async function afficherMesMatchsLibres() {
     proposerJoueurs('ml-g', joueurs);
   }
 }
-const NEUTRE = 'Ce matricule ne peut pas être retenu pour l’instant. Votre demande est transmise à Katana, qui vous répondra.';
+const NEUTRE = 'Ce matricule ne peut pas être retenu pour l’instant. Votre demande est transmise à l’administration, qui vous répondra.';
 // Cartes du jeu (réglage « cartes_matchs_libres », migrations 0025 et 0030) et cartes indisponibles pour le moment
 // (réglages « cartes_indisponibles » et « cartes_indisponibles_motif », migration 0030).
 const listeCartes = x => String(x || '').split(',').map(y => y.trim()).filter(Boolean);
@@ -3749,8 +3757,8 @@ ACTIONS['ml-declarer'] = async () => {
     const ch = data.champs || [];
     if (ch.indexOf('resp_haavk') >= 0) $('#ml-h-err').textContent = NEUTRE;
     if (ch.indexOf('resp_gti') >= 0) $('#ml-g-err').textContent = NEUTRE;
-    if (ch.indexOf('organisateur') >= 0) $('#ml-o-err').textContent = 'Votre demande ne peut pas être enregistrée pour l’instant. Elle est transmise à Katana, qui vous répondra.';
-    oublierBrouillon('match-libre'); toast('Demande transmise à Katana.', true); return;
+    if (ch.indexOf('organisateur') >= 0) $('#ml-o-err').textContent = 'Votre demande ne peut pas être enregistrée pour l’instant. Elle est transmise à l’administration, qui vous répondra.';
+    oublierBrouillon('match-libre'); toast('Demande transmise à l’administration.', true); return;
   }
   oublierBrouillon('match-libre'); toast('Match libre enregistré. Les responsables sont avertis.'); afficherMesMatchsLibres();
 };
@@ -3842,7 +3850,7 @@ function htmlMesDispos(d) {
   return '<h3>Mes disponibilités</h3><p class="dispo-perm">' + DISPO_PERM + '</p>'
     + (l ? '<p class="small mute" id="dp-maj">Mis à jour le ' + dateLoc(l.maj_le) + '</p>'
       + (dispoAnciens(l) ? '<div id="dp-anciens">' + note('Les horaires ont changé : ' + DISPO_CRENEAUX.map(c => c[1]).join(', ') + '. Ta réponse utilisait les anciens horaires (17h–19h, 19h–21h ou 21h–23h) : ces cases ont été retirées de ta grille. Vérifie ta grille et enregistre de nouveau.', 'a') + '</div>' : '')
-      : '<div class="dispo-vide"><b>Indique quand tu peux jouer</b><p class="small" style="margin:4px 0 0">Tes réponses aident Katana à choisir les jours et les heures des matchs LEAGUE UV. Tu n’as encore rien rempli.</p></div>')
+      : '<div class="dispo-vide"><b>Indique quand tu peux jouer</b><p class="small" style="margin:4px 0 0">Tes réponses aident l’administration à choisir les jours et les heures des matchs LEAGUE UV. Tu n’as encore rien rempli.</p></div>')
     + '<fieldset class="dispo-q"><legend>1. Quand peux-tu jouer ?</legend><p class="small mute">Heure de Madagascar. Touche une case : une fois = Possible, deux fois = Idéal, trois fois = case vide.</p>'
     + '<div class="dispo-leg" aria-hidden="true"><span><i></i>Vide</span><span><i class="p">' + DISPO_SYM.possible + '</i>Possible</span><span><i class="i">' + DISPO_SYM.ideal + '</i>Idéal</span></div>'
     + '<div class="dispo-grille" role="group" aria-label="Grille des disponibilités"><span></span>' + DISPO_CRENEAUX.map(c => '<span class="dh">' + c[1].replace('–', '–<br>') + '</span>').join('')
@@ -4018,17 +4026,17 @@ function htmlEvenements(d) {
     const commence = j === prochain && new Date(j.debut) <= maint, etat = j.statut !== 'prevu';
     let corps = '';
     if (j === prochain) {
-      corps += '<p class="surtitre">' + (commence ? 'Match en cours' : 'Prochain match de Katana') + ' · ' + esc(jourTxt(j.debut)) + '</p>';
+      corps += '<p class="surtitre">' + (commence ? 'Match en cours' : 'Prochain match de l’administration') + ' · ' + esc(jourTxt(j.debut)) + '</p>';
       if (j.reporte_de) corps += note('Match reporté du ' + esc(fD(j.reporte_de)) + ' (carte manquante) : il garde sa carte.', 'a');
       if (d.peut_participer && !commence) corps += j.moi ? '<button class="btn btn-xl ev-oui" type="button" data-act="ev-participer" data-id="' + j.id + '" data-oui="0">✓ Je participe</button><p class="small mute ev-centre"><span class="res auto">Vous participez</span> · touche encore pour annuler (« Je ne participe plus »)</p>' : '<button class="btn btn-xl" type="button" data-act="ev-participer" data-id="' + j.id + '" data-oui="1">Je participe</button>';
-      corps += '<p class="small ev-centre"><b><span id="ev-nb">' + Number(j.participants || 0) + '</span> participant' + (Number(j.participants || 0) > 1 ? 's' : '') + '</b> <span class="mute">· noms visibles par Katana seulement</span></p>';
+      corps += '<p class="small ev-centre"><b><span id="ev-nb">' + Number(j.participants || 0) + '</span> participant' + (Number(j.participants || 0) > 1 ? 's' : '') + '</b> <span class="mute">· noms visibles par l’administration seulement</span></p>';
       if (j.noms) corps += '<p class="small"><b>Noms</b> (visibles par vous seulement) : ' + (j.noms.length ? j.noms.map(x => esc(matTxt(x.matricule) + ' ' + x.nom_gamer)).join(', ') : 'personne pour l’instant') + '</p>';
-      corps += '<dl class="kv"><dt>Carte</dt><dd><b>' + esc(j.carte || 'à confirmer') + '</b> (rotation)</dd><dt>Salle ouverte</dt><dd>vers ' + esc(ouvertureTxt(j.debut, d.salle_ouverture_min)) + '</dd><dt>Organisateur</dt><dd>Katana</dd></dl>';
+      corps += '<dl class="kv"><dt>Carte</dt><dd><b>' + esc(j.carte || 'à confirmer') + '</b> (rotation)</dd><dt>Salle ouverte</dt><dd>vers ' + esc(ouvertureTxt(j.debut, d.salle_ouverture_min)) + '</dd><dt>Organisateur</dt><dd>L’administration</dd></dl>';
       corps += blocSalle(j.code, j.mot_de_passe, d.voit_code, j.salle_saisie, ouvertureTxt(j.debut, d.salle_ouverture_min));
       corps += '<p class="small mute">Télécharge la carte avant d’entrer dans la salle. Carte manquante dans le jeu : match reporté au jour de match suivant, avec la même carte.</p>';
     } else corps = '<dl class="kv"><dt>Date</dt><dd>' + esc(jourTxt(j.debut)) + '</dd><dt>Carte</dt><dd>' + esc(j.statut === 'annule' ? '—' : (j.carte || '—')) + ' (rotation)</dd><dt>État</dt><dd>' + esc(ST_JOUR[j.statut] || j.statut) + (j.motif ? ' (' + esc(j.motif) + ')' : '') + '</dd></dl>';
     items.push({ cle: 'k' + j.id, t: new Date(j.debut).getTime(), type: 'ligue', id: j === prochain ? 'ev-prochain' : '', etat,
-      tete: blocDate(j.debut) + '<span class="ev-tx">' + (etat ? badge(ST_JOUR[j.statut] || j.statut, j.statut === 'annule' ? 'r' : 'o') : '<span class="badge plein">LEAGUE UV</span>') + '<b>Match de Katana · ' + esc(heureLoc(isoLoc(j.debut)).replace(/ h 00$/, ' h')) + '</b><span class="mute small">Carte ' + esc(j.statut === 'annule' ? '—' : (j.carte || 'à confirmer')) + (j === prochain && d.voit_code && j.code ? ' · code de la salle ' + esc(j.code) : '') + (j.motif ? ' · ' + esc(j.motif) : '') + '</span></span>', corps });
+      tete: blocDate(j.debut) + '<span class="ev-tx">' + (etat ? badge(ST_JOUR[j.statut] || j.statut, j.statut === 'annule' ? 'r' : 'o') : '<span class="badge plein">LEAGUE UV</span>') + '<b>Match de l’administration · ' + esc(heureLoc(isoLoc(j.debut)).replace(/ h 00$/, ' h')) + '</b><span class="mute small">Carte ' + esc(j.statut === 'annule' ? '—' : (j.carte || 'à confirmer')) + (j === prochain && d.voit_code && j.code ? ' · code de la salle ' + esc(j.code) : '') + (j.motif ? ' · ' + esc(j.motif) : '') + '</span></span>', corps });
   });
   (d.libres || []).forEach(c => {
     let corps = '<p class="small dim">L-' + c.id + ' · carte prévue : ' + esc(c.carte_prevue || 'au choix de l’organisateur') + (carteIndispo(c.carte_prevue) ? ' (indisponible pour le moment : elle peut changer)' : '') + '</p>'
@@ -4054,11 +4062,11 @@ function htmlEvenements(d) {
   let h = '<div class="seg ev-filtres" role="tablist">' + FILTRES.map(f => '<button type="button" data-act="ev-filtre" data-f="' + f[0] + '" class="' + (UI.evF === f[0] ? 'on' : '') + '" aria-selected="' + (UI.evF === f[0]) + '">' + f[1] + '</button>').join('') + '</div>';
   h += '<div class="ev-grille"><div id="ev-ligue" class="ev-liste">' + noteCartesIndispo();
   h += vus.length ? groupe('Cette semaine', vus.filter(x => x.t <= semaine)) + groupe('Plus tard', vus.filter(x => x.t > semaine))
-    : '<p class="mute">' + (UI.evF === 'libres' ? 'Aucun match libre annoncé.' + (PARAM.matchs_libres_ouverts === true ? '' : ' Les matchs libres ouvriront au lancement de la LEAGUE UV.') : UI.evF === 'communaute' ? 'Aucun événement communautaire annoncé.' : UI.evF === 'ligue' ? 'Aucun match de Katana prévu pour l’instant.' : 'Aucun événement annoncé pour l’instant.') + '</p>';
+    : '<p class="mute">' + (UI.evF === 'libres' ? 'Aucun match libre annoncé.' + (PARAM.matchs_libres_ouverts === true ? '' : ' Les matchs libres ouvriront au lancement de la LEAGUE UV.') : UI.evF === 'communaute' ? 'Aucun événement communautaire annoncé.' : UI.evF === 'ligue' ? 'Aucun match de l’administration prévu pour l’instant.' : 'Aucun événement annoncé pour l’instant.') + '</p>';
   h += '</div><aside class="ev-cote">';
   if ((d.rotation || []).length) h += '<div class="panel ev-rot"><p class="surtitre">ROTATION DES MATCHS DE KATANA</p><div class="ev-cartes">' + d.rotation.map(x => '<div class="ev-cm' + (carteIndispo(x) ? ' indispo' : '') + '"><span class="ev-cm-img">' + (carteIndispo(x) ? '<span class="badge r">' + icoSvg(ICO_CADENAS, 11) + ' INDISPONIBLE</span>' : '') + '</span><span>' + esc(x) + '</span></div>').join('') + '</div>'
     + '<p class="small mute">En boucle : ' + d.rotation.map(x => esc(x) + (carteIndispo(x) ? ' (indisponible pour le moment)' : '')).join(' → ') + '. Chaque mercredi et samedi, début à ' + esc(heureK) + '. Une carte indisponible est sautée.</p></div>';
-  if (d.peut_participer) h += '<div class="ev-orga"><span class="ic-vert">' + icoSvg(ICO_CAL, 28) + '</span><h3>Tu veux organiser un match ?</h3><p class="mute">Déclare un match libre au moins 2 h avant, depuis Mon compte. Katana est averti ; le match apparaît ici, avec les responsables de chaque faction.</p><a class="btn-contour" href="#compte">Déclarer un match libre</a></div>';
+  if (d.peut_participer) h += '<div class="ev-orga"><span class="ic-vert">' + icoSvg(ICO_CAL, 28) + '</span><h3>Tu veux organiser un match ?</h3><p class="mute">Déclare un match libre au moins 2 h avant, depuis Mon compte. L’administration est avertie ; le match apparaît ici, avec les responsables de chaque faction.</p><a class="btn-contour" href="#compte">Déclarer un match libre</a></div>';
   h += '<div class="panel" id="ev-rappels">' + (RAP.html || '<p class="mute attente" role="status"><span>Chargement…</span></p>') + '</div></aside></div>';
   return h;
 }
@@ -4115,7 +4123,7 @@ function htmlRappels(r, sub) {
     + ' min avant un match du mercredi ou du samedi, ' + Number(PARAM.rappel_avant_libre_min || 30) + ' min avant un match libre, et quand le code de la salle est disponible';
   const actifIci = sub && pushPossible() && Notification.permission === 'granted';
   if (!r.peut) h += note('Les rappels sont réservés aux membres actifs.');
-  else if (!r.actifs) h += note('Les rappels sont arrêtés pour le moment par Katana.');
+  else if (!r.actifs) h += note('Les rappels sont arrêtés pour le moment par l’administration.');
   else if (!pushPossible()) h += note(estIOS() && !estInstalle() ? 'Sur iPhone : installez d’abord le site sur l’écran d’accueil (bouton <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>), ouvrez-le depuis la nouvelle icône, puis revenez ici.' : 'Ce navigateur ne permet pas les notifications. Sur Android, ouvrez le site avec <b>Chrome</b>.', 'a');
   else if (Notification.permission === 'denied') h += note('Les notifications sont bloquées pour ce site. Pour les autoriser : touchez le cadenas à gauche de l’adresse du site (ou ouvrez les réglages de l’application), puis <b>Notifications</b> &gt; <b>Autoriser</b>. Revenez ensuite ici.', 'a');
   else if (!r.cle_publique) h += note('Les rappels seront prêts dans quelques minutes : revenez plus tard.');
@@ -4509,7 +4517,7 @@ const totalGrp = g => g.tabs.reduce((n, k) => n + (k === 'sauvegarde' || k === '
 
 function teteAdmin(vue) {
   const surt = '<span class="adm-sur">ADMINISTRATION</span>';
-  if (vue === 'bord') return '<div class="adm-salut"><h1>Bonjour Katana</h1><p class="mute">Ce qui attend ton action, du plus urgent au moins urgent.</p></div>';
+  if (vue === 'bord') return '<div class="adm-salut"><h1>Bonjour, l’administration</h1><p class="mute">Ce qui attend ton action, du plus urgent au moins urgent.</p></div>';
   const g = vue === 'tab' ? grpDe(UI.tab) : ADM_GRP.find(x => x.k === vue.slice(4)) || ADM_GRP[0];
   const titre = vue === 'tab' ? libTab(UI.tab) : g.t, retour = vue === 'tab' ? '#admin-r-' + g.k : '#admin';
   return '<div class="adm-tete"><a class="adm-retour" href="' + retour + '" aria-label="Retour">' + icoAdm('retour', 20) + '</a><div><h1>' + esc(titre) + '</h1>' + surt + '</div></div>'
@@ -4587,7 +4595,7 @@ function htmlSemaineAdmin() {
   const d = ADM_SEM.d, maint = new Date(d.maintenant || Date.now()).getTime(), fin = maint + 7 * 86400000;
   const dans = iso => { const t = new Date(iso).getTime(); return t >= maint - 3 * 3600000 && t <= fin; };
   const it = [];
-  (d.jours || []).filter(j => dans(j.debut)).forEach(j => it.push({ t: j.debut, h: '<b>Match de Katana · ' + esc(heureLoc(isoLoc(j.debut)).replace(/ h 00$/, ' h')) + '</b><span class="small mute">' + (j.statut === 'annule' ? 'Annulé' : 'Carte ' + esc(j.carte || 'à confirmer') + (j.statut === 'reporte' ? ' · reporté' : !j.code ? ' · code de la salle à saisir' : '')) + '</span>' }));
+  (d.jours || []).filter(j => dans(j.debut)).forEach(j => it.push({ t: j.debut, h: '<b>Match de l’administration · ' + esc(heureLoc(isoLoc(j.debut)).replace(/ h 00$/, ' h')) + '</b><span class="small mute">' + (j.statut === 'annule' ? 'Annulé' : 'Carte ' + esc(j.carte || 'à confirmer') + (j.statut === 'reporte' ? ' · reporté' : !j.code ? ' · code de la salle à saisir' : '')) + '</span>' }));
   (d.libres || []).filter(c => dans(c.debut)).forEach(c => it.push({ t: c.debut, h: '<b>Match libre · ' + esc(heureLoc(isoLoc(c.debut))) + '</b><span class="small mute">Organisé par ' + esc(c.organisateur ? matTxt(c.organisateur.matricule) + ' ' + c.organisateur.nom_gamer : '—') + ' · carte prévue ' + esc(c.carte_prevue || '—') + '</span>' }));
   if (!it.length) return '<p class="cm-corps mute small">Aucun match dans les 7 prochains jours.</p>';
   return it.sort((a, b) => String(a.t).localeCompare(String(b.t))).map(x => '<div class="adm-sem">' + blocDate(x.t) + '<span class="adm-af-t">' + x.h + '</span></div>').join('');
@@ -4730,7 +4738,7 @@ async function chargerJournal() {
   const { data, error } = await SB.from('journal').select('id,date,type,objet,decision,motif,auteur').order('date', { ascending: false }).limit(UI.jMax);
   if (!$('#j-liste')) return;
   if (error) { $('#j-liste').innerHTML = '<p class="cm-corps">' + note('Journal illisible : ' + esc(error.message), 'r') + '</p>'; return; }
-  JRN = (data || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  JRN = (data || []).map(x => ({ ...x, type: texteSysteme(x.type), decision: texteSysteme(x.decision) })).sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const types = JRN.map(x => x.type).filter((x, i, a) => x && a.indexOf(x) === i).sort();
   const sel = $('#j-type'), cur = sel.value;
   sel.innerHTML = '<option value="">Toutes les actions</option>' + types.map(t => '<option' + (t === cur ? ' selected' : '') + '>' + esc(t) + '</option>').join('');
@@ -4747,7 +4755,7 @@ function afficherJournal() {
       + '<div class="adm-j-detail"><b>' + esc(x.decision) + '</b>'
       + (x.objet ? ' <span class="adm-j-objet small">' + esc(x.objet) + '</span>' : '')
       + (x.motif ? '<div class="adm-j-motif small"><b>Motif</b> ' + esc(x.motif) + '</div>' : '') + '</div>'
-      + '<span class="adm-j-auteur small mute">' + (!x.auteur ? 'Site (automatique)' : x.auteur === moi ? 'Katana' : 'Membre') + '</span></article>').join('')
+      + '<span class="adm-j-auteur small mute">' + (!x.auteur ? 'Site (automatique)' : x.auteur === moi ? 'L’administration' : 'Membre') + '</span></article>').join('')
       : '<p class="cm-corps mute">' + (ty || q ? 'Aucune action ne correspond. Modifie la recherche ou le type d’action.' : 'Aucune action enregistrée.') + '</p>')
     + (JRN.length >= UI.jMax ? '<div class="cm-corps"><button class="btn sm ghost" type="button" data-act="jrn-plus">Voir plus</button></div>' : '');
 }
@@ -4870,7 +4878,7 @@ function eqVueAccueil() {
   }
   if (adm) {
     const v = EQ.adm && EQ.adm.volsever, reste = v ? Math.max(0, Number(v.max_jour) - Number(v.jour)) : '—';
-    h += '<div class="eq-carte rouge"><div class="eq-ligne">' + eqLbl('Gestion de l’équipe', 'r') + eqTag('Katana seul', 'r') + '</div>'
+    h += '<div class="eq-carte rouge"><div class="eq-ligne">' + eqLbl('Gestion de l’équipe', 'r') + eqTag('L’administration seule', 'r') + '</div>'
       + '<p class="mute small" style="margin:0">Un joueur est ajouté par son UID : le site lit son pseudo chez volsever. Pas besoin qu’il soit inscrit sur le site.</p>'
       + '<a class="btn" href="#equipe-ajout">Ajouter un joueur (UID)</a>'
       + '<button class="btn-contour" type="button" data-act="eq-maj-pseudos">Mettre à jour les pseudos</button>'
@@ -4917,13 +4925,13 @@ function eqVueFiche(id) {
   let h = '<div class="eq-fiche-t"><div class="eq-av">' + esc((j.pseudo.trim()[0] || '#').toUpperCase()) + '</div><div><h1 class="eq-h1" style="margin:0">' + esc(j.pseudo) + '</h1>'
     + '<p class="mute small" style="margin:0">' + (j.ancien ? 'Ancien joueur de l’équipe nationale' : 'Équipe nationale · depuis le ' + esc(fDc(j.entree_le))) + '</p>'
     + '<p class="mute small" style="margin:2px 0 0">Pseudo lu chez volsever · ' + (j.inscrit ? 'inscrit sur le site' : 'pas inscrit sur le site') + '</p>'
-    + (a ? '<p class="small" style="margin:2px 0 0"><span class="eq-tag r">Katana seul</span> UID : <b>' + esc(a.uid) + '</b>' + (a.pseudo_lu_le ? ' · pseudo relu le ' + esc(fDT(eqLoc(a.pseudo_lu_le))) : '') + '</p>' : '') + '</div></div>';
+    + (a ? '<p class="small" style="margin:2px 0 0"><span class="eq-tag r">L’administration seule</span> UID : <b>' + esc(a.uid) + '</b>' + (a.pseudo_lu_le ? ' · pseudo relu le ' + esc(fDT(eqLoc(a.pseudo_lu_le))) : '') + '</p>' : '') + '</div></div>';
   h += '<div>' + eqLbl('Catégories') + '<div class="eq-chips">' + (j.categories.length ? j.categories.map(c => eqTag(c, 'g')).join('') : '<span class="mute small">Aucune catégorie</span>') + '</div></div>';
   if (av && !j.ancien) { const p = eqPlace(av, id); h += '<div class="eq-carte">' + eqLbl(eqTitre(av)) + '<p style="margin:0"><b class="' + p.cls + '"' + (p.c ? ' style="color:' + p.c + '"' : '') + '>' + esc(p.t) + '</b></p></div>'; }
   h += '<div class="eq-carte">' + eqLbl('Disponibilités habituelles');
   if (!j.inscrit) h += '<p style="margin:0"><b class="mute">Pas inscrit sur le site</b></p><p class="mute small" style="margin:0">La grille apparaîtra quand le joueur s’inscrira : son UID reliera sa fiche à son compte.</p>';
   else if (adm) h += '<div id="eq-dispos"><p class="mute small attente" role="status"><span>Chargement…</span></p></div>';
-  else h += '<p style="margin:0"><b>Inscrit sur le site</b></p><p class="mute small" style="margin:0">Ses disponibilités sont vues par Katana pour préparer les matchs.</p>';
+  else h += '<p style="margin:0"><b>Inscrit sur le site</b></p><p class="mute small" style="margin:0">Ses disponibilités sont vues par l’administration pour préparer les matchs.</p>';
   h += '</div><div class="eq-carte">' + eqLbl('Matchs avec l’équipe')
     + (joues.length ? joues.map(m => { const p = eqPlace(m, id); return '<a class="eq-li" href="#equipe-match-' + m.id + '"><b>' + esc(eqTitre(m)) + '</b><span class="mute small">' + esc(fDc(eqLoc(m.debut)) + ' · ' + p.t) + '</span></a>'; }).join('')
       : '<p class="mute small" style="margin:0">Aucun match joué pour le moment.</p>') + '</div>';
@@ -4960,11 +4968,11 @@ function eqVueMatch(id) {
     + (x.note ? '<p class="small" style="margin:2px 0 0;color:#FF6B66">' + esc(x.note) + '</p>' : '') + '</div></div>').join('');
   if (m.notes) h += '<p class="mute small">' + esc(m.notes) + '</p>';
   h += '<div class="eq-carte"><div class="eq-ligne">' + eqLbl('Composition finale') + (m.composition_le ? eqTag('Publiée', 'g') : '') + '</div>'
-    + (m.composition_le ? eqGroupes(m.composition, x => x.pseudo) + '<p class="mute small" style="margin:0">Choisie par Katana' + (commence ? '.' : ', modifiable jusqu’au début du match.') + ' Les retenus et les remplaçants inscrits sur le site sont prévenus (notification).</p>'
+    + (m.composition_le ? eqGroupes(m.composition, x => x.pseudo) + '<p class="mute small" style="margin:0">Choisie par l’administration' + (commence ? '.' : ', modifiable jusqu’au début du match.') + ' Les retenus et les remplaçants inscrits sur le site sont prévenus (notification).</p>'
       : '<p class="mute small" style="margin:0">Pas encore choisie. Elle sera visible ici par tout le monde, avec ses squads.</p>')
     + (adm && !commence && m.statut === 'prevu' ? '<a class="btn" href="#equipe-composition-' + m.id + '">' + (m.composition_le ? 'Modifier la composition finale' : 'Choisir la composition finale') + '</a>' : '') + '</div>';
   if (cmd) h += (!commence && m.statut === 'prevu' ? '<a class="btn" href="#equipe-selection-' + m.id + '">Joueurs à sélectionner</a>' : '') + '<a class="btn-contour" href="#equipe-propositions-' + m.id + '">Propositions des commandants · ' + np + '</a>';
-  if (SESSION && (adm || cmd || m.composition_le)) h += '<a class="btn-contour" href="#discussions-m-' + m.id + '">Groupe du match</a><p class="mute small" style="margin:0">Pour les retenus, les remplaçants, les commandants et Katana ; fermé après le match.</p>';
+  if (SESSION && (adm || cmd || m.composition_le)) h += '<a class="btn-contour" href="#discussions-m-' + m.id + '">Groupe du match</a><p class="mute small" style="margin:0">Pour les retenus, les remplaçants, les commandants et l’administration ; fermé après le match.</p>';
   if (adm) h += '<a class="btn-contour" href="#equipe-saisie-match-' + m.id + '">Modifier le match</a>';
   return h;
 }
@@ -4982,7 +4990,7 @@ function eqInitSel(m, finale, depuis) {
 }
 function eqVueSelection(id, finale) {
   const m = eqMatch(id); if (!m) return note('Match introuvable.', 'a');
-  if (finale ? !eqAdmin() : !eqCmd()) return note(finale ? 'Réservé à Katana.' : 'Réservé aux commandants.', 'a');
+  if (finale ? !eqAdmin() : !eqCmd()) return note(finale ? 'Réservé à l’administration.' : 'Réservé aux commandants.', 'a');
   if (eqCommence(m) || m.statut !== 'prevu') return note('Le match a commencé ou il est annulé : la sélection est fermée.', 'a');
   const S = eqInitSel(m, finale), act = EQ.pub.joueurs.filter(j => !j.ancien), nb = Object.keys(S.ch).length;
   const nSq = code => Object.values(S.ch).filter(x => x.role === 'retenu' && x.squad === code).length;
@@ -4990,7 +4998,7 @@ function eqVueSelection(id, finale) {
   const chip = (k, lab, n) => '<button type="button" class="eq-chip' + (S.filtre === k ? ' on' : '') + '" data-act="eq-sel-filtre" data-f="' + esc(k) + '">' + esc(lab) + ' · ' + n + '</button>';
   const bt = (j, q, on, plein) => '<button type="button" class="eq-sq' + (on ? ' on' : '') + '" data-act="eq-sel-squad" data-id="' + j.id + '" data-sq="' + q.code + '"' + (plein && !on ? ' disabled' : '')
     + ' style="--c:' + q.c + ';--t:' + q.t + '" aria-label="' + esc(q === EQ_REMP ? 'Remplaçant' : 'Squad ' + q.code + ' ' + q.nom) + '" aria-pressed="' + on + '">' + esc(q.code) + '</button>';
-  return '<div class="eq-tete">' + eqTag(finale ? 'Katana seul' : 'Commandants seulement', finale ? 'r' : 'g') + '<h1 class="eq-h1">' + (finale ? 'Composition finale' : 'Joueurs à sélectionner') + '</h1><p class="mute">' + esc(eqTitre(m) + ' · ' + eqQuand(m.debut)) + '</p></div>'
+  return '<div class="eq-tete">' + eqTag(finale ? 'L’administration seule' : 'Commandants seulement', finale ? 'r' : 'g') + '<h1 class="eq-h1">' + (finale ? 'Composition finale' : 'Joueurs à sélectionner') + '</h1><p class="mute">' + esc(eqTitre(m) + ' · ' + eqQuand(m.debut)) + '</p></div>'
     + '<div class="eq-carte eq-ligne"><b id="eq-nbsel">' + nb + ' joueur' + (nb > 1 ? 's' : '') + ' choisi' + (nb > 1 ? 's' : '') + '</b>' + (finale && EQ.cmd && EQ.cmd.propositions.some(p => String(p.match_id) === String(m.id)) ? '<a class="small" href="#equipe-propositions-' + m.id + '">Voir les propositions</a>' : '') + '</div>'
     + '<div class="eq-chips">' + chip('tout', 'Tout', act.length) + EQ_CATS.map(c => chip(c, c, act.filter(j => j.categories.indexOf(c) >= 0).length)).join('') + '</div>'
     + '<p class="mute small" style="margin:0">Coche les joueurs. Squad (facultatif) : 4 joueurs maximum par squad, de Ar à Eb. Une squad pleine ne peut plus être choisie. « Remp. » = remplaçant (sans maximum).</p>'
@@ -5003,19 +5011,19 @@ function eqVueSelection(id, finale) {
     }).join('') : '<p class="mute">Aucun joueur dans l’équipe pour le moment.</p>') + '</div>'
     + (finale ? '' : '<label class="lab" for="eq-com">Commentaire (facultatif)</label><input id="eq-com" type="text" maxlength="300" value="' + esc(S.com) + '" placeholder="Pourquoi ces choix…">')
     + '<button class="btn" type="button" data-act="eq-sel-envoyer" data-id="' + m.id + '" data-finale="' + (finale ? 1 : 0) + '">' + (finale ? 'Publier la composition finale' : 'Envoyer ma proposition') + '</button>'
-    + (finale ? '<p class="mute small">La composition devient visible par tout le monde. Les retenus et les remplaçants inscrits sur le site sont prévenus ; ensuite, seuls ceux dont la place change sont prévenus.</p>' : '<p class="mute small">Ta proposition est vue par Katana et les autres commandants. Une nouvelle proposition remplace la tienne.</p>');
+    + (finale ? '<p class="mute small">La composition devient visible par tout le monde. Les retenus et les remplaçants inscrits sur le site sont prévenus ; ensuite, seuls ceux dont la place change sont prévenus.</p>' : '<p class="mute small">Ta proposition est vue par l’administration et les autres commandants. Une nouvelle proposition remplace la tienne.</p>');
 }
 function eqVuePropositions(id) {
   const m = eqMatch(id); if (!m) return note('Match introuvable.', 'a');
   if (!eqCmd()) return note('Réservé aux commandants.', 'a');
   const l = EQ.cmd ? EQ.cmd.propositions.filter(p => String(p.match_id) === String(id)) : [], adm = eqAdmin();
   const nom = x => { const j = eqJoueur(x.joueur_id); return j ? j.pseudo : 'joueur retiré'; };
-  return '<div class="eq-tete">' + eqTag('Commandants seulement', 'g') + '<h1 class="eq-h1">Propositions</h1><p class="mute">' + esc(eqTitre(m)) + ' · chaque commandant propose, Katana décide.</p></div>'
-    + (l.length ? l.map(p => '<div class="eq-carte"><div class="eq-ligne"><b>' + esc(p.auteur_nom) + (p.moi ? ' (toi)' : '') + '</b><span class="mute small">' + esc(fDT(eqLoc(p.cree_le))) + '</span></div>'
+  return '<div class="eq-tete">' + eqTag('Commandants seulement', 'g') + '<h1 class="eq-h1">Propositions</h1><p class="mute">' + esc(eqTitre(m)) + ' · chaque commandant propose, l’administration décide.</p></div>'
+    + (l.length ? l.map(p => '<div class="eq-carte"><div class="eq-ligne"><b>' + esc(texteSysteme(p.auteur_nom)) + (p.moi ? ' (toi)' : '') + '</b><span class="mute small">' + esc(fDT(eqLoc(p.cree_le))) + '</span></div>'
       + eqGroupes(p.joueurs, nom) + (p.commentaire ? '<p class="mute small" style="margin:0">' + esc(p.commentaire) + '</p>' : '')
       + (adm && !eqCommence(m) ? '<button class="btn-contour" type="button" data-act="eq-partir-prop" data-id="' + p.id + '" data-m="' + m.id + '">Choisir comme composition finale</button>' : '') + '</div>').join('')
       : '<p class="mute">Aucune proposition pour le moment.</p>')
-    + '<p class="mute small">Les boutons « Choisir » sont visibles seulement par Katana. La composition choisie devient visible par tout le monde.</p>';
+    + '<p class="mute small">Les boutons « Choisir » sont visibles seulement par l’administration. La composition choisie devient visible par tout le monde.</p>';
 }
 function eqVueRejoindre() {
   const P = EQ.pub, mo = EQ.moi, c = mo && mo.chiffres, minM = c ? c.min_matchs : (PARAM.equipe_min_matchs == null ? 5 : PARAM.equipe_min_matchs), pct = c ? c.top_pct : (PARAM.equipe_top_pct == null ? 25 : PARAM.equipe_top_pct);
@@ -5023,8 +5031,8 @@ function eqVueRejoindre() {
     + '<div class="eq-carte">' + eqLbl('Les 2 conditions')
     + '<div class="eq-cond"><span class="eq-tag g">1</span><p style="margin:0"><b>Au moins ' + esc(String(minM)) + ' matchs validés</b> dans la LEAGUE UV (saison en cours).</p></div>'
     + '<div class="eq-cond"><span class="eq-tag g">2</span><p style="margin:0"><b>Faire partie des meilleurs ' + esc(String(pct)) + ' %</b> dans au moins une statistique (moyenne par match) : éliminations, contribution médicale, ingénieur, objectifs, tactique… Un bon Medic ou un bon Driver compte autant qu’un bon tireur.</p></div></div>'
-    + '<div class="eq-carte">' + eqLbl('Ensuite') + '<p style="margin:0"><b>1.</b> Tu fais ta demande (bouton ci-dessous, ou Messenger).</p><p style="margin:0"><b>2.</b> Les commandants regardent ton niveau et te proposent.</p><p style="margin:0"><b>3.</b> Katana décide et crée ta fiche à partir de ton UID.</p>'
-    + '<p class="mute small" style="margin:0">Exception : Katana peut faire entrer un joueur qui ne joue pas la LEAGUE UV.</p></div>';
+    + '<div class="eq-carte">' + eqLbl('Ensuite') + '<p style="margin:0"><b>1.</b> Tu fais ta demande (bouton ci-dessous, ou Messenger).</p><p style="margin:0"><b>2.</b> Les commandants regardent ton niveau et te proposent.</p><p style="margin:0"><b>3.</b> L’administration décide et crée ta fiche à partir de ton UID.</p>'
+    + '<p class="mute small" style="margin:0">Exception : l’administration peut faire entrer un joueur qui ne joue pas la LEAGUE UV.</p></div>';
   if (!P.moi.connecte) h += '<div class="eq-carte">' + eqLbl('Ta progression') + '<p style="margin:0"><a href="#compte">Connecte-toi</a> pour voir ta progression et faire ta demande.</p></div>';
   else if (!mo || mo.etat === 'non_membre' || mo.etat === 'non_actif') h += '<div class="eq-carte">' + eqLbl('Ta progression') + '<p class="mute" style="margin:0">La demande est réservée aux membres actifs de la LEAGUE UV.</p></div>';
   else if (mo.etat === 'dans_equipe') h += '<div class="eq-carte vert"><p style="margin:0" class="vert"><b>Tu fais partie de l’équipe nationale.</b></p></div>';
@@ -5035,7 +5043,7 @@ function eqVueRejoindre() {
       + '<div class="eq-ligne"><span>' + esc(b ? b.nom : 'Meilleure statistique') + '</span><b class="' + (c.ok_stat ? 'vert' : 'rouge-t') + '">' + (b ? esc(b.rang + (b.rang === 1 ? 'er' : 'e') + ' sur ' + b.n) + (c.ok_stat ? ' · meilleurs ' + c.top_pct + ' % ✓' : '') : 'pas encore de match') + '</b></div>'
       + '<p class="mute small" style="margin:0">Chiffres de la saison en cours, matchs validés seulement. Visible seulement par toi.</p></div>';
     if (mo.etat === 'suspendu') h += note('Démarche impossible pendant une suspension.', 'a');
-    else if (ouverte) h += '<div class="eq-carte vert"><p style="margin:0" class="vert"><b>Demande envoyée</b> le ' + esc(fDT(eqLoc(d.cree_le))) + '.</p><p class="mute small" style="margin:4px 0 0">Katana et les commandants la voient. Tu seras prévenu de la réponse.</p></div>';
+    else if (ouverte) h += '<div class="eq-carte vert"><p style="margin:0" class="vert"><b>Demande envoyée</b> le ' + esc(fDT(eqLoc(d.cree_le))) + '.</p><p class="mute small" style="margin:4px 0 0">L’administration et les commandants la voient. Tu seras prévenu de la réponse.</p></div>';
     else {
       if (d && d.statut === 'refusee') h += note('Ta dernière demande (' + fDc(eqLoc(d.cree_le)) + ') n’a pas été retenue' + (d.motif ? ' : ' + esc(d.motif) : '') + '. Tu peux redemander.', 'a');
       h += ok ? '<button class="btn" type="button" data-act="eq-demander">Je veux rejoindre</button>'
@@ -5048,19 +5056,19 @@ function eqVueRejoindre() {
     + '<p class="mute small" style="margin:0">Une fiche = un UID, c’est-à-dire un compte du jeu, pas une personne.</p>' + (P.moi.connecte ? '' : '<a class="btn-contour" href="#inscription">S’inscrire</a>') + '</div>';
   return h;
 }
-const EQ_DEM_ETAT = { en_attente: ['En attente', ''], proposee: ['Proposée à Katana', 'vert'], acceptee: ['Acceptée', 'vert'], refusee: ['Refusée', 'rouge-t'] };
+const EQ_DEM_ETAT = { en_attente: ['En attente', ''], proposee: ['Proposée à l’administration', 'vert'], acceptee: ['Acceptée', 'vert'], refusee: ['Refusée', 'rouge-t'] };
 function eqVueDemandes() {
-  if (!eqCmd()) return note('Réservé aux commandants et à Katana.', 'a');
+  if (!eqCmd()) return note('Réservé aux commandants et à l’administration.', 'a');
   const l = (EQ.cmd && EQ.cmd.demandes) || [], adm = eqAdmin();
   const st = c => c && c.stat ? c.nom + ', ' + c.rang + (c.rang === 1 ? 'er' : 'e') + ' sur ' + c.n : 'aucune statistique';
-  return '<div class="eq-tete">' + eqTag('Commandants et Katana', 'g') + '<h1 class="eq-h1">Demandes pour rejoindre</h1><p class="mute">Les commandants proposent, Katana décide.</p></div>'
+  return '<div class="eq-tete">' + eqTag('Commandants et l’administration', 'g') + '<h1 class="eq-h1">Demandes pour rejoindre</h1><p class="mute">Les commandants proposent, l’administration décide.</p></div>'
     + (l.length ? l.map(d => {
       const e = EQ_DEM_ETAT[d.statut] || [d.statut, ''], ouverte = d.statut === 'en_attente' || d.statut === 'proposee', cd = d.chiffres_demande || {}, ca = d.chiffres;
       return '<div class="eq-carte"><div class="eq-ligne"><b>' + esc(d.nom_gamer) + (d.matricule ? ' · DFMM-' + d.matricule : '') + '</b>' + eqTag('Site') + '</div>'
         + '<p class="mute small" style="margin:0">Demande du ' + esc(fDT(eqLoc(d.cree_le))) + ' : ' + cd.matchs + ' matchs validés · meilleure statistique : ' + esc(st(cd)) + '</p>'
         + (ca ? '<p class="mute small" style="margin:0">Aujourd’hui : ' + ca.matchs + ' matchs validés · ' + esc(st(ca.meilleure ? { stat: 1, nom: ca.meilleure.nom, rang: ca.meilleure.rang, n: ca.meilleure.n } : null)) + '</p>' : '')
-        + '<p style="margin:0" class="' + e[1] + '"><b>' + esc(e[0]) + '</b>' + (d.proposee_par ? '<span class="mute small"> · par ' + esc(d.proposee_par) + '</span>' : '') + (d.motif ? '<span class="mute small"> · ' + esc(d.motif) + '</span>' : '') + '</p>'
-        + (!adm && d.statut === 'en_attente' ? '<button class="btn-contour" type="button" data-act="eq-proposer-dem" data-id="' + d.id + '">Proposer à Katana</button>' : '')
+        + '<p style="margin:0" class="' + e[1] + '"><b>' + esc(e[0]) + '</b>' + (d.proposee_par ? '<span class="mute small"> · par ' + esc(texteSysteme(d.proposee_par)) + '</span>' : '') + (d.motif ? '<span class="mute small"> · ' + esc(d.motif) + '</span>' : '') + '</p>'
+        + (!adm && d.statut === 'en_attente' ? '<button class="btn-contour" type="button" data-act="eq-proposer-dem" data-id="' + d.id + '">Proposer à l’administration</button>' : '')
         + (adm && ouverte ? '<div class="eq-2btn"><a class="btn" href="#equipe-ajout-d' + d.id + '">Accepter (UID)</a><button class="btn-contour" type="button" data-act="eq-refuser-dem" data-id="' + d.id + '">Refuser</button></div>' : '') + '</div>';
     }).join('') : '<p class="mute">Aucune demande pour le moment.</p>')
     + (adm ? '<p class="mute small">Accepter ouvre « Ajouter un joueur » : la fiche est créée à partir de l’UID de son compte (pseudo lu chez volsever). Demandes par Messenger : utilise directement « Ajouter un joueur ».</p>' : '')
@@ -5119,17 +5127,17 @@ function eqMbChamp(mode, lab) {
     + '<div id="eq-mb-res" data-mode="' + mode + '" aria-live="polite">' + eqMbResultats(mode) + '</div>';
 }
 function eqVueAjout(dem) {
-  if (!eqAdmin()) return note('Réservé à Katana.', 'a');
+  if (!eqAdmin()) return note('Réservé à l’administration.', 'a');
   if (!EQ.ajout || EQ.ajout.dem !== dem) { EQ.ajout = { dem, uid: '', pseudo: '', cats: [], err: '', membre: null }; EQ.mbQ = ''; }
   const A = EQ.ajout, v = EQ.adm && EQ.adm.volsever, mb = A.membre;
-  return '<div class="eq-tete">' + eqTag('Katana seul', 'r') + '<h1 class="eq-h1">Ajouter un joueur</h1><p class="mute">Joueur inscrit sur le site : cherche-le par son pseudo ou son matricule et touche son nom. Pas inscrit : tape son UID, le site lit son pseudo chez volsever.' + (dem ? ' Demande pour rejoindre n° ' + esc(dem) + ' : UID de son compte.' : '') + '</p></div>'
+  return '<div class="eq-tete">' + eqTag('L’administration seule', 'r') + '<h1 class="eq-h1">Ajouter un joueur</h1><p class="mute">Joueur inscrit sur le site : cherche-le par son pseudo ou son matricule et touche son nom. Pas inscrit : tape son UID, le site lit son pseudo chez volsever.' + (dem ? ' Demande pour rejoindre n° ' + esc(dem) + ' : UID de son compte.' : '') + '</p></div>'
     + (mb ? '' : '<div class="eq-carte">' + eqLbl('Inscrit sur le site') + eqMbChamp('ajout', 'Chercher un joueur') + '</div>'
       + '<div class="eq-carte">' + eqLbl('Pas inscrit sur le site')
       + '<label class="lab" for="eq-uid">UID du joueur</label><input id="eq-uid" type="text" inputmode="numeric" autocomplete="off" value="' + esc(A.uid) + '" placeholder="UID (chiffres)">'
       + '<button class="btn" type="button" data-act="eq-lire-uid">Lire le pseudo (volsever)</button></div>')
     + (A.err ? '<p class="err" role="alert">' + esc(A.err) + '</p>' : '')
     + (A.pseudo ? '<div class="eq-carte vert">' + eqLbl(mb ? 'Membre choisi' : 'Pseudo trouvé', 'g') + '<p class="eq-adv" style="font-size:24px">' + esc(A.pseudo) + '</p>'
-        + (mb ? '<p class="mute small" style="margin:0">DFMM-' + esc(mb.mat) + ' · pseudo de son compte sur le site (vérifié chez volsever à l’inscription) · <span class="eq-tag r">Katana seul</span> UID : <b>' + esc(A.uid) + '</b></p>'
+        + (mb ? '<p class="mute small" style="margin:0">DFMM-' + esc(mb.mat) + ' · pseudo de son compte sur le site (vérifié chez volsever à l’inscription) · <span class="eq-tag r">L’administration seule</span> UID : <b>' + esc(A.uid) + '</b></p>'
           + '<button class="btn-contour sm" type="button" data-act="eq-mb-changer" style="margin-top:8px">Choisir un autre joueur</button>'
           : '<p class="mute small" style="margin:0">Lu chez volsever à l’instant.</p>') + '</div>'
       + eqLbl('Catégories') + '<div class="eq-chips">' + EQ_CATS.map(c => '<button type="button" class="eq-chip' + (A.cats.indexOf(c) >= 0 ? ' on' : '') + '" data-act="eq-ajout-cat" data-c="' + esc(c) + '" aria-pressed="' + (A.cats.indexOf(c) >= 0) + '">' + esc(c) + '</button>').join('') + '</div>'
@@ -5156,10 +5164,10 @@ function eqLigneManche(x, i) {
     + '<label class="lab" for="eq-mn-' + i + '">Note (facultatif)</label><input id="eq-mn-' + i + '" class="eq-mn" type="text" maxlength="120" value="' + esc(x.note || '') + '" placeholder="Exemple : 3e carte si 1-1"></fieldset>';
 }
 function eqVueSaisieMatch(id) {
-  if (!eqAdmin()) return note('Réservé à Katana.', 'a');
+  if (!eqAdmin()) return note('Réservé à l’administration.', 'a');
   const m = id ? eqMatch(id) : null; if (id && !m) return note('Match introuvable.', 'a');
   const loc = m ? eqLoc(m.debut) : '', man = m && m.manches.length ? m.manches : [{}, {}, {}];
-  return '<div class="eq-tete">' + eqTag('Katana seul', 'r') + '<h1 class="eq-h1">' + (m ? 'Modifier le match' : 'Ajouter un match ou un scrim') + '</h1><p class="mute">Visible par tout le monde dans l’onglet Équipe nationale. Heure de Madagascar.</p></div>'
+  return '<div class="eq-tete">' + eqTag('L’administration seule', 'r') + '<h1 class="eq-h1">' + (m ? 'Modifier le match' : 'Ajouter un match ou un scrim') + '</h1><p class="mute">Visible par tout le monde dans l’onglet Équipe nationale. Heure de Madagascar.</p></div>'
     + '<div class="eq-carte"><label class="lab" for="eq-type">Type</label><select id="eq-type"><option value="match">Match</option><option value="scrim"' + (m && m.type === 'scrim' ? ' selected' : '') + '>Scrim</option></select>'
     + '<label class="lab" for="eq-adv">Adversaire</label><input id="eq-adv" type="text" maxlength="60" value="' + esc(m ? m.adversaire : '') + '" placeholder="Exemple : 7G">'
     + '<label class="lab" for="eq-fmt">Format</label><input id="eq-fmt" type="text" maxlength="40" value="' + esc(m ? m.format : '') + '" placeholder="Exemple : Best of 3">'
@@ -5172,9 +5180,9 @@ function eqVueSaisieMatch(id) {
     + '<p class="mute small">La composition se ferme toute seule à l’heure du début. Une manche sans date ni heure se joue à la date et à l’heure du match.</p>';
 }
 function eqVueCommandants() {
-  if (!eqAdmin()) return note('Réservé à Katana.', 'a');
+  if (!eqAdmin()) return note('Réservé à l’administration.', 'a');
   const l = (EQ.adm && EQ.adm.commandants) || [];
-  return '<div class="eq-tete">' + eqTag('Katana seul', 'r') + '<h1 class="eq-h1">Commandants</h1><p class="mute">Tu nommes les commandants (contact dans le jeu ou en privé). Ils voient les demandes pour rejoindre et proposent des compositions. Ce sont des membres du site.</p></div>'
+  return '<div class="eq-tete">' + eqTag('L’administration seule', 'r') + '<h1 class="eq-h1">Commandants</h1><p class="mute">Tu nommes les commandants (contact dans le jeu ou en privé). Ils voient les demandes pour rejoindre et proposent des compositions. Ce sont des membres du site.</p></div>'
     + '<div class="eq-carte">' + (l.length ? l.map(c => '<div class="eq-ligne eq-li"><span><b>' + esc(c.nom_gamer) + '</b><span class="mute small"> · DFMM-' + esc(c.matricule) + (c.statut !== 'actif' ? ' · pas actif (sans accès)' : '') + '</span></span><button class="btn-contour sm" type="button" data-act="eq-retirer-cmd" data-id="' + c.membre_id + '">Retirer</button></div>').join('')
       : '<p class="mute" style="margin:0">Aucun commandant pour le moment : tu es le seul.</p>') + '</div>'
     + '<div class="eq-carte">' + eqLbl('Nommer un commandant') + (EQ.cmdChoix
@@ -5216,14 +5224,14 @@ ACTIONS['eq-sel-envoyer'] = async b => {
 ACTIONS['eq-partir-prop'] = b => {
   const p = EQ.cmd && EQ.cmd.propositions.find(x => String(x.id) === b.dataset.id), m = eqMatch(b.dataset.m); if (!p || !m) return;
   eqInitSel(m, true, p.joueurs); location.hash = '#equipe-composition-' + m.id;
-  toast('Composition préparée à partir de la proposition de ' + p.auteur_nom + ' : vérifie, puis publie.');
+  toast('Composition préparée à partir de la proposition de ' + texteSysteme(p.auteur_nom) + ' : vérifie, puis publie.');
 };
 ACTIONS['eq-demander'] = async b => {
   b.disabled = true;
   const ok = await eqAgir(() => eqRpc('equipe_demander'), 'Demande envoyée. Tu seras prévenu de la réponse.');
   b.disabled = false; if (ok) eqRecharger();
 };
-ACTIONS['eq-proposer-dem'] = async b => { if (await eqAgir(() => eqRpc('equipe_proposer_demande', { p_demande: Number(b.dataset.id) }), 'Demande proposée à Katana.')) eqRecharger(); };
+ACTIONS['eq-proposer-dem'] = async b => { if (await eqAgir(() => eqRpc('equipe_proposer_demande', { p_demande: Number(b.dataset.id) }), 'Demande proposée à l’administration.')) eqRecharger(); };
 ACTIONS['eq-refuser-dem'] = b => {
   const id = Number(b.dataset.id);
   modal('Refuser la demande', '<p class="mute small">Le joueur est prévenu par une notification, avec le motif s’il est rempli.</p><label class="lab" for="eq-motif">Motif (facultatif)</label><input id="eq-motif" type="text" maxlength="300">',
@@ -5563,7 +5571,7 @@ function agEquipes(e, peut) {
 function agTableau(e) {
   const R = e.rencontres || [], nom = id => { const q = (e.equipes || []).find(x => String(x.id) === String(id)); return q ? q.nom : ''; };
   let h = eqLbl('Tableau');
-  if (!R.length) return h + '<div class="eq-carte"><p class="mute" style="margin:0">Le tableau sera tiré au sort par Katana à la fin des inscriptions.</p>'
+  if (!R.length) return h + '<div class="eq-carte"><p class="mute" style="margin:0">Le tableau sera tiré au sort par l’administration à la fin des inscriptions.</p>'
     + (AG.pub.admin ? '<button class="btn" type="button" data-act="ag-tirer" data-id="' + e.id + '"' + ((e.equipes || []).length < 2 ? ' disabled' : '') + '>Tirer le tableau au sort</button>' : '') + '</div>';
   const n1 = R.filter(r => r.tour === 1).length; let T = 1; while (Math.pow(2, T - 1) < n1) T++;
   const titreTour = t => t === T ? 'Finale' : t === T - 1 ? 'Demi-finales' : t === T - 2 ? 'Quarts de finale' : 'Tour ' + t;
@@ -5585,7 +5593,7 @@ function agTableau(e) {
 }
 function agGestion(e) {
   const l = e.inscrits || [], nomQ = id => { const q = (e.equipes || []).find(x => String(x.id) === String(id)); return q ? q.nom : ''; };
-  return '<div class="eq-carte rouge"><div class="eq-ligne">' + eqLbl('Gestion', 'r') + eqTag('Katana seul', 'r') + '</div>'
+  return '<div class="eq-carte rouge"><div class="eq-ligne">' + eqLbl('Gestion', 'r') + eqTag('L’administration seule', 'r') + '</div>'
     + (e.retire_le ? '' : '<a class="btn" href="#agenda-modifier-' + e.id + '">Modifier l’événement</a><button class="btn-contour" type="button" data-act="ag-retirer" data-id="' + e.id + '">Annuler l’événement</button>')
     + eqLbl('Vignette de partage') + (e.vignette ? '<img class="ag-vignette" src="' + esc(agAffiche(e.vignette)) + '" alt="Vignette de « ' + esc(e.titre) + ' »" loading="lazy">' : '<p class="mute small" style="margin:0">Pas encore de vignette pour cet événement.</p>')
     + (e.retire_le ? '' : '<button class="btn-contour sm" type="button" data-act="ag-vignette" data-id="' + e.id + '">' + (e.vignette ? 'Refaire la vignette' : 'Créer la vignette') + '</button>')
@@ -5595,12 +5603,12 @@ function agGestion(e) {
 }
 // ---- Formulaire de Katana : nouvel événement ou modification ----
 function agVueForm(id) {
-  if (!AG.pub.admin) return note('Réservé à Katana.', 'a');
+  if (!AG.pub.admin) return note('Réservé à l’administration.', 'a');
   const e = id ? agEvt(id) : null; if (id && !e) return note('Événement introuvable.', 'a');
   const k = e ? Object.keys(AG_TYPES).find(x => AG_TYPES[x][0] === e.activite && AG_TYPES[x][1] === e.type) : 'ext';
   const loc = e ? isoLoc(e.debut) : '', fin = e && e.inscription_fin ? isoLoc(e.inscription_fin) : '';
   const champ = (cls, lab, html) => '<div class="' + cls + '"><label class="lab" for="' + html.match(/id="([^"]+)"/)[1] + '">' + lab + '</label>' + html + '</div>';
-  return '<div class="eq-tete">' + eqTag('Katana seul', 'r') + '<h1 class="eq-h1">' + (e ? 'Modifier l’événement' : 'Nouvel événement') + '</h1><p class="mute">Visible par tout le monde dans l’Agenda dès l’enregistrement. Heure de Madagascar.</p></div>'
+  return '<div class="eq-tete">' + eqTag('L’administration seule', 'r') + '<h1 class="eq-h1">' + (e ? 'Modifier l’événement' : 'Nouvel événement') + '</h1><p class="mute">Visible par tout le monde dans l’Agenda dès l’enregistrement. Heure de Madagascar.</p></div>'
     + '<div class="eq-carte" id="ag-form">'
     + champ('', 'Activité', '<select id="ag-type"' + (e ? ' disabled' : '') + '><option value="ext"' + (k === 'ext' ? ' selected' : '') + '>Opérations · Extraction (rendez-vous)</option><option value="soi"' + (k === 'soi' ? ' selected' : '') + '>Détonation · soirée</option><option value="tou"' + (k === 'tou' ? ' selected' : '') + '>Détonation · mini-tournoi</option><option value="ren"' + (k === 'ren' ? ' selected' : '') + '>Rencontres · en vrai</option></select>')
     + champ('', 'Titre', '<input id="ag-titre" type="text" maxlength="100" value="' + esc(e ? e.titre : '') + '">')
@@ -5785,8 +5793,8 @@ function rendreDiscussions() {
   }
   if (DI.err) { z.innerHTML = note(esc(DI.err), 'r'); DI.err = ''; return; }
   const L0 = DI.liste;
-  let h = '<div class="eq-tete">' + eqTag('Discussions', 'g') + '<h1 class="eq-h1">Discussions</h1><p class="mute">Chaque groupe est lu par ses membres. Katana peut lire toutes les discussions (règlement, chapitre 13).</p></div>';
-  if (!L0.ouvertes) h += note('Discussions en lecture seule pour le moment : seul Katana peut écrire.', 'a');
+  let h = '<div class="eq-tete">' + eqTag('Discussions', 'g') + '<h1 class="eq-h1">Discussions</h1><p class="mute">Chaque groupe est lu par ses membres. L’administration peut lire toutes les discussions (règlement, chapitre 13).</p></div>';
+  if (!L0.ouvertes) h += note('Discussions en lecture seule pour le moment : seule l’administration peut écrire.', 'a');
   // Salle de briefing (migration 0045) : Katana, et les membres invités à une séance ouverte.
   const brS = BR.liste ? (BR.liste.seances || []).filter(x => BR.liste.admin ? x.statut === 'ouverte' : true) : [];
   if (BR.liste && (BR.liste.admin || brS.length)) {
@@ -5794,7 +5802,7 @@ function rendreDiscussions() {
     h += '<a class="eq-carte di-grp di-salon di-briefing" href="#briefing">'
       + '<span class="di-embleme">' + diIcone('briefing') + '</span><span class="di-info">'
       + '<span class="eq-ligne"><b>Salle de briefing</b>' + eqTag(statut) + '</span>'
-      + '<span class="mute small">Voix, carte du jeu et dessins en direct · sur invitation de Katana</span></span></a>';
+      + '<span class="mute small">Voix, carte du jeu et dessins en direct · sur invitation de l’administration</span></span></a>';
   }
   ['tous', 'reserve', 'temporaire'].forEach(c => {
     const g = (L0.groupes || []).filter(x => x.categorie === c);
@@ -5828,7 +5836,7 @@ function diCarteGroupe(g, accueil = false) {
   return '<a class="eq-carte di-grp di-salon di-' + esc(type) + (tag ? ' di-nouveau' : '') + '" href="#discussions-' + esc(g.cle) + '">'
     + '<span class="di-embleme">' + image + '</span><span class="di-info">'
     + '<span class="eq-ligne"><b>' + esc(g.titre) + '</b>' + statut + tag + '</span>'
-    + '<span class="mute small">' + esc(g.sous_titre || '') + '</span>'
+    + '<span class="mute small">' + esc(texteSysteme(g.sous_titre || '')) + '</span>'
     + (d ? '<span class="di-apercu"><span class="di-ext"><strong>' + esc(d.nom) + '</strong> · ' + esc(diContenu(d).texte) + '</span><span>' + esc(diHeure(d.le)) + '</span></span>' : '')
     + '</span></a>';
 }
@@ -5851,7 +5859,7 @@ function diMsg(x) {
   const special = x.photo_profil === 'polyvalent' || x.photo_profil === 'commandant';
   const teinte = groupe && x.photo_profil !== 'polyvalent' ? ' style="--profil:' + groupe[1] + '"' : '';
   return '<div class="di-msg' + (x.moi ? ' moi' : '') + (special ? ' di-' + x.photo_profil : '') + '"' + teinte + ' data-mid="' + x.id + '">'
-    + '<div class="di-qui">' + imageProfil(x.photo_profil, 26) + '<div class="di-auteur"><strong>' + esc(x.moi ? 'Toi' : x.nom) + '</strong>' + (x.katana ? ' ' + eqTag('Katana') : '')
+    + '<div class="di-qui">' + imageProfil(x.photo_profil, 26) + '<div class="di-auteur"><strong>' + esc(x.moi ? 'Toi' : x.nom) + '</strong>' + (x.katana ? ' ' + eqTag('L’administration') : '')
     + '<time>' + esc(diHeure(x.le)) + '</time></div><div class="di-actions">'
     + (DI.fil.ecrire ? diBouton('repondre', 'Répondre', 'M10 5 3 12l7 7v-4q7 0 11 5-1-11-11-11z') : '')
     + diBouton('copier', 'Copier', 'M9 9h12v12H9z M15 6V3H3v12h3')
@@ -5926,7 +5934,7 @@ function rendreDiscFil(z, cle) {
   let h = '<a class="cm-retour" href="#discussions">‹ Discussions</a>'
     + '<div class="di-entete di-' + esc(type) + '"><span class="di-embleme">' + (type === 'general' ? '<img src="icons/logo-entete.webp" alt="">' : diIcone(type)) + '</span><div class="eq-tete"><div class="eq-ligne"><h1 class="eq-h1" style="margin:0">' + esc(F.titre) + '</h1>'
     + (F.categorie === 'temporaire' ? eqTag(F.ferme ? 'Fermé' : 'Temporaire', 'r') : F.categorie === 'reserve' ? eqTag('Réservé', 'g') : '') + '</div>'
-    + '<p class="mute" style="margin:2px 0 0">' + esc(F.sous_titre || '') + '</p></div></div>'
+    + '<p class="mute" style="margin:2px 0 0">' + esc(texteSysteme(F.sous_titre || '')) + '</p></div></div>'
     + '<div class="di-cherche">' + icoSvg('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>', 18)
     + '<input type="search" id="di-recherche" placeholder="Message chargé ou auteur…" aria-label="Rechercher un texte ou un auteur dans les messages chargés"><span id="di-total" role="status"></span></div>';
   if (F.ferme) h += note('Groupe fermé ' + (F.ferme_le ? 'le ' + esc(fDT(isoLoc(F.ferme_le))) : '') + ' : lecture seule. Ses messages sont supprimés ' + esc(String(PARAM.discussions_conservation_jours == null ? 30 : PARAM.discussions_conservation_jours)) + ' jours après la fermeture.', 'a');
@@ -6085,8 +6093,8 @@ function estVisiteur() { return SESSION?.user?.app_metadata?.dfmm_role === 'visi
 function rendreBriefing() {
   const z = $('#br-zone'); if (!z) return;
   if (BR.qui !== diQui()) { BR.liste = null; BR.membres = null; BR.qui = diQui(); BR.preparation = null; BR.avertissement = null; brFond = null; brQuitterSalle(); brQuitterVoix(); }
-  const tete = estVisiteur() ? '<h1>Salle de briefing</h1><p>Guest access · Listen only</p><button class="btn sm ghost" data-act="deconnexion">Sign out</button>' : '<div class="eq-tete">' + eqTag('Réservé', 'g') + '<h1 class="eq-h1">Salle de briefing</h1><p class="mute">Voix, carte du jeu et dessins en direct, pour les commandants et les briefings de stratégie. Sur invitation de Katana.</p></div>';
-  if (!SESSION) { z.innerHTML = tete + '<div class="eq-carte"><p style="margin:0">La salle de briefing est réservée aux membres connectés et invités par Katana.</p><div class="eq-2btn"><a class="btn" href="#compte">Se connecter</a></div></div>'; return; }
+  const tete = estVisiteur() ? '<h1>Salle de briefing</h1><p>Guest access · Listen only</p><button class="btn sm ghost" data-act="deconnexion">Sign out</button>' : '<div class="eq-tete">' + eqTag('Réservé', 'g') + '<h1 class="eq-h1">Salle de briefing</h1><p class="mute">Voix, carte du jeu et dessins en direct, pour les commandants et les briefings de stratégie. Sur invitation de l’administration.</p></div>';
+  if (!SESSION) { z.innerHTML = tete + '<div class="eq-carte"><p style="margin:0">La salle de briefing est réservée aux membres connectés et invités par l’administration.</p><div class="eq-2btn"><a class="btn" href="#compte">Se connecter</a></div></div>'; return; }
   if (/^t\d+$/.test(UI.brSous)) return rendreTraceur(z, Number(UI.brSous.slice(1)));
   const catalogue = UI.brSous === 'cartes';
   if (UI.brSous && !catalogue) return rendreBrSalle(z, Number(UI.brSous) || 0);
@@ -6102,8 +6110,8 @@ function rendreBriefing() {
     const s = L0.seances || [];
     h += s.length ? s.map(x => '<a class="eq-carte" href="#briefing-' + x.id + '"><span class="eq-ligne"><b>' + esc(x.titre) + '</b>' + eqTag(x.role === 'parle' ? 'Tu parles' : 'Tu écoutes', x.role === 'parle' ? 'g' : '') + '</span>'
         + '<span class="mute small">' + (x.carte ? 'Carte : ' + esc(x.carte) + ' · ' : '') + 'ouverte le ' + esc(fDT(isoLoc(x.ouvert_le))) + '</span><span class="btn" style="justify-content:center">Entrer dans la salle</span></a>').join('')
-      : estVisiteur() ? '<p>No invitation yet. Refresh when Katana opens the session.</p><button class="btn" data-act="br-refresh-guest">Refresh</button>'
-      : '<div class="eq-carte"><p style="margin:0">Aucune séance ouverte pour toi en ce moment. Quand Katana t’invite, tu reçois une notification dans « Mon compte » et la séance apparaît ici.</p></div>';
+      : estVisiteur() ? '<p>No invitation yet. Refresh when the administration opens the session.</p><button class="btn" data-act="br-refresh-guest">Refresh</button>'
+      : '<div class="eq-carte"><p style="margin:0">Aucune séance ouverte pour toi en ce moment. Quand l’administration t’invite, tu reçois une notification dans « Mon compte » et la séance apparaît ici.</p></div>';
     z.innerHTML = h; return;
   }
   if (!BR.preparation) {
@@ -6458,7 +6466,7 @@ function brIntegrer(r) {
   else if (r.type === 'efface') BR.traits.delete(Number(d.id));
   else if (r.type === 'vide') { BR.traits.clear(); BR.s.depuis = r.id; }
   else if (r.type === 'carte') { BR.traits.clear(); BR.s.depuis = r.id; brRecharger(); }
-  else if (r.type === 'dessin') { BR.s.dessin_invites = !!d.invites; brMajOutils(); if (BR.s.role === 'parle') toast(d.invites ? 'Katana te permet de dessiner.' : 'Katana a retiré le droit de dessiner.'); }
+  else if (r.type === 'dessin') { BR.s.dessin_invites = !!d.invites; brMajOutils(); if (BR.s.role === 'parle') toast(d.invites ? 'L’administration te permet de dessiner.' : 'L’administration a retiré le droit de dessiner.'); }
   else if (r.type === 'calque') brRecharger();
   else if (r.type === 'vue') { BR.vueHote = d; if (!brHote() && BR.suivre) brAppliquerVue(d); }
   brDessiner();
@@ -6725,7 +6733,7 @@ function brMajOutils() {
       + '<button type="button" class="btn sm ghost" data-act="br-retablir">Rétablir</button></div>';
     if (BR.outil === 'icone') h += '<div class="br-ligne">' + Object.keys(BR_ICONES).map(k => '<button type="button" class="br-i' + (BR.icone === k ? ' on' : '') + '" aria-pressed="' + (BR.icone === k) + '" data-act="br-icone" data-i="' + k + '" title="' + esc(BR_ICONES[k]) + '"><canvas width="90" height="90" aria-hidden="true" data-ico="' + k + '"></canvas><span>' + esc(BR_ICONES[k]) + '</span></button>').join('') + '</div>';
     if (BR.route) h += '<div class="br-ligne"><span class="small">' + BR.route.p.length + ' point' + (BR.route.p.length > 1 ? 's' : '') + ' placé' + (BR.route.p.length > 1 ? 's' : '') + '</span><button type="button" class="btn sm" data-act="br-route-fin">Terminer l’itinéraire</button><button type="button" class="btn sm ghost" data-act="br-route-annuler">Annuler l’itinéraire</button></div>';
-  } else if (BR.s.role === 'parle' && !BR.s.dessin_invites) h += '<p class="mute small" style="margin:0">Katana a retiré le droit de dessiner pour le moment : tu peux zoomer et regarder.</p>';
+  } else if (BR.s.role === 'parle' && !BR.s.dessin_invites) h += '<p class="mute small" style="margin:0">L’administration a retiré le droit de dessiner pour le moment : tu peux zoomer et regarder.</p>';
   else if (BR.s.role === 'ecoute') h += '<p class="mute small" style="margin:0">Spectateur : tu vois la carte et les dessins en direct, et tu entends la voix.</p>';
   z.innerHTML = h;
   brMajHistorique();
@@ -6743,7 +6751,7 @@ function brPeindre() {
   x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#0B100E'; x.fillRect(0, 0, cv.width, cv.height);
   if (!BR.img) {
     x.fillStyle = '#AAB5AF'; x.font = (15 * dpr) + 'px system-ui, sans-serif'; x.textAlign = 'center';
-    x.fillText(!BR.s ? '' : BR.s.carte ? 'Chargement de la carte…' : (brHote() ? 'Choisis une carte dans la liste ci-dessus.' : 'En attente de la carte choisie par Katana.'), cv.width / 2, cv.height / 2);
+    x.fillText(!BR.s ? '' : BR.s.carte ? 'Chargement de la carte…' : (brHote() ? 'Choisis une carte dans la liste ci-dessus.' : 'En attente de la carte choisie par l’administration.'), cv.width / 2, cv.height / 2);
     return;
   }
   const im = BR.img, k = BR.v.s;
@@ -7047,7 +7055,7 @@ async function rendreTraceur(z, carteId) {
   if (!BR.liste || !BR.liste.admin) {
     z.innerHTML = '<p class="mute attente" role="status"><span>Chargement…</span></p>';
     if (!BR.liste && !BR.prom) BR.prom = chargerBriefing().then(() => { BR.prom = null; if (UI.vue === 'briefing' && UI.brSous === 't' + carteId) rendreBriefing(); });
-    else if (BR.liste && !BR.liste.admin) z.innerHTML = note('Le traçage des phases est réservé à Katana.', 'r');
+    else if (BR.liste && !BR.liste.admin) z.innerHTML = note('Le traçage des phases est réservé à l’administration.', 'r');
     return;
   }
   const c = (BR.liste.cartes || []).find(x => x.id === carteId);
@@ -7686,7 +7694,7 @@ function brMajVoix() {
   h += '</div>';
   const enLigne = new Set();
   if (ici) { enLigne.add(BR.lk.localParticipant.identity); BR.lk.remoteParticipants.forEach(p => enLigne.add(p.identity)); }
-  const gens = [{ id: 'hote', nom: 'Katana', role: 'hote' }].concat((BR.s.invites || []).map(x => ({ id: 'm' + x.membre_id, nom: x.nom, role: x.role })));
+  const gens = [{ id: 'hote', nom: 'L’administration', role: 'hote' }].concat((BR.s.invites || []).map(x => ({ id: 'm' + x.membre_id, nom: x.nom, role: x.role })));
   h += '<div class="br-gens">' + gens.map(g => '<span data-voix="' + esc(g.id) + '" class="br-p' + (enLigne.has(g.id) ? ' la' : '') + (ici && BR.actifs.has(g.id) ? ' parle' : '') + '" title="' + (g.role === 'hote' ? 'Hôte' : g.role === 'parle' ? 'Parle' : 'Écoute') + (enLigne.has(g.id) ? ' · dans la voix' : '') + '">'
     + (g.role === 'ecoute' ? '🎧 ' : g.role === 'hote' ? '★ ' : '') + esc(g.nom) + '</span>').join('') + '</div>';
   if (!ici) h += '<p class="mute small" style="margin:0">Les noms en vert sont dans la voix une fois que tu l’as rejointe. Garde cette page ouverte : sur téléphone, la voix peut se couper si l’écran se verrouille.</p>';

@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex, remplacement du nom de l’administrateur par « L’administration » dans les écrans et les rappels du calendrier. <br>
+**À savoir pour Claude Code** — Les libellés du serveur sont adaptés à l’affichage, les identifiants et les règles de calcul sont conservés. <br>
+**À faire** — Relire, tester et fusionner. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex, Administration → Joueurs → Accès des joueurs, formulaire en premier et historique volsever ligne par ligne. <br>
 **À savoir pour Claude Code** — Les deux panneaux partagent .adm-acces et conservent leurs identifiants et actions. <br>
 **À faire** — Fusion automatique demandée pour cette PR. <br>
