@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex, Administration → Joueurs → Accès des joueurs, formulaire en premier et historique volsever ligne par ligne. <br>
+**À savoir pour Claude Code** — Les deux panneaux partagent .adm-acces et conservent leurs identifiants et actions. <br>
+**À faire** — Fusion automatique demandée pour cette PR. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex, Administration → Joueurs → Disponibilités, sélection du créneau plus visible et une fiche par joueur sur téléphone. <br>
 **À savoir pour Claude Code** — Les fiches réutilisent le tableau de #dpa-liste, avec les libellés data-label sur les deux cellules de nom. <br>
 **À faire** — Poursuivre avec Accès des joueurs. <br>
