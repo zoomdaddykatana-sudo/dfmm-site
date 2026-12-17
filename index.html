@@ -227,8 +227,22 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green);b
 .cartes-dispo>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .cartes-dispo>summary::-webkit-details-marker{display:none}
 .cartes-dispo[open] .ouv,.cartes-dispo:not([open]) .fer{display:none}
-.cd-table{width:100%;margin:8px 0}.cd-table td:last-child,.cd-table th:last-child{text-align:center;width:90px}
-.cd-table input{width:22px;height:22px;accent-color:var(--green);cursor:pointer}
+.cartes-dispo{overflow-wrap:anywhere}
+.cartes-dispo summary .btn{margin-left:auto}
+.cartes-dispo .btn.sm{min-height:44px}
+.cd-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px;margin:12px 0}
+.cd-liste label{
+  display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;cursor:pointer;
+  border:1px solid var(--line2);border-radius:10px;background:linear-gradient(115deg,var(--panel2),var(--panel));
+  font-size:15px;font-weight:600;line-height:1.25;
+}
+.cd-liste input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--green);cursor:pointer}
+.cd-liste label:focus-within{outline:2px solid var(--ink);outline-offset:1px}
+.cd-liste label:has(input:not(:checked)){border-color:var(--red);background:var(--redbg)}
+.cd-liste small{display:block;color:var(--red-text)}
+.cd-liste input:checked+span small{display:none}
+.cd-effets{padding:10px 12px;border-left:3px solid var(--red);background:var(--bg2)}
+.cd-effets p{margin:5px 0 0;color:var(--mute)}
 input[type=radio]{accent-color:var(--green);width:18px;height:18px}
 .grid-f{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 .err{color:#FF8A86;font-size:14px;margin-top:4px}
@@ -248,9 +262,6 @@ input[type=radio]{accent-color:var(--green);width:18px;height:18px}
 .adm-params>table>tbody>tr>td:first-child{grid-column:1/-1}
 .adm-params td>label[for^="p-"]{font-weight:600;cursor:pointer}
 .adm-params .btn.sm{min-height:44px}
-.adm-params .cartes-dispo summary .btn{margin-left:auto}
-.adm-params .cd-table{table-layout:fixed}
-.adm-params .cd-table th:last-child{width:105px}
 #param-hist{overflow-wrap:anywhere}
 #param-hist .taches li{gap:4px 12px}
 @container (max-width:340px){
