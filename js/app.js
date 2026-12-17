@@ -4316,12 +4316,17 @@ function tableauDeBord() {
   h += '</div><div class="adm-bord-d">';
   const sv = ADM.derniereSauvegarde, nInd = PARAMS.length ? cartesIndispo().length : 0;
   const rap = [
-    ['#admin-sauvegarde', 'disquette', 'Sauvegarde de la semaine', 'Dernière : ' + (sv ? jourTxt(sv) : 'jamais') + (ADM.sauvegardeEnRetard ? ' · à faire' : ''), ADM.sauvegardeEnRetard],
-    ['#admin-cartes', 'carte', 'Cartes disponibles', PARAMS.length ? resumeCartes() + (nInd ? ' · ' + nInd + ' indisponible' + (nInd > 1 ? 's' : '') : '') : '—', nInd > 0],
-    ['#admin-classements', 'radar', 'Classement provisoire', 'Tous les 14 jours, coupure le samedi à 16 h', false]
+    ['#admin-sauvegarde', 'disquette', 'Sauvegarde de la semaine', sv ? 'Dernière sauvegarde le ' + jourTxt(sv) : 'Aucune sauvegarde enregistrée', ADM.sauvegardeEnRetard ? 'À faire' : ''],
+    ['#admin-cartes', 'carte', 'Cartes disponibles', PARAMS.length ? resumeCartes() : '—', nInd ? nInd + ' indisponible' + (nInd > 1 ? 's' : '') : ''],
+    ['#admin-classements', 'radar', 'Classement provisoire', 'Tous les 14 jours, coupure le samedi à 16 h', '']
   ];
-  if (ADM.vsAlerte) rap.push(['#admin-acces', 'cle', 'Appels à volsever', ADM.vsJour + ' sur les dernières 24 h : limite bientôt atteinte', true]);
-  h += '<section class="cm-carte coins"><header><h2>Rappels</h2></header>' + rap.map(r => '<a class="adm-rap" href="' + r[0] + '"><span class="adm-rap-ic">' + icoAdm(r[1], 20) + '</span><span><b>' + esc(r[2]) + '</b><span class="small ' + (r[4] ? 'rouge' : 'mute') + '">' + esc(r[3]) + '</span></span></a>').join('') + '</section>';
+  if (ADM.vsAlerte) rap.push(['#admin-acces', 'cle', 'Appels à volsever', ADM.vsJour + ' sur les dernières 24 h', 'Limite bientôt atteinte']);
+  h += '<section class="cm-carte coins"><header><h2>Rappels</h2></header>'
+    + rap.map(([lien, icone, titre, detail, etat]) =>
+      '<a class="adm-rap" href="' + lien + '"><span class="adm-rap-ic">' + icoAdm(icone, 20) + '</span>'
+      + '<span class="adm-af-t"><b>' + esc(titre) + '</b><span>' + esc(detail) + '</span>'
+      + (etat ? '<strong>' + esc(etat) + '</strong>' : '') + '</span>' + ICO_CHEV + '</a>'
+    ).join('') + '</section>';
   h += '</div></div>';
   return h;
 }
