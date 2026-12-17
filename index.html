@@ -1707,6 +1707,16 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
 .ma-outils .btn{flex:1 1 300px;white-space:normal}
 .ma-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px;align-items:start}
 .ma-grille .card-l{display:grid;gap:6px;min-width:0;margin:0;overflow-wrap:anywhere;background:linear-gradient(150deg,var(--panel2),var(--panel) 65%)}
+.ma-grille .card-l[hidden]{display:none}
+.ma-filtres{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ma-filtres .lab{min-width:0;margin:0}
+.ma-filtres :is(input,select){display:block;width:100%;min-height:44px;margin-top:4px}
+.ma-bilan{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.ma-bilan .btn{min-height:44px}
+@media(max-width:800px){
+  .ma-filtres{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ma-filtres .lab:first-child{grid-column:1/-1}
+}
 .ma-grille .t{align-items:center}
 .ma-carte{font-weight:700;margin-top:4px}
 .ma-effectif{display:grid;grid-template-columns:1fr 1fr 1.4fr;margin:5px 0;padding:8px 0;border-block:1px solid var(--line2);text-align:center}

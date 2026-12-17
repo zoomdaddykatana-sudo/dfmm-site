@@ -2187,7 +2187,26 @@ async function afficherMatchs() {
   const R = reglesSite(), s = saisonJS(saisonSB(UI.matchSaison));
   MA = CX.matchsList.slice().sort((a, b) => String(b.fin || '9').localeCompare(String(a.fin || '9')) || b.dbid - a.dbid);
   if (!MA.length) { z.innerHTML = note('Aucun match pour cette saison. Cliquez sur « Nouveau match de l’administration » pour saisir un match avec sa capture.'); return; }
-  z.innerHTML = '<p class="mute small">Matchs : <b>' + MA.length + '</b> · Validés : <b>' + MA.filter(m => m.statut === 'Validé').length + '</b></p><div class="ma-grille">' + MA.map(m => {
+  const liste = MA;
+  const carte = m => m.carte || 'Carte à préciser';
+  const jour = m => m.fin ? fDc(m.fin) : 'Fin à préciser';
+  const categorie = m => m.type === 'Libre' ? 'Libre' : 'Administration';
+  const criteres = [
+    ['jour', 'Date de fin', 'Toutes', jour],
+    ['carte', 'Carte', 'Toutes', carte],
+    ['statut', 'Statut', 'Tous', m => m.statut],
+    ['type', 'Type de match', 'Tous', categorie]
+  ];
+  z.innerHTML = '<div class="ma-filtres" role="search" aria-label="Rechercher un match">'
+    + '<label class="lab">Numéro du match<input id="ma-num" type="search" inputmode="numeric" placeholder="Ex. M-12"></label>'
+    + criteres.map(([id, titre, tous, valeur]) => {
+      const choix = [...new Set(liste.map(valeur))];
+      if (id !== 'jour') choix.sort((a, b) => a.localeCompare(b, 'fr'));
+      return '<label class="lab">' + titre + '<select id="ma-' + id + '"><option value="">' + tous + '</option>'
+        + choix.map(v => '<option value="' + esc(v) + '">' + esc(v) + '</option>').join('') + '</select></label>';
+    }).join('') + '</div>'
+    + '<div class="ma-bilan"><span class="small mute" role="status"></span><button type="button" class="btn sm ghost">Réinitialiser</button></div>'
+    + '<div class="ma-grille">' + MA.map(m => {
     const c = R ? L.controlesMatch(m, CX, s, R) : { bloquants: [], alertes: [], h: 0, g: 0, membres: 0, total: 0 };
     const aid = m.lignes.filter(l => l.res === 'à identifier').length;
     const type = m.type === 'Libre' ? 'Libre' + (m.creneau_id ? ' · L-' + esc(m.creneau_id) : '') : 'Administration';
@@ -2204,6 +2223,34 @@ async function afficherMatchs() {
       + (aid ? '<span class="res aid">' + aid + ' à identifier</span>' : '')
       + '<button class="btn sm ghost" type="button" data-act="m-ouvrir" data-id="' + m.dbid + '" aria-label="Ouvrir le match ' + esc(m.id) + '">Ouvrir</button></article>';
   }).join('') + '</div>';
+  const numero = z.querySelector('#ma-num');
+  const filtres = criteres.map(([id, , , valeur]) => [z.querySelector('#ma-' + id), valeur]);
+  const fiches = z.querySelectorAll('.ma-grille > article');
+  function filtrer() {
+    const recherche = numero.value.trim().replace(/^m\s*-?\s*/i, '');
+    let visibles = 0, valides = 0;
+    liste.forEach((m, i) => {
+      const visible = (!recherche || String(m.dbid) === recherche)
+        && filtres.every(([champ, valeur]) => !champ.value || champ.value === valeur(m));
+      fiches[i].hidden = !visible;
+      if (visible) {
+        visibles++;
+        if (m.statut === 'Validé') valides++;
+      }
+    });
+    z.querySelector('.ma-bilan [role="status"]').textContent = visibles
+      ? 'Matchs : ' + visibles + ' sur ' + liste.length + ' · Validés : ' + valides
+      : 'Aucun match trouvé. Modifiez les filtres.';
+  }
+  numero.addEventListener('input', filtrer);
+  filtres.forEach(([champ]) => champ.addEventListener('change', filtrer));
+  z.querySelector('.ma-bilan button').addEventListener('click', () => {
+    numero.value = '';
+    filtres.forEach(([champ]) => { champ.value = ''; });
+    filtrer();
+    numero.focus();
+  });
+  filtrer();
 }
 
 /* Éditeur d'un match */
