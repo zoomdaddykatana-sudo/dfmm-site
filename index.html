@@ -1708,6 +1708,11 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
 .ma-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px;align-items:start}
 .ma-grille .card-l{display:grid;gap:6px;min-width:0;margin:0;overflow-wrap:anywhere;background:linear-gradient(150deg,var(--panel2),var(--panel) 65%)}
 .ma-grille .card-l[hidden]{display:none}
+#li-liste .li-delai{background:var(--bg2);border-left:3px solid var(--line2);padding:8px 10px;font-size:13px;color:var(--mute)}
+#li-liste .li-delai strong{display:block;color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}
+#li-liste .li-retard .li-delai{background:var(--redbg);border-color:var(--red)}
+#li-liste .li-retard strong{color:var(--red-text)}
+#li-liste .btn{min-height:44px;margin-top:4px}
 .ma-filtres{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .ma-filtres .lab{min-width:0;margin:0}
 .ma-filtres :is(input,select){display:block;width:100%;min-height:44px;margin-top:4px}

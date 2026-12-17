@@ -2984,7 +2984,27 @@ const ROLES_LIT = { organisateur: 'Organisateur', responsable: 'Responsable', jo
 const DECISIONS_LIT = { capture_retenue: 'Vraie capture retenue, match validé', match_refuse: 'Match refusé (gardé, non compté)', match_annule: 'Match annulé pour tous' };
 const ST_DOS = { ouvert: 'En cours', tranche: 'Tranché', archive: 'Archivé' };
 const PROMPT_SYNTHESE = 'Tu rédiges la synthèse d’un dossier de litige de la LEAGUE UV (ligue communautaire de Delta Force Mobile, Madagascar). Le dossier complet suit.\nUtilise uniquement ce qui est écrit dans le dossier : n’invente rien, ne juge pas, garde les matricules (DFMM-…) et les heures.\nPlan, en français simple :\n1. Faits constatés.\n2. Témoignages : qui a dit quoi, avec l’heure du message d’origine.\n3. Participants consultés.\n4. Décision et motif.\n5. Sanction éventuelle et motif.\n6. Délai de recours et suppression des captures écartées.\nRéponds seulement avec la synthèse, en texte simple, sans tableau.';
-let DOSS = [], DL = null;
+let DL = null;
+function echeanceDossier(d, R) {
+  const fin = d.matchs && d.matchs.fin;
+  if (!fin || !R) return null;
+  const limite = Date.parse(fin) + R.attente_h * 3600000;
+  return Number.isFinite(limite) ? limite : null;
+}
+function actualiserDelais(grille) {
+  if (!grille.isConnected) return;
+  const maintenant = Date.now();
+  let prochain = Infinity;
+  for (const el of grille.querySelectorAll('[data-limite]')) {
+    const reste = Number(el.dataset.limite) - maintenant;
+    const minutes = Math.ceil(reste / 60000);
+    const h = Math.floor(minutes / 60), m = minutes % 60;
+    el.textContent = reste <= 0 ? 'Délai dépassé' : 'Reste ' + (h ? h + ' h ' : '') + (m ? m + ' min' : '');
+    el.closest('article').classList.toggle('li-retard', reste <= 0);
+    if (reste > 0) prochain = Math.min(prochain, reste % 60000 || 60000);
+  }
+  if (Number.isFinite(prochain)) setTimeout(() => actualiserDelais(grille), prochain);
+}
 TAB.litiges = {
   shell: () => note('Un dossier s’ouvre tout seul quand un match passe « en attente ». Tout est confidentiel : seuls vous et les personnes convoquées voyez un dossier.') + '<div id="li-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
   body: () => '',
@@ -2994,16 +3014,28 @@ async function afficherDossiers() {
   const z = $('#li-liste'); if (!z) return;
   const { data, error } = await SB.from('dossiers').select('*, matchs(id, fin, carte, statut, motif), convocations(id, confirme_le)').order('ouvert_le', { ascending: false });
   if (error) { z.innerHTML = note('Lecture impossible : ' + esc(error.message), 'r'); return; }
-  DOSS = data || [];
   const R = reglesSite();
-  if (!DOSS.length) { z.innerHTML = note('Aucun dossier. Un dossier s’ouvre quand vous mettez un match « en attente ».'); return; }
-  z.innerHTML = '<div class="scroll"><table><thead><tr><th>Dossier</th><th>Match</th><th>Ouvert le</th><th>À trancher avant</th><th>Convocations</th><th>État</th><th></th></tr></thead><tbody>' + DOSS.map(d => {
-    const lim = d.matchs && d.matchs.fin && R ? new Date(new Date(d.matchs.fin).getTime() + R.attente_h * 3600000).toISOString() : null;
+  if (!data?.length) { z.innerHTML = note('Aucun dossier. Un dossier s’ouvre quand vous mettez un match « en attente ».'); return; }
+  // Les dossiers ouverts sans échéance suivent ceux à trancher, avant l’historique.
+  const fiches = data.map(d => ({ d, ouvert: d.statut === 'ouvert', limite: echeanceDossier(d, R) }));
+  fiches.sort((a, b) => {
+    if (a.ouvert !== b.ouvert) return a.ouvert ? -1 : 1;
+    if (!a.ouvert || a.limite === b.limite) return 0;
+    return (a.limite ?? Infinity) - (b.limite ?? Infinity);
+  });
+  z.innerHTML = '<div class="ma-grille">' + fiches.map(({ d, ouvert, limite }) => {
     const conv = d.convocations || [], conf = conv.filter(c => c.confirme_le).length;
-    return '<tr><td class="nowrap"><b>n° ' + d.id + '</b>' + (d.est_litige ? '<div class="small err">litige</div>' : d.est_litige === false ? '<div class="small dim">sans litige</div>' : '<div class="small dim">à qualifier</div>') + '</td><td class="nowrap">M-' + d.match_id + '</td><td class="nowrap small">' + dateLoc(d.ouvert_le) + '</td>'
-      + '<td class="nowrap small' + (d.statut === 'ouvert' && lim && new Date(lim) < new Date() ? ' err' : '') + '">' + (d.statut === 'ouvert' && lim ? dateLoc(lim) : '—') + '</td><td class="num">' + conf + '/' + conv.length + '</td><td>' + badge(ST_DOS[d.statut], d.statut === 'ouvert' ? 'a' : d.statut === 'tranche' ? 'g' : 'o') + '</td>'
-      + '<td><button class="btn sm ghost" type="button" data-act="li-ouvrir" data-id="' + d.id + '">Ouvrir</button></td></tr>';
-  }).join('') + '</tbody></table></div>';
+    const qualification = d.est_litige ? 'Litige' : d.est_litige === false ? 'Sans litige' : 'À qualifier';
+    return '<article class="card-l"><div class="t"><b>Dossier n° ' + d.id + '</b>'
+      + badge(ST_DOS[d.statut], ouvert ? 'a' : d.statut === 'tranche' ? 'g' : 'o') + '</div>'
+      + '<div>M-' + d.match_id + (d.matchs?.carte ? ' · ' + esc(d.matchs.carte) : '') + ' · ' + qualification + '</div>'
+      + (ouvert ? '<div class="li-delai">' + (limite == null ? 'Échéance inconnue'
+        : '<strong data-limite="' + limite + '"></strong>Échéance · ' + dateLoc(new Date(limite).toISOString())) + '</div>' : '')
+      + '<div class="small mute">Ouvert le ' + dateLoc(d.ouvert_le) + '</div>'
+      + '<div class="small">' + (conv.length ? 'Convocations confirmées · ' + conf + '/' + conv.length : 'Aucune convocation') + '</div>'
+      + '<button class="btn sm ghost" type="button" data-act="li-ouvrir" data-id="' + d.id + '" aria-label="Ouvrir le dossier n° ' + d.id + '">Ouvrir le dossier</button></article>';
+  }).join('') + '</div>';
+  actualiserDelais(z.firstElementChild);
 }
 async function chargerDossier(id) {
   const [a, b] = await Promise.all([
@@ -3027,7 +3059,8 @@ async function ouvrirDossier(id) {
 function rendreDossier() {
   const { d, sanctions, caps } = DL, R = reglesSite(), ouvert = d.statut === 'ouvert';
   const m = d.matchs || {};
-  const lim = m.fin && R ? new Date(new Date(m.fin).getTime() + R.attente_h * 3600000).toISOString() : null;
+  const limite = echeanceDossier(d, R);
+  const lim = limite == null ? null : new Date(limite).toISOString();
   let h = '<dl class="kv"><dt>Ouvert le</dt><dd>' + dateLoc(d.ouvert_le) + '</dd><dt>Match</dt><dd>M-' + d.match_id + ' · fin ' + dateLoc(m.fin) + ' · ' + esc(m.carte || '—') + ' · ' + esc(ST_MATCH[m.statut] || m.statut || '') + (m.motif ? ' · ' + esc(m.motif) : '') + '</dd>'
     + (ouvert && lim ? '<dt>À trancher avant</dt><dd>' + dateLoc(lim) + '</dd>' : '') + '<dt>État</dt><dd>' + esc(ST_DOS[d.statut]) + '</dd></dl>'
     + (ouvert ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="li-match" data-id="' + d.match_id + '">Ouvrir le match (corriger les lignes)</button></div>' : '');

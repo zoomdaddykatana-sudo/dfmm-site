@@ -68,6 +68,36 @@ srv.listen(PORT, async () => {
   const cellule = k => '#mes-dispos [data-k="' + k + '"]';
   const cap = async (p, nom) => p.screenshot({ path: path.join(CAPTURES, nom + '.png'), fullPage: true });
   try {
+    await etape('Litiges : urgence, échéance réglable, convocations et fiches sans débordement', async () => {
+      const { c, p } = await fenetre({}, 0, `
+        x.parametres.find(r => r.cle === 'attente_h').valeur = 12;
+        x.matchs = ['18:30', '20:15', '18:00', null, '21:00'].map((heure, i) => ({
+          id: i + 1, carte: 'Ascension', fin: heure && '2026-12-05T' + heure + ':00Z'
+        }));
+        x.dossiers = x.matchs.map(m => ({ id: m.id, match_id: m.id, ouvert_le: '2026-12-05T22:00:00Z',
+          statut: m.id === 1 ? 'archive' : 'ouvert', est_litige: m.id === 3 }));
+        x.convocations = [{ dossier_id: 3, confirme_le: '2026-12-06T06:00:00Z' }, { dossier_id: 3 }];
+      `, false);
+      await p.clock.install({ time: new Date('2026-12-06T07:00:00Z') });
+      await p.clock.pauseAt(new Date('2026-12-06T07:00:05Z'));
+      await p.goto(URL0 + '#admin-litiges');
+      const fiches = p.locator('#li-liste article');
+      await fiches.first().waitFor();
+      const ordre = await fiches.locator('button').evaluateAll(bs => bs.map(b => b.dataset.id).join());
+      if (ordre !== '3,2,5,4,1') throw new Error('Ordre des dossiers : ' + ordre);
+      const textes = await fiches.allTextContents();
+      if (!textes[0].includes('Délai dépassé') || !textes[0].includes('1/2') || !textes[1].includes('Reste 1 h 15 min')
+        || !textes[3].includes('Échéance inconnue') || await fiches.last().locator('.li-delai').count()) throw new Error(textes.join(' / '));
+      for (const width of [320, 380, 1280]) {
+        await p.setViewportSize({ width, height: 900 });
+        if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth ||
+          [...document.querySelectorAll('#li-liste article')].some(el => el.scrollWidth > el.clientWidth))) throw new Error('Débordement à ' + width);
+        if (width !== 380) await p.locator('#li-liste').screenshot({ path: path.join(CAPTURES, 'litiges-' + width + '.png') });
+      }
+      await p.clock.fastForward(75 * 60000);
+      if (!await fiches.nth(1).locator('.li-delai').evaluate(el => el.textContent.includes('Délai dépassé'))) throw new Error('Échéance non actualisée');
+      await c.close();
+    });
     await etape('Matchs : numéro exact, filtres cumulés, date locale et réinitialisation', async () => {
       const { c, p } = await fenetre({}, 0, `x.matchs = [
         { id: 12, saison_id: 1, statut: 'valide', type: 'libre', carte: 'Faille', fin: '2026-12-02T22:00:00Z' },
