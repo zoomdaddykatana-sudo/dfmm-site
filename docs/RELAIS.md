@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex. L’accueil Équipe nationale présente les rencontres, les joueurs par rôle et les critères de candidature avec des boutons compacts. <br>
+**À savoir pour Claude Code** — Les quatre premières fiches suivent l’ordre public et les seuils reprennent les réglages de la LEAGUE UV. <br>
+**À faire** — Après relecture, tests et fusion de la PR nº 192 par Claude Code, vérifier le rendu sur téléphone (cache dfmm-equipe-vitrine-1) puis recenser les résultats internationaux et les performances vérifiées que l’on peut rendre publics. <br>
+**Questions pour Katana** — À la reprise, souhaites-tu présenter le palmarès de l’équipe et mettre en avant certaines performances individuelles pour illustrer le niveau des joueurs ?
+
 **Fait** — 17/12/2026, Codex. Dans Administration → Rappels, des étiquettes signalent la sauvegarde à faire, les cartes indisponibles et la limite d’appels proche. <br>
 **À savoir pour Claude Code** — Les liens .adm-rap conservent leurs destinations et affichent un chevron et un état facultatif. <br>
 **À faire** — Relire, tester et fusionner puis vérifier le cache dfmm-admin-rappels-1. <br>
