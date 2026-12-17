@@ -4593,24 +4593,36 @@ function eqCarteMatch(m, grand) {
   const compo = m.composition_le ? '<b class="vert">Publiée</b>' : '<b class="mute">Pas encore choisie</b>';
   if (!grand) return '<a class="eq-carte eq-tap" href="#equipe-match-' + m.id + '"><span class="eq-ligne"><b>' + esc(eqTitre(m)) + '</b>' + eqTag(m.format) + '</span><span class="mute small">' + esc(eqQuand(m.debut)) + (m.type === 'scrim' ? ' · scrim' : '') + '</span>'
     + '<span class="mute small">' + esc((m.manches || []).map(x => x.carte).filter(Boolean).join(' · ') || 'Cartes pas encore décidées') + '</span></a>';
-  return '<div class="eq-carte rouge">' + eqLbl(m.type === 'scrim' ? 'Prochain scrim' : 'Prochain match', 'r')
+  return '<div class="eq-carte eq-affiche">' + eqLbl(eqCommence(m) ? 'Rencontre du jour' : m.type === 'scrim' ? 'Prochain scrim' : 'Prochain match', 'r')
     + '<div class="eq-ligne" style="align-items:flex-end"><div><p class="mute" style="margin:0">DFMM contre</p><p class="eq-adv">' + esc(m.adversaire) + '</p></div>' + eqTag(m.format) + '</div>'
     + '<p style="margin:0"><b>' + esc(eqQuand(m.debut)) + '</b> <span class="mute small">(heure de Madagascar)</span></p>'
     + (man ? '<div>' + eqLbl('Cartes en jeu') + '<div class="eq-pile">' + man + '</div></div>' : '')
     + (m.notes ? '<p class="mute small" style="margin:0">' + esc(m.notes) + '</p>' : '')
     + '<p style="margin:0"><span class="eq-lbl" style="display:inline">Composition : </span>' + compo + '</p>'
-    + '<a class="btn" href="#equipe-match-' + m.id + '">Voir le détail du match</a></div>';
+    + '<a class="btn" href="#equipe-match-' + m.id + '">Détail du match →</a></div>';
 }
 function eqVueAccueil() {
   const P = EQ.pub, actuels = P.joueurs.filter(j => !j.ancien), av = eqAVenir(), adm = eqAdmin(), cmd = eqCmd();
   const nbDem = EQ.cmd ? EQ.cmd.demandes.filter(d => d.statut === 'en_attente' || d.statut === 'proposee').length : 0;
-  let h = '<div class="eq-tete">' + eqTag('Équipe nationale', 'r') + '<h1>Équipe nationale DFMM</h1><p class="mute">' + actuels.length + ' joueur' + (actuels.length > 1 ? 's' : '') + ' · consultable par tous</p></div>'
-    + '<div class="eq-col">'
-    + '<a class="btn" href="#equipe-joueurs">Joueurs de l’équipe · ' + actuels.length + '</a>'
-    + '<div class="eq-carte vert">' + eqLbl('Rejoindre l’équipe nationale', 'g') + '<p style="margin:0">Pas de sélection officielle : joue la LEAGUE UV et montre ton niveau.</p>'
-    + '<a class="btn" href="#equipe-rejoindre">Comment rejoindre</a>'
-    + (cmd ? '<a class="btn-contour" href="#equipe-demandes">Demandes pour rejoindre · ' + nbDem + '</a>' : '') + '</div>'
-    + (av.length ? eqCarteMatch(av[0], true) : '<div class="eq-carte">' + eqLbl('Prochain match') + '<p class="mute" style="margin:0">Aucun match prévu pour le moment.</p></div>');
+  let h = '<header class="eq-banniere"><div><span class="eq-pays">Madagascar</span><h1>Équipe nationale <span>DFMM</span></h1></div>'
+    + '<img src="icons/logo-entete.webp" alt="" width="161" height="181">'
+    + '<p>Sur Delta Force Mobile, nos joueurs représentent Madagascar face aux équipes étrangères, en matchs d’entraînement (scrims) et en tournoi.</p>'
+    + '<div class="eq-acces"><a href="#equipe-joueurs" data-act="eq-filtre" data-f="tout">' + eqNbJ(actuels.length) + ' →</a><a href="#equipe-rejoindre">Nous rejoindre →</a></div></header>'
+    + '<div class="eq-col"><div class="eq-duo">'
+    + (av.length ? eqCarteMatch(av[0], true) : '<div class="eq-carte eq-affiche">' + eqLbl('Prochain match', 'r') + '<p>Aucun match prévu pour le moment.</p><p class="mute">Les cartes, l’adversaire et la composition seront affichés ici dès leur annonce.</p></div>')
+    + '<section class="eq-carte eq-effectif"><div class="eq-ligne"><h2>Effectif</h2>' + eqTag(eqNbJ(actuels.length), 'g') + '</div>'
+    + actuels.slice(0, 4).map(j => '<a class="eq-li" href="#equipe-joueur-' + j.id + '"><b>' + esc(j.pseudo) + '</b><span class="mute small">' + esc(j.categories.join(' · ')) + '</span></a>').join('')
+    + '<a class="btn-contour" href="#equipe-joueurs" data-act="eq-filtre" data-f="tout">Voir les fiches →</a>'
+    + (actuels.length ? '<div class="eq-rub" role="group" aria-label="Joueurs par rôle">' + EQ_CATS.map(c => {
+      const n = actuels.filter(j => j.categories.indexOf(c) >= 0).length;
+      return n ? '<button type="button" class="eq-chip" data-act="eq-filtre" data-f="' + esc(c) + '">' + esc(c) + ' <b>' + n + '</b></button>' : '';
+    }).join('') + '</div>' : '') + '</section></div>'
+    + '<section class="eq-carte eq-recrut"><h2>Rejoindre l’équipe nationale</h2>'
+    + '<p>Montre ta spécialité en <b>LEAGUE UV</b>. Tu peux te distinguer par tes soins, les objectifs que tu captures ou tes éliminations.</p>'
+    + (PARAM.equipe_min_matchs != null && PARAM.equipe_top_pct != null ? '<div class="eq-seuils"><p><strong>' + esc(String(PARAM.equipe_min_matchs)) + '</strong> matchs validés au minimum cette saison</p>'
+      + '<p><strong>Top ' + esc(String(PARAM.equipe_top_pct)) + ' %</strong> dans au moins une statistique en moyenne par match</p></div>' : '')
+    + '<a class="btn" href="#equipe-rejoindre">Comment rejoindre →</a></section>'
+    + (cmd ? '<a class="btn-contour" href="#equipe-demandes">Demandes pour rejoindre · ' + nbDem + '</a>' : '');
   if (av.length > 1) h += eqLbl('Matchs à venir · les plus proches en haut') + av.slice(1).map(m => eqCarteMatch(m, false)).join('');
   if (cmd && av.length) {
     const m = av[0], np = EQ.cmd ? EQ.cmd.propositions.filter(p => String(p.match_id) === String(m.id)).length : 0;
@@ -4629,8 +4641,6 @@ function eqVueAccueil() {
       + '<a class="btn-contour" href="#equipe-commandants">Commandants · ' + (EQ.adm ? EQ.adm.commandants.length : 0) + '</a>'
       + '<p class="mute small" style="margin:0">Les pseudos des retenus et des remplaçants sont aussi relus tout seuls avant chaque match (réglage « ' + esc(String(PARAM.equipe_pseudos_avant_h == null ? 2 : PARAM.equipe_pseudos_avant_h)) + ' h avant »). volsever : ' + esc(String(v ? v.max_jour : 45)) + ' demandes par jour, reste ' + esc(String(reste)) + ' sur les dernières 24 heures.</p></div>';
   }
-  h += eqLbl('Rubriques · un clic pour voir la liste') + '<div class="eq-rub">' + EQ_CATS.map(c => '<button type="button" class="eq-carte eq-tap" data-act="eq-filtre" data-f="' + esc(c) + '"><span class="eq-rub-t">' + esc(c) + '</span><span class="mute small">'
-    + eqNbJ(actuels.filter(j => j.categories.indexOf(c) >= 0).length) + '</span></button>').join('') + '</div>';
   const passes = P.matchs.filter(m => av.indexOf(m) < 0 && m.statut === 'prevu').reverse();
   if (passes.length) h += eqLbl('Matchs joués') + passes.map(m => eqCarteMatch(m, false)).join('');
   return h + '</div>';
