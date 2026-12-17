@@ -4374,7 +4374,12 @@ async function chargerSemaineAdmin() {
 function pageRubrique(k) {
   const g = ADM_GRP.find(x => x.k === k) || ADM_GRP[0];
   let h = '<div class="adm-liste">' + g.tabs.map(t => ligneAdm('#admin-' + t, ADM_TAB_INFO[t][0], libTab(t), ADM_TAB_INFO[t][1], t === 'sauvegarde' || t === 'acces' ? 0 : compteurTab(t))).join('') + '</div>';
-  h += '<h2 class="adm-titre-sec">LES AUTRES RUBRIQUES</h2><section class="cm-carte">' + ADM_GRP.filter(x => x !== g).map(x => '<a class="adm-autre" href="#admin-r-' + x.k + '"><span class="adm-rap-ic">' + icoAdm(x.ico, 20) + '</span><span class="adm-af-t"><b>' + esc(x.t) + '</b><span>' + esc(x.tabs.map(libTab).join(', ')) + '</span></span>' + ICO_CHEV + '</a>').join('') + '</section>';
+  h += '<h2 class="adm-titre-sec" id="adm-autres-titre">LES AUTRES RUBRIQUES</h2>'
+    + '<nav class="adm-autres" aria-labelledby="adm-autres-titre">' + ADM_GRP.filter(x => x !== g).map(x =>
+      '<div class="cm-carte"><a class="adm-autre" href="#admin-r-' + x.k + '">'
+      + '<span class="adm-rap-ic">' + icoAdm(x.ico, 20) + '</span><b>' + esc(x.t) + '</b>' + ICO_CHEV + '</a>'
+      + '<div class="adm-raccourcis">' + x.tabs.map(t => '<a href="#admin-' + t + '">' + esc(libTab(t)) + '</a>').join('')
+      + '</div></div>').join('') + '</nav>';
   return h;
 }
 
