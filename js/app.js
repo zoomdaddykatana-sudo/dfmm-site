@@ -5357,13 +5357,80 @@ function diCarteGroupe(g, accueil = false) {
     + '<span class="di-embleme">' + image + '</span><span class="di-info">'
     + '<span class="eq-ligne"><b>' + esc(g.titre) + '</b>' + statut + tag + '</span>'
     + '<span class="mute small">' + esc(g.sous_titre || '') + '</span>'
-    + (d ? '<span class="di-apercu"><span class="di-ext"><strong>' + esc(d.nom) + '</strong> · ' + esc(d.texte) + '</span><span>' + esc(diHeure(d.le)) + '</span></span>' : '')
+    + (d ? '<span class="di-apercu"><span class="di-ext"><strong>' + esc(d.nom) + '</strong> · ' + esc(diContenu(d).texte) + '</span><span>' + esc(diHeure(d.le)) + '</span></span>' : '')
     + '</span></a>';
 }
+function diBouton(act, titre, chemin, attrs = '') {
+  return '<button type="button" class="di-action" data-act="di-' + act + '" title="' + titre + '" aria-label="' + titre + '"' + attrs + '>'
+    + icoSvg('<path d="' + chemin + '"/>', 18) + '</button>';
+}
+// Une réponse ne conserve que la référence. La citation reste limitée au fil chargé.
+function diContenu(x) {
+  const lien = x.texte.match(/^↪ #(\d+)\n(?=\S)/);
+  return { ref: lien ? Number(lien[1]) : 0, texte: lien ? x.texte.slice(lien[0].length) : x.texte };
+}
+function diCitation(id) {
+  const x = DI.fil.messages.find(m => m.id === id);
+  return x ? '<b>' + esc(x.moi ? 'Toi' : x.nom) + '</b> ' + esc(diContenu(x).texte) : 'Message supprimé ou non chargé';
+}
 function diMsg(x) {
-  return '<div class="di-msg' + (x.moi ? ' moi' : '') + '" data-mid="' + x.id + '"><span class="di-qui">' + esc(x.moi ? 'Toi' : x.nom) + (x.katana ? ' ' + eqTag('Katana', 'g') : '')
-    + ' · ' + esc(diHeure(x.le)) + (x.supprimer ? ' <button type="button" class="di-sup" data-act="di-supprimer" data-id="' + x.id + '"' + (x.moi ? '' : ' data-autre="1"') + '>Supprimer</button>' : '') + '</span>'
-    + '<p>' + esc(x.texte) + '</p></div>';
+  const { ref, texte } = diContenu(x);
+  return '<div class="di-msg' + (x.moi ? ' moi' : '') + '" data-mid="' + x.id + '"><div class="di-qui"><strong>' + esc(x.moi ? 'Toi' : x.nom) + '</strong>' + (x.katana ? ' ' + eqTag('Katana', 'g') : '')
+    + '<time>' + esc(diHeure(x.le)) + '</time><div class="di-actions">'
+    + (DI.fil.ecrire ? diBouton('repondre', 'Répondre', 'M10 5 3 12l7 7v-4q7 0 11 5-1-11-11-11z') : '')
+    + diBouton('copier', 'Copier', 'M9 9h12v12H9z M15 6V3H3v12h3')
+    + (x.supprimer ? diBouton('supprimer', 'Supprimer', 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7', ' data-id="' + x.id + '"' + (x.moi ? '' : ' data-autre="1"')) : '') + '</div></div>'
+    + (ref ? '<button type="button" class="di-citation" data-act="di-original" title="Voir le message d’origine" data-ref="' + ref + '">' + diCitation(ref) + '</button>' : '')
+    + '<p>' + esc(texte) + '</p></div>';
+}
+ACTIONS['di-original'] = b => {
+  const original = $('#di-fil [data-mid="' + b.dataset.ref + '"]');
+  if (!original) { toast('Message supprimé ou non chargé.', true); return; }
+  $('#di-recherche').value = ''; diFiltrer();
+  original.tabIndex = -1;
+  original.focus({ preventScroll: true });
+  original.scrollIntoView({ block: 'center' });
+};
+ACTIONS['di-copier'] = async b => {
+  try { await navigator.clipboard.writeText(b.closest('.di-msg').querySelector('p').textContent); toast('Message copié.'); }
+  catch (_) { toast('Copie impossible. Sélectionne le texte pour le copier.', true); }
+};
+function diReponse(id) {
+  const bloc = $('#di-reponse');
+  if (!bloc) return;
+  bloc.hidden = !id;
+  bloc.dataset.id = id || '';
+  bloc.querySelector('.di-citation').innerHTML = id ? diCitation(Number(id)) : '';
+}
+ACTIONS['di-repondre'] = b => {
+  if (!DI.fil.ecrire) return;
+  diReponse(b.closest('.di-msg').dataset.mid);
+  $('#di-texte').focus();
+};
+ACTIONS['di-annuler'] = () => { diReponse(); $('#di-texte').focus(); };
+ACTIONS['di-emojis'] = b => {
+  const liste = $('#di-emojis');
+  liste.hidden = !liste.hidden;
+  b.setAttribute('aria-expanded', String(!liste.hidden));
+};
+ACTIONS['di-inserer'] = b => {
+  const t = $('#di-texte');
+  if (t.value.length - (t.selectionEnd - t.selectionStart) + b.textContent.length > t.maxLength) return;
+  t.setRangeText(b.textContent, t.selectionStart, t.selectionEnd, 'end');
+  t.focus();
+};
+function diFiltrer() {
+  const champ = $('#di-recherche');
+  if (!champ) return;
+  const normaliser = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const q = normaliser(champ.value.trim());
+  let n = 0;
+  for (const el of document.querySelectorAll('#di-fil .di-msg')) {
+    el.hidden = !!q && !normaliser(el.querySelector('strong').textContent + ' ' + el.querySelector('p').textContent).includes(q);
+    if (!el.hidden) n++;
+  }
+  $('#di-total').textContent = q ? n + ' résultat' + (n === 1 ? '' : 's') : '';
+  if ($('#di-vide')) $('#di-vide').hidden = !!q;
 }
 function rendreDiscFil(z, cle) {
   if (DI.cle !== cle) { DI.cle = cle; DI.fil = null; DI.dernier = 0; diArreter(); }
@@ -5379,18 +5446,30 @@ function rendreDiscFil(z, cle) {
     return;
   }
   const F = DI.fil, brouillon = $('#di-texte') ? $('#di-texte').value : '';
+  const recherche = $('#di-recherche')?.value || '', reponse = $('#di-reponse')?.dataset.id;
+  const type = F.categorie === 'temporaire' ? 'agenda' : cle;
   let h = '<a class="cm-retour" href="#discussions">‹ Discussions</a>'
-    + '<div class="eq-tete"><div class="eq-ligne"><h1 class="eq-h1" style="margin:0">' + esc(F.titre) + '</h1>'
+    + '<div class="di-entete di-' + esc(type) + '"><span class="di-embleme">' + (type === 'general' ? '<img src="icons/logo-entete.webp" alt="">' : diIcone(type)) + '</span><div class="eq-tete"><div class="eq-ligne"><h1 class="eq-h1" style="margin:0">' + esc(F.titre) + '</h1>'
     + (F.categorie === 'temporaire' ? eqTag(F.ferme ? 'Fermé' : 'Temporaire', 'r') : F.categorie === 'reserve' ? eqTag('Réservé', 'g') : '') + '</div>'
-    + '<p class="mute" style="margin:2px 0 0">' + esc(F.sous_titre || '') + '</p></div>';
+    + '<p class="mute" style="margin:2px 0 0">' + esc(F.sous_titre || '') + '</p></div></div>'
+    + '<div class="di-cherche">' + icoSvg('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>', 18)
+    + '<input type="search" id="di-recherche" placeholder="Chercher un message chargé" aria-label="Rechercher un texte ou un auteur dans les messages chargés"><span id="di-total" role="status"></span></div>';
   if (F.ferme) h += note('Groupe fermé ' + (F.ferme_le ? 'le ' + esc(fDT(isoLoc(F.ferme_le))) : '') + ' : lecture seule. Ses messages sont supprimés ' + esc(String(PARAM.discussions_conservation_jours == null ? 30 : PARAM.discussions_conservation_jours)) + ' jours après la fermeture.', 'a');
   else if (F.ferme_le) h += '<p class="mute small" style="margin:0">Groupe temporaire, fermé le ' + esc(fDT(isoLoc(F.ferme_le))) + '.</p>';
   h += (F.plus_anciens ? '<button type="button" class="btn-contour" data-act="di-anciens">Voir les messages plus anciens</button>' : '')
     + '<div class="di-fil" id="di-fil">' + ((F.messages || []).length ? F.messages.map(diMsg).join('') : '<p class="mute" id="di-vide" style="margin:0">Aucun message pour le moment.</p>') + '</div>';
   if (F.ecrire) h += '<form class="di-form" id="di-form" autocomplete="off"><label for="di-texte" class="sr-only" style="position:absolute;left:-9999px">Message</label>'
-    + '<textarea id="di-texte" rows="1" maxlength="2000" placeholder="Écrire un message…"></textarea><button type="submit" class="btn" id="di-envoyer">Envoyer</button></form>';
+    + '<div id="di-reponse" hidden><div class="di-citation"></div>' + diBouton('annuler', 'Annuler la réponse', 'M6 6l12 12M6 18 18 6') + '</div>'
+    + '<div id="di-emojis" hidden>' + ['👍','❤️','😂','🔥','👏','🎯','😮','😢','🙏','✅','💪','🎮'].map(e => '<button type="button" data-act="di-inserer">' + e + '</button>').join('') + '</div>'
+    + diBouton('emojis', 'Emojis', 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 14q4 6 8 0M9 9h.1m5.9 0h.1', ' aria-expanded="false" aria-controls="di-emojis"')
+    + '<textarea id="di-texte" rows="1" maxlength="2000" placeholder="Écrire un message…"></textarea><button type="submit" class="btn" id="di-envoyer" aria-label="Envoyer" title="Envoyer">' + icoSvg('<path d="M3 3l19 9-19 9 3-9zM6 12h15"/>', 21) + '</button></form>';
   else if (!F.ferme) h += note('Lecture seule : seuls les membres actifs non suspendus écrivent ici' + (DI.liste && DI.liste.ouvertes === false ? ' (discussions en lecture seule pour le moment).' : '.'), 'a');
   z.innerHTML = h;
+  const champ = $('#di-recherche');
+  champ.value = recherche;
+  champ.addEventListener('input', diFiltrer);
+  diFiltrer();
+  diReponse(reponse);
   const t = $('#di-texte'); if (t && brouillon) t.value = brouillon;
   const f = $('#di-fil'); if (f) f.scrollTop = f.scrollHeight;
   const fo = $('#di-form');
@@ -5406,31 +5485,44 @@ async function diRelire() {
   const cle = DI.cle;
   const { data, error } = await SB.rpc('discussions_lire', { p_cle: cle, p_apres: DI.dernier });
   if (error || !data || DI.cle !== cle || !DI.fil) return;
+  const accesModifie = DI.fil.ecrire !== data.ecrire || DI.fil.ferme !== data.ferme;
   DI.fil.ecrire = data.ecrire; DI.fil.ferme = data.ferme;
+  if (accesModifie && UI.vue === 'discussions' && UI.diSous === cle) rendreDiscFil($('#di-zone'), cle);
   const nv = (data.messages || []).filter(x => x.id > DI.dernier);
   if (!nv.length) return;
   const f = $('#di-fil'); if (!f) return;
   const enBas = f.scrollHeight - f.scrollTop - f.clientHeight < 60;
   const v = $('#di-vide'); if (v) v.remove();
   nv.forEach(x => { DI.fil.messages.push(x); f.insertAdjacentHTML('beforeend', diMsg(x)); DI.dernier = Math.max(DI.dernier, x.id); });
+  if ($('#di-recherche')?.value) diFiltrer();
   if (enBas) f.scrollTop = f.scrollHeight;
 }
 async function diEnvoyer() {
   const t = $('#di-texte'); if (!t || DI.envoi) return;
-  const txt = t.value.trim(); if (!txt) return;
+  const contenu = t.value.trim(); if (!contenu) return;
+  const ref = $('#di-reponse').dataset.id;
+  const txt = (ref ? '↪ #' + ref + '\n' : '') + contenu;
+  if (Array.from(txt).length > t.maxLength) { toast('Raccourcis le message pour inclure la citation.', true); return; }
   DI.envoi = true; const b = $('#di-envoyer'); if (b) b.disabled = true;
   const { error } = await SB.rpc('discussions_ecrire', { p_cle: DI.cle, p_texte: txt });
   DI.envoi = false; if (b && b.isConnected) b.disabled = false;
   if (error) { toast(erreurRpc(error), true); return; }
-  t.value = ''; t.focus();
+  if (!t.isConnected) return;
+  if (t.value.trim() === contenu) t.value = '';
+  if ($('#di-reponse').dataset.id === ref) diReponse();
+  if (!$('#di-emojis').hidden) ACTIONS['di-emojis']($('#di-form [data-act="di-emojis"]'));
+  $('#di-recherche').value = ''; diFiltrer();
+  t.focus();
   const f = $('#di-fil'); if (f) f.scrollTop = f.scrollHeight;
   await diRelire();
   const f2 = $('#di-fil'); if (f2) f2.scrollTop = f2.scrollHeight;
 }
 ACTIONS['di-anciens'] = async b => {
   if (!DI.fil || !DI.fil.messages.length) return;
+  const fil = DI.fil;
   b.disabled = true;
   const { data, error } = await SB.rpc('discussions_lire', { p_cle: DI.cle, p_avant: DI.fil.messages[0].id });
+  if (fil !== DI.fil || !b.isConnected) return;
   if (error || !data) { b.disabled = false; toast(error ? erreurRpc(error) : 'Lecture impossible.', true); return; }
   DI.fil.messages = (data.messages || []).concat(DI.fil.messages); DI.fil.plus_anciens = data.plus_anciens;
   const f = $('#di-fil'), h0 = f ? f.scrollHeight : 0;
@@ -5447,6 +5539,9 @@ ACTIONS['di-supprimer'] = b => {
       if (error) { toast(erreurRpc(error), true); return false; }
       if (DI.fil) DI.fil.messages = DI.fil.messages.filter(x => x.id !== id);
       const e = document.querySelector('.di-msg[data-mid="' + id + '"]'); if (e) e.remove();
+      if (Number($('#di-reponse')?.dataset.id) === id) diReponse();
+      document.querySelectorAll('#di-fil [data-ref="' + id + '"]').forEach(el => { el.textContent = 'Message supprimé'; });
+      diFiltrer();
       toast('Message supprimé.'); return true;
     } }
   ]);

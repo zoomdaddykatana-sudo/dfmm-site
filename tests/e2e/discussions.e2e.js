@@ -123,6 +123,33 @@ srv.listen(PORT, async () => {
       if ((await p.inputValue('#di-texte')) !== '') throw new Error('zone de texte pas vidée');
       await cap(p, 'discussions-3-general-membre');
     });
+    await etape('Rechercher sans accents, copier et répondre avec un emoji', async () => {
+      await p.fill('#di-recherche', 'communaute');
+      egal(await visible(p, '.di-msg.moi'), false, 'filtre');
+      contient(await zone(p), ['1 résultat']);
+      await p.fill('#di-recherche', '');
+      await p.evaluate(() => { navigator.clipboard.writeText = async t => { window.copie = t; }; });
+      await clic(p, '.di-msg.moi [data-act="di-copier"]');
+      egal(await p.evaluate(() => window.copie), 'Salut tout le monde', 'copie');
+      await clic(p, '.di-msg.moi [data-act="di-repondre"]');
+      await clic(p, '[data-act="di-annuler"]');
+      egal(await visible(p, '#di-reponse'), false, 'annulation');
+      await clic(p, '.di-msg.moi [data-act="di-repondre"]');
+      await p.fill('#di-texte', 'Qui joue ce soir ? ');
+      await clic(p, '[data-act="di-emojis"]');
+      await clic(p, '#di-emojis button:has-text("🎮")');
+      await clic(p, '#di-envoyer');
+      contient(await p.textContent('#di-fil .di-citation'), ['Salut tout le monde']);
+      contient(await zone(p), ['Qui joue ce soir ? 🎮']);
+      for (const width of [380, 320, 1280]) {
+        await p.setViewportSize({ width, height: 850 });
+        egal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'largeur ' + width);
+        await cap(p, 'fil-' + width);
+      }
+      await p.setViewportSize(TELEPHONE.viewport);
+      await clic(p, '#di-fil .di-citation');
+      egal(await p.evaluate(() => document.activeElement.querySelector('p').textContent), 'Salut tout le monde', 'retour à l’original');
+    });
     await etape('Membre : un message d’un autre membre arrive tout seul (relecture toutes les 8 secondes)', async () => {
       await p.evaluate(() => window.FAUSSE_BASE.discussions_messages.push({ id: 99999, cle: 'general', membre_id: 4, texte: 'Rendez-vous ce soir ?', le: new Date().toISOString() }));
       await p.waitForTimeout(9000);
@@ -131,6 +158,7 @@ srv.listen(PORT, async () => {
     await etape('Membre : supprime son propre message (pas celui des autres)', async () => {
       if ((await p.$$('.di-msg:not(.moi) [data-act="di-supprimer"]')).length) throw new Error('bouton Supprimer sur le message d’un autre');
       await clic(p, '.di-msg.moi [data-act="di-supprimer"]'); await bouton(p, 'Supprimer');
+      contient(await p.textContent('#di-fil .di-citation'), ['Message supprimé']);
       absent(await zone(p), ['Salut tout le monde']);
     });
     await etape('Membre : groupe Commandants refusé', async () => {
