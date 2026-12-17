@@ -54,8 +54,8 @@ Tu ne touches pas, sans accord écrit de Katana :
    - pour un écran touché : `node tests/e2e/<nom>.e2e.js [dossier des captures]` (noms : `lot3a`, `recherche`, `administration`, `disponibilites`, `statistiques`, `equipe`, `community`, `agenda`, `discussions`, `code-email`, `connexion`, `briefing`) ; fausse base `tests/e2e/faux-supabase.js`, horloge fixée au dimanche 22/11/2026, `window.FAUX_ROLE` imite le rôle (membre, responsable, Katana…) ;
    - vérifier **téléphone et ordinateur** (la plupart des joueurs sont sur téléphone) ;
    - une PR qui ne touche que des notes ou des textes n'exige pas d'essai d'écran.
-5. **PR** : description en français simple : ce qui change pour les joueurs, quels écrans, quels tests passés, captures d'écran avec **faux** membres. Ne pas fusionner toi-même (voir section 7).
-6. **Ne pas s'arrêter aux transitions** : enchaîner lecture, code, tests, PR. Ne s'arrêter que pour une décision à trancher, un choix entre options, ou une clarification : les **regrouper en une seule question** à Katana, avec ta recommandation.
+5. **PR** : description en français simple : ce qui change pour les joueurs, quels écrans, quels tests passés, captures d'écran avec **faux** membres. Fusionne ta PR après les tests (section 8).
+6. **Continuité du travail.** Enchaîne lecture, réalisation, tests, notes, PR, fusion et vérification. Sollicite Katana uniquement pour une décision à trancher ou un point indispensable à clarifier. Regroupe les questions avec ta recommandation et poursuis le travail indépendant.
 7. **Jamais** : de clé ou de mot de passe, de commit sans test vert, de test désactivé pour passer au vert, de force-push sur la branche de quelqu'un d'autre.
 8. Après une décision importante de Katana : la noter en **une ligne** dans `CLAUDE.md` et le détail dans `docs/HISTORIQUE.md`, par PR. Garder `CLAUDE.md` court.
 
@@ -81,7 +81,7 @@ Codex n'a pas accès aux Google Docs du Drive ni au connecteur Supabase : **le d
 
 ## 8. Fusion et mise en ligne
 
-Règle confirmée par Katana le 14/12/2026 : Codex ouvre la PR et s'arrête ; **Claude Code relit, relance les tests et fusionne** (comme pour ses propres PR), puis dit en une ligne ce que ça change pour les joueurs. Codex ne fusionne jamais lui-même.
+Décision de Katana du 17/12/2026. Codex est autorisé à publier sa branche et à fusionner lui-même ses PR dans `main` dès que les tests requis réussissent, y compris pour les notes de travail. Ne redemande pas d’autorisation pour les étapes courantes de la tâche confiée. Vérifie la fusion et résume le résultat. En cas de blocage technique, cherche une solution dans le périmètre autorisé et poursuis les étapes possibles.
 
 ## 9. Parler à Katana
 
@@ -91,7 +91,7 @@ Court, en français simple, sans jargon. Dire ce qui a été fait et le résulta
 
 Katana veut que Claude Code puisse relire vite, sans rien avoir à réparer. Applique ces règles à chaque PR.
 
-1. **Une seule PR ouverte à la fois.** Attends la fusion de la précédente pour éviter les conflits sur `index.html` et `js/app.js`. Avant de commencer, lance `git fetch` et repars de `main` à jour.
+1. **Une seule PR ouverte à la fois.** Vérifie que la précédente est fusionnée (section 8) pour éviter les conflits sur `index.html` et `js/app.js`. Avant de commencer, lance `git fetch` et repars de `main` à jour.
 
 2. **Une seule zone d’écran par PR.** Limite par exemple la PR aux filtres de l’agenda. Vise moins de 300 lignes changées. Au-delà, découpe le travail en plusieurs PR successives. Ne reformate et ne réindente que le code que tu modifies.
 
@@ -124,4 +124,4 @@ Katana veut que Claude Code puisse relire vite, sans rien avoir à réparer. App
 
 9. **Un seul message pour Katana.** Regroupe toutes tes questions et ta recommandation dans un seul message en français simple.
 
-Ouvre la PR et arrête-toi. Claude Code relit, teste et fusionne.
+Après la fusion, poursuis les étapes restantes de la tâche confiée.

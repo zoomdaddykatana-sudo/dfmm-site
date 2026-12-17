@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex a fusionné la PR n° 212 et mis à jour les consignes de travail à la demande de Katana. <br>
+**À savoir pour Claude Code** — Codex poursuit les tâches confiées jusqu’à la fusion vérifiée de ses PR après les tests, sans redemander d’autorisation pour les étapes courantes. <br>
+**À faire** — Consulter Katana uniquement pour une décision à trancher ou un point indispensable à clarifier. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex, priorité 2, Administration → Matchs → Matchs, recherche par numéro et filtres cumulables par date de fin, carte, statut et type. <br>
 **À savoir pour Claude Code** — La liste utilise les matchs déjà chargés pour la saison et la date de Madagascar, sans modifier les contrôles. <br>
 **À faire** — Priorité 3, présenter les litiges sur téléphone avec le temps restant et les dossiers urgents en tête. <br>
