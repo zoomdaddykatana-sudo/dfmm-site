@@ -6,6 +6,36 @@
 var RECH = (function () {
   'use strict';
 
+  // Conserver les alphabets des pseudos et ignorer les séparateurs décoratifs.
+  function cle(texte) {
+    const t = String(texte ?? '').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g, '').trim();
+    return t.replace(/[^\p{L}\p{N}]/gu, '') || t;
+  }
+
+  function matricule(texte) {
+    return String(texte ?? '').trim().match(/^(?:dfmm\s*-?\s*)?([1-9]\d*)$/i)?.[1] || '';
+  }
+
+  // Un matricule explicite ne doit jamais désigner un pseudo numérique.
+  function filtreJoueur(texte) {
+    const q = cle(texte), numero = matricule(texte);
+    const explicite = numero && /^dfmm/i.test(texte.trim());
+    return (mat, ...noms) => {
+      if (!q) return true;
+      const n = matricule(mat);
+      if (explicite) return n === numero;
+      return !!(numero && n.includes(numero)) || noms.some(nom => cle(nom).includes(q));
+    };
+  }
+
+  function filtreTexte(texte) {
+    const mots = String(texte).trim().split(/\s+/).map(cle);
+    return valeur => {
+      const t = cle(valeur);
+      return mots.every(m => t.includes(m));
+    };
+  }
+
   // Petits mots ignorés quand la recherche en contient d'autres.
   var VIDES = ['le', 'la', 'les', 'l', 'un', 'une', 'de', 'du', 'des', 'd', 'a', 'au', 'aux', 'et', 'ou', 'pour', 'mon', 'ma', 'mes', 'en', 'sur', 'par', 'je', 'j', 'veux', 'comment', 'ou', 'est', 'mettre'];
 
@@ -100,6 +130,6 @@ var RECH = (function () {
     return res.slice(0, max || 8).map(function (x) { return x.e; });
   }
 
-  return { normaliser: normaliser, sonore: sonore, distance: distance, scoreMot: scoreMot, chercher: chercher };
+  return { cle, matricule, filtreJoueur, filtreTexte, normaliser: normaliser, sonore: sonore, distance: distance, scoreMot: scoreMot, chercher: chercher };
 })();
 if (typeof module !== 'undefined') module.exports = RECH;

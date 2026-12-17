@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex, branche codex/recherche-joueurs, filtres par lettre, pseudo, nom de gamer et matricule, loupe et choix des responsables. <br>
+**À savoir pour Claude Code** — La loupe utilise les classements publiés, les matchs libres ajoutent les participants déjà visibles et les sélecteurs admin réutilisent la recherche de l’équipe. <br>
+**À faire** — Relire, tester puis fusionner si tout est bon. <br>
+**Questions pour Katana** — Faut-il un annuaire des membres absents des données visibles pour les matchs libres ?
+
 **Fait** — 17/12/2026, Codex avec accord de Katana pour Supabase et les droits, Mon compte → Clans et migration 0053. <br>
 **À savoir pour Claude Code** — Les anciennes saisies ne valent pas adhésion et les mentions du clan dans le règlement validé restent à revoir avec Katana. <br>
 **À faire** — Relire, appliquer et tester 0053 avant fusion, puis vérifier le déploiement de la fonction inscription et le cache dfmm-clans-1. <br>

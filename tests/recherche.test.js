@@ -65,3 +65,17 @@ test('pas de résultat farfelu', () => {
 test('nombre de résultats limité', () => {
   assert.ok(RECH.chercher('a', E, 3).length <= 3);
 });
+
+test('Une lettre dans le nom ou le pseudo, sans faire correspondre le préfixe DFMM', () => {
+  const joueur = q => RECH.filtreJoueur(q)('DFMM-123', 'Étoile Bleue', 'Faux_Éclair', '試合');
+  for (const q of ['', 'é', 'BLEU', 'x-ecl', '試', '123', '23', 'dfmm 123', 'DFMM-123']) assert.ok(joueur(q), q);
+  for (const q of ['D', 'M', 'DFMM-12', 'zzz']) assert.ok(!joueur(q), q);
+  assert.equal(RECH.filtreJoueur('DFMM-12')(99, '12'), false);
+  assert.equal(RECH.filtreJoueur('12')(99, '12'), true);
+  assert.equal(RECH.matricule('joueur42'), '');
+});
+
+test('Texte et auteur dans un ordre libre, sans accents', () => {
+  assert.ok(RECH.filtreTexte('deja  test')('Test · message déjà reçu'));
+  assert.ok(!RECH.filtreTexte('test demain')('Test · message déjà reçu'));
+});

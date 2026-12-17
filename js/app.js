@@ -519,7 +519,7 @@ const ACTIONS = {
 const SYN_TAB = {
   inscriptions: 'approuver refuser nouveau joueur nouveaux membres code messenger uv dossier',
   demandes: 'deuxieme compte second compte changement pseudo retrait effacement',
-  membres: 'joueur joueurs fiche matricule dfmm statut hors concours liste suspendu',
+  membres: 'chercher joueur joueurs pseudo nom gamer fiche matricule dfmm statut hors concours liste suspendu',
   disponibilites: 'sondage horaires heures dispo disponibilite quand jouer',
   acces: 'mot de passe oublie mdp reinitialiser lien volsever connexion',
   calendrier: 'annuler match date reporter report carte rotation code salle mercredi samedi katana heure 16h',
@@ -528,7 +528,7 @@ const SYN_TAB = {
   litiges: 'litige convocation en attente contestation 48h',
   sanctions: 'sanction avertissement suspension suspendre exclure contester',
   classements: 'publier classement provisoire final coupure verifier pseudos',
-  statistiques: 'stats chiffres moyenne meilleurs joueurs',
+  statistiques: 'stats chiffres moyenne meilleurs joueurs pseudo matricule gamer',
   lots: 'titres lots distinctions laureats recompenses pass deluxe',
   cagnotte: 'dons don mvola confirmer sms argent',
   messages: 'message messagerie ecrire repondre conversation',
@@ -567,7 +567,7 @@ function entreesRecherche() {
   if (!$('#nav-discussions').hidden) aj('Discussions', 'Site', 'discussion discussions chat groupe message messages', { hash: '#discussions' });
   if (co) aj('Salle de briefing', 'Discussions', 'briefing brief reunion meeting vocal voix appel audio carte strategie strat commandants capitaines dessin phase phases calque calques tracer tracage zones frontieres', { hash: '#briefing' });
   aj('Équipe nationale', 'Site', 'equipe nationale selection match 7g', { hash: '#equipe' });
-  aj('Joueurs de l’équipe nationale', 'Équipe nationale', 'joueurs equipe fiches', { hash: '#equipe-joueurs' });
+  aj('Joueurs de l’équipe nationale', 'Équipe nationale', 'chercher joueur joueurs pseudo equipe fiches', { hash: '#equipe-joueurs' });
   aj('Rejoindre l’équipe nationale', 'Équipe nationale', 'rejoindre criteres entrer equipe', { hash: '#equipe-rejoindre' });
   if (!$('#nav-cagnotte').hidden) aj('Cagnotte', 'Site', 'don dons mvola lots pass deluxe argent', { hash: '#cagnotte' });
   aj('Règlement', 'Site', 'regles regle chapitres', { hash: '#reglement' });
@@ -595,6 +595,7 @@ const SUGG_ADM = ['Tableau de bord', 'Calendrier', 'Matchs', 'Inscriptions', 'Pa
 const SUGG = ['Événements', 'Classements', 'Règlement', 'Mon compte', 'Se connecter'];
 function ouvrirRecherche() {
   const z = $('#cherche'); if (!z) return;
+  CH.joueurs = [...joueursPublies().values()];
   CH.E = entreesRecherche(); CH.sel = 0;
   z.hidden = false;
   const q = $('#cherche-q'); q.value = ''; rendreRecherche();
@@ -606,7 +607,13 @@ function rendreRecherche() {
   if (!q.trim()) {
     const noms = ADMIN ? SUGG_ADM : SUGG;
     CH.res = noms.map(n => CH.E.find(e => e.titre === n)).filter(Boolean);
-  } else CH.res = RECH.chercher(q, CH.E, 8);
+  } else {
+    const pages = RECH.chercher(q, CH.E, 8);
+    const trouve = RECH.filtreJoueur(q);
+    const joueurs = CH.joueurs.filter(m => trouve(m.mat, m.nom, ...m.pseudos)).slice(0, 4)
+      .map(m => ({ titre: m.nom + ' · ' + matTxt(m.mat), chemin: 'Classements publiés', sous: m.pseudos.join(', '), joueur: m }));
+    CH.res = pages.slice(0, 8 - joueurs.length).concat(joueurs);
+  }
   CH.sel = Math.min(CH.sel, Math.max(0, CH.res.length - 1));
   z.innerHTML = (q.trim() ? '' : '<p class="surtitre">RACCOURCIS</p>')
     + (CH.res.length ? CH.res.map((e, i) => '<button type="button" class="cherche-r' + (i === CH.sel ? ' on' : '') + '" role="option" aria-selected="' + (i === CH.sel) + '" data-act="cherche-aller" data-i="' + i + '"><b>' + esc(e.titre) + '</b><span>' + esc(e.chemin + (e.sous ? ' · ' + e.sous : '')) + '</span></button>').join('')
@@ -615,6 +622,13 @@ function rendreRecherche() {
 function allerRecherche(e) {
   if (!e) return;
   fermerRecherche();
+  if (e.joueur) {
+    const m = e.joueur;
+    modal('Joueur des classements publiés', '<p><b>' + esc(m.nom) + '</b> · ' + esc(m.pseudos.join(' · '))
+      + '</p><input readonly id="mat-copie" aria-label="Matricule" value="' + esc(matTxt(m.mat)) + '">',
+      [{ label: 'Fermer', cls: 'ghost' }, { label: 'Copier le matricule', onClick: () => copier($('#mat-copie')) }]);
+    return;
+  }
   if (e.chap) { ouvrirChap(e.chap); return; }
   if (location.hash === e.hash) router(); else location.hash = e.hash;
   if (e.param) {
@@ -1356,13 +1370,104 @@ async function afficherClans(z, m) {
   }
   z.innerHTML = h;
 }
+// La recherche ne sort pas du navigateur. Les choix gardent le matricule pour l'envoi.
+function joueursPublies() {
+  const liste = new Map();
+  for (const p of PUBS) for (const c of p.categories || []) for (const l of c.lignes || []) {
+    const mat = RECH.matricule(l.mat);
+    if (mat && !liste.has(mat)) liste.set(mat, { mat, nom: l.nom, pseudos: l.pseudos || [] });
+  }
+  return liste;
+}
+// Ne conserver que les options autorisées par le formulaire, même à la recherche par pseudo.
+function filtrerChoixMembre(sel, membres, champ) {
+  if (!sel) return;
+  const parId = new Map((membres || []).map(m => [String(m.id), m]));
+  const options = [...sel.options].filter(o => parId.has(o.value));
+  const choix = sel.querySelector('option[value=""]');
+  if (!champ) {
+    document.getElementById(sel.id + '-q')?.remove();
+    champ = document.createElement('input');
+    champ.type = 'search';
+    champ.id = sel.id + '-q';
+    champ.autocomplete = 'off';
+    champ.placeholder = 'Pseudo, nom de gamer, matricule…';
+    champ.setAttribute('aria-label', 'Filtrer les membres par pseudo, nom de gamer ou matricule');
+    sel.before(champ);
+  }
+  champ.addEventListener('input', async () => {
+    const q = champ.value;
+    sel.value = '';
+    if (ADMIN && q) {
+      sel.replaceChildren(new Option('Recherche…', ''));
+      eqChargerMembres();
+      if (EQ.mbrProm) await EQ.mbrProm;
+      if (!champ.isConnected || champ.value !== q || !ADMIN) return;
+    }
+    const pseudos = new Map((ADMIN && EQ.mbr || []).map(m => [String(m.id), m.pseudo]));
+    const trouve = RECH.filtreJoueur(q);
+    const visibles = options.filter(o => {
+      const m = parId.get(o.value);
+      return trouve(m.matricule, m.nom || m.nom_gamer, pseudos.get(o.value));
+    });
+    sel.replaceChildren(...(choix ? [choix] : []), ...visibles);
+    sel.value = '';
+    if (!visibles.length) sel.replaceChildren(new Option('Aucun membre trouvé', ''));
+  });
+}
+function champJoueur(id, titre, valeur = '') {
+  return '<label class="lab" for="' + id + '">' + titre + '</label><input type="search" id="' + id
+    + '" value="' + esc(valeur) + '" autocomplete="off" placeholder="Pseudo, nom de gamer, matricule…" aria-controls="' + id + '-liste">'
+    + '<div id="' + id + '-liste" aria-live="polite"></div>';
+}
+function proposerJoueurs(id, joueurs) {
+  const champ = $('#' + id), zone = $('#' + id + '-liste');
+  if (!champ) return;
+  champ.addEventListener('input', async () => {
+    const q = champ.value.trim();
+    zone.replaceChildren();
+    if (!q) return;
+    if (ADMIN) {
+      // Même sélecteur réservé à Katana que dans l'équipe nationale.
+      eqChargerMembres();
+      if (EQ.mbrProm) {
+        zone.textContent = 'Chargement des membres…';
+        await EQ.mbrProm;
+        if (!champ.isConnected || champ.value.trim() !== q || !ADMIN) return;
+      }
+    }
+    const trouve = RECH.filtreJoueur(q);
+    const liste = ADMIN && EQ.mbr && !EQ.mbrErr
+      ? eqMbTrouver(q).filter(m => m.statut === 'actif')
+      : [...joueurs.values()].filter(m => trouve(m.mat, m.nom, ...m.pseudos));
+    zone.replaceChildren();
+    if (!liste.length) {
+      zone.textContent = 'Aucun résultat dans la liste disponible. Tu peux saisir le matricule complet.';
+      return;
+    }
+    for (const m of liste.slice(0, 8)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'eq-mb';
+      b.textContent = [...new Set([m.nom, ...(m.pseudos || [m.pseudo]), matTxt(m.mat)].filter(Boolean))].join(' · ');
+      b.addEventListener('click', () => {
+        champ.value = matTxt(m.mat);
+        zone.textContent = b.textContent;
+        champ.focus();
+      });
+      zone.append(b);
+    }
+    if (liste.length > 8) zone.append('Précise ta recherche pour voir les autres joueurs.');
+  });
+}
+
 ACTIONS.clan = el => {
   const { action, clan, joueur, nom } = el.dataset;
   const direction = action === 'creer' || action === 'nommer';
   const motif = action === 'quitter' || action === 'bannir';
   let h = '<p style="overflow-wrap:anywhere"><b>' + esc(nom) + '</b></p>';
-  if (action === 'creer') h += '<label class="lab" for="clan-nom">Nom du clan</label><input id="clan-nom" maxlength="60" required>';
-  if (direction) h += '<label class="lab" for="clan-chef">Matricule du chef (chiffres après DFMM-)</label><input id="clan-chef" inputmode="numeric" required><p class="mute small">Le nouveau chef devient membre dès la nomination. L’ancien chef reste membre.</p>';
+  if (action === 'creer') h += '<label class="lab" for="clan-nom">Nom du clan</label><input type="text" id="clan-nom" maxlength="60" required>';
+  if (direction) h += champJoueur('clan-chef', 'Chef du clan') + '<p class="mute small">Le nouveau chef devient membre dès la nomination. L’ancien chef reste membre.</p>';
   if (motif) h += '<p>' + (joueur ? 'Le joueur recevra le motif et ne pourra plus postuler tant que tu ne lèves pas le bannissement.' : 'Ton départ est immédiat. Le chef recevra ton motif. Si le clan reste sans chef, Katana sera averti.')
     + '</p><label class="lab" for="clan-motif">Motif obligatoire</label><textarea id="clan-motif" maxlength="500" required></textarea>';
   modal(CLAN_ACTIONS[action], h + '<div id="clan-erreur" role="alert" class="err"></div>', [
@@ -1375,8 +1480,8 @@ ACTIONS.clan = el => {
         if (!p.p_motif) { err.textContent = 'Indique un motif.'; return; }
       }
       if (direction) {
-        if (!/^[1-9][0-9]*$/.test($('#clan-chef').value.trim())) { err.textContent = 'Vérifie le matricule.'; return; }
-        p.p_matricule = Number($('#clan-chef').value);
+        p.p_matricule = Number(RECH.matricule(v('clan-chef')));
+        if (!p.p_matricule) { err.textContent = 'Choisis un chef dans la liste ou saisis son matricule.'; return; }
         if (!clan && !(p.p_nom = $('#clan-nom').value.trim())) { err.textContent = 'Indique le nom du clan.'; return; }
       }
       const { error } = await SB.rpc('gerer_clan', p);
@@ -1385,6 +1490,7 @@ ACTIONS.clan = el => {
       if (err.isConnected && UI.compteSous === 'clans') { chargerMonDossier(); return true; }
     } }
   ]);
+  if (direction) proposerJoueurs('clan-chef', joueursPublies());
 };
 
 function htmlMesNotifs() {
@@ -1799,8 +1905,8 @@ async function chargerMembres() {
 }
 function afficherMembres() {
   const z = $('#mb2-liste'); if (!z) return;
-  const q = L.normPseudo(v('mb2-rech'));
-  const l = MB.filter(m => !q || [matTxt(m.matricule), m.nom_gamer].concat((m.comptes_jeu || []).map(c => c.pseudo), (m.comptes_jeu || []).map(c => c.uid)).some(x => x && L.normPseudo(x).indexOf(q) >= 0));
+  const trouve = RECH.filtreJoueur(v('mb2-rech'));
+  const l = MB.filter(m => trouve(m.matricule, m.nom_gamer, ...(m.comptes_jeu || []).flatMap(c => [c.pseudo, c.uid])));
   if (!MB.length) { z.innerHTML = note('Aucun membre pour le moment. Les membres apparaissent ici une fois leur inscription approuvée.'); return; }
   if (!l.length) { z.innerHTML = note('Aucun membre ne correspond.'); return; }
   z.innerHTML = '<p class="mute small" role="status">' + l.length + (l.length > 1 ? ' membres' : ' membre') + '</p>'
@@ -2690,6 +2796,7 @@ async function nouvelleSanction(opts) {
     if (opts.dossier) { await SB.rpc('sanctionner_dossier', { p_sanction: sid, p_dossier: opts.dossier }); toast('Décision appliquée et liée au dossier n° ' + opts.dossier + '.'); chargerCompteursAdmin(); setTimeout(() => ouvrirDossier(opts.dossier), 0); return true; }
     toast('Décision appliquée. Le joueur est averti.'); chargerCompteursAdmin(); afficherSanctions(); return true;
   } }]);
+  filtrerChoixMembre($('#sn-m'), data);
   const maj = () => { const t = v('sn-type'); $('#sn-susp').hidden = t !== 'suspension'; $('#sn-match').hidden = t !== 'retrait_statistiques'; };
   $('#sn-type').addEventListener('change', maj);
   $('#sn-cat').addEventListener('change', e => { const o = e.target.selectedOptions[0]; if (o && o.dataset.t) { $('#sn-type').value = o.dataset.t; maj(); } });
@@ -2826,6 +2933,7 @@ function rendreDossier() {
   modal('Dossier n° ' + d.id + (d.est_litige ? ' · litige' : ''), h, [{ label: 'Fermer', cls: 'ghost', onClick: async () => { await afficherDossiers(); return true; } }], { large: true, mode: 'dossier' });
   if (ouvert) SB.from('membres').select('id, matricule, nom_gamer, statut').not('matricule', 'is', null).order('matricule').then(({ data }) => {
     const s = $('#li-mb'); if (s) s.innerHTML = '<option value="">Choisir…</option>' + (data || []).filter(x => !conv.some(c => c.membre_id === x.id)).map(x => '<option value="' + x.id + '">' + esc(matTxt(x.matricule) + ' · ' + x.nom_gamer) + '</option>').join('');
+    filtrerChoixMembre(s, data);
   });
   caps.forEach(async c => { const { data } = await SB.storage.from('captures').createSignedUrl(c.chemin, 600); const a = $('#dcl-' + c.id), i = $('#dci-' + c.id); if (data && data.signedUrl && a && i) { a.href = data.signedUrl; i.src = data.signedUrl; a.hidden = false; } });
 }
@@ -3290,6 +3398,7 @@ async function afficherConversations() {
   ]);
   if (a.error) { z.innerHTML = note('Lecture impossible : ' + esc(a.error.message), 'r'); return; }
   const sel = $('#ms-mb'); if (sel) sel.innerHTML = '<option value="">Choisir…</option>' + (b.data || []).map(m => '<option value="' + m.id + '">' + esc(matTxt(m.matricule) + ' · ' + m.nom_gamer) + '</option>').join('');
+  filtrerChoixMembre(sel, b.data);
   const parMb = {};
   (a.data || []).forEach(x => { const c = parMb[x.membre_id] = parMb[x.membre_id] || { membre_id: x.membre_id, m: x.membres, dernier: x, nonLus: 0, recl: 0 }; if (!x.de_katana && !x.lu_le) c.nonLus++; if (x.publication_id && !x.de_katana && !x.lu_le) c.recl++; });
   CONV = Object.values(parMb);
@@ -3510,9 +3619,9 @@ const sansAccent = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '
 function majRegl() {
   initRegl();
   const r = $('#regl'); if (!r) return;
-  const arts = $$('#regl .chap'), q = sansAccent(($('#regl-q') || {}).value || '').trim();
+  const arts = $$('#regl .chap'), q = sansAccent(($('#regl-q') || {}).value || '').trim().replace(/\s+/g, ' ');
   const res = $('#regl-res');
-  if (q.length >= 2) {
+  if (q) {
     const tr = arts.map(a => { const t = a.textContent.replace(/\s+/g, ' '), i = sansAccent(t).indexOf(q); return i < 0 ? null : { a, t, i }; }).filter(Boolean);
     res.innerHTML = '<p class="surtitre">' + tr.length + ' CHAPITRE' + (tr.length > 1 ? 'S' : '') + ' POUR « ' + esc(($('#regl-q').value || '').trim()) + ' »</p>' + (tr.length ? tr.map(x => { const d = Math.max(0, x.i - 50); return '<button type="button" class="regl-r" data-goto="' + x.a.id + '"><b>' + esc(x.a.querySelector('h2').textContent.replace(/^(\d+)/, '$1. ')) + '</b><span class="small mute">' + (d ? '…' : '') + esc(x.t.slice(d, x.i)) + '<mark>' + esc(x.t.slice(x.i, x.i + q.length)) + '</mark>' + esc(x.t.slice(x.i + q.length, x.i + q.length + 90)) + '…</span></button>'; }).join('') : '<p class="mute">Aucun chapitre ne contient ce mot. Essaie un autre mot, ou écris à Katana.</p>');
     res.hidden = false; r.classList.add('regl-cherche'); return;
@@ -3559,11 +3668,22 @@ async function afficherMesMatchsLibres() {
     h += '<details class="card-l" data-brouillon="match-libre"><summary><b>Déclarer un match libre</b></summary><p class="small mute">Au moins ' + PARAM.delai_declaration_h + ' h avant l’heure de début. Les deux responsables doivent être membres ; vous pouvez en être un, et une même personne peut l’être des deux factions. Un créneau = un match.</p>'
       + '<label class="lab" for="ml-debut">Date et heure de début (heure de Madagascar)</label><input type="datetime-local" id="ml-debut">'
       + '<label class="lab" for="ml-carte">Carte prévue</label>' + noteCartesIndispo() + selectCartesLibres('ml-carte', '') + '<p class="small dim">La carte peut changer le jour du match selon les cartes disponibles pour les joueurs présents. Vous pourrez changer la carte prévue jusqu’à l’heure de début.</p>'
-      + '<label class="lab" for="ml-h">Responsable HAAVK : numéro de matricule (DFMM-…)</label><input type="number" id="ml-h" min="1" inputmode="numeric" value="' + (DOS.m.matricule || '') + '"><div class="err small" id="ml-h-err"></div>'
-      + '<label class="lab" for="ml-g">Responsable GTI : numéro de matricule (DFMM-…)</label><input type="number" id="ml-g" min="1" inputmode="numeric"><div class="err small" id="ml-g-err"></div><div class="err small" id="ml-o-err"></div>'
+      + champJoueur('ml-h', 'Responsable HAAVK', DOS.m.matricule || '') + '<div class="err small" id="ml-h-err"></div>'
+      + champJoueur('ml-g', 'Responsable GTI') + '<div class="err small" id="ml-g-err"></div><div class="err small" id="ml-o-err"></div>'
       + '<div class="row-btns"><button class="btn sm" type="button" data-act="ml-declarer">Déclarer le match</button></div></details>';
   }
   z.innerHTML = h;
+  if (ouverts && actif) {
+    const joueurs = joueursPublies();
+    for (const m of l.flatMap(c => [c.organisateur, c.haavk, c.gti]).concat(DOS.m)) {
+      if (!m?.matricule) continue;
+      const mat = String(m.matricule);
+      const pseudos = m === DOS.m ? (m.comptes_jeu || []).map(c => c.pseudo) : joueurs.get(mat)?.pseudos || [];
+      joueurs.set(mat, { mat, nom: m.nom_gamer, pseudos });
+    }
+    proposerJoueurs('ml-h', joueurs);
+    proposerJoueurs('ml-g', joueurs);
+  }
 }
 const NEUTRE = 'Ce matricule ne peut pas être retenu pour l’instant. Votre demande est transmise à Katana, qui vous répondra.';
 // Cartes du jeu (réglage « cartes_matchs_libres », migrations 0025 et 0030) et cartes indisponibles pour le moment
@@ -3601,8 +3721,14 @@ ACTIONS['ml-declarer'] = async () => {
   const debut = L.normDT(v('ml-debut'));
   if (!L.validDT(debut)) { toast('Indiquez la date et l’heure de début.', true); return; }
   if (!v('ml-carte')) { toast('Choisissez la carte prévue.', true); return; }
-  if (!v('ml-h') || !v('ml-g')) { toast('Indiquez les deux responsables.', true); return; }
-  const { data, error } = await SB.rpc('declarer_match_libre', { p: { debut: locISO(debut), carte: v('ml-carte'), resp_haavk: Number(v('ml-h')), resp_gti: Number(v('ml-g')) } });
+  for (const id of ['ml-h', 'ml-g']) {
+    if (!RECH.matricule(v(id))) {
+      $('#' + id + '-err').textContent = 'Choisis un responsable dans la liste ou saisis son matricule.';
+      $('#' + id).focus();
+      return;
+    }
+  }
+  const { data, error } = await SB.rpc('declarer_match_libre', { p: { debut: locISO(debut), carte: v('ml-carte'), resp_haavk: Number(RECH.matricule(v('ml-h'))), resp_gti: Number(RECH.matricule(v('ml-g'))) } });
   if (error) { toast(erreurRpc(error), true); return; }
   if (data.statut === 'retenu') {
     const ch = data.champs || [];
@@ -4496,7 +4622,7 @@ TAB.statistiques = {
     + '<div><label class="lab" for="st-mode">Chiffres</label><select id="st-mode"><option value="moyenne">Moyenne par match</option><option value="total">Total</option></select></div>'
     + '<div><label class="lab" for="st-qui">Joueurs</label><select id="st-qui"><option value="tous">Tous</option><option value="inscrits">Inscrits seulement</option><option value="non">Non inscrits seulement</option></select></div>'
     + '<div><label class="lab" for="st-min">Au moins … match(s) joué(s)</label><input type="number" id="st-min" min="1" step="1" inputmode="numeric"></div>'
-    + '<div><label class="lab" for="st-rech">Rechercher un joueur</label><input type="search" id="st-rech" placeholder="Pseudo ou matricule…"></div></div>'
+    + '<div><label class="lab" for="st-rech">Rechercher un joueur</label><input type="search" id="st-rech" placeholder="Pseudo, nom de gamer, matricule…"></div></div>'
     + '<section class="cm-carte" style="margin:12px 0"><div class="cm-corps"><h3 style="margin:0 0 4px">Filtre avancé : excelle à la fois en…</h3><p class="mute small" style="margin:0">Cochez une ou plusieurs statistiques : seuls restent les joueurs qui sont dans les meilleurs X % de <b>chacune</b>. Pour « Morts », le meilleur est celui qui meurt le moins. Les cases en vert montrent les meilleurs X % de chaque colonne.</p>'
     + '<div class="st-ex">' + L.STATS.map(x => '<label class="coche"><input type="checkbox" data-st-ex="' + x.k + '"><span>' + esc(x.k === 'morts' ? 'Moins de morts' : x.label) + '</span></label>').join('') + '</div>'
     + '<div class="row-btns" style="align-items:flex-end"><div style="max-width:200px"><label class="lab" for="st-pct">Meilleurs X % (X =)</label><input type="number" id="st-pct" min="1" max="100" step="1" inputmode="numeric"></div><button class="btn sm ghost" type="button" data-act="st-effacer">Effacer les filtres</button></div></div></section>'
@@ -4544,7 +4670,10 @@ function statsVue() {
   const q = ST.rech.trim().toLowerCase();
   const nomJ = j => j.pseudo || j.nom_gamer || j.mat;
   let l = base.filter(j => ST.ex.every(k => top[k][j.cle]));
-  if (q) l = l.filter(j => [j.mat, j.nom_gamer].concat(j.pseudos).join(' ').toLowerCase().indexOf(q) >= 0);
+  if (q) {
+    const trouve = RECH.filtreJoueur(q);
+    l = l.filter(j => trouve(j.mat, j.nom_gamer, j.pseudo, ...j.pseudos));
+  }
   const v = j => ST.tri === 'joueur' ? nomJ(j).toLowerCase() : ST.tri === 'matchs' ? j.matchs : L.valeurStat(j, ST.tri, ST.mode);
   l.sort((a, b) => {
     const x = v(a), y = v(b);
@@ -4592,9 +4721,9 @@ async function chargerJournal() {
 }
 function afficherJournal() {
   const z = $('#j-liste'); if (!z || !JRN) return;
-  const ty = $('#j-type').value, q = L.normPseudo($('#j-rech').value || '');
+  const ty = $('#j-type').value, q = v('j-rech'), trouve = RECH.filtreTexte(q);
   const moi = SESSION && SESSION.user ? SESSION.user.id : '';
-  const l = JRN.filter(x => (!ty || x.type === ty) && (!q || L.normPseudo([x.type, x.objet, x.decision, x.motif].join(' ')).indexOf(q) >= 0));
+  const l = JRN.filter(x => (!ty || x.type === ty) && (!q || trouve([x.type, x.objet, x.decision, x.motif].join(' '))));
   z.innerHTML = '<div class="adm-j-total small" role="status">' + l.length + (l.length === 1 ? ' action affichée' : ' actions affichées') + '</div>'
     + (l.length ? l.map(x => '<article class="adm-jl">'
       + '<div class="adm-j-meta small"><strong>' + esc(x.type) + '</strong><span class="mute">' + esc(jourTxt(x.date)) + '</span></div>'
@@ -4737,8 +4866,8 @@ function eqVueAccueil() {
   return h + '</div>';
 }
 function eqListeFiltree() {
-  const q = EQ.q.trim().toLowerCase(), f = EQ.filtre;
-  return EQ.pub.joueurs.filter(j => (f === 'anciens' ? j.ancien : !j.ancien) && (f === 'tout' || f === 'anciens' || j.categories.indexOf(f) >= 0) && (!q || j.pseudo.toLowerCase().indexOf(q) >= 0));
+  const trouve = RECH.filtreJoueur(EQ.q), f = EQ.filtre;
+  return EQ.pub.joueurs.filter(j => (f === 'anciens' ? j.ancien : !j.ancien) && (f === 'tout' || f === 'anciens' || j.categories.indexOf(f) >= 0) && trouve(j.matricule, j.pseudo, j.nom_gamer));
 }
 function eqListeHtml() {
   const l = eqListeFiltree(); let der = '';
@@ -4753,7 +4882,7 @@ function eqVueJoueurs() {
   const act = EQ.pub.joueurs.filter(j => !j.ancien), anc = EQ.pub.joueurs.filter(j => j.ancien), f = EQ.filtre;
   const chip = (k, lab, n) => '<button type="button" class="eq-chip' + (f === k ? ' on' : '') + '" data-act="eq-filtre" data-f="' + esc(k) + '" data-reste="1">' + esc(lab) + ' · ' + n + '</button>';
   return '<h1 class="eq-h1">Joueurs de l’équipe</h1><p class="mute" id="eq-nb">' + esc(f === 'tout' ? 'Tous les joueurs' : f === 'anciens' ? 'Anciens joueurs' : f) + ' · ' + eqListeFiltree().length + ' joueurs · ordre alphabétique</p>'
-    + '<label class="lab" for="eq-q">Chercher un joueur</label><input id="eq-q" type="search" value="' + esc(EQ.q) + '" placeholder="Chercher un pseudo…" autocomplete="off">'
+    + '<label class="lab" for="eq-q">Chercher un joueur</label><input id="eq-q" type="search" value="' + esc(EQ.q) + '" placeholder="Une lettre ou un pseudo…" autocomplete="off">'
     + '<div class="eq-chips">' + chip('tout', 'Tout', act.length) + EQ_CATS.map(c => chip(c, c, act.filter(j => j.categories.indexOf(c) >= 0).length)).join('') + (anc.length ? chip('anciens', 'Anciens joueurs', anc.length) : '') + '</div>'
     + '<div id="eq-liste">' + eqListeHtml() + '</div>';
 }
@@ -4936,10 +5065,9 @@ function eqChargerMembres() {
 }
 function eqMbTrouver(q) {
   const t = sansAccent(q).trim(); if (!t) return [];
-  const chiffres = (t.match(/^(?:dfmm\s*-?\s*)?(\d+)$/) || [])[1];
-  const l = (EQ.mbr || []).filter(m => chiffres ? String(m.mat).indexOf(chiffres) === 0 || sansAccent(m.pseudo).indexOf(t) >= 0
-    : sansAccent(m.pseudo).indexOf(t) >= 0 || sansAccent(m.nom).indexOf(t) >= 0);
-  const rang = m => chiffres ? (String(m.mat) === chiffres ? 0 : 1) : (sansAccent(m.pseudo).indexOf(t) === 0 ? 0 : sansAccent(m.pseudo).indexOf(t) >= 0 ? 1 : 2);
+  const trouve = RECH.filtreJoueur(t), numero = RECH.matricule(t), debut = RECH.cle(t);
+  const l = (EQ.mbr || []).filter(m => trouve(m.mat, m.pseudo, m.nom));
+  const rang = m => String(m.mat) === numero ? 0 : [m.pseudo, m.nom].some(n => RECH.cle(n).startsWith(debut)) ? 1 : 2;
   return l.sort((a, b) => rang(a) - rang(b) || a.mat - b.mat);
 }
 // Repère dans la liste : déjà dans l'équipe (ajout) ou déjà commandant (commandants).
@@ -4954,7 +5082,7 @@ const eqMbSurligne = (txt, q) => {
 };
 function eqMbResultats(mode) {
   const q = EQ.mbQ || '';
-  if (!q.trim()) return '<p class="mute small" style="margin:4px 0 0">Tape une lettre du pseudo (exemple : H) ou un matricule (exemple : 12).</p>';
+  if (!q.trim()) return '<p class="mute small" style="margin:4px 0 0">Tape une lettre du nom ou du pseudo (exemple : H) ou un matricule (exemple : 12).</p>';
   if (!EQ.mbr) return '<p class="mute small attente" role="status" style="margin:4px 0 0"><span>Chargement des membres…</span></p>';
   if (EQ.mbrErr) return note('Lecture des membres impossible : ' + esc(EQ.mbrErr), 'r');
   const l = eqMbTrouver(q), max = 8;
@@ -4970,7 +5098,7 @@ function eqMbResultats(mode) {
 function eqMbMaj() { const z = $('#eq-mb-res'); if (z) z.innerHTML = eqMbResultats(z.dataset.mode); }
 function eqMbChamp(mode, lab) {
   eqChargerMembres();
-  return '<label class="lab" for="eq-mb-q">' + esc(lab) + '</label><input id="eq-mb-q" type="search" autocomplete="off" value="' + esc(EQ.mbQ || '') + '" placeholder="Pseudo ou matricule…">'
+  return '<label class="lab" for="eq-mb-q">' + esc(lab) + '</label><input id="eq-mb-q" type="search" autocomplete="off" value="' + esc(EQ.mbQ || '') + '" placeholder="Pseudo, nom de gamer, matricule…">'
     + '<div id="eq-mb-res" data-mode="' + mode + '" aria-live="polite">' + eqMbResultats(mode) + '</div>';
 }
 function eqVueAjout(dem) {
@@ -4978,7 +5106,7 @@ function eqVueAjout(dem) {
   if (!EQ.ajout || EQ.ajout.dem !== dem) { EQ.ajout = { dem, uid: '', pseudo: '', cats: [], err: '', membre: null }; EQ.mbQ = ''; }
   const A = EQ.ajout, v = EQ.adm && EQ.adm.volsever, mb = A.membre;
   return '<div class="eq-tete">' + eqTag('Katana seul', 'r') + '<h1 class="eq-h1">Ajouter un joueur</h1><p class="mute">Joueur inscrit sur le site : cherche-le par son pseudo ou son matricule et touche son nom. Pas inscrit : tape son UID, le site lit son pseudo chez volsever.' + (dem ? ' Demande pour rejoindre n° ' + esc(dem) + ' : UID de son compte.' : '') + '</p></div>'
-    + (mb ? '' : '<div class="eq-carte">' + eqLbl('Inscrit sur le site') + eqMbChamp('ajout', 'Pseudo ou matricule du joueur') + '</div>'
+    + (mb ? '' : '<div class="eq-carte">' + eqLbl('Inscrit sur le site') + eqMbChamp('ajout', 'Chercher un joueur') + '</div>'
       + '<div class="eq-carte">' + eqLbl('Pas inscrit sur le site')
       + '<label class="lab" for="eq-uid">UID du joueur</label><input id="eq-uid" type="text" inputmode="numeric" autocomplete="off" value="' + esc(A.uid) + '" placeholder="UID (chiffres)">'
       + '<button class="btn" type="button" data-act="eq-lire-uid">Lire le pseudo (volsever)</button></div>')
@@ -5035,7 +5163,7 @@ function eqVueCommandants() {
     + '<div class="eq-carte">' + eqLbl('Nommer un commandant') + (EQ.cmdChoix
       ? '<p style="margin:0"><b>' + esc(EQ.cmdChoix.pseudo || EQ.cmdChoix.nom) + '</b><span class="mute small"> · DFMM-' + esc(EQ.cmdChoix.mat) + (EQ.cmdChoix.statut !== 'actif' ? ' · pas actif (sans accès tant qu’il n’est pas actif)' : '') + '</span></p>'
         + '<div class="eq-2btn"><button class="btn" type="button" data-act="eq-nommer-cmd">Nommer commandant</button><button class="btn-contour" type="button" data-act="eq-mb-changer">Choisir un autre membre</button></div>'
-      : eqMbChamp('cmd', 'Pseudo ou matricule du membre')) + '</div>'
+      : eqMbChamp('cmd', 'Chercher un membre')) + '</div>'
     + '<p class="mute small">Le membre est prévenu par une notification.</p>';
 }
 
@@ -5753,11 +5881,10 @@ ACTIONS['di-inserer'] = b => {
 function diFiltrer() {
   const champ = $('#di-recherche');
   if (!champ) return;
-  const normaliser = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const q = normaliser(champ.value.trim());
+  const q = champ.value.trim(), trouve = RECH.filtreTexte(q);
   let n = 0;
   for (const el of document.querySelectorAll('#di-fil .di-msg')) {
-    el.hidden = !!q && !normaliser(el.querySelector('strong').textContent + ' ' + el.querySelector('p').textContent).includes(q);
+    el.hidden = !!q && !trouve(el.querySelector('strong').textContent + ' ' + el.querySelector('p').textContent);
     if (!el.hidden) n++;
   }
   $('#di-total').textContent = q ? n + ' résultat' + (n === 1 ? '' : 's') : '';
@@ -5784,7 +5911,7 @@ function rendreDiscFil(z, cle) {
     + (F.categorie === 'temporaire' ? eqTag(F.ferme ? 'Fermé' : 'Temporaire', 'r') : F.categorie === 'reserve' ? eqTag('Réservé', 'g') : '') + '</div>'
     + '<p class="mute" style="margin:2px 0 0">' + esc(F.sous_titre || '') + '</p></div></div>'
     + '<div class="di-cherche">' + icoSvg('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>', 18)
-    + '<input type="search" id="di-recherche" placeholder="Chercher un message chargé" aria-label="Rechercher un texte ou un auteur dans les messages chargés"><span id="di-total" role="status"></span></div>';
+    + '<input type="search" id="di-recherche" placeholder="Message chargé ou auteur…" aria-label="Rechercher un texte ou un auteur dans les messages chargés"><span id="di-total" role="status"></span></div>';
   if (F.ferme) h += note('Groupe fermé ' + (F.ferme_le ? 'le ' + esc(fDT(isoLoc(F.ferme_le))) : '') + ' : lecture seule. Ses messages sont supprimés ' + esc(String(PARAM.discussions_conservation_jours == null ? 30 : PARAM.discussions_conservation_jours)) + ' jours après la fermeture.', 'a');
   else if (F.ferme_le) h += '<p class="mute small" style="margin:0">Groupe temporaire, fermé le ' + esc(fDT(isoLoc(F.ferme_le))) + '.</p>';
   h += (F.plus_anciens ? '<button type="button" class="btn-contour" data-act="di-anciens">Voir les messages plus anciens</button>' : '')
@@ -6098,11 +6225,12 @@ async function brModalInvites(id) {
   BR.membres = r2.data || [];
   const inv = r1.data.invites || [], deja = new Set(inv.map(x => x.membre_id));
   const parlent = inv.filter(x => x.role === 'parle').length;
-  const options = BR.membres.filter(m => !deja.has(m.id)).map(m => '<option value="' + m.id + '">' + esc(m.nom) + (m.matricule ? ' (DFMM-' + m.matricule + ')' : '') + '</option>').join('');
+  const disponibles = BR.membres.filter(m => !deja.has(m.id));
+  const options = disponibles.map(m => '<option value="' + m.id + '">' + esc(m.nom) + (m.matricule ? ' (DFMM-' + m.matricule + ')' : '') + '</option>').join('');
   $('#modal-b').innerHTML = '<p class="mute small" style="margin-top:0">« Parle » : voix et dessin. « Écoute » : spectateur, voit la carte et entend. ' + parlent + ' parle' + (parlent > 1 ? 'nt' : '') + ' · ' + (inv.length - parlent) + ' écoute' + (inv.length - parlent > 1 ? 'nt' : '') + '. Conseillé : 10 qui parlent au plus.</p>'
     + (inv.length ? '<div class="br-inv">' + inv.map(x => '<div class="br-inv-l"><b>' + esc(x.nom) + '</b><select data-br-role="' + x.membre_id + '" aria-label="Rôle de ' + esc(x.nom) + '"><option value="parle"' + (x.role === 'parle' ? ' selected' : '') + '>Parle</option><option value="ecoute"' + (x.role === 'ecoute' ? ' selected' : '') + '>Écoute</option></select>'
         + '<button type="button" class="btn sm ghost" data-act="br-inv-retirer" data-s="' + id + '" data-m="' + x.membre_id + '">Retirer</button></div>').join('') + '</div>' : '<p>Aucun invité pour le moment.</p>')
-    + '<label class="lbl" for="br-inv-q">Inviter un membre</label><input type="search" id="br-inv-q" placeholder="Chercher un nom…" autocomplete="off">'
+    + '<label class="lbl" for="br-inv-q">Inviter un membre</label><input type="search" id="br-inv-q" placeholder="Pseudo, nom de gamer, matricule…" autocomplete="off">'
     + '<select id="br-inv-m" size="6" aria-label="Membres disponibles">' + options + '</select>'
     + '<div class="br-btns"><select id="br-inv-r" aria-label="Rôle"><option value="parle">Parle</option><option value="ecoute">Écoute</option></select><button type="button" class="btn sm" data-act="br-inv-ajouter" data-s="' + id + '">Inviter</button></div>'
     + '<p class="mute small">Le membre invité est prévenu dans « Mon compte ».</p>'
@@ -6114,13 +6242,12 @@ async function brModalInvites(id) {
       '<button class="btn sm" data-act="br-guest" data-mode="' + i + '" data-id="' + id + '">' + x + '</button>').join('')
     + '</div><p id="br-resultat" role="status"></p></details>';
   const q = $('#br-inv-q'), sel = $('#br-inv-m');
-  q.addEventListener('input', () => { const t = sansAccents(q.value.toLowerCase()); [...sel.options].forEach(o => { o.hidden = !!t && sansAccents(o.textContent.toLowerCase()).indexOf(t) < 0; }); });
+  filtrerChoixMembre(sel, disponibles, q);
   $$('#modal-b select[data-br-role]').forEach(s => s.addEventListener('change', async () => {
     const { error } = await SB.rpc('briefing_inviter', { p_seance: id, p_membre: Number(s.dataset.brRole), p_role: s.value });
     if (error) toast(erreurRpc(error), true); else { toast('Rôle changé.'); BR.liste = null; brModalInvites(id); if (UI.vue === 'briefing' && !UI.brSous) rendreBriefing(); }
   }));
 }
-function sansAccents(t) { return String(t).normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 ACTIONS['br-invites'] = b => brModalInvites(Number(b.dataset.id));
 ACTIONS['br-inv-ajouter'] = async b => {
   const s = Number(b.dataset.s), m = Number(v('br-inv-m')); if (!m) { toast('Choisis un membre dans la liste.', true); return; }
