@@ -1,10 +1,10 @@
-/* LEAGUE UV — DFMM · service worker (application installable).
+/* DFMM Community · service worker (application installable).
    Règle simple et sûre : on demande toujours d'abord au réseau ; la copie
    n'est utilisée que hors connexion. Seuls les fichiers du site sont gardés :
    jamais les échanges avec Supabase ni les données.
    « no-cache » (13/12/2026) : le navigateur redemande toujours au site si le fichier a changé
    (sinon GitHub Pages laisse resservir l'ancienne copie pendant 10 minutes, même après réactualisation). */
-const VERSION = 'dfmm-recherche-joueurs-1';
+const VERSION = 'dfmm-community-identite-1';
 const FICHIERS = ['./', './index.html', './config.js', './js/regles.js', './js/recherche.js', './js/app.js', './manifest.webmanifest',
   './icons/icone-192.png', './icons/raccourci-192.png', './icons/badge-96.png',
   './icons/icone-192.png?v=2', './icons/demarrage-512.png', './icons/icone-maskable-512.png?v=3', './icons/apple-touch-icon.png?v=3',
@@ -32,7 +32,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { texte: e.data ? e.data.text() : '' }; }
-  const titre = d.titre || 'LEAGUE UV';
+  const titre = d.titre || 'DFMM Community';
   e.waitUntil(self.registration.showNotification(titre, {
     body: d.texte || '', tag: d.tag || 'league-uv', renotify: true, lang: 'fr',
     icon: './icons/icone-192.png', badge: './icons/badge-96.png', data: { url: d.url || './#evenements' }

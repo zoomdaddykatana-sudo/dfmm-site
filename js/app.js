@@ -1,4 +1,4 @@
-/* LEAGUE UV — DFMM : code de l'application (affichage, Supabase, Administration).
+/* DFMM Community : code de l'application (affichage, Supabase, Administration).
    Sorti de index.html le 13/12/2026 pour la règle de sécurité CSP (audit de décembre 2026, n° 12) :
    la page n'accepte plus aucun script écrit à l'intérieur, seulement des fichiers du site et la
    bibliothèque Supabase de jsDelivr. Chargé à la fin de index.html, après config.js et js/regles.js. */
@@ -1870,9 +1870,9 @@ function carteInscription(c) {
 }
 function messageInscription(c, dec, motif, mat) {
   const nom = c ? c.nom_gamer : '', cpt = c && (c.comptes_jeu || [])[0];
-  if (dec === 'approuver') return 'Bonjour ' + nom + ',\n\nVotre inscription à DFMM et à la LEAGUE UV est approuvée.\nVotre matricule : DFMM-' + mat + '\nCompte enregistré : ' + (cpt ? cpt.pseudo : '') + '\n\nGardez ce matricule : il vous sera demandé pour vos démarches.\n\nBienvenue dans la communauté !\nKatana, organisation DFMM';
-  if (dec === 'refuser') return 'Bonjour ' + nom + ',\n\nVotre demande d’inscription à DFMM et à la LEAGUE UV n’a pas été acceptée.\nMotif : ' + motif + '\n\nVous pouvez me répondre ici pour toute question.\nKatana, organisation DFMM';
-  return 'Bonjour ' + nom + ',\n\nPour terminer l’examen de votre inscription, il me manque une information :\n' + motif + '\n\nMerci de me répondre ici.\nKatana, organisation DFMM';
+  if (dec === 'approuver') return 'Bonjour ' + nom + ',\n\nVotre inscription à DFMM Community est approuvée.\nVotre matricule : DFMM-' + mat + '\nCompte enregistré : ' + (cpt ? cpt.pseudo : '') + '\n\nGardez ce matricule : il vous sera demandé pour vos démarches.\n\nBienvenue dans la communauté !\nKatana, DFMM Community';
+  if (dec === 'refuser') return 'Bonjour ' + nom + ',\n\nVotre demande d’inscription à DFMM Community n’a pas été acceptée.\nMotif : ' + motif + '\n\nVous pouvez me répondre ici pour toute question.\nKatana, DFMM Community';
+  return 'Bonjour ' + nom + ',\n\nPour terminer l’examen de votre inscription, il me manque une information :\n' + motif + '\n\nMerci de me répondre ici.\nKatana, DFMM Community';
 }
 async function deciderInscriptionSB(b) {
   const id = b.dataset.id, dec = radio('dec-' + id), motif = v('mo-' + id), anc = v('ma-' + id), err = $('#er-' + id);
@@ -1956,7 +1956,7 @@ async function telechargerSauvegarde(b) {
     }
     const blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'DFMM_LeagueUV_sauvegarde_' + now().slice(0, 10) + '.json';
+    a.href = URL.createObjectURL(blob); a.download = 'DFMM_Community_sauvegarde_' + now().slice(0, 10) + '.json';
     document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
     const { error } = await SB.from('journal').insert({ type: 'Sauvegarde', decision: 'Sauvegarde complète téléchargée' });
@@ -4123,7 +4123,7 @@ ACTIONS['rap-activer'] = async b => {
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cle });
     const { error } = await envoyerAbonnement(sub);
     if (error) { toast(erreurRpc(error), true); return; }
-    reg.showNotification('LEAGUE UV — rappels activés', { body: 'Vous recevrez les rappels des matchs sur ce téléphone.', icon: 'icons/icone-192.png', badge: 'icons/badge-96.png', tag: 'league-uv-active', lang: 'fr' }).catch(() => {});
+    reg.showNotification('DFMM Community — rappels activés', { body: 'Vous recevrez les rappels des matchs sur ce téléphone.', icon: 'icons/icone-192.png', badge: 'icons/badge-96.png', tag: 'league-uv-active', lang: 'fr' }).catch(() => {});
     toast('Rappels activés sur ce téléphone.');
   } catch (e) { toast('Activation impossible : ' + ((e && e.message) || e), true); }
   finally { majRappels(); }
@@ -4302,7 +4302,7 @@ function lienChrome() {
   return 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(ici) + ';end';
 }
 function htmlInstallation(mode) {
-  const tete = '<img src="icons/icone-192.png" alt=""><b>Installez LEAGUE UV sur votre téléphone</b>';
+  const tete = '<img src="icons/icone-192.png" alt=""><b>Installez DFMM Community sur votre téléphone</b>';
   const tard = '<button class="btn sm ghost" type="button" data-act="inst-plus-tard">Plus tard</button>';
   const fait = '<button class="btn sm ghost" type="button" data-act="inst-fait">C’est déjà fait</button>';
   if (mode === 'bouton') return tete + '<p>Une icône sur l’écran d’accueil, comme une application : le site s’ouvre en un geste.</p><div class="row-btns"><button class="btn" type="button" data-act="inst-installer">Installer</button>' + tard + '</div>';
@@ -4338,7 +4338,7 @@ window.addEventListener('beforeinstallprompt', e => {
 });
 window.addEventListener('appinstalled', () => {
   noterInst({ installe: true }); INST.evt = null; cacherInstallation(); majBoutonPied();
-  toast('LEAGUE UV est installé : l’icône est sur l’écran d’accueil.');
+  toast('L’application DFMM Community est installée : l’icône est sur l’écran d’accueil.');
 });
 ACTIONS['inst-installer'] = async b => {
   const e = INST.evt;
@@ -4347,7 +4347,7 @@ ACTIONS['inst-installer'] = async b => {
   try {
     await e.prompt();
     const r = await e.userChoice;
-    if (r && r.outcome === 'accepted') { noterInst({ installe: true }); cacherInstallation(); toast('Installation en cours : l’icône LEAGUE UV arrive sur l’écran d’accueil.'); }
+    if (r && r.outcome === 'accepted') { noterInst({ installe: true }); cacherInstallation(); toast('Installation en cours : l’icône DFMM Community arrive sur l’écran d’accueil.'); }
     else { noterInst({ plus_tard: Date.now() }); cacherInstallation(); }
   } catch (err) { montrerInstallation(estAndroid() ? 'menu' : null); }
   majBoutonPied();
