@@ -1731,9 +1731,16 @@ function afficherMembres() {
 /* ----- Administration : sauvegarde hebdomadaire ----- */
 const TABLES_SAUVEGARDE = ['briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux'];
 TAB.sauvegarde = {
-  shell: () => '<div class="panel"><h3>Sauvegarde hebdomadaire</h3><p>Le forfait gratuit de Supabase ne fait aucune sauvegarde automatique. Téléchargez une sauvegarde complète chaque semaine et gardez-la dans votre Google Drive (dossier DFMM).</p>' + note('Ce fichier contient des données personnelles : ne le partagez jamais et gardez le dossier « Sauvegarde app dfmm » du Drive privé (partagé avec personne). Ne sont pas dedans : les images (captures et photos de profil, qui restent dans Supabase) et les comptes de connexion (adresses et mots de passe, gérés par Supabase).', 'r') + '<p id="sv-derniere"></p><div class="row-btns"><button class="btn" type="button" data-act="sv2-json">Télécharger la sauvegarde complète</button></div><p id="sv-etat" class="mute small"></p></div>' + '<div class="panel"><h3>Stockage des images</h3><p class="mute small">Captures de match et captures de profil. Le forfait gratuit de Supabase donne 1 Go : surveillez la place utilisée.</p><div id="st-etat" class="mute small">Chargement…</div></div>',
+  shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
+    + '<div id="sv-derniere" role="status"></div>'
+    + '<p>Le forfait gratuit de Supabase ne prévoit aucune sauvegarde automatique. Télécharge le fichier chaque semaine.</p>'
+    + '<div class="adm-sv-prive"><b>Fichier confidentiel</b><br>Il contient des données personnelles. Garde-le dans le dossier privé « Sauvegarde app dfmm » de Google Drive. Ne partage ni le fichier ni le dossier.</div>'
+    + '<button class="btn" type="button" data-act="sv2-json">Télécharger la sauvegarde</button>'
+    + '<div id="sv-etat" class="mute small" role="status"></div>'
+    + '<p class="mute small"><b>Hors sauvegarde</b> · Les images et les comptes de connexion (adresses et mots de passe) restent dans Supabase.</p></section>'
+    + '<section class="panel"><h3>Stockage des images</h3><div id="st-etat" class="small">Chargement…</div></section></div>',
   body: () => '',
-  charger: () => { chargerStockage(); const z = $('#sv-derniere'); if (z) z.innerHTML = 'Dernière sauvegarde : <b>' + (ADM.derniereSauvegarde ? fDT(L.versLocal(ADM.derniereSauvegarde)) : 'jamais') + '</b>' + (ADM.sauvegardeEnRetard ? ' · <span class="err">à faire</span>' : ''); }
+  charger: () => { chargerStockage(); const z = $('#sv-derniere'); if (z) z.innerHTML = '<span class="mute small">Dernière sauvegarde</span><b>' + (ADM.derniereSauvegarde ? fDT(L.versLocal(ADM.derniereSauvegarde)) : 'jamais') + '</b>' + (ADM.sauvegardeEnRetard ? '<strong class="adm-sv-retard">À faire</strong>' : ''); }
 };
 async function telechargerSauvegarde(b) {
   const etat = $('#sv-etat'); b.disabled = true;
@@ -1779,10 +1786,15 @@ async function chargerStockage() {
   const d = data.dossiers || {}, p = d.profils || { fichiers: 0, octets: 0 }, c = d.captures || { fichiers: 0, octets: 0 };
   const a = d.affiches || { fichiers: 0, octets: 0 };
   const total = Number(p.octets) + Number(c.octets) + Number(a.octets), pct = total / 1073741824 * 100, orph = data.orphelins || [];
-  z.innerHTML = '<p>Place utilisée : <b>' + tailleTxt(total) + '</b> sur 1 Go (' + (pct < 1 ? 'moins de 1' : Math.round(pct)) + ' %)' + (pct >= 80 ? ' · <span class="err">bientôt plein</span>' : '') + '</p>'
-    + '<p>Captures de match : ' + c.fichiers + ' fichier(s), ' + tailleTxt(c.octets) + ' · Captures de profil : ' + p.fichiers + ' fichier(s), ' + tailleTxt(p.octets) + ' · Affiches des rencontres : ' + a.fichiers + ' fichier(s), ' + tailleTxt(a.octets) + '</p>'
-    + (orph.length ? '<p>Fichiers orphelins (envoyés il y a plus d’une heure, utilisés par aucun match, aucune demande ni aucun événement) : <b>' + orph.length + '</b> (' + tailleTxt(orph.reduce((n, x) => n + Number(x.octets || 0), 0)) + ')</p><div class="row-btns"><button class="btn ghost" type="button" data-act="st-orphelins">Supprimer les fichiers orphelins</button></div>'
-      : '<p>Aucun fichier orphelin.</p>');
+  const ligne = (titre, dossier) => '<li><span>' + titre + ' : ' + dossier.fichiers + (dossier.fichiers > 1 ? ' fichiers' : ' fichier')
+    + '</span><b>' + (Number(dossier.octets) ? tailleTxt(dossier.octets) : '0 Ko') + '</b></li>';
+  z.innerHTML = '<p>Place utilisée : <b>' + (total ? tailleTxt(total) : '0 Ko') + '</b> sur 1 Go (' + (pct > 0 && pct < 1 ? 'moins de 1' : Math.round(pct)) + ' %)' + (pct >= 80 ? ' · <span class="err">bientôt plein</span>' : '') + '</p>'
+    + '<progress aria-label="Place utilisée sur 1 Go" max="100" value="' + Math.min(100, pct) + '"></progress>'
+    + '<ul>' + ligne('Captures de match', c) + ligne('Captures de profil', p) + ligne('Affiches des rencontres', a) + '</ul>'
+    + (orph.length ? '<div class="adm-sv-net"><b>Fichiers orphelins : ' + orph.length + '</b> (' + tailleTxt(orph.reduce((n, x) => n + Number(x.octets || 0), 0)) + ')'
+      + '<p class="mute">Ces fichiers ont été envoyés il y a plus d’une heure. Aucun match, aucune demande ni aucun événement ne les utilise.</p>'
+      + '<button class="btn ghost" type="button" data-act="st-orphelins">Supprimer les fichiers orphelins</button></div>'
+      : '<p class="mute">Aucun fichier orphelin.</p>');
 }
 ACTIONS['alertes-vues'] = async b => {
   b.disabled = true;
