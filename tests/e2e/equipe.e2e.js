@@ -212,6 +212,21 @@ srv.listen(PORT, async () => {
       contient(await zone(p), ['UID inconnu chez volsever']);
       if (await p.$('[data-act="eq-ajouter"]')) throw new Error('ajout possible sans pseudo');
     });
+    await etape('Katana : ajout d’un membre inscrit cherché par son pseudo ou son matricule (sans volsever)', async () => {
+      await hash(p, '#equipe-ajout'); const avant = await p.evaluate(() => (window.APPELS || []).filter(a => a[0] === 'fonction:equipe-pseudos').length);
+      await p.fill('#eq-mb-q', 'J'); await p.waitForTimeout(400);
+      let t = await zone(p); contient(t, ['Joueur1', 'Joueur5', 'DFMM-99341', 'déjà dans l’équipe']);
+      if (!(await p.$eval('[data-act="eq-mb-choisir"][data-id="2"]', b => b.disabled))) throw new Error('Joueur2 (déjà dans l’équipe) choisissable');
+      await p.fill('#eq-mb-q', '99345'); await p.waitForTimeout(300);
+      t = await p.textContent('#eq-mb-res'); contient(t, ['Joueur5']); absent(t, ['Joueur1']);
+      await p.fill('#eq-mb-q', 'eur5'); await p.waitForTimeout(300); await cap(p, 'equipe-8b-recherche-pseudo');
+      await p.click('[data-act="eq-mb-choisir"][data-id="5"]'); await p.waitForTimeout(300);
+      contient(await zone(p), ['Membre choisi', 'Joueur5', 'UID : 993405']);
+      await p.click('[data-act="eq-ajout-cat"][data-c="Driver"]'); await p.click('[data-act="eq-ajouter"]'); await p.waitForTimeout(700);
+      contient(await zone(p), ['Joueur5', 'Driver', 'UID : 993405', 'inscrit sur le site']);
+      const apres = await p.evaluate(() => (window.APPELS || []).filter(a => a[0] === 'fonction:equipe-pseudos').length);
+      if (apres !== avant) throw new Error('volsever appelé pour un membre inscrit');
+    });
     await etape('Katana : modifier une fiche (ancien joueur)', async () => {
       await hash(p, '#equipe-joueur-8'); await p.click('[data-act="eq-modifier-joueur"]'); await p.check('#eq-anc'); await bouton(p, 'Enregistrer'); await p.waitForTimeout(700);
       contient(await zone(p), ['Ancien joueur de l’équipe nationale']);
@@ -236,7 +251,11 @@ srv.listen(PORT, async () => {
       await cap(p, 'equipe-10-composition-publiee');
     });
     await etape('Katana : nommer puis retirer un commandant', async () => {
-      await hash(p, '#equipe-commandants'); await p.fill('#eq-mat', '99342'); await p.click('[data-act="eq-nommer-cmd"]'); await p.waitForTimeout(600);
+      await hash(p, '#equipe-commandants'); await p.fill('#eq-mb-q', 'faux'); await p.waitForTimeout(400);
+      if (!(await p.$eval('[data-act="eq-mb-choisir"][data-id="3"]', b => b.disabled))) throw new Error('commandant déjà nommé choisissable');
+      await p.fill('#eq-mb-q', 'joueur2'); await p.waitForTimeout(300); await p.click('[data-act="eq-mb-choisir"][data-id="2"]'); await p.waitForTimeout(300);
+      contient(await zone(p), ['Joueur2', 'DFMM-99342']); await cap(p, 'equipe-11-nommer-commandant');
+      await p.click('[data-act="eq-nommer-cmd"]'); await p.waitForTimeout(600);
       contient(await zone(p), ['Faux 2', 'Faux 3']);
       await p.click('[data-act="eq-retirer-cmd"][data-id="2"]'); await bouton(p, 'Retirer'); await p.waitForTimeout(600);
       absent(await zone(p), ['Faux 2']);
