@@ -1465,27 +1465,31 @@ async function ouvrirFiche(id) {
   const { data: m, error } = await SB.from('membres').select('*, membres_prives(*), comptes_jeu(id, uid, pseudo, statut, ajoute_le, pseudos_historique(pseudo, debut, fin)), periodes(debut, fin), demandes(type, statut, cree_le, motif_decision)').eq('id', id).single();
   if (error) { toast('Lecture impossible : ' + error.message, true); return; }
   const p = m.membres_prives || {}, cpts = m.comptes_jeu || [];
-  let h = '<dl class="kv"><dt>Statut</dt><dd>' + badgeStatut(STATUTS_MB[m.statut]) + '</dd><dt>Nom réel</dt><dd>' + esc(p.nom_reel || '—') + '</dd><dt>E-mail</dt><dd>' + esc(p.email || '—') + '</dd><dt>Facebook</dt><dd>' + lienFb(p.facebook) + '</dd><dt>Approuvé le</dt><dd>' + (m.date_approbation ? fDc(L.versLocal(m.date_approbation)) : '—') + '</dd><dt>Dernier changement de compte</dt><dd>' + dateLoc(m.dernier_changement_compte) + '</dd><dt>Périodes actives</dt><dd>' + ((m.periodes || []).sort((a, b) => String(a.debut).localeCompare(String(b.debut))).map(x => 'du ' + dateLoc(x.debut) + (x.fin ? ' au ' + dateLoc(x.fin) : ' à aujourd’hui')).join('<br>') || '—') + '</dd></dl>';
-  h += '<h3 style="margin-top:12px">Comptes de jeu</h3><div class="scroll"><table><thead><tr><th>Pseudo</th><th>UID</th><th>Statut</th><th>Anciens pseudos</th></tr></thead><tbody>' + cpts.map(x => '<tr><td><b>' + esc(x.pseudo) + '</b></td><td>' + esc(x.uid) + '</td><td>' + (STATUTS_CPT[x.statut] || x.statut) + '</td><td class="small">' + historiquePseudos(x) + '</td></tr>').join('') + '</tbody></table></div>';
+  let h = '<div class="fi-profil"><section><h3>Informations du membre</h3><dl class="kv"><dt>Statut</dt><dd>' + badgeStatut(STATUTS_MB[m.statut]) + '</dd><dt>Nom réel</dt><dd>' + esc(p.nom_reel || '—') + '</dd><dt>E-mail</dt><dd>' + esc(p.email || '—') + '</dd><dt>Facebook</dt><dd>' + lienFb(p.facebook) + '</dd><dt>Approuvé le</dt><dd>' + (m.date_approbation ? fDc(L.versLocal(m.date_approbation)) : '—') + '</dd><dt>Dernier changement de compte</dt><dd>' + dateLoc(m.dernier_changement_compte) + '</dd><dt>Périodes actives</dt><dd>' + ((m.periodes || []).sort((a, b) => String(a.debut).localeCompare(String(b.debut))).map(x => 'du ' + dateLoc(x.debut) + (x.fin ? ' au ' + dateLoc(x.fin) : ' à aujourd’hui')).join('<br>') || '—') + '</dd></dl>';
+  h += '</section><section><h3>Comptes de jeu</h3>' + (cpts.map(x =>
+    '<dl class="kv fi-compte"><dt>Pseudo</dt><dd><b>' + esc(x.pseudo) + '</b></dd>'
+    + '<dt>UID</dt><dd>' + esc(x.uid) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_CPT[x.statut] || x.statut) + '</dd>'
+    + '<dt>Anciens pseudos</dt><dd class="small">' + historiquePseudos(x) + '</dd></dl>'
+  ).join('') || '<p class="mute">Aucun compte de jeu.</p>') + '</section></div>';
   if (typeof m.hors_concours === 'boolean' && m.statut === 'actif') {
-    h += '<h3 style="margin-top:12px">Hors concours</h3><p class="mute small">Un membre hors concours (par exemple l’administrateur) figure au classement à titre indicatif, avec « HC » à la place du rang. Il ne reçoit ni titre ni lot, et ses statistiques n’entrent pas dans le calcul du seuil BEST ni du Q1. Ses matchs comptent normalement pour les contrôles des matchs.</p>'
+    h += '<section><h3>Hors concours</h3><p class="mute small">Un membre hors concours (par exemple l’administrateur) figure au classement à titre indicatif, avec « HC » à la place du rang. Il ne reçoit ni titre ni lot, et ses statistiques n’entrent pas dans le calcul du seuil BEST ni du Q1. Ses matchs comptent normalement pour les contrôles des matchs.</p>'
       + '<p>Statut actuel : <b>' + (m.hors_concours ? 'hors concours' : 'en concours') + '</b></p>'
       + '<label class="coche"><input type="checkbox" id="fi-hc"' + (m.hors_concours ? ' checked' : '') + '><span>Hors concours</span></label>'
       + '<label class="lab" for="fi-hc-motif">Motif (obligatoire)</label><textarea id="fi-hc-motif" rows="2"></textarea><div id="fi-hc-err" class="err" role="alert"></div>'
-      + '<div class="row-btns"><button class="btn sm" type="button" data-act="fiche-hc" data-id="' + m.id + '" data-avant="' + (m.hors_concours ? '1' : '0') + '">Enregistrer le statut hors concours</button></div>';
+      + '<div class="row-btns"><button class="btn sm" type="button" data-act="fiche-hc" data-id="' + m.id + '" data-avant="' + (m.hors_concours ? '1' : '0') + '">Enregistrer le statut hors concours</button></div></section>';
   }
   const dem = (m.demandes || []).sort((a, b) => String(b.cree_le).localeCompare(String(a.cree_le))).slice(0, 15);
-  if (dem.length) h += '<h3 style="margin-top:12px">Demandes</h3><ul class="taches">' + dem.map(d => '<li><span>' + esc(TYPES_DEM[d.type] || d.type) + (d.motif_decision ? '<br><span class="mute small">' + esc(d.motif_decision) + '</span>' : '') + '</span><span class="nowrap">' + badgeStatut(STATUTS_DEM[d.statut]) + ' <span class="dim small">' + dateLoc(d.cree_le) + '</span></span></li>').join('') + '</ul>';
+  if (dem.length) h += '<section><h3>Demandes</h3><ul class="taches">' + dem.map(d => '<li><span>' + esc(TYPES_DEM[d.type] || d.type) + (d.motif_decision ? '<br><span class="mute small">' + esc(d.motif_decision) + '</span>' : '') + '</span><span class="nowrap">' + badgeStatut(STATUTS_DEM[d.statut]) + ' <span class="dim small">' + dateLoc(d.cree_le) + '</span></span></li>').join('') + '</ul></section>';
   const boutons = [{ label: 'Fermer', cls: 'ghost' }];
   if (m.statut === 'retire') {
-    h += '<h3 style="margin-top:12px">Réintégration</h3><p class="mute small">Même matricule et même historique ; une nouvelle période commence maintenant.</p><label class="lab" for="fi-cpt">Compte à réactiver</label><select id="fi-cpt">' + cpts.filter(x => x.statut !== 'remplace').map(x => '<option value="' + x.id + '">' + esc(x.pseudo) + ' · UID ' + esc(x.uid) + '</option>').join('') + '</select><label class="lab" for="fi-motif">Motif ou commentaire</label><textarea id="fi-motif" rows="2"></textarea><div id="fi-err" class="err" role="alert"></div>';
+    h += '<section><h3>Réintégration</h3><p class="mute small">Même matricule et même historique ; une nouvelle période commence maintenant.</p><label class="lab" for="fi-cpt">Compte à réactiver</label><select id="fi-cpt">' + cpts.filter(x => x.statut !== 'remplace').map(x => '<option value="' + x.id + '">' + esc(x.pseudo) + ' · UID ' + esc(x.uid) + '</option>').join('') + '</select><label class="lab" for="fi-motif">Motif ou commentaire</label><textarea id="fi-motif" rows="2"></textarea><div id="fi-err" class="err" role="alert"></div></section>';
     boutons.push({ label: 'Réintégrer', onClick: async () => {
       const { error: e } = await SB.rpc('reintegrer_membre', { p_membre: m.id, p_compte: Number(v('fi-cpt')), p_motif: v('fi-motif') || null });
       if (e) { $('#fi-err').textContent = erreurRpc(e); return false; }
       toast('Membre réintégré. Il est notifié.'); UI.tabRendu = ''; rendreAdmin(); return true;
     } });
   }
-  modal(matTxt(m.matricule) + ' · ' + m.nom_gamer, h, boutons, { large: true });
+  modal(matTxt(m.matricule) + ' · ' + m.nom_gamer, '<div class="fi-membre">' + h + '</div>', boutons, { large: true });
 }
 ACTIONS['moi-compte2'] = () => moiCompte2();
 ACTIONS['moi-actif'] = () => moiActif();
@@ -1691,7 +1695,7 @@ async function deciderInscriptionSB(b) {
 
 /* ----- Administration : membres ----- */
 TAB.membres = {
-  shell: () => '<label class="lab" for="mb2-rech">Rechercher</label><input type="search" id="mb2-rech" placeholder="Nom de gamer, matricule, pseudo, UID…"><div id="mb2-liste" style="margin-top:12px"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
+  shell: () => '<label class="lab" for="mb2-rech">Rechercher un membre</label><input type="search" id="mb2-rech" placeholder="Nom, matricule, pseudo, UID…"><div id="mb2-liste" style="margin-top:12px"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
   body: () => '',
   charger: chargerMembres
 };
@@ -1707,7 +1711,17 @@ function afficherMembres() {
   const l = MB.filter(m => !q || [matTxt(m.matricule), m.nom_gamer].concat((m.comptes_jeu || []).map(c => c.pseudo), (m.comptes_jeu || []).map(c => c.uid)).some(x => x && L.normPseudo(x).indexOf(q) >= 0));
   if (!MB.length) { z.innerHTML = note('Aucun membre pour le moment. Les membres apparaissent ici une fois leur inscription approuvée.'); return; }
   if (!l.length) { z.innerHTML = note('Aucun membre ne correspond.'); return; }
-  z.innerHTML = '<p class="mute small">' + l.length + ' membre(s)</p><div class="scroll"><table><thead><tr><th>Matricule</th><th>Nom de gamer</th><th>Statut</th><th>Compte actif</th><th>Approuvé le</th><th></th></tr></thead><tbody>' + l.map(m => { const c = (m.comptes_jeu || []).find(x => x.statut === 'actif'); return '<tr><td class="nowrap">' + matTxt(m.matricule) + '</td><td>' + esc(m.nom_gamer) + (m.hors_concours ? ' ' + badge('Hors concours', 'o') : '') + '</td><td>' + badgeStatut(STATUTS_MB[m.statut]) + '</td><td>' + (c ? esc(c.pseudo) + '<div class="dim small">UID ' + esc(c.uid) + '</div>' : '—') + '</td><td class="nowrap">' + (m.date_approbation ? fDc(L.versLocal(m.date_approbation)) : '—') + '</td><td><button class="btn sm ghost" type="button" data-act="fiche-ouvrir" data-id="' + m.id + '">Ouvrir</button></td></tr>'; }).join('') + '</tbody></table></div>';
+  z.innerHTML = '<p class="mute small" role="status">' + l.length + (l.length > 1 ? ' membres' : ' membre') + '</p>'
+    + '<ul class="mb-cartes">' + l.map(m => {
+      const c = (m.comptes_jeu || []).find(x => x.statut === 'actif');
+      return '<li><div class="mb-entete"><b>' + matTxt(m.matricule) + '</b>' + badgeStatut(STATUTS_MB[m.statut]) + '</div>'
+        + '<h3>' + esc(m.nom_gamer) + (m.hors_concours ? ' ' + badge('Hors concours', 'o') : '') + '</h3>'
+        + '<div class="mb-compte"><span class="mute small">Compte actif</span>'
+        + (c ? '<b>' + esc(c.pseudo) + '</b><span class="mute small">UID ' + esc(c.uid) + '</span>' : '—') + '</div>'
+        + '<div class="mb-pied"><span class="small mute">Approuvé le<br>' + (m.date_approbation ? fDc(L.versLocal(m.date_approbation)) : '—') + '</span>'
+        + '<button class="btn sm ghost" type="button" data-act="fiche-ouvrir" data-id="' + m.id
+        + '" aria-label="Ouvrir la fiche de ' + esc(m.nom_gamer) + ' · ' + matTxt(m.matricule) + '">Ouvrir ' + ICO_CHEV + '</button></div></li>';
+    }).join('') + '</ul>';
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */

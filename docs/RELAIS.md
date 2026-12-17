@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex. Administration → Joueurs → Membres présente une carte par membre et sépare les comptes et les actions dans la fiche. <br>
+**À savoir pour Claude Code** — Les cartes gardent le bouton fiche-ouvrir, les contrôles hors concours et la réintégration restent inchangés. <br>
+**À faire** — Après la PR 185, intégrer codex/admin-membres en conservant les deux relais et le cache dfmm-admin-membres-1. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex. Le tableau de bord sépare les tâches à traiter des rubriques à jour. <br>
 **À savoir pour Claude Code** — La présentation reprend les compteurs et l’ordre de priorité existants, les alertes restent en tête. <br>
 **À faire** — Vérifier le tableau de bord après publication. <br>
