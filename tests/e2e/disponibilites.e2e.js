@@ -307,6 +307,19 @@ srv.listen(PORT, async () => {
       if (r.larg > 380 || r.g > 380) throw new Error(JSON.stringify(r));
       await p.screenshot({ path: path.join(CAPTURES, '10-administration-telephone.png'), fullPage: true });
     });
+    for (const width of [380, 320, 1280]) {
+      await etape('Disponibilités à ' + width + ' px : liste et tableaux sans défilement horizontal', async () => {
+        await p.setViewportSize({ width, height: 800 });
+        await p.click('#dp-adm [data-k="sam 14-16"]');
+        await p.waitForSelector('#dpa-liste tbody tr:nth-child(5)');
+        const deborde = await p.evaluate(() => [document.documentElement, ...document.querySelectorAll('#dp-adm .scroll, #dp-adm .dpa-c')]
+          .some(e => e.scrollWidth > e.clientWidth + 1));
+        if (deborde) throw new Error('débordement à ' + width + ' px');
+        if (width === 320) await p.locator('#dp-adm .dispo-grille').locator('..').screenshot({ path: path.join(CAPTURES, 'grille-320.png') });
+        await p.click('#dp-adm [data-k="mar 12-14"]');
+        if (!/Personne/.test(await p.textContent('#dpa-liste'))) throw new Error('créneau vide mal affiché');
+      });
+    }
     await c.close();
   } catch (e) { echecs++; console.log('ARRÊT : ' + e.message); }
   if (erreurs.length) echecs++;

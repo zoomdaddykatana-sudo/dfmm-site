@@ -3909,16 +3909,18 @@ function htmlDisposAdmin() {
   const compte = (liste, cle) => liste.map(o => [o[1], lignes.filter(d => cle(d, o[0])).length]);
   const tableau = (titre, col, rows) => '<div class="panel"><h3>' + titre + '</h3><div class="scroll"><table><thead><tr><th>' + col + '</th><th>Réponses</th><th>Part</th></tr></thead><tbody>'
     + rows.map(([l, n]) => '<tr><td>' + esc(l) + '</td><td class="num"><b>' + n + '</b></td><td class="num small">' + (X ? Math.round(100 * n / X) + ' %' : '—') + '</td></tr>').join('') + '</tbody></table></div></div>';
-  let h = '<div class="panel"><p class="dpa-ind"><b>' + X + '</b> inscrit' + (X > 1 ? 's ont' : ' a') + ' répondu sur <b>' + nbActifs + '</b></p>'
+  let h = '<div class="panel"><div class="dpa-bilan"><p class="dpa-ind"><b>' + X + '</b> inscrit' + (X > 1 ? 's ont' : ' a') + ' répondu sur <b>' + nbActifs + '</b></p>'
+    + '<button class="btn sm" type="button" data-act="dispo-csv"' + (X ? '' : ' disabled') + '>Exporter en CSV</button></div>'
     + '<p class="small mute">Sondage ouvert en permanence, modifiable à tout moment par chaque membre. Inscrits = membres actifs ; seules leurs réponses sont comptées' + (ignorees ? ' (' + ignorees + ' réponse' + (ignorees > 1 ? 's' : '') + ' de membres qui ne sont plus actifs, non comptée' + (ignorees > 1 ? 's' : '') + ')' : '') + '.</p>'
     + (anciens ? note(anciens + ' réponse' + (anciens > 1 ? 's utilisent' : ' utilise') + ' encore les anciens horaires (17h–19h, 19h–21h, 21h–23h, avant le 03/12/2026) : ces cases ne sont pas comptées. Le membre voit un message pour refaire sa grille.', 'a') : '')
-    + '<div class="row-btns"><button class="btn sm" type="button" data-act="dispo-csv"' + (X ? '' : ' disabled') + '>Exporter en CSV</button></div></div>';
-  h += '<div class="panel"><h3>Joueurs disponibles par créneau</h3><p class="small mute">Heure de Madagascar. Chaque case : nombre de joueurs disponibles (gros chiffre), puis ' + DISPO_SYM.possible + ' possible et ' + DISPO_SYM.ideal + ' idéal. Plus la case est verte, plus il y a de joueurs. Touchez une case pour voir la liste.</p>'
-    + '<div class="dispo-grille" style="max-width:640px"><span></span>' + DISPO_CRENEAUX.map(c => '<span class="dh">' + c[1].replace('–', '–<br>') + '</span>').join('')
+    + '</div>';
+  h += '<div class="panel"><h3>Joueurs disponibles par créneau</h3><p class="small mute">Heure de Madagascar. Sélectionnez une case pour voir les joueurs. Le vert le plus vif indique le plus grand nombre de joueurs.</p>'
+    + '<div class="dpa-legende"><b>Total</b><span>' + DISPO_SYM.possible + ' Possible</span><span>' + DISPO_SYM.ideal + ' Idéal</span></div>'
+    + '<div class="dispo-grille"><span></span>' + DISPO_CRENEAUX.map(c => '<span class="dh">' + c[1].replace('–', '–<br>') + '</span>').join('')
     + DISPO_JOURS.map(j => '<span class="dj">' + j[1] + '</span>' + DISPO_CRENEAUX.map(c => cel(j[0] + ' ' + c[0])).join('')).join('') + '</div>'
-    + '<div id="dpa-liste">' + htmlListeDispo() + '</div></div>';
-  h += tableau('Ce qui empêche de jouer plus souvent', 'Réponse', compte(DISPO_OBSTACLES, (d, k) => (d.obstacles || []).indexOf(k) >= 0));
-  h += tableau('Prévenu combien de temps avant', 'Délai', compte(DISPO_PREAVIS, (d, k) => d.preavis === k).concat([['Sans réponse', lignes.filter(d => !d.preavis).length]]));
+    + '<div id="dpa-liste" aria-live="polite" aria-atomic="true">' + htmlListeDispo() + '</div></div>';
+  h += '<div class="dpa-stats">' + tableau('Ce qui empêche de jouer plus souvent', 'Réponse', compte(DISPO_OBSTACLES, (d, k) => (d.obstacles || []).indexOf(k) >= 0));
+  h += tableau('Prévenu combien de temps avant', 'Délai', compte(DISPO_PREAVIS, (d, k) => d.preavis === k).concat([['Sans réponse', lignes.filter(d => !d.preavis).length]])) + '</div>';
   const com = lignes.filter(d => d.commentaire);
   h += '<div class="panel"><h3>Autres créneaux et commentaires</h3>' + (com.length ? '<ul class="taches">' + com.map(d => '<li><span><b>' + matTxt(d.m.mat) + '</b> · ' + esc(d.commentaire) + '</span><span class="dim small nowrap">' + dateLoc(d.maj_le) + '</span></li>').join('') + '</ul>' : '<p class="mute small">Aucun commentaire.</p>') + '</div>';
   return h;
@@ -3927,9 +3929,9 @@ function htmlListeDispo() {
   const k = DPA.sel;
   if (!k) return '<p class="mute small" style="margin-top:12px">' + (DPA.lignes.length ? 'Touchez une case pour voir la liste des joueurs.' : 'Aucune réponse pour le moment.') + '</p>';
   const ls = DPA.lignes.map(d => ({ d, n: ((d.cases || []).find(c => c.jour + ' ' + c.creneau === k) || {}).niveau })).filter(x => x.n).sort((x, y) => (x.n === 'ideal' ? 0 : 1) - (y.n === 'ideal' ? 0 : 1) || (x.d.m.mat || 0) - (y.d.m.mat || 0));
-  return '<h3 style="margin-top:14px">' + esc(dispoCase(k)) + ' · ' + ls.length + ' joueur' + (ls.length > 1 ? 's' : '') + '</h3>'
-    + (ls.length ? '<div class="scroll"><table><thead><tr><th>Matricule</th><th>Nom de gamer</th><th>Pseudo</th><th>Statut</th></tr></thead><tbody>'
-      + ls.map(x => '<tr><td class="nowrap">' + matTxt(x.d.m.mat) + '</td><td>' + esc(x.d.m.nom) + '</td><td>' + esc(x.d.m.pseudo || '—') + '</td><td>' + badge(DISPO_NIV[x.n], x.n === 'ideal' ? 'g' : 'o') + '</td></tr>').join('') + '</tbody></table></div>'
+  return '<h3 id="dpa-selection">' + esc(dispoCase(k)) + ' · ' + ls.length + ' joueur' + (ls.length > 1 ? 's' : '') + '</h3>'
+    + (ls.length ? '<div class="scroll"><table aria-labelledby="dpa-selection"><thead><tr><th>Matricule</th><th>Nom de gamer</th><th>Pseudo</th><th>Statut</th></tr></thead><tbody>'
+      + ls.map(x => '<tr><td class="nowrap">' + matTxt(x.d.m.mat) + '</td><td data-label="Nom de gamer">' + esc(x.d.m.nom) + '</td><td data-label="Pseudo">' + esc(x.d.m.pseudo || '—') + '</td><td>' + badge(DISPO_NIV[x.n], x.n === 'ideal' ? 'g' : 'o') + '</td></tr>').join('') + '</tbody></table></div>'
       : '<p class="mute small">Personne n’est disponible sur ce créneau.</p>');
 }
 ACTIONS['dispo-adm-case'] = b => {
