@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex, Administration → Joueurs → Disponibilités, sélection du créneau plus visible et une fiche par joueur sur téléphone. <br>
+**À savoir pour Claude Code** — Les fiches réutilisent le tableau de #dpa-liste, avec les libellés data-label sur les deux cellules de nom. <br>
+**À faire** — Poursuivre avec Accès des joueurs. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, identité DFMM Community dans le pied de page, l’installation, les réponses aux inscriptions, les notifications et le nom des sauvegardes. <br>
 **À savoir pour Claude Code** — LEAGUE UV reste le nom de la compétition et le règlement validé reste intact. <br>
 **À faire** — Relire, tester et fusionner. <br>
