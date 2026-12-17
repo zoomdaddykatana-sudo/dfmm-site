@@ -8,16 +8,21 @@ Modèle d'entrée :
 
 ```
 ## AAAA-MM-JJ — Claude Code ou Codex — sujet
-- **Fait** — 17/12/2026, Codex, Administration → Matchs → Créneaux, horaires et statuts en tête, carte et responsables séparés, boutons agrandis sur téléphone. <br>
-**À savoir pour Claude Code** — Les conditions d’affichage et les actions des boutons restent identiques. <br>
-**À faire** — Relire, tester et fusionner. <br>
-**Questions pour Katana** — Aucune.
-
-**Fait** : ...
+- **Fait** : ...
 - **À savoir pour l'autre** : ...
 - **À faire** : ...
 - **Questions pour Katana** : ...
 ```
+
+**Fait** — 17/12/2026, Codex, Administration → Matchs → Calendrier, liste des participants dépliable et enregistrement du code regroupé avec les champs de salle. <br>
+**À savoir pour Claude Code** — Les actions et conditions d’accès restent identiques. <br>
+**À faire** — Relire, tester et fusionner. <br>
+**Questions pour Katana** — Aucune.
+
+**Fait** — 17/12/2026, Codex, Administration → Matchs → Créneaux, horaires et statuts en tête, carte et responsables séparés, boutons agrandis sur téléphone. <br>
+**À savoir pour Claude Code** — Les conditions d’affichage et les actions des boutons restent identiques. <br>
+**À faire** — Aucune suite, PR n° 206 fusionnée. <br>
+**Questions pour Katana** — Aucune.
 
 **Fait** — 17/12/2026, Codex a préparé un plan de référencement naturel sur 90 jours pour aider les joueurs à trouver DFMM sur Google en cherchant « Delta Force Mobile Madagascar ». <br>
 **À savoir pour Claude Code** — Budget strict de 0 € avec l’hébergement actuel et des outils gratuits, sans modification du site à ce stade. <br>
