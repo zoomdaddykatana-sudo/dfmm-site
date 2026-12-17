@@ -68,6 +68,41 @@ srv.listen(PORT, async () => {
   const cellule = k => '#mes-dispos [data-k="' + k + '"]';
   const cap = async (p, nom) => p.screenshot({ path: path.join(CAPTURES, nom + '.png'), fullPage: true });
   try {
+    await etape('Matchs : numéro exact, filtres cumulés, date locale et réinitialisation', async () => {
+      const { c, p } = await fenetre({}, 0, `x.matchs = [
+        { id: 12, saison_id: 1, statut: 'valide', type: 'libre', carte: 'Faille', fin: '2026-12-02T22:00:00Z' },
+        { id: 112, saison_id: 1, statut: 'brouillon', type: 'katana', carte: 'Ascension', fin: '2026-12-02T16:00:00Z' },
+        { id: 13, saison_id: 1, statut: 'attente', type: 'libre', carte: 'Faille', fin: null }
+      ];`, false);
+      await p.goto(URL0 + '#admin-matchs');
+      await p.waitForSelector('#ma-num', { timeout: 5000 });
+      const verifier = async ids => {
+        const vus = await p.locator('.ma-grille article:visible .t b').allTextContents();
+        if (vus.join() !== ids) throw new Error('Matchs affichés ' + vus.join() + ' au lieu de ' + ids);
+      };
+      for (const width of [320, 380, 1280]) {
+        await p.setViewportSize({ width, height: 900 });
+        if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('Débordement à ' + width);
+        if (width !== 380) await p.locator('#ma-liste').screenshot({ path: path.join(CAPTURES, 'filtres-' + width + '.png') });
+      }
+      for (const numero of ['12', 'M-12']) {
+        await p.fill('#ma-num', numero);
+        await verifier('M-12');
+      }
+      await p.fill('#ma-num', '');
+      for (const [id, valeur] of [['jour', '03/12/2026'], ['statut', 'Validé'], ['type', 'Administration'], ['carte', 'Ascension']]) {
+        await p.selectOption('#ma-' + id, valeur);
+        await verifier(['jour', 'statut'].includes(id) ? 'M-12' : 'M-112');
+        await p.selectOption('#ma-' + id, '');
+      }
+      await p.selectOption('#ma-carte', 'Faille');
+      await verifier('M-13,M-12');
+      await p.selectOption('#ma-statut', 'Brouillon');
+      await verifier('');
+      await p.click('.ma-bilan button');
+      await verifier('M-13,M-12,M-112');
+      await c.close();
+    });
     // ---------- Téléphone : tableau de bord, rubrique, onglet ----------
     let { c, p } = await fenetre(TELEPHONE, 0, '', false);
     await p.goto(URL0 + '#admin'); await p.waitForTimeout(1200);
