@@ -1174,11 +1174,97 @@ function maSaison(m) {
     + '<p class="cm-pied-c">' + esc(p.type === 'Final' ? 'Classement final' : 'Classement provisoire du ' + fD(p.publie_le) + ' · deviendra définitif au classement final') + '</p>';
 }
 function carteCm(titre, corps, droite, cls) { return '<section class="cm-carte' + (cls ? ' ' + cls : '') + '"><header><h2>' + titre + '</h2>' + (droite || '') + '</header>' + corps + '</section>'; }
+const PHOTOS = new Map(Object.entries({
+  "d-wolf": "D-Wolf",
+  "vyron": "Vyron",
+  "nox": "Nox",
+  "tempest": "Tempest",
+  "shepherd": "Shepherd",
+  "martelo": "Martelo",
+  "uluru": "Uluru",
+  "sineva": "Sineva",
+  "gizmo": "Gizmo",
+  "rover": "Rover",
+  "n-two": "N-Two",
+  "luna": "Luna",
+  "stinger": "Stinger",
+  "hackclaw": "Hackclaw",
+  "toxik": "Toxik",
+  "raptor": "Raptor",
+  "vlinder": "Vlinder",
+  "morse": "Morse",
+  "assaut": "Assaut",
+  "ingenieur": "Ingénieur",
+  "soutien": "Soutien",
+  "sniper": "Sniper",
+  "reconnaissance": "Reconnaissance",
+  "polyvalent": "Polyvalent",
+  "conducteur": "Conducteur",
+  "infiltration": "Infiltration",
+  "destructeur-de-vehicules": "Destructeur de véhicules",
+  "commandant": "Commandant",
+  "mecano": "Mécano"
+}));
+function imageProfil(code, taille) {
+  return PHOTOS.has(code) ? '<img class="photo-profil" alt="" width="' + taille + '" height="' + taille + '" src="icons/profils/' + code + '.svg">' : '';
+}
+function boutonPhoto(m) {
+  return imageProfil(m.photo_profil, 56) + (m.photo_profil ? 'Modifier' : 'Choisir une photo');
+}
+const GROUPES_PHOTOS = [
+  ['Rouge', '#FF5058', ['d-wolf', 'vyron', 'nox', 'tempest', 'martelo', 'assaut']],
+  ['Jaune', '#FFD039', ['shepherd', 'uluru', 'sineva', 'gizmo', 'n-two', 'ingenieur', 'mecano']],
+  ['Vert', '#34DE90', ['rover', 'stinger', 'toxik', 'vlinder', 'soutien']],
+  ['Bleu', '#49ABFF', ['luna', 'hackclaw', 'raptor', 'morse', 'sniper', 'reconnaissance']],
+  ['Polyvalent', 'linear-gradient(90deg,#FF5058,#FFD039,#34DE90,#49ABFF)', ['polyvalent']],
+  ['Gris', '#ADB8C6', ['conducteur', 'infiltration', 'destructeur-de-vehicules']],
+  ['Commandant', '#E0AF54', ['commandant']]
+];
+ACTIONS['photo-demande'] = () => { fermerModal(); location.hash = '#compte-messages'; };
+ACTIONS['ma-photo'] = async bouton => {
+  const m = DOS.m;
+  bouton.disabled = true;
+  const { data, error } = await SB.rpc('photo_commandant_autorisee');
+  bouton.disabled = false;
+  if (!bouton.isConnected || DOS?.m !== m) return;
+  const autorise = !error && data === true;
+  const choix = code => '<label><input type="radio" name="ma-photo" value="' + code + '"' +
+    (code === 'commandant' && !autorise ? ' disabled' : m.photo_profil === code ? ' checked' : '') +
+    '><span>' + imageProfil(code, 44) + esc(PHOTOS.get(code)) + '</span></label>';
+  const groupes = GROUPES_PHOTOS.map(([titre, couleur, codes]) =>
+    '<h3 class="photos-titre"><i style="background:' + couleur + '"></i>' + titre + '</h3>' +
+    '<div class="photos">' + codes.map(choix).join('') + '</div>').join('');
+  const reserve = autorise ? '' : '<p class="mute small">' +
+    (error ? 'Autorisation impossible à vérifier. Réessaie plus tard.' :
+      'Cette photo est réservée aux commandants nommés par l’administration.' +
+      (ADMIN ? '' : ' <button type="button" class="btn ghost sm" data-act="photo-demande">Écrire à Katana</button>')) + '</p>';
+  modal('Photo de profil', '<p class="mute">Ta photo apparaît dans les discussions. Une fois choisie, tu peux la remplacer à tout moment.</p>' +
+    '<div role="radiogroup" aria-label="Photo de profil" aria-required="true">' + groupes + '</div>' + reserve, [
+    { label: 'Annuler', cls: 'ghost' },
+    { label: 'Enregistrer', id: 'photo-valider', onClick: async el => {
+      const code = $('#modal-b input[name="ma-photo"]:checked')?.value;
+      if (!code || !PHOTOS.has(code)) return false;
+      const { error } = await SB.rpc('choisir_photo_profil', { p_photo: code });
+      if (error) {
+        toast(error.code === '42501' ? 'Photo réservée aux commandants.' : 'Photo non enregistrée. Réessaie.', true);
+        return false;
+      }
+      m.photo_profil = code;
+      bouton.innerHTML = boutonPhoto(m);
+      toast('Photo enregistrée.');
+      return el.isConnected;
+    } }
+  ]);
+  const valider = $('#photo-valider');
+  valider.disabled = true;
+  $('#modal-b [role="radiogroup"]').onchange = e => { valider.disabled = e.target.value === m.photo_profil; };
+};
+
 function htmlMonDossier(m) {
   const cpts = m.comptes_jeu || [], motif = esc((m.decision || {}).motif || '');
   const etat = { en_attente: ['Ton inscription est en attente de vérification par Katana' + (delaiTraitement() ? ' (délai : ' + delaiTraitement() + ' après l’envoi de ton code Messenger)' : '') + '.', ''], precisions: ['Katana demande des précisions : ' + motif + '. Réponds-lui sur Messenger.', 'a'], refuse: ['Ton inscription n’a pas été acceptée. Motif : ' + motif + '.', 'r'], actif: ['', ''], retire: ['Tu as quitté la ligue. Pour revenir, demande ta réintégration à Katana sur Messenger : tu garderas ton matricule.', ''], exclu: ['Ton accès à la ligue est fermé.', 'r'] }[m.statut] || ['', ''];
   const pseudo = ((cpts.find(x => x.statut === 'actif') || cpts[0] || {}).pseudo) || m.nom_gamer;
-  let h = '<div class="cm-tete grid-fond"><div><p class="mute" style="margin:0">Salut,</p><h1>' + esc(pseudo) + '</h1><div class="cm-puces">' + (m.matricule ? '<span class="puce-mat">' + matTxt(m.matricule) + '</span>' : '') + '<span class="puce-st st-' + esc(m.statut) + '">' + esc(STATUTS_MB[m.statut] || m.statut) + '</span>' + (m.hors_concours === true ? '<span class="puce-st">Hors concours</span>' : '') + '<span class="puce-st st-suspendu" id="cm-susp" hidden>Suspendu</span></div></div>'
+  let h = '<div class="cm-tete grid-fond">' + (m.donnees_effacees ? '' : '<button type="button" class="cm-photo" data-act="ma-photo" aria-label="Choisir ou modifier ma photo de profil">' + boutonPhoto(m) + '</button>') + '<div style="flex:1;min-width:0"><p class="mute" style="margin:0">Salut,</p><h1>' + esc(pseudo) + '</h1><div class="cm-puces">' + (m.matricule ? '<span class="puce-mat">' + matTxt(m.matricule) + '</span>' : '') + '<span class="puce-st st-' + esc(m.statut) + '">' + esc(STATUTS_MB[m.statut] || m.statut) + '</span>' + (m.hors_concours === true ? '<span class="puce-st">Hors concours</span>' : '') + '<span class="puce-st st-suspendu" id="cm-susp" hidden>Suspendu</span></div></div>'
     + '<a class="btn ghost cm-cloche" href="#compte-notifs"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="pc-seul">Notifications</span>' + (DOS.notif.some(n => !n.lu) ? '<span class="cpt">' + DOS.notif.filter(n => !n.lu).length + '</span>' : '') + '</a></div>';
   if (etat[0]) h += note(etat[0], etat[1]);
   const codeM = (un(m.membres_prives) || {}).code_messenger;
@@ -1230,7 +1316,7 @@ async function chargerMonDossier() {
   const z = $('#mon-dossier'); if (!z || !SB || !SESSION) return;
   // Toujours filtré sur la fiche de la personne connectée : l'administrateur, lui, a le droit de lire
   // les fiches, demandes et notifications de tous les membres.
-  const a = await SB.from('membres').select('id, matricule, nom_gamer, statut, decision, dernier_changement_compte, donnees_effacees, hors_concours, membres_prives(code_messenger), comptes_jeu(id, uid, pseudo, statut, pseudos_historique(pseudo, debut, fin))').eq('user_id', SESSION.user.id).maybeSingle();
+  const a = await SB.from('membres').select('id, matricule, nom_gamer, statut, decision, dernier_changement_compte, donnees_effacees, photo_profil, hors_concours, membres_prives(code_messenger), comptes_jeu(id, uid, pseudo, statut, pseudos_historique(pseudo, debut, fin))').eq('user_id', SESSION.user.id).maybeSingle();
   if (!z.isConnected) return;
   if (a.error) { z.innerHTML = note('Lecture impossible : ' + esc(a.error.message), 'r'); return; }
   const m = a.data;
@@ -5375,7 +5461,7 @@ function diCitation(id) {
 }
 function diMsg(x) {
   const { ref, texte } = diContenu(x);
-  return '<div class="di-msg' + (x.moi ? ' moi' : '') + '" data-mid="' + x.id + '"><div class="di-qui"><strong>' + esc(x.moi ? 'Toi' : x.nom) + '</strong>' + (x.katana ? ' ' + eqTag('Katana', 'g') : '')
+  return '<div class="di-msg' + (x.moi ? ' moi' : '') + '" data-mid="' + x.id + '"><div class="di-qui">' + imageProfil(x.photo_profil, 28) + '<strong>' + esc(x.moi ? 'Toi' : x.nom) + '</strong>' + (x.katana ? ' ' + eqTag('Katana', 'g') : '')
     + '<time>' + esc(diHeure(x.le)) + '</time><div class="di-actions">'
     + (DI.fil.ecrire ? diBouton('repondre', 'Répondre', 'M10 5 3 12l7 7v-4q7 0 11 5-1-11-11-11z') : '')
     + diBouton('copier', 'Copier', 'M9 9h12v12H9z M15 6V3H3v12h3')

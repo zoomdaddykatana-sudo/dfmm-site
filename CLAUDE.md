@@ -25,6 +25,7 @@ Ordre de priorité en cas de contradiction : **base Supabase et site → ce CLAU
 - Archivés (ne plus suivre pour les règles) : guides PDF, présentation PDF, dossier de transfert, ancien classeur Google Sheets et Apps Script, anciens formulaires Google, ancien site intermédiaire.
 
 ### Décisions à garder en tête (détails : chercher le mot en gras dans l'annexe de `docs/HISTORIQUE.md`)
+- **Photo de profil** (17/12/2026) — Après le premier choix, la photo peut seulement être remplacée. Parmi les 29 icônes, Commandant exige une nomination par l’administration.
 
 - **Classements** : égalité parfaite = co-lauréats, titre partagé, lot non attribué ; suspendus à la coupure hors médiane, Q1 et titres. **Seuil de 50 %** : « membre confirmé » = ligne qui rapporte des points. **Seuil progressif** : `seuil_membres_pct` relevé petit à petit par Katana, chaque match garde le seuil du jour de sa validation (jamais recalculé). **Coupure** du provisoire : samedi 16 h selon l'heure d'envoi de la capture ; provisoire tous les 14 jours.
 - **Matchs de Katana** : mercredi et samedi, rotation fixe de **5 cartes** (réglage `rotation_cartes`) ; match reporté = garde sa carte ; 16 h 00 affiché, salle ouverte à 15 h 45, départ 16 h 05 si critères remplis. Le calendrier ne regarde pas la carte réellement jouée : la signaler si elle diffère.

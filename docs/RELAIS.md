@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex. PR 177, galerie par couleur, remplacement sans retrait et Commandant réservé aux membres nommés. <br>
+**À savoir pour Claude Code** — Migrations 0050 et 0051 appliquées et testées dans Supabase, le retrait du rôle remplace Commandant par Polyvalent. <br>
+**À faire** — Relire les changements, tester et fusionner la PR. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex. Les fils de discussion permettent de répondre, chercher, copier et insérer des emojis. <br>
 **À savoir pour Claude Code** — Le préfixe « ↪ #numéro » suivi d’un saut de ligne renvoie au message du même fil, uniquement si celui-ci est chargé. <br>
 **À faire** — Vérifier la version du cache lors de la reprise de la branche du briefing nº 175. <br>

@@ -523,3 +523,8 @@ Accord écrit reçu pour les données JSON Warfare dans le briefing. À la deman
 ### 16/12/2026 — Briefing, cartes disponibles dès l’ouverture
 
 Katana retire les imports manuels de cartes et de phases. Au premier accès administrateur au briefing, le site vérifie Cyclone, Trench Lines et Cracked et enregistre les éléments manquants avec les fonctions existantes. Les séances gardent le choix de la carte. L’onglet « Cartes et phases » regroupe les vignettes et le traceur. Celui-ci ouvre « TFH · A » en priorité et garde les anciens tracés de Cyclone accessibles. Les repères changent de taille selon le zoom et le bateau a sa propre silhouette.
+
+### 17/12/2026 — Photos de profil
+Katana a autorisé la sauvegarde dans Supabase. Dans « Mon compte », chaque joueur peut choisir une des 29 icônes du dossier Drive « Icônes », puis la remplacer. Seul le code figure dans membres.photo_profil. Les images sont livrées avec le site. La discussion reçoit la photo actuelle de chaque auteur. La migration 0050 efface aussi ce choix lors de l’effacement des données.
+
+Avant fusion de la PR 177, Katana précise que les comptes sans photo restent utilisables. Une fois choisie, la photo ne peut plus être retirée par le joueur. La galerie suit l’ordre rouge, jaune, vert, bleu, polyvalent et gris. Les 28 icônes ordinaires sont libres. Commandant est à part, avec un lien vers Messages avec Katana pour demander la nomination. La migration 0051 exige une nomination dans equipe_commandants et un compte actif pour choisir cette icône. Le retrait du rôle remplace automatiquement l’insigne par Polyvalent si le joueur le portait.

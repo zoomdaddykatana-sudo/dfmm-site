@@ -50,7 +50,7 @@ html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^
 fs.writeFileSync(path.join(WWW, 'index.html'), html);
 
 const PORT = 8772, URL0 = 'http://localhost:' + PORT + '/';
-const srv = http.createServer((q, r) => { let f = path.join(WWW, decodeURIComponent(q.url.split('?')[0].split('#')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.webmanifest') ? 'application/manifest+json' : 'application/octet-stream' }); r.end(d); }); });
+const srv = http.createServer((q, r) => { let f = path.join(WWW, decodeURIComponent(q.url.split('?')[0].split('#')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': f.endsWith('.svg') ? 'image/svg+xml' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.webmanifest') ? 'application/manifest+json' : 'application/octet-stream' }); r.end(d); }); });
 const TELEPHONE = { viewport: { width: 380, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const ORDINATEUR = { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 };
 
@@ -97,6 +97,42 @@ srv.listen(PORT, async () => {
     await etape('Connexion gardée sur l’appareil (case cochée) et e-mail retenu', async () => {
       await connecter(p, true);
       const s = await stock(p); if (!s.local || s.onglet || s.souvenir || s.email !== 'joueur@test.invalid') throw new Error(JSON.stringify(s));
+    });
+    await etape('Photo de profil : 29 images, choix, remplacement et largeur de la galerie', async () => {
+      const taille = p.viewportSize();
+      await p.evaluate(() => {
+        window.FAUX_RPC = { choisir_photo_profil: ({p_photo}) => { window.FAUSSE_BASE.membres[0].photo_profil = p_photo; } };
+      });
+      for (const width of [320, 380, 1280]) {
+        await p.setViewportSize({ width, height: 800 });
+        await p.click('.cm-photo');
+        await p.waitForSelector('.photos');
+        if (!await p.isDisabled('#photo-valider') || await p.locator('.photos input[value=""]').count()) throw new Error('choix vide');
+        if (!await p.isDisabled('.photos input[value="commandant"]') || await p.locator('.photos input:enabled').count() !== 28) throw new Error('réservation');
+        const titres = await p.locator('.photos-titre').allTextContents();
+        if (titres.join() !== 'Rouge,Jaune,Vert,Bleu,Polyvalent,Gris,Commandant') throw new Error('ordre');
+        const images = p.locator('.photos img');
+        if (await images.count() !== 29) throw new Error('galerie incomplète');
+        await images.evaluateAll(l => Promise.all(l.map(i => i.decode())));
+        if (await p.evaluate(() => [document.documentElement, document.querySelector('#modal-b')].some(e => e.scrollWidth > e.clientWidth))) throw new Error('débordement ' + width);
+        await p.waitForSelector('#toast', { state: 'hidden' });
+        if (width !== 320) await p.screenshot({ path: path.join(CAPTURES, 'photos-' + width + '.png') });
+        await p.click('.photos input[value="luna"] + span');
+        await p.click('#modal-f button:last-child');
+        await p.waitForSelector('.cm-photo img[src$="luna.svg"]');
+        await p.click('.cm-photo');
+        await p.click('.photos input[value="nox"] + span');
+        await p.click('#modal-f button:last-child');
+        await p.waitForSelector('.cm-photo img[src$="nox.svg"]');
+      }
+      await p.setViewportSize(taille);
+    });
+    await etape('Photo Commandant accessible après nomination', async () => {
+      await p.evaluate(() => { window.FAUX_RPC.photo_commandant_autorisee = () => true; });
+      await p.click('.cm-photo');
+      await p.click('.photos input[value="commandant"] + span');
+      await p.click('#photo-valider');
+      await p.waitForSelector('.cm-photo img[src$="commandant.svg"]');
     });
     await etape('Mon compte : bouton « Se déconnecter » tout en bas, visible et rouge', async () => {
       const d = await p.evaluate(() => { const bt = document.querySelector('.cm-deco'), z = document.querySelector('#mon-dossier'); const cs = getComputedStyle(bt);
