@@ -4,7 +4,7 @@
    jamais les échanges avec Supabase ni les données.
    « no-cache » (13/12/2026) : le navigateur redemande toujours au site si le fichier a changé
    (sinon GitHub Pages laisse resservir l'ancienne copie pendant 10 minutes, même après réactualisation). */
-const VERSION = 'dfmm-admin-parametres-1';
+const VERSION = 'dfmm-admin-priorites-1';
 const FICHIERS = ['./', './index.html', './config.js', './js/regles.js', './js/recherche.js', './js/app.js', './manifest.webmanifest',
   './icons/icone-192.png', './icons/raccourci-192.png', './icons/badge-96.png',
   './icons/icone-192.png?v=2', './icons/demarrage-512.png', './icons/icone-maskable-512.png?v=3', './icons/apple-touch-icon.png?v=3',

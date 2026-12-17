@@ -279,7 +279,29 @@ input[type=radio]{accent-color:var(--green);width:18px;height:18px}
 .adm-fil{font-size:13px;color:var(--mute);margin:12px 0 16px}.adm-fil a{color:var(--mute)}.adm-fil span{color:var(--ink)}
 .adm-titre-sec{font-family:var(--text);font-style:normal;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--mute);margin:22px 0 8px}
 .adm-titre-sec.rouge,.rouge{color:var(--red-text)}
-.adm-rien{margin:0 0 8px}
+/* Tableau de bord uniquement : distinguer les actions des liens de consultation. */
+.adm-bord h2.adm-titre-sec{font-size:13px;letter-spacing:1.2px;line-height:1.4;margin:20px 0 10px}
+.adm-actions:has(.adm-liste) .adm-titre-sec{color:var(--red-text)}
+.adm-actions .adm-af,.adm-a-jour .adm-af{gap:10px;padding:11px 12px;border-radius:12px}
+.adm-bord .adm-af-t{overflow-wrap:anywhere;line-height:1.35}
+.adm-actions .adm-af{background:linear-gradient(110deg,var(--panel2),var(--panel));border-color:var(--line2)}
+.adm-actions .adm-ic{width:38px;height:38px;border-radius:10px;background:var(--redbg);color:var(--red-text)}
+.adm-actions .adm-n{
+  min-width:30px;padding:4px 7px;border-radius:9px;background:var(--red);color:var(--bg);
+  font:800 17px/1.3 var(--text);text-align:center;font-variant-numeric:tabular-nums
+}
+.adm-rien{margin:0;padding:12px 14px;border-radius:10px;background:var(--greenbg);color:var(--green)}
+.adm-a-jour .adm-liste{gap:0;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.adm-a-jour .adm-af{min-height:48px;padding-block:8px;border:0;background:transparent;color:var(--mute)}
+.adm-a-jour .adm-af+.adm-af{box-shadow:0 -1px var(--line)}
+.adm-a-jour .adm-ic{width:22px;height:22px;background:none;color:inherit}
+.adm-a-jour .adm-af-t b{font-size:14px;font-weight:600}
+.adm-a-jour .adm-n.zero{font:600 14px var(--text);color:var(--mute)}
+.adm-bord .adm-af:is(:hover,:focus-visible){background:var(--panel2);color:var(--ink);outline:2px solid var(--control);outline-offset:1px}
+@media(max-width:359px){
+  .adm-bord .adm-af{gap:7px;padding-inline:8px}
+  .adm-actions .adm-ic{width:30px;height:32px}
+}
 .adm-liste{display:grid;gap:8px}
 .adm-af{display:flex;align-items:center;gap:14px;padding:14px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none}
 .adm-af:hover{background:var(--panel2);color:var(--ink)}

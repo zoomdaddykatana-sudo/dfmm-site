@@ -14,9 +14,14 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex. Le tableau de bord sépare les tâches à traiter des rubriques à jour. <br>
+**À savoir pour Claude Code** — La présentation reprend les compteurs et l’ordre de priorité existants, les alertes restent en tête. <br>
+**À faire** — Vérifier le tableau de bord après publication. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex. Administration → Système → Paramètres présente chaque réglage en carte sur téléphone et en ligne sur ordinateur. <br>
 **À savoir pour Claude Code** — Les lignes tr restent en place pour la recherche, chaque libellé est lié à son champ. <br>
-**À faire** — Relire, tester et fusionner la branche codex/admin-reglages. <br>
+**À faire** — Aucune action, PR 183 fusionnée. <br>
 **Questions pour Katana** — Aucune.
 
 **Fait** — 17/12/2026, Codex. Bulles compactes aux couleurs des photos de profil dans les discussions. <br>
