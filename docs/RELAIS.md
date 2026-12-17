@@ -15,8 +15,8 @@ Modèle d'entrée :
 ```
 
 **Fait** — 17/12/2026, Katana accorde à Codex les mêmes droits de travail qu’à Claude Code, dans la limite des accès techniques disponibles. <br>
-**À savoir pour Claude Code** — Codex enchaîne le travail, les corrections, les tests et l’ouverture de la PR sans attendre de validation intermédiaire. <br>
-**À faire** — Consulter Katana pour toute décision à trancher, information indispensable manquante ou autorisation requise, et obtenir son accord avant toute fusion, opération destructive même automatisée ou modification de `AGENTS.md` ou `agent.md`. <br>
+**À savoir pour Claude Code** — Codex réalise les changements, ouvre ses PR et les fusionne lui-même après réussite des tests, sans demander l’accord de Katana. <br>
+**À faire** — Consulter Katana pour toute décision à trancher, information indispensable manquante ou autorisation requise, et obtenir son accord avant toute opération destructive même automatisée ou modification de `AGENTS.md` ou `agent.md`. <br>
 **Questions pour Katana** — Aucune.
 
 **Fait** — 17/12/2026, Codex, Administration → Matchs → Matchs, fiches par match avec effectifs, statut et motifs de blocage dépliables. <br>
