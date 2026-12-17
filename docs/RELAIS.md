@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex. Bulles compactes aux couleurs des photos de profil dans les discussions. <br>
+**À savoir pour Claude Code** — Le gabarit diMsg reprend GROUPES_PHOTOS et regroupe le nom, le badge et l’heure dans .di-auteur. <br>
+**À faire** — Relire, tester et fusionner, puis vérifier la version du cache à la reprise du briefing nº 175. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex. PR 177, galerie par couleur, remplacement sans retrait et Commandant réservé aux membres nommés. <br>
 **À savoir pour Claude Code** — Migrations 0050 et 0051 appliquées et testées dans Supabase, le retrait du rôle remplace Commandant par Polyvalent. <br>
 **À faire** — Relire les changements, tester et fusionner la PR. <br>

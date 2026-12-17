@@ -5538,8 +5538,12 @@ function diCitation(id) {
 }
 function diMsg(x) {
   const { ref, texte } = diContenu(x);
-  return '<div class="di-msg' + (x.moi ? ' moi' : '') + '" data-mid="' + x.id + '"><div class="di-qui">' + imageProfil(x.photo_profil, 28) + '<strong>' + esc(x.moi ? 'Toi' : x.nom) + '</strong>' + (x.katana ? ' ' + eqTag('Katana', 'g') : '')
-    + '<time>' + esc(diHeure(x.le)) + '</time><div class="di-actions">'
+  const groupe = GROUPES_PHOTOS.find(([, , codes]) => codes.includes(x.photo_profil));
+  const special = x.photo_profil === 'polyvalent' || x.photo_profil === 'commandant';
+  const teinte = groupe && x.photo_profil !== 'polyvalent' ? ' style="--profil:' + groupe[1] + '"' : '';
+  return '<div class="di-msg' + (x.moi ? ' moi' : '') + (special ? ' di-' + x.photo_profil : '') + '"' + teinte + ' data-mid="' + x.id + '">'
+    + '<div class="di-qui">' + imageProfil(x.photo_profil, 26) + '<div class="di-auteur"><strong>' + esc(x.moi ? 'Toi' : x.nom) + '</strong>' + (x.katana ? ' ' + eqTag('Katana') : '')
+    + '<time>' + esc(diHeure(x.le)) + '</time></div><div class="di-actions">'
     + (DI.fil.ecrire ? diBouton('repondre', 'Répondre', 'M10 5 3 12l7 7v-4q7 0 11 5-1-11-11-11z') : '')
     + diBouton('copier', 'Copier', 'M9 9h12v12H9z M15 6V3H3v12h3')
     + (x.supprimer ? diBouton('supprimer', 'Supprimer', 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7', ' data-id="' + x.id + '"' + (x.moi ? '' : ' data-autre="1"')) : '') + '</div></div>'
