@@ -723,6 +723,8 @@ function lierEvenements() {
 /* ---------------- Supabase (lot socle) ---------------- */
 const CFG = window.DFMM_CONFIG || null;
 // Lien de réinitialisation : lu AVANT que la bibliothèque n'efface l'adresse.
+// Bouton « Confirmer mon adresse » de l'e-mail (migration 0052) : lien lu puis retiré tout de suite de l'adresse.
+const LIEN_EMAIL = (() => { try { const q = new URLSearchParams(location.search), v = q.get('confirmer-email'); if (v === null) return null; q.delete('confirmer-email'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); return v; } catch (e) { return null; } })();
 const RETOUR_LIEN = (() => { const h = new URLSearchParams((location.hash || '').replace(/^#/, '')); return { recup: h.get('type') === 'recovery', erreur: h.get('error_code') || h.get('error') || '' }; })();
 // « Se souvenir de moi » (13/12/2026) : coché (par défaut), la connexion reste sur l'appareil
 // (localStorage, raccourci installé compris) jusqu'à « Se déconnecter » ; décoché (appareil partagé),
@@ -1083,7 +1085,7 @@ async function afficherCodeEmail(erreur) {
   if (e.confirme_le) { z.innerHTML = note('✓ Ton adresse e-mail est confirmée (' + dateLoc(e.confirme_le) + ').'); return; }
   const enCours = e.code_envoye && !e.expire && e.essais_restants > 0;
   z.innerHTML = '<div class="panel" style="margin:12px 0"><h3>Confirme ton adresse e-mail</h3>'
-    + '<p>' + (enCours ? 'Un code à 6 chiffres t’a été envoyé par e-mail (regarde aussi dans les spams). Tape-le ici :'
+    + '<p>' + (enCours ? 'Un e-mail t’a été envoyé (regarde aussi dans les spams et « Promotions »). Appuie sur le bouton « Confirmer mon adresse » de l’e-mail, ou tape ici le code à 6 chiffres qu’il contient :'
       : e.code_envoye && e.expire ? 'Ton code a expiré : demande un nouveau code.'
       : e.code_envoye ? 'Trop d’essais avec ce code : demande un nouveau code.'
       : 'Demande ton code : il arrive par e-mail.') + '</p>'
@@ -1119,7 +1121,7 @@ async function soumettreInscription(e) {
     oublierBrouillon('inscription');
     $('#ins-zone').innerHTML = note('Inscription envoyée. Katana vérifie chaque inscription à la main' + (delaiTraitement() ? ' : comptez ' + delaiTraitement() + ' après l’envoi de votre code Messenger' : '') + '. Vous pouvez déjà vous connecter avec votre e-mail et votre mot de passe pour suivre son état.')
       + (data.code_messenger ? blocCodeMessenger(data.code_messenger) : '')
-      + (data.code_email === 'envoye' ? note('Un code de confirmation a été envoyé à votre adresse e-mail (regardez aussi dans les spams). Connectez-vous, puis tapez-le dans « Mon compte ».')
+      + (data.code_email === 'envoye' ? note('Un e-mail de confirmation a été envoyé à votre adresse (regardez aussi dans les spams). Appuyez sur son bouton « Confirmer mon adresse ».')
         : data.code_email === 'echec' || data.code_email === 'limite' ? note('Le code de confirmation par e-mail n’a pas pu partir : vous pourrez le redemander dans « Mon compte ».', 'a') : '')
       + (data.ecart_pseudo ? note('Le pseudo lu sur votre profil de jeu est « ' + esc(data.pseudo_retenu) + ' » : c’est celui-ci qui est enregistré. Katana va vérifier.', 'a') : '')
       + '<a class="btn" href="#compte">Me connecter</a>';
@@ -1595,12 +1597,25 @@ ACTIONS['moi-code-email'] = async (el) => {
   afficherCodeEmail({ faux: 'Code incorrect. Vérifie le dernier e-mail reçu.', expire: 'Ce code a expiré : demande un nouveau code.',
     trop_essais: 'Trop d’essais : demande un nouveau code.', sans_code: 'Aucun code en cours : demande un nouveau code.' }[data] || 'Confirmation impossible pour le moment.');
 };
+async function confirmerEmailParLien(lien) {
+  const { data, error } = await SB.rpc('confirmer_email_lien', { p_lien: lien });
+  const r = error ? 'erreur' : data;
+  const textes = {
+    ok: ['Adresse confirmée ✓', 'Merci ! Ton adresse e-mail est confirmée. Ton inscription reste vérifiée par Katana : si ce n’est pas déjà fait, envoie aussi ton code Messenger (UV-…) à la page DFMM.'],
+    expire: ['Lien expiré', 'Ce lien n’est plus valable. Connecte-toi, ouvre « Mon compte » et appuie sur « Renvoyer le code » : un nouvel e-mail arrive avec un nouveau bouton.'],
+    inconnu: ['Lien déjà utilisé ou remplacé', 'Ce lien ne marche plus : soit ton adresse est déjà confirmée, soit un e-mail plus récent l’a remplacé (utilise le dernier reçu). Tu peux vérifier dans « Mon compte ».'],
+    erreur: ['Confirmation impossible', 'La confirmation n’a pas pu se faire pour le moment. Réessaie dans quelques minutes en rouvrant le lien de l’e-mail.']
+  };
+  const [t, m] = textes[r] || textes.erreur;
+  modal(t, '<p>' + esc(m) + '</p>', [{ label: 'Fermer' }]);
+  if (r === 'ok' && $('#cm-code-email')) afficherCodeEmail();
+}
 ACTIONS['moi-code-email-renvoi'] = async (el) => {
   if (!SB) return;
   if (el) el.disabled = true;
   const { data, error } = await SB.functions.invoke('code-email', { body: {} });
   if (error || !data || !data.ok) { afficherCodeEmail(await erreurFonction(data, error, 'L’e-mail n’a pas pu partir. Réessaie dans quelques minutes.')); return; }
-  toast(data.deja ? 'Ton adresse e-mail est déjà confirmée.' : 'Code envoyé : regarde ta boîte e-mail (et les spams).');
+  toast(data.deja ? 'Ton adresse e-mail est déjà confirmée.' : 'E-mail envoyé : regarde ta boîte (et les spams), puis appuie sur « Confirmer mon adresse ».');
   afficherCodeEmail();
 };
 ACTIONS['dem-effacer'] = b => effacerDemande(b);
@@ -4222,6 +4237,7 @@ async function demarrer() {
     PRET = true;
     if (RECUP || RETOUR_LIEN.erreur) location.hash = '#compte';
     await majSession(data.session);
+    if (LIEN_EMAIL !== null) confirmerEmailParLien(LIEN_EMAIL);
   } else PRET = true;
   rendreBandeau();
   router();

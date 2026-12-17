@@ -247,7 +247,7 @@ async function envoyerCodeEmail(sb: ReturnType<typeof createClient>, userId: str
   try {
     const rep = await fetch(adresse, {
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctrl.signal, redirect: 'follow',
-      body: JSON.stringify({ secret, a: r.email, nom: r.nom_gamer, code: r.code, heures: r.validite_h }),
+      body: JSON.stringify({ secret, a: r.email, nom: r.nom_gamer, code: r.code, lien: r.lien, heures: r.validite_h }),
     });
     const j = await rep.json().catch(() => null);
     if (j && j.ok === true) return 'envoye';

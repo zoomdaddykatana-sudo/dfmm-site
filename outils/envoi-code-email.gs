@@ -5,7 +5,7 @@
    Guide pas à pas : outils/envoi-code-email.md.
 
    Fonctionnement : les fonctions Supabase « inscription » et « code-email » appellent ce script (application Web)
-   avec le mot de passe partagé, l'adresse du joueur, son nom de gamer et le code. Le script écrit lui-même le message :
+   avec le mot de passe partagé, l'adresse du joueur, son nom de gamer, le code et le lien du bouton (migration 0052). Le script écrit lui-même le message :
    il ne peut envoyer QUE ce message de code, jamais un autre texte. Aucune adresse ni aucun code n'est gardé ici.
 
    Fonctions à lancer à la main (bouton « Exécuter ») :
@@ -14,20 +14,48 @@
      2. essai : envoie un faux code à votre propre adresse (et fait accepter l'autorisation d'envoyer des e-mails). */
 
 var EXPEDITEUR = 'DFMM Community';
-var SITE = 'https://zoomdaddykatana-sudo.github.io/dfmm-site/#compte';
+var SITE = 'https://zoomdaddykatana-sudo.github.io/dfmm-site/';
 
+// Bouton « Confirmer mon adresse » (migration 0052, demande de Katana du 17/12/2026) : un clic confirme l'adresse,
+// sans se connecter. Le code à 6 chiffres reste écrit en dessous, en secours (à taper dans « Mon compte »).
 function sujet() {
-  return 'DFMM Community — ton code de confirmation';
+  return 'DFMM Community — confirme ton adresse e-mail';
 }
 
-function message(nom, code, heures) {
+function adresseLien(lien) {
+  return lien ? SITE + '?confirmer-email=' + lien : '';
+}
+
+function message(nom, code, heures, lien) {
+  var url = adresseLien(lien);
   return 'Bonjour ' + nom + ',\n\n'
-    + 'Voici ton code pour confirmer ton adresse e-mail sur DFMM Community : ' + code + '\n\n'
-    + 'Tape-le dans le site, page « Mon compte » : ' + SITE + '\n'
-    + 'Il est valable ' + heures + ' heures.\n\n'
+    + (url ? 'Pour confirmer ton adresse e-mail sur DFMM Community, ouvre ce lien :\n' + url + '\n\n'
+           + 'Si le lien ne marche pas, tape ce code dans le site, page « Mon compte » : ' + code + '\n'
+           : 'Voici ton code pour confirmer ton adresse e-mail sur DFMM Community : ' + code + '\n\n'
+           + 'Tape-le dans le site, page « Mon compte » : ' + SITE + '#compte\n')
+    + 'Valable ' + heures + ' heures.\n\n'
     + 'Ton inscription reste vérifiée par Katana : n\'oublie pas d\'envoyer aussi ton code Messenger (UV-…) à la page DFMM.\n\n'
     + 'Si tu ne t\'es pas inscrit sur DFMM Community, ne fais rien : ce message peut être ignoré.\n\n'
     + 'Katana — DFMM Community';
+}
+
+function echapper(t) {
+  return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function messageHtml(nom, code, heures, lien) {
+  var url = adresseLien(lien);
+  if (!url) return null;
+  return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111;max-width:520px">'
+    + '<p>Bonjour ' + echapper(nom) + ',</p>'
+    + '<p>Pour finir ton inscription sur <b>DFMM Community</b>, confirme ton adresse e-mail :</p>'
+    + '<p style="margin:24px 0"><a href="' + echapper(url) + '" style="background:#E53935;color:#fff;text-decoration:none;'
+    + 'font-weight:bold;padding:14px 26px;border-radius:8px;display:inline-block">Confirmer mon adresse</a></p>'
+    + '<p style="color:#555;font-size:13px">Le bouton est valable ' + heures + ' heures. S\'il ne marche pas, tape ce code dans le site, '
+    + 'page « Mon compte » : <b style="letter-spacing:2px">' + code + '</b></p>'
+    + '<p>Ton inscription reste vérifiée par Katana : n\'oublie pas d\'envoyer aussi ton code Messenger (UV-…) à la page DFMM.</p>'
+    + '<p style="color:#555;font-size:13px">Si tu ne t\'es pas inscrit sur DFMM Community, ne fais rien : ce message peut être ignoré.</p>'
+    + '<p>Katana — DFMM Community</p></div>';
 }
 
 function reponse(objet) {
@@ -52,10 +80,15 @@ function doPost(e) {
     var nom = String(d.nom || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 100) || 'joueur';
     var code = String(d.code || '');
     var heures = Math.max(1, Math.min(720, parseInt(d.heures, 10) || 24));
+    var lien = String(d.lien || '');
+    if (lien && !/^[0-9a-f]{64}$/.test(lien)) return reponse({ erreur: 'lien' });
     if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(a) || a.length > 200) return reponse({ erreur: 'adresse' });
     if (!/^\d{6}$/.test(code)) return reponse({ erreur: 'code' });
     if (MailApp.getRemainingDailyQuota() < 1) return reponse({ erreur: 'quota' });
-    MailApp.sendEmail({ to: a, subject: sujet(), body: message(nom, code, heures), name: EXPEDITEUR });
+    var envoi = { to: a, subject: sujet(), body: message(nom, code, heures, lien), name: EXPEDITEUR };
+    var html = messageHtml(nom, code, heures, lien);
+    if (html) envoi.htmlBody = html;
+    MailApp.sendEmail(envoi);
     return reponse({ ok: true });
   } catch (err) {
     return reponse({ erreur: 'envoi' });
@@ -76,6 +109,8 @@ function creerMotDePasse() {
 // 2. Essai : un faux code arrive dans votre propre boîte.
 function essai() {
   var moi = Session.getEffectiveUser().getEmail();
-  MailApp.sendEmail({ to: moi, subject: sujet() + ' (essai)', body: message('Katana', '123456', 24), name: EXPEDITEUR });
+  var faux = '0'.repeat(64); // faux lien : le bouton s'affiche, mais le site répondra « lien inconnu »
+  MailApp.sendEmail({ to: moi, subject: sujet() + ' (essai)', body: message('Katana', '123456', 24, faux),
+                      htmlBody: messageHtml('Katana', '123456', 24, faux), name: EXPEDITEUR });
   Logger.log('Essai envoyé. E-mails encore permis aujourd\'hui : ' + MailApp.getRemainingDailyQuota());
 }
