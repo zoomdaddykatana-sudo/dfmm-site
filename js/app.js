@@ -4756,18 +4756,76 @@ function eqVueDemandes() {
     + (adm ? '<p class="mute small">Accepter ouvre « Ajouter un joueur » : la fiche est créée à partir de l’UID de son compte (pseudo lu chez volsever). Demandes par Messenger : utilise directement « Ajouter un joueur ».</p>' : '')
     + '<p class="mute small">Les demandes sont supprimées 6 mois après la décision.</p>';
 }
+// Recherche d'un membre inscrit (Katana seul) : pseudo du jeu, nom sur le site ou matricule.
+// Sert à « Ajouter un joueur » (UID et pseudo repris de son compte de jeu) et à « Nommer un commandant ».
+const EQ_MB_STATUT = { en_attente: 'inscription en attente', refuse: 'inscription refusée', retire: 'retiré', exclu: 'exclu' };
+function eqChargerMembres() {
+  if (EQ.mbr || EQ.mbrProm || !SB) return;
+  EQ.mbrProm = SB.from('membres').select('id, matricule, nom_gamer, statut, comptes_jeu(uid, pseudo, statut)').not('matricule', 'is', null).order('matricule').then(({ data, error }) => {
+    EQ.mbrProm = null; EQ.mbrErr = error ? error.message : '';
+    EQ.mbr = (data || []).map(m => {
+      const c = (m.comptes_jeu || []).find(x => x.statut === 'actif') || (m.comptes_jeu || []).find(x => x.statut !== 'remplace') || null;
+      return { id: m.id, mat: m.matricule, nom: m.nom_gamer || '', statut: m.statut, pseudo: c ? c.pseudo : '', uid: c ? c.uid : '' };
+    });
+    eqMbMaj();
+  });
+}
+function eqMbTrouver(q) {
+  const t = sansAccent(q).trim(); if (!t) return [];
+  const chiffres = (t.match(/^(?:dfmm\s*-?\s*)?(\d+)$/) || [])[1];
+  const l = (EQ.mbr || []).filter(m => chiffres ? String(m.mat).indexOf(chiffres) === 0 || sansAccent(m.pseudo).indexOf(t) >= 0
+    : sansAccent(m.pseudo).indexOf(t) >= 0 || sansAccent(m.nom).indexOf(t) >= 0);
+  const rang = m => chiffres ? (String(m.mat) === chiffres ? 0 : 1) : (sansAccent(m.pseudo).indexOf(t) === 0 ? 0 : sansAccent(m.pseudo).indexOf(t) >= 0 ? 1 : 2);
+  return l.sort((a, b) => rang(a) - rang(b) || a.mat - b.mat);
+}
+// Repère dans la liste : déjà dans l'équipe (ajout) ou déjà commandant (commandants).
+function eqMbDeja(m, mode) {
+  if (mode === 'cmd') return ((EQ.adm && EQ.adm.commandants) || []).some(c => String(c.membre_id) === String(m.id)) ? 'déjà commandant' : '';
+  const j = ((EQ.adm && EQ.adm.joueurs) || []).find(x => String(x.membre_id) === String(m.id) || (m.uid && x.uid === m.uid));
+  return j && !(eqJoueur(j.id) || {}).ancien ? 'déjà dans l’équipe' : '';
+}
+const eqMbSurligne = (txt, q) => {
+  const t = sansAccent(q).trim(), i = t ? sansAccent(txt).indexOf(t) : -1;
+  return i < 0 ? esc(txt) : esc(txt.slice(0, i)) + '<mark>' + esc(txt.slice(i, i + t.length)) + '</mark>' + esc(txt.slice(i + t.length));
+};
+function eqMbResultats(mode) {
+  const q = EQ.mbQ || '';
+  if (!q.trim()) return '<p class="mute small" style="margin:4px 0 0">Tape une lettre du pseudo (exemple : H) ou un matricule (exemple : 12).</p>';
+  if (!EQ.mbr) return '<p class="mute small attente" role="status" style="margin:4px 0 0"><span>Chargement des membres…</span></p>';
+  if (EQ.mbrErr) return note('Lecture des membres impossible : ' + esc(EQ.mbrErr), 'r');
+  const l = eqMbTrouver(q), max = 8;
+  if (!l.length) return '<p class="mute small" style="margin:4px 0 0">Aucun membre inscrit ne correspond.' + (mode === 'ajout' ? ' Pas inscrit sur le site ? Utilise son UID plus bas.' : '') + '</p>';
+  return '<div class="eq-mb-liste">' + l.slice(0, max).map(m => {
+    const deja = eqMbDeja(m, mode), st = m.statut !== 'actif' ? EQ_MB_STATUT[m.statut] || m.statut : '';
+    const autre = m.nom && sansAccent(m.nom) !== sansAccent(m.pseudo) ? ' · ' + eqMbSurligne(m.nom, q) : '';
+    return '<button type="button" class="eq-mb" data-act="eq-mb-choisir" data-mode="' + mode + '" data-id="' + m.id + '"' + (deja ? ' disabled' : '') + '>'
+      + '<span><b>' + (m.pseudo ? eqMbSurligne(m.pseudo, q) : '<span class="mute">sans compte de jeu</span>') + '</b><span class="mute small">' + autre + ' · DFMM-' + esc(m.mat) + '</span></span>'
+      + (deja ? eqTag(deja, 'g') : st ? eqTag(st) : '') + '</button>';
+  }).join('') + '</div>' + (l.length > max ? '<p class="mute small" style="margin:4px 0 0">' + (l.length - max) + ' autre(s) : tape quelques lettres de plus.</p>' : '');
+}
+function eqMbMaj() { const z = $('#eq-mb-res'); if (z) z.innerHTML = eqMbResultats(z.dataset.mode); }
+function eqMbChamp(mode, lab) {
+  eqChargerMembres();
+  return '<label class="lab" for="eq-mb-q">' + esc(lab) + '</label><input id="eq-mb-q" type="search" autocomplete="off" value="' + esc(EQ.mbQ || '') + '" placeholder="Pseudo ou matricule…">'
+    + '<div id="eq-mb-res" data-mode="' + mode + '" aria-live="polite">' + eqMbResultats(mode) + '</div>';
+}
 function eqVueAjout(dem) {
   if (!eqAdmin()) return note('Réservé à Katana.', 'a');
-  if (!EQ.ajout || EQ.ajout.dem !== dem) EQ.ajout = { dem, uid: '', pseudo: '', cats: [], err: '' };
-  const A = EQ.ajout, v = EQ.adm && EQ.adm.volsever;
-  return '<div class="eq-tete">' + eqTag('Katana seul', 'r') + '<h1 class="eq-h1">Ajouter un joueur</h1><p class="mute">Tape son UID : le site lit son pseudo chez volsever. Inscription sur le site facultative.' + (dem ? ' Demande pour rejoindre n° ' + esc(dem) + ' : UID de son compte.' : '') + '</p></div>'
-    + '<label class="lab" for="eq-uid">UID du joueur</label><input id="eq-uid" type="text" inputmode="numeric" autocomplete="off" value="' + esc(A.uid) + '" placeholder="UID (chiffres)">'
-    + '<button class="btn" type="button" data-act="eq-lire-uid">Lire le pseudo (volsever)</button>'
+  if (!EQ.ajout || EQ.ajout.dem !== dem) { EQ.ajout = { dem, uid: '', pseudo: '', cats: [], err: '', membre: null }; EQ.mbQ = ''; }
+  const A = EQ.ajout, v = EQ.adm && EQ.adm.volsever, mb = A.membre;
+  return '<div class="eq-tete">' + eqTag('Katana seul', 'r') + '<h1 class="eq-h1">Ajouter un joueur</h1><p class="mute">Joueur inscrit sur le site : cherche-le par son pseudo ou son matricule et touche son nom. Pas inscrit : tape son UID, le site lit son pseudo chez volsever.' + (dem ? ' Demande pour rejoindre n° ' + esc(dem) + ' : UID de son compte.' : '') + '</p></div>'
+    + (mb ? '' : '<div class="eq-carte">' + eqLbl('Inscrit sur le site') + eqMbChamp('ajout', 'Pseudo ou matricule du joueur') + '</div>'
+      + '<div class="eq-carte">' + eqLbl('Pas inscrit sur le site')
+      + '<label class="lab" for="eq-uid">UID du joueur</label><input id="eq-uid" type="text" inputmode="numeric" autocomplete="off" value="' + esc(A.uid) + '" placeholder="UID (chiffres)">'
+      + '<button class="btn" type="button" data-act="eq-lire-uid">Lire le pseudo (volsever)</button></div>')
     + (A.err ? '<p class="err" role="alert">' + esc(A.err) + '</p>' : '')
-    + (A.pseudo ? '<div class="eq-carte vert">' + eqLbl('Pseudo trouvé', 'g') + '<p class="eq-adv" style="font-size:24px">' + esc(A.pseudo) + '</p><p class="mute small" style="margin:0">Lu chez volsever à l’instant.</p></div>'
+    + (A.pseudo ? '<div class="eq-carte vert">' + eqLbl(mb ? 'Membre choisi' : 'Pseudo trouvé', 'g') + '<p class="eq-adv" style="font-size:24px">' + esc(A.pseudo) + '</p>'
+        + (mb ? '<p class="mute small" style="margin:0">DFMM-' + esc(mb.mat) + ' · pseudo de son compte sur le site (vérifié chez volsever à l’inscription) · <span class="eq-tag r">Katana seul</span> UID : <b>' + esc(A.uid) + '</b></p>'
+          + '<button class="btn-contour sm" type="button" data-act="eq-mb-changer" style="margin-top:8px">Choisir un autre joueur</button>'
+          : '<p class="mute small" style="margin:0">Lu chez volsever à l’instant.</p>') + '</div>'
       + eqLbl('Catégories') + '<div class="eq-chips">' + EQ_CATS.map(c => '<button type="button" class="eq-chip' + (A.cats.indexOf(c) >= 0 ? ' on' : '') + '" data-act="eq-ajout-cat" data-c="' + esc(c) + '" aria-pressed="' + (A.cats.indexOf(c) >= 0) + '">' + esc(c) + '</button>').join('') + '</div>'
       + '<button class="btn" type="button" data-act="eq-ajouter">Ajouter à l’équipe</button>' : '')
-    + '<p class="mute small">Demandes volsever sur les dernières 24 heures : ' + esc(String(v ? v.jour : '—')) + ' sur ' + esc(String(v ? v.max_jour : 45)) + '. Pour environ 46 joueurs, la première saisie se fait sur 2 jours. Un ancien joueur qui revient : tape son UID, sa fiche est reprise.</p>';
+    + '<p class="mute small">Demandes volsever sur les dernières 24 heures : ' + esc(String(v ? v.jour : '—')) + ' sur ' + esc(String(v ? v.max_jour : 45)) + '. Choisir un membre inscrit n’utilise aucune demande volsever. Un ancien joueur qui revient : cherche-le ou tape son UID, sa fiche est reprise.</p>';
 }
 async function eqPrefillDemande(dem) {
   if (!EQ.ajout || EQ.ajout.dem !== dem || EQ.ajout.uid) return;
@@ -4810,8 +4868,11 @@ function eqVueCommandants() {
   return '<div class="eq-tete">' + eqTag('Katana seul', 'r') + '<h1 class="eq-h1">Commandants</h1><p class="mute">Tu nommes les commandants (contact dans le jeu ou en privé). Ils voient les demandes pour rejoindre et proposent des compositions. Ce sont des membres du site.</p></div>'
     + '<div class="eq-carte">' + (l.length ? l.map(c => '<div class="eq-ligne eq-li"><span><b>' + esc(c.nom_gamer) + '</b><span class="mute small"> · DFMM-' + esc(c.matricule) + (c.statut !== 'actif' ? ' · pas actif (sans accès)' : '') + '</span></span><button class="btn-contour sm" type="button" data-act="eq-retirer-cmd" data-id="' + c.membre_id + '">Retirer</button></div>').join('')
       : '<p class="mute" style="margin:0">Aucun commandant pour le moment : tu es le seul.</p>') + '</div>'
-    + '<label class="lab" for="eq-mat">Nommer un commandant : matricule du membre (le nombre après DFMM-)</label><input id="eq-mat" type="number" inputmode="numeric" min="1" placeholder="Exemple : 12">'
-    + '<button class="btn" type="button" data-act="eq-nommer-cmd">Nommer commandant</button><p class="mute small">Le membre est prévenu par une notification.</p>';
+    + '<div class="eq-carte">' + eqLbl('Nommer un commandant') + (EQ.cmdChoix
+      ? '<p style="margin:0"><b>' + esc(EQ.cmdChoix.pseudo || EQ.cmdChoix.nom) + '</b><span class="mute small"> · DFMM-' + esc(EQ.cmdChoix.mat) + (EQ.cmdChoix.statut !== 'actif' ? ' · pas actif (sans accès tant qu’il n’est pas actif)' : '') + '</span></p>'
+        + '<div class="eq-2btn"><button class="btn" type="button" data-act="eq-nommer-cmd">Nommer commandant</button><button class="btn-contour" type="button" data-act="eq-mb-changer">Choisir un autre membre</button></div>'
+      : eqMbChamp('cmd', 'Pseudo ou matricule du membre')) + '</div>'
+    + '<p class="mute small">Le membre est prévenu par une notification.</p>';
 }
 
 // ---- Actions ----
@@ -4861,7 +4922,7 @@ ACTIONS['eq-refuser-dem'] = b => {
 };
 ACTIONS['eq-lire-uid'] = async b => {
   const A = EQ.ajout; if (!A) return;
-  A.uid = (($('#eq-uid') || {}).value || '').replace(/\s/g, ''); A.err = ''; A.pseudo = '';
+  A.uid = (($('#eq-uid') || {}).value || '').replace(/\s/g, ''); A.err = ''; A.pseudo = ''; A.membre = null;
   if (!/^\d{5,25}$/.test(A.uid)) { A.err = 'UID invalide : il ne contient que des chiffres (de 5 à 25).'; rendreEquipe(); return; }
   b.disabled = true; b.textContent = 'Lecture chez volsever…';
   try {
@@ -4911,9 +4972,24 @@ ACTIONS['eq-enregistrer-match'] = async b => {
   b.disabled = false;
   if (id) { location.hash = '#equipe-match-' + id; eqRecharger(); }
 };
-ACTIONS['eq-nommer-cmd'] = async () => {
-  const n = Number(v('eq-mat')); if (!n) { toast('Indique le matricule (le nombre après DFMM-).', true); return; }
-  if (await eqAgir(() => eqRpc('equipe_nommer_commandant', { p_matricule: n }), 'Commandant nommé et prévenu.')) eqRecharger();
+ACTIONS['eq-nommer-cmd'] = async b => {
+  const c = EQ.cmdChoix; if (!c) { toast('Cherche d’abord le membre par son pseudo ou son matricule.', true); return; }
+  b.disabled = true;
+  const ok = await eqAgir(() => eqRpc('equipe_nommer_commandant', { p_matricule: Number(c.mat) }), 'Commandant nommé et prévenu.');
+  b.disabled = false;
+  if (ok) { EQ.cmdChoix = null; EQ.mbQ = ''; eqRecharger(); }
+};
+ACTIONS['eq-mb-choisir'] = b => {
+  const m = (EQ.mbr || []).find(x => String(x.id) === b.dataset.id); if (!m) return;
+  if (b.dataset.mode === 'cmd') { EQ.cmdChoix = m; rendreEquipe(); return; }
+  const A = EQ.ajout; if (!A) return;
+  if (!m.uid) { A.err = (m.pseudo || m.nom) + ' n’a pas de compte de jeu sur le site : tape son UID.'; rendreEquipe(); return; }
+  A.membre = m; A.uid = m.uid; A.pseudo = m.pseudo; A.err = ''; rendreEquipe();
+};
+ACTIONS['eq-mb-changer'] = () => {
+  EQ.cmdChoix = null; EQ.mbQ = '';
+  if (EQ.ajout && EQ.ajout.membre) Object.assign(EQ.ajout, { membre: null, uid: '', pseudo: '', err: '' });
+  rendreEquipe(); const q = $('#eq-mb-q'); if (q) q.focus();
 };
 ACTIONS['eq-retirer-cmd'] = b => {
   modal('Retirer le rôle de commandant', '<p>Le membre ne verra plus les demandes ni les propositions.</p>', [{ label: 'Annuler', cls: 'ghost' }, { label: 'Retirer', cls: 'danger', onClick: async () => { const ok = await eqAgir(() => eqRpc('equipe_retirer_commandant', { p_membre: Number(b.dataset.id) }), 'Rôle retiré.'); if (ok) eqRecharger(); return ok; } }]);
@@ -4935,6 +5011,7 @@ ACTIONS['eq-supprimer-joueur'] = b => {
 document.addEventListener('input', e => {
   if (e.target.id === 'eq-q') { EQ.q = e.target.value; const z = $('#eq-liste'); if (z) z.innerHTML = eqListeHtml(); const n = $('#eq-nb'); if (n) n.textContent = n.textContent.replace(/· \d+ joueurs/, '· ' + eqListeFiltree().length + ' joueurs'); }
   if (e.target.id === 'eq-com' && EQ.sel) EQ.sel.com = e.target.value;
+  if (e.target.id === 'eq-mb-q') { EQ.mbQ = e.target.value; eqMbMaj(); }
 });
 
 /* ----- Agenda et événements des activités (DFMM Community, étape 3, migration 0035) -----
