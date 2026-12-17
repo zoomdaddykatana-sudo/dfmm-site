@@ -9,8 +9,8 @@ Katana n’a pas d’ordinateur. Donner une seule action à la fois, en françai
 Google a confirmé par e-mail la validation de la propriété. Conserver le fichier HTML de validation. Le tableau de bord demandait une connexion pendant l’audit. La soumission et la lecture du sitemap, l’indexation, les clics et les positions restent inconnus.
 
 1. Sur le téléphone, ouvrir [Search Console](https://search.google.com/search-console/) avec le compte qui a validé le site et choisir la propriété `https://zoomdaddykatana-sudo.github.io/dfmm-site/`.
-2. Dans ☰ → Sitemaps, chercher `sitemap.xml`. S’il manque, le soumettre une fois. Vérifier le statut, la dernière lecture et le nombre de pages découvertes (trois attendues après actualisation).
-3. Dans Inspection de l’URL, vérifier séparément les trois adresses ci-dessous. Pour une page absente de Google, tester l’URL publiée, puis demander l’indexation si le test est favorable. Sinon, relever le motif.
+2. Dans ☰ → Sitemaps, chercher `sitemap.xml`. S’il manque, le soumettre une fois. Vérifier le statut, la dernière lecture et le nombre de pages découvertes (quatre attendues après actualisation).
+3. Dans Inspection de l’URL, vérifier séparément les quatre adresses du sitemap. Pour une page absente de Google, tester l’URL publiée, puis demander l’indexation si le test est favorable. Sinon, relever le motif.
 4. Si une aide est nécessaire, demander uniquement le statut affiché ou une capture recadrée sans information personnelle. Poursuivre le travail public sans attendre la connexion.
 
 ## Contrôles après la [PR n° 218](https://github.com/zoomdaddykatana-sudo/dfmm-site/pull/218)
@@ -34,9 +34,9 @@ Les classements Google à Madagascar et les volumes de recherche n’ont pas pu 
 - Le [site de l’éditeur](https://www.playdeltaforce.com/fr/) présente le jeu et son téléchargement. Privilégier les besoins locaux des joueurs.
 - La [Malagasy Esports Federation](https://iesf.org/members/MAD) est un repère institutionnel. Aucun lien officiel avec DFMM établi par l’audit.
 
-Priorités proposées, sans publication à ce stade :
+Suivi des priorités :
 
-1. Créer une page publique stable pour les matchs et tournois, car l’agenda et les classements utilisent des fragments #. Protéger les données des membres.
+1. [Matchs et tournois](https://zoomdaddykatana-sudo.github.io/dfmm-site/matchs-tournois.html) — quatrième page du sitemap, avec accès aux filtres de l’agenda. Les dates exactes et cartes de la ligue restent réservées aux membres approuvés.
 2. Ajouter des données structurées, absentes lors de l’audit. Réserver Event aux événements publics ayant chacun une adresse et des dates fiables.
 3. Mesurer la vitesse sur mobile et tester le chargement différé des fonctions réservées aux membres. Transferts observés : HTML 52 ko, script principal 202 ko, logo 81 ko. Les performances réelles des joueurs restent à mesurer.
 4. Enrichir les guides selon les recherches réelles et rechercher des liens depuis les communautés locales, sans prise de contact sans accord.
