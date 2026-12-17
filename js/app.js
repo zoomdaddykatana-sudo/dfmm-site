@@ -949,7 +949,18 @@ async function chargerHistorique() {
 /* ----- Administration : accès des joueurs ----- */
 TAB.acces = {
   charger: () => chargerVolsever(),
-  shell: () => '<div class="panel" id="vs-panneau"><h3>Appels à volsever</h3><p class="mute small attente" role="status"><span>Chargement…</span></p></div><div class="panel"><h3>Lien de réinitialisation du mot de passe</h3><p class="mute small">Aucun e-mail n’est envoyé. Copiez le lien et envoyez-le au joueur en privé sur Messenger. Il ne sert qu’une fois et expire vite (1 heure par défaut).</p><label class="lab" for="l-email">E-mail du compte du joueur</label><input type="email" id="l-email" autocomplete="off"><div class="row-btns"><button class="btn" type="button" data-act="lien-creer">Créer le lien</button></div><div id="l-sortie"></div></div>',
+  shell: () => `<div class="adm-acces">
+    <section class="panel acces-mdp">
+      <h3>Mot de passe oublié</h3>
+      <p class="small mute" id="l-aide">Aucun e-mail n’est envoyé. Transmettez le lien au joueur en privé sur Messenger.</p>
+      <label class="lab" for="l-email">E-mail du compte du joueur</label>
+      <input type="email" id="l-email" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="l-aide">
+      <button class="btn" type="button" data-act="lien-creer">Créer le lien</button>
+      <p class="small mute">Usage unique · Valable 1 heure par défaut</p>
+      <div id="l-sortie" aria-live="polite"></div>
+    </section>
+    <section class="panel" id="vs-panneau"><h3>Appels à volsever</h3><p class="mute small attente" role="status"><span>Chargement…</span></p></section>
+  </div>`,
   body: () => ''
 };
 async function creerLien(b) {
@@ -1751,9 +1762,13 @@ async function chargerVolsever() {
   const maxJ = Number(PARAM.volsever_max_jour), maxM = Number(PARAM.volsever_max_minute), pct = Number(PARAM.volsever_alerte_pct);
   const alerte = maxJ > 0 && (j.count || 0) >= maxJ * pct / 100;
   const nomR = { trouve: 'pseudo trouvé', introuvable: 'UID introuvable', erreur: 'erreur', delai: 'sans réponse', quota: 'limite atteinte (pas d’appel)' };
-  z.innerHTML = '<h3>Appels à volsever</h3><dl class="kv"><dt>Sur 24 heures</dt><dd><b>' + (j.count || 0) + '</b> sur ' + maxJ + '</dd><dt>Dernière minute</dt><dd>' + (mn.count || 0) + ' sur ' + maxM + '</dd></dl>'
-    + (alerte ? note('Attention : ' + pct + ' % de la limite de 24 heures est atteinte. Au-delà, les déclarations de pseudo passent en validation manuelle.', 'r') : '')
-    + ((der.data || []).length ? '<p class="mute small">Derniers appels : ' + der.data.map(x => dateLoc(x.cree_le) + ' (' + (nomR[x.resultat] || x.resultat) + ')').join(' ; ') + '</p>' : '<p class="mute small">Aucun appel pour l’instant.</p>');
+  z.innerHTML = '<h3>Appels à volsever</h3><p class="small mute">Vérification des UID et des pseudos</p>'
+    + '<dl class="acces-quotas"><div><dt>Sur 24 h</dt><dd><b>' + (j.count || 0) + '</b> sur ' + maxJ + '</dd></div>'
+    + '<div><dt>Sur 1 min</dt><dd><b>' + (mn.count || 0) + '</b> sur ' + maxM + '</dd></div></dl>'
+    + (alerte ? note('Seuil de ' + pct + ' % atteint sur 24 h. Une fois la limite atteinte, les déclarations de pseudo passent en validation manuelle.', 'r') : '')
+    + ((der.data || []).length ? '<h4>Derniers appels</h4><ul class="acces-appels">'
+      + der.data.map(x => '<li><span class="mute">' + dateLoc(x.cree_le) + '</span><span>' + esc(nomR[x.resultat] || x.resultat) + '</span></li>').join('')
+      + '</ul>' : '<p class="mute small">Aucun appel pour l’instant.</p>');
 }
 ACTIONS['moi-pseudo'] = () => moiPseudo();
 ACTIONS['moi-effacement'] = () => moiEffacement();
