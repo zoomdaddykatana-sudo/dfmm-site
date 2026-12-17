@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex a préparé un plan de référencement naturel sur 90 jours pour aider les joueurs à trouver DFMM sur Google en cherchant « Delta Force Mobile Madagascar ». <br>
+**À savoir pour Claude Code** — Budget strict de 0 € avec l’hébergement actuel et des outils gratuits, sans modification du site à ce stade. <br>
+**À faire** — Vérifier l’indexation de l’accueil dans Google Search Console, puis créer les pages publiques LEAGUE UV et « Rejoindre DFMM », soumettre sitemap.xml et suivre les impressions et clics à J1, J30, J60 et J90. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex, remplacement du nom de l’administrateur par « L’administration » dans les écrans et les rappels du calendrier. <br>
 **À savoir pour Claude Code** — Les libellés du serveur sont adaptés à l’affichage, les identifiants et les règles de calcul sont conservés. <br>
 **À faire** — Relire, tester et fusionner. <br>
