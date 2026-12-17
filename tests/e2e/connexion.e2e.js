@@ -147,6 +147,41 @@ srv.listen(PORT, async () => {
       await p.reload(); await p.waitForSelector('.cm-deco');
       const p2 = await page(c); await p2.goto(URL0 + '#compte'); await p2.waitForSelector('.cm-deco'); await p2.close();
     });
+    await etape('Clans : demande, gestion, motif obligatoire et largeur', async () => {
+      await p.goto(URL0 + '#compte');
+      await p.evaluate(() => {
+        const clan = { id: 1, nom: 'Escouade test', chef: 'Chef fictif', joueurs: [] };
+        window.FAUX_RPC = { mes_clans: () => [clan] };
+        window.FAUX_RPC.gerer_clan = a => { if (a.p_action === 'demander') clan.etat = 'demande'; };
+      });
+      await p.click('a[href="#compte-clans"]');
+      await p.click('[data-action="demander"]');
+      await p.click('#modal-f button:last-child');
+      await p.waitForSelector('[data-action="annuler"]');
+      await p.evaluate(() => {
+        window.FAUX_RPC.mes_clans = () => [{ id: 1, nom: 'Escouade test', chef: 'Chef fictif', etat: 'chef',
+          joueurs: ['demande','membre','banni'].map((etat,i) => ({ id:i+2, matricule:99002+i, nom:'Joueur fictif '+i, etat })) }];
+      });
+      await p.goto(URL0 + '#compte'); await p.click('a[href="#compte-clans"]');
+      await p.waitForSelector('[data-action="bannir"]');
+      await p.waitForSelector("#toast", { state: "hidden" });
+      for (const width of [320,380,1280]) {
+        await p.setViewportSize({ width, height: 1100 });
+        if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('Débordement à ' + width);
+        if (width !== 380) await cap(p,'clans-' + width);
+      }
+      await p.setViewportSize(TELEPHONE.viewport);
+      for (const action of ['bannir','quitter']) {
+        await p.click('[data-action="' + action + '"]');
+        await p.fill('#clan-motif', '   ');
+        await p.click('#modal-f button:last-child');
+        await p.waitForSelector('#clan-erreur:not(:empty)');
+        await p.fill('#clan-motif', 'Motif fictif');
+        await p.click('#modal-f button:last-child');
+        await p.waitForSelector('#modal', {state:'hidden'});
+        if (!await p.evaluate(a => window.APPELS.some(([n,x]) => n === 'gerer_clan' && x.p_action === a && x.p_motif === 'Motif fictif'), action)) throw Error(action);
+      }
+    });
     await etape('« Mes informations » : même bouton en bas', async () => {
       await p.goto(URL0 + '#compte-infos'); await p.waitForSelector('#mon-dossier .cm-deco');
     });

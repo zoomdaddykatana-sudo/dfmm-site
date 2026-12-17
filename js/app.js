@@ -278,14 +278,13 @@ function rendreClassementsPublic() {
 
 /* ---------------- Formulaire d’inscription ---------------- */
 const DEM = {
-  inscription: { lab: 'Inscription', sous: 'Rejoindre DFMM Community', intro: 'Toutes les informations sont obligatoires, sauf le clan. Préparez aussi une capture de votre profil de jeu montrant votre pseudo et votre UID. Votre UID et votre adresse e-mail sont vérifiés automatiquement ; après l’envoi, vous recevrez un code à envoyer à la page DFMM sur Messenger depuis le compte Facebook indiqué.', rappel: 'Joignez à votre message une capture de votre profil de jeu montrant clairement votre pseudo et votre UID.', champs: [
+  inscription: { lab: 'Inscription', sous: 'Rejoindre DFMM Community', intro: 'Toutes les informations sont obligatoires. Tu pourras rejoindre un clan après validation de ton inscription. Préparez aussi une capture de votre profil de jeu montrant votre pseudo et votre UID. Votre UID et votre adresse e-mail sont vérifiés automatiquement ; après l’envoi, vous recevrez un code à envoyer à la page DFMM sur Messenger depuis le compte Facebook indiqué.', rappel: 'Joignez à votre message une capture de votre profil de jeu montrant clairement votre pseudo et votre UID.', champs: [
     { k: 'nom_reel', lab: 'Nom et prénom (réels)', t: 'text', req: 1, court: 'Nom et prénom' },
     { k: 'nom_gamer', lab: 'Nom de gamer dans la communauté', t: 'text', req: 1, court: 'Nom de gamer' },
     { k: 'email', lab: 'E-mail', t: 'email', req: 1, court: 'E-mail' },
     { k: 'date_naissance', lab: 'Date de naissance', t: 'date', req: 1, court: 'Date de naissance' },
     { k: 'genre', lab: 'Genre', t: 'radio', opts: ['Homme', 'Femme', 'Préfère ne pas le dire'], req: 1, court: 'Genre' },
     { k: 'facebook', lab: 'Lien de ton profil Facebook', t: 'text', req: 1, ph: 'https://facebook.com/…', court: 'Facebook' },
-    { k: 'clan', lab: 'Clan (facultatif)', t: 'text', court: 'Clan' },
     { k: 'pseudo', lab: 'Pseudo exact en jeu', t: 'text', req: 1, court: 'Pseudo en jeu' },
     { k: 'uid', lab: 'UID Delta Force', t: 'text', req: 1, mode: 'numeric', court: 'UID' },
     { k: 'residence', lab: 'Lieu de résidence', t: 'radio', opts: ['Madagascar', 'Étranger'], req: 1, court: 'Résidence' },
@@ -579,7 +578,7 @@ function entreesRecherche() {
     aj('S’inscrire', 'Site', 'inscription inscrire rejoindre creer compte', { hash: '#inscription' });
   } else {
     aj('Mon compte', 'Site', 'profil moi compte', { hash: '#compte' });
-    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire katana message', notifs: 'alertes cloche notification', infos: 'profil pseudo uid donnees informations' }[k] || '', { hash: '#compte-' + k }));
+    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement', dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire katana message', notifs: 'alertes cloche notification', infos: 'profil pseudo uid donnees informations' }[k] || '', { hash: '#compte-' + k }));
   }
   if (ADMIN) {
     aj('Cartes et phases', 'Salle de briefing', 'tfh cyclone cracked craqué trench lines lignes tranchées tracer', { hash: '#briefing-cartes' });
@@ -1000,8 +999,8 @@ function redessinerOnglets() { dessinerOnglets(); if (UI.vue === 'admin' && ADMI
 /* ----- Formulaire public d'inscription ----- */
 // Inscription en 4 étapes (refonte du 06/12/2026) : un seul formulaire, découpé en pages ; l'envoi et les contrôles restent les mêmes.
 const INS_PAGES = [
-  { t: 'Identité', h: 'Qui es-tu ?', p: 'Toutes les informations sont obligatoires, sauf le clan (étape 2).', k: ['nom_reel', 'nom_gamer', 'email', '*mdp', 'date_naissance', 'genre', 'facebook'] },
-  { t: 'Compte de jeu', h: 'Ton compte de jeu', p: 'On en a besoin pour relier tes matchs à ton matricule.', k: ['pseudo', 'uid', '*uid-aide', '*capture', 'clan', '*compte2'] },
+  { t: 'Identité', h: 'Qui es-tu ?', p: 'Toutes les informations sont obligatoires.', k: ['nom_reel', 'nom_gamer', 'email', '*mdp', 'date_naissance', 'genre', 'facebook'] },
+  { t: 'Compte de jeu', h: 'Ton compte de jeu', p: 'On en a besoin pour relier tes matchs à ton matricule.', k: ['pseudo', 'uid', '*uid-aide', '*capture', '*compte2'] },
   { t: 'Origine', h: 'Origine et langue', p: 'DFMM Community est réservée aux joueurs malgaches, à Madagascar ou à l’étranger.', k: ['residence', 'province', 'zone', 'pays', 'comprend_mg', 'parle_mg', 'origine_mg'] },
   { t: 'Règlement', h: 'Dernière étape', p: 'Vérifie et accepte le règlement.', k: ['*recap', 'acc_dfmm', 'acc_uv', 'acc_donnees', 'acc_approbation'] }
 ];
@@ -1174,7 +1173,7 @@ function historiquePseudos(c) {
 // Mon compte en cartes (refonte du 06/12/2026, maquettes validées le 30/11). Les démarches, contrôles et appels à la base
 // sont inchangés : seule la mise en page change. Sous-écrans : #compte-dispos, #compte-messages, #compte-notifs, #compte-infos.
 const ICO_CHEV = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-const SOUS_COMPTE = { dispos: 'Mes disponibilités', messages: 'Messages avec Katana', notifs: 'Notifications', infos: 'Mes informations' };
+const SOUS_COMPTE = { clans: 'Clans', dispos: 'Mes disponibilités', messages: 'Messages avec Katana', notifs: 'Notifications', infos: 'Mes informations' };
 const ligneCm = (attr, txt, droite, badgeN) => '<a class="cm-ligne" ' + attr + '><span>' + txt + '</span><span class="cm-d">' + (droite ? '<span class="dim small">' + droite + '</span>' : '') + (badgeN ? (String(badgeN)[0] === '<' ? badgeN : '<span class="cpt">' + badgeN + '</span>') : '') + ICO_CHEV + '</span></a>';
 const boutonCm = (act, txt, droite) => '<button class="cm-ligne" type="button" data-act="' + act + '"><span>' + txt + '</span><span class="cm-d">' + (droite ? '<span class="dim small">' + droite + '</span>' : '') + ICO_CHEV + '</span></button>';
 // « Ma saison » : lue dans le classement publié (public) : matchs validés et meilleure place.
@@ -1287,6 +1286,7 @@ function htmlMonDossier(m) {
   if (ADMIN) h += '<p class="mute small">Compte administrateur : les démarches (2e compte, compte actif, pseudo, retrait), les messages à Katana et l’effacement des données ne sont pas proposés ici.</p>';
   // Colonne 1 : matchs libres, messagerie, demandes, décisions et convocations.
   let c1 = carteCm('Mes matchs libres', '<div id="mes-matchs-libres" class="cm-corps"></div>' + (ADMIN ? '' : ligneCm('href="#compte-messages"', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg> Messagerie avec Katana', '', '<span id="cm-msg-n"></span>')), '', 'coins');
+  if (m.matricule && !m.donnees_effacees) c1 += carteCm('Clans', ligneCm('href="#compte-clans"', 'Mon clan et les clans reconnus'));
   if (DOS.dem.length) c1 += carteCm('Mes demandes', DOS.dem.map(d => '<div class="cm-ligne statique"><span>' + esc(TYPES_DEM[d.type] || d.type) + '<span class="dim small" style="display:block">' + dateLoc(d.cree_le) + (d.motif_decision ? ' · ' + esc(d.motif_decision) : '') + '</span></span>' + badgeStatut(STATUTS_DEM[d.statut]) + '</div>').join(''));
   c1 += (ADMIN ? '' : '<div id="mes-sanctions"></div><div id="mes-convocations"></div>');
   // Colonne 2 : ma saison, disponibilités, comptes de jeu.
@@ -1322,6 +1322,71 @@ function htmlMesInfos(m) {
     + '<p class="small"><a href="#reglement" data-act="voir-donnees">Données personnelles</a> : ce qui est gardé, pourquoi, qui peut le voir, combien de temps.</p>' + BOUTON_SORTIE;
   return h;
 }
+const CLAN_ACTIONS = { creer: 'Ajouter un clan', nommer: 'Changer de chef', demander: 'Demander à rejoindre',
+  annuler: 'Annuler ma demande', quitter: 'Quitter le clan', accepter: 'Accepter', refuser: 'Refuser',
+  bannir: 'Bannir', debannir: 'Lever le bannissement' };
+
+async function afficherClans(z, m) {
+  const { data, error } = await SB.rpc('mes_clans');
+  if (!z.isConnected) return;
+  if (error) { z.innerHTML = note('Impossible de charger les clans. Réessaie plus tard.', 'r'); return; }
+  const engage = data.some(c => c.etat && c.etat !== 'banni');
+  const bouton = (action, c = {}, j = {}) => '<button class="btn sm' + (['creer','demander','accepter'].includes(action) ? '' : ' ghost')
+    + '" data-act="clan" data-action="' + action + '" data-clan="' + esc(c.id) + '" data-joueur="' + esc(j.id)
+    + '" data-nom="' + esc(j.nom ? j.nom + ' · DFMM-' + j.matricule + ' · ' + c.nom : c.nom) + '">' + CLAN_ACTIONS[action] + '</button>';
+  let h = '<p class="mute">Seuls les clans reconnus par DFMM sont disponibles. Le chef valide ta demande. Tu peux rejoindre un seul clan à la fois.</p>';
+  if (ADMIN) h += '<div class="row-btns">' + bouton('creer') + '</div>';
+  if (!data.length) h += note('Aucun clan disponible pour le moment.');
+  for (const c of data.sort((a,b) => Number(!!b.etat) - Number(!!a.etat))) {
+    const statut = { chef: 'Tu diriges ce clan', membre: 'Mon clan', demande: 'Demande en attente', banni: 'Accès interdit' }[c.etat];
+    h += '<section class="panel clan-fiche"><h2>' + esc(c.nom) + '</h2><p>' + (c.chef ? 'Chef · ' + esc(c.chef) : 'Sans chef actif · demandes suspendues') + '</p>';
+    if (statut) h += badge(statut, c.etat === 'banni' ? 'r' : c.etat === 'demande' ? 'o' : 'g');
+    if (c.etat === 'chef') {
+      for (const [etat, titre, actions] of [['demande','Demandes',['accepter','refuser']], ['membre','Membres',['bannir']], ['banni','Bannis',['debannir']]]) {
+        const liste = (c.joueurs || []).filter(j => j.etat === etat);
+        if (!liste.length) continue;
+        h += '<h3>' + titre + ' · ' + liste.length + '</h3>' + liste.map(j => '<div class="clan-joueur"><b>' + esc(j.nom)
+          + '</b> <span class="mute small">DFMM-' + esc(j.matricule) + '</span><div class="row-btns">' + actions.map(a => bouton(a,c,j)).join('') + '</div></div>').join('');
+      }
+    }
+    const action = c.etat === 'demande' ? 'annuler' : ['chef','membre'].includes(c.etat) ? 'quitter'
+      : !engage && !c.etat && c.chef && m.statut === 'actif' ? 'demander' : '';
+    if (action || ADMIN) h += '<div class="row-btns">' + (action ? bouton(action,c) : '') + (ADMIN ? bouton('nommer',c) : '') + '</div>';
+    h += '</section>';
+  }
+  z.innerHTML = h;
+}
+ACTIONS.clan = el => {
+  const { action, clan, joueur, nom } = el.dataset;
+  const direction = action === 'creer' || action === 'nommer';
+  const motif = action === 'quitter' || action === 'bannir';
+  let h = '<p style="overflow-wrap:anywhere"><b>' + esc(nom) + '</b></p>';
+  if (action === 'creer') h += '<label class="lab" for="clan-nom">Nom du clan</label><input id="clan-nom" maxlength="60" required>';
+  if (direction) h += '<label class="lab" for="clan-chef">Matricule du chef (chiffres après DFMM-)</label><input id="clan-chef" inputmode="numeric" required><p class="mute small">Le nouveau chef devient membre dès la nomination. L’ancien chef reste membre.</p>';
+  if (motif) h += '<p>' + (joueur ? 'Le joueur recevra le motif et ne pourra plus postuler tant que tu ne lèves pas le bannissement.' : 'Ton départ est immédiat. Le chef recevra ton motif. Si le clan reste sans chef, Katana sera averti.')
+    + '</p><label class="lab" for="clan-motif">Motif obligatoire</label><textarea id="clan-motif" maxlength="500" required></textarea>';
+  modal(CLAN_ACTIONS[action], h + '<div id="clan-erreur" role="alert" class="err"></div>', [
+    { label: 'Retour', cls: 'ghost' }, { label: CLAN_ACTIONS[action], onClick: async () => {
+      const err = $('#clan-erreur'), p = { p_action: action };
+      if (clan) p.p_clan = Number(clan);
+      if (joueur) p.p_joueur = Number(joueur);
+      if (motif) {
+        p.p_motif = $('#clan-motif').value.trim();
+        if (!p.p_motif) { err.textContent = 'Indique un motif.'; return; }
+      }
+      if (direction) {
+        if (!/^[1-9][0-9]*$/.test($('#clan-chef').value.trim())) { err.textContent = 'Vérifie le matricule.'; return; }
+        p.p_matricule = Number($('#clan-chef').value);
+        if (!clan && !(p.p_nom = $('#clan-nom').value.trim())) { err.textContent = 'Indique le nom du clan.'; return; }
+      }
+      const { error } = await SB.rpc('gerer_clan', p);
+      if (error) { err.textContent = erreurRpc(error); return; }
+      toast(action === 'demander' ? 'Demande envoyée au chef.' : 'Modification enregistrée.');
+      if (err.isConnected && UI.compteSous === 'clans') { chargerMonDossier(); return true; }
+    } }
+  ]);
+};
+
 function htmlMesNotifs() {
   const nonLues = DOS.notif.filter(n => !n.lu).length;
   return DOS.notif.length ? '<ul class="taches">' + DOS.notif.map(n => '<li class="' + (n.lu ? '' : 'notif-nouv') + '"><span>' + esc(n.texte) + '</span><span class="dim small nowrap">' + dateLoc(n.cree_le) + '</span></li>').join('') + '</ul>' + (nonLues ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="notif-lues">Tout marquer comme lu</button></div>' : '') : '<p class="mute">Aucune notification.</p>';
@@ -1342,6 +1407,7 @@ async function chargerMonDossier() {
   if (!z.isConnected) return;
   DOS = { m, dem: b.data || [], notif: c.data || [] };
   const sous = z.dataset.sous || '';
+  if (sous === 'clans') { afficherClans(z, m); return; }
   if (sous === 'infos') { z.innerHTML = htmlMesInfos(m); return; }
   if (sous === 'notifs') { z.innerHTML = htmlMesNotifs(); return; }
   if (sous === 'messages') { z.innerHTML = ADMIN ? note('Compte administrateur : pas de messagerie avec toi-même.') : '<div id="mes-messages" class="panel"></div>'; afficherMesMessages(); return; }
@@ -1676,7 +1742,7 @@ function lienFb(u) { u = String(u || '').trim(); if (!u) return '—'; const h =
 function carteInscription(c) {
   const p = un(c.membres_prives) || {}, cpt = (c.comptes_jeu || [])[0] || {}, id = c.id;
   const age = p.date_naissance ? Math.floor((Date.now() - new Date(p.date_naissance).getTime()) / 31557600000) + ' ans' : '';
-  const kv = [['Nom réel', esc(p.nom_reel)], ['E-mail', esc(p.email)], ['Naissance', p.date_naissance ? fDc(p.date_naissance) + ' (' + age + ')' : '—'], ['Genre', esc(p.genre)], ['Facebook', lienFb(p.facebook)], ['Clan', esc(p.clan || '—')], ['Pseudo en jeu', esc(cpt.pseudo)], ['UID', esc(cpt.uid) + (L.uidValide(cpt.uid || '') ? '' : ' <span class="err">format inhabituel</span>')], ['Résidence', p.residence === 'Étranger' ? 'Étranger, ' + esc(p.pays) : 'Madagascar, ' + esc(p.province) + ', ' + esc(p.zone)], ['Comprend le malgache', p.comprend_mg ? 'Oui' : 'Non'], ['Parle le malgache', p.parle_mg ? 'Oui' : 'Non (information seulement)'], ['Origine malgache déclarée', p.origine_mg ? 'Oui' : 'Non'], ['Reçue le', fDT(L.versLocal(c.cree_le))]];
+  const kv = [['Nom réel', esc(p.nom_reel)], ['E-mail', esc(p.email)], ['Naissance', p.date_naissance ? fDc(p.date_naissance) + ' (' + age + ')' : '—'], ['Genre', esc(p.genre)], ['Facebook', lienFb(p.facebook)], ['Pseudo en jeu', esc(cpt.pseudo)], ['UID', esc(cpt.uid) + (L.uidValide(cpt.uid || '') ? '' : ' <span class="err">format inhabituel</span>')], ['Résidence', p.residence === 'Étranger' ? 'Étranger, ' + esc(p.pays) : 'Madagascar, ' + esc(p.province) + ', ' + esc(p.zone)], ['Comprend le malgache', p.comprend_mg ? 'Oui' : 'Non'], ['Parle le malgache', p.parle_mg ? 'Oui' : 'Non (information seulement)'], ['Origine malgache déclarée', p.origine_mg ? 'Oui' : 'Non'], ['Reçue le', fDT(L.versLocal(c.cree_le))]];
   const sugg = INS.anciens.filter(x => x.nom_gamer && L.normPseudo(x.nom_gamer) === L.normPseudo(c.nom_gamer));
   const autres = INS.anciens.filter(x => sugg.indexOf(x) < 0);
   const opt = x => '<option value="' + x.matricule + '">DFMM-' + x.matricule + ' · ' + esc(x.nom_gamer || '') + ' · approuvé le ' + fDc(x.date_approbation) + '</option>';
@@ -1751,7 +1817,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux'];
+const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux'];
 TAB.sauvegarde = {
   shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
     + '<div id="sv-derniere" role="status"></div>'

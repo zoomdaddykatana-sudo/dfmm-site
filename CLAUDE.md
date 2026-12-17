@@ -4,6 +4,8 @@
 
 État au 12/12/2026 : migrations 0001 à 0044 exécutées dans le vrai projet (chacune avec son test réussi, nettoyage vérifié). Dernières PR fusionnées : n° 76 (agenda), 77 (conservation de l'agenda), 79 (discussions), 83 (rapport d'audit `docs/AUDIT-2026-12.md`), 84 (lot 2 de l'audit : limites du stockage), 85 (lot 3 : inscription et cagnotte contre les robots) ; lots 1, 4 (migration 0040), 5 (site : CSP, heure, CORS) et 6 (migration 0041 : écart revérifié par la base, index, code mort retiré, logos sortis) le 13/12/2026 : audit terminé.
 
+- 17/12/2026 — Clans reconnus par Katana, demandes validées par le chef, départ et bannissement motivés avec notification (0053 en préparation, voir HISTORIQUE).
+
 ## 1. Le projet
 
 - **DFMM** (Delta Force Mobile Madagascar) : site et application installable de la **LEAGUE UV**, ligue communautaire, dans l'espace « DFMM Community ». Dépôt : `zoomdaddykatana-sudo/dfmm-site` (public).

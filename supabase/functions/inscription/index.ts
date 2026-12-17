@@ -347,7 +347,7 @@ Deno.serve(async (req) => {
     const oui = (x: unknown) => x === 'Oui';
     const { error: ei } = await sb.rpc('creer_inscription', { p: {
       user_id: userId, nom_gamer: String(d.nom_gamer).trim(), nom_reel: String(d.nom_reel).trim(), email,
-      date_naissance: d.date_naissance, genre: d.genre, facebook: String(d.facebook).trim(), clan: d.clan || '',
+      date_naissance: d.date_naissance, genre: d.genre, facebook: String(d.facebook).trim(), clan: '',
       pseudo: pseudoRetenu, uid, residence: d.residence,
       province: d.residence === 'Madagascar' ? d.province : '', zone: d.residence === 'Madagascar' ? d.zone : '',
       pays: d.residence === 'Étranger' ? d.pays : '', comprend_mg: oui(d.comprend_mg), parle_mg: oui(d.parle_mg),
