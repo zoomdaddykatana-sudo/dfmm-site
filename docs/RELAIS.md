@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex. Les fils de discussion permettent de répondre, chercher, copier et insérer des emojis. <br>
+**À savoir pour Claude Code** — Le préfixe « ↪ #numéro » suivi d’un saut de ligne renvoie au message du même fil, uniquement si celui-ci est chargé. <br>
+**À faire** — Vérifier la version du cache lors de la reprise de la branche du briefing nº 175. <br>
+**Questions pour Katana** — Aucune, fusion par Codex autorisée pour cette conversation.
+
 **Fait** — 16/12/2026, Codex. Les trois cartes TFH et leurs 13 phases sont automatiques, avec un onglet « Cartes et phases » et des repères adaptés au zoom. <br>
 **À savoir pour Claude Code** — Au premier affichage administrateur, `brPreparerCartes` complète les phases manquantes par nom via les fonctions existantes, sans migration. <br>
 **À faire** — Relire, tester et fusionner la branche `codex/briefing-cartes-auto`. <br>
