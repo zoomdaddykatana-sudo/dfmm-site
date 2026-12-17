@@ -14,6 +14,27 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex a consigné les huit priorités de l’administration dans l’ordre demandé par Katana. <br>
+**À savoir pour Claude Code** — Les améliorations déjà réalisées concernent le calendrier et les salles, les créneaux et leurs responsables, la liste des matchs et les motifs de blocage, les disponibilités des joueurs et la navigation de l’administration. <br>
+**À faire** — Commencer par la saisie des résultats sur téléphone, puis suivre la liste ci-dessous dans l’ordre. <br>
+**Questions pour Katana** — Aucune.
+
+**Priorité élevée**
+
+1. **Saisie des matchs** — Afficher une fiche par joueur sur téléphone et guider la saisie en cinq étapes avec une progression visible et des boutons faciles à atteindre. Passer des informations du match aux captures, puis à la vérification des joueurs HAAVK et GTI, à la correction des erreurs et à la validation finale.
+2. **Gestion des matchs** — Rechercher un match par numéro et filtrer par date, carte, statut et type de match.
+3. **Litiges** — Présenter chaque dossier sur une fiche adaptée au téléphone, afficher le temps restant avant la décision et placer les dossiers les plus urgents en tête.
+4. **Sanctions** — Regrouper l’historique par joueur et distinguer les sanctions actives des sanctions terminées.
+
+**Priorité moyenne**
+
+5. **Tableau de bord** — Afficher les prochains matchs sur téléphone et donner un accès direct aux tâches urgentes.
+6. **Classements** — Mettre en évidence les anomalies à vérifier avant publication.
+7. **Journal** — Rechercher dans tout l’historique et filtrer les actions par période.
+8. **Captures** — Faciliter la comparaison entre les captures et les statistiques saisies pour chaque joueur.
+
+---
+
 **Fait** — 17/12/2026, Katana accorde à Codex les mêmes droits de travail qu’à Claude Code, dans la limite des accès techniques disponibles. <br>
 **À savoir pour Claude Code** — Codex réalise les changements, ouvre ses PR et les fusionne lui-même après réussite des tests, sans demander l’accord de Katana. <br>
 **À faire** — Consulter Katana pour toute décision à trancher, information indispensable manquante ou autorisation requise, et obtenir son accord avant toute opération destructive même automatisée ou modification de `AGENTS.md` ou `agent.md`. <br>
