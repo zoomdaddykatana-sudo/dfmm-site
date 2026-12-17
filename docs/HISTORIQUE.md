@@ -531,3 +531,9 @@ Avant fusion de la PR 177, Katana précise que les comptes sans photo restent ut
 
 ### 17/12/2026 — Équipe nationale : recherche par pseudo
 Demande de Katana : dans « Ajouter un joueur » et « Commandants », une barre de recherche trouve les membres inscrits par pseudo du jeu, nom sur le site ou matricule (dès une lettre, accents et majuscules ignorés, 8 résultats au plus, partie trouvée en rouge). Toucher un membre reprend l'UID et le pseudo de son compte de jeu actif, sans demande volsever ; l'UID reste visible par Katana seul. Les membres déjà dans l'équipe (ou déjà commandants) sont grisés. L'UID tapé à la main reste pour les joueurs non inscrits. Aucune migration : lecture des tables `membres` et `comptes_jeu`, déjà permise à l'administrateur.
+
+### 17/12/2026 — Placement manuel des objets de briefing
+
+Katana conserve les tracés des 13 phases de Cyclone, Cracked et Trench Lines. Les 69 zones restent identiques. Les lots ne contiennent plus les 358 repères ni le parc. À la lecture des phases TFH existantes, la salle et le traceur retirent les anciens objets automatiques et les lettres d’objectif. Le prochain enregistrement de chaque phase conserve ce nettoyage. Les phases personnelles restent disponibles.
+
+Les dix PNG de `icons/briefing` proviennent de la capture fournie par Katana. Les libellés incomplets sont provisoires. Dans « Objets », Katana peut placer, orienter, nommer ou retirer chaque exemplaire. La salle et l’export utilisent les mêmes découpes. Aucun changement de structure de la base.

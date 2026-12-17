@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex. Les 13 phases TFH gardent leurs zones, avec dix objets à poser et orienter à la main. <br>
+**À savoir pour Claude Code** — Le traceur et la salle écartent les anciens repères importés et gardent les poses `pose_*` avec leur angle `r`. <br>
+**À faire** — Relire, tester et fusionner `codex/briefing-objets-manuels`. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex. PR 177, galerie par couleur, remplacement sans retrait et Commandant réservé aux membres nommés. <br>
 **À savoir pour Claude Code** — Migrations 0050 et 0051 appliquées et testées dans Supabase, le retrait du rôle remplace Commandant par Polyvalent. <br>
 **À faire** — Relire les changements, tester et fusionner la PR. <br>
