@@ -356,6 +356,23 @@ input[type=radio]{accent-color:var(--green);width:18px;height:18px}
 .adm-titre-sec.rouge,.rouge{color:var(--red-text)}
 /* Tableau de bord uniquement : distinguer les actions des liens de consultation. */
 .adm-bord h2.adm-titre-sec{font-size:13px;letter-spacing:1.2px;line-height:1.4;margin:20px 0 10px}
+.adm-alerte{
+  display:grid;gap:5px;position:relative;padding:12px 30px 12px 12px;margin-bottom:8px;
+  background:linear-gradient(115deg,var(--panel2),var(--panel));border:1px solid var(--line2);
+  border-left:3px solid var(--red);border-radius:12px;text-decoration:none;
+  color:var(--ink);font-size:14px;line-height:1.4;overflow-wrap:anywhere
+}
+.adm-alerte::after{
+  content:"";position:absolute;right:14px;top:calc(50% - 4px);width:7px;height:7px;
+  border:solid var(--mute);border-width:2px 2px 0 0;transform:rotate(45deg)
+}
+.adm-alerte:is(:hover,:focus-visible){outline:2px solid var(--control);outline-offset:1px;color:var(--ink)}
+.adm-alerte strong{font-size:15px}
+.adm-alerte strong span{color:var(--red-text);white-space:nowrap}
+.adm-alerte small,.adm-alertes-fin{color:var(--mute);font-size:13px}
+.adm-alerte small{font-variant-numeric:tabular-nums}
+.adm-alertes-fin{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.adm-alertes-fin .btn{flex:none;min-height:44px}
 .adm-actions:has(.adm-liste) .adm-titre-sec{color:var(--red-text)}
 .adm-actions .adm-af,.adm-a-jour .adm-af{gap:10px;padding:11px 12px;border-radius:12px}
 .adm-bord .adm-af-t{overflow-wrap:anywhere;line-height:1.35}

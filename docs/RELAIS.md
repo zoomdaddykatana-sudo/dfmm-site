@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, Codex. Chaque alerte du tableau de bord ouvre la rubrique concernée et affiche séparément la date du dernier signalement. <br>
+**À savoir pour Claude Code** — Le bloc #adm-alertes conserve les liens existants et le bouton commun alertes-vues. <br>
+**À faire** — Relire, tester et fusionner puis vérifier le cache dfmm-admin-alertes-1. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex. Dans Système et Paramètres, chaque carte est cliquable et les cartes décochées portent la mention « Indisponible ». <br>
 **À savoir pour Claude Code** — Le formulaire partagé conserve #cartes-dispo, les cases data-carte, #cd-resume et #cd-motif. <br>
 **À faire** — Relire, tester et fusionner puis vérifier le cache dfmm-admin-cartes-1. <br>
