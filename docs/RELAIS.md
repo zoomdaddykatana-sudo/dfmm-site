@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 18/12/2026, le guide Rejoindre DFMM distingue les deux codes et explique comment retrouver un e-mail de confirmation. <br>
+**À savoir pour Claude Code** — Garder le guide cohérent avec les options de confirmation de Mon compte. <br>
+**À faire** — Vérifier les quatre URL découvertes dans Search Console après 24 à 48 h sans renouveler les demandes. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 18/12/2026, Google confirme l’indexation de l’accueil et les demandes ont été envoyées pour LEAGUE UV, Rejoindre DFMM et Matchs et tournois. <br>
 **À savoir pour Claude Code** — Après une erreur de lecture, Google a accepté le nouvel envoi de `sitemap.xml`, mais la découverte des quatre URL reste à confirmer. <br>
 **À faire** — Dans Search Console, vérifier la lecture du sitemap et les quatre URL découvertes sous 24 à 48 h, puis inspecter les trois guides dans quelques jours sans renouveler les demandes. <br>
