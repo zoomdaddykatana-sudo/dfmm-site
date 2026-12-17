@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 17/12/2026, identité DFMM Community dans le pied de page, l’installation, les réponses aux inscriptions, les notifications et le nom des sauvegardes. <br>
+**À savoir pour Claude Code** — LEAGUE UV reste le nom de la compétition et le règlement validé reste intact. <br>
+**À faire** — Relire, tester et fusionner. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex, branche codex/recherche-joueurs, filtres par lettre, pseudo, nom de gamer et matricule, loupe et choix des responsables. <br>
 **À savoir pour Claude Code** — La loupe utilise les classements publiés, les matchs libres ajoutent les participants déjà visibles et les sélecteurs admin réutilisent la recherche de l’équipe. <br>
 **À faire** — Relire, tester puis fusionner si tout est bon. <br>
