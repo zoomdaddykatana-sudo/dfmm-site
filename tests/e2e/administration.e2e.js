@@ -147,6 +147,35 @@ srv.listen(PORT, async () => {
     });
     await c.close();
 
+    // ---------- Demandes des membres (faux membres) : cartes en sections, décision séparée ----------
+    const DEM_PREP = "x.demandes = [{ id: 501, membre_id: 2, type: 'pseudo', statut: 'en_attente', details: { compte_id: 12, uid: '992', pseudo_declare: 'Nouveau2', pseudo_volsever: null, raison: 'Changement en jeu' }, cree_le: '2026-12-04T08:00:00Z' },"
+      + " { id: 502, membre_id: 3, type: 'compte2', statut: 'precisions', motif_decision: 'Capture floue', details: { pseudo: 'Second3', uid: '99300', activer: false, motif: 'Nouveau téléphone' }, cree_le: '2026-12-03T08:00:00Z' },"
+      + " { id: 503, membre_id: 4, type: 'effacement', statut: 'en_attente', details: {}, cree_le: '2026-12-05T08:00:00Z' },"
+      + " { id: 504, membre_id: 5, type: 'retrait', statut: 'refusee', motif_decision: 'Essai', details: {}, cree_le: '2026-12-01T08:00:00Z', decide_le: '2026-12-02T08:00:00Z' }];";
+    for (const [nom, opts] of [['téléphone', TELEPHONE], ['ordinateur', ORDINATEUR]]) {
+      ({ c, p } = await fenetre(opts, 0, DEM_PREP, false));
+      await p.goto(URL0 + '#admin-demandes'); await p.waitForTimeout(1200);
+      await etape('Demandes (' + nom + ') : compteur, cartes en sections, décision séparée', async () => {
+        if (!/3 demandes en cours, dont 1 en attente de précisions/.test(await p.textContent('.dem-compte'))) throw new Error(await p.textContent('.dem-compte'));
+        const t = await p.$$eval('.dem-dossier h2', a => a.map(x => x.textContent));
+        if (t.length !== 3 || t.indexOf('Changement de pseudo') < 0 || t.indexOf('Effacement des données') < 0) throw new Error(t.join(' | '));
+        if (await p.$$eval('.dem-dossier .ins-decision [role="radiogroup"]', a => a.length) !== 3) throw new Error('groupes de décision');
+        if (!(await p.$('#dp-501')) || !(await p.$('#ef-503')) || !(await p.$('[data-act="dem-effacer"][data-id="503"]'))) throw new Error('champs conservés');
+        const larg = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (larg > 0) throw new Error('débordement ' + larg + ' px');
+        const h = await p.$eval('[data-act="dem-decider"][data-id="501"]', e => e.getBoundingClientRect().height); if (h < 44) throw new Error('bouton ' + h + ' px');
+        if (!/Refusée/.test(await p.textContent('.dem-faites'))) throw new Error('historique');
+      });
+      await etape('Demandes (' + nom + ') : motif exigé pour refuser, puis décision envoyée', async () => {
+        await p.check('input[name="dd-501"][value="refuser"]'); await p.click('[data-act="dem-decider"][data-id="501"]'); await p.waitForTimeout(200);
+        if (!/motif est obligatoire/.test(await p.textContent('#de-501'))) throw new Error(await p.textContent('#de-501'));
+        await p.fill('#dm-501', 'Essai'); await p.click('[data-act="dem-decider"][data-id="501"]'); await p.waitForTimeout(500);
+        if (!(await p.evaluate(() => (window.APPELS || []).some(a => a[0] === 'decider_demande')))) throw new Error('fonction non appelée');
+      });
+      await p.goto(URL0 + '#admin-demandes'); await p.waitForTimeout(900);
+      await cap(p, '10-demandes-' + nom);
+      await c.close();
+    }
+
     // ---------- Ordinateur : menu de gauche, tableau de bord avec « Cette semaine » ----------
     ({ c, p } = await fenetre(ORDINATEUR, 0, '', false));
     await p.goto(URL0 + '#admin'); await p.waitForTimeout(1500);

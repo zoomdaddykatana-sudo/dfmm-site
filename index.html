@@ -336,6 +336,24 @@ input[type=radio]{accent-color:var(--green);width:18px;height:18px}
   .ins-dossier section,.ins-dossier .t{padding:18px}
   .ins-decision .row-btns{justify-content:flex-end}
 }
+/* Administration · Demandes */
+#dem-liste{container-type:inline-size}
+.dem-compte{margin:0 0 14px;color:var(--mute)}
+.dem-compte b{color:var(--ink);font-size:18px}
+.dem-dossier .t>div{min-width:0}
+.dem-dossier .t .small{margin-top:4px}
+.dem-dossier .choix{margin-top:10px}
+.dem-dossier .ins-decision input[type=text]{margin-bottom:6px}
+.dem-effacer .coche{background:var(--redbg)}
+.dem-effacer .btn{width:auto}
+.dem-faites table td{vertical-align:top}
+@container (max-width:560px){
+  .dem-faites thead{display:none}
+  .dem-faites table,.dem-faites tbody,.dem-faites tr,.dem-faites td{display:block;width:100%}
+  .dem-faites tr{padding:10px 0;border-bottom:1px solid var(--line)}
+  .dem-faites td{border:0;padding:2px 0}
+  .dem-faites td[data-l]::before{content:attr(data-l) " : ";color:var(--dim);font-size:13px}
+}
 /* Administration */
 .adm-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px;scrollbar-width:thin}
 .adm-tabs a{flex:none;text-decoration:none;color:var(--mute);border:1px solid var(--line2);padding:7px 12px;font-size:14px;font-weight:600}
