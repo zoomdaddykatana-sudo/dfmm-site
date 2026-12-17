@@ -138,14 +138,17 @@ srv.listen(PORT, async () => {
         return [c.length, ...c.map(f => k.filter(x => x.carte_id === f.id).length).sort(),
           ...['z','m','v'].map(t => k.reduce((n, x) => n + (x.donnees[t] || []).length, 0))];
       });
-      if (total.join() !== '3,3,5,5,69,358,37') throw Error(total.join());
+      if (total.join() !== '3,3,5,5,69,0,0') throw Error(total.join());
     });
     await etape('Cartes et phases : reprise sans doublon et conservation des tracés', async () => {
       const ancien = ETAT;
       ETAT = await p.evaluate(() => {
         const { briefing_cartes, briefing_calques } = window.FAUSSE_BASE;
-        briefing_calques.pop();
-        briefing_calques[0].donnees.m[0].x = .12345;
+        briefing_calques.splice(briefing_calques.findIndex(k => k.nom !== 'TFH · A'), 1);
+        briefing_calques[0].donnees.z[0].p[0][0] = .12345;
+        const cyclone = briefing_calques.find(k => k.nom === 'TFH · A' && k.carte_id === briefing_cartes.find(c => c.nom === 'TFH - Cyclone').id);
+        cyclone.donnees.m = [{ t: 'tfh', i: 'artillerie', x: .45, y: .5, c: '#FFFFFF' }, { t: 'lettre', n: 'A', x: .55, y: .5, c: '#FFFFFF' }];
+        cyclone.donnees.v = [{ s: 'attaque', n: 'Essai' }];
         briefing_calques.unshift({ id: 777, carte_id: briefing_cartes.find(c => c.nom === 'TFH - Cyclone').id,
           nom: 'Phase A', ordre: 1, donnees: { z: [], m: [] } });
         return { briefing_cartes, briefing_calques };
@@ -159,7 +162,7 @@ srv.listen(PORT, async () => {
         absent(await zone(page), ['Importer', 'Ouvrir une séance', 'Supprimer']);
         contient(await zone(page), ['Tracer les phases', 'Maps by TacForce Hub']);
         const k = await page.evaluate(() => window.FAUSSE_BASE.briefing_calques);
-        if (k.length !== 14 || k[1].donnees.m[0].x !== .12345 || !k.some(x => x.id === 777)) throw Error('reprise incorrecte');
+        if (k.length !== 14 || k[1].donnees.z[0].p[0][0] !== .12345 || !k.some(x => x.id === 777)) throw Error('reprise incorrecte');
         for (const width of [320, 380, 1280]) {
           await page.setViewportSize({ width, height: 820 });
           if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('débordement à ' + width);
@@ -170,7 +173,40 @@ srv.listen(PORT, async () => {
         absent(await zone(page), ['Importer']);
         if (await page.inputValue('#tq-nom') !== 'TFH · A' || !await page.locator('#tq-phase option[value="777"]').count()) throw Error('phase initiale ou ancien tracé');
         if (!await page.locator('#tq-nom').evaluate(e => e.readOnly)) throw Error('nom intégré modifiable');
-        await page.locator('#tq-scene').screenshot({ path: path.join(CAPTURES, 'cyclone.png'), scale: 'css' });
+        contient(await zone(page), ['4 zones', '0 repère']);
+        await clic(page, '[data-o="objet"]');
+        if (await page.locator('.tq-objets img').evaluateAll(imgs => imgs.length !== 10 || imgs.some(i => !i.naturalWidth))) throw Error('découpes absentes');
+        await clic(page, '[data-t="artillerie"]');
+        const poser = async dx => {
+          const r = await page.locator('#tq-cv').boundingBox();
+          await page.locator('#tq-cv').tap({ position: { x: r.width / 2 + dx, y: r.height / 2 } });
+        };
+        await poser(0);
+        await page.locator('#tq-angle').fill('90', { timeout: 3000 });
+        if (await page.inputValue('#tq-degres') !== '90') throw Error('curseur sans effet');
+        await page.fill('#tq-degres', '87');
+        await page.fill('#tq-objet-nom', 'Canon');
+        await poser(45);
+        await clic(page, '[data-act="tq-enregistrer"]');
+        const id = await page.inputValue('#tq-phase');
+        const d = await page.evaluate(id => window.FAUSSE_BASE.briefing_calques.find(k => k.id === Number(id)).donnees, id);
+        if (d.m.length !== 1 || d.v?.length || d.z.length !== 4 || d.m[0].i !== 'pose_artillerie' || d.m[0].n !== 'Canon'
+          || d.m[0].r !== 87 || d.m[0].x <= .5) throw Error('placement ou orientation incorrecte');
+        await page.selectOption('#tq-phase', '777');
+        await page.selectOption('#tq-phase', id);
+        await poser(45);
+        if (await page.inputValue('#tq-angle') !== '87' || await page.inputValue('#tq-objet-nom') !== 'Canon') throw Error('objet perdu');
+        await page.waitForSelector('#toast', { state: 'hidden', timeout: 5000 });
+        for (const width of [1280, 380, 320]) {
+          await page.setViewportSize({ width, height: 820 });
+          await clic(page, '[data-act="tq-recadrer"]');
+          if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('objets trop larges à ' + width);
+          await page.locator('#br-zone .br-salle').screenshot({ path: path.join(CAPTURES, 'objets-' + width + '.png'), scale: 'css' });
+        }
+        await clic(page, '[data-act="tq-retirer"]');
+        contient(await zone(page), ['0 repère']);
+        await clic(page, '[data-act="tq-annuler"]');
+        contient(await zone(page), ['1 repère']);
       } finally { await essai.c.close(); }
     });
     await etape('Phase invalide : les autres cartes restent disponibles, reprise à la prochaine ouverture', async () => {
@@ -662,7 +698,8 @@ srv.listen(PORT, async () => {
     await etape('Traceur : ajout manuel sur une ancienne phase personnalisée', async () => {
       await p.evaluate(d => {
         window.FAUSSE_BASE.briefing_calques.push(
-          { id: 9001, carte_id: 400, nom: 'Phase C', ordre: 3, donnees: { src: 'tfh', m: [{ t: 'tfh', i: 'supply', x: .5, y: .5, c: '#FFFFFF', r: 45 }], v: [{ s: 'attaque', n: 'Bus', cd: 40 }] } },
+          { id: 9001, carte_id: 400, nom: 'Phase C', ordre: 3, donnees: { src: 'tfh', m: [{ t: 'tfh', i: 'supply', x: .5, y: .5, c: '#FFFFFF', r: 45 },
+            { t: 'tfh', i: 'pose_artillerie', x: .7, y: .5, c: '#FFFFFF', n: 'Canon', r: 90 }], v: [{ s: 'attaque', n: 'Bus', cd: 40 }] } },
           { id: 9002, carte_id: 400, nom: 'Exemple fictif', ordre: 4, donnees: d });
       }, require('../../outils/exemple-phase-dfmm.json').donnees);
       await hash(p, '#briefing-cartes');
@@ -689,6 +726,10 @@ srv.listen(PORT, async () => {
       const R = await scene(p), x = R.x + R.w / 2, y = R.y + R.h / 2;
       await p.mouse.click(x, y);
       contient(await toastTxt(p), ['Ravitaillement']);
+      const canon = x + .2 * Math.min(R.w, R.h * 4 / 3);
+      await p.mouse.click(canon, y);
+      contient(await toastTxt(p), ['Canon', '90°']);
+      const couleur = await pixel(p, canon, y);
       const avant = await pixel(p, x, y);
       await clic(p, '#br-couches summary');
       contient(await p.innerText('#br-couches'), ['Bus · 40 s']);
@@ -698,6 +739,8 @@ srv.listen(PORT, async () => {
       absent(await p.innerText('#br-couches'), ['Bus']);
       await clic(p, '#br-couches input[value="ravitaillement"]');
       if (avant.join() === (await pixel(p, x, y)).join()) throw Error('repère encore visible');
+      await clic(p, '#br-couches input[value="autres"]');
+      if (couleur.join() === (await pixel(p, canon, y)).join()) throw Error('artillerie inchangée');
       await clic(p, '#br-couches button');
       if (avant.join() !== (await pixel(p, x, y)).join()) throw Error('repère absent');
       await cap(p, 'couches-bureau');

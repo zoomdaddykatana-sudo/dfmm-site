@@ -8,7 +8,11 @@ Dans **Discussions → Salle de briefing**, les cartes sont proposées directeme
 
 À la première ouverture du briefing par un administrateur après chargement du site, le site complète Cyclone (5 phases), Cracked (3) et Trench Lines (5). Il garde les tracés existants et ignore les phases de même nom. Les phases intégrées commencent par « TFH · ». Pour en créer une variante, utiliser **Dupliquer**. Une interruption entraîne une nouvelle vérification à l’ouverture suivante.
 
-Accord écrit du 16 décembre 2026 pour les données JSON de [Warfare](https://tacforcehub.com/warfare.html). Les fichiers du dossier sont des lots DFMM convertis depuis les données [Cyclone](https://tacforcehub.com/data/warfare/cyclone.json), [Cracked](https://tacforcehub.com/data/warfare/cracked.json) et [Trench Lines](https://tacforcehub.com/data/warfare/trenchlines.json). Coordonnées divisées par 4096 sur chaque axe, icônes DFMM, véhicules et délais par camp. Pour les nouveaux fonds intégrés, la référence tfh-…-local.jpg en base désigne le WebP du site, sans copie dans le stockage. Les fonds déjà envoyés restent utilisables.
+Accord écrit du 16 décembre 2026 pour les données JSON de [Warfare](https://tacforcehub.com/warfare.html). Les fichiers du dossier sont des lots DFMM convertis depuis les données [Cyclone](https://tacforcehub.com/data/warfare/cyclone.json), [Cracked](https://tacforcehub.com/data/warfare/cracked.json) et [Trench Lines](https://tacforcehub.com/data/warfare/trenchlines.json). Les 69 zones conservent leurs coordonnées divisées par 4096 sur chaque axe. Les lots ne placent aucun objet. Pour les nouveaux fonds intégrés, la référence tfh-…-local.jpg en base désigne le WebP du site, sans copie dans le stockage. Les fonds déjà envoyés restent utilisables.
+
+## Poser un objet
+
+Choisir la phase, ouvrir **Objets**, toucher une des dix icônes puis son emplacement sur la carte. Régler l’angle avec le curseur ou saisir les degrés dans le sens horaire. Le nom est facultatif (12 caractères). Pour déplacer un objet, le sélectionner puis toucher sa nouvelle position. Utiliser **+ Autre** pour en poser un deuxième, **Retirer** pour supprimer la sélection et **Enregistrer** pour conserver la phase.
 
 ## Format des fichiers intégrés
 
@@ -16,6 +20,6 @@ Le lot est un tableau JSON de phases au [format DFMM](../../outils/exemple-phase
 
 - `carte` correspond au nom du fond sans extension, par exemple `cyclone`.
 - `nom` est unique par carte et `ordre` est un entier de 1 à 50.
-- `donnees` garde les polygones `z`, les repères `m` et le parc par camp `v`. Les positions sont relatives au fond, depuis le coin supérieur gauche. Un repère de véhicule affiche les informations du parc portant exactement le même nom. Utiliser l’icône DFMM `tfh` avec `i` égal à `ravitaillement` pour une caisse. Omettre les informations inconnues.
+- `donnees` contient les polygones `z`, la source `tfh` et une liste `m` vide. Les objets posés dans l’éditeur utilisent les repères `tfh` avec un identifiant `i` préfixé par `pose_`, une position relative au fond, un angle `r` et un nom `n`.
 
 Le site vérifie chaque lot avant son enregistrement. Chaque carte peut contenir jusqu’à 30 phases.
