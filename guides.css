@@ -1,0 +1,21 @@
+* { box-sizing: border-box }
+body {
+  margin: auto; padding: 0 6vw; max-width: 56rem;
+  background: linear-gradient(150deg,#19191c,#080809 50%) fixed;
+  color: #f8f8fa; font: 1rem/1.6 system-ui,sans-serif;
+}
+a { color: white; text-underline-offset: .23em; text-decoration-color: #e53935 }
+a:hover { text-decoration-color: white }
+header, footer { padding: 1.2rem 0 }
+header a, footer { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap }
+header a { width: fit-content; font-weight: 800; text-decoration: none }
+img { object-fit: contain }
+main { padding: clamp(1.6rem,5vw,3rem) 0; border-block: 1px solid #353538 }
+.tag { border-left: 4px solid #e53935; padding-left: .7rem; margin: 0; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700 }
+h1 { font-size: clamp(1.75rem,7vw,3.6rem); letter-spacing: -.04em; line-height: 1.08; margin: .35em 0 }
+.intro { font-size: 1.15rem; color: white }
+h2 { font-size: 1.2rem; line-height: 1.25; margin: 1.6em 0 .4em }
+p { color: #d2d2d7; margin: 0 0 1em }
+.action { display: inline-block; margin-top: .65rem; padding: .85rem 1rem; background: linear-gradient(#cf2825,#b51b18); border-radius: .7rem; font-weight: 750; text-decoration: none }
+.action:hover { background: #cf2825 }
+footer { justify-content: space-between; font-size: .9rem }

@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 18/12/2026, Codex a précisé l’accueil et ajouté les guides publics LEAGUE UV et Rejoindre DFMM au sitemap. <br>
+**À savoir pour Claude Code** — Les guides statiques renvoient aux écrans existants et doivent suivre les évolutions de l’inscription et de la ligue. <br>
+**À faire** — Confirmer la validation Search Console, soumettre sitemap.xml et suivre les trois URL. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 17/12/2026, Codex a ajouté le fichier HTML de validation Google à la racine du site. <br>
 **À savoir pour Claude Code** — Conserver ce fichier intact après validation pour les contrôles de Google. <br>
 **À faire** — Katana peut lancer la validation dans Search Console puis envoyer sitemap.xml. <br>
