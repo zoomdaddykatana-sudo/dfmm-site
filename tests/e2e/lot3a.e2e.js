@@ -244,8 +244,9 @@ srv.listen(8765, async () => {
       if (!/Classement provisoire n°1/.test(m) || !/Aurora/.test(m)) throw new Error(m);
       if (!/Faux 7/.test(t)) throw new Error(t.slice(0, 200));
       await p.goto('http://localhost:8765/#accueil'); await p.waitForTimeout(500);
+      if (await p.$('#home-rdv-cl')) throw new Error('échéance sur l’accueil');
+      await p.goto('http://localhost:8765/#league-uv'); await p.waitForTimeout(500);
       const b = await p.textContent('#home-board'); if (!/Faux 8/.test(b) || !/Aurora/.test(b)) throw new Error(b.slice(0, 200));
-      const rdv = await p.textContent('#home-rdv-cl'); if (!/^Dimanche \d/.test(rdv) || /dimanche/i.test(rdv.slice(9))) throw new Error('prochain classement : ' + rdv);
       await p.screenshot({ path: path.join(ICI, 'classements.png'), fullPage: false });
       await p.goto('http://localhost:8765/#admin-matchs'); await p.waitForTimeout(600);
     });

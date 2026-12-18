@@ -1842,6 +1842,24 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
   #cal-liste [data-d="annuler"]{margin-left:auto}
 }
 
+.hm-identite,.hm-invitation{text-align:center;border-block:1px solid var(--line);background:radial-gradient(ellipse at 50% 0,#e5393524,transparent 75%),#0c1016}
+.hm-identite{display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(112deg,transparent 14%,#e5393510 14% 15%,transparent 15% 16%,#e5393510 16% 21%,transparent 21%),radial-gradient(ellipse at 50% 15%,#e5393530,transparent 65%),#0c1016}
+.hm-identite img{display:block;width:92px;height:auto}
+.hm-identite p{margin:0 0 10px;font-size:clamp(12px,3.8vw,18px);letter-spacing:.04em;font-weight:700}
+.hm-identite h1{margin:0;font:italic 800 clamp(30px,9.6vw,80px)/1 "Barlow Condensed",var(--text);letter-spacing:0;color:white}
+.hm-identite strong{font-weight:inherit;color:#E53935}
+#home-chiffres{padding-bottom:0}
+#home-chiffres dl{display:grid;grid-template-columns:repeat(2,1fr);margin:0;gap:1px;background:var(--line);border-radius:14px;overflow:hidden}
+#home-chiffres dl div{display:flex;flex-direction:column-reverse;background:#10151d;text-align:center;padding:14px 2px;font-size:clamp(13px,3vw,16px)}
+#home-chiffres dd{margin:0 0 5px;font:italic 800 clamp(32px,5vw,48px)/1 "Barlow Condensed",var(--text)}
+.hm-invitation p{max-width:40ch;margin:0 auto 16px;font-size:clamp(18px,3vw,24px);line-height:1.3;font-weight:700;text-wrap:balance}
+@media(min-width:680px){
+  .hm-identite{flex-direction:row;justify-content:center;gap:5vw;text-align:left}
+  .hm-identite img{width:min(19vw,161px)}
+  .hm-identite h1{font-size:min(7vw,80px)}
+  #home-chiffres dl{grid-template-columns:repeat(4,1fr)}
+}
+
 /* Accueil uniquement. Le dégradé prolonge le bas de la photo sous la légende. */
 .hm-activites{gap:14px;grid-template-columns:minmax(0,1fr)}
 .hm-activites .act-carte{padding:0;gap:0;overflow:hidden;background:#0c1016;color:white;position:relative}
@@ -1963,31 +1981,26 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
     </div>
   </div>
 
-  <div class="band hero grid-fond">
-    <div class="hero-grid">
-      <div class="hero-t">
-        <span class="chip-saison" id="home-saison" hidden></span>
-        <img class="logo-full" loading="lazy" src="icons/logo-complet.webp" alt="Logo officiel de la Communauté Delta Force Mobile Madagascar" width="600" height="674">
-        <p class="sous">DFMM Community</p>
-        <h1>Jouer ensemble, à Madagascar</h1>
-        <p class="lead">Delta Force Mobile Madagascar réunit les joueurs de la LEAGUE UV, les passionnés de tournois et les nouveaux venus.</p>
-        <div class="cta hero-cta">
-          <a class="btn btn-xl" href="#inscription"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Rejoindre DFMM</a>
-          <a class="btn ghost btn-xl" href="#activites">Voir les activités</a>
-        </div>
-        <p class="mute small hero-note">Inscription gratuite · vérifiée par l’organisation</p>
-      </div>
+  <div class="band hm-identite">
+    <picture>
+      <source media="(max-width:679px)" srcset="icons/logo-entete.webp">
+      <img src="icons/logo-complet.webp" width="600" height="674" alt="">
+    </picture>
+    <div>
+      <p><span aria-label="Madagascar" role="img">🇲🇬</span> DELTA FORCE MOBILE MADAGASCAR</p>
+      <h1>UNE ÎLE. UNE PASSION.<br><strong>UNE COMMUNAUTÉ.</strong></h1>
     </div>
   </div>
 
-  <div class="band hm-cartes">
-    <div class="wrap hm-deux">
-      <div class="carte-coins" id="home-rdv">
-        <div class="surtitre">LEAGUE UV · PROCHAIN RENDEZ-VOUS</div>
-        <div class="rdv"><span class="ic-carre"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></span><div><div class="rdv-t" id="home-rdv-t">Mercredi et samedi · 16 h</div><div class="mute small">Matchs organisés par l’administration</div></div></div>
-        <div class="rdv-l"><span class="mute">Prochain classement</span><b id="home-rdv-cl">—</b></div>
-      </div>
-      <div class="carte-cg" id="home-cg" hidden></div>
+  <div class="band" id="home-chiffres" hidden>
+    <div class="wrap">
+      <h2 class="hm-h2">La communauté en chiffres</h2>
+      <dl>
+        <div><dt>Membres inscrits</dt><dd data-total="membres"></dd></div>
+        <div><dt>Matchs organisés</dt><dd data-total="matchs"></dd></div>
+        <div><dt>Clans représentés</dt><dd data-total="clans"></dd></div>
+        <div><dt>Saisons disputées</dt><dd data-total="saisons"></dd></div>
+      </dl>
     </div>
   </div>
 
@@ -1997,41 +2010,31 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
       <div class="act-grille hm-activites">
         <a class="act-carte" data-ag="ligue" href="#league-uv">
           <img src="icons/accueil/league-uv-480.webp" srcset="icons/accueil/league-uv-480.webp 480w, icons/accueil/league-uv-800.webp 800w, icons/accueil/league-uv-1280.webp 1280w" sizes="(min-width:1200px) min(52vw, 692px), 92vw" width="480" height="218" alt="" loading="lazy" decoding="async">
-          <div class="hm-legende"><b>LEAGUE UV</b><small>Chaque match compte pour ta saison.</small></div>
+          <div class="hm-legende"><b>LEAGUE UV</b><small>Rivaux le temps d’un match, coéquipiers dès le suivant.</small></div>
         </a>
         <a class="act-carte" data-ag="equipe" href="#equipe">
           <img src="icons/accueil/equipe-480.webp" srcset="icons/accueil/equipe-480.webp 480w, icons/accueil/equipe-800.webp 800w" sizes="(min-width:1200px) min(20vw, 273px), (min-width:680px) 45vw, 92vw" width="480" height="218" alt="" loading="lazy" decoding="async">
-          <div class="hm-legende"><b>Équipe nationale</b><small>Suis Madagascar à l’international.</small></div>
+          <div class="hm-legende"><b>Équipe nationale</b><small>Toute une île derrière nos couleurs.</small></div>
         </a>
         <a class="act-carte" data-ag="extraction" href="#agenda-f-extraction">
           <img src="icons/accueil/extraction-480.webp" srcset="icons/accueil/extraction-480.webp 480w, icons/accueil/extraction-800.webp 800w" sizes="(min-width:1200px) min(20vw, 273px), (min-width:680px) 45vw, 92vw" width="480" height="218" alt="" loading="lazy" decoding="async">
-          <div class="hm-legende"><b>Extraction RDV</b><small>Même carte, même heure, départ groupé.</small></div>
+          <div class="hm-legende"><b>Extraction RDV</b><small>Le meilleur du butin, c’est de rentrer ensemble.</small></div>
         </a>
         <a class="act-carte" data-ag="detonation" href="#agenda-f-detonation">
           <img src="icons/accueil/detonation-480.webp" srcset="icons/accueil/detonation-480.webp 480w, icons/accueil/detonation-800.webp 800w" sizes="(min-width:1200px) min(20vw, 273px), (min-width:680px) 45vw, 92vw" width="480" height="218" alt="" loading="lazy" decoding="async">
-          <div class="hm-legende"><b>Détonation</b><small>Défie les autres équipes en tournoi.</small></div>
+          <div class="hm-legende"><b>Détonation</b><small>Un signe entre coéquipiers et la manche bascule.</small></div>
         </a>
         <a class="act-carte" data-ag="rencontre" href="#agenda-f-rencontre">
           <img src="icons/accueil/rencontres-480.webp" srcset="icons/accueil/rencontres-480.webp 480w, icons/accueil/rencontres-800.webp 800w" sizes="(min-width:1200px) min(20vw, 273px), (min-width:680px) 45vw, 92vw" width="480" height="218" alt="" loading="lazy" decoding="async">
-          <div class="hm-legende"><b>Rencontres</b><small>Retrouve ton escouade en ville.</small></div>
+          <div class="hm-legende"><b>Rencontres</b><small>Du chat vocal aux fous rires autour du barbecue.</small></div>
         </a>
       </div>
-      <p class="small" style="line-height:2"><a href="league-uv.html">Découvrir la LEAGUE UV</a> · <a href="matchs-tournois.html">Matchs et tournois</a> · <a href="rejoindre-dfmm.html">Guide d’inscription à DFMM</a></p>
     </div>
   </div>
 
-  <div class="band">
-    <div class="wrap">
-      <div class="hm-titre"><h2 class="hm-h2" style="margin:0">À venir</h2><a href="#agenda">Agenda</a></div>
-      <div class="eq-col" id="home-avenir"><p class="mute attente" role="status" style="margin:0"><span>Chargement…</span></p></div>
-    </div>
-  </div>
-
-  <div class="band" id="home-disc-band" hidden>
-    <div class="wrap">
-      <div class="hm-titre"><h2 class="hm-h2" style="margin:0">Discussions récentes</h2><a href="#discussions">Discussions</a></div>
-      <div class="eq-col" id="home-disc"></div>
-    </div>
+  <div class="band hm-invitation">
+    <p>Pour ta première partie ou ta centième, il y a une place pour toi dans l’escouade.</p>
+    <a class="btn btn-xl" href="rejoindre-dfmm.html">Rejoindre DFMM</a>
   </div>
 </section>
 

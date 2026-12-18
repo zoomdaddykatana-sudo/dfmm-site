@@ -123,11 +123,9 @@ srv.listen(PORT, async () => {
       if (!(await p.$('#ag-zone img.ag-affiche[alt*="Fête de fin d’année DFMM"]'))) throw new Error('affiche absente');
       await cap(p, 'agenda-2b-rencontre-visiteur');
     });
-    await etape('Accueil : bloc « À venir » (3 événements) ; plus aucune activité « Bientôt » (Rencontres en place)', async () => {
+    await etape('Accueil : sans liste des événements ; plus aucune activité « Bientôt » (Rencontres en place)', async () => {
       await aller(p, '#accueil'); await p.waitForTimeout(600);
-      const t = (await p.textContent('#home-avenir')).replace(/\s+/g, ' ');
-      contient(t, ['Rendez-vous Extraction', 'Dimanche 13 décembre', 'Mini-tournoi 2 contre 2', 'Soirée Détonation']);
-      if ((await p.$$('#home-avenir .ag-li')).length !== 3) throw new Error('3 événements attendus');
+      if (await p.$('#home-avenir')) throw new Error('aperçu encore présent');
       if ((await p.$$('section[data-view="accueil"] .act-bientot')).length !== 0) throw new Error('une activité encore « Bientôt »');
       if (!(await p.$('section[data-view="accueil"] a.act-carte[href="#agenda-f-rencontre"]'))) throw new Error('carte Rencontres');
       if (!(await p.$('section[data-view="accueil"] a.act-carte[href="#agenda-f-extraction"]'))) throw new Error('carte Extraction');
@@ -136,16 +134,18 @@ srv.listen(PORT, async () => {
       await cap(p, 'agenda-3-accueil-visiteur');
     });
     await fermer(c, p);
-    // Agenda en panne : l'accueil dit « Agenda indisponible », jamais « Rien d'annoncé » (relevé par Codex, 14/12/2026).
+    // Une panne reste dans la rubrique Agenda.
     {
       const { c: c2, p: p2 } = await fenetre({ viewport: { width: 380, height: 800 } }, 'visiteur');
       // agenda-faux.js remplit FAUX_RPC ensuite : agenda_public y est remplacé par une panne à chaque écriture.
       await c2.addInitScript(() => { let v = {}; Object.defineProperty(window, 'FAUX_RPC', { configurable: true, get: () => v,
         set: x => { v = Object.assign(x || {}, { agenda_public: () => { throw new Error('panne imitée'); } }); } }); });
-      await etape('Accueil : agenda en panne, « Agenda indisponible » au lieu de « Rien d’annoncé »', async () => {
+      await etape('Agenda en panne : accueil intact et erreur dans la rubrique', async () => {
         await aller(p2, '#accueil'); await p2.waitForTimeout(600);
-        const t = (await p2.textContent('#home-avenir')).replace(/\s+/g, ' ');
-        contient(t, ['Agenda indisponible pour le moment', 'Voir l’agenda']); absent(t, ['Rien d’annoncé']);
+        if (!await p2.isVisible('.hm-activites')) throw new Error('activités absentes');
+        await aller(p2, '#agenda');
+        const t = await zone(p2);
+        contient(t, ['Lecture de l’agenda impossible']); absent(t, ['Rien d’annoncé']);
         await cap(p2, 'agenda-3b-accueil-panne');
       });
       await c2.close();

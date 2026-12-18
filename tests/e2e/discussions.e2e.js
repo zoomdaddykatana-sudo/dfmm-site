@@ -1,6 +1,6 @@
 // Essai de bout en bout de l'étape 4 de « DFMM Community » (12/12/2026, migration 0037) : Discussions (groupes pour tous,
 // réservés, temporaires), envoi, relecture toutes les 8 secondes, suppression, lecture seule, menu du bas de la maquette,
-// « Discussions récentes » sur l'accueil, liens depuis l'agenda, la LEAGUE UV et l'équipe nationale.
+// absence de discussions sur l’accueil, liens depuis l'agenda, la LEAGUE UV et l'équipe nationale.
 // Fausse base en mémoire (faux-supabase.js + equipe-faux.js + agenda-faux.js + discussions-faux.js) : faux membres, aucune donnée réelle.
 // Lancer : node tests/e2e/discussions.e2e.js [dossier des captures]   (Playwright et Chromium requis)
 const { chromium } = require('playwright');
@@ -34,7 +34,7 @@ const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], com
   discussions_messages: [{ id: 101, cle: 'general', membre_id: 3, texte: 'Bonjour la communauté', le: '2026-12-13T06:30:00Z' },
     { id: 102, cle: 'commandants', membre_id: 6, texte: 'Composition jeudi.', le: '2026-12-12T15:47:00Z' }] };
 for (let i = 1; i <= 6; i++) base.membres.push({ id: i, matricule: 99350 + i, nom_gamer: 'Faux ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' });
-fs.writeFileSync(path.join(WWW, 'base.js'), 'window.FAUSSE_BASE = ' + JSON.stringify(base) + ';');
+fs.writeFileSync(path.join(WWW, 'base.js'), 'window.FAUSSE_BASE = ' + JSON.stringify(base) + '; if (window.FAUX_ROLE === "membre") window.FAUSSE_BASE.membres.find(m => m.id === window.FAUX_MOI).user_id = "admin-faux";');
 for (const f of ['faux-supabase.js', 'equipe-faux.js', 'agenda-faux.js', 'discussions-faux.js']) fs.copyFileSync(path.join(__dirname, f), path.join(WWW, f));
 let html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
 html = html.replace(/<script src="js\/vendor\/supabase-[^>]*><\/script>/, '<script src="base.js"></script><script src="faux-supabase.js"></script><script src="equipe-faux.js"></script><script src="agenda-faux.js"></script><script src="discussions-faux.js"></script>');
@@ -166,13 +166,15 @@ srv.listen(PORT, async () => {
       await hash(p, '#discussions-commandants'); await p.waitForTimeout(400);
       contient(await zone(p), ['Discussion introuvable ou réservée']);
     });
-    await etape('Agenda : « Groupe du rendez-vous » pour un inscrit ; accueil : « Discussions récentes »', async () => {
+    await etape('Agenda : « Groupe du rendez-vous » pour un inscrit ; discussions dans leur rubrique', async () => {
       await aller(p, '#agenda-e-1'); await p.waitForTimeout(400);
       if (!(await visible(p, '#ag-zone a[href="#discussions-e-1"]'))) throw new Error('lien du groupe du rendez-vous absent');
       await aller(p, '#accueil'); await p.waitForTimeout(700);
-      if (!(await visible(p, '#home-disc-band'))) throw new Error('bloc Discussions récentes absent');
-      contient((await p.textContent('#home-disc')).replace(/\s+/g, ' '), ['Général DFMM', 'Rendez-vous ce soir ?']);
+      if (await p.$('#home-disc-band') || await p.isVisible('.hm-invitation')) throw new Error('ancien aperçu ou invitation membre');
+      if (!await p.isVisible('#home-membre')) throw new Error('accueil membre absent');
       await cap(p, 'discussions-4-accueil-membre');
+      await aller(p, '#discussions');
+      contient(await zone(p), ['Général DFMM', 'Rendez-vous ce soir ?']);
     });
     await fermer(c, p);
 
