@@ -638,3 +638,6 @@ Demande de Katana du 18/12/2026 : « option de remplacement de mdp par les utili
   gardée 2 jours pour compter les demandes).
 - Décision de Katana du 18/12/2026 : durée de 2 jours pour l'empreinte de l'adresse **validée** ; **ne pas encore mettre à
   jour le règlement** (chapitre 13) : attendre sa demande écrite.
+- **En service le 18/12/2026** : script Google recollé et essai `essaiMdp` reçu par Katana ; `mdp_oubli_actif` mis à oui
+  par Claude Code ; appel réel avec une fausse adresse (`@test.invalid`) : réponse « ok », aucun e-mail ; la ligne de
+  comptage de l'essai a été supprimée (0 ligne restante).
