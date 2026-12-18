@@ -1542,7 +1542,15 @@ a.act-carte:hover{border-color:var(--green2)}
 .rap-choix{min-width:0;border:0;padding:0;margin:16px 0 0}
 .rap-choix legend{padding:0;font-weight:700}
 .rap-choix .coche{margin:0;padding:12px 0;border-bottom:1px solid var(--line)}
-.rap-choix input{accent-color:#E53935}
+.rap-choix input{accent-color:var(--green)}
+.notif-onglets{display:flex;gap:8px;margin-bottom:18px;padding-bottom:6px;border-bottom:1px solid var(--line2)}
+.notif-onglets a{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 12px;border-radius:9px;background:var(--panel2);color:var(--ink);text-align:center;text-decoration:none;font-size:14px;font-weight:700}
+.notif-onglets .notif-reglages{background:#165ccd;color:#fff}
+.notif-onglets .notif-reglages:hover{background:#1b65da}
+.notif-onglets svg{flex:none}
+.notif-onglets [aria-current]::after{content:"";position:absolute;bottom:-7px;left:4px;right:4px;height:3px;border-radius:3px;background:currentColor}
+.notif-onglets .notif-reglages[aria-current]::after{background:#65adff}
+@media(max-width:380px){.notif-onglets a{padding:8px;font-size:13px}.notif-onglets .notif-reglages{flex:1}}
 .ev-date small{font-size:12px;font-weight:700;letter-spacing:.06em}
 .ev-date b{font-family:var(--display);font-style:italic;font-weight:800;font-size:26px;line-height:1.1;color:var(--ink)}
 .ev-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
