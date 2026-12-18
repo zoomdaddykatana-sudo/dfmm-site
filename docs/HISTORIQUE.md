@@ -2,6 +2,10 @@
 
 Copie complète de l'ancien CLAUDE.md, rangée ici le 29/11/2026 pour alléger le CLAUDE.md lu à chaque session. Rien n'a été retiré : toutes les décisions, tous les lots et les détails techniques sont ici. Le CLAUDE.md du dépôt reste le point d'entrée ; ce fichier sert quand on travaille sur une partie précise (chercher le nom du lot, de la migration ou de la fonction). Les ajouts faits après le 29/11/2026 vont dans le CLAUDE.md ; un lot terminé peut être déplacé ici en une ligne. Depuis le 12/12/2026, le CLAUDE.md ne garde qu'une ligne par décision : le détail va ici (copie complète du CLAUDE.md du 12/12/2026 en annexe, à la fin de ce fichier).
 
+## 18/12/2026 — Accueil connecté
+
+Après la PR 240, Katana retire les deux cartes « Indique quand tu peux jouer » et « Prochain match » de l’accueil connecté. Le suivi des créneaux reste dans Mon compte → Mes disponibilités. LEAGUE UV → Événements permet toujours de participer ou de se désister. L’accueil conserve le profil et les actualités privées.
+
 ## 18/12/2026 — Vitrine DFMM Community
 
 Après les PR 236 à 239, Katana confirme l’identité en trois lignes, les quatre chiffres réels, les cinq activités et l’invitation vers le guide. Les échéances et les aperçus des rubriques quittent l’accueil. La participation au match, les disponibilités et les actualités restent réservées aux membres. Le [relais des compteurs](ACCUEIL-DFMM.md) précise la source qui reste à fournir. Aucun calcul métier modifié.

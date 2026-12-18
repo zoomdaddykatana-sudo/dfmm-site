@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 18/12/2026, Codex, retrait des cartes de disponibilités et de prochain match de l’accueil membre dans index.html et js/app.js. <br>
+**À savoir pour Claude Code** — Mon compte → Mes disponibilités et LEAGUE UV → Événements conservent ces fonctions, le profil et les actualités privées restent sur l’accueil. <br>
+**À faire** — Les quatre compteurs de la vitrine restent à raccorder comme indiqué dans le [relais précédent](ACCUEIL-DFMM.md). <br>
+**Questions pour Katana** — Aucune nouvelle question.
+
 **Fait** — 18/12/2026, Codex, `codex/accueil-dfmm`, vitrine dans index.html et js/app.js avec les cinq WebP publiés en PR 236 à 239. <br>
 **À savoir pour Claude Code** — L’accueil connecté garde les disponibilités, la participation et les actualités privées. <br>
 **À faire** — Brancher les [quatre totaux publics](ACCUEIL-DFMM.md) sur PUB.chiffres, sans quoi le bloc reste masqué. <br>

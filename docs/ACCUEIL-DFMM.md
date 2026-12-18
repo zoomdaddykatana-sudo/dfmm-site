@@ -9,7 +9,7 @@ Les cinq illustrations sont en ligne depuis les PR 236 à 239. Conserver les Web
 3. Nos activités. Les accroches restent courtes et sans impératif. Chaque carte mène à sa rubrique.
 4. Une phrase d’accueil et « Rejoindre DFMM » vers le guide d’inscription, qui donne accès au formulaire.
 
-Les échéances, la cagnotte, l’agenda et les discussions restent dans leurs rubriques. Une fois connecté, le membre garde en tête de page son profil, ses disponibilités, la participation au match et ses actualités selon ses droits. L’invitation disparaît.
+Les échéances, la cagnotte, l’agenda et les discussions restent dans leurs rubriques. Une fois connecté, le membre garde en tête de page son profil et ses actualités selon ses droits. Les créneaux restent dans Mon compte → Mes disponibilités et le bouton « Je participe » dans LEAGUE UV → Événements. L’invitation disparaît.
 
 ### Relais pour Claude Code
 

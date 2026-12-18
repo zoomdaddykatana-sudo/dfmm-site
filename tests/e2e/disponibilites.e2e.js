@@ -70,17 +70,17 @@ srv.listen(PORT, async () => {
   const sansCloture = async (p, sel) => { const t = (await p.textContent(sel)) || ''; if (/cl[ôo]tur/i.test(t)) throw new Error('le mot « clôture » apparaît : ' + t.slice(0, 200)); };
   const cellule = k => '#mes-dispos [data-k="' + k + '"]';
   try {
-    // ---------- Membre DFMM-4, sans réponse : bandeau de l'Accueil, carte vide ----------
+    // ---------- Membre DFMM-4, sans réponse : accueil et carte vide ----------
     let { c, p } = await fenetre(TELEPHONE, 4);
     await p.goto(URL0 + '#accueil'); await p.waitForTimeout(900);
-    await etape('Accueil : bandeau visible pour un membre qui n’a rien rempli', async () => {
-      if (!(await p.isVisible('#home-dispo-band'))) throw new Error('bandeau caché');
-      const t = await p.textContent('#home-dispo-band'); if (!/Indique quand tu peux jouer/.test(t) || !/Ouvert en permanence\. Modifiable à tout moment\./.test(t)) throw new Error(t);
-      await sansCloture(p, '#home-dispo-band');
-      await p.screenshot({ path: path.join(CAPTURES, '01-accueil-bandeau-telephone.png') });
+    await etape('Accueil membre : profil sans disponibilités ni prochain match', async () => {
+      if (!await p.isVisible('#home-membre') || await p.$('#home-dispo-band, #home-prochain')) throw new Error('accueil membre');
+      await p.screenshot({ path: path.join(CAPTURES, '01-accueil-telephone.png') });
     });
-    await etape('Bandeau : le bouton mène à la carte de Mon compte', async () => {
-      await p.click('#home-dispo-band [data-act="aller-dispos"]'); await p.waitForTimeout(900);
+    await etape('Mon compte : la carte À REMPLIR ouvre Mes disponibilités', async () => {
+      await p.click('#nav a[data-nav="compte"]');
+      await p.waitForSelector('#cm-dispo-etat:has-text("À REMPLIR")', { timeout: 5000 });
+      await p.click('#cm-dispo'); await p.waitForTimeout(900);
       if (!(await p.evaluate(() => location.hash === '#compte-dispos'))) throw new Error('page ' + await p.evaluate(() => location.hash));
       if (!(await p.isVisible('#mes-dispos'))) throw new Error('carte absente');
       const pos = await p.evaluate(() => document.querySelector('#mes-dispos').getBoundingClientRect().top); if (pos < -5 || pos > 200) throw new Error('carte pas en haut de l’écran : ' + pos);
@@ -190,8 +190,10 @@ srv.listen(PORT, async () => {
     // ---------- Membre DFMM-6 : réponse aux anciens horaires (avant la migration 0033) ----------
     ({ c, p } = await fenetre(TELEPHONE, 6));
     await p.goto(URL0 + '#accueil'); await p.waitForTimeout(900);
-    await etape('Anciens horaires : le bandeau de l’Accueil revient', async () => {
-      if (!(await p.isVisible('#home-dispo-band'))) throw new Error('bandeau caché');
+    await etape('Anciens horaires : rappel dans Mon compte uniquement', async () => {
+      if (await p.$('#home-dispo-band')) throw new Error('bandeau présent');
+      await p.click('#nav a[data-nav="compte"]');
+      await p.waitForSelector('#cm-dispo-etat:has-text("À REFAIRE")', { timeout: 5000 });
     });
     await etape('Anciens horaires : message dans la carte, seules les cases aux nouveaux horaires restent', async () => {
       await p.goto(URL0 + '#compte-dispos'); await p.waitForTimeout(900);
