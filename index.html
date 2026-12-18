@@ -1751,6 +1751,20 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
 .ma-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px;align-items:start}
 .ma-grille .card-l{display:grid;gap:6px;min-width:0;margin:0;overflow-wrap:anywhere;background:linear-gradient(150deg,var(--panel2),var(--panel) 65%)}
 .ma-grille .card-l[hidden]{display:none}
+.sa-joueur{margin:14px 0;border:1px solid var(--line2);background:var(--panel);overflow-wrap:anywhere}
+.sa-joueur h3{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0;padding:12px 14px;background:linear-gradient(110deg,var(--line),var(--panel2));font-size:18px}
+.sa-joueur h3 span{color:var(--mute);text-transform:none;letter-spacing:normal}
+.sa-joueur h4,.sa-joueur summary{margin:0;padding:12px 14px;font-size:15px;font-weight:700}
+.sa-joueur h4{color:var(--red-text);border-left:3px solid var(--red)}
+.sa-joueur summary{cursor:pointer;color:var(--mute);min-height:44px;background:var(--bg2)}
+.sa-joueur summary:is(:hover,:focus-visible){color:var(--ink)}
+.sa-joueur .card-l{margin:0;border:0;border-top:1px solid var(--line2)}
+.sa-joueur .btn{min-height:44px;white-space:normal}
+@media(max-width:600px){
+  .sa-joueur .kv{grid-template-columns:1fr;gap:2px}
+  .sa-joueur dt{margin-top:6px;font-size:13px}
+  .sa-joueur .btn{width:100%}
+}
 #li-liste .li-delai{background:var(--bg2);border-left:3px solid var(--line2);padding:8px 10px;font-size:13px;color:var(--mute)}
 #li-liste .li-delai strong{display:block;color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}
 #li-liste .li-retard .li-delai{background:var(--redbg);border-color:var(--red)}

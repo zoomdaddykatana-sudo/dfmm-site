@@ -2869,13 +2869,29 @@ async function afficherSanctions() {
   if (error) { z.innerHTML = note('Lecture impossible : ' + esc(error.message), 'r'); return; }
   SANC = data || [];
   if (!SANC.length) { z.innerHTML = note('Aucune sanction.'); return; }
-  z.innerHTML = SANC.map(s => '<div class="card-l"><div class="t"><div><b>' + esc(TYPES_SANC[s.type]) + '</b> · ' + matTxt(s.membres && s.membres.matricule) + ' ' + esc((s.membres && s.membres.nom_gamer) || '')
+  const joueurs = new Map(), maintenant = Date.now();
+  for (const s of SANC) {
+    if (!joueurs.has(s.membre_id)) joueurs.set(s.membre_id, { membre: s.membres, actives: [], terminees: [] });
+    const joueur = joueurs.get(s.membre_id);
+    const terminee = s.statut === 'levee' || (s.type === 'suspension' && s.fin && Date.parse(s.fin) <= maintenant);
+    (terminee ? joueur.terminees : joueur.actives).push(s);
+  }
+  const fiche = s => '<div class="card-l"><div class="t"><div><b>' + esc(TYPES_SANC[s.type]) + '</b>'
     + '<div class="small dim">' + periodeSanc(s) + (s.match_id ? ' · match M-' + s.match_id : '') + (s.categorie ? ' · ' + esc(s.categorie) : '') + '</div></div>' + etatRecours(s) + '</div>'
     + '<dl class="kv"><dt>Motif communiqué</dt><dd>' + esc(s.motif) + '</dd><dt>Recours</dt><dd>jusqu’au ' + dateLoc(s.recours_jusqu) + '</dd>'
     + (s.contestation ? '<dt>Contestation</dt><dd>' + esc(s.contestation) + ' <span class="dim small">(' + dateLoc(s.conteste_le) + ')</span></dd>' : '')
     + (s.motif_recours ? '<dt>Décision</dt><dd>' + esc(s.motif_recours) + ' <span class="dim small">(' + dateLoc(s.recours_decide_le) + ')</span></dd>' : '') + '</dl>'
     + (s.statut === 'active' ? '<div class="row-btns">' + (s.conteste_le && !s.decision_recours ? '<button class="btn sm" type="button" data-act="sa2-trancher" data-id="' + s.id + '">Trancher la contestation</button>' : '') + '<button class="btn sm ghost" type="button" data-act="sa2-lever" data-id="' + s.id + '">Lever la sanction</button></div>' : '')
-    + '</div>').join('');
+    + '</div>';
+  z.innerHTML = Array.from(joueurs.values()).sort((a, b) => Number(!!b.actives.length) - Number(!!a.actives.length))
+    .map(({ membre, actives, terminees }) => {
+      // Une suspension expirée peut encore faire l’objet d’une contestation.
+      const enAttente = terminees.some(s => s.statut === 'active' && s.conteste_le && !s.decision_recours);
+      return '<section class="sa-joueur"><h3>' + matTxt(membre && membre.matricule) + ' <span>' + esc(membre?.nom_gamer || '') + '</span></h3>'
+        + (actives.length ? '<h4>Actives (' + actives.length + ')</h4>' + actives.map(fiche).join('') : '')
+        + (terminees.length ? '<details' + (enAttente ? ' open' : '') + '><summary>Terminées (' + terminees.length + ')</summary>'
+          + terminees.map(fiche).join('') + '</details>' : '') + '</section>';
+    }).join('');
 }
 async function nouvelleSanction(opts) {
   opts = opts || {};

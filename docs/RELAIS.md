@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 18/12/2026, Codex, priorité 4, Administration → Matchs → Sanctions, historique par joueur et séparation des sanctions actives et terminées. <br>
+**À savoir pour Claude Code** — Dans `#sa2-liste`, les sanctions levées et les suspensions échues sont repliées sauf si une contestation reste à trancher, sans changement des actions. <br>
+**À faire** — Priorité 5, prochains matchs sur téléphone et accès direct aux tâches urgentes du tableau de bord. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 18/12/2026, Codex, suppression de la salutation sur l’accueil connecté (branche `codex/accueil-sans-salutation`). <br>
 **À savoir pour Claude Code** — La bannière `.hm-identite` remplace `#home-membre` dans les vérifications de l’accueil. <br>
 **À faire** — Aucun suivi pour la salutation. <br>
