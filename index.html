@@ -718,14 +718,9 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 #eq-zone .eq-2btn{flex-wrap:wrap}
 #eq-zone .eq-2btn>*{flex:0 1 auto}
 #eq-zone{overflow-wrap:anywhere}
-.eq-banniere{display:grid;grid-template-columns:1fr 25%;align-items:center;gap:8px;padding:clamp(15px,3vw,28px);border-radius:16px;border:1px solid #59332e;background:linear-gradient(110deg,#111616 22%,transparent),repeating-linear-gradient(118deg,#ffffff06 0 2px,transparent 2px 14px),radial-gradient(circle at 85% 50%,#962922,#210f0f 55%)}
-.eq-banniere img{width:100%;height:auto;max-width:132px;justify-self:center;filter:drop-shadow(0 6px 8px #0007)}
 .eq-acces{grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap}
 .eq-acces a{display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:#80deeb;text-decoration:none}
-.eq-acces a+a{color:var(--green)}
-.eq-banniere h1{margin:5px 0 0}
-.eq-banniere h1 span{color:var(--green)}
-.eq-banniere p{grid-column:1/-1;color:#e4eae7;margin:0;font-size:14px}
+
 .eq-pays{display:flex;align-items:center;gap:8px;text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:.16em}
 .eq-pays:before{content:"";width:21px;height:14px;background:linear-gradient(to right,white 33%,transparent 33%),linear-gradient(#e53935 50%,#00854b 50%)}
 .eq-duo{display:grid;gap:14px}
@@ -750,8 +745,6 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 @media(min-width:760px){
   .eq-duo{grid-template-columns:repeat(2,minmax(0,1fr))}
   .eq-acces{display:none}
-  .eq-banniere img{grid-area:1/2/3/3}
-  .eq-banniere p{grid-column:1;font-size:16px}
   .eq-recrut{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
   .eq-seuils{grid-area:1/2/4/3;align-self:center}
 }
@@ -1853,16 +1846,16 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
 .hm-activites{gap:14px;grid-template-columns:minmax(0,1fr)}
 .hm-activites .act-carte{padding:0;gap:0;overflow:hidden;background:#0c1016;color:white;position:relative}
 .hm-activites img{width:100%;height:auto;display:block}
-.hm-activites .hm-legende{margin-top:calc(-11% - 18px);background:linear-gradient(transparent,#0c1016d9 48%,#0c1016 78%);position:relative;flex:1;padding:11% 33px 12px 13px}
-.hm-activites b{display:block;font-size:clamp(19px,2vw,23px);text-shadow:0 1px 5px #000}
+.hm-activites .hm-legende{margin-top:calc(-11% - 21px);background:linear-gradient(transparent,#0c1016d9 48%,#0c1016 78%);position:relative;flex:1;padding:11% 33px 12px 13px}
+.hm-activites b{display:block;text-shadow:0 1px 5px #000}
 .hm-activites small{display:block;color:#e0e5eb;font-size:14px;line-height:1.35;margin-top:4px}
 .hm-activites .act-carte::after{content:"";position:absolute;bottom:26px;right:18px;width:9px;height:9px;border:solid #fff;border-width:2px 2px 0 0;transform:rotate(45deg)}
-.hm-activites a:is(:hover,:focus-visible){border-color:var(--red)}
+
 .hm-credit{font-size:12px;color:var(--mute);margin:10px 0}
 @media(min-width:680px){
   .hm-activites{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hm-activites a:first-child{grid-column:1/-1}
-  .hm-activites a:first-child b{font-size:32px}
+  .hm-activites a:first-child b{font-size:44px}
   .hm-activites a:first-child small{font-size:16px}
   .hm-activites a:first-child .hm-legende{padding:10% 38px 16px;margin-top:calc(-10% - 72px);text-align:center}
   .hm-activites a:first-child::after{bottom:32px}
@@ -1870,9 +1863,39 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
 @media(min-width:1200px){
   .hm-activites{grid-template-columns:minmax(0,2.8fr) repeat(2,minmax(0,1fr))}
   .hm-activites a:first-child{grid-column:1;grid-row:span 2}
-  .hm-activites a:first-child .hm-legende{padding-bottom:12px;margin-top:calc(-10% - 60px)}
-  .hm-activites a:not(:first-child) b{font-size:19px}
+  .hm-activites a:first-child .hm-legende{padding-bottom:12px;margin-top:calc(-10% - 74px)}
+  .hm-activites a:not(:first-child) b{font-size:24px}
   .hm-activites small{font-size:13px}
+}
+
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-style:italic;font-display:swap;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format("woff2")}
+.hm-activites b,.act-intro :is(h1,h2),[data-view="activites"] .act-l b{
+  font:italic 800 clamp(25px,3vw,32px)/1.04 "Barlow Condensed",var(--text);
+  text-transform:uppercase;letter-spacing:.01em;color:#fff;margin:0;
+}
+.hm-activites b::before,.act-intro :is(h1,h2)::before,[data-view="activites"] .act-l b::before{
+  content:"";display:inline-block;width:.16em;height:.71em;transform:skew(-12deg);
+  background:var(--activite);margin:0 .28em 0 .08em;
+}
+.hm-activites .act-carte::after{border-color:var(--activite)}
+.hm-activites a:is(:hover,:focus-visible){border-color:var(--activite)}
+.hm-activites small{font-weight:500;line-height:1.35;color:#e8ecf2}
+.act-intro{display:grid;align-items:center;overflow:hidden;border-radius:14px;background:#10151c;border:1px solid var(--line);margin-bottom:16px}
+.act-intro img{width:100%;height:auto;display:block}
+.act-texte{padding:14px 16px 16px}
+.act-intro :is(h1,h2){font-size:clamp(28px,3.5vw,40px)}
+.act-intro p{font-size:14px;line-height:1.5;color:#d7dee6;margin:9px 0 0;text-wrap:pretty}
+.act-intro .lg-sous{font-size:15px;margin-top:4px}
+.act-intro .eq-tag,.act-intro .eq-pays{margin-bottom:8px}
+.act-intro .eq-acces{margin-top:6px}
+.act-intro .eq-acces a{color:var(--activite)}
+[data-view="activites"] .act-l{flex-wrap:wrap}
+[data-view="activites"] .act-l b{font-size:23px}
+@media(min-width:760px){
+  .act-intro{grid-template-columns:44% minmax(0,1fr)}
+  .act-intro img{border-radius:10px;width:calc(100% - 16px);margin:16px 0 16px 16px}
+  .act-texte{padding:20px}
+  .act-intro p{font-size:15px}
 }
 </style>
 <noscript><style>.demarrage{display:none}</style></noscript>
@@ -1973,25 +1996,25 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
     <div class="wrap">
       <div class="hm-titre"><h2 class="hm-h2" style="margin:0">Nos activités</h2><a href="#activites">Tout voir</a></div>
       <div class="act-grille hm-activites">
-        <a class="act-carte" href="#league-uv">
+        <a class="act-carte" data-ag="ligue" href="#league-uv">
           <img src="icons/accueil/league-uv-480.webp" srcset="icons/accueil/league-uv-480.webp 480w, icons/accueil/league-uv-800.webp 800w, icons/accueil/league-uv-1280.webp 1280w" sizes="(min-width:1200px) min(52vw, 692px), 92vw" width="480" height="218" alt="" loading="lazy" decoding="async">
-          <div class="hm-legende"><b>LEAGUE UV</b><small>Joue en ligue et grimpe au classement.</small></div>
+          <div class="hm-legende"><b>LEAGUE UV</b><small>Chaque match compte pour ta saison.</small></div>
         </a>
-        <a class="act-carte" href="#equipe">
+        <a class="act-carte" data-ag="equipe" href="#equipe">
           <img src="icons/accueil/equipe-480.webp" srcset="icons/accueil/equipe-480.webp 480w, icons/accueil/equipe-800.webp 800w" sizes="(min-width:1200px) min(20vw, 273px), (min-width:680px) 45vw, 92vw" width="480" height="218" alt="" loading="lazy" decoding="async">
-          <div class="hm-legende"><b>Équipe nationale</b><small>Suis Madagascar en tournoi.</small></div>
+          <div class="hm-legende"><b>Équipe nationale</b><small>Suis Madagascar à l’international.</small></div>
         </a>
-        <a class="act-carte" href="#agenda-f-extraction">
+        <a class="act-carte" data-ag="extraction" href="#agenda-f-extraction">
           <img src="icons/accueil/extraction-480.webp" srcset="icons/accueil/extraction-480.webp 480w, icons/accueil/extraction-800.webp 800w" sizes="(min-width:1200px) min(20vw, 273px), (min-width:680px) 45vw, 92vw" width="480" height="218" alt="" loading="lazy" decoding="async">
-          <div class="hm-legende"><b>Extraction RDV</b><small>Pars en escouade à heure fixe.</small></div>
+          <div class="hm-legende"><b>Extraction RDV</b><small>Même carte, même heure, départ groupé.</small></div>
         </a>
-        <a class="act-carte" href="#agenda-f-detonation">
+        <a class="act-carte" data-ag="detonation" href="#agenda-f-detonation">
           <img src="icons/accueil/detonation-480.webp" srcset="icons/accueil/detonation-480.webp 480w, icons/accueil/detonation-800.webp 800w" sizes="(min-width:1200px) min(20vw, 273px), (min-width:680px) 45vw, 92vw" width="480" height="218" alt="" loading="lazy" decoding="async">
-          <div class="hm-legende"><b>Détonation</b><small>Joue les mini-tournois.</small></div>
+          <div class="hm-legende"><b>Détonation</b><small>Défie les autres équipes en tournoi.</small></div>
         </a>
-        <a class="act-carte" href="#agenda-f-rencontre">
+        <a class="act-carte" data-ag="rencontre" href="#agenda-f-rencontre">
           <img src="icons/accueil/rencontres-480.webp" srcset="icons/accueil/rencontres-480.webp 480w, icons/accueil/rencontres-800.webp 800w" sizes="(min-width:1200px) min(20vw, 273px), (min-width:680px) 45vw, 92vw" width="480" height="218" alt="" loading="lazy" decoding="async">
-          <div class="hm-legende"><b>Rencontres</b><small>Retrouve les joueurs en ville.</small></div>
+          <div class="hm-legende"><b>Rencontres</b><small>Retrouve ton escouade en ville.</small></div>
         </a>
       </div>
       <p class="hm-credit">LEAGUE UV · Visuel adapté pour DFMM Community à partir du <a href="https://www.playdeltaforce.com/">site officiel de Delta Force</a>.</p>
@@ -2020,11 +2043,11 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
     <div class="wrap">
       <div class="sec-head"><h1>Activités</h1><p>Chaque activité a ses événements, ses règles et son groupe de discussion.</p></div>
       <div class="act-grille">
-        <a class="act-carte act-k" href="#league-uv"><span class="act-l"><b>LEAGUE UV</b><span class="eq-tag g" id="act-saison">Ligue</span></span><span>Ligue nationale « Unité des Victorieux » : matchs le mercredi et le samedi, classements, distinctions et cagnotte.</span></a>
-        <a class="act-carte" href="#equipe"><span class="act-l"><b>Équipe nationale</b><span class="eq-tag">Compétitif</span></span><span>Les joueurs compétitifs de Madagascar : scrims et tournois contre des équipes étrangères.</span></a>
-        <a class="act-carte" href="#agenda-f-extraction"><span class="act-l"><b>Opérations · Extraction</b><span class="eq-tag">Rendez-vous</span></span><span>Même heure, même carte, mêmes paramètres : chacun forme son squad et tout le monde lance la partie à la même minute.</span></a>
-        <a class="act-carte" href="#agenda-f-detonation"><span class="act-l"><b>Détonation</b><span class="eq-tag">Soirées et tournois</span></span><span>Matchs réguliers et mini-tournois de la communauté, avec inscriptions par équipe.</span></a>
-        <a class="act-carte" href="#agenda-f-rencontre"><span class="act-l"><b>Rencontres</b><span class="eq-tag">En vrai</span></span><span>Fêtes et rencontres de la communauté, en présentiel : date, lieu, places, « Je viens ».</span></a>
+        <a class="act-carte act-k" data-ag="ligue" href="#league-uv"><span class="act-l"><b>LEAGUE UV</b><span class="eq-tag g" id="act-saison">Ligue</span></span><span>Ligue nationale « Unité des Victorieux » : matchs le mercredi et le samedi, classements, distinctions et cagnotte.</span></a>
+        <a class="act-carte" data-ag="equipe" href="#equipe"><span class="act-l"><b>Équipe nationale</b><span class="eq-tag">Compétitif</span></span><span>Les joueurs compétitifs de Madagascar : scrims et tournois contre des équipes étrangères.</span></a>
+        <a class="act-carte" data-ag="extraction" href="#agenda-f-extraction"><span class="act-l"><b>Opérations · Extraction</b><span class="eq-tag">Rendez-vous</span></span><span>Même heure, même carte, mêmes paramètres : chacun forme son squad et tout le monde lance la partie à la même minute.</span></a>
+        <a class="act-carte" data-ag="detonation" href="#agenda-f-detonation"><span class="act-l"><b>Détonation</b><span class="eq-tag">Soirées et tournois</span></span><span>Matchs réguliers et mini-tournois de la communauté, avec inscriptions par équipe.</span></a>
+        <a class="act-carte" data-ag="rencontre" href="#agenda-f-rencontre"><span class="act-l"><b>Rencontres</b><span class="eq-tag">En vrai</span></span><span>Fêtes et rencontres de la communauté, en présentiel : date, lieu, places, « Je viens ».</span></a>
       </div>
     </div>
   </div>
@@ -2034,7 +2057,15 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
 <section class="view" data-view="league-uv" hidden>
   <div class="band">
     <div class="wrap">
-      <div class="sec-head"><span class="eq-tag g" id="lg-saison" style="justify-self:start">LEAGUE UV</span><h1 style="margin-top:8px">LEAGUE UV</h1><p class="lg-sous">Victory Unite, saison après saison</p><p>La ligue communautaire et individuelle des joueurs malgaches de Delta Force Mobile. Chaque match validé compte, et chaque contribution peut être reconnue sur la saison.</p></div>
+      <header class="act-intro" data-ag="ligue">
+        <img src="icons/accueil/league-uv-480.webp" srcset="icons/accueil/league-uv-480.webp 480w, icons/accueil/league-uv-800.webp 800w" sizes="(min-width:760px) min(40vw, 530px), 92vw" alt="" width="480" height="218" loading="lazy">
+        <div class="act-texte">
+          <span class="eq-tag g" id="lg-saison">LEAGUE UV</span>
+          <h1>LEAGUE UV</h1>
+          <p class="lg-sous">Victory Unite, saison après saison</p>
+          <p>La LEAGUE UV est la ligue individuelle de DFMM. Tu joues en équipe, mais tu suis ta propre progression au classement. Chaque match validé compte pour ta saison. Consulte le prochain rendez-vous ou déclare un match libre depuis ton compte.</p>
+        </div>
+      </header>
       <div class="carte-coins lg-rdv">
         <div class="surtitre">PROCHAIN MATCH</div>
         <b class="lg-rdv-t" id="lg-rdv-t">—</b>

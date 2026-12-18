@@ -5059,10 +5059,10 @@ function eqCarteMatch(m, grand) {
 function eqVueAccueil() {
   const P = EQ.pub, actuels = P.joueurs.filter(j => !j.ancien), av = eqAVenir(), adm = eqAdmin(), cmd = eqCmd();
   const nbDem = EQ.cmd ? EQ.cmd.demandes.filter(d => d.statut === 'en_attente' || d.statut === 'proposee').length : 0;
-  let h = '<header class="eq-banniere"><div><span class="eq-pays">Madagascar</span><h1>Équipe nationale <span>DFMM</span></h1></div>'
-    + '<img src="icons/logo-entete.webp" alt="" width="161" height="181">'
-    + '<p>Sur Delta Force Mobile, nos joueurs représentent Madagascar face aux équipes étrangères, en matchs d’entraînement (scrims) et en tournoi.</p>'
-    + '<div class="eq-acces"><a href="#equipe-joueurs" data-act="eq-filtre" data-f="tout">' + eqNbJ(actuels.length) + ' →</a><a href="#equipe-rejoindre">Nous rejoindre →</a></div></header>'
+  let h = '<header class="eq-banniere act-intro" data-ag="equipe"><img src="icons/accueil/equipe-480.webp" srcset="icons/accueil/equipe-480.webp 480w, icons/accueil/equipe-800.webp 800w" sizes="(min-width:760px) min(40vw, 530px), 92vw" alt="" width="480" height="218" loading="lazy">'
+    + '<div class="act-texte"><span class="eq-pays">Madagascar</span><h1>Équipe nationale DFMM</h1>'
+    + '<p>Nos joueurs représentent Madagascar face aux équipes étrangères. Ils préparent les tournois en jouant des matchs d’entraînement appelés scrims. Découvre les joueurs retenus et les cartes du prochain match. Pour rejoindre la sélection, montre ta spécialité en LEAGUE UV.</p>'
+    + '<div class="eq-acces"><a href="#equipe-joueurs" data-act="eq-filtre" data-f="tout">' + eqNbJ(actuels.length) + ' →</a><a href="#equipe-rejoindre">Nous rejoindre →</a></div></div></header>'
     + '<div class="eq-col"><div class="eq-duo">'
     + (av.length ? eqCarteMatch(av[0], true) : '<div class="eq-carte eq-affiche">' + eqLbl('Prochain match', 'r') + '<p>Aucun match prévu pour le moment.</p><p class="mute">Les cartes, l’adversaire et la composition seront affichés ici dès leur annonce.</p></div>')
     + '<section class="eq-carte eq-effectif"><div class="eq-ligne"><h2>Effectif</h2>' + eqTag(eqNbJ(actuels.length), 'g') + '</div>'
@@ -5620,6 +5620,12 @@ function agParJour(l) {
   l.forEach(x => { const d = (isoLoc(x.iso) || '').slice(0, 10); if (d !== jour) { jour = d; h += eqLbl(agJourTitre(d), 'ag-jour'); } h += agLigne(x); });
   return h;
 }
+// Présentation de l’activité sélectionnée, avant ses dates.
+const AG_PRESENTATIONS = {
+  extraction: ['extraction', 'Extraction RDV', 'Le but est de lancer la recherche de partie en même temps que les autres escouades de DFMM. Forme ton groupe avant le rendez-vous. Choisissez la carte et les paramètres indiqués. À l’heure pile, lancez la recherche ensemble, sans garantie de tomber dans la même partie.'],
+  detonation: ['detonation', 'Détonation', 'Deux équipes s’affrontent autour d’une bombe. En attaque, pose-la et protège-la jusqu’à l’explosion. En défense, empêche la pose ou désamorce la bombe à temps. Choisis une soirée ou un mini-tournoi et vérifie combien de joueurs réunir pour ton équipe.'],
+  rencontre: ['rencontres', 'Rencontres', 'Les rencontres réunissent les membres de DFMM en dehors du jeu. C’est l’occasion de mettre un visage sur les voix de ton escouade. Ouvre la fiche pour voir le lieu, les places et la participation éventuelle. Si les inscriptions sont ouvertes, sélectionne « Je viens » pour confirmer ta présence.']
+};
 function agVueListe(f) {
   if (!AG_FILTRES.some(x => x[0] === f)) f = 'tout';
   const tous = agItems().filter(x => f === 'tout' || x.f === f), av = tous.filter(x => !x.passe), passes = tous.filter(x => x.passe).reverse();
@@ -5627,6 +5633,13 @@ function agVueListe(f) {
     + (AG.pub.admin ? '<a class="btn sm" href="#agenda-nouveau">+ Nouvel événement</a>' : '') + '</div>'
     + '<p class="mute small ag-fuseau">Heure de Madagascar</p>'
     + '<div class="eq-chips ag-filtres" role="tablist" aria-label="Filtrer par activité">' + AG_FILTRES.map(x => '<a role="tab" data-ag="' + x[0] + '" class="eq-chip' + (x[0] === f ? ' on' : '') + '" aria-selected="' + (x[0] === f) + '" href="' + (x[0] === 'tout' ? '#agenda' : '#agenda-f-' + x[0]) + '">' + x[1] + '</a>').join('') + '</div>';
+  if (AG_PRESENTATIONS[f]) {
+    const [image, titre, texte] = AG_PRESENTATIONS[f];
+    h += `<section class="act-intro" data-ag="${f}">
+      <img src="icons/accueil/${image}-480.webp" srcset="icons/accueil/${image}-480.webp 480w, icons/accueil/${image}-800.webp 800w" sizes="(min-width:760px) min(40vw, 530px), 92vw" alt="" width="480" height="218" loading="lazy">
+      <div class="act-texte"><h2>${titre}</h2><p>${texte}</p></div>
+    </section>`;
+  }
   if (f === 'tout' || f === 'ligue') {
     if (!SESSION) {
       const j1 = JOURS[PARAM.calendrier_jour_1], j2 = JOURS[PARAM.calendrier_jour_2];
