@@ -1,7 +1,8 @@
 // Petites pages de partage des événements de l'agenda (décision de Katana du 15/12/2026, migration 0047).
 // Lancé par GitHub (.github/workflows/pages-evenements.yml) toutes les 10 minutes environ : lit l'agenda public
 // (même lecture qu'un visiteur, clé publishable de config.js) et écrit e/<n°>.html pour chaque événement non annulé.
-// Chaque page porte les balises Open Graph (titre, date, vignette) que Facebook et Messenger lisent,
+// Chaque page porte les balises Open Graph (titre, date, vignette) que Facebook et Messenger lisent
+// et les données structurées de l'événement (Event) pour Google,
 // puis envoie le visiteur sur l'événement (js/aller-evenement.js). Rien de privé : ni adresse exacte, ni inscrits.
 // Une page existante est gardée (lien déjà partagé) : un événement passé ou annulé s'ouvre sur l'agenda.
 // Essai local : node outils/pages-evenements.mjs [fichier JSON imitant agenda_public]
@@ -21,6 +22,23 @@ function quand(iso) {
   const [h, m] = new Intl.DateTimeFormat('fr-FR', { ...fuseau, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d).split(':');
   return jour.replace(/^./, c => c.toUpperCase()) + ' à ' + h + ' h ' + m;
 }
+// Données structurées (schema.org Event) lues par Google : seulement ce que la page montre déjà au public.
+export function donneesEvenement(e, url, image, desc) {
+  const enVrai = e.activite === 'rencontre';
+  return {
+    '@context': 'https://schema.org', '@type': 'Event', '@id': url + '#evenement', url,
+    name: String(e.titre ?? ''), description: desc, startDate: e.debut, inLanguage: 'fr', image: [image],
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/' + (enVrai ? 'Offline' : 'Online') + 'EventAttendanceMode',
+    location: enVrai
+      ? { '@type': 'Place', name: e.lieu || 'Madagascar', address: { '@type': 'PostalAddress', ...(e.lieu ? { streetAddress: e.lieu } : {}), addressCountry: 'MG' } }
+      : { '@type': 'VirtualLocation', url: SITE + '#agenda-e-' + e.id },
+    organizer: { '@type': 'Organization', '@id': SITE + '#organisation', name: 'DFMM Community', url: SITE }
+  };
+}
+// « < » écrit \u003c : aucun titre ne peut fermer la balise <script> des données.
+const jsonLd = d => JSON.stringify(d, null, 1).replace(/</g, '\\u003c');
+
 export function pageEvenement(e, urlBase) {
   const url = SITE + 'e/' + e.id + '.html';
   const image = e.vignette ? urlBase + '/storage/v1/object/public/affiches/' + encodeURIComponent(e.vignette) : IMAGE_GENERALE;
@@ -44,6 +62,9 @@ export function pageEvenement(e, urlBase) {
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+${jsonLd(donneesEvenement(e, url, image, desc))}
+</script>
 <link rel="icon" href="../icons/icone-192.png">
 <style>body{margin:0;background:#080A0A;color:#fff;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center}a{color:#FF6B66}</style>
 </head>
