@@ -1538,7 +1538,11 @@ a.act-carte:hover{border-color:var(--green2)}
 .ev-date{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:58px;min-height:72px;border:1px solid var(--line2);color:var(--mute)}
 .ev-k .ev-date{border-color:var(--green);color:var(--green)}
 .ev-k::before{content:"";position:absolute;left:-1px;top:-1px;width:14px;height:14px;border-left:2px solid var(--green);border-top:2px solid var(--green)}
-#ev-rappels h2{font-size:22px}#ev-rappels h3{font-size:17px}
+#cm-rappels h2,#ev-rappels h2{font-size:22px}#ev-rappels h3{font-size:17px}
+.rap-choix{min-width:0;border:0;padding:0;margin:16px 0 0}
+.rap-choix legend{padding:0;font-weight:700}
+.rap-choix .coche{margin:0;padding:12px 0;border-bottom:1px solid var(--line)}
+.rap-choix input{accent-color:#E53935}
 .ev-date small{font-size:12px;font-weight:700;letter-spacing:.06em}
 .ev-date b{font-family:var(--display);font-style:italic;font-weight:800;font-size:26px;line-height:1.1;color:var(--ink)}
 .ev-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
@@ -2378,7 +2382,7 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
             <li><b>Comptes de jeu</b> : UID, pseudos et leurs changements, compte actif.</li>
             <li><b>Matchs</b> : vos statistiques et les captures de fin de match envoyées par l’organisateur, les responsables ou l’administration.</li>
             <li><b>Messages</b> : vos messages avec l’administration, vos réclamations, vos demandes (2e compte, pseudo, retrait, effacement) et les messages des litiges.</li>
-            <li><b>Rappels sur le téléphone</b> : seulement si vous les activez, une adresse technique de votre téléphone, donnée par Google, Apple ou Mozilla pour envoyer les rappels. Jamais votre numéro de téléphone.</li>
+            <li><b>Rappels sur le téléphone</b> : seulement si vous les activez, une adresse technique de votre téléphone, donnée par Google, Apple ou Mozilla pour envoyer les rappels, ainsi que vos choix de notifications par appareil. Jamais votre numéro de téléphone.</li>
             <li><b>Contre les abus</b> : une empreinte codée (illisible) de votre e-mail et de votre lien Facebook, pour empêcher les doubles inscriptions, et une empreinte codée de votre connexion au moment de l’inscription.</li>
             <li data-si="code_email_actif" hidden><b>Code de confirmation par e-mail</b> : la date à laquelle vous avez confirmé votre adresse. Le code n’est jamais gardé lisible (seulement une empreinte codée) et il est supprimé dès que l’adresse est confirmée. L’e-mail part du Gmail de l’administration.</li>
             <li><b>Sur votre téléphone seulement</b> : les brouillons des formulaires, jamais envoyés à la ligue.</li>

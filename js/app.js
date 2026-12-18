@@ -1534,7 +1534,8 @@ async function chargerMonDossier() {
   const sous = z.dataset.sous || '';
   if (sous === 'clans') { afficherClans(z, m); return; }
   if (sous === 'infos') { z.innerHTML = htmlMesInfos(m); return; }
-  if (sous === 'notifs') { z.innerHTML = htmlMesNotifs(); return; }
+  if (sous === 'notifs') { z.innerHTML = '<div id="cm-rappels" class="panel"></div><h2>Sur le site</h2>' + htmlMesNotifs();
+    majRappels(); return; }
   if (sous === 'messages') { z.innerHTML = ADMIN ? note('Compte administrateur : pas de messagerie avec toi-même.') : '<div id="mes-messages" class="panel"></div>'; afficherMesMessages(); return; }
   if (sous === 'dispos') { z.innerHTML = ''; z.hidden = true; return; }
   z.innerHTML = htmlMonDossier(m);
@@ -4258,33 +4259,70 @@ const JOURS_COURTS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
 const jourCourt = iso => { const l = isoLoc(iso); return l ? JOURS_COURTS[L.dow(l.slice(0, 10))] + ' ' + l.slice(8, 10) + '/' + l.slice(5, 7) : '—'; };
 const optsAgenda = () => ({ avantMin: Number(PARAM.rappel_avant_katana_min || 35), heureMatin: PARAM.rappel_matin_heure || '10:00',
   ouvertureMin: Number((EVT && EVT.salle_ouverture_min) || PARAM.salle_ouverture_min || 15), plageMin: Number(PARAM.plage_fin_h || 1) * 60, url: location.origin + location.pathname });
+const SUJETS_TEL = [
+  ['compte', 'Mon compte', 'Messages de l’administration, demandes, clans, convocations et décisions'],
+  ['resultats', 'Résultats', 'Mes matchs validés et les classements publiés'],
+  ['annonces', 'Annonces', 'Actualités de l’administration'],
+  ['agenda', 'Agenda', 'Nouveaux événements et rappel 30 min avant mes rendez-vous'],
+  ['discussions', 'Discussions réservées', 'Messages non lus de mes groupes, au plus une alerte toutes les 15 min']
+];
+function choixTel(sujets, actif) {
+  return '<fieldset class="rap-choix"><legend>En plus des rappels de match</legend>' +
+    SUJETS_TEL.map(([id, titre, detail]) => '<label class="coche"><input type="checkbox" value="' + id + '"' +
+      (sujets.includes(id) ? ' checked' : '') + '><span><b>' + titre + '</b><br><span class="small mute">' + detail + '</span></span></label>').join('') +
+    '</fieldset><p class="small dim">Les détails privés restent sur le site.</p>' +
+    (actif ? '<button class="btn sm" type="button" data-act="rap-choix">Enregistrer mes choix</button>' : '');
+}
+async function sauverSujets(b, sub) {
+  const sujets = Array.from(b.closest('.panel').querySelectorAll('.rap-choix input:checked'), el => el.value);
+  const { data, error } = await SB.rpc('sujets_telephone', { p_endpoint: sub.endpoint, p_sujets: sujets });
+  if (error || !data) throw new Error('Choix non enregistrés. Réessayez.');
+}
+ACTIONS['rap-choix'] = async b => {
+  b.disabled = true;
+  try {
+    const sub = await abonnementTel();
+    if (!sub) throw new Error('Réactivez les notifications sur ce téléphone.');
+    await sauverSujets(b, sub);
+    toast('Choix enregistrés sur ce téléphone.');
+  } catch (e) { toast(e.message, true); }
+  finally { b.disabled = false; }
+};
 async function majRappels() {
-  const z = $('#ev-rappels'); if (!z || !SB || !SESSION) return;
+  const compte = UI.vue === 'compte';
+  const z = $(compte ? '#cm-rappels' : '#ev-rappels'); if (!z || !SB || !SESSION) return;
   const { data: r, error } = await SB.rpc('rappels_moi');
   if (!z.isConnected) return;
-  if (error || !r) { z.innerHTML = RAP.html = ''; z.hidden = true; return; }
+  if (error || !r) { z.innerHTML = note('Notifications indisponibles. Réessayez plus tard.'); return; }
   RAP.etat = r;
-  let sub = null;
-  try { sub = await abonnementTel(); } catch (e) { sub = null; }
+  let sub = null, sujets = null;
+  try {
+    sub = await abonnementTel();
+    if (sub && r.peut && r.actifs && Notification.permission === 'granted') {
+      const res = await SB.rpc('sujets_telephone', { p_endpoint: sub.endpoint });
+      if (res.error) throw res.error;
+      sujets = res.data;
+    }
+  } catch (e) { z.innerHTML = note('Impossible de lire vos choix. Réessayez plus tard.'); return; }
   if (!z.isConnected) return;
-  // Téléphone déjà inscrit : renvoyé sans bruit (adresse renouvelée par le téléphone, ou autre membre connecté ici).
-  if (sub && r.peut && r.actifs && Notification.permission === 'granted') envoyerAbonnement(sub).then(() => {}, () => {});
-  z.hidden = false; z.innerHTML = RAP.html = htmlRappels(r, sub);
+  z.hidden = false; z.innerHTML = htmlRappels(r, sujets, compte);
+  if (!compte) RAP.html = z.innerHTML;
 }
-function htmlRappels(r, sub) {
+function htmlRappels(r, sujets, compte) {
   let h = '<h2 style="margin-top:0">Rappels sur ce téléphone</h2>';
   const horaires = 'le jour du match à ' + esc(heureLoc('0000-00-00T' + (PARAM.rappel_matin_heure || '10:00'))) + ', ' + Number(PARAM.rappel_avant_katana_min || 35)
     + ' min avant un match du mercredi ou du samedi, ' + Number(PARAM.rappel_avant_libre_min || 30) + ' min avant un match libre, et quand le code de la salle est disponible';
-  const actifIci = sub && pushPossible() && Notification.permission === 'granted';
+  const actifIci = Array.isArray(sujets);
   if (!r.peut) h += note('Les rappels sont réservés aux membres actifs.');
   else if (!r.actifs) h += note('Les rappels sont arrêtés pour le moment par l’administration.');
   else if (!pushPossible()) h += note(estIOS() && !estInstalle() ? 'Sur iPhone : installez d’abord le site sur l’écran d’accueil (bouton <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>), ouvrez-le depuis la nouvelle icône, puis revenez ici.' : 'Ce navigateur ne permet pas les notifications. Sur Android, ouvrez le site avec <b>Chrome</b>.', 'a');
   else if (Notification.permission === 'denied') h += note('Les notifications sont bloquées pour ce site. Pour les autoriser : touchez le cadenas à gauche de l’adresse du site (ou ouvrez les réglages de l’application), puis <b>Notifications</b> &gt; <b>Autoriser</b>. Revenez ensuite ici.', 'a');
   else if (!r.cle_publique) h += note('Les rappels seront prêts dans quelques minutes : revenez plus tard.');
   else if (actifIci) h += '<p><span class="res auto">✓ Rappels activés sur ce téléphone</span></p><p class="small">Vous recevez une notification ' + horaires + '. Le code lui-même n’est jamais dans la notification : il reste sur le site.</p>'
-    + '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="rap-essai">Envoyer un essai</button><button class="btn sm ghost" type="button" data-act="rap-arreter">Arrêter les rappels</button></div>';
-  else h += '<p class="small">Recevez une notification ' + horaires + ', même quand le site est fermé.</p><div class="row-btns"><button class="btn" type="button" data-act="rap-activer">Recevoir les rappels</button></div><p class="dim small">Le téléphone vous demande l’autorisation : touchez <b>Autoriser</b>.</p>';
+    + choixTel(sujets, true) + '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="rap-essai">Envoyer un essai</button><button class="btn sm ghost" type="button" data-act="rap-arreter">Arrêter les rappels</button></div>';
+  else h += '<p class="small">Recevez une notification ' + horaires + ', même quand le site est fermé.</p>' + choixTel(['compte', 'resultats', 'annonces', 'agenda'], false) + '<div class="row-btns"><button class="btn" type="button" data-act="rap-activer">Recevoir les rappels</button></div><p class="dim small">Le téléphone vous demande l’autorisation : touchez <b>Autoriser</b>.</p>';
   h += '<p class="dim small">Une notification a besoin d’Internet pour arriver : sans connexion, elle arrive au retour de la connexion. Pour un rappel qui sonne même sans Internet, ajoutez les matchs à l’agenda du téléphone.</p>';
+  if (compte) return h;
   const jours = ((EVT && EVT.jours) || []).filter(j => j.statut === 'prevu' && new Date(j.debut) > new Date());
   if (jours.length) h += '<h3>Agenda du téléphone (rappel même sans Internet)</h3><div class="row-btns"><button class="btn sm" type="button" data-act="rap-agenda">Ajouter ' + (jours.length > 1 ? 'les ' + jours.length + ' prochains matchs' : 'le prochain match') + ' à mon agenda</button></div>'
     + '<p class="small">Ou un match à la fois dans Google Agenda : ' + jours.map(j => '<a href="' + esc(L.lienGoogleAgenda(j, optsAgenda())) + '" target="_blank" rel="noopener">' + esc(jourCourt(j.debut)) + ' (' + esc(j.carte || '—') + ')</a>').join(' · ') + '</p>'
@@ -4302,6 +4340,7 @@ ACTIONS['rap-activer'] = async b => {
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cle });
     const { error } = await envoyerAbonnement(sub);
     if (error) { toast(erreurRpc(error), true); return; }
+    await sauverSujets(b, sub);
     reg.showNotification('DFMM Community — rappels activés', { body: 'Vous recevrez les rappels des matchs sur ce téléphone.', icon: 'icons/icone-192.png', badge: 'icons/badge-96.png', tag: 'league-uv-active', lang: 'fr' }).catch(() => {});
     toast('Rappels activés sur ce téléphone.');
   } catch (e) { toast('Activation impossible : ' + ((e && e.message) || e), true); }
