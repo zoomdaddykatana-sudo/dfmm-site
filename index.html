@@ -2035,7 +2035,7 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
     <div class="wrap">
       <div class="sec-head"><h1>Activités</h1><p>Chaque activité a ses événements, ses règles et son groupe de discussion.</p></div>
       <div class="act-grille">
-        <a class="act-carte act-k" data-ag="ligue" href="#league-uv"><span class="act-l"><b>LEAGUE UV</b><span class="eq-tag g" id="act-saison">Ligue</span></span><span>Ligue nationale « Unité des Victorieux » : matchs le mercredi et le samedi, classements, distinctions et cagnotte.</span></a>
+        <a class="act-carte act-k" data-ag="ligue" href="#league-uv"><span class="act-l"><b>LEAGUE UV</b><span class="eq-tag g" id="act-saison">Ligue</span></span><span>Ligue nationale « Unité des Victorieux » : matchs <span data-calendrier-jours>le mercredi et le dimanche</span>, classements, distinctions et cagnotte.</span></a>
         <a class="act-carte" data-ag="equipe" href="#equipe"><span class="act-l"><b>Équipe nationale</b><span class="eq-tag">Compétitif</span></span><span>Les joueurs compétitifs de Madagascar : scrims et tournois contre des équipes étrangères.</span></a>
         <a class="act-carte" data-ag="extraction" href="#agenda-f-extraction"><span class="act-l"><b>Opérations · Extraction</b><span class="eq-tag">Rendez-vous</span></span><span>Même heure, même carte, mêmes paramètres : chacun forme son squad et tout le monde lance la partie à la même minute.</span></a>
         <a class="act-carte" data-ag="detonation" href="#agenda-f-detonation"><span class="act-l"><b>Détonation</b><span class="eq-tag">Soirées et tournois</span></span><span>Matchs réguliers et mini-tournois de la communauté, avec inscriptions par équipe.</span></a>
@@ -2244,7 +2244,7 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
           <p>Tous les matchs valides ont la même valeur pour les classements. Chaque match garde une étiquette « L’administration » ou « libre ».</p>
           <h3>Matchs de l’administration</h3>
           <ul>
-            <li><b>Calendrier</b> : chaque mercredi et chaque samedi, début à <b>16 h 05</b> (salle ouverte à 15 h 45). Étiquette « L’administration ». Sa seule capture suffit.<span class="chg">Mis à jour</span></li>
+            <li><b>Calendrier</b> : <span data-calendrier>le mercredi à 20 h 30 et le dimanche à 15 h</span> (salle ouverte <span data-param="salle_ouverture_min">15</span> min avant). Étiquette « L’administration ». Sa seule capture suffit.<span class="chg">Mis à jour</span></li>
             <li><b>Cartes</b> : rotation fixe, en boucle, dans cet ordre : <span data-param="rotation_cartes">Craqué, Ascension, Lignes de tranchées, Accident de train, Faille</span>. La carte de chaque match est affichée dans « Prochains événements ». Une carte qui ne peut pas être jouée à cause d’un problème du jeu peut être retirée temporairement par l’administration : elle est sautée dans la rotation et ne peut pas être choisie pour un match libre.<span data-cartes-indispo></span><span class="chg">Nouveau</span></li>
             <li><b>Carte manquante</b> : si la carte manque chez des joueurs et que le jeu bloque le démarrage, le match est reporté au jour de match suivant. Il garde sa carte, et la rotation reprend après lui.<span class="chg">Nouveau</span></li>
             <li><b>Date annulée</b> : l’administration peut annuler une date. Elle ne prend pas de carte : la rotation continue au match suivant.<span class="chg">Nouveau</span></li>
@@ -2554,7 +2554,7 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
             <li>Classement provisoire tous les 14 jours, le dimanche, avec coupure le samedi à 16 h selon l’heure d’envoi de la capture.</li>
             <li>Matchs en attente et litiges : dossier dans le site, convocations, décision sous 48 h, confidentialité.</li>
             <li>Sanctions : tableau-guide, recours de 48 h, aucune sanction publiée.</li>
-            <li>Matchs de l’administration : calendrier automatique le mercredi et le samedi à 16 h 05, rotation fixe des cartes, report si la carte manque, date annulable. Code et mot de passe de la salle réservés aux membres actifs non suspendus. Pour tous les matchs : heure de fin au plus 1 h après le début annoncé, joueurs partis comptés dans l’effectif, jamais plus d’un joueur d’écart.</li>
+            <li>Matchs de l’administration : calendrier automatique <span data-calendrier>le mercredi à 20 h 30 et le dimanche à 15 h</span>, rotation fixe des cartes, report si la carte manque, date annulable. Code et mot de passe de la salle réservés aux membres actifs non suspendus. Pour tous les matchs : heure de fin au plus 1 h après le début annoncé, joueurs partis comptés dans l’effectif, jamais plus d’un joueur d’écart.</li>
             <li>Phase de démarrage : seuls les matchs de l’administration comptent avant le lancement.</li>
           </ul>
         </article>
@@ -2580,10 +2580,10 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
           </ol>
         </div>
         <div class="flow">
-          <h3>Match de l’administration</h3><p>Chaque mercredi et samedi, début à 16 h 05.</p>
+          <h3>Match de l’administration</h3><p><span data-calendrier>Le mercredi à 20 h 30 et le dimanche à 15 h</span>.</p>
           <ol class="rail">
             <li><b>Calendrier</b><span>Date, heure et carte de la rotation dans « Prochains événements », avec « Je participe ».</span></li>
-            <li><b>Salle personnalisée</b><span>Ouverte à 15 h 45. Code et mot de passe dans « Prochains événements », pour les membres actifs non suspendus. Consignes de salon rappelées, sans nombre maximum.</span></li>
+            <li><b>Salle personnalisée</b><span>Ouverte <span data-param="salle_ouverture_min">15</span> min avant le début. Code et mot de passe dans « Prochains événements », pour les membres actifs non suspendus. Consignes de salon rappelées, sans nombre maximum.</span></li>
             <li><b>Match</b><span>Victory Unite, chat écrit uniquement. Carte manquante : match reporté au jour de match suivant, avec la même carte.</span></li>
             <li><b>Capture du résultat</b><span>Prise par l’organisation, deux captures au-delà de 8 joueurs par faction.</span></li>
             <li><b>Saisie et contrôles</b><span>Lecture de la capture, rattachement des pseudos, contrôles automatiques ; fin au plus 1 h après le début, joueurs partis comptés.</span></li>

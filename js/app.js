@@ -166,6 +166,15 @@ function rendreLeague() {
 }
 function reglesSite() { try { return L.regles(PARAM); } catch (e) { return null; } }
 function heureTxt(h) { return String(h).replace(':', ' h ').replace(/ h 00$/, ' h'); }
+// Jours et heures des matchs de l'administration (Paramètres > Calendrier, migration 0055 : une heure par jour).
+// « le mercredi à 20 h 30 et le dimanche à 15 h » ; sansHeure : « le mercredi et le dimanche ».
+function calendrierTxt(sansHeure) {
+  const j1 = JOURS[PARAM.calendrier_jour_1], j2 = JOURS[PARAM.calendrier_jour_2];
+  const h1 = PARAM.calendrier_heure, h2 = PARAM.calendrier_heure_2 || h1;
+  const un = (j, h) => 'le ' + j + (!sansHeure && h ? ' à ' + heureTxt(h) : '');
+  if (!j1) return 'deux fois par semaine';
+  return !j2 || j1 === j2 ? un(j1, h1) : un(j1, h1) + ' et ' + un(j2, h2);
+}
 function pubAffichee() {
   if (UI.archive) { const a = PUBS.find(p => String(p.id) === String(UI.archive)); if (a) return a; }
   return PUB && PUB.pub || null;
@@ -738,6 +747,11 @@ async function chargerParametres() {
 // Textes publics qui citent un réglage (par exemple le seuil de membres confirmés) : valeur réelle de la base.
 function afficherParamsTextes() {
   document.querySelectorAll('[data-param]').forEach(e => { const v = PARAM[e.dataset.param]; if (v !== undefined && v !== null) e.textContent = String(v); });
+  if (PARAM.calendrier_jour_1 !== undefined) {
+    const t = calendrierTxt(), c = s => s.charAt(0).toUpperCase() + s.slice(1);
+    document.querySelectorAll('[data-calendrier]').forEach(e => { e.textContent = /^[A-Z]/.test(e.textContent) ? c(t) : t; });
+    document.querySelectorAll('[data-calendrier-jours]').forEach(e => { e.textContent = calendrierTxt(true); });
+  }
   // Textes validés qui ne valent que si un réglage oui/non est à oui (data-si) ou à non (data-sinon) : code e-mail, migration 0044.
   document.querySelectorAll('[data-si]').forEach(e => { e.hidden = PARAM[e.dataset.si] !== true; });
   document.querySelectorAll('[data-sinon]').forEach(e => { e.hidden = PARAM[e.dataset.sinon] === true; });
@@ -4146,7 +4160,6 @@ function blocSalle(code, mdp, voit, saisie, ouverture) {
 function htmlEvenements(d) {
   const jours = d.jours || [], prochain = jours.find(j => j.statut === 'prevu');
   const maint = new Date(d.maintenant || Date.now()), semaine = maint.getTime() + 7 * 86400000;
-  const heureK = heureLoc('0000-00-00T' + (d.heure || ''));
   if (!UI.evOuvert) { UI.evOuvert = {}; if (prochain) UI.evOuvert['k' + prochain.id] = true; (d.libres || []).forEach(c => { if (c.moi_organisateur) UI.evOuvert['l' + c.id] = true; }); }
   const per = x => x ? esc(matTxt(x.matricule) + ' ' + x.nom_gamer) : '—';
   const items = [];
@@ -4193,7 +4206,7 @@ function htmlEvenements(d) {
     : '<p class="mute">' + (UI.evF === 'libres' ? 'Aucun match libre annoncé.' + (PARAM.matchs_libres_ouverts === true ? '' : ' Les matchs libres ouvriront au lancement de la LEAGUE UV.') : UI.evF === 'communaute' ? 'Aucun événement communautaire annoncé.' : UI.evF === 'ligue' ? 'Aucun match de l’administration prévu pour l’instant.' : 'Aucun événement annoncé pour l’instant.') + '</p>';
   h += '</div><aside class="ev-cote">';
   if ((d.rotation || []).length) h += '<div class="panel ev-rot"><p class="surtitre">ROTATION DES MATCHS DE KATANA</p><div class="ev-cartes">' + d.rotation.map(x => '<div class="ev-cm' + (carteIndispo(x) ? ' indispo' : '') + '"><span class="ev-cm-img">' + (carteIndispo(x) ? '<span class="badge r">' + icoSvg(ICO_CADENAS, 11) + ' INDISPONIBLE</span>' : '') + '</span><span>' + esc(x) + '</span></div>').join('') + '</div>'
-    + '<p class="small mute">En boucle : ' + d.rotation.map(x => esc(x) + (carteIndispo(x) ? ' (indisponible pour le moment)' : '')).join(' → ') + '. Chaque mercredi et samedi, début à ' + esc(heureK) + '. Une carte indisponible est sautée.</p></div>';
+    + '<p class="small mute">En boucle : ' + d.rotation.map(x => esc(x) + (carteIndispo(x) ? ' (indisponible pour le moment)' : '')).join(' → ') + '. ' + esc(calendrierTxt().replace(/^l/, 'L')) + '. Une carte indisponible est sautée.</p></div>';
   if (d.peut_participer) h += '<div class="ev-orga"><span class="ic-vert">' + icoSvg(ICO_CAL, 28) + '</span><h3>Tu veux organiser un match ?</h3><p class="mute">Déclare un match libre au moins 2 h avant, depuis Mon compte. L’administration est avertie ; le match apparaît ici, avec les responsables de chaque faction.</p><a class="btn-contour" href="#compte">Déclarer un match libre</a></div>';
   h += '<div class="panel" id="ev-rappels">' + (RAP.html || '<p class="mute attente" role="status"><span>Chargement…</span></p>') + '</div></aside></div>';
   return h;
@@ -4358,13 +4371,13 @@ async function afficherRappelsAdmin() {
     + '<dt>Téléphones inscrits</dt><dd>' + Number(r.telephones || 0) + ' (' + Number(r.personnes || 0) + ' personne(s)' + (r.en_echec ? ', ' + Number(r.en_echec) + ' en échec' : '') + ')</dd>'
     + '<dt>Dernier envoi</dt><dd>' + esc(quand(r.dernier_envoi)) + (r.dernier_envoi ? ' — ' + Number(b.envoyes || 0) + ' reçu(s), ' + Number(b.echecs || 0) + ' échec(s)' : '') + '</dd>'
     + '<dt>Rappels envoyés (7 jours)</dt><dd>' + Number(r.envoyes_7j || 0) + '</dd></dl>'
-    + '<p class="dim small">Envoyés tout seuls : le jour du match à ' + esc(heureLoc('0000-00-00T' + (PARAM.rappel_matin_heure || '10:00'))) + ', ' + Number(PARAM.rappel_avant_katana_min || 35) + ' min avant (mercredi et samedi), ' + Number(PARAM.rappel_avant_libre_min || 30)
+    + '<p class="dim small">Envoyés tout seuls : le jour du match à ' + esc(heureLoc('0000-00-00T' + (PARAM.rappel_matin_heure || '10:00'))) + ', ' + Number(PARAM.rappel_avant_katana_min || 35) + ' min avant (' + esc(calendrierTxt(true)) + '), ' + Number(PARAM.rappel_avant_libre_min || 30)
     + ' min avant un match libre, « code disponible » 1 min après l’enregistrement du code, et un avis si la date est reportée ou annulée. Pour essayer sur votre téléphone : Prochains événements > Rappels > Envoyer un essai.</p></div>';
 }
 
 /* Administration : calendrier des matchs de Katana et événements communautaires */
 TAB.calendrier = {
-  shell: () => note('Calendrier automatique : chaque mercredi et samedi, début à 16 h 05 (réglages dans Paramètres > Calendrier). Carte manquante : « Reporter » (la date suivante garde la carte). « Annuler la date » : pas de carte, la rotation continue.')
+  shell: () => note('Calendrier automatique : ' + esc(calendrierTxt()) + ' (réglages dans Paramètres > Calendrier). Carte manquante : « Reporter » (la date suivante garde la carte). « Annuler la date » : pas de carte, la rotation continue.')
     + '<div id="cal-rappels"></div><div id="cal-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>'
     + '<div class="panel" style="margin-top:16px"><h3>Nouvel événement communautaire</h3><p class="mute small">Visible seulement par les membres connectés, dans « Prochains événements », jusqu’à sa fin (ou jusqu’au lendemain s’il n’a pas de fin).</p>'
     + '<label class="lab" for="evc-titre">Titre</label><input type="text" id="evc-titre" maxlength="100">'
@@ -4668,7 +4681,7 @@ const ADM_TAB_INFO = {
   membres: ['joueur', 'Fiches, statuts, hors concours'],
   disponibilites: ['calPlus', 'Sondage permanent : quand les inscrits peuvent jouer'],
   acces: ['cle', 'Lien pour un nouveau mot de passe (Messenger)'],
-  calendrier: ['calPlus', 'Mercredi et samedi : carte, code de la salle, report'],
+  calendrier: ['calPlus', 'Matchs de l’administration : carte, code de la salle, report'],
   creneaux: ['calPlus', 'Matchs libres déclarés : carte prévue, annulation'],
   matchs: ['photo', 'Captures, lecture claude.ai, vérifications, validation'],
   litiges: ['info', 'Matchs en attente : convocations, décision sous 48 h'],
@@ -5605,8 +5618,7 @@ function agVueListe(f) {
   }
   if (f === 'tout' || f === 'ligue') {
     if (!SESSION) {
-      const j1 = JOURS[PARAM.calendrier_jour_1], j2 = JOURS[PARAM.calendrier_jour_2];
-      h += note('LEAGUE UV : matchs ' + (j1 && j2 ? 'chaque ' + esc(j1) + ' et ' + esc(j2) + (PARAM.calendrier_heure ? ' à ' + esc(heureTxt(PARAM.calendrier_heure)) : '') : 'deux fois par semaine') + '. Les dates exactes, les cartes et les matchs libres sont visibles une fois connecté. <a href="#compte">Se connecter</a>');
+      h += note('LEAGUE UV : matchs ' + esc(calendrierTxt()) + '. Les dates exactes, les cartes et les matchs libres sont visibles une fois connecté. <a href="#compte">Se connecter</a>');
     } else if (!AG.evt) h += note('Les matchs de la LEAGUE UV s’affichent ici une fois ton inscription approuvée.');
   }
   h += '<div class="eq-col">' + (av.length ? agParJour(av) : '<p class="mute">' + (f === 'extraction' ? 'Aucun rendez-vous Extraction annoncé pour le moment.' : f === 'detonation' ? 'Aucune soirée ni tournoi Détonation annoncé pour le moment.' : f === 'rencontre' ? 'Aucune rencontre annoncée pour le moment.' : f === 'equipe' ? 'Aucun match de l’équipe nationale prévu pour le moment.' : 'Aucun événement annoncé pour le moment.') + '</p>') + '</div>';

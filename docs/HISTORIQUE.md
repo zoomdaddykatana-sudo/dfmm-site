@@ -605,3 +605,13 @@ Bascule manuelle juste après fusion dans Settings > Pages > Build and deploymen
 À la demande de Katana, les membres actifs peuvent compléter les rappels de match depuis Mon compte → Notifications ou Événements. Choix par téléphone pour les alertes du compte, les résultats et classements, les annonces, l’agenda et les groupes réservés. Les groupes généraux restent silencieux. La migration 0054 conserve les rappels existants, regroupe les nouveautés par catégorie et limite les discussions à une alerte par quart d’heure. La fonction rappels vérifie l’appareil et le compte. Les textes privés restent sur le site.
 
 Le 18/12/2026, à la demande de Katana, les notifications reçues s’affichent en premier. Le bouton bleu « Réglage notifications » ouvre un onglet séparé dans la même rubrique. Les cases cochées sont vertes dans cet onglet et dans Événements.
+
+## 18/12/2026 — Nouveaux horaires des matchs de l'administration (migration 0055)
+
+Décision de Katana du 18/12/2026 : matchs de l'administration le **mercredi à 20 h 30** et le **dimanche à 15 h 00**, dès maintenant. Le samedi 19/12/2026 (Ascension, un « Je participe ») a été retiré ; le dimanche 20/12/2026 prend la carte Ascension, puis la rotation continue (23/12 Lignes de tranchées, 27/12 Accident de train, 30/12 Faille).
+
+- Nouveau réglage `calendrier_heure_2` (heure du 2e jour) ; `calendrier_heure` devient l'heure du 1er jour ; `calendrier_jour_2` passe à 0 (dimanche).
+- `debut_jour` prend l'heure du jour de la semaine ; `calendrier_preparer` se réorganise seul : dates manquantes créées à partir d'aujourd'hui, dates à venir sur un jour retiré supprimées (sauf salle ou match rattaché), heures et cartes recalculées.
+- Textes du site (Activités, LEAGUE UV, règlement, Événements, Administration) lus dans les réglages (`calendrierTxt`, `data-calendrier`, `data-calendrier-jours`) : plus d'heure écrite en dur.
+- Coupure du classement provisoire **gardée le samedi à 16 h** : Katana avait demandé « dimanche après le match », mais le match de l'administration compte déjà dans le provisoire quelle que soit la coupure (il en est exempté, `matchDansClassement`) ; une coupure le dimanche, jour de publication, aurait renvoyé au dimanche précédent (`coupurePour`). Rien à changer pour que le match du dimanche compte.
+- Test : `supabase/tests/0055_calendrier_deux_heures_test.sql` (13 essais) ; tests 0020, 0022 et 0030 relancés après 0055 : bons.
