@@ -2,6 +2,10 @@
 
 Copie complète de l'ancien CLAUDE.md, rangée ici le 29/11/2026 pour alléger le CLAUDE.md lu à chaque session. Rien n'a été retiré : toutes les décisions, tous les lots et les détails techniques sont ici. Le CLAUDE.md du dépôt reste le point d'entrée ; ce fichier sert quand on travaille sur une partie précise (chercher le nom du lot, de la migration ou de la fonction). Les ajouts faits après le 29/11/2026 vont dans le CLAUDE.md ; un lot terminé peut être déplacé ici en une ligne. Depuis le 12/12/2026, le CLAUDE.md ne garde qu'une ligne par décision : le détail va ici (copie complète du CLAUDE.md du 12/12/2026 en annexe, à la fin de ce fichier).
 
+## 18/12/2026 — Sanctions regroupées par joueur
+
+PR 243 (Codex, fusionnée le 18/12/2026, en ligne). Dans Administration, `afficherSanctions` (`js/app.js`) regroupe les sanctions par joueur : les sanctions actives d’abord, puis un historique dépliable avec les sanctions levées et les suspensions échues. Les contestations en attente restent visibles. Aucun droit, aucune décision et aucune règle modifiés. Cache `dfmm-sanctions-par-joueur-1`. Tests : 131 tests Node et 18 étapes de l’écran Administration réussis.
+
 ## 18/12/2026 — Suppression de la salutation
 
 À la demande de Katana, le bandeau qui affichait le pseudo, la saison et le matricule quitte l’accueil connecté. Sans actualité privée, la bannière DFMM suit directement le menu. Mon compte reste inchangé.
