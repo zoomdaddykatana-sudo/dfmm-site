@@ -46,7 +46,7 @@ fs.writeFileSync(path.join(WWW, 'fausse-connexion.js'), `(() => {
   };
 })();`);
 let html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
-html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/, '<script src="base.js"></script><script src="faux-supabase.js"></script><script src="fausse-connexion.js"></script>');
+html = html.replace(/<script src="js\/vendor\/supabase-[^>]*><\/script>/, '<script src="base.js"></script><script src="faux-supabase.js"></script><script src="fausse-connexion.js"></script>');
 fs.writeFileSync(path.join(WWW, 'index.html'), html);
 
 const PORT = 8772, URL0 = 'http://localhost:' + PORT + '/';

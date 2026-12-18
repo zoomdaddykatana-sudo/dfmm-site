@@ -40,7 +40,7 @@ for (let i = 1; i <= 5; i++) base.membres.push({ id: i, matricule: 99350 + i, no
 fs.writeFileSync(path.join(WWW, 'base.js'), 'window.FAUSSE_BASE = ' + JSON.stringify(base) + ';');
 for (const f of ['faux-supabase.js', 'equipe-faux.js', 'agenda-faux.js']) fs.copyFileSync(path.join(__dirname, f), path.join(WWW, f));
 let html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
-html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/, '<script src="base.js"></script><script src="faux-supabase.js"></script><script src="equipe-faux.js"></script><script src="agenda-faux.js"></script>');
+html = html.replace(/<script src="js\/vendor\/supabase-[^>]*><\/script>/, '<script src="base.js"></script><script src="faux-supabase.js"></script><script src="equipe-faux.js"></script><script src="agenda-faux.js"></script>');
 fs.writeFileSync(path.join(WWW, 'index.html'), html);
 
 const PORT = 8771, URL0 = 'http://localhost:' + PORT + '/';
