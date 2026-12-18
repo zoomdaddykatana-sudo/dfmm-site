@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 18/12/2026, Claude Code, plan de l'application Android hors ligne (APK par le site, outil de compatibilité dans l'application seulement), [fiche de reprise](APPLI-ANDROID.md). <br>
+**À savoir pour Codex** — Aucun code écrit ; lire la fiche avant toute session de ce projet, ses règles d'économie s'appliquent. <br>
+**À faire** — Session 1 : décisions de Katana et vérification de la règle Google. <br>
+**Questions pour Katana** — Les six choix de la section 4 de la fiche.
+
 **Fait** — 18/12/2026, Codex, priorité 4, Administration → Matchs → Sanctions, historique par joueur et séparation des sanctions actives et terminées. <br>
 **À savoir pour Claude Code** — Dans `#sa2-liste`, les sanctions levées et les suspensions échues sont repliées sauf si une contestation reste à trancher, sans changement des actions. <br>
 **À faire** — Priorité 5, prochains matchs sur téléphone et accès direct aux tâches urgentes du tableau de bord. <br>
