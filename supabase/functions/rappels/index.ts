@@ -67,12 +67,17 @@ async function chiffrer(texte, p256dh, auth, opt = {}) {
 // Téléphones qui reçoivent un message : « tous » (membres actifs et Katana), « code » (actifs non suspendus et Katana),
 // « essai » (les téléphones de la personne qui a demandé l'essai).
 function destinataires(message, abonnements) {
+  if (message.cible?.startsWith('tel:')) return (abonnements || []).filter(a =>
+    message.cible === 'tel:' + a.id && !!a.user_id && a.user_id === message.user_id);
   return (abonnements || []).filter(a => message.cible === 'essai' ? a.user_id === message.user_id
     : message.cible === 'code' ? a.code === true : message.cible === 'tous');
 }
 // Contenu affiché par le téléphone (lu par sw.js). Jamais de code ni de mot de passe de salle.
 function contenu(message) {
-  return JSON.stringify({ titre: message.titre, texte: message.texte, tag: message.tag || 'league-uv', url: './#evenements' });
+  const pages = new Map([['compte', 'compte-notifs'], ['resultats', 'compte'], ['classements', 'classements'],
+    ['annonces', 'accueil'], ['agenda', 'agenda'], ['rdv', 'agenda'], ['discussions', 'discussions']]);
+  const page = message.cible?.startsWith('tel:') && pages.get(message.tag);
+  return JSON.stringify({ titre: message.titre, texte: message.texte, tag: message.tag || 'league-uv', url: './#' + (page || 'evenements') });
 }
 // Durée de vie chez le service de notification : jusqu'à l'heure où le rappel ne sert plus (0 = trop tard).
 function dureeVie(message, maintenantMs) {

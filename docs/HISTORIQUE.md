@@ -579,3 +579,7 @@ Terser 5.44.1 (`--compress --mangle`) compacte séparément les copies de `js/ap
 Mesure HTTP locale de `js/app.js` avec Node 24 et gzip niveau 6 : 200 042 → 164 688 octets transférés, soit 35 354 octets de moins (17,7 %). Sans compression HTTP : 692 527 → 519 204 octets. Aucun nouveau temps de chargement sur téléphone mesuré.
 
 Bascule manuelle juste après fusion dans Settings > Pages > Build and deployment > Source > GitHub Actions. Si la première publication échoue avant la bascule, relancer « Publier le site » sur main. Retour possible sur « Deploy from a branch », branche main, dossier / (root).
+
+## 18/12/2026 — Notifications des joueurs
+
+À la demande de Katana, les membres actifs peuvent compléter les rappels de match depuis Mon compte → Notifications ou Événements. Choix par téléphone pour les alertes du compte, les résultats et classements, les annonces, l’agenda et les groupes réservés. Les groupes généraux restent silencieux. La migration 0054 conserve les rappels existants, regroupe les nouveautés par catégorie et limite les discussions à une alerte par quart d’heure. La fonction rappels vérifie l’appareil et le compte. Les textes privés restent sur le site.

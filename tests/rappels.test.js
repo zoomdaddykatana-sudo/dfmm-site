@@ -141,3 +141,12 @@ test('lien Google Agenda : heure et carte', () => {
   assert.equal(u.searchParams.get('dates'), '20261125T130500Z/20261125T140500Z');
   assert.equal(u.searchParams.get('text'), 'LEAGUE UV — match (carte Ascension)');
 });
+
+test('alerte personnelle limitée au bon appareil et au bon compte', () => {
+  const abos = [{ id: 1, user_id: 'a' }, { id: 2, user_id: 'a' }, { id: 3, user_id: 'b' }];
+  const m = { cible: 'tel:2', user_id: 'a', tag: 'compte' };
+  assert.deepEqual(A.destinataires(m, abos), [abos[1]]);
+  assert.deepEqual(A.destinataires({ ...m, user_id: 'b' }, abos), []);
+  assert.equal(JSON.parse(A.contenu(m)).url, './#compte-notifs');
+  assert.equal(JSON.parse(A.contenu({ ...m, tag: 'inconnu' })).url, './#evenements');
+});
