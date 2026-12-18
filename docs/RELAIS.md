@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 18/12/2026, publication automatique vérifiée, quatre pages accessibles et guide d’inscription enrichi sur les clans et la compétition (PR nº 230). Bilan des six contrôles dans [SEO-DFMM.md](SEO-DFMM.md). <br>
+**À savoir pour Claude Code** — Le guide reprend les libellés de Mon compte et les suggestions publiques de Google, sans statistiques Search Console. <br>
+**À faire** — Confirmer les trois indexations et les requêtes dans Search Console, puis tester la première fiche publique dès sa parution. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 18/12/2026, Codex a préparé « Publier le site » et son appel après une mise à jour des pages d’événements. <br>
 **À savoir pour Claude Code** — Modifier les trois scripts lisibles dans `js/`, la publication compacte uniquement leur copie. <br>
 **À faire** — Dès la fusion, passer la source de GitHub Pages à GitHub Actions puis vérifier la publication et l’accueil. <br>

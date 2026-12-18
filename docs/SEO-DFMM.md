@@ -2,11 +2,22 @@
 
 Objectif sur 90 jours à 0 € : aider les joueurs à trouver DFMM avec « Delta Force Mobile Madagascar », puis à rejoindre la communauté ou participer à la LEAGUE UV.
 
+## Bilan du 18 décembre 2026 — [PR nº 230](https://github.com/zoomdaddykatana-sudo/dfmm-site/pull/230)
+
+1. **Publication automatique.** Après la fusion nº 229 sur main, [Publier le site](https://github.com/zoomdaddykatana-sudo/dfmm-site/actions/runs/50209738336) a réussi. Le script principal en ligne pèse 519 204 octets contre 692 527 dans le dépôt, soit 25 % de moins avant compression réseau.
+2. **Vitesse de l’accueil.** [PageSpeed mobile du 18 décembre](https://pagespeed.web.dev/analysis/https-zoomdaddykatana-sudo-github-io-dfmm-site/oh15sj5u5phww1r3zhd8b1?form_factor=mobile) donne 94/100 sur Moto G Power simulé en 4G lente. Premier contenu et contenu principal en 2,3 s, blocage total de 0 ms, décalage visuel de 0,087. Google ne fournit aucune mesure de visiteurs réels pour cette page.
+3. **Indexation.** Selon le relais du 18 décembre, Google a confirmé l’accueil et les demandes ont été envoyées pour LEAGUE UV, Rejoindre DFMM et Matchs et tournois. Vérifier chaque guide dans Search Console dès que les rapports seront disponibles.
+4. **Sitemap.** Le XML contient quatre adresses distinctes. Les quatre pages répondent en HTTP 200 avec une adresse canonique correcte et sans directive noindex. Google a accepté le nouvel envoi du sitemap selon le relais. Le nombre de pages découvertes par Google reste à confirmer.
+5. **Événements.** L’agenda public ne contenait aucun événement. Les cinq tests SEO ont réussi, dont celui du modèle Event avec des données fictives. Dès la première publication, tester son adresse publique dans le test des résultats enrichis de Google.
+6. **Recherches.** Les suggestions Google en français pour Madagascar incluaient « delta force mobile clans », « join clan delta force mobile » et « delta force mobile competition ». Le [guide d’inscription](../rejoindre-dfmm.html#clan) précise comment rejoindre un clan et accéder aux compétitions. Comparer ces sujets aux requêtes réelles de DFMM dès que Search Console les affiche. Les suggestions seules ne donnent aucun volume de recherche.
+
+Contrôles du guide avant fusion — 130 tests réussis, 13 étapes du parcours Community réussies et aucun débordement à 320, 380 et 1 280 px.
+
 ## Reprise sur téléphone uniquement
 
 Katana n’a pas d’ordinateur. Donner une seule action à la fois, en français simple, avec le résultat attendu. Ne pas demander de connexion au navigateur cloud. Une connexion sur le téléphone ne donne pas accès à la session de Katana depuis Codex. Ne jamais demander de mot de passe ou de code.
 
-Google a confirmé par e-mail la validation de la propriété. Conserver le fichier HTML de validation. Le tableau de bord demandait une connexion pendant l’audit. La soumission et la lecture du sitemap, l’indexation, les clics et les positions restent inconnus.
+Google a confirmé par e-mail la validation de la propriété. Conserver le fichier HTML de validation. Le tableau de bord demandait une connexion pendant l’audit. Le bilan ci-dessus actualise les observations initiales. Les clics et les positions restent inconnus.
 
 1. Sur le téléphone, ouvrir [Search Console](https://search.google.com/search-console/) avec le compte qui a validé le site et choisir la propriété `https://zoomdaddykatana-sudo.github.io/dfmm-site/`.
 2. Dans ☰ → Sitemaps, chercher `sitemap.xml`. S’il manque, le soumettre une fois. Vérifier le statut, la dernière lecture et le nombre de pages découvertes (quatre attendues après actualisation).
