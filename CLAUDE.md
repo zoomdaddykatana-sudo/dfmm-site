@@ -4,7 +4,7 @@
 
 État au 12/12/2026 : migrations 0001 à 0044 exécutées dans le vrai projet (chacune avec son test réussi, nettoyage vérifié). Dernières PR fusionnées : n° 76 (agenda), 77 (conservation de l'agenda), 79 (discussions), 83 (rapport d'audit `docs/AUDIT-2026-12.md`), 84 (lot 2 de l'audit : limites du stockage), 85 (lot 3 : inscription et cagnotte contre les robots) ; lots 1, 4 (migration 0040), 5 (site : CSP, heure, CORS) et 6 (migration 0041 : écart revérifié par la base, index, code mort retiré, logos sortis) le 13/12/2026 : audit terminé.
 
-- 17/12/2026 — Clans reconnus par Katana, demandes validées par le chef, départ et bannissement motivés avec notification (0053 en préparation, voir HISTORIQUE).
+- 17/12/2026 — Clans reconnus par Katana, demandes validées par le chef, départ et bannissement motivés avec notification (migration 0053 exécutée, voir HISTORIQUE).
 
 ## 1. Le projet
 
@@ -78,7 +78,7 @@ Ordre de priorité en cas de contradiction : **base Supabase et site → ce CLAU
 
 - Site : https://zoomdaddykatana-sudo.github.io/dfmm-site/
 - Supabase : projet `ijpbplzbjohfrqwnvrqv` (forfait gratuit : pause après 1 semaine sans activité, pas de sauvegarde automatique, 1 Go de fichiers). Fonctions : `inscription`, `rappels`, `equipe-pseudos` (« Verify JWT » **désactivé**), `pseudo-volsever`, `effacer-donnees`, `code-email`, `briefing-voix` (« Verify JWT » **activé**), `lien-reinitialisation`. Secrets rangés : `VOLSEVER_API_KEY`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` (14/12/2026, projet LiveKit « dfmm-briefing ») , `GMAIL_SCRIPT_URL`, `GMAIL_SCRIPT_SECRET` (14/12/2026). Tâches `pg_cron` : « dfmm-equipe-pseudos », « dfmm-agenda-menage », « dfmm-discussions-menage », « dfmm-briefing-menage ».
-- Migrations : `supabase/migrations/`, chacune avec son test dans `supabase/tests/` (il finit par un message rouge « FIN DU TEST » voulu, qui annule tout). La liste des migrations de Supabase reste vide, c'est normal. **0049 réservée aux visiteurs, à appliquer. 0052 exécutée (lien de confirmation par e-mail). Nouvelle migration = 0053** (0048 exécutée : contrôle des calques élargi, sans données ; 0050 et 0051 exécutées : photos de profil) ; ne pas réutiliser la « migration 0018 » de la branche `claude/busy-mayer-onbzx4`.
+- Migrations : `supabase/migrations/`, chacune avec son test dans `supabase/tests/` (il finit par un message rouge « FIN DU TEST » voulu, qui annule tout). La liste des migrations de Supabase reste vide, c'est normal. **0049 exécutée (visiteurs du briefing). 0052 exécutée (lien de confirmation par e-mail). 0053 exécutée (clans). Nouvelle migration = 0054** (0048 exécutée : contrôle des calques élargi, sans données ; 0050 et 0051 exécutées : photos de profil) ; ne pas réutiliser la « migration 0018 » de la branche `claude/busy-mayer-onbzx4`.
 - **Compte de test côté membre** : vrai compte d'un joueur de confiance ; identifiants gardés par **Katana seul** (Claude ne s'y connecte pas) ; ses actions sont réelles, un essai est annulé ensuite.
 - Connecteur « Supabase DFMM » (limité au projet) : seul à utiliser. Environnement cloud « dfmm-site » : hôtes autorisés Supabase du projet et volsever (la clé volsever n'y est jamais).
 - volsever : `GET https://gate.volsever.com/proxy/api/game/delta-force?id={UID}`, réponse `data.username`, en-tête `X-API-KEY` ; 45 requêtes par jour, 15 par minute (table `volsever_appels`) ; UID inconnu = 404. « ¬ » et « 么 » gardés tels quels.
