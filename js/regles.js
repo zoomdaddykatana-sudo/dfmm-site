@@ -295,7 +295,7 @@ var L = (function () {
       // Retard (décision de Katana du 22/11/2026, pour tous les matchs) : la fin doit tomber entre le début annoncé
       // et « plage_fin_h » heures après ; sinon match en attente, comme un match libre (choix 1 B). Début annoncé obligatoire.
       var bK = bornesKatana(match, R);
-      if (!bK) bloq('debut_annonce', 'Début annoncé du match manquant (heure de début prévue, par exemple 16:05).');
+      if (!bK) bloq('debut_annonce', 'Début annoncé du match manquant (heure de début prévue, par exemple 20:30).');
       else if (validDT(match.fin) && (match.fin < bK.deb || match.fin > bK.fin)) att('plage', 'Heure de fin hors de la plage du début annoncé (' + bK.deb.replace('T', ' ') + ' → ' + bK.fin.replace('T', ' ') + ') : match en attente.');
     }
     lignes.forEach(function (l, i) {
