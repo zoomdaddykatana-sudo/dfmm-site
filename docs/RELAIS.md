@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 18/12/2026, Codex a enrichi les guides publics LEAGUE UV et Matchs et tournois pour préparer une partie et comprendre les classements. <br>
+**À savoir pour Claude Code** — Les guides reprennent les libellés des événements et de l’agenda sans publier de dates précises ni de cartes. <br>
+**À faire** — Comparer les requêtes des deux guides dans Search Console dès que les données seront disponibles. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 18/12/2026, le guide Rejoindre DFMM distingue les deux codes et explique comment retrouver un e-mail de confirmation. <br>
 **À savoir pour Claude Code** — Garder le guide cohérent avec les options de confirmation de Mon compte. <br>
 **À faire** — Vérifier les quatre URL découvertes dans Search Console après 24 à 48 h sans renouveler les demandes. <br>
