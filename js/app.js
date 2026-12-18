@@ -586,7 +586,7 @@ function entreesRecherche() {
     aj('S’inscrire', 'Site', 'inscription inscrire rejoindre creer compte', { hash: '#inscription' });
   } else {
     aj('Mon compte', 'Site', 'profil moi compte', { hash: '#compte' });
-    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement', dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', infos: 'profil pseudo uid donnees informations' }[k] || '', { hash: '#compte-' + k }));
+    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement', dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil pseudo uid donnees informations' }[k] || '', { hash: '#compte-' + k }));
   }
   if (ADMIN) {
     aj('Cartes et phases', 'Salle de briefing', 'tfh cyclone cracked craqué trench lines lignes tranchées tracer', { hash: '#briefing-cartes' });
@@ -830,7 +830,7 @@ function rendreCompte() {
     const sous = SOUS_COMPTE[UI.compteSous] ? UI.compteSous : '';
     if (tete) tete.hidden = true;
     $('#compte-wrap').className = 'wrap ' + (sous ? 'cm-moyen' : 'cm-large');
-    z.innerHTML = sous ? '<a class="cm-retour" href="#compte">‹ Mon compte</a><h1 class="cm-sous-t">' + esc(SOUS_COMPTE[sous]) + '</h1><div id="mon-dossier" data-sous="' + sous + '"><p class="mute attente" role="status"><span>Chargement…</span></p></div>' + (sous === 'dispos' ? '<div id="mes-dispos" class="panel" hidden></div>' : '')
+    z.innerHTML = sous ? '<a class="cm-retour" href="#compte">‹ Mon compte</a><h1 class="cm-sous-t">' + esc(sous === 'notifs-reglages' ? SOUS_COMPTE.notifs : SOUS_COMPTE[sous]) + '</h1><div id="mon-dossier" data-sous="' + sous + '"><p class="mute attente" role="status"><span>Chargement…</span></p></div>' + (sous === 'dispos' ? '<div id="mes-dispos" class="panel" hidden></div>' : '')
       : '<div id="mon-dossier"><p class="mute attente" role="status"><span>Chargement de ton dossier…</span></p></div>';
     chargerMonDossier(); if (sous === 'dispos') afficherMesDispos();
     return;
@@ -1206,7 +1206,7 @@ function historiquePseudos(c) {
 // Mon compte en cartes (refonte du 06/12/2026, maquettes validées le 30/11). Les démarches, contrôles et appels à la base
 // sont inchangés : seule la mise en page change. Sous-écrans : #compte-dispos, #compte-messages, #compte-notifs, #compte-infos.
 const ICO_CHEV = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-const SOUS_COMPTE = { clans: 'Clans', dispos: 'Mes disponibilités', messages: 'Messages avec l’administration', notifs: 'Notifications', infos: 'Mes informations' };
+const SOUS_COMPTE = { clans: 'Clans', dispos: 'Mes disponibilités', messages: 'Messages avec l’administration', notifs: 'Notifications', 'notifs-reglages': 'Réglage notifications', infos: 'Mes informations' };
 const ligneCm = (attr, txt, droite, badgeN) => '<a class="cm-ligne" ' + attr + '><span>' + txt + '</span><span class="cm-d">' + (droite ? '<span class="dim small">' + droite + '</span>' : '') + (badgeN ? (String(badgeN)[0] === '<' ? badgeN : '<span class="cpt">' + badgeN + '</span>') : '') + ICO_CHEV + '</span></a>';
 const boutonCm = (act, txt, droite) => '<button class="cm-ligne" type="button" data-act="' + act + '"><span>' + txt + '</span><span class="cm-d">' + (droite ? '<span class="dim small">' + droite + '</span>' : '') + ICO_CHEV + '</span></button>';
 // « Ma saison » : lue dans le classement publié (public) : matchs validés et meilleure place.
@@ -1534,8 +1534,16 @@ async function chargerMonDossier() {
   const sous = z.dataset.sous || '';
   if (sous === 'clans') { afficherClans(z, m); return; }
   if (sous === 'infos') { z.innerHTML = htmlMesInfos(m); return; }
-  if (sous === 'notifs') { z.innerHTML = '<div id="cm-rappels" class="panel"></div><h2>Sur le site</h2>' + htmlMesNotifs();
-    majRappels(); return; }
+  if (sous === 'notifs' || sous === 'notifs-reglages') {
+    const reglages = sous === 'notifs-reglages';
+    z.innerHTML = '<nav class="notif-onglets" aria-label="Notifications">'
+      + '<a href="#compte-notifs"' + (reglages ? '' : ' aria-current="page"') + '>Reçues</a>'
+      + '<a class="notif-reglages" href="#compte-notifs-reglages"' + (reglages ? ' aria-current="page"' : '') + '>'
+      + '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>Réglage notifications</a></nav>'
+      + (reglages ? '<div id="cm-rappels" class="panel"><p class="mute" role="status">Chargement…</p></div>' : htmlMesNotifs());
+    if (reglages) majRappels();
+    return;
+  }
   if (sous === 'messages') { z.innerHTML = ADMIN ? note('Compte administrateur : pas de messagerie avec toi-même.') : '<div id="mes-messages" class="panel"></div>'; afficherMesMessages(); return; }
   if (sous === 'dispos') { z.innerHTML = ''; z.hidden = true; return; }
   z.innerHTML = htmlMonDossier(m);

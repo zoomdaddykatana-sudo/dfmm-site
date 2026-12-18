@@ -583,3 +583,5 @@ Bascule manuelle juste après fusion dans Settings > Pages > Build and deploymen
 ## 18/12/2026 — Notifications des joueurs
 
 À la demande de Katana, les membres actifs peuvent compléter les rappels de match depuis Mon compte → Notifications ou Événements. Choix par téléphone pour les alertes du compte, les résultats et classements, les annonces, l’agenda et les groupes réservés. Les groupes généraux restent silencieux. La migration 0054 conserve les rappels existants, regroupe les nouveautés par catégorie et limite les discussions à une alerte par quart d’heure. La fonction rappels vérifie l’appareil et le compte. Les textes privés restent sur le site.
+
+Le 18/12/2026, à la demande de Katana, les notifications reçues s’affichent en premier. Le bouton bleu « Réglage notifications » ouvre un onglet séparé dans la même rubrique. Les cases cochées sont vertes dans cet onglet et dans Événements.
