@@ -636,3 +636,5 @@ Demande de Katana du 18/12/2026 : « option de remplacement de mdp par les utili
 - À faire par Katana : recoller le script Google (guide `outils/envoi-code-email.md`, section du 18/12/2026), lancer
   `essaiMdp`, puis mettre `mdp_oubli_actif` à oui. Chapitre 13 : à compléter si Katana le souhaite (empreinte de l'adresse
   gardée 2 jours pour compter les demandes).
+- Décision de Katana du 18/12/2026 : durée de 2 jours pour l'empreinte de l'adresse **validée** ; **ne pas encore mettre à
+  jour le règlement** (chapitre 13) : attendre sa demande écrite.
