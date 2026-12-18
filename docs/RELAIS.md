@@ -14,7 +14,7 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
-**Fait** — 18/12/2026, Claude Code, plan de l'application Android hors ligne (APK par le site, outil de compatibilité dans l'application seulement), [fiche de reprise](APPLI-ANDROID.md). <br>
+**Fait** — 18/12/2026, Claude Code, plan de l'application Android hors ligne (APK par le site, outil de compatibilité dans l'application seulement), [fiche de reprise](appdroid-dfmm.md). <br>
 **À savoir pour Codex** — Aucun code écrit ; lire la fiche avant toute session de ce projet, ses règles d'économie s'appliquent. <br>
 **À faire** — Session 1 : décisions de Katana et vérification de la règle Google. <br>
 **Questions pour Katana** — Les six choix de la section 4 de la fiche.
