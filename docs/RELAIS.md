@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 18/12/2026, les trois guides publics se renvoient désormais les uns aux autres dans le texte. <br>
+**À savoir pour Claude Code** — Conserver les ancres premier-match, detonation et extraction sur les titres des guides. <br>
+**À faire** — Suivre les impressions des guides dans Search Console. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 18/12/2026, Codex a enrichi les guides publics LEAGUE UV et Matchs et tournois pour préparer une partie et comprendre les classements. <br>
 **À savoir pour Claude Code** — Les guides reprennent les libellés des événements et de l’agenda sans publier de dates précises ni de cartes. <br>
 **À faire** — Comparer les requêtes des deux guides dans Search Console dès que les données seront disponibles. <br>
