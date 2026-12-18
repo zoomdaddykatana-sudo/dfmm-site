@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 18/12/2026, Codex, `codex/accueil-dfmm`, vitrine dans index.html et js/app.js avec les cinq WebP publiés en PR 236 à 239. <br>
+**À savoir pour Claude Code** — L’accueil connecté garde les disponibilités, la participation et les actualités privées. <br>
+**À faire** — Brancher les [quatre totaux publics](ACCUEIL-DFMM.md) sur PUB.chiffres, sans quoi le bloc reste masqué. <br>
+**Questions pour Katana** — Quels statuts et quelles activités compter pour chaque total ?
+
 **Fait** — 18/12/2026, cinq visuels validés dans la conversation, [fiche complète de reprise](ACCUEIL-DFMM.md). <br>
 **À savoir pour Claude Code** — Accueil inchangé, aucun original validé récupéré, Rencontres avec les deux mains au-dessus de la tête. <br>
 **À faire** — Retrouver les originaux, montrer les cinq ici avant de les déposer dans le dossier Drive privé existant, vide au dernier contrôle. <br>

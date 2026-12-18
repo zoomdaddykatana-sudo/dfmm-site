@@ -106,15 +106,21 @@ const ICO_DIST = {
 const icoSvg = (d, t) => '<svg width="' + (t || 30) + '" height="' + (t || 30) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 // Accueil : 6 familles de distinctions ; dès qu'un classement est publié, le joueur en tête de chaque titre.
 function rendreAccueil() {
-  rendreBlocsLeague();
-  rendreCarteCagnotte();
-  rendreAVenir();
-  rendreDiscRecentes();
+  rendreChiffresAccueil(PUB && PUB.chiffres);
   rendreAccueilMembre();
   afficherActualites();
   afficherBandeauDispos();
 }
-// Distinctions (page LEAGUE UV) et prochain rendez-vous (accueil).
+// Les quatre totaux doivent provenir ensemble de la source publique.
+function rendreChiffresAccueil(chiffres) {
+  const zone = $('#home-chiffres'), valeurs = $$('[data-total]', zone);
+  zone.hidden = !chiffres || !valeurs.every(e => {
+    const n = chiffres[e.dataset.total];
+    return Number.isSafeInteger(n) && n >= 0;
+  });
+  valeurs.forEach(e => { e.textContent = zone.hidden ? '' : chiffres[e.dataset.total].toLocaleString('fr-FR'); });
+}
+// Distinctions (page LEAGUE UV).
 function rendreBlocsLeague() {
   const p = PUB && PUB.pub;
   const tete = key => {
@@ -129,37 +135,13 @@ function rendreBlocsLeague() {
     h += '<div class="dist-t">' + icoSvg(ICO_DIST[f]) + '<b>' + f + '</b><span class="k">' + cats.map(c => c.kind === 'MOST' ? 'MOST' : 'BEST').join(' · ') + '</span>' + (lignes ? '<div class="tete">' + lignes + '</div>' : '') + '</div>';
   });
   $('#home-board').innerHTML = h + (p ? '<p class="mute small" style="grid-column:1/-1;margin:2px 0 0">En tête : ' + esc(libPub(p)) + '. <a href="#classements">Voir les classements complets</a></p>' : '');
-  // Saison et prochain rendez-vous (réglages réels de la base).
-  const s = PUB && PUB.saison, R = reglesSite();
-  const chip = $('#home-saison'); if (chip) { chip.hidden = !(s && s.nom); if (s && s.nom) chip.textContent = (/^saison/i.test(s.nom) ? '' : 'Saison ') + s.nom + ' · en cours'; }
-  const maj = t => String(t || '').replace(/^./, x => x.toUpperCase());
-  if (PARAM.calendrier_heure && JOURS[PARAM.calendrier_jour_1]) $('#home-rdv-t').textContent = maj(JOURS[PARAM.calendrier_jour_1]) + ' et ' + JOURS[PARAM.calendrier_jour_2] + ' · ' + heureTxt(PARAM.calendrier_heure).replace(/ /g, '\u00a0');
-  const prochaine = s && R ? L.publicationsPrevues(s, now().slice(0, 10), 1, R)[0] : null;
-  $('#home-rdv-cl').textContent = prochaine ? maj(fD(prochaine)) : 'annoncé plus tard';
-}
-// Carte « Cagnotte des lots » de l'accueil : seulement les dons confirmés (total public).
-let CAG_ACC = false;
-function rendreCarteCagnotte() {
-  const z = $('#home-cg'); if (!z) return;
-  if (!cagOuverte()) { z.hidden = true; return; }
-  if (!CAG) { z.hidden = true; if (!CAG_ERR && SB && PRET && !CAG_ACC) { CAG_ACC = true; chargerCagnotte().then(() => { CAG_ACC = false; if (UI.vue === 'accueil' && CAG) rendreCarteCagnotte(); }); } return; }
-  if (!CAG.saison) { z.hidden = true; return; }
-  const v = Number(PARAM.cagnotte_valeur_lot), c = L.cagnotte(CAG.total, v), n = c.items.filter(x => x.debloque).length, nb = c.items.length;
-  const pct = n >= nb || !v ? 100 : Math.max(0, Math.min(100, Math.round((c.total - n * v) / v * 100)));
-  const fin = etatCag() === 'fermee';
-  z.hidden = false;
-  z.innerHTML = '<div class="cg-h"><h3>' + icoSvg('<path d="M3 8h18v12H3zM12 8v12M3 12h18"/><path d="M12 8c-2-4-6-4-6-1.5S10 8 12 8c2 0 6 1 6-1.5S14 4 12 8z"/>', 24) + 'Cagnotte des lots</h3><a class="pc-seul" href="#cagnotte" style="font-weight:600;text-decoration:none;font-size:15px">' + (fin ? 'Voir' : 'Faire un don') + '</a></div>'
-    + '<div class="rdv-l" style="margin:0;padding:0;border:0"><b>' + fAr(c.total) + '</b><span class="mute">' + (n >= nb ? 'tous les lots sont débloqués' : 'lot suivant à ' + fAr((n + 1) * v)) + '</span></div>'
-    + '<div class="cg-barre" role="img" aria-label="' + pct + ' % du lot suivant"><span style="width:' + pct + '%"></span></div>'
-    + '<div class="mute small">' + n + ' lot' + (n > 1 ? 's' : '') + ' débloqué' + (n > 1 ? 's' : '') + ' sur ' + nb + ' · ouverte à tous, par MVola</div>'
-    + '<a class="btn-contour tel-seul" href="#cagnotte">' + (fin ? 'Voir la cagnotte' : 'Faire un don') + '</a>';
 }
 // Accueil d'un membre connecté : salut, bandeau des disponibilités, prochain match avec « Je participe », actualités.
 async function rendreAccueilMembre() {
   const tete = $('#home-membre'), zone = $('#home-membre-zone'); if (!tete || !zone) return;
   const on = !!(SESSION && MOI);
   tete.hidden = !on; zone.hidden = !SESSION;
-  $$('.hero-cta, .hero-note').forEach(e => { e.hidden = !!SESSION; });
+  $('.hm-invitation').hidden = !!SESSION;
   const z = $('#home-prochain');
   if (!on) { z.innerHTML = ''; return; }
   $('#home-pseudo').textContent = pseudoMoi();
@@ -5547,7 +5529,6 @@ document.addEventListener('input', e => {
    par tous), matchs de l'équipe nationale (equipe_publique). Katana seul publie les événements Extraction et Détonation.
    Étape 5 (migration 0042) : Rencontres en vrai (lieu, adresse exacte montrée aux inscrits seulement, participation, places).
    Migration 0043 : affiche ou photo du lieu d'une rencontre (espace public « affiches », envoi par Katana seul). */
-// AG.panne : la dernière lecture a échoué (l'accueil le dit au lieu d'annoncer « Rien d'annoncé »).
 const AG = { pub: null, evt: null, eq: null, prom: null, err: '', lu: 0, panne: false };
 const AG_ACT = { extraction: 'Opérations · Extraction', detonation: 'Détonation', rencontre: 'Rencontres' };
 const AG_TAG = { extraction: 'Extraction', detonation: 'Détonation', rencontre: 'Rencontre' };
@@ -5558,7 +5539,6 @@ const agEvt = id => ((AG.pub && AG.pub.evenements) || []).find(e => String(e.id)
 const agHeure = iso => { const l = isoLoc(iso); return l ? l.slice(11, 16) : '—'; };
 const agJourTitre = d => fD(d).replace(/ \d{4}$/, '').replace(/^./, c => c.toUpperCase());
 const agNb = (n, un, plusieurs) => n + ' ' + (n > 1 ? plusieurs : un);
-// AG.lu : heure de la dernière lecture (réussie ou non) ; l'accueil ne relit pas plus d'une fois toutes les 2 minutes.
 async function chargerAgenda() {
   AG.lu = Date.now();
   if (!SB) { AG.err = 'Connexion à la base impossible pour le moment.'; AG.panne = true; return; }
@@ -5573,7 +5553,7 @@ function rendreAgenda() {
   const z = $('#ag-zone'); if (!z) return;
   if (!PRET || (!AG.pub && !AG.err)) {
     z.innerHTML = '<p class="mute attente" role="status"><span>Chargement de l’agenda…</span></p>';
-    if (PRET && !AG.prom) AG.prom = chargerAgenda().then(() => { AG.prom = null; if (UI.vue === 'agenda') rendreAgenda(); if (UI.vue === 'accueil') rendreAVenir(); });
+    if (PRET && !AG.prom) AG.prom = chargerAgenda().then(() => { AG.prom = null; if (UI.vue === 'agenda') rendreAgenda(); });
     return;
   }
   if (AG.err) { z.innerHTML = note(esc(AG.err), 'r'); AG.err = ''; return; }
@@ -5868,20 +5848,6 @@ function agMajForm() {
   const ti = $('#ag-titre'); if (ti) ti.placeholder = t === 'ext' ? 'Rendez-vous Extraction' : t === 'soi' ? 'Soirée Détonation' : t === 'ren' ? 'Fête de fin d’année DFMM' : 'Mini-tournoi 5 contre 5';
 }
 document.addEventListener('change', e => { if (e.target.id === 'ag-type' || e.target.id === 'ag-insc') agMajForm(); });
-// « À venir » de l'accueil : les 3 prochains événements de l'agenda.
-function rendreAVenir() {
-  const z = $('#home-avenir'); if (!z) return;
-  if (PRET && SB && !AG.prom && Date.now() - AG.lu > 120000) AG.prom = chargerAgenda().then(() => { AG.prom = null; AG.err = ''; if (UI.vue === 'accueil') rendreAVenir(); });
-  if (!AG.pub) {
-    if (!AG.prom && AG.lu) z.innerHTML = AG.panne
-      ? '<p class="mute" style="margin:0">Agenda indisponible pour le moment. Réessayez dans quelques minutes. <a href="#agenda">Voir l’agenda</a></p>'
-      : '<p class="mute" style="margin:0">Rien d’annoncé pour le moment. <a href="#agenda">Voir l’agenda</a></p>';
-    return;
-  }
-  const l = agItems().filter(x => !x.passe && !/Annulé/.test(x.det)).slice(0, 3);
-  z.innerHTML = l.length ? l.map(x => agLigne(x, true)).join('')
-    : '<p class="mute" style="margin:0">Rien d’annoncé pour le moment.</p>';
-}
 // ---- Actions ----
 const agAgir = async (b, fn, ok) => {
   if (b) b.disabled = true;
@@ -5980,7 +5946,7 @@ ACTIONS['ag-enregistrer'] = async b => {
 // Discussions (DFMM Community, étape 4, migration 0037)
 // Groupes pour tous, réservés et temporaires ; messages relus toutes les 8 secondes tant que la discussion est ouverte.
 // =====================================================================
-const DI = { liste: null, err: '', prom: null, qui: '', fil: null, cle: '', dernier: 0, minuterie: null, envoi: false, lu: 0, recentes: null, recLu: 0, recProm: null, recQui: '' };
+const DI = { liste: null, err: '', prom: null, qui: '', fil: null, cle: '', dernier: 0, minuterie: null, envoi: false, lu: 0 };
 const DI_CAT = { tous: 'Pour tous', reserve: 'Réservés', temporaire: 'Groupes temporaires' };
 const diQui = () => (SESSION && SESSION.user && SESSION.user.id) || '';
 function diHeure(iso) {
@@ -6252,22 +6218,6 @@ ACTIONS['di-supprimer'] = b => {
     } }
   ]);
 };
-// Accueil : les 3 groupes les plus récents (membres connectés).
-function rendreDiscRecentes() {
-  const band = $('#home-disc-band'), z = $('#home-disc'); if (!band || !z) return;
-  if (!SESSION || !SB) { band.hidden = true; DI.recentes = null; return; }
-  if (PRET && !DI.recProm && (Date.now() - DI.recLu > 120000 || DI.recQui !== diQui())) {
-    DI.recLu = Date.now(); DI.recQui = diQui();
-    DI.recProm = SB.rpc('discussions_liste').then(({ data, error }) => {
-      DI.recProm = null; DI.recentes = error || !data ? null : data;
-      if (UI.vue === 'accueil') rendreDiscRecentes();
-    });
-  }
-  const l = DI.recentes ? (DI.recentes.groupes || []).filter(g => g.dernier).sort((a, b) => (b.dernier.le > a.dernier.le ? 1 : -1)).slice(0, 3) : [];
-  band.hidden = !DI.recentes;
-  z.innerHTML = l.length ? l.map(g => diCarteGroupe(g, true)).join('') : '<p class="mute" style="margin:0">Aucun message pour le moment. <a href="#discussions">Ouvrir les discussions</a></p>';
-}
-
 // =====================================================================
 // Salle de briefing (migration 0045, demande de Katana du 14/12/2026)
 // Katana est l'hôte ; ses invités « parlent » (voix et dessin) ou « écoutent » (spectateurs).

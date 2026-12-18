@@ -56,9 +56,11 @@ srv.listen(PORT, async () => {
       const t = await p.textContent('.brand'); contient(t, ['DFMM Community', 'Delta Force Mobile Madagascar']);
       if (t.indexOf('LEAGUE UV') >= 0) throw new Error('ancien nom encore en haut');
     });
-    await etape('Accueil : titre de la communauté, bouton « Rejoindre DFMM » et « Voir les activités »', async () => {
+    await etape('Accueil : titre de la communauté, bouton « Rejoindre DFMM » vers le guide', async () => {
       const t = await vue(p, 'accueil');
-      contient(t, ['Jouer ensemble, à Madagascar', 'Delta Force Mobile Madagascar', 'Découvrir la LEAGUE UV', 'Guide d’inscription à DFMM', 'Rejoindre DFMM', 'Voir les activités']);
+      contient(t, ['DELTA FORCE MOBILE MADAGASCAR', 'UNE ÎLE. UNE PASSION.', 'UNE COMMUNAUTÉ.', 'Rejoindre DFMM']);
+      if (!await visible(p, '.hm-invitation a[href="rejoindre-dfmm.html"]')) throw new Error('invitation absente');
+      if (await visible(p, '#home-chiffres')) throw new Error('chiffres sans source');
     });
     await etape('Accueil : « Nos activités » avec les 5 activités (depuis l’étape 5, plus aucune « Bientôt » : Extraction, Détonation et Rencontres mènent à l’agenda)', async () => {
       const t = await vue(p, 'accueil');
@@ -67,9 +69,9 @@ srv.listen(PORT, async () => {
       const bt = await p.$$eval('section[data-view="accueil"] .act-bientot', l => l.length); if (bt !== 0) throw new Error(bt + ' « Bientôt »');
       if (!(await p.$('section[data-view="accueil"] a.act-carte[href="#agenda-f-rencontre"]'))) throw new Error('carte Rencontres sans lien');
     });
-    await etape('Accueil : le rendez-vous LEAGUE UV reste là ; « Comment ça marche » et les distinctions ont quitté l’accueil', async () => {
+    await etape('Accueil : les échéances restent dans leurs rubriques ; « Comment ça marche » et les distinctions ont quitté l’accueil', async () => {
       const t = await vue(p, 'accueil');
-      contient(t, ['LEAGUE UV · PROCHAIN RENDEZ-VOUS', 'Prochain classement']);
+      if (/PROCHAIN RENDEZ-VOUS|Prochain classement|Cagnotte|À venir|Discussions récentes/i.test(t)) throw new Error('ancien bloc');
       if (t.indexOf('Comment ça marche') >= 0 || t.indexOf('Les distinctions') >= 0) throw new Error('blocs LEAGUE UV encore sur l’accueil');
       await cap(p, 'community-1-accueil-telephone');
     });
