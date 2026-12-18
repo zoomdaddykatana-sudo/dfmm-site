@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 18/12/2026, cinq visuels validés dans la conversation, [fiche complète de reprise](ACCUEIL-DFMM.md). <br>
+**À savoir pour Claude Code** — Accueil inchangé, aucun original validé récupéré, Rencontres avec les deux mains au-dessus de la tête. <br>
+**À faire** — Retrouver les originaux, montrer les cinq ici avant de les déposer dans le dossier Drive privé existant, vide au dernier contrôle. <br>
+**Questions pour Katana** — Si nécessaire, joindre uniquement les versions manquantes depuis la conversation archivée.
+
 **Fait** — 18/12/2026, retrait du comparateur de filtres et de son script. <br>
 **À savoir pour Claude Code** — Accueil et images inchangés. <br>
 **À faire** — Aucun filtre à intégrer. <br>

@@ -2,6 +2,10 @@
 
 Copie complète de l'ancien CLAUDE.md, rangée ici le 29/11/2026 pour alléger le CLAUDE.md lu à chaque session. Rien n'a été retiré : toutes les décisions, tous les lots et les détails techniques sont ici. Le CLAUDE.md du dépôt reste le point d'entrée ; ce fichier sert quand on travaille sur une partie précise (chercher le nom du lot, de la migration ou de la fonction). Les ajouts faits après le 29/11/2026 vont dans le CLAUDE.md ; un lot terminé peut être déplacé ici en une ligne. Depuis le 12/12/2026, le CLAUDE.md ne garde qu'une ligne par décision : le détail va ici (copie complète du CLAUDE.md du 12/12/2026 en annexe, à la fin de ce fichier).
 
+## 18/12/2026 — Accueil et illustrations des cinq activités
+
+Katana retient les baobabs, le drapeau harmonisé, les ravinalas, les aloalo et la terrasse nocturne avec les deux mains levées. La [fiche de reprise](ACCUEIL-DFMM.md) détaille les versions écartées, la récupération des fichiers, la présentation avant transfert Drive et les quatre sections envisagées. Aucun filtre supplémentaire.
+
 ## 17/12/2026 — Clans
 Katana autorise Codex à préparer les droits et la migration 0053. Katana ajoute les clans et nomme les chefs par matricule dans Mon compte → Clans. Le chef décide des demandes. Le départ est immédiat, le bannissement bloque le retour, le destinataire reçoit le motif obligatoire dans ses notifications.
 Choix proposés pour relecture — une adhésion ou demande à la fois, levée du bannissement par le chef et suspension des demandes si le chef quitte le clan. Katana reçoit alors le motif et peut nommer un remplaçant. Aucun ancien champ libre ne donne de droit.
