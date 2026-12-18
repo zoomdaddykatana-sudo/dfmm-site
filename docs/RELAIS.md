@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 18/12/2026, comparateur CSS sur filtres-league-uv.html. <br>
+**À savoir pour Claude Code** — Photo locale, sans envoi ni modification de l’accueil. <br>
+**À faire** — Choisir un filtre pour la future bannière. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 18/12/2026, séparation de « Reçues » et « Réglage notifications » dans Mon compte → Notifications. <br>
 **À savoir pour Claude Code** — Le lien #compte-notifs ouvre les notifications reçues et #compte-notifs-reglages ouvre les préférences du téléphone. <br>
 **À faire** — Conserver le premier lien à l’ouverture d’une alerte du compte. <br>
