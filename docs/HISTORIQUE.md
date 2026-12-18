@@ -615,3 +615,24 @@ Décision de Katana du 18/12/2026 : matchs de l'administration le **mercredi à 
 - Textes du site (Activités, LEAGUE UV, règlement, Événements, Administration) lus dans les réglages (`calendrierTxt`, `data-calendrier`, `data-calendrier-jours`) : plus d'heure écrite en dur.
 - Coupure du classement provisoire **gardée le samedi à 16 h** : Katana avait demandé « dimanche après le match », mais le match de l'administration compte déjà dans le provisoire quelle que soit la coupure (il en est exempté, `matchDansClassement`) ; une coupure le dimanche, jour de publication, aurait renvoyé au dimanche précédent (`coupurePour`). Rien à changer pour que le match du dimanche compte.
 - Test : `supabase/tests/0055_calendrier_deux_heures_test.sql` (13 essais) ; tests 0020, 0022 et 0030 relancés après 0055 : bons.
+
+## Mot de passe : changement par le joueur et « Mot de passe oublié ? » en libre-service (18/12/2026, migration 0056)
+
+Demande de Katana du 18/12/2026 : « option de remplacement de mdp par les utilisateurs du site, mdp oublié, 1 quota par jour ».
+- **Changer mon mot de passe** : Mon compte > Mes informations, bouton « Changer mon mot de passe » ; le mot de passe actuel
+  est vérifié d'abord (nouvelle connexion), puis le nouveau (8 caractères au moins, deux fois) est enregistré. Pas de limite.
+- **Mot de passe oublié ?** (page de connexion, si `mdp_oubli_actif` est à oui) : le joueur tape son adresse ; la fonction
+  `mdp-oublie` (« Verify JWT » désactivé) compte la demande (`reserver_mdp_oubli`, empreintes SHA-256 seulement, table
+  `prive.mdp_oublis`, lignes de plus de 2 jours supprimées), crée un lien de réinitialisation Supabase (aucun e-mail de
+  Supabase) et le fait envoyer par le script Gmail de Katana (`outils/envoi-code-email.gs`, type « mdp »). Le bouton de
+  l'e-mail ouvre `?mdp=<jeton>` : le site appelle `verifyOtp` (un robot qui ouvre le lien ne le consomme pas), puis
+  affiche « Choisir un nouveau mot de passe ». Usage unique, 1 heure (réglage OTP de Supabase).
+- Limites (Administration > Paramètres, section Site) : `mdp_oubli_par_jour` **1** par adresse en 24 h, `mdp_oubli_par_ip` 3
+  par connexion, `mdp_oubli_total_jour` 20 pour tout le site (le Gmail de Katana permet environ 100 e-mails par jour).
+- Même réponse qu'un compte existe ou non, et quand l'adresse a déjà eu sa demande du jour (rien n'est dit sur les inscrits).
+- Journal : « Mot de passe oublié : lien envoyé par e-mail » (sans adresse).
+- Le lien créé par Katana (Administration > Accès, Messenger) reste possible, et le texte Messenger s'affiche tant que le
+  service est éteint.
+- À faire par Katana : recoller le script Google (guide `outils/envoi-code-email.md`, section du 18/12/2026), lancer
+  `essaiMdp`, puis mettre `mdp_oubli_actif` à oui. Chapitre 13 : à compléter si Katana le souhaite (empreinte de l'adresse
+  gardée 2 jours pour compter les demandes).

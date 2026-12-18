@@ -71,7 +71,7 @@ test('la bibliothèque Supabase, rangée dans le site, garde son empreinte d’i
 
 test('les fonctions appelées par le navigateur n’acceptent que l’adresse du site (CORS, audit n° 17)', () => {
   const site = new URL((html.match(/<meta property="og:url" content="([^"]+)"/) || [])[1]).origin;
-  for (const f of ['inscription', 'pseudo-volsever', 'effacer-donnees', 'lien-reinitialisation', 'equipe-pseudos', 'code-email', 'briefing-voix']) {
+  for (const f of ['inscription', 'pseudo-volsever', 'effacer-donnees', 'lien-reinitialisation', 'equipe-pseudos', 'code-email', 'briefing-voix', 'mdp-oublie']) {
     const src = fs.readFileSync(path.join(racine, 'supabase', 'functions', f, 'index.ts'), 'utf8');
     const o = [...src.matchAll(/'Access-Control-Allow-Origin':\s*'([^']+)'/g)].map(x => x[1]);
     assert.deepEqual(o, [site], f);

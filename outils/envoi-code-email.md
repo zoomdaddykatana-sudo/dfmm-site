@@ -69,3 +69,22 @@ Le code à 6 chiffres reste écrit en dessous, en secours. Pour l'activer, rempl
    Le bouton de l'essai ouvre le site avec « Lien déjà utilisé ou remplacé » : c'est normal (faux lien).
 
 Tant que ce n'est pas fait, tout marche comme avant (code seul).
+
+## Mise à jour du 18/12/2026 : « Mot de passe oublié » en libre-service (migration 0056)
+
+Le joueur qui a oublié son mot de passe appuie sur **Mot de passe oublié ?** dans la page de connexion, tape son
+adresse, et reçoit un e-mail avec un bouton rouge **Choisir un nouveau mot de passe** (usage unique, valable 1 heure).
+Une seule demande par adresse et par 24 heures (réglage `mdp_oubli_par_jour`). Pour l'activer, sur ordinateur :
+
+1. Ouvre https://script.google.com > ton projet du code e-mail.
+2. Sélectionne tout le texte du fichier `Code.gs` et efface-le.
+3. Colle tout le contenu de `outils/envoi-code-email.gs` (dans GitHub : ouvre le fichier > bouton **Copy raw file**).
+4. Clique l'icône disquette (**Enregistrer**).
+5. **Déployer** > **Gérer les déploiements** > crayon > Version **Nouvelle version** > **Déployer**. L'URL ne change pas.
+6. En haut, choisis la fonction **essaiMdp** > **Exécuter**. Dans ta boîte Gmail arrive
+   « DFMM Community — choisis un nouveau mot de passe (essai) » avec le bouton rouge.
+7. Sur le site : **Administration > Paramètres**, section Site, ligne
+   « Mot de passe oublié : le joueur reçoit lui-même le lien par e-mail » → **Oui** → **Enregistrer**.
+   Résultat attendu : la page de connexion montre le bouton **Mot de passe oublié ?**.
+
+Tant que ce n'est pas fait, tout marche comme avant (lien créé par l'administration, envoyé sur Messenger).
