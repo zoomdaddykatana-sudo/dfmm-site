@@ -73,8 +73,8 @@ srv.listen(PORT, async () => {
     // ---------- Membre DFMM-4, sans réponse : accueil et carte vide ----------
     let { c, p } = await fenetre(TELEPHONE, 4);
     await p.goto(URL0 + '#accueil'); await p.waitForTimeout(900);
-    await etape('Accueil membre : profil sans disponibilités ni prochain match', async () => {
-      if (!await p.isVisible('#home-membre') || await p.$('#home-dispo-band, #home-prochain')) throw new Error('accueil membre');
+    await etape('Accueil membre : sans salutation, sans disponibilités ni prochain match', async () => {
+      if (!await p.isVisible('.hm-identite') || await p.isVisible('.hm-invitation') || await p.$('#home-membre, #home-dispo-band, #home-prochain')) throw new Error('accueil membre');
       await p.screenshot({ path: path.join(CAPTURES, '01-accueil-telephone.png') });
     });
     await etape('Mon compte : la carte À REMPLIR ouvre Mes disponibilités', async () => {

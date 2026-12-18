@@ -136,13 +136,7 @@ function rendreBlocsLeague() {
   $('#home-board').innerHTML = h + (p ? '<p class="mute small" style="grid-column:1/-1;margin:2px 0 0">En tête : ' + esc(libPub(p)) + '. <a href="#classements">Voir les classements complets</a></p>' : '');
 }
 function rendreAccueilMembre() {
-  const on = !!(SESSION && MOI);
-  $('#home-membre').hidden = !on;
   $('.hm-invitation').hidden = !!SESSION;
-  if (!on) return;
-  $('#home-pseudo').textContent = pseudoMoi();
-  const s = PUB && PUB.saison;
-  $('#home-sous').textContent = [s && s.nom ? ((/^saison/i.test(s.nom) ? '' : 'Saison ') + s.nom) : '', MOI.matricule ? matTxt(MOI.matricule) : ''].filter(Boolean).join(' · ');
 }
 // Pages « Activités » et « LEAGUE UV » (DFMM Community, étape 2) : rien de nouveau dans la base,
 // le prochain match vient de la même fonction que la page Événements.

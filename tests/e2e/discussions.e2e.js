@@ -171,7 +171,7 @@ srv.listen(PORT, async () => {
       if (!(await visible(p, '#ag-zone a[href="#discussions-e-1"]'))) throw new Error('lien du groupe du rendez-vous absent');
       await aller(p, '#accueil'); await p.waitForTimeout(700);
       if (await p.$('#home-disc-band') || await p.isVisible('.hm-invitation')) throw new Error('ancien aperçu ou invitation membre');
-      if (!await p.isVisible('#home-membre')) throw new Error('accueil membre absent');
+      if (!await p.isVisible('.hm-identite')) throw new Error('accueil membre absent');
       await cap(p, 'discussions-4-accueil-membre');
       await aller(p, '#discussions');
       contient(await zone(p), ['Général DFMM', 'Rendez-vous ce soir ?']);
