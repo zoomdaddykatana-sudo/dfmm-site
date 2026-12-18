@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 18/12/2026, Codex a préparé « Publier le site » et son appel après une mise à jour des pages d’événements. <br>
+**À savoir pour Claude Code** — Modifier les trois scripts lisibles dans `js/`, la publication compacte uniquement leur copie. <br>
+**À faire** — Dès la fusion, passer la source de GitHub Pages à GitHub Actions puis vérifier la publication et l’accueil. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 18/12/2026, Claude Code a complété les données structurées : liens Facebook (page et groupe) et pays dans la fiche de DFMM Community, éditeur DFMM sur les trois guides, fiche « Event » ajoutée automatiquement à chaque page de partage `e/<n°>.html` (date, lieu public ou salle en ligne, vignette, organisateur). <br>
 **À savoir pour Codex** — Pas d’événement daté dans les quatre pages fixes : les dates viennent seulement de l’agenda, par `outils/pages-evenements.mjs` ; l’adresse exacte d’une rencontre n’y figure jamais. `tests/seo.test.js` vérifie le tout. <br>
 **À faire** — Après le premier événement publié, tester une page `e/<n°>.html` dans l’outil « Test des résultats enrichis » de Google. <br>

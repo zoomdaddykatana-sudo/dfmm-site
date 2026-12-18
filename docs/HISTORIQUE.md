@@ -568,3 +568,14 @@ Comparaison sur le même serveur local (gzip), vraie base, coût de connexion à
 
 Piste suivante possible (non faite, demande l’accord de Katana) : réduire `js/app.js` (≈ 690 Ko, 198 Ko compressé) par une étape de construction (minification) ; il faudrait publier le site par GitHub Actions au lieu de directement depuis `main`.
 
+### 18/12/2026 — Publication des scripts compactés sur GitHub Pages
+
+Sur demande de Katana, « Publier le site » prépare une copie de `main` dans `_site` à chaque push ou lancement manuel. Les publications attendent la fin de celle en cours. La copie exclut les dossiers cachés, la base, les tests, les outils, la documentation et les fichiers Markdown. Elle conserve les pages de partage `e/<n°>.html`.
+
+« Pages des événements » utilise le jeton automatique de GitHub. Son push ne déclenche donc pas un autre workflow. Après un push réussi, ce workflow appelle directement « Publier le site », qui relit la dernière version de `main` pour inclure les nouvelles pages. Sans changement, aucune publication supplémentaire.
+
+Terser 5.44.1 (`--compress --mangle`) compacte séparément les copies de `js/app.js`, `js/regles.js` et `js/recherche.js`. Le script `outils/compacter.sh` vérifie la syntaxe avec `node --check` et refuse `eval(` et `new Function`. Le test local reprend ce script et la version fixée dans le workflow (npm requis au premier lancement). Les sources et la bibliothèque Supabase restent intactes. Les chemins du cache `dfmm-vitesse-2` et des requêtes HEAD pour les ETag restent identiques.
+
+Mesure HTTP locale de `js/app.js` avec Node 24 et gzip niveau 6 : 200 042 → 164 688 octets transférés, soit 35 354 octets de moins (17,7 %). Sans compression HTTP : 692 527 → 519 204 octets. Aucun nouveau temps de chargement sur téléphone mesuré.
+
+Bascule manuelle juste après fusion dans Settings > Pages > Build and deployment > Source > GitHub Actions. Si la première publication échoue avant la bascule, relancer « Publier le site » sur main. Retour possible sur « Deploy from a branch », branche main, dossier / (root).

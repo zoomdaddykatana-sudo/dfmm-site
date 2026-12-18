@@ -1,0 +1,54 @@
+name: Publier le site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: dfmm-publication
+  cancel-in-progress: false
+
+jobs:
+  preparer:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Après un push des événements, le commit de départ est déjà dépassé.
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Copier les fichiers publics
+        run: |
+          mkdir _site
+          git archive HEAD -- . ':(exclude).*' ':(exclude)supabase' ':(exclude)tests' \
+            ':(exclude)docs' ':(exclude)outils' ':(exclude)*.md' | tar -x -C _site
+        shell: bash
+      - name: Compacter et vérifier les trois scripts
+        env:
+          TERSER_VERSION: '5.44.1'
+        run: bash outils/compacter.sh _site "$TERSER_VERSION"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  publier:
+    needs: preparer
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploiement

@@ -16,6 +16,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   pages:
+    outputs:
+      changement: ${{ steps.envoi.outputs.changement }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,6 +27,7 @@ jobs:
       - name: Écrire les pages
         run: node outils/pages-evenements.mjs
       - name: Publier si quelque chose a changé
+        id: envoi
         run: |
           git add e
           if git diff --cached --quiet; then echo "Aucune page changée."; exit 0; fi
@@ -33,3 +36,14 @@ jobs:
           git commit -m "Pages de partage des événements"
           git pull --rebase origin main
           git push origin HEAD:main
+          echo "changement=true" >> "$GITHUB_OUTPUT"
+
+  # Un push avec GITHUB_TOKEN ne déclenche pas le workflow de publication.
+  publier:
+    needs: pages
+    if: needs.pages.outputs.changement == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publier-site.yml

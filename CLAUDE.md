@@ -14,7 +14,7 @@
 - Écritures à respecter : DFMM, LEAGUE UV, HAAVK, GTI, MOST, BEST, BEST Survivor, TDM, ES, PKL, DFMM-1 (sans année ni zéros). Couleurs : rouge #E53935 (plus d'ambre), gris en tertiaire seulement. Hashtag « #LeagueUV ».
 - **Logo DFMM** (15/12/2026) — Le même maki de Madagascar sans texte sur fond transparent sur le site et sur fond noir pur dans les raccourcis. Au lancement comme au rechargement, grand maki centré sans carré visible sur fond noir pur.
 - Design du site (15/12/2026) — Pas de rose. Utiliser les couleurs avec parcimonie et distinguer clairement les rubriques, avec un seul bleu dans l’agenda.
-- Technique : une page `index.html` (HTML et CSS), code de l'application dans **`js/app.js`** (JavaScript sans outil de construction, sorti de la page le 13/12/2026 pour la CSP), règles de calcul dans `js/regles.js`, base **Supabase**, hébergement **GitHub Pages** (publié depuis `main`).
+- Technique : `index.html` (HTML et CSS), **`js/app.js`**, `js/regles.js` (calculs), `js/recherche.js`, base **Supabase**. GitHub Actions publie le site sur **GitHub Pages** depuis `main` avec ces trois scripts compactés.
 - Katana fait attention à son utilisation de Claude : une session par étape, ne relire que ce qui sert. `js/app.js` (environ 505 Ko), `index.html` (environ 150 Ko) et `docs/HISTORIQUE.md` (environ 150 Ko) : chercher avec Grep, lire par morceaux, jamais en entier.
 
 ## 2. Où sont les décisions
@@ -27,6 +27,7 @@ Ordre de priorité en cas de contradiction : **base Supabase et site → ce CLAU
 - Archivés (ne plus suivre pour les règles) : guides PDF, présentation PDF, dossier de transfert, ancien classeur Google Sheets et Apps Script, anciens formulaires Google, ancien site intermédiaire.
 
 ### Décisions à garder en tête (détails : chercher le mot en gras dans l'annexe de `docs/HISTORIQUE.md`)
+- **Publication** (18/12/2026) — Modifier les sources lisibles dans `js/` et garder leurs noms pour les mises à jour. Seule la copie dans `_site` est compactée, jamais `js/vendor/`.
 - **Photo de profil** (17/12/2026) — Après le premier choix, la photo peut seulement être remplacée. Parmi les 29 icônes, Commandant exige une nomination par l’administration.
 
 - **Classements** : égalité parfaite = co-lauréats, titre partagé, lot non attribué ; suspendus à la coupure hors médiane, Q1 et titres. **Seuil de 50 %** : « membre confirmé » = ligne qui rapporte des points. **Seuil progressif** : `seuil_membres_pct` relevé petit à petit par Katana, chaque match garde le seuil du jour de sa validation (jamais recalculé). **Coupure** du provisoire : samedi 16 h selon l'heure d'envoi de la capture ; provisoire tous les 14 jours.
