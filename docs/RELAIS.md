@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 18/12/2026, Codex, suppression de la salutation sur l’accueil connecté (branche `codex/accueil-sans-salutation`). <br>
+**À savoir pour Claude Code** — La bannière `.hm-identite` remplace `#home-membre` dans les vérifications de l’accueil. <br>
+**À faire** — Aucun suivi pour la salutation. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 18/12/2026, Codex, retrait des cartes de disponibilités et de prochain match de l’accueil membre dans index.html et js/app.js. <br>
 **À savoir pour Claude Code** — Mon compte → Mes disponibilités et LEAGUE UV → Événements conservent ces fonctions, le profil et les actualités privées restent sur l’accueil. <br>
 **À faire** — Les quatre compteurs de la vitrine restent à raccorder comme indiqué dans le [relais précédent](ACCUEIL-DFMM.md). <br>
