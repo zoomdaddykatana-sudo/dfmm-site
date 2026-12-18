@@ -14,9 +14,9 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
-**Fait** — 18/12/2026, comparateur CSS sur filtres-league-uv.html. <br>
-**À savoir pour Claude Code** — Photo locale, sans envoi ni modification de l’accueil. <br>
-**À faire** — Choisir un filtre pour la future bannière. <br>
+**Fait** — 18/12/2026, retrait du comparateur de filtres et de son script. <br>
+**À savoir pour Claude Code** — Accueil et images inchangés. <br>
+**À faire** — Aucun filtre à intégrer. <br>
 **Questions pour Katana** — Aucune.
 
 **Fait** — 18/12/2026, séparation de « Reçues » et « Réglage notifications » dans Mon compte → Notifications. <br>
