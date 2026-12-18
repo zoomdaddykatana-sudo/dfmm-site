@@ -109,7 +109,6 @@ function rendreAccueil() {
   rendreChiffresAccueil(PUB && PUB.chiffres);
   rendreAccueilMembre();
   afficherActualites();
-  afficherBandeauDispos();
 }
 // Les quatre totaux doivent provenir ensemble de la source publique.
 function rendreChiffresAccueil(chiffres) {
@@ -136,24 +135,14 @@ function rendreBlocsLeague() {
   });
   $('#home-board').innerHTML = h + (p ? '<p class="mute small" style="grid-column:1/-1;margin:2px 0 0">En tête : ' + esc(libPub(p)) + '. <a href="#classements">Voir les classements complets</a></p>' : '');
 }
-// Accueil d'un membre connecté : salut, bandeau des disponibilités, prochain match avec « Je participe », actualités.
-async function rendreAccueilMembre() {
-  const tete = $('#home-membre'), zone = $('#home-membre-zone'); if (!tete || !zone) return;
+function rendreAccueilMembre() {
   const on = !!(SESSION && MOI);
-  tete.hidden = !on; zone.hidden = !SESSION;
+  $('#home-membre').hidden = !on;
   $('.hm-invitation').hidden = !!SESSION;
-  const z = $('#home-prochain');
-  if (!on) { z.innerHTML = ''; return; }
+  if (!on) return;
   $('#home-pseudo').textContent = pseudoMoi();
   const s = PUB && PUB.saison;
   $('#home-sous').textContent = [s && s.nom ? ((/^saison/i.test(s.nom) ? '' : 'Saison ') + s.nom) : '', MOI.matricule ? matTxt(MOI.matricule) : ''].filter(Boolean).join(' · ');
-  if (MOI.statut !== 'actif' && MOI.statut !== 'suspendu') { z.innerHTML = ''; return; }
-  if (EVT) z.innerHTML = htmlProchainAccueil(EVT);
-  const n = ++EVT_SEQ;
-  const { data, error } = await SB.rpc('prochains_evenements');
-  if (n !== EVT_SEQ || !z.isConnected || UI.vue !== 'accueil') return;
-  if (error || !data) { z.innerHTML = ''; return; }
-  EVT = data; z.innerHTML = htmlProchainAccueil(data);
 }
 // Pages « Activités » et « LEAGUE UV » (DFMM Community, étape 2) : rien de nouveau dans la base,
 // le prochain match vient de la même fonction que la page Événements.
@@ -180,14 +169,6 @@ function rendreLeague() {
     if (n !== LG_SEQ || UI.vue !== 'league-uv' || error || !data) return;
     EVT = data; ecrire(data);
   });
-}
-function htmlProchainAccueil(d) {
-  const maint = new Date(d.maintenant || Date.now()), pr = (d.jours || []).find(j => j.statut === 'prevu');
-  if (!pr) return '';
-  const commence = new Date(pr.debut) <= maint, nb = Number(pr.participants || 0);
-  let h = '<div class="carte-coins hm-match"><div class="surtitre">' + (commence ? 'MATCH EN COURS' : 'PROCHAIN MATCH') + '</div><div class="rdv"><span class="ic-carre">' + icoSvg(ICO_DIST.Eliminator, 28) + '</span><div><div class="rdv-t">' + esc(jourTxt(pr.debut)) + '</div><div class="mute small">Carte ' + esc(pr.carte || 'à confirmer') + ' · ' + nb + ' participant' + (nb > 1 ? 's' : '') + '</div></div></div>';
-  if (d.peut_participer && !commence) h += pr.moi ? '<div class="ok"><span class="res auto">Vous participez</span><button class="btn sm ghost" type="button" data-act="ev-participer" data-id="' + pr.id + '" data-oui="0" style="width:auto;min-height:40px;margin:0">Je ne participe plus</button></div>' : '<button class="btn" type="button" data-act="ev-participer" data-id="' + pr.id + '" data-oui="1">Je participe</button>';
-  return h + '<div class="rdv-l"><span class="mute">Salle, code et autres matchs</span><a href="#evenements">Événements</a></div></div>';
 }
 function reglesSite() { try { return L.regles(PARAM); } catch (e) { return null; } }
 function heureTxt(h) { return String(h).replace(':', ' h ').replace(/ h 00$/, ' h'); }
@@ -3969,13 +3950,6 @@ function lireMesDispos(force) {
   const pr = SB.rpc('mes_disponibilites').then(({ data, error }) => { if (error || !data || !SESSION || SESSION.user.id !== uid) return null; DISPO = Object.assign({ uid }, data); return DISPO; });
   pr.uid = uid; DISPO_PROM = pr; return pr;
 }
-async function afficherBandeauDispos() {
-  const band = $('#home-dispo-band'); if (!band) return;
-  if (!SESSION) { band.hidden = true; return; }
-  const d = await lireMesDispos(false);
-  band.hidden = !(SESSION && d && (d.etat === 'vide' || (d.etat === 'rempli' && dispoAnciens(d.ligne))));
-}
-ACTIONS['aller-dispos'] = () => { if (location.hash === '#compte-dispos') afficherMesDispos(); else location.hash = '#compte-dispos'; };
 async function afficherMesDispos(apres) {
   const z = $('#mes-dispos'); if (!z) return;
   const d = await lireMesDispos(true);
@@ -4035,7 +4009,6 @@ ACTIONS['dispo-enregistrer'] = async b => {
   DISPO = { uid: SESSION.user.id, etat: 'rempli', ligne: { cases, obstacles, preavis, commentaire, maj_le: data || new Date().toISOString() } }; DISPO_PROM = null;
   const z = $('#mes-dispos'); z.innerHTML = htmlMesDispos(DISPO); majCompteurDispos();
   const o = $('#dp-ok'); o.innerHTML = note('Enregistré. Tu peux modifier à tout moment.'); o.setAttribute('tabindex', '-1'); o.focus({ preventScroll: false });
-  afficherBandeauDispos();
 };
 
 /* Administration > Disponibilités : grille des réponses (membres actifs), listes par case, obstacles, préavis, export CSV. */
@@ -4222,7 +4195,7 @@ ACTIONS['ev-participer'] = async b => {
   b.disabled = true;
   const { error } = await SB.rpc('participer', { p_jour: Number(b.dataset.id), p_oui: b.dataset.oui === '1' });
   if (error) { toast(erreurRpc(error), true); b.disabled = false; return; }
-  toast(b.dataset.oui === '1' ? 'C’est noté : vous participez.' : 'C’est noté : vous ne participez plus.'); if (UI.vue === 'accueil') rendreAccueilMembre(); else rendreEvenements();
+  toast(b.dataset.oui === '1' ? 'C’est noté : vous participez.' : 'C’est noté : vous ne participez plus.'); if (UI.vue === 'evenements') rendreEvenements();
 };
 ACTIONS['ev-salle-libre'] = async b => {
   const id = b.dataset.id;
