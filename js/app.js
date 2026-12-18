@@ -552,7 +552,7 @@ function entreesRecherche() {
     aj('S’inscrire', 'Site', 'inscription inscrire rejoindre creer compte', { hash: '#inscription' });
   } else {
     aj('Mon compte', 'Site', 'profil moi compte', { hash: '#compte' });
-    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement', dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil pseudo uid donnees informations' }[k] || '', { hash: '#compte-' + k }));
+    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement', dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil pseudo uid donnees informations mot de passe mdp changer' }[k] || '', { hash: '#compte-' + k }));
   }
   if (ADMIN) {
     aj('Cartes et phases', 'Salle de briefing', 'tfh cyclone cracked craqué trench lines lignes tranchées tracer', { hash: '#briefing-cartes' });
@@ -711,6 +711,9 @@ function lierEvenements() {
 const CFG = window.DFMM_CONFIG || null;
 // Lien de réinitialisation : lu AVANT que la bibliothèque n'efface l'adresse.
 // Bouton « Confirmer mon adresse » de l'e-mail (migration 0052) : lien lu puis retiré tout de suite de l'adresse.
+// Lien « Choisir un nouveau mot de passe » de l'e-mail « Mot de passe oublié » (migration 0056, 18/12/2026) : ?mdp=<jeton>.
+// Le jeton n'est utilisé que par le site (verifyOtp) : un robot qui ouvre le lien de l'e-mail ne le consomme pas.
+const LIEN_MDP = (() => { try { const q = new URLSearchParams(location.search), v = q.get('mdp'); if (v === null) return null; q.delete('mdp'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); return /^[0-9a-f]{40,128}$/.test(v) ? v : ''; } catch (e) { return null; } })();
 const LIEN_EMAIL = (() => { try { const q = new URLSearchParams(location.search), v = q.get('confirmer-email'); if (v === null) return null; q.delete('confirmer-email'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); return v; } catch (e) { return null; } })();
 const RETOUR_LIEN = (() => { const h = new URLSearchParams((location.hash || '').replace(/^#/, '')); return { recup: h.get('type') === 'recovery', erreur: h.get('error_code') || h.get('error') || '' }; })();
 // « Se souvenir de moi » (13/12/2026) : coché (par défaut), la connexion reste sur l'appareil
@@ -806,8 +809,8 @@ function rendreCompte() {
     chargerMonDossier(); if (sous === 'dispos') afficherMesDispos();
     return;
   }
-  z.innerHTML = (lienPerime ? note('Ce lien n’est plus valable : il a déjà servi, ou un lien plus récent l’a remplacé. Ouvrez seulement le lien le plus récent, une seule fois. Si cela ne marche pas, demandez un nouveau lien à l’administration sur Messenger.', 'r') : '') + '<div class="cx-tete"><img src="' + ($('.brand img') || {}).src + '" alt="" width="72" height="79"><h1>Content de te revoir</h1><p class="mute">Connecte-toi à ton espace membre</p></div>'
-    + '<form id="f-connexion" class="cx-form" novalidate><label class="lab" for="c-email">E-mail</label><input type="email" id="c-email" name="email" autocomplete="username" placeholder="ton@email.com" value="' + esc(lireLS(EMAIL_CLE) || '') + '"><label class="lab" for="c-mdp">Mot de passe</label><div class="cx-mdp"><input type="password" id="c-mdp" name="password" autocomplete="current-password" placeholder="8 caractères au moins"><button type="button" class="cx-oeil" data-act="voir-mdp" aria-label="Afficher le mot de passe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><label class="cx-souvenir"><input type="checkbox" id="c-souvenir"' + (seSouvenir() ? ' checked' : '') + '><span><b>Se souvenir de moi sur cet appareil</b><span class="small mute">Tu restes connecté, même dans l’application installée, et ton téléphone propose d’enregistrer ton mot de passe. Décoche sur un appareil partagé.</span></span></label><div id="c-err" class="err" role="alert"></div><button class="btn btn-xl" type="submit">Se connecter</button><p class="mute small cx-oubli">Mot de passe oublié ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + ' : elle t’enverra un lien pour en choisir un nouveau.</p></form>'
+  z.innerHTML = (lienPerime ? note('Ce lien n’est plus valable : il a déjà servi, ou un lien plus récent l’a remplacé. Ouvrez seulement le lien le plus récent, une seule fois. Si cela ne marche pas, ' + (PARAM.mdp_oubli_actif === true ? 'appuyez sur « Mot de passe oublié ? » plus bas (une demande par jour), ou ' : '') + 'demandez un nouveau lien à l’administration sur Messenger.', 'r') : '') + '<div class="cx-tete"><img src="' + ($('.brand img') || {}).src + '" alt="" width="72" height="79"><h1>Content de te revoir</h1><p class="mute">Connecte-toi à ton espace membre</p></div>'
+    + '<form id="f-connexion" class="cx-form" novalidate><label class="lab" for="c-email">E-mail</label><input type="email" id="c-email" name="email" autocomplete="username" placeholder="ton@email.com" value="' + esc(lireLS(EMAIL_CLE) || '') + '"><label class="lab" for="c-mdp">Mot de passe</label><div class="cx-mdp"><input type="password" id="c-mdp" name="password" autocomplete="current-password" placeholder="8 caractères au moins"><button type="button" class="cx-oeil" data-act="voir-mdp" aria-label="Afficher le mot de passe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><label class="cx-souvenir"><input type="checkbox" id="c-souvenir"' + (seSouvenir() ? ' checked' : '') + '><span><b>Se souvenir de moi sur cet appareil</b><span class="small mute">Tu restes connecté, même dans l’application installée, et ton téléphone propose d’enregistrer ton mot de passe. Décoche sur un appareil partagé.</span></span></label><div id="c-err" class="err" role="alert"></div><button class="btn btn-xl" type="submit">Se connecter</button>' + (PARAM.mdp_oubli_actif === true ? '<p class="cx-oubli"><button type="button" class="lien" data-act="mdp-oublie">Mot de passe oublié ?</button></p>' : '<p class="mute small cx-oubli">Mot de passe oublié ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + ' : elle t’enverra un lien pour en choisir un nouveau.</p>') + '</form>'
     + '<div class="cx-pied"><p class="mute">Pas encore membre ?</p><a class="btn-contour" href="#inscription">Rejoindre DFMM Community</a></div>' + (PARAM.inscriptions_ouvertes === true ? '' : note('Les inscriptions à DFMM Community sont fermées pour le moment.'));
 }
 async function seConnecter(e) {
@@ -828,6 +831,54 @@ async function seConnecter(e) {
     try { await navigator.credentials.store(new window.PasswordCredential({ id: email, password: mdp, name: email })); } catch (x) { /* refusé ou indisponible : sans conséquence */ }
   }
 }
+// Mot de passe oublié en libre-service (migration 0056, demande de Katana du 18/12/2026) : 1 demande par adresse et par 24 h.
+// Même réponse qu'un compte existe ou non : personne ne peut savoir quelles adresses sont inscrites.
+ACTIONS['mdp-oublie'] = () => {
+  modal('Mot de passe oublié', '<p>Tape l’adresse e-mail de ton compte : tu vas recevoir un lien pour choisir un nouveau mot de passe (usage unique, valable 1 heure).</p>'
+    + '<label class="lab" for="mo-email">E-mail</label><input type="email" id="mo-email" autocomplete="username" autocapitalize="none" spellcheck="false" value="' + esc(v('c-email') || lireLS(EMAIL_CLE) || '') + '">'
+    + '<p class="small mute">Une seule demande par jour. Regarde aussi dans les spams. Pas d’e-mail ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + '.</p><div id="mo-err" class="err" role="alert"></div>', [
+    { label: 'Annuler', cls: 'ghost' },
+    { label: 'Recevoir le lien', onClick: async el => {
+      const email = v('mo-email').toLowerCase(), err = $('#mo-err');
+      err.textContent = '';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Adresse e-mail invalide.'; return false; }
+      el.disabled = true;
+      const { data, error } = await SB.functions.invoke('mdp-oublie', { body: { email } });
+      el.disabled = false;
+      if (error || !data || !data.ok) { err.textContent = await erreurFonction(data, error, 'L’e-mail n’a pas pu partir. Réessaie plus tard, ou écris à l’administration sur Messenger.'); return false; }
+      modal('E-mail envoyé', '<p>Si un compte existe avec l’adresse <b>' + esc(email) + '</b>, un e-mail vient de partir avec le bouton « Choisir un nouveau mot de passe ».</p><p class="small mute">Regarde aussi dans les spams. Une seule demande par jour : si rien n’arrive, ' + lienPageDfmm('écris à l’administration sur Messenger') + '.</p>', [{ label: 'Fermer' }]);
+      return false;
+    } }
+  ]);
+};
+// Changer son mot de passe quand on est connecté (« Mon compte » > « Mes informations », 18/12/2026) :
+// le mot de passe actuel est demandé d'abord.
+ACTIONS['moi-mdp'] = () => {
+  const champ = (id, lab, ac) => '<label class="lab" for="' + id + '">' + lab + '</label><input type="password" id="' + id + '" autocomplete="' + ac + '">';
+  modal('Changer mon mot de passe', champ('mm-actuel', 'Mot de passe actuel', 'current-password') + champ('mm-n1', 'Nouveau mot de passe (8 caractères au moins)', 'new-password') + champ('mm-n2', 'Le même, une seconde fois', 'new-password') + '<div id="mm-err" class="err" role="alert"></div>', [
+    { label: 'Annuler', cls: 'ghost' },
+    { label: 'Enregistrer', onClick: async el => {
+      const actuel = $('#mm-actuel').value, a = $('#mm-n1').value, b = $('#mm-n2').value, err = $('#mm-err');
+      err.textContent = '';
+      if (!actuel) { err.textContent = 'Tape ton mot de passe actuel.'; return false; }
+      if (a.length < 8) { err.textContent = 'Le nouveau mot de passe doit faire 8 caractères au moins.'; return false; }
+      if (a !== b) { err.textContent = 'Les deux nouveaux mots de passe ne sont pas identiques.'; return false; }
+      if (a === actuel) { err.textContent = 'Le nouveau mot de passe doit être différent de l’actuel.'; return false; }
+      el.disabled = true;
+      const email = SESSION && SESSION.user && SESSION.user.email;
+      const { error: e1 } = await SB.auth.signInWithPassword({ email, password: actuel });
+      if (e1) { el.disabled = false; err.textContent = 'Mot de passe actuel incorrect.'; return false; }
+      const { error } = await SB.auth.updateUser({ password: a });
+      el.disabled = false;
+      if (error) { err.textContent = 'Enregistrement impossible : ' + texteSysteme(error.message); return false; }
+      toast('Nouveau mot de passe enregistré.');
+      if (seSouvenir() && window.PasswordCredential && navigator.credentials) {
+        try { await navigator.credentials.store(new window.PasswordCredential({ id: email, password: a, name: email })); } catch (x) { /* sans conséquence */ }
+      }
+      return true;
+    } }
+  ]);
+};
 async function changerMdp(e) {
   e.preventDefault();
   const a = $('#n-mdp').value, b = $('#n-mdp2').value, err = $('#n-err');
@@ -1322,6 +1373,7 @@ const BOUTON_SORTIE = '<div class="cm-sortie"><button class="btn cm-deco" type="
 function htmlMesInfos(m) {
   let h = carteCm('Mon dossier', '<div class="cm-corps"><dl class="kv"><dt>Nom de gamer</dt><dd>' + esc(m.nom_gamer) + '</dd><dt>Matricule</dt><dd>' + matTxt(m.matricule) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_MB[m.statut] || m.statut) + '</dd>' + (m.hors_concours === true ? '<dt>Classement</dt><dd>Hors concours : « HC » à la place du rang, ni titre ni lot.</dd>' : '') + '<dt>Connexion</dt><dd>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</dd></dl></div>');
   h += '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + ''
+    + '<button class="btn ghost" type="button" data-act="moi-mdp">Changer mon mot de passe</button>'
     + (!ADMIN && !m.donnees_effacees && !DOS.dem.some(d => d.type === 'effacement' && (d.statut === 'en_attente' || d.statut === 'precisions')) ? '<button class="btn ghost" type="button" data-act="moi-effacement">Demander l’effacement de mes données</button>' : '') + '</div>'
     + '<p class="small"><a href="#reglement" data-act="voir-donnees">Données personnelles</a> : ce qui est gardé, pourquoi, qui peut le voir, combien de temps.</p>' + BOUTON_SORTIE;
   return h;
@@ -4634,6 +4686,10 @@ async function demarrer() {
   if (SB) {
     // Vitesse sur téléphone (18/12/2026) : session, réglages et classements publics demandés en même temps,
     // au lieu de l'un après l'autre (un aller-retour avec Supabase au lieu de trois).
+    if (LIEN_MDP !== null) {
+      const { error: eMdp } = LIEN_MDP ? await SB.auth.verifyOtp({ token_hash: LIEN_MDP, type: 'recovery' }) : { error: true };
+      if (eMdp) RETOUR_LIEN.erreur = 'lien'; else RECUP = true;
+    }
     const [{ data }] = await Promise.all([
       SB.auth.getSession(),
       chargerParametres(),

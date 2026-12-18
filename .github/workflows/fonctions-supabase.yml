@@ -3,7 +3,7 @@
 # ou à la main : GitHub > Actions > « Fonctions Supabase » > Run workflow.
 # Besoin d'un seul secret GitHub, placé par Katana : SUPABASE_ACCESS_TOKEN.
 # Le réglage « Verify JWT » de chaque fonction est fixé ci-dessous (ne pas le changer
-# sans décision écrite) : désactivé pour inscription, rappels, equipe-pseudos.
+# sans décision écrite) : désactivé pour inscription, rappels, equipe-pseudos, mdp-oublie.
 name: Fonctions Supabase
 
 on:
@@ -81,7 +81,7 @@ jobs:
         run: |
           for f in ${{ steps.liste.outputs.fonctions }}; do
             case "$f" in
-              inscription|rappels|equipe-pseudos) option="--no-verify-jwt" ;;
+              inscription|rappels|equipe-pseudos|mdp-oublie) option="--no-verify-jwt" ;;
               *) option="" ;;
             esac
             echo "== $f ($([ -n "$option" ] && echo 'Verify JWT désactivé' || echo 'Verify JWT activé'))"

@@ -37,7 +37,7 @@ test('« briefing-voix » : micro seulement, spectateurs sans micro, adresse Liv
 });
 
 test('« briefing-voix » garde « Verify JWT » activé (joueur connecté)', () => {
-  assert.match(wf, /inscription\|rappels\|equipe-pseudos\) option="--no-verify-jwt"/);
+  assert.match(wf, /inscription\|rappels\|equipe-pseudos\|mdp-oublie\) option="--no-verify-jwt"/);
   assert.doesNotMatch(wf, /briefing-voix\)[^\n]*no-verify-jwt/);
 });
 
