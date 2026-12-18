@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob:; font-src 'self'; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Comparer les filtres · LEAGUE UV · DFMM Community</title>
+<style>
+@font-face{font-family:DM;src:url(fonts/dm-sans-latin.woff2);font-display:swap}
+*{box-sizing:border-box}
+body{margin:auto;padding:20px 4vw 44px;max-width:1160px;background:#0c0e11;color:#fff;font:16px DM,sans-serif}
+header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #34363a;padding-bottom:14px}
+header a{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800}
+a{color:inherit}
+h1{font-size:clamp(24px,4vw,42px);margin:26px 0 4px;letter-spacing:-.04em}
+p,footer{color:#c0c4cd;font-size:14px;margin:6px 0 16px}
+label,button{font:700 15px DM,sans-serif;color:white;cursor:pointer;border-radius:8px}
+label{position:relative;display:inline-block;padding:12px 18px;background:#ba2825;border:1px solid #e53935}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+label:focus-within,button:focus-visible{outline:3px solid white;outline-offset:3px}
+section{margin:20px 0 10px}
+h2{font-size:18px;margin:0}
+button{background:#191c22;border:1px solid #434750;padding:10px 14px}
+button:hover{border-color:#fff}
+button[aria-pressed=true]{border-color:#e53935;box-shadow:0 0 0 1px #e53935}
+button[aria-pressed=true] span:after{content:" ✓";color:#ff716b}
+#grille{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+#grille button{padding:0;overflow:hidden;text-align:left}
+span{display:block;padding:10px}
+.vue{position:relative;isolation:isolate;overflow:hidden;display:block}
+#grand{border-radius:10px;background:#15181b}
+.vue img{display:block;width:100%;height:auto;filter:var(--filtre,none)}
+.vue:after{content:"";position:absolute;inset:0;background:var(--teinte,transparent);mix-blend-mode:soft-light}
+.cinema{--filtre:contrast(1.18) brightness(.94) saturate(1.12);--teinte:linear-gradient(#14294266,#ffb34d88)}
+.tactical{--filtre:saturate(.48) contrast(1.12);--teinte:#68903ccc}
+.dark{--filtre:brightness(.73) contrast(1.16) saturate(.8)}
+.cold{--filtre:saturate(.7) contrast(1.15);--teinte:#3279cedd}
+.battle{--filtre:sepia(.42) contrast(1.18) brightness(.96);--teinte:#f48132bb}
+.mada{--filtre:saturate(.25) contrast(1.1)}
+.mada img+img{position:absolute;inset:0;filter:saturate(1.22);mask-image:linear-gradient(black 33%,transparent 61%)}
+@media(max-width:700px){#grille{grid-template-columns:repeat(2,1fr);gap:10px}span{font-size:13px;padding:9px 6px}header{font-size:14px}}
+</style>
+<script defer src="js/filtres-league-uv.js"></script>
+</head>
+<body>
+<header><a href="./"><img src="icons/logo-entete.webp" width="36" alt="">DFMM Community</a><b>LEAGUE UV</b></header>
+<main>
+<h1>Comparer les filtres</h1>
+<p>Choisis la bannière sans filtre. La photo reste sur ton appareil et le fichier reste intact.</p>
+<label>Choisir une photo<input type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+<p id="etat" role="status">Exemple sur le visuel actuel de la ligue. Sélectionne ta photo pour la remplacer.</p>
+<section aria-label="Aperçu">
+<h2 aria-live="polite" id="nom">Cinématique</h2>
+<button id="original" aria-pressed="false">Voir l’original</button>
+</section>
+<div id="grand" class="vue cinema"><img src="icons/og-league-uv-1200x630.png" alt="Aperçu de la photo sélectionnée"></div>
+<div id="grille" role="group" aria-label="Agrandir un rendu"></div>
+</main>
+<footer>Crédit de la bannière LEAGUE UV · <a href="https://www.playdeltaforce.com/">Site officiel de Delta Force</a></footer>
+</body>
+</html>
