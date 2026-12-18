@@ -1,17 +1,21 @@
 # Reprise de l’accueil DFMM Community — 18 décembre 2026
 
-## Première action de la prochaine session
+## Décision du 18 décembre 2026
 
-La session de création va être archivée. Katana a validé les cinq illustrations dans la conversation. **Les cinq fichiers restent à récupérer.** Sa demande initiale était de les déposer dans Google Drive. Sa dernière précision était « Montre moi ici d'abord les 5 ». Respecter cet ordre. La refonte de la page reste à réaliser.
+Les cinq illustrations sont en ligne depuis les PR 236 à 239. Conserver les WebP dans `icons/accueil/`, les liens, Barlow Condensed, les couleurs et le crédit fan art unique du pied de page. Les anciennes instructions de récupération ne concernent plus le site.
 
-1. Chercher les originaux accessibles dans la nouvelle session, les pièces jointes, la bibliothèque d’images si accessible et le dossier Drive existant. Le dossier **DFMM → Accueil — Bannières validées** était vide au dernier contrôle du 18/12. Ne pas le créer une seconde fois. Aucune bannière validée n’a été transférée ni ajoutée au site pendant cette session.
-2. Comparer visuellement chaque fichier aux repères ci-dessous. Les noms, les dates et le fait qu’une image soit la dernière générée ne suffisent pas. Point critique pour Rencontres, la version retenue est l’avant-dernière.
-3. Si des fichiers manquent, demander seulement les images manquantes en un seul message. Katana peut rouvrir la conversation archivée, enregistrer les versions indiquées puis les joindre à la nouvelle conversation. Privilégier les fichiers originaux en pleine résolution. Ne pas les remplacer par des captures d’écran, des variantes ou des régénérations. Une nouvelle génération modifierait les visages et les détails validés.
-4. **Afficher les cinq images dans la conversation**, numérotées dans l’ordre ci-dessous avec leur titre. Si une version est ambiguë, signaler le doute et le résoudre avec Katana avant le dépôt. Un tableau de noms seul ne répond pas à la demande d’aperçu.
-5. Après présentation, reprendre le dépôt demandé dans le même dossier privé. Conserver les octets et extensions d’origine, sans filtre ni compression. Noms proposés ci-dessous. Vérifier les fichiers existants pour éviter les doublons, puis contrôler les cinq noms, tailles et aperçus après envoi. Donner à Katana le lien du dossier et le bilan réel. Ne pas modifier le partage. Actualiser ce relais avec l’état du transfert.
-6. La sauvegarde Drive et la mise en ligne sont deux étapes distinctes. Aucun changement de l’accueil public demandé au stade de l’archivage. Conserver les originaux pour préparer ultérieurement des copies web optimisées.
+1. 🇲🇬 DELTA FORCE MOBILE MADAGASCAR / UNE ÎLE. UNE PASSION. / UNE COMMUNAUTÉ.
+2. La communauté en chiffres. La section reste masquée tant que les quatre totaux publics ne sont pas disponibles ensemble.
+3. Nos activités. Les accroches restent courtes et sans impératif. Chaque carte mène à sa rubrique.
+4. Une phrase d’accueil et « Rejoindre DFMM » vers le guide d’inscription, qui donne accès au formulaire.
 
-Deux seuls fichiers locaux avaient été retrouvés et vérifiés dans l’ancien espace. Ce sont des **essais écartés**. Le PNG commençant par `exec-28eb4799` montre l’équipe nationale avant correction du drapeau. Celui commençant par `exec-13f3a810` montre la première scène de jour des Rencontres. Ces fichiers peuvent disparaître au changement de session. Aucun ne compte dans les cinq. Les photos de référence des opérateurs, des boissons et du baffle ne sont pas les bannières.
+Les échéances, la cagnotte, l’agenda et les discussions restent dans leurs rubriques. Une fois connecté, le membre garde en tête de page son profil, ses disponibilités, la participation au match et ses actualités selon ses droits. L’invitation disparaît.
+
+### Relais pour Claude Code
+
+`chargerPublic()` ne reçoit que les publications et la saison active. Les joueurs classés ne représentent pas tous les inscrits. Aucun total ne doit être extrapolé des classements.
+
+Prévoir une lecture publique unique et légère, sans identifiant ni donnée individuelle. Faire confirmer le périmètre des décomptes à Katana, puis alimenter `PUB.chiffres` avec quatre entiers non négatifs, `membres` (inscrits), `matchs` (organisés), `clans` (représentés) et `saisons` (disputées). Relancer `rendreChiffresAccueil` si les chiffres arrivent après le premier rendu. En cas d’erreur, effacer les valeurs et masquer le bloc. Un zéro reçu est valide. Tester les deux états de connexion avec et sans réponse.
 
 ## Reconnaître les cinq versions exactes
 
@@ -55,38 +59,3 @@ Nom proposé `05-rencontres-antananarivo`. **Prendre la version juste avant « C
 - Femme assise à queue de cheval tenant une brochette. Homme à lunettes debout adossé à la rambarde avec canette verte Beaufort. Homme aux cheveux gris et foulard sur tabouret avec brochette et canette bleue Gold Blanche. Danseuse à droite en veste verte et lunettes orange sur le front, bouteille THB dans une main et autre bras levé. Les étiquettes générées sont approximatives.
 - Sur la table basse en bois, plateau de grillades et deux grands verres de bière. Entre l’homme grisonnant et la danseuse, enceinte à deux anneaux LED bleus contre le muret, haute comme le bord en béton, à la place des deux pots. À droite, barbecue et table haute ronde avec les trois boissons.
 - Terrasse simple et conviviale, toiture partielle, pavés, sans guirlandes. Crépuscule bleu sombre, éclairage chaud, ville et palais royal illuminés, lettres ANTANANARIVO visibles. Écarter le décor luxueux, les essais de jour, les scènes sans enceinte ou sans fou rire.
-
-## Projet de page à conserver pour la suite
-
-But exprimé par Katana — présenter la communauté, montrer ce qu’elle fait et donner envie de la rejoindre. L’accueil actuel attire surtout l’attention sur les échéances des rubriques. Le parcours souhaité tient sur **une seule page en quatre sections**, dans cet ordre.
-
-1. **Identité**. Nom et slogan proposés par Katana, à conserver avec ces trois lignes.
-
-   > 🇲🇬 DELTA FORCE MOBILE MADAGASCAR<br>
-   > UNE ÎLE. UNE PASSION.<br>
-   > UNE COMMUNAUTÉ
-
-   L’identité officielle du site reste DFMM Community. Une bannière d’ouverture distincte avec opérateurs et un bouton « Rejoindre DFMM » ont été proposés. Aucun sixième visuel validé.
-2. **Chiffres**. Membres inscrits, matchs organisés, clans représentés, saisons disputées. Utiliser des chiffres réels. Le périmètre des décomptes et les sources publiques restent à vérifier avec le responsable de la logique. Ne pas inventer de valeurs, ni exposer de données privées. Proposition de quatre colonnes sur ordinateur et deux par deux sur téléphone.
-3. **Nos activités**. Cinq rectangles cliquables illustrés avec un grand titre et une phrase courte. Les rendus retenus occupent le fond. Le texte reste en HTML. Proposition sur ordinateur de donner toute la largeur à LEAGUE UV puis deux rangées de deux cartes. Sur téléphone, cinq rectangles empilés. La disposition et les phrases restent des propositions.
-4. **Comment nous rejoindre**. Proposition de trois étapes, inscription, vérification de l’identité suivant les consignes en vigueur, puis accès aux activités et aux échanges. Bouton « Rejoindre DFMM » vers `#inscription`. Vérifier le parcours effectif et le guide existant avant de finaliser les textes.
-
-### Liens existants et textes de travail
-
-| Rubrique | Destination actuelle | Phrase proposée, à valider |
-| --- | --- | --- |
-| LEAGUE UV | `#league-uv` | Affronte les joueurs de la communauté, grimpe au classement et marque chaque saison de ton empreinte. |
-| Équipe nationale | `#equipe` | Les talents de Madagascar se réunissent pour défendre nos couleurs sur la scène internationale. |
-| Extraction RDV | `#agenda-f-extraction` | Une heure, une carte, un même départ. Forme ton escouade et retrouve les autres joueurs en opération. |
-| Détonation | `#agenda-f-detonation` | Des affrontements tactiques et des mini-tournois où chaque décision peut faire basculer la partie. |
-| Rencontres | `#agenda-f-rencontre` | Retrouvons-nous au-delà des écrans pour partager des moments de convivialité entre membres. |
-
-Katana demande un crédit au site officiel de Delta Force pour LEAGUE UV. Mention proposée sous les visuels concernés « Visuel d’origine — [Site officiel de Delta Force](https://www.playdeltaforce.com/) · Adaptation graphique pour DFMM Community ». Vérifier les sources et les conditions d’utilisation avant publication. Ne pas suggérer de partenariat officiel.
-
-### État technique au départ
-
-- Au commit `d8384d4`, la refonte et les cinq visuels ne sont pas intégrés. Accueil visiteur et membre distincts dans `index.html` vers les lignes 1904–1970. Chercher `home-membre`, `home-rdv`, `home-avenir` et « Nos activités ». Les cartes de la page Activités sont un bloc séparé.
-- Dans `js/app.js`, examiner `rendreAccueil()`, `rendreAccueilMembre()`, `rendreBlocsLeague()`, `rendreCarteCagnotte()`, `rendreAVenir()`, `rendreDiscRecentes()`, `afficherActualites()` et `afficherBandeauDispos()`. Préserver le fonctionnement des liens et des éléments mis à jour dynamiquement.
-- Proposition à trancher lors de la refonte — recentrer la vitrine sur les quatre sections et garder les informations pratiques accessibles via Agenda, LEAGUE UV, Discussions et l’espace membre. Le traitement précis de l’accueil connecté reste ouvert. Préserver les disponibilités, les actualités réservées et les accès aux prochains matchs.
-- Le comparateur CSS créé en [PR 233](https://github.com/zoomdaddykatana-sudo/dfmm-site/pull/233) a été supprimé à la demande de Katana en [PR 234](https://github.com/zoomdaddykatana-sudo/dfmm-site/pull/234). Retrait vérifié en ligne. Les anciennes adresses HTML et JS répondent 404. Ne pas réintroduire de comparateur ou de filtres.
-- Pour la future réalisation, suivre AGENTS.md, contrôler notamment les recadrages à 320, 380 et 1280 px, les titres lisibles sans masquer les éléments distinctifs, les liens, les deux états de connexion et les tests de communauté. Les essais actuels vérifient encore le rendez-vous de l’ancien accueil. Coordonner toute évolution de logique ou de tests avec le responsable concerné.
