@@ -4607,9 +4607,13 @@ async function demarrer() {
   empreinteSite().then(v => { VERSION_SITE = v; });
   verifierMiseAJour(true);
   if (SB) {
-    const { data } = await SB.auth.getSession();
-    await chargerParametres();
-    try { await chargerPublic(); } catch (e) { console.warn('Classements illisibles :', e); }
+    // Vitesse sur téléphone (18/12/2026) : session, réglages et classements publics demandés en même temps,
+    // au lieu de l'un après l'autre (un aller-retour avec Supabase au lieu de trois).
+    const [{ data }] = await Promise.all([
+      SB.auth.getSession(),
+      chargerParametres(),
+      chargerPublic().catch(e => { console.warn('Classements illisibles :', e); })
+    ]);
     PRET = true;
     if (RECUP || RETOUR_LIEN.erreur) location.hash = '#compte';
     await majSession(data.session);

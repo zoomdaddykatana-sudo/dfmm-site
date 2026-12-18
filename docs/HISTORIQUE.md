@@ -552,3 +552,19 @@ Script recollé par Katana le 17/12/2026 et nouvelle version publiée ; l'e-mail
 Katana demande à Codex de mener les tâches confiées jusqu’au bout. Les autorisations courantes, la publication de la branche et la fusion de ses propres PR après réussite des tests sont acquises. Codex vérifie la fusion et poursuit les étapes prévues. Il sollicite Katana uniquement pour une décision à trancher ou un point indispensable à clarifier. Cette décision remplace la consigne du 14/12 de confier la fusion à Claude Code.
 
 Le 17/12/2026, après la demande de confirmation pour la PR n° 214, Katana précise que son accord est permanent pour les PR de Codex liées aux tâches confiées sur DFMM. Il couvre la fusion dans `main` après réussite des tests et la publication automatique par GitHub Pages, y compris lors des prochaines sessions. Codex vérifie chaque fusion sans redemander cet accord.
+
+### 18/12/2026 — Vitesse de chargement sur téléphone
+
+Mesure avant le changement (site en ligne, téléphone imité en 4G lente : 1,6 Mb/s, 150 ms, processeur 4 fois plus lent) : page vide pendant environ 2,9 s, car tout l’affichage attend `js/app.js` (198 Ko compressé) ; 5 sites contactés (le site, Google Fonts en deux temps, jsDelivr, Supabase) ; le grand logo (80 Ko) était téléchargé même dans le navigateur, où l’écran de démarrage est caché ; réglages, puis classements, puis session demandés l’un après l’autre.
+
+Fait :
+- `js/vendor/supabase-2.117.3.js` : copie exacte de la bibliothèque (paquet npm `@supabase/supabase-js` 2.117.3, empreinte sha384 identique à celle de jsDelivr, licence MIT), gardée par le service worker (marche aussi hors connexion). jsDelivr reste autorisé dans la CSP pour la voix du briefing (LiveKit, chargé seulement à la demande).
+- `fonts/dm-sans-latin.woff2` et `fonts/dm-sans-latin-ext.woff2` : police DM Sans (licence SIL OFL) rangée dans le site ; Google Fonts retiré de la page et de la CSP.
+- Écran de démarrage : `<picture>` dont l’image ne se télécharge qu’en mode application installée ; logo de l’accueil en `loading="lazy"` (non téléchargé quand il est caché, membre connecté sur téléphone).
+- `demarrer()` : `getSession`, `chargerParametres` et `chargerPublic` en même temps.
+- Service worker `dfmm-vitesse-1` ; les essais d’écrans remplacent désormais `js/vendor/supabase-…` par la fausse base.
+
+Comparaison sur le même serveur local (gzip), vraie base, coût de connexion à jsDelivr imité : premier affichage 3,06 s → 2,77 s ; réglages et classements reçus 3,87 s → 3,23 s ; accueil complet (agenda, équipe, cagnotte) 4,54 s → 3,85 s ; 158 Ko de moins.
+
+Piste suivante possible (non faite, demande l’accord de Katana) : réduire `js/app.js` (≈ 690 Ko, 198 Ko compressé) par une étape de construction (minification) ; il faudrait publier le site par GitHub Actions au lieu de directement depuis `main`.
+

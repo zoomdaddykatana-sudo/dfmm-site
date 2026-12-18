@@ -46,7 +46,7 @@ fs.writeFileSync(path.join(WWW, 'fausse-connexion.js'), `(() => {
   };
 })();`);
 let html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
-html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/, '<script src="base.js"></script>' + scripts.map(f => '<script src="' + f + '"></script>').join('') + '<script src="fausse-connexion.js"></script>');
+html = html.replace(/<script src="js\/vendor\/supabase-[^>]*><\/script>/, '<script src="base.js"></script>' + scripts.map(f => '<script src="' + f + '"></script>').join('') + '<script src="fausse-connexion.js"></script>');
 fs.writeFileSync(path.join(WWW, 'index.html'), html);
 
 // Serveur avec ETag et Last-Modified (comme GitHub Pages), y compris pour les requêtes HEAD.

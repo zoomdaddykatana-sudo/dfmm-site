@@ -45,7 +45,7 @@ test('aucun gestionnaire d’événement écrit dans le HTML (onclick=…) ni li
 
 test('les scripts du site sont chargés dans l’ordre et gardés par le service worker', () => {
   const locaux = [...html.matchAll(/<script src="([^"]+)"/g)].map(x => x[1]).filter(s => !/^https?:/.test(s));
-  assert.deepEqual(locaux, ['config.js', 'js/regles.js', 'js/recherche.js', 'js/app.js']);
+  assert.deepEqual(locaux, ['config.js', 'js/vendor/supabase-2.117.3.js', 'js/regles.js', 'js/recherche.js', 'js/app.js']);
   for (const f of locaux) assert.ok(sw.includes("'./" + f + "'"), f + ' absent de sw.js');
 });
 
@@ -58,9 +58,13 @@ test('l’adresse Supabase de config.js est autorisée pour les échanges et les
   assert.ok(csp['img-src'].includes('https://' + hote));
 });
 
-test('la bibliothèque jsDelivr garde son empreinte d’intégrité', () => {
-  const cdn = html.match(/<script src="https:\/\/cdn\.jsdelivr\.net[^>]*>/);
+test('la bibliothèque Supabase, rangée dans le site, garde son empreinte d’intégrité', () => {
+  const cdn = html.match(/<script src="js\/vendor\/supabase-[^>]*>/);
   assert.ok(cdn);
+  const crypto = require('node:crypto');
+  const fichier = cdn[0].match(/src="([^"]+)"/)[1];
+  const empreinte = 'sha384-' + crypto.createHash('sha384').update(fs.readFileSync(path.join(racine, fichier))).digest('base64');
+  assert.ok(cdn[0].includes('integrity="' + empreinte + '"'), 'empreinte différente du fichier ' + fichier);
   assert.match(cdn[0], /integrity="sha384-[A-Za-z0-9+/=]+"/);
   assert.match(cdn[0], /crossorigin="anonymous"/);
 });
@@ -72,5 +76,14 @@ test('les fonctions appelées par le navigateur n’acceptent que l’adresse du
     const o = [...src.matchAll(/'Access-Control-Allow-Origin':\s*'([^']+)'/g)].map(x => x[1]);
     assert.deepEqual(o, [site], f);
     assert.match(src, /'Vary': 'Origin'/, f);
+  }
+});
+
+test('vitesse sur téléphone : aucune police ni bibliothèque chargée depuis un autre site au démarrage', () => {
+  assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
+  assert.doesNotMatch(html, /<script src="https?:/);
+  for (const f of ['fonts/dm-sans-latin.woff2', 'fonts/dm-sans-latin-ext.woff2']) {
+    assert.ok(fs.existsSync(path.join(racine, f)), f + ' absent');
+    assert.ok(html.includes('url(' + f + ')'), f + ' non déclaré dans la page');
   }
 });

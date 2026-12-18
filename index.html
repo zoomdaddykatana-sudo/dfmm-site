@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Règle de sécurité (CSP, audit de décembre 2026, n° 12) : scripts du site et de jsDelivr seulement, aucun script écrit dans la page ;
      échanges et images : le site et le projet Supabase seulement. Si l'adresse Supabase de config.js change, la changer aussi ici. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://ijpbplzbjohfrqwnvrqv.supabase.co; connect-src 'self' https://ijpbplzbjohfrqwnvrqv.supabase.co wss://ijpbplzbjohfrqwnvrqv.supabase.co https://*.livekit.cloud wss://*.livekit.cloud; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://ijpbplzbjohfrqwnvrqv.supabase.co; connect-src 'self' https://ijpbplzbjohfrqwnvrqv.supabase.co wss://ijpbplzbjohfrqwnvrqv.supabase.co https://*.livekit.cloud wss://*.livekit.cloud; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>DFMM Community — Delta Force Mobile Madagascar</title>
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -78,10 +78,11 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Logo à gauche, DFMM Community — Delta Force Mobile Madagascar">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;display=swap">
-<style id="app-style">/* VOICE work, with esport energy: the league's official office
+<style id="app-style">/* Police DM Sans rangée dans le site (18/12/2026, vitesse sur téléphone) : plus de connexion à Google Fonts.
+   Licence SIL Open Font License. Une seule police variable sert pour toutes les graisses (400 à 800). */
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url(fonts/dm-sans-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url(fonts/dm-sans-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* VOICE work, with esport energy: the league's official office
    IDEA the end-of-match scoreboard of Delta Force, worn as a tactical HUD
    PICTURE the 11-distinction scoreboard beside the official DFMM logo
    COLOUR ground #080A0A, ink #FFFFFF, green #35D66F leads, red #E53935 for alerts, helmet greys
@@ -1849,7 +1850,7 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
       <p>Pour consulter l’agenda ou rejoindre DFMM, active JavaScript puis recharge cette page.</p>
     </main>
   </noscript>
-  <div class="demarrage"><img src="icons/logo-complet.webp" width="600" height="674" alt="Chargement de DFMM Community"></div>
+  <div class="demarrage"><picture><source srcset="icons/logo-complet.webp" media="(display-mode: standalone)"><img width="600" height="674" alt="Chargement de DFMM Community"></picture></div>
 </div>
 <template id="tpl"><header class="top">
   <div class="top-in">
@@ -1906,7 +1907,7 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
     <div class="hero-grid">
       <div class="hero-t">
         <span class="chip-saison" id="home-saison" hidden></span>
-        <img class="logo-full" src="icons/logo-complet.webp" alt="Logo officiel de la Communauté Delta Force Mobile Madagascar" width="600" height="674">
+        <img class="logo-full" loading="lazy" src="icons/logo-complet.webp" alt="Logo officiel de la Communauté Delta Force Mobile Madagascar" width="600" height="674">
         <p class="sous">DFMM Community</p>
         <h1>Jouer ensemble, à Madagascar</h1>
         <p class="lead">Delta Force Mobile Madagascar réunit les joueurs de la LEAGUE UV, les passionnés de tournois et les nouveaux venus.</p>
@@ -2701,7 +2702,7 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
 <div id="inst" class="inst" role="region" aria-label="Installer l’application" hidden></div>
 </template>
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js" integrity="sha384-BWcjm9OdFth9TbhCxZPdm+gAOUMAzQy9nmTs12ioXdCcbVnJaPMn+fMUoQCLt60R" crossorigin="anonymous"></script>
+<script src="js/vendor/supabase-2.117.3.js" integrity="sha384-BWcjm9OdFth9TbhCxZPdm+gAOUMAzQy9nmTs12ioXdCcbVnJaPMn+fMUoQCLt60R" crossorigin="anonymous"></script>
 <script id="pub-data" type="application/json">null</script>
 <script src="js/regles.js"></script>
 <script src="js/recherche.js"></script>
