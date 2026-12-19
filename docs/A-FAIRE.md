@@ -80,6 +80,7 @@ Dernier classement : 19/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 19/12/2026 | Inscriptions à vérifier en dossiers repliés (détail au clic, « À traiter » puis « Précisions demandées ») | à venir |
 | 19/12/2026 | Notifications des discussions générales (migration 0057) | — |
 | 18/12/2026 | Mot de passe oublié en libre-service (migration 0056) | — |
 | 18/12/2026 | Sanctions regroupées par joueur dans Administration | 243 |
