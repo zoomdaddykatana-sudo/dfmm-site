@@ -48,7 +48,6 @@ Dernier classement : 19/12/2026, par Claude Code.
 
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
-| Nom de domaine à DFMM Community (adresse officielle au lieu de github.io), puis déplacement du site | 2 | 2 | 4 | S | K + CC | Attend Katana | Katana choisit et achète le nom. [Fiche](PROPRIETE-DFMM.md) |
 | Brancher les quatre totaux publics de l'accueil (bloc masqué en attendant) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
 | Priorité 5 de Codex : prochains matchs sur téléphone et accès direct aux tâches urgentes du tableau de bord | 2 | 2 | 4 | M | CX | À faire | `RELAIS.md` |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
@@ -63,6 +62,7 @@ Dernier classement : 19/12/2026, par Claude Code.
 
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
+| Nom de domaine **dfmmcommunity.com** chez Cloudflare (environ 10,5 $ par an, carte Visa ou PayPal), puis déplacement du site | 1 | 2 | 2 | M | K + CC | Attend Katana | Reprise quand Katana le dira, pas pendant la fin de saison. [Fiche](PROPRIETE-DFMM.md) |
 | Logo du maki : accord écrit de son auteur s'il ne s'agit pas de Katana (avant tout dépôt de marque) | 1 | 2 | 2 | S | K | Attend Katana | [Fiche](PROPRIETE-DFMM.md) |
 | Déposer la marque « DFMM Community » et le logo à l'OMAPI (sans « Delta Force ») | 1 | 2 | 2 | M | K | Attend Katana | Frais à vérifier. [Fiche](PROPRIETE-DFMM.md) |
 | Association déclarée comme propriétaire juridique de DFMM Community | 1 | 2 | 2 | L | K | Attend Katana | [Fiche](PROPRIETE-DFMM.md) |
