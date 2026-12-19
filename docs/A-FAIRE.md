@@ -48,7 +48,7 @@ Dernier classement : 19/12/2026, par Claude Code.
 
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
-| Mot de passe oublié : une demande échouée (e-mail non parti) doit-elle cesser de compter dans la limite d'une par jour ? | 2 | 2 | 4 | S | CC | Attend Katana | Migration 0058 proposée |
+| Nom de domaine à DFMM Community (adresse officielle au lieu de github.io), puis déplacement du site | 2 | 2 | 4 | S | K + CC | Attend Katana | Katana choisit et achète le nom. [Fiche](PROPRIETE-DFMM.md) |
 | Brancher les quatre totaux publics de l'accueil (bloc masqué en attendant) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
 | Priorité 5 de Codex : prochains matchs sur téléphone et accès direct aux tâches urgentes du tableau de bord | 2 | 2 | 4 | M | CX | À faire | `RELAIS.md` |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
@@ -63,6 +63,9 @@ Dernier classement : 19/12/2026, par Claude Code.
 
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
+| Logo du maki : accord écrit de son auteur s'il ne s'agit pas de Katana (avant tout dépôt de marque) | 1 | 2 | 2 | S | K | Attend Katana | [Fiche](PROPRIETE-DFMM.md) |
+| Déposer la marque « DFMM Community » et le logo à l'OMAPI (sans « Delta Force ») | 1 | 2 | 2 | M | K | Attend Katana | Frais à vérifier. [Fiche](PROPRIETE-DFMM.md) |
+| Association déclarée comme propriétaire juridique de DFMM Community | 1 | 2 | 2 | L | K | Attend Katana | [Fiche](PROPRIETE-DFMM.md) |
 | Search Console : confirmer les indexations et suivre les requêtes des guides | 2 | 1 | 2 | S | K | À faire | `SEO-DFMM.md` |
 | Tester une page `e/<n°>.html` dans « Test des résultats enrichis » de Google | 2 | 1 | 2 | S | CC | À faire | Après le premier événement publié |
 | Application Android, sessions 2 à 14 | 1 | 2 | 2 | L | CC + CX | Bloqué (session 1) | [Fiche](appdroid-dfmm.md) |
@@ -73,6 +76,7 @@ Dernier classement : 19/12/2026, par Claude Code.
 | Lecture complète des captures | 1 | 2 | 2 | M | CC | À faire | |
 | Alertes sur le téléphone de Katana | 1 | 2 | 2 | M | CC | À faire | |
 | Stockage Supabase : déplacer les captures avant que le quota de 1 Go soit plein (environ 9 Mo utilisés le 19/12/2026) | 1 | 2 | 2 | M | CC | À faire | Revérifier chaque mois |
+| Dépôt de preuve à l'OMDA (règlement, textes, logo) | 1 | 1 | 1 | S | K | À faire | [Fiche](PROPRIETE-DFMM.md) |
 | Retrouver les originaux des cinq visuels de l'accueil et les ranger dans le Drive | 1 | 1 | 1 | S | K | À faire | [Fiche](ACCUEIL-DFMM.md) |
 | Administration en cartes à l'intérieur des onglets | 1 | 1 | 1 | M | CX | Attend Katana | Seulement si Katana le veut |
 
@@ -80,6 +84,8 @@ Dernier classement : 19/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 19/12/2026 | Propriété du site : mention « © 2026 DFMM Community », page « Mentions légales », fichier `LICENSE` (tous droits réservés) | PR_NUM |
+| 19/12/2026 | Mot de passe oublié : un envoi raté ne compte plus dans la limite (migration 0058) | — |
 | 19/12/2026 | Inscriptions à vérifier en dossiers repliés (détail au clic, « À traiter » puis « Précisions demandées ») | 260 |
 | 19/12/2026 | Notifications des discussions générales (migration 0057) | — |
 | 18/12/2026 | Mot de passe oublié en libre-service (migration 0056) | — |
