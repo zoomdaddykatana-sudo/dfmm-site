@@ -1,6 +1,6 @@
 # Bulle de discussion « comme Messenger » — plan
 
-Demande de Katana du 19/12/2026 : une bulle de discussion flottante, « vraiment comme Messenger ». **Aucun code pour l'instant.** Une session = une étape.
+Demande de Katana du 19/12/2026 : une bulle de discussion flottante, « vraiment comme Messenger ». **En attente de l'application Android** (décision de Katana du 19/12/2026), aucun code pour l'instant. Une session = une étape.
 
 ## Ce que la bulle fera sur le site
 
@@ -13,7 +13,9 @@ Demande de Katana du 19/12/2026 : une bulle de discussion flottante, « vraiment
 
 **Limite** : sur le site, la bulle n'apparaît que lorsque le site est ouvert. Rester par-dessus les autres applications n'est possible qu'avec l'application Android (voir `docs/appdroid-dfmm.md`, session 8 bis).
 
-## Discussions générales dans les notifications (ajout de Katana du 19/12/2026)
+## Discussions générales dans les notifications — FAIT le 19/12/2026 (migration 0057)
+
+Deux cases (« Discussion Général DFMM », « Discussion LEAGUE UV »), décochées par défaut, une alerte par 15 min et par groupe. Détail : `docs/HISTORIQUE.md`. Texte d'origine ci-dessous.
 
 Aujourd'hui (migration 0054), les groupes généraux (« Général DFMM », « LEAGUE UV », catégorie `tous`) ne déclenchent aucune notification : seuls les groupes réservés en déclenchent. Katana demande **une case à cocher « Discussions générales »** dans Mon compte > Notifications > « Réglage notifications », à côté des autres cases (cochée = vert).
 
@@ -24,7 +26,7 @@ Aujourd'hui (migration 0054), les groupes généraux (« Général DFMM », « L
 | N° | Étape | Contenu | Katana fournit |
 |---|---|---|---|
 | 1 | Bulle sur le site | Bulle, fenêtre, liste, groupes actuels, Realtime, pastille, « Vu ». | Avis sur une maquette |
-| 2 | Discussions générales à cocher | Case dans « Réglage notifications », migration. | Choix par défaut |
+| 2 | Discussions générales à cocher | **Fait le 19/12/2026** (migration 0057). | — |
 | 3 | Messages privés | Conversations entre deux joueurs (migration), chapitre 13. | Décisions ci-dessous, validation des textes |
 | 4 | Finitions | « En train d'écrire… », réactions, notifications des messages privés. | — |
 | 5 | Bulles Android | Dans l'APK, après la session 8 de `docs/appdroid-dfmm.md` (session 8 bis). | Essai sur son téléphone |

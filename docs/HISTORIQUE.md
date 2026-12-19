@@ -606,6 +606,12 @@ Bascule manuelle juste après fusion dans Settings > Pages > Build and deploymen
 
 Le 18/12/2026, à la demande de Katana, les notifications reçues s’affichent en premier. Le bouton bleu « Réglage notifications » ouvre un onglet séparé dans la même rubrique. Les cases cochées sont vertes dans cet onglet et dans Événements.
 
+## 19/12/2026 — Notifications des discussions générales (migration 0057)
+
+Demande de Katana du 19/12/2026 (« code la notification pour les deux discussions »). Deux cases de plus dans Mon compte > Notifications > « Réglage notifications » (et dans Événements) : « Discussion Général DFMM » (`disc_general`) et « Discussion LEAGUE UV » (`disc_league`). Décochées par défaut : les choix déjà faits ne changent pas, choix par Claude Code (conseil donné, Katana n'a pas tranché). Une alerte au plus toutes les 15 minutes par groupe et par appareil, seulement pour les messages non lus des autres ; le texte du push donne le nom du groupe, jamais le texte d'un membre ; un toucher ouvre le groupe (`#discussions-general`, `#discussions-league`, fonction `rappels`). `sujets_telephone` accepte 7 sujets ; `rappels_dus` reçoit une branche de plus. Test 0057 réussi en local et dans le vrai projet (faux membres 9957001 et 9957002, nettoyage vérifié).
+
+La bulle de discussion « comme Messenger » attend l'application Android (`docs/bulle-discussion.md`, session 8 bis de `docs/appdroid-dfmm.md`).
+
 ## 18/12/2026 — Nouveaux horaires des matchs de l'administration (migration 0055)
 
 Décision de Katana du 18/12/2026 : matchs de l'administration le **mercredi à 20 h 30** et le **dimanche à 15 h 00**, dès maintenant. Le samedi 19/12/2026 (Ascension, un « Je participe ») a été retiré ; le dimanche 20/12/2026 prend la carte Ascension, puis la rotation continue (23/12 Lignes de tranchées, 27/12 Accident de train, 30/12 Faille).
