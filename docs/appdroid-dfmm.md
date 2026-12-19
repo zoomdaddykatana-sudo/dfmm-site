@@ -21,11 +21,39 @@ Fiche de reprise du projet d'application, pour Claude Code et Codex. **À lire a
 6. **Lecture du processeur** : nom exact sur Android 12 et plus (`Build.SOC_MODEL`) ; sur les plus anciens, seulement un code (`Build.HARDWARE`, ex. `mt6768` = Helio G85) → table de correspondance codes ↔ puces. RAM totale par un petit module natif ; puce graphique lisible depuis le site (WebGL). CPU-Z ne peut pas être intégré (logiciel privé).
 7. **Notes de puces** : CPU-Z et CPU-X lisent, ils ne notent pas. Une note par puce, avec sa source citée, jamais la copie d'une base entière (vérifier les règles d'utilisation du site choisi).
 8. **Réglages graphiques conseillés** : jamais inventés ; d'après les minimums officiels et, si Katana le choisit, des retours réels de membres.
-9. **Minimum et recommandé du jeu** : dans une table réglable dans Administration (rien en dur), mise à jour par Katana à chaque mise à jour du jeu. Les chiffres trouvés en ligne le 18/12/2026 viennent de la presse et ne concordent pas : partir d'une capture officielle.
+9. **Minimum et recommandé du jeu** : dans une table réglable dans Administration (rien en dur), mise à jour par Katana à chaque mise à jour du jeu. Source officielle relevée le 19/12/2026 (section 2 bis) ; les chiffres de presse du 18/12/2026 sont remplacés.
 10. **Premier lancement sans Internet** : l'APK embarque une copie des données publiques prise à sa construction.
 11. **Téléchargement depuis Facebook** : le navigateur intégré bloque souvent les APK → la page d'aide dit « ouvrir dans Chrome ».
 12. **Règle Google d'identité des développeurs** pour les applications installées hors Play Store (annoncée pour 2026-2027) : à vérifier en session 1, elle peut changer tout le plan.
 13. Règles habituelles du projet : CSP stricte, `VERSION` de `sw.js` à chaque PR du site, nouvelle table dans `TABLES_SAUVEGARDE`, prochaine migration = celle indiquée dans `CLAUDE.md`, rien de personnel dans le dépôt, APK taille réduite (5 à 10 Mo, données mobiles chères).
+
+## 2 bis. Exigences officielles du jeu (mobile, lancement)
+
+**Source** : image « Mobile Launch — System Requirement » publiée en avril 2025 par Delta Force sur sa page Facebook officielle : https://www.facebook.com/share/p/1GxPYhvTmV/ . Éditeurs indiqués sur l'image : TiMi Studio Group et Team Jade. Texte d'origine en anglais, traduit ici. Relevée le 19/12/2026.
+
+**Android**
+
+| Élément | Minimum | Recommandé |
+|---|---|---|
+| Système | Android 7.1 ou plus | Android 10 ou plus |
+| RAM | 3 Go ou plus | 8 Go ou plus |
+| Stockage | au moins 7 Go libres | au moins 15 Go libres |
+| Processeur | Qualcomm Snapdragon 450 ou équivalent | Qualcomm Snapdragon 865 ou équivalent |
+
+**iOS**
+
+| Élément | Minimum | Recommandé |
+|---|---|---|
+| Système | iOS 12 | iOS 14 ou plus |
+| Processeur | A10 | A13 ou plus |
+| Ligne sans intitulé sur l'image | 2G | 4G (probablement la RAM : à confirmer avant saisie) |
+| Stockage | 10 Go | 10 Go |
+| Appareil de référence | iPhone 6s | iPhone 11 |
+
+**À savoir**
+- Ces chiffres priment sur ceux de la presse (session 1 du plan, section 2, point 9).
+- Le jeu a pu changer depuis avril 2025 : vérifier la fiche officielle la plus récente avant la saisie dans Administration (session 10).
+- Question ouverte : la ligne « 2G / 4G » est-elle bien la RAM ? Katana peut le confirmer sur la page d'origine.
 
 ## 3. Plan : 15 sessions (une session = un numéro)
 
@@ -79,3 +107,4 @@ Réponses : *(à remplir en session 1)*
 | N° | Date | PR | Résultat |
 |---|---|---|---|
 | 0 | 18/12/2026 | (cette fiche) | Plan validé, aucun code. |
+| 0 bis | 19/12/2026 | (cette PR) | Exigences officielles relevées (section 2 bis) ; l'élément « capture officielle » de la session 10 est fait. |
