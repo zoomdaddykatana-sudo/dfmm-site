@@ -34,3 +34,14 @@ test('le site ouvre le lien par verifyOtp et propose les deux boutons', () => {
   assert.match(app, /data-act="moi-mdp"/);
   assert.match(app, /ACTIONS\['moi-mdp'\][\s\S]{0,1500}signInWithPassword/);
 });
+
+test('envoi raté : la demande est rendue, le joueur peut réessayer (migration 0058)', () => {
+  const m58 = lire('supabase/migrations/0058_mdp_oubli_echec_rendu.sql');
+  assert.match(m58, /create function public\.liberer_mdp_oubli\(p_empreinte text\)/);
+  assert.match(m58, /interval '15 minutes'/);
+  assert.match(m58, /grant execute on function public\.liberer_mdp_oubli\(text\) to service_role/);
+  assert.match(fn, /rpc\('liberer_mdp_oubli'/);
+  assert.match(fn, /if \(!envoye\) \{ await rendre\(\);/);
+  // Adresse inconnue (generateLink refusé) : la demande reste comptée, pour ne pas dire si un compte existe.
+  assert.match(fn, /if \(error \|\| !\/\^\[0-9a-f\]\{40,128\}\$\/\.test\(jeton\)\) return reponse\(\{ ok: true \}\);/);
+});
