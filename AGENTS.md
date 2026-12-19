@@ -64,6 +64,7 @@ Tu ne touches pas, sans accord écrit de Katana :
 Codex n'a pas accès aux Google Docs du Drive ni au connecteur Supabase : **le dépôt est notre seul lieu commun.**
 
 - **Avant de commencer** : `git fetch`, lire `CLAUDE.md`, la liste des PR ouvertes et fusionnées depuis ta dernière session, et `docs/RELAIS.md` (voir ci-dessous).
+- **Liste des tâches** : `docs/A-FAIRE.md` est le registre unique des tâches, problèmes et envies de Katana, noté et classé (P1, P2, P3). Lis-le au début, prends tes tâches (« CX ») dans l'ordre et tiens-le à jour dans ta PR, en suivant la consigne en tête du fichier.
 - **Quand tu finis** : ajouter une entrée datée dans `docs/RELAIS.md` (le plus récent en haut), sans aucune donnée personnelle :
   - **Fait** : ce qui a changé (écrans, fichiers, PR) ;
   - **À savoir pour Claude Code** : classes ou structures HTML que la logique doit respecter, éléments ajoutés ou déplacés ;
