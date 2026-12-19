@@ -836,7 +836,7 @@ async function seConnecter(e) {
 ACTIONS['mdp-oublie'] = () => {
   modal('Mot de passe oublié', '<p>Tape l’adresse e-mail de ton compte : tu vas recevoir un lien pour choisir un nouveau mot de passe (usage unique, valable 1 heure).</p>'
     + '<label class="lab" for="mo-email">E-mail</label><input type="email" id="mo-email" autocomplete="username" autocapitalize="none" spellcheck="false" value="' + esc(v('c-email') || lireLS(EMAIL_CLE) || '') + '">'
-    + '<p class="small mute">Une seule demande par jour. Regarde aussi dans les spams. Pas d’e-mail ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + '.</p><div id="mo-err" class="err" role="alert"></div>', [
+    + '<p class="small mute"><b>Pensez à vérifier vos spams dans Gmail.</b> Une seule demande par jour. Pas d’e-mail ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + '.</p><div id="mo-err" class="err" role="alert"></div>', [
     { label: 'Annuler', cls: 'ghost' },
     { label: 'Recevoir le lien', onClick: async el => {
       const email = v('mo-email').toLowerCase(), err = $('#mo-err');
@@ -846,7 +846,7 @@ ACTIONS['mdp-oublie'] = () => {
       const { data, error } = await SB.functions.invoke('mdp-oublie', { body: { email } });
       el.disabled = false;
       if (error || !data || !data.ok) { err.textContent = await erreurFonction(data, error, 'L’e-mail n’a pas pu partir. Réessaie plus tard, ou écris à l’administration sur Messenger.'); return false; }
-      modal('E-mail envoyé', '<p>Si un compte existe avec l’adresse <b>' + esc(email) + '</b>, un e-mail vient de partir avec le bouton « Choisir un nouveau mot de passe ».</p><p class="small mute">Regarde aussi dans les spams. Une seule demande par jour : si rien n’arrive, ' + lienPageDfmm('écris à l’administration sur Messenger') + '.</p>', [{ label: 'Fermer' }]);
+      modal('E-mail envoyé', '<p>Si un compte existe avec l’adresse <b>' + esc(email) + '</b>, un e-mail vient de partir avec le bouton « Choisir un nouveau mot de passe ».</p><p class="small mute"><b>Pensez à vérifier vos spams dans Gmail.</b> Une seule demande par jour : si rien n’arrive, ' + lienPageDfmm('écris à l’administration sur Messenger') + '.</p>', [{ label: 'Fermer' }]);
       return false;
     } }
   ]);
@@ -1139,10 +1139,10 @@ async function afficherCodeEmail(erreur) {
   if (e.confirme_le) { z.innerHTML = note('✓ Ton adresse e-mail est confirmée (' + dateLoc(e.confirme_le) + ').'); return; }
   const enCours = e.code_envoye && !e.expire && e.essais_restants > 0;
   z.innerHTML = '<div class="panel" style="margin:12px 0"><h3>Confirme ton adresse e-mail</h3>'
-    + '<p>' + (enCours ? 'Un e-mail t’a été envoyé (regarde aussi dans les spams et « Promotions »). Appuie sur le bouton « Confirmer mon adresse » de l’e-mail, ou tape ici le code à 6 chiffres qu’il contient :'
+    + '<p>' + (enCours ? 'Un e-mail t’a été envoyé. <b>Pensez à vérifier vos spams dans Gmail.</b> (regarde aussi « Promotions »). Appuie sur le bouton « Confirmer mon adresse » de l’e-mail, ou tape ici le code à 6 chiffres qu’il contient :'
       : e.code_envoye && e.expire ? 'Ton code a expiré : demande un nouveau code.'
       : e.code_envoye ? 'Trop d’essais avec ce code : demande un nouveau code.'
-      : 'Demande ton code : il arrive par e-mail.') + '</p>'
+      : 'Demande ton code : il arrive par e-mail. <b>Pensez à vérifier vos spams dans Gmail.</b>') + '</p>'
     + (enCours ? '<label class="lab" for="cm-code-email-v">Code reçu par e-mail</label><input id="cm-code-email-v" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" style="max-width:10em;letter-spacing:.12em">' : '')
     + '<p class="err" id="cm-code-email-err">' + esc(erreur || '') + '</p>'
     + '<div class="row-btns">' + (enCours ? '<button class="btn" type="button" data-act="moi-code-email">Confirmer</button>' : '')
@@ -1175,7 +1175,7 @@ async function soumettreInscription(e) {
     oublierBrouillon('inscription');
     $('#ins-zone').innerHTML = note('Inscription envoyée. L’administration vérifie chaque inscription à la main' + (delaiTraitement() ? ' : comptez ' + delaiTraitement() + ' après l’envoi de votre code Messenger' : '') + '. Vous pouvez déjà vous connecter avec votre e-mail et votre mot de passe pour suivre son état.')
       + (data.code_messenger ? blocCodeMessenger(data.code_messenger) : '')
-      + (data.code_email === 'envoye' ? note('Un e-mail de confirmation a été envoyé à votre adresse (regardez aussi dans les spams). Appuyez sur son bouton « Confirmer mon adresse ».')
+      + (data.code_email === 'envoye' ? note('Un e-mail de confirmation a été envoyé à votre adresse. Appuyez sur son bouton « Confirmer mon adresse ». <b>Pensez à vérifier vos spams dans Gmail.</b>')
         : data.code_email === 'echec' || data.code_email === 'limite' ? note('Le code de confirmation par e-mail n’a pas pu partir : vous pourrez le redemander dans « Mon compte ».', 'a') : '')
       + (data.ecart_pseudo ? note('Le pseudo lu sur votre profil de jeu est « ' + esc(data.pseudo_retenu) + ' » : c’est celui-ci qui est enregistré. L’administration va vérifier.', 'a') : '')
       + '<a class="btn" href="#compte">Me connecter</a>';
@@ -1842,7 +1842,7 @@ ACTIONS['moi-code-email-renvoi'] = async (el) => {
   if (el) el.disabled = true;
   const { data, error } = await SB.functions.invoke('code-email', { body: {} });
   if (error || !data || !data.ok) { afficherCodeEmail(await erreurFonction(data, error, 'L’e-mail n’a pas pu partir. Réessaie dans quelques minutes.')); return; }
-  toast(data.deja ? 'Ton adresse e-mail est déjà confirmée.' : 'E-mail envoyé : regarde ta boîte (et les spams), puis appuie sur « Confirmer mon adresse ».');
+  toast(data.deja ? 'Ton adresse e-mail est déjà confirmée.' : 'E-mail envoyé : appuie sur « Confirmer mon adresse ». Pensez à vérifier vos spams dans Gmail.');
   afficherCodeEmail();
 };
 ACTIONS['dem-effacer'] = b => effacerDemande(b);
