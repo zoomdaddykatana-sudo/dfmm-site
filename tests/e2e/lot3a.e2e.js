@@ -598,6 +598,11 @@ srv.listen(8765, async () => {
       if (await carte('Faux Candidat').locator('[data-act="ins-reverifier"]').count()) throw new Error('Revérifier affiché pour un UID trouvé');
       t = await carte('Faux Muet').textContent();
       if (!/n’a pas répondu à temps/.test(t) || !/domaine non vérifié/.test(t)) throw new Error(t.slice(0, 400));
+      // Dossiers repliés : le détail s’ouvre au clic, pastilles visibles sans ouvrir
+      if (await p.locator('#ins-liste details.ins-dossier[open]').count()) throw new Error('dossier ouvert d’office');
+      if (!/Pseudo différent/.test(await carte('Faux Candidat').locator('summary').textContent())) throw new Error('pastille absente');
+      await p.click('#ins-liste details[data-id="50"] > summary'); await p.waitForTimeout(200);
+      if (!(await p.isVisible('[data-act="ins-decider"][data-id="50"]'))) throw new Error('dossier non ouvert au clic');
       // Approbation sans le code Messenger : refusée
       await p.evaluate(() => { document.querySelector('input[name="dec-50"][value="approuver"]').checked = true; ['vc-50', 'vo-50'].forEach(i => { document.getElementById(i).checked = true; }); });
       await p.click('[data-act="ins-decider"][data-id="50"]'); await p.waitForTimeout(300);
@@ -605,7 +610,9 @@ srv.listen(8765, async () => {
       const nbDec = await p.evaluate(() => (window.APPELS || []).filter(a => a[0] === 'decider_inscription').length);
       if (nbDec) throw new Error('décision envoyée sans le code');
       // Revérifier le candidat muet
+      await carte('Faux Muet').locator('summary').click(); await p.waitForTimeout(200);
       await carte('Faux Muet').locator('[data-act="ins-reverifier"]').click(); await p.waitForTimeout(900);
+      if (!(await p.isVisible('[data-act="ins-decider"][data-id="51"]'))) throw new Error('dossier refermé après Revérifier');
       t = await carte('Faux Muet').textContent();
       if (!/UID et pseudo confirmés/.test(t)) throw new Error(t.slice(0, 400));
       const appel = await p.evaluate(() => (window.APPELS || []).find(a => a[0] === 'fonction:pseudo-volsever' && a[1] && a[1].reverifier_inscription != null));

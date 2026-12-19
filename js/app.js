@@ -1862,13 +1862,36 @@ async function chargerInscriptions() {
   if (!$('#ins-liste')) return;
   if (a.error || b.error) { z.innerHTML = note('Lecture impossible : ' + esc((a.error || b.error).message), 'r'); return; }
   INS = { cands: a.data || [], anciens: b.data || [] };
-  z.innerHTML = (INS.anciens.length ? '' : note('Aucun ancien matricule disponible : si vous attendez des réinscriptions (DFMM-1 à DFMM-25), importez d’abord la liste dans Supabase.', 'a')) + (INS.cands.length ? INS.cands.map(carteInscription).join('') : note('Aucune candidature à traiter.'));
-  for (const c of INS.cands) {
-    const chemin = (un(c.membres_prives) || {}).capture_profil; if (!chemin) continue;
-    const { data } = await SB.storage.from('profils').createSignedUrl(chemin, 600);
-    const img = $('#cap-' + c.id);
-    if (img && data && data.signedUrl) { img.src = data.signedUrl; img.parentElement.href = data.signedUrl; img.parentElement.hidden = false; }
+  // Un dossier replié par candidature : le détail s’ouvre au clic (demande de Katana du 19/12/2026).
+  const groupe = (titre, aide, l) => l.length ? '<h2 class="ins-groupe">' + titre + ' <span class="mute small">(' + l.length + ')</span></h2><p class="mute small">' + aide + '</p>' + l.map(carteInscription).join('') : '';
+  const aTraiter = INS.cands.filter(c => c.statut !== 'precisions'), enAttente = INS.cands.filter(c => c.statut === 'precisions');
+  z.innerHTML = (INS.anciens.length ? '' : note('Aucun ancien matricule disponible : si vous attendez des réinscriptions (DFMM-1 à DFMM-25), importez d’abord la liste dans Supabase.', 'a'))
+    + (INS.cands.length ? groupe('À traiter', 'Touchez un dossier pour voir le détail et décider.', aTraiter) + groupe('Précisions demandées', 'En attente d’une réponse du joueur.', enAttente) : note('Aucune candidature à traiter.'));
+  if (!z.dataset.ecoute) {
+    z.dataset.ecoute = '1';
+    z.addEventListener('toggle', e => {
+      const d = e.target; if (!d.matches || !d.matches('details.ins-dossier')) return;
+      if (d.open) { INS_OUVERTS.add(d.dataset.id); chargerCaptureInscription(d.dataset.id); } else INS_OUVERTS.delete(d.dataset.id);
+    }, true);
   }
+  for (const c of INS.cands) if (INS_OUVERTS.has(String(c.id))) chargerCaptureInscription(c.id);
+}
+const INS_OUVERTS = new Set();   // dossiers laissés ouverts (gardés après « Revérifier »)
+// Capture du profil : lien signé demandé seulement quand le dossier est ouvert.
+async function chargerCaptureInscription(id) {
+  const img = $('#cap-' + id); if (!img || img.dataset.charge) return;
+  const c = INS.cands.find(x => String(x.id) === String(id)), chemin = c && (un(c.membres_prives) || {}).capture_profil; if (!chemin) return;
+  img.dataset.charge = '1';
+  const { data } = await SB.storage.from('profils').createSignedUrl(chemin, 600);
+  if (data && data.signedUrl) { img.src = data.signedUrl; img.parentElement.href = data.signedUrl; img.parentElement.hidden = false; } else delete img.dataset.charge;
+}
+// Pastilles du dossier replié : ce qui est déjà confirmé ou manque encore.
+function resumeInscription(c) {
+  const p = un(c.membres_prives) || {}, vs = (p.verifications || {}).volsever, pas = [];
+  pas.push(vs && vs.resultat === 'trouve' ? (vs.pseudo_officiel === vs.pseudo_declare ? badge('UID confirmé', 'g') : badge('Pseudo différent', 'a')) : badge(vs && vs.resultat === 'introuvable' ? 'UID inexistant' : 'UID non vérifié', 'r'));
+  if (p.email_confirme_le) pas.push(badge('E-mail confirmé', 'g')); else if (PARAM.code_email_actif === true) pas.push(badge('E-mail non confirmé', 'a'));
+  if (p.code_messenger) pas.push('<span class="mute small">Code ' + esc(p.code_messenger) + '</span>');
+  return pas.join(' ');
 }
 const un = x => Array.isArray(x) ? x[0] : x;   // ligne liée unique (membres_prives)
 // Résultats des vérifications automatiques (migration 0014), pour Administration > Inscriptions.
@@ -1907,7 +1930,7 @@ function carteInscription(c) {
   const sugg = INS.anciens.filter(x => x.nom_gamer && L.normPseudo(x.nom_gamer) === L.normPseudo(c.nom_gamer));
   const autres = INS.anciens.filter(x => sugg.indexOf(x) < 0);
   const opt = x => '<option value="' + x.matricule + '">DFMM-' + x.matricule + ' · ' + esc(x.nom_gamer || '') + ' · approuvé le ' + fDc(x.date_approbation) + '</option>';
-  return '<article class="card-l ins-dossier"><header class="t"><h2>' + esc(c.nom_gamer) + '</h2>' + badgeStatut(STATUTS_MB[c.statut]) + '</header>'
+  return '<details class="card-l ins-dossier" data-id="' + id + '"' + (INS_OUVERTS.has(String(id)) ? ' open' : '') + '><summary class="t"><span class="ins-titre"><b>' + esc(c.nom_gamer) + '</b><span class="mute small">Reçue le ' + fDT(L.versLocal(c.cree_le)) + '</span></span><span class="ins-pastilles">' + badgeStatut(STATUTS_MB[c.statut]) + ' ' + resumeInscription(c) + '</span></summary>'
     + (c.statut === 'precisions' ? note('Précisions demandées : ' + esc((c.decision || {}).motif || ''), 'a') : '')
     + '<div class="ins-colonnes"><section><h3>Profil du candidat</h3>'
     + '<dl class="kv">' + kv.map(([k, x]) => '<dt>' + k + '</dt><dd>' + x + '</dd>').join('') + '</dl>'
@@ -1921,7 +1944,7 @@ function carteInscription(c) {
     + '<label class="lab" for="ma-' + id + '">Matricule (si vous approuvez)</label><select id="ma-' + id + '" aria-describedby="aide-ma-' + id + '"><option value="">Nouveau matricule</option>' + (sugg.length ? '<optgroup label="Même nom de gamer">' + sugg.map(opt).join('') + '</optgroup>' : '') + (autres.length ? '<optgroup label="Autres anciens matricules">' + autres.map(opt).join('') + '</optgroup>' : '') + '</select>'
     + '<div class="small mute" id="aide-ma-' + id + '">Pour un nouveau matricule, le site attribue le numéro suivant à partir de DFMM-26.</div>'
     + '<label class="lab" for="mo-' + id + '">Motif ou commentaire (obligatoire pour refuser ou demander des précisions)</label><textarea id="mo-' + id + '" rows="2"></textarea><div id="er-' + id + '" class="err" role="alert"></div>'
-    + '<div class="row-btns"><button class="btn" type="button" data-act="ins-decider" data-id="' + id + '">Enregistrer la décision</button></div></section></article>';
+    + '<div class="row-btns"><button class="btn" type="button" data-act="ins-decider" data-id="' + id + '">Enregistrer la décision</button></div></section></details>';
 }
 function messageInscription(c, dec, motif, mat) {
   const nom = c ? c.nom_gamer : '', cpt = c && (c.comptes_jeu || [])[0];
