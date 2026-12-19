@@ -17,7 +17,7 @@ Modèle d'entrée :
 **Fait** — 19/12/2026, Claude Code, exigences officielles du jeu relevées (image Facebook d'avril 2025), [fiche](appdroid-dfmm.md) section 2 bis. <br>
 **À savoir pour Codex** — Aucun écran touché. <br>
 **À faire** — Session 10 : saisir ces minimums dans Administration. <br>
-**Questions pour Katana** — La ligne « 2G / 4G » de l'image iOS est-elle bien la RAM ?
+**Questions pour Katana** — Aucune.
 
 **Fait** — 18/12/2026, Claude Code, plan de l'application Android hors ligne (APK par le site, outil de compatibilité dans l'application seulement), [fiche de reprise](appdroid-dfmm.md). <br>
 **À savoir pour Codex** — Aucun code écrit ; lire la fiche avant toute session de ce projet, ses règles d'économie s'appliquent. <br>
