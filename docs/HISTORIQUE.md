@@ -647,3 +647,9 @@ Demande de Katana du 18/12/2026 : « option de remplacement de mdp par les utili
 - **En service le 18/12/2026** : script Google recollé et essai `essaiMdp` reçu par Katana ; `mdp_oubli_actif` mis à oui
   par Claude Code ; appel réel avec une fausse adresse (`@test.invalid`) : réponse « ok », aucun e-mail ; la ligne de
   comptage de l'essai a été supprimée (0 ligne restante).
+
+## 19/12/2026 — Mot de passe oublié : panne du script Gmail et migration 0058
+
+- **Panne** : 2 demandes (8 h 04 et 9 h 01) sans e-mail. Le déploiement Web du script `outils/envoi-code-email.gs` tournait sur une version antérieure au type « mdp » (le script répondait `code`). Puis, à la suite d'une modification à 10 h 26, ses réglages sont passés à « User accessing the web app » et « Anyone with Google account » (erreur HTTP 401, qui bloquait aussi les codes de confirmation d'inscription). Katana a remis « Execute as : Me » et « Who has access : Anyone » (version 3) ; essai réel réussi à 10 h 40.
+- **Défaut corrigé** (migration 0058, test 10/10 en local et sur le vrai projet) : une demande dont l'e-mail n'avait pas pu partir comptait quand même dans `mdp_oubli_par_jour` ; le nouvel essai répondait alors « envoyé » sans rien envoyer. La fonction `mdp-oublie` appelle maintenant `liberer_mdp_oubli` (service_role seul), qui retire la demande la plus récente de cette adresse (15 dernières minutes) quand le script refuse ou que ses secrets manquent. Adresse inconnue : la demande reste comptée, pour ne jamais dire si un compte existe.
+- **À retenir** : après chaque modification du script, Deploy > Manage deployments > crayon > New version, sans toucher aux réglages d'accès.
