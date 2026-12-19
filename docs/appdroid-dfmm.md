@@ -29,7 +29,7 @@ Fiche de reprise du projet d'application, pour Claude Code et Codex. **À lire a
 
 ## 2 bis. Exigences officielles du jeu (mobile, lancement)
 
-**Source** : image « Mobile Launch — System Requirement » publiée en avril 2025 par Delta Force sur sa page Facebook officielle : https://www.facebook.com/share/p/1GxPYhvTmV/ . Éditeurs indiqués sur l'image : TiMi Studio Group et Team Jade. Texte d'origine en anglais, traduit ici. Relevée le 19/12/2026.
+**Source** : image « Mobile Launch — System Requirement » publiée en avril 2025 par Delta Force sur sa page Facebook officielle : https://www.facebook.com/share/p/1GxPYhvTmV/ . Éditeurs indiqués sur l'image : TiMi Studio Group et Team Jade. Texte d'origine en anglais, traduit ici. Relevée le 19/12/2026. Sur l'image, la ligne iOS sans intitulé porte le même libellé que la ligne RAM d'Android : elle est donc traduite par « RAM » (« 2G » et « 4G » noté 2 Go et 4 Go).
 
 **Android**
 
@@ -46,14 +46,13 @@ Fiche de reprise du projet d'application, pour Claude Code et Codex. **À lire a
 |---|---|---|
 | Système | iOS 12 | iOS 14 ou plus |
 | Processeur | A10 | A13 ou plus |
-| Ligne sans intitulé sur l'image | 2G | 4G (probablement la RAM : à confirmer avant saisie) |
+| RAM | 2 Go | 4 Go |
 | Stockage | 10 Go | 10 Go |
 | Appareil de référence | iPhone 6s | iPhone 11 |
 
 **À savoir**
 - Ces chiffres priment sur ceux de la presse (session 1 du plan, section 2, point 9).
 - Le jeu a pu changer depuis avril 2025 : vérifier la fiche officielle la plus récente avant la saisie dans Administration (session 10).
-- Question ouverte : la ligne « 2G / 4G » est-elle bien la RAM ? Katana peut le confirmer sur la page d'origine.
 
 ## 3. Plan : 15 sessions (une session = un numéro)
 
