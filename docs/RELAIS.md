@@ -7,6 +7,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 Modèle d'entrée :
 
 ```
+## 2026-12-20 — Claude Code — Application Android, session 14 (préparation)
+- **Fait** : publication préparée sans rien allumer (APK signé et comptes rendus absents) : ligne sur l'étape Google de 2027 dans « À savoir » de `#appli`, brouillon Facebook (ligne 19), `docs/prompts/annonce-application-android.md` ; fiche, section 20.
+- **À savoir pour l'autre** : « apk_annonce » reste à non ; ne pas changer le texte de la nouvelle ligne de `#appli` avant validation de Katana.
+- **À faire** : Katana finit le test, crée la clé, met Firebase ; puis courte session de Claude Code (étape 4 de la section 20).
+
 ## 2026-12-20 — Claude Code — Application Android, session 13 (test pilote)
 - **Fait** : écran « Test de l'application » (`#avis-appli`, APK seulement) et bouton « Donner mon avis » dans Mon compte ; compte rendu envoyé par `ecrire_a_katana` ; kit du test (fiche, section 19). Sans migration.
 - **À savoir pour l'autre** : la mise en forme peut être reprise par Codex (classe `.avis-liste`) en gardant les identifiants `avis-*` et l'action `avis-envoyer` ; essai `avis-appli-apk`.

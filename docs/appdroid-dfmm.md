@@ -136,6 +136,7 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 10 | 20/12/2026 | PR 284 | Tables dans Administration > Téléphones (migration 0065 exécutée) : 309 puces avec codes Android, note et sources, exigences du jeu par version, 12 réglages conseillés, 47 sources (section 16). Prochaine : session 11. |
 | 12 | 20/12/2026 | (cette PR) | Annonce sur le site : encadré de l'accueil, page d'aide « Installer l'application » (`#appli`), bouton de téléchargement, « Android seulement » (migration 0067 exécutée), section 18. Textes validés par Katana ; **éteinte** tant que l'APK signé n'est pas publié. Prochaine : session 13. |
 | 13 | 20/12/2026 | (cette PR) | Kit du test pilote : écran « Test de l'application » (`#avis-appli`, bouton « Donner mon avis » dans Mon compte) qui envoie le compte rendu du testeur dans la messagerie de l'administration, sans migration ; message de recrutement (section 19). Katana a choisi l'APK d'essai, validé les textes et mis Firebase après le test ; « apk_lien » sur l'APK d'essai. **Katana** : recruter 5 à 10 membres, envoyer le message, transmettre les retours. Corrections ensuite, puis session 14. |
+| 14 (préparation) | 20/12/2026 | (cette PR) | Publication **préparée sans rien allumer** (choix de Katana, prérequis absents) : brouillon Facebook (ligne 19, « À fixer »), prompt d'affiche, étape Google de 2027 dans la page d'aide ; décisions : pas de compte Google, Firebase avant la publication (section 20). **Reste** la publication elle-même. |
 
 ## 7. APK d'essai (session 2, 20/12/2026)
 
@@ -359,3 +360,29 @@ Questions posées (pour mémoire) :
 **Pendant le test** : Claude Code relit les messages « [Test de l’application] » (nombres et problèmes seulement, jamais de nom), regroupe les problèmes et les corrige, une PR par problème. Fin du test conseillée : 7 jours ou 5 comptes rendus reçus.
 
 **Après le test** : session 14 (publication).
+
+
+## 20. Publication préparée (session 14, 20/12/2026)
+
+**Constat au début de la session** : aucun APK signé (pas de version « DFMM-Community.apk » dans les Releases : clé et secrets `APK_CLE`, `APK_CLE_MOT_DE_PASSE` absents), test pilote commencé sans compte rendu (0 message « [Test de l’application] »), Firebase pas en place. La publication ne pouvait pas se faire.
+
+**Réponses de Katana (20/12/2026)** :
+1. **Préparer sans allumer** : tout ce qui peut l'être est prêt, rien n'est visible des joueurs (« apk_annonce » reste à non).
+2. **Compte développeur Google : toujours pas** (choix 7 confirmé). La page d'aide explique donc l'étape d'Android prévue en 2027.
+3. **Firebase avant la publication** : notifications et bulles en service avant d'allumer l'annonce (choix 3 de la session 1 maintenu).
+
+**Fait** :
+- Page d'aide `#appli`, « À savoir » : une ligne sur l'étape « développeur non vérifié » de 2027 (mode développeur, confirmation que personne ne guide, redémarrage, attente de 24 heures, empreinte ou code, « 7 jours » ou « toujours », « Installer quand même »), d'après la [FAQ officielle](https://developer.android.com/developer-verification/guides/faq) lue le 20/12/2026. Texte **à valider par Katana**.
+- Tableur « File de publication », **ligne 19** : annonce de l'application, **Brouillon**, date « À fixer », sans affiche. Modèle et prompt d'affiche : [`docs/prompts/annonce-application-android.md`](prompts/annonce-application-android.md).
+- Vérifié dans la FAQ Google : la règle s'appliquera « dans le monde » en 2027 sans date précise ni mention de Madagascar ; installation par ADB non concernée ; le compte gratuit « distribution limitée » va désormais jusqu'à **50 appareils** (section 4 : 20).
+
+**Ordre pour publier (Katana, puis une courte session de Claude Code)** :
+1. Finir le test pilote (7 jours ou 5 comptes rendus) ; Claude Code corrige les problèmes.
+2. Créer la clé et placer les deux secrets ([guide](../outils/cle-android.md)), puis Actions > « APK DFMM (version signée) » > Run workflow.
+3. Projet Firebase et deux secrets ([guide](../outils/firebase-notifications.md)), puis essai des notifications et des bulles (sections 13 et 14).
+4. Claude Code : « apk_lien » remis sur `https://github.com/zoomdaddykatana-sudo/dfmm-site/releases/latest/download/DFMM-Community.apk`, « apk_annonce » à oui, vérification du téléchargement, date de la ligne 19, notes CLAUDE.md, HISTORIQUE, journal.
+5. Katana : affiche dans ChatGPT, rangée dans « Affiches (partagées par lien) », lien en colonne E, ligne 19 en **Validé**.
+6. Prévenir les testeurs : désinstaller l'APK d'essai, puis installer la version signée (une fois).
+
+Le modèle « classement provisoire » (`docs/prompts/affiche-classement-provisoire.md`) parle encore du raccourci, retiré le 20/12/2026 : à remplacer par l'application à la publication (noté dans le registre).
+
