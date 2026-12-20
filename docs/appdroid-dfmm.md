@@ -130,7 +130,7 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 6 | 20/12/2026 | (cette PR) | Construction signée « APK DFMM (version signée) », données publiques embarquées, APK allégé (section 11). **En attente de Katana** : créer la clé et placer les deux secrets ([guide](../outils/cle-android.md)), puis lancer la construction. Prochaine : session 7. |
 | 7 | 20/12/2026 | PR 280 | Mise à jour sans réinstaller : l'application télécharge seulement les fichiers changés du site, les installe à la prochaine ouverture ou tout de suite avec « Mettre à jour l'application » (section 12). **Essai de Katana** à faire (section 12). Prochaine : session 8. |
 | 8 | 20/12/2026 | PR 281 | Notifications par Firebase Cloud Messaging (migration 0064 exécutée, fonction `rappels` adaptée, module `@capacitor/push-notifications` 9.0.2), section 13. **En attente de Katana** : projet Firebase et deux secrets ([guide](../outils/firebase-notifications.md)), puis essai. Prochaine : session 8 bis. |
-| 8 bis | 20/12/2026 | (cette PR) | Bulles de discussion : messages de discussion en données seules, notification de conversation et bulle fabriquées par l'application (`app-android/natif/`), fenêtre de la bulle = discussion du site en mode « bulle » (section 14). Aucune migration. **Essai de Katana** après Firebase (section 14). Prochaine : session 9. |
+| 8 bis | 20/12/2026 | PR 282 | Bulles de discussion : messages de discussion en données seules, notification de conversation et bulle fabriquées par l'application (`app-android/natif/`), fenêtre de la bulle = discussion du site en mode « bulle » (section 14). Aucune migration. **Essai de Katana** après Firebase (section 14). Prochaine : session 9. |
 
 ## 7. APK d'essai (session 2, 20/12/2026)
 
