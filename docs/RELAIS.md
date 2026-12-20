@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 20/12/2026, Claude Code, application Android session 1 en partie : réponses de Katana et règle Google vérifiée, [fiche](appdroid-dfmm.md) section 4. <br>
+**À savoir pour Codex** — Aucun écran touché ; images fixes de l'interface gardées sur le téléphone après un seul téléchargement. <br>
+**À faire** — Finir la session 1 avec les trois réponses restantes, puis session 2. <br>
+**Questions pour Katana** — Source des chiffres des puces, ordinateur (Windows ?), compte développeur Google.
+
 **Fait** — 19/12/2026, Claude Code, nouveau registre des tâches [A-FAIRE.md](A-FAIRE.md), noté (urgence × importance) et classé en P1, P2, P3. <br>
 **À savoir pour Codex** — Lis-le à chaque session et tiens-le à jour dans tes PR (consigne en tête du fichier, rappel dans `AGENTS.md` section 7). <br>
 **À faire** — Codex : priorité 5, en P2. <br>
