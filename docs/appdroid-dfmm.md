@@ -15,19 +15,46 @@ Fiche de reprise du projet d'application, pour Claude Code et Codex. **À lire a
 
 1. **Le service worker (`sw.js`) ne sert pas dans l'APK** : le hors ligne repose sur une copie locale des données gérée par `js/app.js` (même solution sur le site et dans l'application).
 2. **Connexion séparée** : l'application et le site sont deux origines différentes ; le joueur se connecte une fois dans l'application. Les liens reçus (réinitialisation, confirmation de l'adresse) s'ouvrent dans le navigateur.
-3. **Notifications** : celles du site (Web Push) ne marchent pas dans l'APK ; il faut Firebase Cloud Messaging (gratuit) et adapter la fonction `rappels` (session 8, facultative).
+3. **Notifications** : celles du site (Web Push) ne marchent pas dans l'APK ; il faut Firebase Cloud Messaging (gratuit) et adapter la fonction `rappels` (session 8, obligatoire depuis le 19/12/2026 pour les bulles de discussion).
 4. **Construction de l'APK uniquement par GitHub Actions** (gratuit, dépôt public) : l'environnement cloud de Claude n'atteint pas les outils Android de Google. Seul Katana essaie l'APK sur un téléphone.
 5. **Clé de signature** : gardée par Katana seul (secret GitHub + copie de secours hors dépôt). **Perdue = tous les joueurs doivent désinstaller et réinstaller.** Jamais dans le dépôt.
 6. **Lecture du processeur** : nom exact sur Android 12 et plus (`Build.SOC_MODEL`) ; sur les plus anciens, seulement un code (`Build.HARDWARE`, ex. `mt6768` = Helio G85) → table de correspondance codes ↔ puces. RAM totale par un petit module natif ; puce graphique lisible depuis le site (WebGL). CPU-Z ne peut pas être intégré (logiciel privé).
 7. **Notes de puces** : CPU-Z et CPU-X lisent, ils ne notent pas. Une note par puce, avec sa source citée, jamais la copie d'une base entière (vérifier les règles d'utilisation du site choisi).
 8. **Réglages graphiques conseillés** : jamais inventés ; d'après les minimums officiels et, si Katana le choisit, des retours réels de membres.
-9. **Minimum et recommandé du jeu** : dans une table réglable dans Administration (rien en dur), mise à jour par Katana à chaque mise à jour du jeu. Les chiffres trouvés en ligne le 18/12/2026 viennent de la presse et ne concordent pas : partir d'une capture officielle.
+9. **Minimum et recommandé du jeu** : dans une table réglable dans Administration (rien en dur), mise à jour par Katana à chaque mise à jour du jeu. Source officielle relevée le 19/12/2026 (section 2 bis) ; les chiffres de presse du 18/12/2026 sont remplacés.
 10. **Premier lancement sans Internet** : l'APK embarque une copie des données publiques prise à sa construction.
 11. **Téléchargement depuis Facebook** : le navigateur intégré bloque souvent les APK → la page d'aide dit « ouvrir dans Chrome ».
 12. **Règle Google d'identité des développeurs** pour les applications installées hors Play Store (annoncée pour 2026-2027) : à vérifier en session 1, elle peut changer tout le plan.
 13. Règles habituelles du projet : CSP stricte, `VERSION` de `sw.js` à chaque PR du site, nouvelle table dans `TABLES_SAUVEGARDE`, prochaine migration = celle indiquée dans `CLAUDE.md`, rien de personnel dans le dépôt, APK taille réduite (5 à 10 Mo, données mobiles chères).
 
-## 3. Plan : 14 sessions (une session = un numéro)
+## 2 bis. Exigences officielles du jeu (mobile, lancement)
+
+**Source** : image « Mobile Launch — System Requirement » publiée en avril 2025 par Delta Force sur sa page Facebook officielle : https://www.facebook.com/share/p/1GxPYhvTmV/ . Éditeurs indiqués sur l'image : TiMi Studio Group et Team Jade. Texte d'origine en anglais, traduit ici. Relevée le 19/12/2026. Sur l'image, la ligne iOS sans intitulé porte le même libellé que la ligne RAM d'Android : elle est donc traduite par « RAM » (« 2G » et « 4G » noté 2 Go et 4 Go).
+
+**Android**
+
+| Élément | Minimum | Recommandé |
+|---|---|---|
+| Système | Android 7.1 ou plus | Android 10 ou plus |
+| RAM | 3 Go ou plus | 8 Go ou plus |
+| Stockage | au moins 7 Go libres | au moins 15 Go libres |
+| Processeur | Qualcomm Snapdragon 450 ou équivalent | Qualcomm Snapdragon 865 ou équivalent |
+
+**iOS**
+
+| Élément | Minimum | Recommandé |
+|---|---|---|
+| Système | iOS 12 | iOS 14 ou plus |
+| Processeur | A10 | A13 ou plus |
+| RAM | 2 Go | 4 Go |
+| Stockage | 10 Go | 10 Go |
+| Appareil de référence | iPhone 6s | iPhone 11 |
+
+**À savoir**
+- Ces chiffres priment sur ceux de la presse (session 1 du plan, section 2, point 9).
+- Le jeu a pu changer depuis avril 2025 : vérifier la fiche officielle la plus récente avant la saisie dans Administration (session 10).
+
+## 3. Plan : 15 sessions (une session = un numéro)
 
 | N° | Phase | Session | Contenu | Katana fournit |
 |---|---|---|---|---|
@@ -39,7 +66,8 @@ Fiche de reprise du projet d'application, pour Claude Code et Codex. **À lire a
 | 5 | Hors ligne | Données du membre | Copie de « Mon compte », notifications, discussions ; effacement à « Se déconnecter ». | Validation du texte du chapitre 13 |
 | 6 | Application | Clé et versions | Clé définitive, APK signé dans les Releases GitHub, données publiques embarquées. | Créer la clé, placer le secret (guide pas à pas) |
 | 7 | Application | Mise à jour sans réinstaller | L'application télécharge les nouvelles versions du site ; bouton « Mettre à jour l'application » adapté à l'APK. | Essai sur son téléphone |
-| 8 | Application | Notifications *(facultatif)* | Firebase Cloud Messaging, adaptation de `rappels`. | Projet Firebase, secret |
+| 8 | Application | Notifications *(obligatoire depuis le 19/12/2026, nécessaire aux bulles)* | Firebase Cloud Messaging, adaptation de `rappels`. | Projet Firebase, secret |
+| 8 bis | Application | Bulles de discussion Android | Bulles officielles d'Android 11 et plus, par-dessus les autres applications, nées des notifications de la session 8 ; contenu = la fenêtre de discussion du site (`docs/bulle-discussion.md`). Pas de bulles sur Android Go ni, souvent, pendant une partie en plein écran (mode jeu) : notification normale à la place. | Essai sur son téléphone |
 | 9 | Outil | Lecture du téléphone | Module natif (RAM, puce, puce graphique, Android, espace libre, écran) ; écran brut « Mon téléphone ». | Comparaison avec CPU-X sur 3 téléphones |
 | 10 | Outil | Tables dans Administration | Puces (note + source), exigences du jeu par version, réglages conseillés ; migration, sauvegarde, tests. | Capture officielle des minimums |
 | 11 | Outil | Note et conseils | Note sur 100, fourchettes (« Ne tiendra pas », « Jouable », « Confortable », « Excellent »), réglages conseillés ; écran final, rien envoyé ni gardé. | Captures des options graphiques du jeu (+ retours de membres si choisi) |
@@ -55,7 +83,7 @@ Ordre : phase 1 avant tout (tester les risques avant d'investir) ; phase hors li
 
 1. Envois hors ligne : bloqués avec un message (recommandé) ou file d'attente pour certains ?
 2. Images hors ligne : affiches et logos seulement (recommandé) ?
-3. Notifications dans l'application (session 8) : au lancement ou plus tard ?
+3. Notifications dans l'application (session 8) : obligatoires depuis le 19/12/2026 (bulles de discussion, session 8 bis) ; au lancement ou plus tard ?
 4. Source des notes de puces : quel site, après vérification de ses règles d'utilisation ?
 5. Réglages conseillés : minimums officiels seuls, ou aussi retours volontaires de membres ?
 6. Clé de signature : ordinateur disponible (Windows ?) ; emplacement de la copie de secours (clé USB ou Drive personnel, pas le Drive DFMM).
@@ -78,3 +106,4 @@ Réponses : *(à remplir en session 1)*
 | N° | Date | PR | Résultat |
 |---|---|---|---|
 | 0 | 18/12/2026 | (cette fiche) | Plan validé, aucun code. |
+| 0 bis | 19/12/2026 | (cette PR) | Exigences officielles relevées (section 2 bis) ; l'élément « capture officielle » de la session 10 est fait. |

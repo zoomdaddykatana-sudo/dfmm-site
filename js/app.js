@@ -836,7 +836,7 @@ async function seConnecter(e) {
 ACTIONS['mdp-oublie'] = () => {
   modal('Mot de passe oublié', '<p>Tape l’adresse e-mail de ton compte : tu vas recevoir un lien pour choisir un nouveau mot de passe (usage unique, valable 1 heure).</p>'
     + '<label class="lab" for="mo-email">E-mail</label><input type="email" id="mo-email" autocomplete="username" autocapitalize="none" spellcheck="false" value="' + esc(v('c-email') || lireLS(EMAIL_CLE) || '') + '">'
-    + '<p class="small mute">Une seule demande par jour. Regarde aussi dans les spams. Pas d’e-mail ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + '.</p><div id="mo-err" class="err" role="alert"></div>', [
+    + '<p class="small mute"><b>Pensez à vérifier vos spams dans Gmail.</b> Une seule demande par jour. Pas d’e-mail ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + '.</p><div id="mo-err" class="err" role="alert"></div>', [
     { label: 'Annuler', cls: 'ghost' },
     { label: 'Recevoir le lien', onClick: async el => {
       const email = v('mo-email').toLowerCase(), err = $('#mo-err');
@@ -846,7 +846,7 @@ ACTIONS['mdp-oublie'] = () => {
       const { data, error } = await SB.functions.invoke('mdp-oublie', { body: { email } });
       el.disabled = false;
       if (error || !data || !data.ok) { err.textContent = await erreurFonction(data, error, 'L’e-mail n’a pas pu partir. Réessaie plus tard, ou écris à l’administration sur Messenger.'); return false; }
-      modal('E-mail envoyé', '<p>Si un compte existe avec l’adresse <b>' + esc(email) + '</b>, un e-mail vient de partir avec le bouton « Choisir un nouveau mot de passe ».</p><p class="small mute">Regarde aussi dans les spams. Une seule demande par jour : si rien n’arrive, ' + lienPageDfmm('écris à l’administration sur Messenger') + '.</p>', [{ label: 'Fermer' }]);
+      modal('E-mail envoyé', '<p>Si un compte existe avec l’adresse <b>' + esc(email) + '</b>, un e-mail vient de partir avec le bouton « Choisir un nouveau mot de passe ».</p><p class="small mute"><b>Pensez à vérifier vos spams dans Gmail.</b> Une seule demande par jour : si rien n’arrive, ' + lienPageDfmm('écris à l’administration sur Messenger') + '.</p>', [{ label: 'Fermer' }]);
       return false;
     } }
   ]);
@@ -1139,10 +1139,10 @@ async function afficherCodeEmail(erreur) {
   if (e.confirme_le) { z.innerHTML = note('✓ Ton adresse e-mail est confirmée (' + dateLoc(e.confirme_le) + ').'); return; }
   const enCours = e.code_envoye && !e.expire && e.essais_restants > 0;
   z.innerHTML = '<div class="panel" style="margin:12px 0"><h3>Confirme ton adresse e-mail</h3>'
-    + '<p>' + (enCours ? 'Un e-mail t’a été envoyé (regarde aussi dans les spams et « Promotions »). Appuie sur le bouton « Confirmer mon adresse » de l’e-mail, ou tape ici le code à 6 chiffres qu’il contient :'
+    + '<p>' + (enCours ? 'Un e-mail t’a été envoyé. <b>Pensez à vérifier vos spams dans Gmail.</b> (regarde aussi « Promotions »). Appuie sur le bouton « Confirmer mon adresse » de l’e-mail, ou tape ici le code à 6 chiffres qu’il contient :'
       : e.code_envoye && e.expire ? 'Ton code a expiré : demande un nouveau code.'
       : e.code_envoye ? 'Trop d’essais avec ce code : demande un nouveau code.'
-      : 'Demande ton code : il arrive par e-mail.') + '</p>'
+      : 'Demande ton code : il arrive par e-mail. <b>Pensez à vérifier vos spams dans Gmail.</b>') + '</p>'
     + (enCours ? '<label class="lab" for="cm-code-email-v">Code reçu par e-mail</label><input id="cm-code-email-v" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" style="max-width:10em;letter-spacing:.12em">' : '')
     + '<p class="err" id="cm-code-email-err">' + esc(erreur || '') + '</p>'
     + '<div class="row-btns">' + (enCours ? '<button class="btn" type="button" data-act="moi-code-email">Confirmer</button>' : '')
@@ -1175,7 +1175,7 @@ async function soumettreInscription(e) {
     oublierBrouillon('inscription');
     $('#ins-zone').innerHTML = note('Inscription envoyée. L’administration vérifie chaque inscription à la main' + (delaiTraitement() ? ' : comptez ' + delaiTraitement() + ' après l’envoi de votre code Messenger' : '') + '. Vous pouvez déjà vous connecter avec votre e-mail et votre mot de passe pour suivre son état.')
       + (data.code_messenger ? blocCodeMessenger(data.code_messenger) : '')
-      + (data.code_email === 'envoye' ? note('Un e-mail de confirmation a été envoyé à votre adresse (regardez aussi dans les spams). Appuyez sur son bouton « Confirmer mon adresse ».')
+      + (data.code_email === 'envoye' ? note('Un e-mail de confirmation a été envoyé à votre adresse. Appuyez sur son bouton « Confirmer mon adresse ». <b>Pensez à vérifier vos spams dans Gmail.</b>')
         : data.code_email === 'echec' || data.code_email === 'limite' ? note('Le code de confirmation par e-mail n’a pas pu partir : vous pourrez le redemander dans « Mon compte ».', 'a') : '')
       + (data.ecart_pseudo ? note('Le pseudo lu sur votre profil de jeu est « ' + esc(data.pseudo_retenu) + ' » : c’est celui-ci qui est enregistré. L’administration va vérifier.', 'a') : '')
       + '<a class="btn" href="#compte">Me connecter</a>';
@@ -1842,7 +1842,7 @@ ACTIONS['moi-code-email-renvoi'] = async (el) => {
   if (el) el.disabled = true;
   const { data, error } = await SB.functions.invoke('code-email', { body: {} });
   if (error || !data || !data.ok) { afficherCodeEmail(await erreurFonction(data, error, 'L’e-mail n’a pas pu partir. Réessaie dans quelques minutes.')); return; }
-  toast(data.deja ? 'Ton adresse e-mail est déjà confirmée.' : 'E-mail envoyé : regarde ta boîte (et les spams), puis appuie sur « Confirmer mon adresse ».');
+  toast(data.deja ? 'Ton adresse e-mail est déjà confirmée.' : 'E-mail envoyé : appuie sur « Confirmer mon adresse ». Pensez à vérifier vos spams dans Gmail.');
   afficherCodeEmail();
 };
 ACTIONS['dem-effacer'] = b => effacerDemande(b);
@@ -1862,13 +1862,36 @@ async function chargerInscriptions() {
   if (!$('#ins-liste')) return;
   if (a.error || b.error) { z.innerHTML = note('Lecture impossible : ' + esc((a.error || b.error).message), 'r'); return; }
   INS = { cands: a.data || [], anciens: b.data || [] };
-  z.innerHTML = (INS.anciens.length ? '' : note('Aucun ancien matricule disponible : si vous attendez des réinscriptions (DFMM-1 à DFMM-25), importez d’abord la liste dans Supabase.', 'a')) + (INS.cands.length ? INS.cands.map(carteInscription).join('') : note('Aucune candidature à traiter.'));
-  for (const c of INS.cands) {
-    const chemin = (un(c.membres_prives) || {}).capture_profil; if (!chemin) continue;
-    const { data } = await SB.storage.from('profils').createSignedUrl(chemin, 600);
-    const img = $('#cap-' + c.id);
-    if (img && data && data.signedUrl) { img.src = data.signedUrl; img.parentElement.href = data.signedUrl; img.parentElement.hidden = false; }
+  // Un dossier replié par candidature : le détail s’ouvre au clic (demande de Katana du 19/12/2026).
+  const groupe = (titre, aide, l) => l.length ? '<h2 class="ins-groupe">' + titre + ' <span class="mute small">(' + l.length + ')</span></h2><p class="mute small">' + aide + '</p>' + l.map(carteInscription).join('') : '';
+  const aTraiter = INS.cands.filter(c => c.statut !== 'precisions'), enAttente = INS.cands.filter(c => c.statut === 'precisions');
+  z.innerHTML = (INS.anciens.length ? '' : note('Aucun ancien matricule disponible : si vous attendez des réinscriptions (DFMM-1 à DFMM-25), importez d’abord la liste dans Supabase.', 'a'))
+    + (INS.cands.length ? groupe('À traiter', 'Touchez un dossier pour voir le détail et décider.', aTraiter) + groupe('Précisions demandées', 'En attente d’une réponse du joueur.', enAttente) : note('Aucune candidature à traiter.'));
+  if (!z.dataset.ecoute) {
+    z.dataset.ecoute = '1';
+    z.addEventListener('toggle', e => {
+      const d = e.target; if (!d.matches || !d.matches('details.ins-dossier')) return;
+      if (d.open) { INS_OUVERTS.add(d.dataset.id); chargerCaptureInscription(d.dataset.id); } else INS_OUVERTS.delete(d.dataset.id);
+    }, true);
   }
+  for (const c of INS.cands) if (INS_OUVERTS.has(String(c.id))) chargerCaptureInscription(c.id);
+}
+const INS_OUVERTS = new Set();   // dossiers laissés ouverts (gardés après « Revérifier »)
+// Capture du profil : lien signé demandé seulement quand le dossier est ouvert.
+async function chargerCaptureInscription(id) {
+  const img = $('#cap-' + id); if (!img || img.dataset.charge) return;
+  const c = INS.cands.find(x => String(x.id) === String(id)), chemin = c && (un(c.membres_prives) || {}).capture_profil; if (!chemin) return;
+  img.dataset.charge = '1';
+  const { data } = await SB.storage.from('profils').createSignedUrl(chemin, 600);
+  if (data && data.signedUrl) { img.src = data.signedUrl; img.parentElement.href = data.signedUrl; img.parentElement.hidden = false; } else delete img.dataset.charge;
+}
+// Pastilles du dossier replié : ce qui est déjà confirmé ou manque encore.
+function resumeInscription(c) {
+  const p = un(c.membres_prives) || {}, vs = (p.verifications || {}).volsever, pas = [];
+  pas.push(vs && vs.resultat === 'trouve' ? (vs.pseudo_officiel === vs.pseudo_declare ? badge('UID confirmé', 'g') : badge('Pseudo différent', 'a')) : badge(vs && vs.resultat === 'introuvable' ? 'UID inexistant' : 'UID non vérifié', 'r'));
+  if (p.email_confirme_le) pas.push(badge('E-mail confirmé', 'g')); else if (PARAM.code_email_actif === true) pas.push(badge('E-mail non confirmé', 'a'));
+  if (p.code_messenger) pas.push('<span class="mute small">Code ' + esc(p.code_messenger) + '</span>');
+  return pas.join(' ');
 }
 const un = x => Array.isArray(x) ? x[0] : x;   // ligne liée unique (membres_prives)
 // Résultats des vérifications automatiques (migration 0014), pour Administration > Inscriptions.
@@ -1907,7 +1930,7 @@ function carteInscription(c) {
   const sugg = INS.anciens.filter(x => x.nom_gamer && L.normPseudo(x.nom_gamer) === L.normPseudo(c.nom_gamer));
   const autres = INS.anciens.filter(x => sugg.indexOf(x) < 0);
   const opt = x => '<option value="' + x.matricule + '">DFMM-' + x.matricule + ' · ' + esc(x.nom_gamer || '') + ' · approuvé le ' + fDc(x.date_approbation) + '</option>';
-  return '<article class="card-l ins-dossier"><header class="t"><h2>' + esc(c.nom_gamer) + '</h2>' + badgeStatut(STATUTS_MB[c.statut]) + '</header>'
+  return '<details class="card-l ins-dossier" data-id="' + id + '"' + (INS_OUVERTS.has(String(id)) ? ' open' : '') + '><summary class="t"><span class="ins-titre"><b>' + esc(c.nom_gamer) + '</b><span class="mute small">Reçue le ' + fDT(L.versLocal(c.cree_le)) + '</span></span><span class="ins-pastilles">' + badgeStatut(STATUTS_MB[c.statut]) + ' ' + resumeInscription(c) + '</span></summary>'
     + (c.statut === 'precisions' ? note('Précisions demandées : ' + esc((c.decision || {}).motif || ''), 'a') : '')
     + '<div class="ins-colonnes"><section><h3>Profil du candidat</h3>'
     + '<dl class="kv">' + kv.map(([k, x]) => '<dt>' + k + '</dt><dd>' + x + '</dd>').join('') + '</dl>'
@@ -1921,7 +1944,7 @@ function carteInscription(c) {
     + '<label class="lab" for="ma-' + id + '">Matricule (si vous approuvez)</label><select id="ma-' + id + '" aria-describedby="aide-ma-' + id + '"><option value="">Nouveau matricule</option>' + (sugg.length ? '<optgroup label="Même nom de gamer">' + sugg.map(opt).join('') + '</optgroup>' : '') + (autres.length ? '<optgroup label="Autres anciens matricules">' + autres.map(opt).join('') + '</optgroup>' : '') + '</select>'
     + '<div class="small mute" id="aide-ma-' + id + '">Pour un nouveau matricule, le site attribue le numéro suivant à partir de DFMM-26.</div>'
     + '<label class="lab" for="mo-' + id + '">Motif ou commentaire (obligatoire pour refuser ou demander des précisions)</label><textarea id="mo-' + id + '" rows="2"></textarea><div id="er-' + id + '" class="err" role="alert"></div>'
-    + '<div class="row-btns"><button class="btn" type="button" data-act="ins-decider" data-id="' + id + '">Enregistrer la décision</button></div></section></article>';
+    + '<div class="row-btns"><button class="btn" type="button" data-act="ins-decider" data-id="' + id + '">Enregistrer la décision</button></div></section></details>';
 }
 function messageInscription(c, dec, motif, mat) {
   const nom = c ? c.nom_gamer : '', cpt = c && (c.comptes_jeu || [])[0];
@@ -1978,7 +2001,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux'];
+const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux'];
 TAB.sauvegarde = {
   shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
     + '<div id="sv-derniere" role="status"></div>'
@@ -4309,7 +4332,9 @@ const SUJETS_TEL = [
   ['resultats', 'Résultats', 'Mes matchs validés et les classements publiés'],
   ['annonces', 'Annonces', 'Actualités de l’administration'],
   ['agenda', 'Agenda', 'Nouveaux événements et rappel 30 min avant mes rendez-vous'],
-  ['discussions', 'Discussions réservées', 'Messages non lus de mes groupes, au plus une alerte toutes les 15 min']
+  ['discussions', 'Discussions réservées', 'Messages non lus de mes groupes, au plus une alerte toutes les 15 min'],
+  ['disc_general', 'Discussion Général DFMM', 'Messages non lus de toute la communauté, au plus une alerte toutes les 15 min'],
+  ['disc_league', 'Discussion LEAGUE UV', 'Messages non lus des joueurs de la LEAGUE UV, au plus une alerte toutes les 15 min']
 ];
 function choixTel(sujets, actif) {
   return '<fieldset class="rap-choix"><legend>En plus des rappels de match</legend>' +
@@ -6109,11 +6134,63 @@ function diMsg(x) {
     + '<div class="di-qui">' + imageProfil(x.photo_profil, 26) + '<div class="di-auteur"><strong>' + esc(x.moi ? 'Toi' : x.nom) + '</strong>' + (x.katana ? ' ' + eqTag('L’administration') : '')
     + '<time>' + esc(diHeure(x.le)) + '</time></div><div class="di-actions">'
     + (DI.fil.ecrire ? diBouton('repondre', 'Répondre', 'M10 5 3 12l7 7v-4q7 0 11 5-1-11-11-11z') : '')
+    + (DI.fil.ecrire ? diBouton('reagir', 'Réagir', 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 14q4 6 8 0M9 9h.1m5.9 0h.1', ' aria-expanded="false"') : '')
     + diBouton('copier', 'Copier', 'M9 9h12v12H9z M15 6V3H3v12h3')
     + (x.supprimer ? diBouton('supprimer', 'Supprimer', 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7', ' data-id="' + x.id + '"' + (x.moi ? '' : ' data-autre="1"')) : '') + '</div></div>'
     + (ref ? '<button type="button" class="di-citation" data-act="di-original" title="Voir le message d’origine" data-ref="' + ref + '">' + diCitation(ref) + '</button>' : '')
-    + '<p>' + esc(texte) + '</p></div>';
+    + '<p>' + esc(texte) + '</p>' + diReacs(x) + '</div>';
 }
+// Réactions (migration 0059, demande de Katana du 20/12/2026) : une par membre et par message,
+// en bas à droite du message avec leur nombre ; toucher la sienne l'enlève.
+const DI_REACS = [['rire', '🤣', 'Fou rire'], ['salut', '🫡', 'Salut'], ['colere', '😡', 'En colère'], ['feu', '🔥', 'Feu'],
+  ['biere', '🍻', 'Santé'], ['coeur', '♥️', 'Cœur'], ['merci', '🙏', 'Merci']];
+function diReacs(x) {
+  const r = (x.reactions || []).filter(y => y.n > 0);
+  if (!r.length) return '';
+  return '<div class="di-reacs">' + r.map(y => {
+    const d = DI_REACS.find(z => z[0] === y.c); if (!d) return '';
+    const titre = d[2] + ' : ' + y.n + (y.moi ? ' (dont toi)' : '');
+    return '<button type="button" class="di-reac' + (y.moi ? ' moi' : '') + '" data-act="di-reac" data-c="' + d[0] + '" title="' + titre + '" aria-label="' + titre + '"'
+      + (DI.fil.ecrire ? '' : ' disabled') + '><span>' + d[1] + '</span>' + y.n + '</button>';
+  }).join('') + '</div>';
+}
+function diMajReacs(x) {
+  const el = document.querySelector('#di-fil .di-msg[data-mid="' + x.id + '"]'); if (!el) return;
+  const ancien = el.querySelector(':scope > .di-reacs'), h = diReacs(x);
+  if (ancien) ancien.remove();
+  if (h) el.insertAdjacentHTML('beforeend', h);
+}
+function diFermerReacs() {
+  document.querySelectorAll('#di-fil .di-choix').forEach(e => e.remove());
+  document.querySelectorAll('#di-fil [data-act="di-reagir"][aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+}
+async function diReagir(id, code) {
+  const x = DI.fil && DI.fil.messages.find(m => m.id === id);
+  if (!x || DI.reagit) return;
+  DI.reagit = true;
+  const { data, error } = await SB.rpc('discussions_reagir', { p_id: id, p_code: code });
+  DI.reagit = false;
+  if (error) { toast(erreurRpc(error), true); return; }
+  x.reactions = data || [];
+  diMajReacs(x);
+}
+ACTIONS['di-reagir'] = b => {
+  const ouvert = b.getAttribute('aria-expanded') === 'true';
+  diFermerReacs();
+  if (ouvert || !DI.fil.ecrire) return;
+  const msg = b.closest('.di-msg');
+  const mienne = ((DI.fil.messages.find(m => m.id === Number(msg.dataset.mid)) || {}).reactions || []).find(y => y.moi);
+  b.setAttribute('aria-expanded', 'true');
+  msg.querySelector('.di-qui').insertAdjacentHTML('afterend', '<div class="di-choix" role="group" aria-label="Choisir une réaction">'
+    + DI_REACS.map(d => '<button type="button" data-act="di-choisir" data-c="' + d[0] + '" title="' + d[2] + '" aria-label="' + d[2] + '"'
+      + (mienne && mienne.c === d[0] ? ' class="moi" aria-pressed="true"' : '') + '>' + d[1] + '</button>').join('') + '</div>');
+};
+ACTIONS['di-choisir'] = b => {
+  const id = Number(b.closest('.di-msg').dataset.mid);
+  diFermerReacs();
+  diReagir(id, b.dataset.c);
+};
+ACTIONS['di-reac'] = b => { if (DI.fil.ecrire) diReagir(Number(b.closest('.di-msg').dataset.mid), b.dataset.c); };
 ACTIONS['di-original'] = b => {
   const original = $('#di-fil [data-mid="' + b.dataset.ref + '"]');
   if (!original) { toast('Message supprimé ou non chargé.', true); return; }
@@ -6218,6 +6295,14 @@ async function diRelire() {
   const accesModifie = DI.fil.ecrire !== data.ecrire || DI.fil.ferme !== data.ferme;
   DI.fil.ecrire = data.ecrire; DI.fil.ferme = data.ferme;
   if (accesModifie && UI.vue === 'discussions' && UI.diSous === cle) rendreDiscFil($('#di-zone'), cle);
+  // Réactions des messages déjà affichés (les 200 derniers) : mises à jour si elles ont changé.
+  if (data.reactions && data.reactions_depuis != null && !accesModifie) {
+    for (const x of DI.fil.messages) {
+      if (x.id < data.reactions_depuis || x.id > DI.dernier) continue;
+      const r = data.reactions[x.id] || [];
+      if (JSON.stringify(r) !== JSON.stringify(x.reactions || [])) { x.reactions = r; diMajReacs(x); }
+    }
+  }
   const nv = (data.messages || []).filter(x => x.id > DI.dernier);
   if (!nv.length) return;
   const f = $('#di-fil'); if (!f) return;

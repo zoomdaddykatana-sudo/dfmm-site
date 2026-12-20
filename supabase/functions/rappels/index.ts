@@ -75,7 +75,8 @@ function destinataires(message, abonnements) {
 // Contenu affiché par le téléphone (lu par sw.js). Jamais de code ni de mot de passe de salle.
 function contenu(message) {
   const pages = new Map([['compte', 'compte-notifs'], ['resultats', 'compte'], ['classements', 'classements'],
-    ['annonces', 'accueil'], ['agenda', 'agenda'], ['rdv', 'agenda'], ['discussions', 'discussions']]);
+    ['annonces', 'accueil'], ['agenda', 'agenda'], ['rdv', 'agenda'], ['discussions', 'discussions'],
+    ['disc_general', 'discussions-general'], ['disc_league', 'discussions-league']]);
   const page = message.cible?.startsWith('tel:') && pages.get(message.tag);
   return JSON.stringify({ titre: message.titre, texte: message.texte, tag: message.tag || 'league-uv', url: './#' + (page || 'evenements') });
 }

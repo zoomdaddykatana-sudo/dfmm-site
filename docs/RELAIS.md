@@ -14,6 +14,16 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 19/12/2026, Claude Code, nouveau registre des tâches [A-FAIRE.md](A-FAIRE.md), noté (urgence × importance) et classé en P1, P2, P3. <br>
+**À savoir pour Codex** — Lis-le à chaque session et tiens-le à jour dans tes PR (consigne en tête du fichier, rappel dans `AGENTS.md` section 7). <br>
+**À faire** — Codex : priorité 5, en P2. <br>
+**Questions pour Katana** — Celles en statut « Attend Katana » dans le registre.
+
+**Fait** — 19/12/2026, Claude Code, exigences officielles du jeu relevées (image Facebook d'avril 2025), [fiche](appdroid-dfmm.md) section 2 bis. <br>
+**À savoir pour Codex** — Aucun écran touché. <br>
+**À faire** — Session 10 : saisir ces minimums dans Administration. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 18/12/2026, Claude Code, plan de l'application Android hors ligne (APK par le site, outil de compatibilité dans l'application seulement), [fiche de reprise](appdroid-dfmm.md). <br>
 **À savoir pour Codex** — Aucun code écrit ; lire la fiche avant toute session de ce projet, ses règles d'économie s'appliquent. <br>
 **À faire** — Session 1 : décisions de Katana et vérification de la règle Google. <br>

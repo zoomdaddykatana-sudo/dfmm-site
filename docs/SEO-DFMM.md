@@ -13,6 +13,15 @@ Objectif sur 90 jours à 0 € : aider les joueurs à trouver DFMM avec « Delta
 
 Contrôles du guide avant fusion — 130 tests réussis, 13 étapes du parcours Community réussies et aucun débordement à 320, 380 et 1 280 px.
 
+## Suivi des e-mails de Search Console
+
+| Date de l'e-mail | Message de Google | Ce que ça veut dire |
+| --- | --- | --- |
+| 17/12/2026 | « Get started using Search Console » | Propriété validée. |
+| 20/12/2026 | « Monitor the Google Search traffic » (type WNC-756200) | Depuis le **18/12/2026**, Google compte des **impressions** : des pages DFMM apparaissent déjà dans les résultats pour certaines recherches. Rapport Performances disponible ; relever J1 le 21/12/2026 environ (données avec 2 à 3 jours de retard). |
+
+Prochain e-mail attendu : rapport mensuel de performances (début janvier 2027) ou alerte d'erreur d'indexation. À chaque nouvel e-mail, ajouter une ligne ici.
+
 ## Reprise sur téléphone uniquement
 
 Katana n’a pas d’ordinateur. Donner une seule action à la fois, en français simple, avec le résultat attendu. Ne pas demander de connexion au navigateur cloud. Une connexion sur le téléphone ne donne pas accès à la session de Katana depuis Codex. Ne jamais demander de mot de passe ou de code.

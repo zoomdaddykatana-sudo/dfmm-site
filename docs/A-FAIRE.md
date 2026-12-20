@@ -1,0 +1,94 @@
+# À faire — DFMM Community
+
+Registre unique des tâches, problèmes, projets et envies de Katana. **Partagé par Claude Code et Codex** : le dépôt est notre seul lieu commun, puisque Codex ne lit pas le Drive. Il n'y a donc **pas de copie sur le Drive** : une seule liste, jamais deux versions qui se contredisent.
+
+Dernier classement : 19/12/2026, par Claude Code.
+
+## Consigne (Claude Code et Codex)
+
+1. **Lire ce fichier au début de chaque session**, après `CLAUDE.md` (ou `AGENTS.md`).
+2. **Ajouter tout de suite** chaque nouvelle tâche, chaque problème signalé par Katana ou un joueur, chaque idée ou envie, même lointaine : une ligne, avec sa note, à sa place dans le classement.
+3. **Noter et classer soi-même** avec la grille ci-dessous. Katana n'a rien à noter. Il peut changer une note, et sa note prime alors.
+4. **Tenir le fichier à jour dans la PR qui fait le travail** : statut « En cours » au démarrage, ligne déplacée dans « Fait récemment » à la fin, avec le numéro de PR.
+5. **Reclasser à chaque session** les lignes dont la date approche : une échéance proche augmente l'urgence.
+6. **Garder le fichier court** : une ligne par sujet. Le détail va dans la fiche du sujet (`docs/…`), dans la PR ou dans `docs/HISTORIQUE.md`. « Fait récemment » ne garde que 30 jours.
+7. **Aucune donnée personnelle** : ni UID, ni pseudo du jeu, ni nom réel, ni secret.
+8. Une tâche qui attend une réponse de Katana passe en statut « Attend Katana ». Ces questions lui sont posées **toutes ensemble**, en une seule fois.
+
+## Grille de notation
+
+| Critère | 3 | 2 | 1 |
+|---|---|---|---|
+| **U — Urgence** | à faire cette semaine, ou échéance à moins de 30 jours | ce mois-ci, ou échéance à moins de 90 jours | quand on aura le temps |
+| **I — Importance** | bloque les joueurs, la sécurité, les données ou la ligue | améliore nettement le site ou le travail de Katana | confort, envie, finition |
+
+**Score = U × I**, donc 1, 2, 3, 4, 6 ou 9.
+- **P1** (score 6 ou 9) : à faire en premier.
+- **P2** (score 3 ou 4) : ensuite.
+- **P3** (score 1 ou 2) : plus tard.
+
+À score égal : d'abord la date la plus proche, ensuite le plus petit **effort** (**S** = moins d'une session, **M** = une ou deux sessions, **L** = plusieurs sessions).
+
+**Qui** : CC = Claude Code · CX = Codex · K = Katana.
+
+**Statut** : À faire · En cours · Attend Katana · Bloqué (par quoi) · Récurrent.
+
+## P1 — à faire en premier
+
+| Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
+|---|---|---|---|---|---|---|---|
+| Lien du site ouvert dans Facebook Lite : alerte « site non sécurisé » sans bouton pour continuer (le site est bien en HTTPS) | 3 | 2 | 6 | S | K | Attend Katana | Essai dans Chrome, puis capture de l'alerte et modèle du téléphone |
+| Renouveler la connexion Facebook de Make (publications automatiques) | 2 | 3 | 6 | S | K | À faire | Avant le 28/01/2027 |
+| Préparer la fin de la saison Aurora (passage de saison, classements de fin) | 2 | 3 | 6 | M | CC | À faire | Le 21/01/2027 (date non confirmée) |
+| Surveiller la première vraie inscription avec le code par e-mail (code reçu, puis confirmé dans « Mon compte ») | 2 | 3 | 6 | S | CC | Récurrent | Limite Gmail : 100 e-mails par jour |
+| Classement provisoire tous les 14 jours (coupure le samedi à 16 h), avec le premier usage de « Vérifier les pseudos (volsever) » | 2 | 3 | 6 | S | CC + K | Récurrent | Prochaine coupure |
+| Sauvegarde hebdomadaire (Administration > Sauvegarde) : Supabase gratuit n'a pas de sauvegarde automatique | 2 | 3 | 6 | S | K | Récurrent | Chaque semaine |
+
+## P2 — ensuite
+
+| Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
+|---|---|---|---|---|---|---|---|
+| Brancher les quatre totaux publics de l'accueil (bloc masqué en attendant) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
+| Priorité 5 de Codex : prochains matchs sur téléphone et accès direct aux tâches urgentes du tableau de bord | 2 | 2 | 4 | M | CX | À faire | `RELAIS.md` |
+| Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
+| Guide PDF avant la prochaine saison | 2 | 2 | 4 | M | CC | À faire | Avant le 21/01/2027 |
+| Suivre le premier vrai match libre (lecture dans claude.ai, puis validation) | 1 | 3 | 3 | S | CC + K | À faire | Au premier match libre |
+| Essayer avec un vrai joueur l'effacement des données et le changement de pseudo | 1 | 3 | 3 | S | CC + K | À faire | Jamais essayés |
+| Rencontres en vrai : règle pour les mineurs | 1 | 3 | 3 | S | K | Attend Katana | Avant la première rencontre en vrai |
+| Application Android, session 1 : six choix à trancher | 1 | 3 | 3 | S | K + CC | Attend Katana | [Fiche](appdroid-dfmm.md), section 4 |
+| Priorité Facebook 3 : vérification automatique des codes d'inscription envoyés par Messenger | 1 | 3 | 3 | L | CC | À faire | Autorisations Meta à vérifier d'abord |
+
+## P3 — plus tard
+
+| Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
+|---|---|---|---|---|---|---|---|
+| Nom de domaine **dfmmcommunity.com** chez Cloudflare (environ 10,5 $ par an, carte Visa ou PayPal), puis déplacement du site | 1 | 2 | 2 | M | K + CC | Attend Katana | Reprise quand Katana le dira, pas pendant la fin de saison. [Fiche](PROPRIETE-DFMM.md) |
+| Logo du maki : accord écrit de son auteur s'il ne s'agit pas de Katana (avant tout dépôt de marque) | 1 | 2 | 2 | S | K | Attend Katana | [Fiche](PROPRIETE-DFMM.md) |
+| Déposer la marque « DFMM Community » et le logo à l'OMAPI (sans « Delta Force ») | 1 | 2 | 2 | M | K | Attend Katana | Frais à vérifier. [Fiche](PROPRIETE-DFMM.md) |
+| Association déclarée comme propriétaire juridique de DFMM Community | 1 | 2 | 2 | L | K | Attend Katana | [Fiche](PROPRIETE-DFMM.md) |
+| Search Console : confirmer les indexations et suivre les requêtes des guides (impressions comptées depuis le 18/12/2026, e-mail Google du 20/12) | 2 | 1 | 2 | S | K | En cours | `SEO-DFMM.md`, relevé J1 vers le 21/12/2026 |
+| Tester une page `e/<n°>.html` dans « Test des résultats enrichis » de Google | 2 | 1 | 2 | S | CC | À faire | Après le premier événement publié |
+| Application Android, sessions 2 à 14 | 1 | 2 | 2 | L | CC + CX | Bloqué (session 1) | [Fiche](appdroid-dfmm.md) |
+| Bulle de discussion comme Messenger | 1 | 2 | 2 | M | CC | Bloqué (application Android, session 8 bis) | [Fiche](bulle-discussion.md) |
+| Priorités Facebook 2, 4, 5, 6 et 7 (publication depuis l'administration, assistant Messenger, statistiques, réponses aux commentaires, connexion avec Facebook) | 1 | 2 | 2 | L | CC | À faire | Dans cet ordre ; autorisations Meta |
+| Rencontres en vrai : accompagnants | 1 | 2 | 2 | S | K | Attend Katana | |
+| Mesurer le forfait mobile d'un briefing de 30 minutes avec la carte | 1 | 2 | 2 | S | K | À faire | [Bilan](HISTORIQUE.md#bilan-briefing) |
+| Lecture complète des captures | 1 | 2 | 2 | M | CC | À faire | |
+| Alertes sur le téléphone de Katana | 1 | 2 | 2 | M | CC | À faire | |
+| Stockage Supabase : déplacer les captures avant que le quota de 1 Go soit plein (environ 9 Mo utilisés le 19/12/2026) | 1 | 2 | 2 | M | CC | À faire | Revérifier chaque mois |
+| Dépôt de preuve à l'OMDA (règlement, textes, logo) | 1 | 1 | 1 | S | K | À faire | [Fiche](PROPRIETE-DFMM.md) |
+| Retrouver les originaux des cinq visuels de l'accueil et les ranger dans le Drive | 1 | 1 | 1 | S | K | À faire | [Fiche](ACCUEIL-DFMM.md) |
+| Administration en cartes à l'intérieur des onglets | 1 | 1 | 1 | M | CX | Attend Katana | Seulement si Katana le veut |
+
+## Fait récemment (30 jours)
+
+| Date | Tâche | PR |
+|---|---|---|
+| 20/12/2026 | Sondage des disponibilités : question 3 (préavis) à choix multiple, avec réponse libre, migration 0060 | 265 |
+| 20/12/2026 | Réactions aux messages des discussions (🤣 🫡 😡 🔥 🍻 ♥️ 🙏), migration 0059 | 264 |
+| 19/12/2026 | Propriété du site : mention « © 2026 DFMM Community », page « Mentions légales », fichier `LICENSE` (tous droits réservés) | 261 |
+| 19/12/2026 | Mot de passe oublié : un envoi raté ne compte plus dans la limite (migration 0058) | — |
+| 19/12/2026 | Inscriptions à vérifier en dossiers repliés (détail au clic, « À traiter » puis « Précisions demandées ») | 260 |
+| 19/12/2026 | Notifications des discussions générales (migration 0057) | — |
+| 18/12/2026 | Mot de passe oublié en libre-service (migration 0056) | — |
+| 18/12/2026 | Sanctions regroupées par joueur dans Administration | 243 |

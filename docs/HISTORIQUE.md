@@ -606,6 +606,12 @@ Bascule manuelle juste après fusion dans Settings > Pages > Build and deploymen
 
 Le 18/12/2026, à la demande de Katana, les notifications reçues s’affichent en premier. Le bouton bleu « Réglage notifications » ouvre un onglet séparé dans la même rubrique. Les cases cochées sont vertes dans cet onglet et dans Événements.
 
+## 19/12/2026 — Notifications des discussions générales (migration 0057)
+
+Demande de Katana du 19/12/2026 (« code la notification pour les deux discussions »). Deux cases de plus dans Mon compte > Notifications > « Réglage notifications » (et dans Événements) : « Discussion Général DFMM » (`disc_general`) et « Discussion LEAGUE UV » (`disc_league`). Décochées par défaut : les choix déjà faits ne changent pas, choix par Claude Code (conseil donné, Katana n'a pas tranché). Une alerte au plus toutes les 15 minutes par groupe et par appareil, seulement pour les messages non lus des autres ; le texte du push donne le nom du groupe, jamais le texte d'un membre ; un toucher ouvre le groupe (`#discussions-general`, `#discussions-league`, fonction `rappels`). `sujets_telephone` accepte 7 sujets ; `rappels_dus` reçoit une branche de plus. Test 0057 réussi en local et dans le vrai projet (faux membres 9957001 et 9957002, nettoyage vérifié).
+
+La bulle de discussion « comme Messenger » attend l'application Android (`docs/bulle-discussion.md`, session 8 bis de `docs/appdroid-dfmm.md`).
+
 ## 18/12/2026 — Nouveaux horaires des matchs de l'administration (migration 0055)
 
 Décision de Katana du 18/12/2026 : matchs de l'administration le **mercredi à 20 h 30** et le **dimanche à 15 h 00**, dès maintenant. Le samedi 19/12/2026 (Ascension, un « Je participe ») a été retiré ; le dimanche 20/12/2026 prend la carte Ascension, puis la rotation continue (23/12 Lignes de tranchées, 27/12 Accident de train, 30/12 Faille).
@@ -642,6 +648,24 @@ Demande de Katana du 18/12/2026 : « option de remplacement de mdp par les utili
   par Claude Code ; appel réel avec une fausse adresse (`@test.invalid`) : réponse « ok », aucun e-mail ; la ligne de
   comptage de l'essai a été supprimée (0 ligne restante).
 
+## 19/12/2026 — Mot de passe oublié : panne du script Gmail et migration 0058
+
+- **Panne** : 2 demandes (8 h 04 et 9 h 01) sans e-mail. Le déploiement Web du script `outils/envoi-code-email.gs` tournait sur une version antérieure au type « mdp » (le script répondait `code`). Puis, à la suite d'une modification à 10 h 26, ses réglages sont passés à « User accessing the web app » et « Anyone with Google account » (erreur HTTP 401, qui bloquait aussi les codes de confirmation d'inscription). Katana a remis « Execute as : Me » et « Who has access : Anyone » (version 3) ; essai réel réussi à 10 h 40.
+- **Défaut corrigé** (migration 0058, test 10/10 en local et sur le vrai projet) : une demande dont l'e-mail n'avait pas pu partir comptait quand même dans `mdp_oubli_par_jour` ; le nouvel essai répondait alors « envoyé » sans rien envoyer. La fonction `mdp-oublie` appelle maintenant `liberer_mdp_oubli` (service_role seul), qui retire la demande la plus récente de cette adresse (15 dernières minutes) quand le script refuse ou que ses secrets manquent. Adresse inconnue : la demande reste comptée, pour ne jamais dire si un compte existe.
+- **À retenir** : après chaque modification du script, Deploy > Manage deployments > crayon > New version, sans toucher aux réglages d'accès.
+
+## 19/12/2026 — Propriété du site : DFMM Community
+
+- **Décision de Katana** : le propriétaire officiel du site, de ses contenus, du nom et du logo est « DFMM Community ».
+- **Fait** : mention « © 2026 DFMM Community — Tous droits réservés » en bas de l'accueil et des guides ; page `mentions-legales.html` (aussi dans `sitemap.xml` et le service worker) ; fichier `LICENSE` tous droits réservés, éléments tiers exclus.
+- **Analyse et suite** : [fiche](PROPRIETE-DFMM.md) (droit d'auteur automatique, code écrit par des IA, marque Delta Force de l'éditeur, nom de domaine, OMAPI, OMDA, association).
+
+## 20/12/2026 — Réactions aux messages des discussions (migration 0059)
+
+- **Demande de Katana** : sept réactions 🤣 🫡 😡 🔥 🍻 ♥️ 🙏 ; bouton (visage souriant) sur la ligne de « Répondre, Copier, Supprimer » ; réactions affichées à l'intérieur du message, en bas à droite, avec le nombre de membres pour chacune.
+- **Choix faits par Claude Code** (à changer si Katana le souhaite) : une seule réaction par membre et par message, comme Messenger (une autre la remplace, toucher la sienne l'enlève) ; seuls les nombres sont montrés, pas les noms ; réagir = mêmes droits qu'écrire (membre actif non suspendu, groupe ouvert) ; 30 réactions par minute au plus ; réaction supprimée avec son message ou la fiche de son auteur.
+- **Base** : table `discussions_reactions` (codes rire, salut, colere, feu, biere, coeur, merci ; emojis dans `js/app.js`, `DI_REACS`), fonction `discussions_reagir`, `discussions_lire` rend les réactions de chaque message et, à la relecture de 8 s, celles des 200 derniers messages (`reactions`, `reactions_depuis`). Table ajoutée à la sauvegarde. Migration exécutée le 20/12/2026, essai réel avec deux faux membres, nettoyage vérifié.
+- **Chapitre 13** : non modifié (textes validés mot pour mot par Katana) ; à compléter si Katana le veut (« réactions : gardées avec le message »).
 ## 20/12/2026 — Sondage des disponibilités : préavis à choix multiple (migration 0060)
 
 - Demande de Katana : la question 3 « Prévenu combien de temps avant ? » accepte plusieurs choix (avant : un seul), plus une réponse libre écrite par le membre (champ « Autre réponse », 100 caractères au plus, facultatif).

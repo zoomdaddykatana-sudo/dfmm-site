@@ -61,9 +61,15 @@ Deno.serve(async (req) => {
 
     const sb = createClient(url, cleServeur, { auth: { persistSession: false } });
     const ip = adresseClient((nom: string) => req.headers.get(nom));
+    const empAdr = await empreinte('mdp:' + adr);
     const { data: place, error: el } = await sb.rpc('reserver_mdp_oubli', {
-      p_empreinte: await empreinte('mdp:' + adr), p_empreinte_ip: ip ? await empreinte('ip:' + ip) : null,
+      p_empreinte: empAdr, p_empreinte_ip: ip ? await empreinte('ip:' + ip) : null,
     });
+    // Envoi raté (migration 0058) : la demande ne compte pas, le joueur peut réessayer.
+    const rendre = async () => {
+      const { error: er } = await sb.rpc('liberer_mdp_oubli', { p_empreinte: empAdr });
+      if (er) console.error('mdp-oublie : place non rendue', er.message);
+    };
     if (el) { console.error('mdp-oublie : réservation', el.message); return reponse({ erreur: MESSAGES.echec[0] }, 500); }
     // Déjà une demande pour cette adresse aujourd'hui : même réponse qu'un envoi (rien ne part).
     if (place === 'limite') return reponse({ ok: true });
@@ -77,6 +83,7 @@ Deno.serve(async (req) => {
     const adresse = Deno.env.get('GMAIL_SCRIPT_URL') ?? '', secret = Deno.env.get('GMAIL_SCRIPT_SECRET') ?? '';
     if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(adresse) || !secret) {
       console.error('mdp-oublie : secrets GMAIL_SCRIPT_URL ou GMAIL_SCRIPT_SECRET absents ou invalides');
+      await rendre();
       return reponse({ erreur: MESSAGES.echec[0] }, 502);
     }
     const ctrl = new AbortController();
@@ -93,7 +100,7 @@ Deno.serve(async (req) => {
     } catch (e) {
       console.error('mdp-oublie : envoi', e instanceof Error ? e.message : String(e));
     } finally { clearTimeout(minuteur); }
-    if (!envoye) return reponse({ erreur: MESSAGES.echec[0] }, 502);
+    if (!envoye) { await rendre(); return reponse({ erreur: MESSAGES.echec[0] }, 502); }
 
     // Trace dans le journal (sans l'adresse e-mail).
     await sb.from('journal').insert({ type: 'Compte', decision: 'Mot de passe oublié : lien envoyé par e-mail', objet: data?.user?.id ?? null, auteur: data?.user?.id ?? null });

@@ -359,8 +359,17 @@ input[type=radio]{accent-color:var(--green);width:18px;height:18px}
 /* Administration · Inscriptions */
 #ins-liste{container-type:inline-size}
 .ins-dossier.card-l{padding:0;margin-bottom:22px;border:1px solid var(--line2);border-radius:14px;overflow-wrap:anywhere}
-.ins-dossier .t{align-items:center;padding:14px;background:linear-gradient(110deg,var(--panel2),var(--panel));border-radius:14px 14px 0 0}
-.ins-dossier .t h2{margin:0;font-size:20px}
+.ins-dossier.card-l{margin-bottom:10px}
+.ins-dossier>summary.t{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:12px 14px;background:linear-gradient(110deg,var(--panel2),var(--panel));border-radius:14px;min-height:44px}
+.ins-dossier>summary::-webkit-details-marker{display:none}
+.ins-dossier>summary::after{content:'›';margin-left:auto;font-size:22px;line-height:1;transition:transform .2s}
+.ins-dossier[open]>summary{border-radius:14px 14px 0 0}
+.ins-dossier[open]>summary::after{transform:rotate(90deg)}
+.ins-dossier .ins-titre{display:flex;flex-direction:column;min-width:0}
+.ins-dossier .ins-titre b{font-size:18px}
+.ins-dossier .ins-pastilles{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ins-dossier>.note{margin:12px 14px}
+.ins-groupe{font-size:17px;margin:18px 0 2px}
 .ins-dossier section{padding:14px;border-top:1px solid var(--line)}
 .ins-dossier h3{border-left:3px solid var(--red);padding-left:9px;margin:0 0 12px;font-size:16px}
 .ins-dossier .kv{grid-template-columns:minmax(0,39%) minmax(0,1fr);gap:0 10px;font-size:14px;margin:0}
@@ -1115,6 +1124,16 @@ button.di-citation{display:block;width:100%;max-width:100%;text-align:left;font-
 .di-citation b{color:#75ebb0;margin-right:6px}
 #di-emojis{display:grid;grid-template-columns:repeat(auto-fit,minmax(42px,1fr));justify-items:center}
 #di-emojis button{font-size:22px;width:42px}
+/* Réactions (migration 0059) : choix sous l'en-tête du message, pastilles en bas à droite avec leur nombre */
+.di-choix{display:flex;flex-wrap:wrap;gap:2px;margin:2px 0 6px;padding:3px;border-radius:22px;background:#0006;border:1px solid var(--line2);width:max-content;max-width:100%}
+.di-choix button{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:none;font-size:22px;cursor:pointer;padding:0;transition:transform .12s}
+.di-choix button:is(:hover,:focus-visible){background:#ffffff18;transform:scale(1.15)}
+.di-choix button.moi{background:#ffffff26}
+.di-reacs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin:6px -4px 0 0}
+.di-reac{display:inline-flex;align-items:center;gap:3px;min-height:28px;padding:1px 8px 1px 5px;border-radius:14px;border:1px solid #ffffff22;background:#0005;color:#e4e7ec;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.di-reac span{font-size:16px;line-height:1}
+.di-reac.moi{border-color:#55e3ac;background:#1d3d30;color:#bff5dd}
+.di-reac:disabled{cursor:default}
 @media(min-width:700px){.di-msg{max-width:78%}.di-cherche{font-size:15px}}
 .eq-leg{font-size:12px;font-weight:700;padding:3px 8px;border:1px solid}
 .eq-man legend{padding:0 4px}
@@ -2755,7 +2774,8 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
   <div>Une Île. Une Passion. Une communauté</div>
   <div>Communauté indépendante, non affiliée à l’éditeur de Delta Force.</div>
   <div>Visuels officiels de Delta Force adaptés en fan art par DFMM Community. <a style="display:inline-block" href="https://www.playdeltaforce.com/">Site officiel de Delta Force</a></div>
-  <div class="foot-liens"><a href="#reglement">Règlement</a> · <a href="#processus">Processus</a> · <a href="#reglement" data-act="voir-donnees">Données personnelles</a></div>
+  <div class="foot-liens"><a href="#reglement">Règlement</a> · <a href="#processus">Processus</a> · <a href="#reglement" data-act="voir-donnees">Données personnelles</a> · <a href="mentions-legales.html">Mentions légales</a></div>
+  <div>© 2026 DFMM Community — Tous droits réservés.</div>
   <button class="btn sm ghost" type="button" id="inst-pied" data-act="inst-montrer" hidden>📲 Installer l’application sur ce téléphone</button>
 </footer>
 

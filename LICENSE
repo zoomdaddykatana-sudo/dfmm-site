@@ -1,0 +1,26 @@
+© 2026 DFMM Community — Tous droits réservés / All rights reserved.
+
+Le site DFMM Community (https://zoomdaddykatana-sudo.github.io/dfmm-site/)
+et ce dépôt appartiennent à DFMM Community : code, textes, règlement de la
+LEAGUE UV, mise en page, noms « DFMM Community » et « LEAGUE UV », logo du
+maki et visuels créés par DFMM Community.
+
+Aucune licence n'est accordée. Il est interdit de copier, modifier,
+republier, vendre ou réutiliser tout ou partie de ce contenu sans l'accord
+écrit de DFMM Community. La consultation du site et le partage de ses liens
+restent libres. Contact : page Facebook DFMM (Messenger),
+https://www.facebook.com/share/1HwLd6ddVX/
+
+Éléments qui n'appartiennent pas à DFMM Community et gardent leur propre
+licence :
+- js/vendor/ : bibliothèque Supabase (licence MIT, Supabase) ;
+- fonts/ : polices DM Sans et Barlow Condensed (SIL Open Font License 1.1) ;
+- cartes/tacforcehub/ : fonds et données de cartes de TacForce Hub
+  (https://tacforcehub.com/), utilisés avec leur accord, crédit visible ;
+- Delta Force, son nom, ses visuels et les captures du jeu : propriété de
+  leur éditeur. DFMM Community est une communauté indépendante, non affiliée
+  à l'éditeur de Delta Force.
+
+English: this repository is published for transparency only. No licence is
+granted; all rights are reserved by DFMM Community, except for the
+third-party components listed above.
