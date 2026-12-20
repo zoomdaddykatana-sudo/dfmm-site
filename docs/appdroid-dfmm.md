@@ -123,7 +123,8 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 0 | 18/12/2026 | (cette fiche) | Plan validé, aucun code. |
 | 0 bis | 19/12/2026 | (cette PR) | Exigences officielles relevées (section 2 bis) ; l'élément « capture officielle » de la session 10 est fait. |
 | 1 | 20/12/2026 | PR 270, 271 et suivante | Session terminée : sept choix tranchés (section 4), règle Google vérifiée, base DFMM HARDWARE DATABASE V1 retenue pour les notes des puces. Prochaine : session 2. |
-| 2 | 20/12/2026 | (cette PR) | APK d'essai construit par GitHub Actions (« APK d'essai », environ 19 Mo). Prochaine étape : essai de Katana (section 7), puis session 3. |
+| 2 | 20/12/2026 | PR 273 | APK d'essai construit par GitHub Actions (« APK d'essai », environ 19 Mo). Prochaine étape : essai de Katana (section 7), puis session 3. |
+| 3 | 20/12/2026 | (cette PR) | Copie locale des données publiques (réglages, classements, agenda) et bandeau « Hors connexion · informations du … » (section 8). Prochaine : session 4. |
 
 ## 7. APK d'essai (session 2, 20/12/2026)
 
@@ -153,4 +154,13 @@ Réponses de Katana (session 1, 20/12/2026) :
 **Retour de Katana du 20/12/2026** : APK installé sur son téléphone, tout semble marcher jusqu'à preuve du contraire (points non tous essayés). Deux corrections faites tout de suite :
 - **Plus de proposition d'installer le raccourci**, ni dans l'application ni sur le site (le petit bandeau de Chrome est aussi empêché). L'invitation à télécharger l'APK viendra à la **session 12**, une fois l'application finalisée.
 - **Onglets instantanés** : un onglet déjà ouvert (agenda, discussions et chaque discussion, équipe nationale, salle de briefing, Mon compte) s'affiche tout de suite avec sa dernière copie, puis se met à jour en arrière-plan ; « Chargement… » ne reste qu'à la première ouverture. Dans l'application, plus d'animation à l'ouverture d'un onglet. Vaut aussi pour le site. La session 3 (copie locale gardée hors ligne) prolongera ce travail.
+
+## 8. Copie locale des données publiques (session 3, 20/12/2026)
+
+- **Ce qui est gardé** sur l'appareil (localStorage, clés `dfmm-copie|parametres`, `dfmm-copie|classements`, `dfmm-copie|agenda`), à chaque lecture réussie : les réglages (textes du règlement compris), les classements publiés et la saison active (accueil, LEAGUE UV, Classements), l'agenda public et les matchs de l'équipe nationale. Le règlement et les pages sont déjà sur le téléphone (APK) ou dans le service worker (site).
+- **Rien de personnel** : l'agenda est gardé sans l'adresse exacte des rencontres, sans l'inscription ni l'équipe du membre, sans la liste des inscrits de Katana (`agendaSansPerso`, `js/app.js`). La copie reste après « Se déconnecter » : elle ne contient que du public.
+- **Sans connexion** (ou si Supabase ne répond pas) : la page affiche la copie et le bandeau « Hors connexion · informations du 20/12/2026 à 14 h 05 » (date de la plus ancienne copie affichée). Une lecture réussie retire le bandeau. Sans copie (premier lancement hors ligne), rien ne change : message d'erreur comme avant.
+- Au démarrage hors connexion, la lecture de la connexion du membre attend 4 secondes au plus (au lieu de 30 si elle a expiré).
+- **Pas encore** : « Événements », actualités, Mon compte, discussions (données du membre, avec le code de la salle) → session 5 ; mise à jour seule au retour d'Internet et message « Disponible quand vous serez connecté » sur les envois → session 4. Hors connexion, un membre voit l'agenda public, sans ses propres inscriptions.
+- Essai : `node tests/e2e/hors-ligne.e2e.js` (« faux-hors-ligne » imite l'absence d'Internet dans la fausse base).
 

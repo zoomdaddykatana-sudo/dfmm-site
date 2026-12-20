@@ -759,8 +759,14 @@ if (SB) SB.auth.onAuthStateChange((evt, session) => {
 async function chargerParametres() {
   if (!SB) return;
   const { data, error } = await SB.from('parametres').select('*').order('section').order('ordre');
-  if (error) { console.warn('Paramètres illisibles :', error.message); return; }
-  PARAMS = data || [];
+  let lignes = data;
+  if (error) {
+    console.warn('Paramètres illisibles :', error.message);
+    const c = copieLire('parametres');
+    if (!c || PARAMS.length) { if (PARAMS.length) horsConnexion('parametres'); return; }
+    lignes = c.v; horsConnexion('parametres');
+  } else { copieGarder('parametres', data || []); connexionRetrouvee('parametres'); }
+  PARAMS = lignes || [];
   PARAMS.forEach(p => { PARAM[p.cle] = p.valeur; });
   afficherParamsTextes();
 }
@@ -779,6 +785,39 @@ function afficherParamsTextes() {
   majBoutonDon();
   const pct = Number(PARAM.seuil_membres_pct);
   if (PARAM.seuil_membres_pct !== undefined && !isNaN(pct)) document.querySelectorAll('[data-requis16]').forEach(e => { e.textContent = String(L.membresRequis(16, { seuil_membres_pct: pct })); });
+}
+/* ---------------- Copie locale des données publiques (application Android, session 3, 20/12/2026) ----------------
+   Chaque lecture réussie des réglages, des classements et de l'agenda est gardée sur l'appareil (localStorage).
+   Sans connexion (ou si Supabase ne répond pas), le site et l'application affichent cette copie,
+   avec le bandeau « Hors connexion · informations du … ». Même code pour les deux (docs/appdroid-dfmm.md, contrainte 1).
+   Rien de personnel n'est gardé ici : l'agenda est gardé sans l'adresse exacte des rencontres ni ce qui concerne
+   le membre connecté. Les données du membre (Mon compte, événements, discussions) viendront en session 5. */
+const COPIE_PREFIXE = 'dfmm-copie|';
+const HORS = {};   // parties affichées depuis la copie, faute de connexion : nom -> date de la copie (ms)
+function copieLire(nom) {
+  try { const o = JSON.parse(lireLS(COPIE_PREFIXE + nom) || 'null'); return o && o.t && o.v !== undefined ? o : null; } catch (e) { return null; }
+}
+function copieGarder(nom, v) { try { ecrireLS(COPIE_PREFIXE + nom, JSON.stringify({ t: Date.now(), v })); } catch (e) { /* trop gros ou stockage plein : sans conséquence */ } }
+function horsConnexion(nom) { const c = copieLire(nom); HORS[nom] = c ? c.t : Date.now(); rendreHorsConnexion(); }
+function connexionRetrouvee(nom) { if (!(nom in HORS)) return; delete HORS[nom]; rendreHorsConnexion(); }
+function texteDateCopie(ms) {
+  const p = {}; new Intl.DateTimeFormat('fr-FR', { timeZone: 'Indian/Antananarivo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)).forEach(x => { p[x.type] = x.value; });
+  return p.day + '/' + p.month + '/' + p.year + ' à\u00a0' + p.hour + '\u00a0h\u00a0' + p.minute;   // espaces insécables : « 10 h 00 » jamais coupé
+}
+// Bandeau : date de la plus ancienne copie affichée (le joueur sait jusqu'à quand les informations sont sûres).
+function rendreHorsConnexion() {
+  const b = $('#hors-ligne'); if (!b) return;
+  const t = Object.values(HORS);
+  b.hidden = !t.length;
+  b.textContent = t.length ? 'Hors connexion · informations du ' + texteDateCopie(Math.min(...t)) : '';
+  document.body.classList.toggle('hors-ligne', !!t.length);
+}
+// Agenda gardé sans rien de personnel : ni adresse exacte, ni inscription ou équipe du membre, ni liste des inscrits (Katana).
+function agendaSansPerso(a) {
+  if (!a) return a;
+  return Object.assign({}, a, { admin: false, peut_participer: false, evenements: (a.evenements || []).map(e => Object.assign({}, e, {
+    adresse: null, adresse_cachee: !!(e.adresse || e.adresse_cachee), moi_inscrit: false, mon_equipe: null, inscrits: null,
+    equipes: (e.equipes || []).map(q => Object.assign({}, q, { chef_moi: false })) })) });
 }
 function rendreBandeau() {
   const b = $('#banner');
@@ -2747,9 +2786,15 @@ async function chargerPublic() {
     SB.from('publications').select('*').order('publie_le', { ascending: false }),
     SB.from('saisons').select('*').eq('active', true)
   ]);
-  if (a.error || b.error) { console.warn('Classements illisibles :', (a.error || b.error).message); return; }
-  PUBS = (a.data || []).map(pubDepuisLigne);
-  const s = (b.data || [])[0] || null;
+  let pubs = a.data, saisons = b.data;
+  if (a.error || b.error) {
+    console.warn('Classements illisibles :', (a.error || b.error).message);
+    const c = copieLire('classements');
+    if (!c || PUBS.length) { if (PUBS.length) horsConnexion('classements'); return; }
+    pubs = c.v.pubs; saisons = c.v.saisons; horsConnexion('classements');
+  } else { copieGarder('classements', { pubs: pubs || [], saisons: saisons || [] }); connexionRetrouvee('classements'); }
+  PUBS = (pubs || []).map(pubDepuisLigne);
+  const s = (saisons || [])[0] || null;
   PUB = { saison: s ? saisonJS(s) : null, pub: (s && PUBS.find(p => String(p.saison_id) === String(s.id))) || PUBS[0] || null };
 }
 function nomMat(mat) { const m = CX && CX.membres[mat]; return (m && m.nom_gamer) || mat; }
@@ -4673,8 +4718,12 @@ async function demarrer() {
       const { error: eMdp } = LIEN_MDP ? await SB.auth.verifyOtp({ token_hash: LIEN_MDP, type: 'recovery' }) : { error: true };
       if (eMdp) RETOUR_LIEN.erreur = 'lien'; else RECUP = true;
     }
+    // Hors connexion, une connexion expirée ferait patienter la bibliothèque jusqu'à 30 secondes : 4 secondes au plus.
+    const session = navigator.onLine === false
+      ? Promise.race([SB.auth.getSession(), new Promise(ok => setTimeout(() => ok({ data: { session: null } }), 4000))])
+      : SB.auth.getSession();
     const [{ data }] = await Promise.all([
-      SB.auth.getSession(),
+      session,
       chargerParametres(),
       chargerPublic().catch(e => { console.warn('Classements illisibles :', e); })
     ]);
@@ -5579,8 +5628,18 @@ async function chargerAgenda() {
   if (!SB) { AG.err = 'Connexion à la base impossible pour le moment.'; AG.panne = true; return; }
   const vide = Promise.resolve({ data: null, error: null });
   const [a, b, c] = await Promise.all([SB.rpc('agenda_public'), SESSION ? SB.rpc('prochains_evenements') : vide, SB.rpc('equipe_publique')]);
-  if (a.error || !a.data) { AG.pub = null; AG.panne = true; AG.err = 'Lecture de l’agenda impossible' + (a.error ? ' : ' + erreurRpc(a.error) : '.'); return; }
+  if (a.error || !a.data) {
+    // Hors connexion : la copie déjà affichée reste ; sinon, celle gardée sur l'appareil (sans rien de personnel).
+    const k = copieLire('agenda');
+    if (AG.pub || k) {
+      if (!AG.pub) { AG.pub = k.v.pub; AG.eq = k.v.eq; AG.evt = null; }
+      AG.err = ''; AG.panne = false; horsConnexion('agenda'); return;
+    }
+    AG.pub = null; AG.panne = true; AG.err = 'Lecture de l’agenda impossible' + (a.error ? ' : ' + erreurRpc(a.error) : '.'); return;
+  }
   AG.pub = a.data; AG.evt = b.error ? null : b.data; AG.eq = c.error ? null : c.data; AG.err = ''; AG.panne = false;
+  copieGarder('agenda', { pub: agendaSansPerso(a.data), eq: c.error || !c.data ? null : { maintenant: c.data.maintenant, matchs: c.data.matchs || [] } });
+  connexionRetrouvee('agenda');
   if (AG.evt) EVT = AG.evt;
 }
 function agRecharger() { AG.pub = null; AG.prom = null; rendreAgenda(); }
@@ -5658,7 +5717,7 @@ function agVueListe(f) {
   if (f === 'tout' || f === 'ligue') {
     if (!SESSION) {
       h += note('LEAGUE UV : matchs ' + esc(calendrierTxt()) + '. Les dates exactes, les cartes et les matchs libres sont visibles une fois connecté. <a href="#compte">Se connecter</a>');
-    } else if (!AG.evt) h += note('Les matchs de la LEAGUE UV s’affichent ici une fois ton inscription approuvée.');
+    } else if (!AG.evt) h += note('agenda' in HORS ? 'Les matchs de la LEAGUE UV s’affichent ici une fois connecté à Internet.' : 'Les matchs de la LEAGUE UV s’affichent ici une fois ton inscription approuvée.');
   }
   h += '<div class="eq-col">' + (av.length ? agParJour(av) : '<p class="mute">' + (f === 'extraction' ? 'Aucun rendez-vous Extraction annoncé pour le moment.' : f === 'detonation' ? 'Aucune soirée ni tournoi Détonation annoncé pour le moment.' : f === 'rencontre' ? 'Aucune rencontre annoncée pour le moment.' : f === 'equipe' ? 'Aucun match de l’équipe nationale prévu pour le moment.' : 'Aucun événement annoncé pour le moment.') + '</p>') + '</div>';
   if (passes.length) h += '<details class="ag-passes"><summary>Ces 7 derniers jours · ' + passes.length + '</summary><div class="eq-col">' + agParJour(passes) + '</div></details>';

@@ -687,6 +687,7 @@ input[type=radio]{accent-color:var(--green);width:18px;height:18px}
 /* Lot socle : connexion et version de test */
 input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px solid var(--control);padding:9px 11px;font-size:16px;border-radius:0;color:var(--ink)}
 .banner.test{border-color:var(--red);background:var(--redbg);color:var(--ink)}
+.banner.hors{border-left:3px solid var(--red);color:var(--ink);font-size:13px;padding:8px 12px}
 .nav a .cpt{display:inline-block;min-width:18px;margin-left:5px;padding:0 5px;background:var(--red);color:var(--bg);font-size:12px;text-align:center;border-radius:9px}
 .notif-nouv{border-left:3px solid var(--red);padding-left:8px}
 /* Sondage permanent des disponibilités (migration 0032) : grille 7 jours x 5 créneaux, téléphone d'abord. */
@@ -1982,6 +1983,7 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
   </div>
 </header>
 <div id="banner" class="banner" hidden></div>
+<div id="hors-ligne" class="banner hors" role="status" hidden></div>
 
 <main id="main">
 
