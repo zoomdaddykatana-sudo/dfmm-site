@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 20/12/2026, Claude Code, application Android session 10 : tables de l'outil « Mon téléphone » (migration 0065 : `tel_puces`, `tel_sources`, `tel_exigences`, `tel_reglages`) et onglet Administration > Système > Téléphones (`TAB.telephones`), [fiche](appdroid-dfmm.md) section 16. <br>
+**À savoir pour Codex** — Onglet en cartes `.card-l` dans des sections `.adm-params` (`#tel-ex`, `#tel-rg`, `#tel-pu`) : mise en forme libre ; garder les `data-act` `tel-…`. <br>
+**À faire** — Katana : valeurs copiées de « Mon téléphone » (section 15) et captures des options graphiques du jeu ; ensuite session 11 (note et conseils). <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 20/12/2026, Claude Code, application Android session 9 : lecture du téléphone (module natif `DfmmTelephone`, `app-android/natif/TelephonePlugin.java` et `MainActivity.java`) et écran brut « Mon téléphone » (`#telephone`, application seulement), [fiche](appdroid-dfmm.md) section 15. <br>
 **À savoir pour Codex** — Nouvel écran `[data-view="telephone"]` (`#tel-zone`, classes `tel-grp`, `tel-liste`) : mise en forme libre, mais il ne doit jamais apparaître sur le site (garde dans `router`). L'écran final de l'outil viendra en session 11. <br>
 **À faire** — Katana : comparaison avec CPU-X sur 3 téléphones (fiche, section 15) ; ensuite session 10 (tables dans Administration). <br>

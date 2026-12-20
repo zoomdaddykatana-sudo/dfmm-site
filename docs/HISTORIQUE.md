@@ -702,3 +702,8 @@ Retour de Katana après l'installation de l'APK d'essai : « on est déjà dans 
 - **APK** : classe `apk` sur `body` (`DANS_APK`) : pas d'animation `entree` à l'ouverture d'un onglet.
 - Tests : node 137/137 ; écrans lot3a (étape d'installation remplacée par « plus jamais proposé »), discussions (nouvelle étape « Onglets instantanés », qui échoue avec l'ancien code), agenda, équipe, connexion, briefing, community, mise-à-jour, disponibilités, code-email, administration, recherche, statistiques : tous réussis. `sw.js` : `VERSION` = `dfmm-onglets-instantanes-1`.
 
+### Application Android, session 10 : tables de l'outil des téléphones (migration 0065, 20/12/2026)
+
+- Tables `tel_puces` (309), `tel_sources` (47), `tel_exigences` (13 dont 11 retenues), `tel_reglages` (12), reprises de la base DFMM HARDWARE DATABASE V1 (Drive de Katana) et de l'image officielle du lancement ; lecture publique, écriture par Katana seul ; onglet Administration > Système > Téléphones. Détail : `docs/appdroid-dfmm.md`, section 16.
+- Point ouvert : code `MT6768` (Helio P65 dans la base V1, Helio G85 et voisins dans la pratique), à trancher avec les relevés de Katana.
+

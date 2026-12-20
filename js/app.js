@@ -398,8 +398,8 @@ function effacerBrouillonUI(b) {
 }
 
 /* ---------------- Administration ---------------- */
-const TABS_ACTIFS = ['parametres', 'inscriptions', 'demandes', 'membres', 'disponibilites', 'calendrier', 'creneaux', 'matchs', 'classements', 'lots', 'cagnotte', 'messages', 'actualites', 'litiges', 'sanctions', 'saison', 'cartes', 'acces', 'sauvegarde', 'journal', 'statistiques'];
-const TABS = [['parametres', 'Paramètres'], ['acces', 'Accès des joueurs'], ['inscriptions', 'Inscriptions'], ['demandes', 'Demandes'], ['membres', 'Membres'], ['disponibilites', 'Disponibilités'], ['calendrier', 'Calendrier'], ['creneaux', 'Créneaux'], ['matchs', 'Matchs'], ['classements', 'Classements'], ['lots', 'Titres et lots'], ['cagnotte', 'Cagnotte'], ['statistiques', 'Statistiques'], ['journal', 'Journal'], ['messages', 'Messages'], ['actualites', 'Actualités'], ['litiges', 'Litiges'], ['sanctions', 'Sanctions'], ['saison', 'Saison'], ['cartes', 'Cartes disponibles'], ['sauvegarde', 'Sauvegarde']];
+const TABS_ACTIFS = ['parametres', 'inscriptions', 'demandes', 'membres', 'disponibilites', 'calendrier', 'creneaux', 'matchs', 'classements', 'lots', 'cagnotte', 'messages', 'actualites', 'litiges', 'sanctions', 'saison', 'cartes', 'acces', 'sauvegarde', 'journal', 'statistiques', 'telephones'];
+const TABS = [['parametres', 'Paramètres'], ['acces', 'Accès des joueurs'], ['inscriptions', 'Inscriptions'], ['demandes', 'Demandes'], ['membres', 'Membres'], ['disponibilites', 'Disponibilités'], ['calendrier', 'Calendrier'], ['creneaux', 'Créneaux'], ['matchs', 'Matchs'], ['classements', 'Classements'], ['lots', 'Titres et lots'], ['cagnotte', 'Cagnotte'], ['statistiques', 'Statistiques'], ['journal', 'Journal'], ['messages', 'Messages'], ['actualites', 'Actualités'], ['litiges', 'Litiges'], ['sanctions', 'Sanctions'], ['saison', 'Saison'], ['cartes', 'Cartes disponibles'], ['telephones', 'Téléphones'], ['sauvegarde', 'Sauvegarde']];
 function compteurTab(k) {
   if (k === 'inscriptions') return ADM.nbInsc;
   if (k === 'sauvegarde') return ADM.sauvegardeEnRetard ? 1 : 0;
@@ -515,6 +515,7 @@ const SYN_TAB = {
   saison: 'saison aurora dates fin debut',
   parametres: 'reglages reglage options configuration',
   cartes: 'carte cartes indisponible bug jouable craque ascension faille',
+  telephones: 'telephone telephones portable puce puces processeur soc snapdragon helio dimensity mediatek exigences minimum recommande reglages graphiques application apk compatibilite note',
   sauvegarde: 'backup drive telecharger json semaine',
   journal: 'historique qui a fait quoi'
 };
@@ -2175,7 +2176,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux'];
+const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
 TAB.sauvegarde = {
   shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
     + '<div id="sv-derniere" role="status"></div>'
@@ -5137,6 +5138,7 @@ const ICO_ADM = {
   disquette: '<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>',
   carte: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
   cle: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+  telephone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
   liste: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
   retour: '<path d="M15 5l-7 7 7 7"/>'
 };
@@ -5145,7 +5147,7 @@ const ADM_GRP = [
   { k: 'matchs', t: 'Matchs', ico: 'cible', tabs: ['calendrier', 'creneaux', 'matchs', 'litiges', 'sanctions'] },
   { k: 'resultats', t: 'Résultats', ico: 'radar', tabs: ['classements', 'statistiques', 'lots', 'cagnotte'] },
   { k: 'communication', t: 'Communication', ico: 'msg', tabs: ['messages', 'actualites'] },
-  { k: 'systeme', t: 'Système', ico: 'engrenage', tabs: ['saison', 'parametres', 'cartes', 'sauvegarde', 'journal'] }
+  { k: 'systeme', t: 'Système', ico: 'engrenage', tabs: ['saison', 'parametres', 'cartes', 'telephones', 'sauvegarde', 'journal'] }
 ];
 const ADM_TAB_INFO = {
   inscriptions: ['joueur', 'Dossiers à approuver, demander des précisions ou refuser'],
@@ -5167,6 +5169,7 @@ const ADM_TAB_INFO = {
   saison: ['calPlus', 'Nom, dates, fin officielle ou estimée'],
   parametres: ['engrenage', 'Tous les réglages de la ligue, par section'],
   cartes: ['carte', 'Cartes jouables (rotation et matchs libres)'],
+  telephones: ['telephone', 'Puces, exigences du jeu et réglages conseillés (application)'],
   sauvegarde: ['disquette', 'Chaque semaine, rangée dans le Drive DFMM'],
   journal: ['liste', 'Qui a fait quoi, et quand']
 };
@@ -5288,6 +5291,164 @@ TAB.cartes = {
     return '<div class="panel">' + ligneCartes(true) + '</div>';
   }
 };
+
+/* ----- Téléphones (application Android, session 10) : tables de l'outil « Mon téléphone », Katana seul -----
+   Puces (note sur 100 et sources), exigences du jeu par version, réglages conseillés (migration 0065).
+   Données reprises de la base DFMM HARDWARE DATABASE V1 ; notes = estimations. L'outil de l'application les lit (session 11). */
+const TELA = { puces: [], sources: {}, exigences: [], reglages: [], rech: '', charge: false };
+const TEL_TYPES = { android_version: 'Version d’Android', ram_physical: 'Mémoire vive (RAM physique)', storage_free: 'Stockage libre', soc_reference: 'Processeur de référence', min_sdk_apk: 'Android minimal de l’APK (API)', abi: 'Architecture (ABI)', frame_rate_max: 'Images par seconde au plus' };
+const TEL_NIVEAUX = { minimum: 'Minimum', recommended: 'Recommandé', technique: 'Technique', information: 'Information' };
+const TEL_STATUTS = { retenu: 'Retenu (lu par l’outil)', historique: 'Historique', a_verifier: 'À vérifier', non_retenu: 'Non retenu' };
+const TEL_PROFILS = { fluidite: 'Fluidité', equilibre: 'Équilibre', qualite: 'Qualité', economie: 'Économie' };
+const TEL_CATS = ['Très limité', 'Jouable', 'Confortable', 'Excellent', 'Données insuffisantes'];
+const TEL_UNITES = { GB: 'Go', version: '', api: '', abi: '', fps: 'images/s', puce: '' };
+TAB.telephones = {
+  shell: () => '<p class="mute small">Tables lues par l’outil « Mon téléphone » de l’application Android (rien sur le site). Les notes des puces sont des <b>estimations</b> calculées à partir des caractéristiques publiques (base DFMM HARDWARE DATABASE V1, méthode DFMM-SCORE-1.0-provisoire), pas des mesures.</p>'
+    + '<section class="adm-params"><h3>Exigences du jeu</h3><p class="mute small">À chaque mise à jour du jeu, passer l’ancienne valeur en « Historique » et ajouter la nouvelle avec sa source. Une seule valeur « Retenu » par élément et par niveau.</p><div class="row-btns" style="margin:0 0 10px"><button class="btn sm" type="button" data-act="tel-ex-ajouter">Ajouter une exigence</button></div><div id="tel-ex"><p class="mute attente" role="status"><span>Chargement…</span></p></div></section>'
+    + '<section class="adm-params"><h3>Réglages conseillés</h3><p class="mute small">D’après les minimums officiels seulement. Cocher « Confirmé » quand les noms des options sont vérifiés sur une capture du jeu.</p><div id="tel-rg"></div></section>'
+    + '<section class="adm-params"><h3>Puces (processeurs)</h3><label class="lab" for="tel-rech">Chercher une puce (nom, code Android, fabricant)</label><input type="search" id="tel-rech" placeholder="Helio G85, mt6768, Snapdragon 680…"><div id="tel-pu"></div></section>',
+  apres: () => { $('#tel-rech').addEventListener('input', () => { TELA.rech = v('tel-rech'); afficherPuces(); }); },
+  charger: () => chargerTelephones(),
+  body: () => ''
+};
+async function chargerTelephones() {
+  const z = $('#tel-ex'); if (!z) return;
+  const lire = (t, ordre) => SB.from(t).select('*').order(ordre);
+  const r = await Promise.all([lire('tel_puces', 'nom'), lire('tel_sources', 'id'), lire('tel_exigences', 'id'), lire('tel_reglages', 'id')]);
+  const err = r.find(x => x.error);
+  if (err) { z.innerHTML = note(/tel_/.test(err.error.message) ? 'Tables absentes : la migration 0065 n’a pas encore été exécutée dans Supabase.' : 'Lecture impossible : ' + esc(err.error.message), 'r'); return; }
+  TELA.puces = r[0].data || []; TELA.sources = {}; (r[1].data || []).forEach(s => { TELA.sources[s.id] = s; });
+  TELA.exigences = r[2].data || []; TELA.reglages = r[3].data || []; TELA.charge = true;
+  afficherExigences(); afficherReglagesTel(); afficherPuces();
+}
+// Source : identifiant du registre (lien et titre), lien direct ou simple texte.
+function telSource(s) {
+  if (!s) return '<span class="dim">source à indiquer</span>';
+  const x = TELA.sources[s];
+  if (x) return x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.titre) + '</a>' : esc(x.titre);
+  return /^https?:\/\//.test(s) ? '<a href="' + esc(s) + '" target="_blank" rel="noopener">' + esc(s) + '</a>' : esc(s);
+}
+function telValeur(e) {
+  if (e.valeur == null || e.valeur === '') return '—';
+  if (e.type === 'soc_reference') { const p = TELA.puces.find(x => x.id === e.valeur); return p ? esc(p.nom) + ' (note ' + (p.note_soc != null ? p.note_soc : '—') + ')' : esc(e.valeur); }
+  return esc(e.valeur) + (TEL_UNITES[e.unite] ? ' ' + TEL_UNITES[e.unite] : '');
+}
+function afficherExigences() {
+  const z = $('#tel-ex'); if (!z) return;
+  const rang = { retenu: 0, a_verifier: 1, historique: 2, non_retenu: 3 }, nv = Object.keys(TEL_NIVEAUX), ty = Object.keys(TEL_TYPES);
+  const l = TELA.exigences.slice().sort((a, b) => rang[a.statut] - rang[b.statut] || nv.indexOf(a.niveau) - nv.indexOf(b.niveau) || ty.indexOf(a.type) - ty.indexOf(b.type));
+  z.innerHTML = l.length ? l.map(e => '<div class="card-l"><div class="t"><div><b>' + esc(TEL_TYPES[e.type] || e.type) + ' · ' + esc(TEL_NIVEAUX[e.niveau] || e.niveau) + ' : ' + telValeur(e) + '</b>'
+    + '<div class="small dim">' + esc(e.version_jeu) + ' · classe ' + esc(e.classe) + (e.bloquant ? ' · bloquant' : '') + '</div></div>'
+    + badge(TEL_STATUTS[e.statut] || e.statut, e.statut === 'retenu' ? 'g' : e.statut === 'a_verifier' ? 'o' : '') + '</div>'
+    + '<p class="small">Source : ' + telSource(e.source) + (e.notes ? '<br>' + esc(e.notes) : '') + '</p>'
+    + '<div class="row-btns" style="margin:0"><button class="btn sm ghost" type="button" data-act="tel-ex-modifier" data-id="' + e.id + '">Modifier</button></div></div>').join('') : note('Aucune exigence enregistrée.');
+}
+function afficherReglagesTel() {
+  const z = $('#tel-rg'); if (!z) return;
+  z.innerHTML = TEL_CATS.map(c => {
+    const l = TELA.reglages.filter(r => r.categorie === c); if (!l.length) return '';
+    return '<h4 class="adm-titre-sec">' + esc(c.toUpperCase()) + '</h4>' + l.map(r => '<div class="card-l"><div class="t"><div><b>' + esc(TEL_PROFILS[r.profil] || r.profil) + '</b> · qualité ' + esc(r.qualite) + ' · images/s ' + esc(r.frequence)
+      + (r.autres ? '<div class="small">' + esc(r.autres) + '</div>' : '') + '<div class="small dim">' + esc(r.justification || '') + ' · confiance ' + esc(r.confiance) + '</div></div>'
+      + (r.verifie ? badge('Confirmé', 'g') : badge('À confirmer', 'o')) + '</div>'
+      + '<div class="row-btns" style="margin:0"><button class="btn sm ghost" type="button" data-act="tel-rg-modifier" data-id="' + esc(r.id) + '">Modifier</button></div></div>').join('');
+  }).join('') || note('Aucun réglage enregistré.');
+}
+const telNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s_-]/g, '');
+function afficherPuces() {
+  const z = $('#tel-pu'); if (!z) return;
+  const q = telNorm(TELA.rech);
+  if (!q) { z.innerHTML = '<p class="mute small">' + TELA.puces.length + ' puces enregistrées. Écrivez quelques lettres pour en afficher.</p>'; return; }
+  const l = TELA.puces.filter(p => [p.nom, p.id, p.fabricant, p.famille].concat(p.codes || []).some(x => telNorm(x).indexOf(q) >= 0));
+  z.innerHTML = (l.length ? '<p class="mute small">' + l.length + ' puce' + (l.length > 1 ? 's' : '') + (l.length > 30 ? ', les 30 premières affichées' : '') + '.</p>' : note('Aucune puce trouvée. Le code d’un téléphone ancien peut manquer : l’ajouter à la bonne puce.'))
+    + l.slice(0, 30).map(p => '<div class="card-l"><div class="t"><div><b>' + esc(p.nom) + '</b> <span class="small dim">' + esc(p.fabricant) + (p.annee ? ' · ' + p.annee : '') + '</span>'
+      + '<div class="small">' + esc(p.coeurs || '—') + ' · ' + esc(p.gpu || '—') + (p.arm64 ? '' : ' · <b>32 bits</b>') + '</div>'
+      + '<div class="small dim">Codes : ' + esc((p.codes || []).join(', ') || '—') + '</div>'
+      + '<div class="small dim">Sources : ' + ((p.sources || []).map(telSource).join(' · ') || '—') + (p.remarques ? ' · ' + esc(p.remarques) : '') + '</div></div>'
+      + '<div style="text-align:right">' + badge('Note ' + (p.note_soc != null ? p.note_soc : '—') + ' / 100', p.nature_note === 'correction' ? 'o' : '') + '<div class="small dim">' + (p.nature_note === 'correction' ? 'corrigée' : 'estimation') + '</div></div></div>'
+      + '<div class="row-btns" style="margin:0"><button class="btn sm ghost" type="button" data-act="tel-pu-modifier" data-id="' + esc(p.id) + '">Modifier</button></div></div>').join('');
+}
+const telOpts = (o, val) => Object.keys(o).map(k => '<option value="' + esc(k) + '"' + (k === val ? ' selected' : '') + '>' + esc(o[k] || k) + '</option>').join('');
+async function telJournal(objet, decision) { await SB.from('journal').insert({ type: 'Téléphones', objet, decision }); }
+function modifierExigence(id) {
+  const e = id ? TELA.exigences.find(x => x.id === id) : null, val = k => e && e[k] != null ? e[k] : '';
+  const h = '<div class="grid-f"><div><label class="lab" for="te-version">Version du jeu</label><input type="text" id="te-version" maxlength="100" value="' + esc(val('version_jeu')) + '" placeholder="Saison… (mois année)"></div>'
+    + '<div><label class="lab" for="te-type">Élément</label><select id="te-type">' + telOpts(TEL_TYPES, e ? e.type : 'ram_physical') + '</select></div>'
+    + '<div><label class="lab" for="te-niveau">Niveau</label><select id="te-niveau">' + telOpts(TEL_NIVEAUX, e ? e.niveau : 'minimum') + '</select></div>'
+    + '<div><label class="lab" for="te-valeur">Valeur (processeur : identifiant de la puce, ex. QC-SD450)</label><input type="text" id="te-valeur" maxlength="100" value="' + esc(val('valeur')) + '"></div>'
+    + '<div><label class="lab" for="te-unite">Unité</label><select id="te-unite">' + telOpts({ GB: 'Go', version: 'version', api: 'API', abi: 'ABI', fps: 'images/s', puce: 'puce' }, e ? e.unite : 'GB') + '</select></div>'
+    + '<div><label class="lab" for="te-classe">Origine</label><select id="te-classe">' + telOpts({ A: 'A · officielle actuelle', B: 'B · officielle ancienne ou relayée', C: 'C · publication technique', D: 'D · essai réel', E: 'E · témoignage', F: 'F · non confirmée', U: 'U · aucune' }, e ? e.classe : 'A') + '</select></div>'
+    + '<div><label class="lab" for="te-statut">État</label><select id="te-statut">' + telOpts(TEL_STATUTS, e ? e.statut : 'retenu') + '</select></div></div>'
+    + '<label class="lab" for="te-source">Source (lien, ou identifiant du registre comme DF-FB-2025)</label><input type="text" id="te-source" maxlength="300" value="' + esc(val('source')) + '">'
+    + '<label class="lab" for="te-notes">Remarque</label><textarea id="te-notes" rows="2" maxlength="500">' + esc(val('notes')) + '</textarea>'
+    + '<label class="coche"><input type="checkbox" id="te-bloquant"' + (e && e.bloquant ? ' checked' : '') + '><span>Bloquant : sans cela, le jeu ne s’installe pas.</span></label><div id="a-err" class="err" role="alert"></div>';
+  const boutons = [{ label: 'Annuler', cls: 'ghost' }];
+  if (e) boutons.push({ label: 'Supprimer', cls: 'ghost', onClick: async () => {
+    if (!confirm('Supprimer cette exigence ? Préférez « Historique » pour garder la trace d’une ancienne valeur.')) return false;
+    const { error } = await SB.from('tel_exigences').delete().eq('id', e.id);
+    if (error) return erreurA('Impossible : ' + error.message);
+    await telJournal(TEL_TYPES[e.type] + ' · ' + TEL_NIVEAUX[e.niveau], 'Exigence supprimée (' + e.version_jeu + ')'); toast('Exigence supprimée.'); chargerTelephones(); return true;
+  } });
+  boutons.push({ label: 'Enregistrer', onClick: async () => {
+    const o = { version_jeu: v('te-version'), type: v('te-type'), niveau: v('te-niveau'), valeur: v('te-valeur') || null, unite: v('te-unite'), classe: v('te-classe'), statut: v('te-statut'), source: v('te-source') || null, notes: v('te-notes') || null, bloquant: coche('te-bloquant') };
+    if (!o.version_jeu) return erreurA('Indiquez la version du jeu.');
+    if (o.statut === 'retenu' && !o.valeur) return erreurA('Une exigence retenue doit avoir une valeur.');
+    if (o.statut === 'retenu' && !o.source) return erreurA('Indiquez la source de la valeur retenue.');
+    if (o.type === 'soc_reference' && o.valeur && !TELA.puces.some(p => p.id === o.valeur)) return erreurA('Puce inconnue : utilisez l’identifiant affiché dans « Puces » (ex. QC-SD450).');
+    const autre = o.statut === 'retenu' && TELA.exigences.find(x => x.statut === 'retenu' && x.type === o.type && x.niveau === o.niveau && (!e || x.id !== e.id));
+    if (autre) {
+      if (!confirm('Une valeur est déjà retenue pour cet élément (' + autre.valeur + ', ' + autre.version_jeu + '). Elle passera en « Historique ». Continuer ?')) return false;
+      const r0 = await SB.from('tel_exigences').update({ statut: 'historique' }).eq('id', autre.id);
+      if (r0.error) return erreurA('Impossible : ' + r0.error.message);
+    }
+    const { error } = e ? await SB.from('tel_exigences').update(o).eq('id', e.id) : await SB.from('tel_exigences').insert(o);
+    if (error) return erreurA('Enregistrement impossible : ' + error.message);
+    await telJournal(TEL_TYPES[o.type] + ' · ' + TEL_NIVEAUX[o.niveau], (e ? 'Exigence modifiée : ' : 'Exigence ajoutée : ') + (o.valeur || '—') + ' (' + o.version_jeu + ', ' + o.statut + ')');
+    toast('Exigence enregistrée.'); chargerTelephones(); return true;
+  } });
+  modal(e ? 'Modifier une exigence' : 'Nouvelle exigence du jeu', h, boutons);
+}
+function modifierReglageTel(id) {
+  const r = TELA.reglages.find(x => x.id === id); if (!r) return;
+  const champ = (k, lab, max) => '<label class="lab" for="tr-' + k + '">' + lab + '</label><input type="text" id="tr-' + k + '" maxlength="' + max + '" value="' + esc(r[k] || '') + '">';
+  const h = '<p class="small dim">' + esc(r.categorie) + ' · ' + esc(TEL_PROFILS[r.profil]) + '</p>' + champ('qualite', 'Qualité graphique', 200) + champ('frequence', 'Images par seconde', 200) + champ('autres', 'Autres réglages', 300) + champ('justification', 'Pourquoi', 300)
+    + '<label class="lab" for="tr-confiance">Confiance</label><select id="tr-confiance">' + telOpts({ A: 'A · officielle', B: 'B · sources concordantes', C: 'C · source secondaire', D: 'D · à vérifier', U: 'U · inconnue' }, r.confiance) + '</select>'
+    + champ('notes', 'Remarque', 300) + '<label class="coche"><input type="checkbox" id="tr-verifie"' + (r.verifie ? ' checked' : '') + '><span>Confirmé : noms des options vérifiés sur une capture du jeu.</span></label><div id="a-err" class="err" role="alert"></div>';
+  modal('Réglage conseillé', h, [{ label: 'Annuler', cls: 'ghost' }, { label: 'Enregistrer', onClick: async () => {
+    const o = { qualite: v('tr-qualite'), frequence: v('tr-frequence'), autres: v('tr-autres') || null, justification: v('tr-justification') || null, confiance: v('tr-confiance'), notes: v('tr-notes') || null, verifie: coche('tr-verifie') };
+    if (!o.qualite || !o.frequence) return erreurA('La qualité et les images par seconde sont obligatoires.');
+    const { error } = await SB.from('tel_reglages').update(o).eq('id', r.id);
+    if (error) return erreurA('Enregistrement impossible : ' + error.message);
+    await telJournal('Réglage ' + r.categorie + ' · ' + TEL_PROFILS[r.profil], 'Réglage conseillé modifié'); toast('Réglage enregistré.'); chargerTelephones(); return true;
+  } }]);
+}
+function modifierPuce(id) {
+  const p = TELA.puces.find(x => x.id === id); if (!p) return;
+  const h = '<p class="small dim">' + esc(p.id) + ' · ' + esc(p.coeurs || '') + ' · ' + esc(p.gpu || '') + '</p>'
+    + '<label class="lab" for="tp-codes">Codes Android (séparés par des virgules ; ex. MT6769Z)</label><input type="text" id="tp-codes" value="' + esc((p.codes || []).join(', ')) + '">'
+    + '<label class="lab" for="tp-note">Note de puissance sur 100 (estimation : ' + (p.note_soc != null ? p.note_soc : '—') + ')</label><input type="number" id="tp-note" min="0" max="100" step="1" value="' + (p.note_soc != null ? p.note_soc : '') + '">'
+    + '<label class="lab" for="tp-sources">Sources (identifiants ou liens, séparés par des virgules)</label><input type="text" id="tp-sources" value="' + esc((p.sources || []).join(', ')) + '">'
+    + '<label class="lab" for="tp-rem">Remarque</label><textarea id="tp-rem" rows="2" maxlength="500">' + esc(p.remarques || '') + '</textarea>'
+    + '<p class="small dim">Changer la note la marque « corrigée » : indiquez alors la source qui la justifie.</p><div id="a-err" class="err" role="alert"></div>';
+  modal(p.nom, h, [{ label: 'Annuler', cls: 'ghost' }, { label: 'Enregistrer', onClick: async () => {
+    const liste = id2 => v(id2).split(',').map(x => x.trim()).filter(Boolean);
+    const n = v('tp-note'), note2 = n === '' ? null : Number(n);
+    if (note2 != null && !(Number.isInteger(note2) && note2 >= 0 && note2 <= 100)) return erreurA('La note est un nombre entier de 0 à 100.');
+    const o = { codes: liste('tp-codes'), sources: liste('tp-sources'), remarques: v('tp-rem') || null };
+    const change = note2 !== p.note_soc;
+    if (change) {
+      if (JSON.stringify(o.sources) === JSON.stringify(p.sources || [])) return erreurA('Note changée : ajoutez la source qui la justifie.');
+      o.note_soc = note2; o.nature_note = 'correction';
+    }
+    const { error } = await SB.from('tel_puces').update(o).eq('id', p.id);
+    if (error) return erreurA('Enregistrement impossible : ' + error.message);
+    await telJournal(p.nom, change ? 'Note corrigée : ' + (p.note_soc != null ? p.note_soc : '—') + ' → ' + (note2 != null ? note2 : '—') : 'Puce modifiée (codes, sources ou remarque)');
+    toast('Puce enregistrée.'); chargerTelephones(); return true;
+  } }]);
+}
+ACTIONS['tel-ex-ajouter'] = () => modifierExigence(null);
+ACTIONS['tel-ex-modifier'] = b => modifierExigence(Number(b.dataset.id));
+ACTIONS['tel-rg-modifier'] = b => modifierReglageTel(b.dataset.id);
+ACTIONS['tel-pu-modifier'] = b => modifierPuce(b.dataset.id);
 
 // Onglet « Journal » (rubrique Système) : lecture seule de la table journal, la plus récente d’abord.
 let JRN = null;
