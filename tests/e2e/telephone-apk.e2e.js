@@ -50,8 +50,9 @@ function fauxCapacitor(o) {
       return { fabricant: 'Xiaomi', marque: 'POCO', modele: 'POCO F2 Pro', appareil: 'lmi', android: '12', sdk: 31, socFabricant: 'QTI', socModele: 'SM8250',
         hardware: 'qcom', carte: 'kona', plateforme: 'kona', chipname: '', cpuinfo: '', abis: ['arm64-v8a', 'armeabi-v7a'], coeurs: 8,
         frequences: [1804800, 1804800, 1804800, 1804800, 2419200, 2419200, 2419200, 2841600], ramTotale: 7999999000, ramDisponible: 3221225472, androidGo: false,
-        glesVersion: '3.2', stockageTotal: 256e9, stockageLibre: 41.5e9, vulkan: '1.1', ecranLargeur: 1080, ecranHauteur: 2400, ecranDpi: 440, ecranHz: 60, ecranHzMax: 120,
-        gpu: 'Adreno (TM) 650', gpuFabricant: 'Qualcomm', gpuVersion: 'OpenGL ES 3.2 V@0502.0' };
+        glesVersion: '3.2', stockageTotal: 256e9, stockageLibre: o.libre || 41.5e9, vulkan: '1.1', ecranLargeur: 1080, ecranHauteur: 2400, ecranDpi: 440, ecranHz: 60, ecranHzMax: 120,
+        gpu: 'Adreno (TM) 650', gpuFabricant: 'Qualcomm', gpuVersion: 'OpenGL ES 3.2 V@0502.0',
+        ...(o.jeu ? { jeuInstalle: true, jeuPaquet: 'com.proxima.dfm', jeuVersion: '1.202.37108.5301' } : o.jeu === false ? { jeuInstalle: false } : {}) };
     },
     addListener: () => ({ remove: async () => {} })
   };
@@ -65,7 +66,7 @@ srv.listen(PORT, async () => {
   async function telephone(ua, opts) {
     const c = await b.newContext({ viewport: { width: 380, height: 800 }, isMobile: true, hasTouch: true, userAgent: ua });
     await c.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: URL0.slice(0, -1) });
-    await c.addInitScript(() => localStorage.setItem('faux-membre', '1'));
+    if (opts && opts.visiteur) await c.addInitScript(() => localStorage.setItem('faux-visiteur', '1')); else await c.addInitScript(() => localStorage.setItem('faux-membre', '1'));
     if (opts) await c.addInitScript(fauxCapacitor, opts);
     const p = await c.newPage();
     await p.clock.setFixedTime(new Date('2026-12-20T07:00:00Z'));
@@ -100,7 +101,7 @@ srv.listen(PORT, async () => {
       await p.click('[data-act="tel-copier"]');
       await p.waitForFunction(async () => /SM8250/.test(await navigator.clipboard.readText()));
       const t = await p.evaluate(() => navigator.clipboard.readText());
-      if (!/^Mon téléphone \(application DFMM\)\nRésultat · Confortable · note 60\/100 · Snapdragon 865\nAppareil · Fabricant : Xiaomi/.test(t) || !/Écran · Densité : 440 dpi/.test(t)) throw new Error(t.slice(0, 200));
+      if (!/^Mon téléphone \(application DFMM\)\nRésultat · Confortable · note 60\/100 · Snapdragon 865\nJeu déjà installé : non\nAppareil · Fabricant : Xiaomi/.test(t) || !/Écran · Densité : 440 dpi/.test(t)) throw new Error(t.slice(0, 200));
     });
     await etape('« Relire » : nouvelle lecture du téléphone', async () => {
       await p.click('[data-act="tel-relire"]');
@@ -120,6 +121,52 @@ srv.listen(PORT, async () => {
       await p.waitForFunction(() => /Mon téléphone/.test(document.querySelector('#cherche-res').textContent));
     });
     await c.close();
+
+    const tv = await telephone(UA, { module: true, visiteur: true, libre: 4.3e9 });
+    await etape('Visiteur sans compte dans l’application : « Tester mon téléphone » sur l’accueil', async () => {
+      await tv.p.goto(URL0 + '#accueil'); await tv.p.waitForSelector('#tel-accueil a[href="#telephone"]', { state: 'visible' });
+      if (await tv.p.locator('a[href="#admin"]:visible').count()) throw new Error('connecté');
+      await cap(tv.p, 'telephone-3-accueil-visiteur');
+      await tv.p.click('#tel-accueil a[href="#telephone"]'); await tv.p.waitForSelector('#tel-zone .tel-res');
+    });
+    await etape('Stockage plein : « Incompatible » ; case « déjà installé » cochée : place du jeu non demandée, gardée sur l’appareil', async () => {
+      let t = await tv.p.textContent('#tel-zone');
+      if (!t.includes('Incompatible') || !t.includes('libérez de la place')) throw new Error('avant : ' + t.slice(0, 200));
+      if (await tv.p.isChecked('#tel-jeu')) throw new Error('cochée par défaut');
+      await tv.p.check('#tel-jeu');
+      await tv.p.waitForFunction(() => /Confortable/.test(document.querySelector('#tel-zone .tel-res').textContent));
+      t = await tv.p.textContent('#tel-zone');
+      if (!t.includes('déjà installé : la place qu’il occupe n’est pas demandée') || t.includes('libérez de la place')) throw new Error('après : ' + t.slice(0, 300));
+      await cap(tv.p, 'telephone-4-jeu-installe');
+      await tv.p.reload(); await tv.p.waitForSelector('#tel-zone .tel-res');
+      if (!(await tv.p.isChecked('#tel-jeu'))) throw new Error('réponse non gardée');
+      await tv.p.click('[data-act="tel-copier"]');
+      await tv.p.waitForFunction(async () => /Jeu déjà installé : oui/.test(await navigator.clipboard.readText()));
+    });
+    await tv.c.close();
+
+    const tj = await telephone(UA, { module: true, visiteur: true, libre: 4.3e9, jeu: true });
+    await etape('Jeu détecté automatiquement : ligne « installé », pas de case, stockage plein sans effet', async () => {
+      await tj.p.goto(URL0 + '#telephone'); await tj.p.waitForSelector('#tel-zone .tel-res');
+      const t = await tj.p.textContent('#tel-zone');
+      if (!(await tj.p.isVisible('#tel-jeu-detecte')) || await tj.p.locator('#tel-jeu').count()) throw new Error('affichage');
+      for (const x of ['Confortable', 'Delta Force Mobile est installé sur ce téléphone (version 1.202.37108.5301)', 'n’est pas demandée en plus', 'installé, version 1.202.37108.5301'])
+        if (!t.includes(x)) throw new Error('absent : ' + x);
+      if (t.includes('libérez de la place')) throw new Error('stockage encore exigé');
+      await cap(tj.p, 'telephone-5-jeu-detecte');
+      await tj.p.click('[data-act="tel-copier"]');
+      await tj.p.waitForFunction(async () => /Jeu déjà installé : oui \(détecté\)\n[\s\S]*Jeu · Delta Force Mobile : installé, version/.test(await navigator.clipboard.readText()));
+    });
+    await tj.c.close();
+    const tn = await telephone(UA, { module: true, visiteur: true, libre: 4.3e9, jeu: false });
+    await etape('Jeu non trouvé : « non trouvé » et la case reste proposée', async () => {
+      await tn.p.goto(URL0 + '#telephone'); await tn.p.waitForSelector('#tel-zone .tel-res');
+      if (!(await tn.p.isVisible('#tel-jeu'))) throw new Error('case absente');
+      if (!(await tn.p.textContent('#tel-zone')).includes('Incompatible')) throw new Error('catégorie');
+      await tn.p.click('#tel-zone details summary');
+      if (!(await tn.p.textContent('#tel-zone')).includes('non trouvé')) throw new Error('ligne Jeu');
+    });
+    await tn.c.close();
 
     const t2 = await telephone(UA, { module: true, echec: true });
     await etape('Lecture en échec : message et « Réessayer »', async () => {
@@ -141,7 +188,9 @@ srv.listen(PORT, async () => {
       await t4.p.goto(URL0 + '#telephone'); await t4.p.waitForSelector('[data-view="accueil"]:not([hidden])');
       if (await t4.p.isVisible('[data-view="telephone"]')) throw new Error('écran visible sur le site');
       await t4.p.goto(URL0 + '#compte'); await t4.p.waitForSelector('.cm-appli');
-      if (await t4.p.locator('a[href="#telephone"]').count()) throw new Error('bouton visible sur le site');
+      if (await t4.p.locator('a[href="#telephone"]:visible').count()) throw new Error('bouton visible sur le site');
+      await t4.p.goto(URL0 + '#accueil'); await t4.p.waitForSelector('[data-view="accueil"]:not([hidden])');
+      if (await t4.p.isVisible('#tel-accueil')) throw new Error('encadré de l’outil visible sur le site');
       await t4.p.keyboard.press('Control+K'); await t4.p.fill('#cherche-q', 'telephone processeur'); await t4.p.waitForTimeout(300);
       if (/Mon téléphone/.test(await t4.p.textContent('#cherche-res'))) throw new Error('proposé par la recherche du site');
     });
