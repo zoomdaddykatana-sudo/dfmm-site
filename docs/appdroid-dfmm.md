@@ -372,7 +372,7 @@ Questions posées (pour mémoire) :
 3. **Firebase avant la publication** : notifications et bulles en service avant d'allumer l'annonce (choix 3 de la session 1 maintenu).
 
 **Fait** :
-- Page d'aide `#appli`, « À savoir » : une ligne sur l'étape « développeur non vérifié » de 2027 (mode développeur, confirmation que personne ne guide, redémarrage, attente de 24 heures, empreinte ou code, « 7 jours » ou « toujours », « Installer quand même »), d'après la [FAQ officielle](https://developer.android.com/developer-verification/guides/faq) lue le 20/12/2026. Texte **à valider par Katana**.
+- Page d'aide `#appli`, « À savoir » : une ligne sur l'étape « développeur non vérifié » de 2027 (mode développeur, confirmation que personne ne guide, redémarrage, attente de 24 heures, empreinte ou code, « 7 jours » ou « toujours », « Installer quand même »), d'après la [FAQ officielle](https://developer.android.com/developer-verification/guides/faq) lue le 20/12/2026. **Texte validé mot pour mot par Katana le 20/12/2026.**
 - Tableur « File de publication », **ligne 19** : annonce de l'application, **Brouillon**, date « À fixer », sans affiche. Modèle et prompt d'affiche : [`docs/prompts/annonce-application-android.md`](prompts/annonce-application-android.md).
 - Vérifié dans la FAQ Google : la règle s'appliquera « dans le monde » en 2027 sans date précise ni mention de Madagascar ; installation par ADB non concernée ; le compte gratuit « distribution limitée » va désormais jusqu'à **50 appareils** (section 4 : 20).
 

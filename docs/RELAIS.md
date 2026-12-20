@@ -9,7 +9,7 @@ Modèle d'entrée :
 ```
 ## 2026-12-20 — Claude Code — Application Android, session 14 (préparation)
 - **Fait** : publication préparée sans rien allumer (APK signé et comptes rendus absents) : ligne sur l'étape Google de 2027 dans « À savoir » de `#appli`, brouillon Facebook (ligne 19), `docs/prompts/annonce-application-android.md` ; fiche, section 20.
-- **À savoir pour l'autre** : « apk_annonce » reste à non ; ne pas changer le texte de la nouvelle ligne de `#appli` avant validation de Katana.
+- **À savoir pour l'autre** : « apk_annonce » reste à non ; texte de la nouvelle ligne de `#appli` validé mot pour mot par Katana : ne pas le changer.
 - **À faire** : Katana finit le test, crée la clé, met Firebase ; puis courte session de Claude Code (étape 4 de la section 20).
 
 ## 2026-12-20 — Claude Code — Application Android, session 13 (test pilote)
