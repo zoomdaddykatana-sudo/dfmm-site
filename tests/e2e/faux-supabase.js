@@ -287,7 +287,7 @@
   const client = {
     auth: {
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
-      getSession: async () => ({ data: { session: localStorage.getItem('faux-visiteur') ? null : { user: { id: 'admin-faux', email: 'admin@test.invalid', app_metadata: window.FAUX_VISITEUR_BR ? { dfmm_role: 'visiteur' } : {} } } } }),   // faux-visiteur : personne n'est connecté
+      getSession: async () => ({ data: { session: localStorage.getItem('faux-visiteur') || localStorage.getItem('faux-session-expiree') ? null : { user: { id: 'admin-faux', email: 'admin@test.invalid', app_metadata: window.FAUX_VISITEUR_BR ? { dfmm_role: 'visiteur' } : {} } } } }),   // faux-visiteur : personne n'est connecté
       signOut: async () => ({})
     },
     from: t => new Q(t),
