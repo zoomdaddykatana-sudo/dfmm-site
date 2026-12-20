@@ -4986,6 +4986,16 @@ async function chargerTelOutil() {
   })().finally(() => { TELO.prom = null; if (UI.vue === 'telephone') rendreTelephone(); });
   return TELO.prom;
 }
+// « Jeu déjà installé » (demande de Katana du 20/12/2026) : la place du jeu est déjà prise, l'espace libre demandé ne compte plus.
+// Réponse gardée sur l'appareil seulement (rien n'est envoyé).
+const TEL_JEU = 'dfmm-tel-jeu-installe';
+function telJeuInstalle() { try { return localStorage.getItem(TEL_JEU) === '1'; } catch (e) { return false; } }
+function telDonnees() { return Object.assign({}, TEL.d, { jeuInstalle: telJeuInstalle() }); }
+document.addEventListener('change', e => {
+  if (!e.target || e.target.id !== 'tel-jeu') return;
+  try { if (e.target.checked) localStorage.setItem(TEL_JEU, '1'); else localStorage.removeItem(TEL_JEU); } catch (er) { /* rien */ }
+  rendreTelephone();
+});
 function telResultat(R) {
   const c = R.categorie, p = R.plage, id = R.identification;
   const noteTxt = p ? (p[0] === p[1] ? p[0] : p[0] + ' à ' + p[1]) : '—';
@@ -4999,6 +5009,7 @@ function telResultat(R) {
     + '<dt>Fiabilité</dt><dd>' + esc(TEL_CONF[id.confiance] || '—') + '</dd>'
     + (R.plageSoc ? '<dt>Puissance du processeur</dt><dd>' + (R.plageSoc[0] === R.plageSoc[1] ? R.plageSoc[0] : R.plageSoc[0] + ' à ' + R.plageSoc[1]) + ' / 100</dd>' : '')
     + (R.ram !== null ? '<dt>Mémoire vive comptée</dt><dd>' + fN(R.ram) + ' Go</dd>' : '') + '</dl></div>';
+  h += '<label class="coche tel-jeu"><input type="checkbox" id="tel-jeu"' + (telJeuInstalle() ? ' checked' : '') + '> Delta Force Mobile est déjà installé sur ce téléphone</label>';
   const ra = R.raisons.filter(x => x.type !== 'info'), info = R.raisons.filter(x => x.type === 'info');
   if (ra.length || info.length) h += '<div class="panel tel-grp"><h3>À savoir</h3><ul class="tel-raisons">'
     + ra.map(x => '<li class="' + (x.type === 'corrigeable' ? 'tel-corr' : 'tel-bloq') + '">' + esc(x.texte) + '</li>').join('')
@@ -5033,7 +5044,7 @@ function rendreTelephone() {
   });
   let r = '';
   if (TELO.base) {
-    try { r = telResultat(L.telEvaluer(TEL.d, TELO.base)); } catch (e) { r = note('Calcul impossible : ' + esc(e.message || e), 'r'); }
+    try { r = telResultat(L.telEvaluer(telDonnees(), TELO.base)); } catch (e) { r = note('Calcul impossible : ' + esc(e.message || e), 'r'); }
     if (TELO.hors) r += '<p class="mute small">Données de l’outil du ' + texteDateCopie(TELO.t) + ' (hors connexion).</p>';
   } else r = TELO.err ? note(esc(TELO.err), 'r') : '<p class="mute attente" role="status"><span>Calcul de la note…</span></p>';
   z.innerHTML = '<p class="mute small">Calculé sur ce téléphone. Rien n’est envoyé ni gardé.</p>' + r
@@ -5044,8 +5055,8 @@ function rendreTelephone() {
 ACTIONS['tel-relire'] = () => { TEL.d = null; TEL.err = ''; if (TELO.err || TELO.hors) { TELO.base = null; TELO.err = ''; } rendreTelephone(); };
 ACTIONS['tel-copier'] = async () => {
   if (!TEL.d) return;
-  let R = null; try { R = TELO.base && L.telEvaluer(TEL.d, TELO.base); } catch (e) { /* valeurs seules */ }
-  const t = 'Mon téléphone (application DFMM)\n' + (R ? 'Résultat · ' + R.categorie + (R.plage ? ' · note ' + (R.plage[0] === R.plage[1] ? R.plage[0] : R.plage.join(' à ')) + '/100' : '') + ' · ' + R.identification.nom + '\n' : '') + telLignes(TEL.d).map(([grp, lib, v]) => grp + ' · ' + lib + ' : ' + (v || 'non lu')).join('\n');
+  let R = null; try { R = TELO.base && L.telEvaluer(telDonnees(), TELO.base); } catch (e) { /* valeurs seules */ }
+  const t = 'Mon téléphone (application DFMM)\n' + (R ? 'Résultat · ' + R.categorie + (R.plage ? ' · note ' + (R.plage[0] === R.plage[1] ? R.plage[0] : R.plage.join(' à ')) + '/100' : '') + ' · ' + R.identification.nom + '\n' : '') + 'Jeu déjà installé : ' + (telJeuInstalle() ? 'oui' : 'non') + '\n' + telLignes(TEL.d).map(([grp, lib, v]) => grp + ' · ' + lib + ' : ' + (v || 'non lu')).join('\n');
   try { await navigator.clipboard.writeText(t); toast('Valeurs copiées.'); } catch (e) { toast('Copie impossible.', true); }
 };
 /* ----- Application Android, session 13 (20/12/2026) : test pilote (docs/appdroid-dfmm.md, section 19) -----
@@ -5086,7 +5097,7 @@ function texteAvisAppli() {
   const t = v('avis-txt'); if (t) l.push('Remarques : ' + t);
   const c = $('#avis-tel');
   if (c && c.checked && TEL.d) {
-    let R = null; try { R = TELO.base && L.telEvaluer(TEL.d, TELO.base); } catch (e) { /* valeurs seules */ }
+    let R = null; try { R = TELO.base && L.telEvaluer(telDonnees(), TELO.base); } catch (e) { /* valeurs seules */ }
     const d = TEL.d, ram = d.ramTotale ? fN(telRamAnnoncee(d.ramTotale)) + ' Go' : 'non lue';
     l.push('Téléphone : ' + [d.marque, d.modele].filter(Boolean).join(' ') + ' · Android ' + (d.android || '?') + ' · RAM ' + ram
       + (R ? ' · ' + R.identification.nom + ' · ' + R.categorie + (R.plage ? ' (' + (R.plage[0] === R.plage[1] ? R.plage[0] : R.plage.join(' à ')) + '/100)' : '') : ''));

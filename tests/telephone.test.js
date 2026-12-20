@@ -109,6 +109,10 @@ test('quatrième téléphone relevé (POCO, Android 12) : Snapdragon 732G, 40, �
   assert.deepStrictEqual(r.plage, [40, 40]);
   assert.strictEqual(r.categorie, 'Incompatible');
   assert.deepStrictEqual(r.raisons.filter(x => x.type !== 'info').map(x => x.type + ':' + x.code), ['corrigeable:STOCKAGE']);
+  // Jeu déjà installé (case cochée) : la place qu'il occupe n'est pas demandée en plus, « Jouable ».
+  const j = L.telEvaluer(tel(Object.assign({}, d, { jeuInstalle: true })), base);
+  assert.strictEqual(j.categorie, 'Jouable');
+  assert.ok(j.raisons.some(x => x.code === 'JEU_INSTALLE' && x.type === 'info') && !j.raisons.some(x => x.code === 'STOCKAGE'));
   // Place libérée : « Jouable ».
   assert.strictEqual(L.telEvaluer(tel(Object.assign({}, d, { stockageLibre: 20e9 })), base).categorie, 'Jouable');
   // Même famille sous Android 11 (plateforme seule) : plus jamais prise pour un Snapdragon 675 (migration 0068).

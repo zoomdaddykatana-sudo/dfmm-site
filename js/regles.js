@@ -975,7 +975,8 @@ var L = (function () {
     else if (ramMin && ram < ramMin) aj('limite', 'RAM_MIN', 'Mémoire vive de ' + String(ram).replace('.', ',') + ' Go : en dessous du minimum officiel de ' + ramMin + ' Go. La « RAM virtuelle » ne compte pas.');
     var stockage = false;
     if (telNum(d.stockageLibre)) {
-      if (stoMin && d.stockageLibre / 1e9 < stoMin) {
+      if (d.jeuInstalle) aj('info', 'JEU_INSTALLE', 'Delta Force Mobile est déjà installé : la place qu’il occupe n’est pas demandée en plus. Il reste ' + (d.stockageLibre / 1e9).toFixed(1).replace('.', ',') + ' Go libres pour ses mises à jour.');
+      else if (stoMin && d.stockageLibre / 1e9 < stoMin) {
         stockage = true;
         aj('corrigeable', 'STOCKAGE', 'Il reste ' + (d.stockageLibre / 1e9).toFixed(1).replace('.', ',') + ' Go libres. Le jeu demande au moins ' + stoMin + ' Go libres (sans doute plus aujourd’hui) : libérez de la place, puis touchez « Relire ».');
       }
