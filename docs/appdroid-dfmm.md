@@ -149,3 +149,8 @@ Réponses de Katana (session 1, 20/12/2026) :
 6. Micro de la salle de briefing : Android demande-t-il l'autorisation du micro ? la voix passe-t-elle ?
 7. Liens Facebook et Messenger (page, groupe, bouton de contact) : s'ouvrent-ils dans l'application Facebook ou Messenger ?
 8. Téléchargement depuis Facebook : envoyer le lien de l'APK dans Messenger, le toucher : le téléchargement marche-t-il, ou faut-il « Ouvrir dans Chrome » ?
+
+**Retour de Katana du 20/12/2026** : APK installé sur son téléphone, tout semble marcher jusqu'à preuve du contraire (points non tous essayés). Deux corrections faites tout de suite :
+- **Plus de proposition d'installer le raccourci**, ni dans l'application ni sur le site (le petit bandeau de Chrome est aussi empêché). L'invitation à télécharger l'APK viendra à la **session 12**, une fois l'application finalisée.
+- **Onglets instantanés** : un onglet déjà ouvert (agenda, discussions et chaque discussion, équipe nationale, salle de briefing, Mon compte) s'affiche tout de suite avec sa dernière copie, puis se met à jour en arrière-plan ; « Chargement… » ne reste qu'à la première ouverture. Dans l'application, plus d'animation à l'ouverture d'un onglet. Vaut aussi pour le site. La session 3 (copie locale gardée hors ligne) prolongera ce travail.
+

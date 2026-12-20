@@ -663,14 +663,17 @@ function router() {
   UI.sousPrec = UI.compteSous;
   if (chg && vue === 'evenements') UI.evOuvert = null;
   if (chg && vue === 'reglement') UI.chap = '';
-  if (chg && vue === 'equipe' && UI.vue !== 'equipe') { EQ.pub = null; EQ.prom = null; }
-  if (chg && vue === 'discussions') { DI.liste = null; DI.prom = null; DI.fil = null; }
+  // Fluidité (demande de Katana du 20/12/2026) : un onglet déjà ouvert s'affiche tout de suite avec sa dernière copie,
+  // puis se met à jour en arrière-plan (plus d'écran « Chargement… » à chaque changement d'onglet).
+  if (chg && vue === 'equipe' && UI.vue !== 'equipe') rafraichirEnFond(EQ, 'pub', chargerEquipe, 'equipe', rendreEquipe, '#eq-zone');
+  if (chg && vue === 'discussions' && !UI.diSous) rafraichirEnFond(DI, 'liste', chargerDiscussions, 'discussions', rendreDiscussions, '#di-zone');
   if (!(vue === 'briefing' && UI.brSous && UI.brSous !== 'cartes') && BR.id) brQuitterSalle();   // salle de briefing quittée : plus de direct (la voix continue)
   if (chg && vue === 'briefing' && (!UI.brSous || UI.brSous === 'cartes') && !BR.prom && BR.preparation !== 'en cours') {
-    BR.liste = null;
-    if (BR.avertissement) { BR.preparation = null; BR.avertissement = null; }
+    // Préparation des cartes à reprendre : liste relue d'abord, comme avant. Sinon : copie affichée tout de suite.
+    if (BR.avertissement) { BR.liste = null; BR.preparation = null; BR.avertissement = null; }
+    else rafraichirEnFond(BR, 'liste', chargerBriefing, 'briefing', rendreBriefing, '#br-zone');
   }
-  if (chg && vue === 'agenda' && UI.vue !== 'agenda') { AG.pub = null; AG.prom = null; }   // agenda relu à chaque arrivée   // données relues à chaque arrivée sur l'onglet   // cartes dépliées d'office recalculées à chaque arrivée
+  if (chg && vue === 'agenda' && UI.vue !== 'agenda') rafraichirEnFond(AG, 'pub', chargerAgenda, 'agenda', rendreAgenda, '#ag-zone');   // agenda relu à chaque arrivée, sans attente
   UI.vue = vue;
   if (vue === 'admin') UI.admVue = !t ? 'bord' : t.indexOf('r-') === 0 && ADM_GRP.some(g => g.k === t.slice(2)) ? 'rub:' + t.slice(2) : 'tab';
   if (t && TAB[t] && TABS_ACTIFS.indexOf(t) >= 0 && UI.tab !== t) { UI.tab = t; UI.tabRendu = ''; }
@@ -683,6 +686,19 @@ function router() {
   if (chg && vue === 'inscription' && SB && PRET) chargerParametres().then(() => { rendreBandeau(); if (UI.vue === 'inscription') rendreInscription(); });
   // Page Cagnotte : total et contributeurs relus à chaque ouverture.
   if (chg && vue === 'cagnotte' && SB && PRET) chargerCagnotte().then(() => { if (UI.vue === 'cagnotte') rendreCagnotte(); });
+}
+// Champ en cours de saisie dans la zone : on ne la redessine pas (le texte tapé et le curseur restent).
+function saisieDans(z) { const a = document.activeElement; return !!(z && a && z.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
+// Relit les données d'un onglet sans effacer la copie affichée ; en cas de panne réseau, la copie reste.
+// Sans copie (premier passage), rien à faire : l'onglet charge et affiche « Chargement… » comme avant.
+function rafraichirEnFond(o, champ, charger, vue, rendreFn, zone) {
+  if (!o[champ] || o.prom || !PRET) return;
+  const ancien = o[champ], h = location.hash;
+  o.prom = charger().catch(() => {}).then(() => {
+    o.prom = null;
+    if (!o[champ] || o.err) { o[champ] = ancien; o.err = ''; if ('panne' in o) o.panne = false; }
+    if (UI.vue === vue && location.hash === h && !saisieDans($(zone))) rendreFn();
+  });
 }
 function lierEvenements() {
   window.addEventListener('hashchange', router);
@@ -774,6 +790,7 @@ function rendreBandeau() {
 async function majSession(session) {
   const avant = SESSION?.user?.id;
   SESSION = session || null;
+  if (avant !== SESSION?.user?.id) { DOS = null; AG.pub = null; AG.prom = null; }   // autre personne : pas de copie de la précédente
   if (estVisiteur() && avant !== SESSION.user.id) location.hash = '#briefing';
   MOI = null;
   DISPO = null; DISPO_PROM = null;
@@ -807,7 +824,9 @@ function rendreCompte() {
     $('#compte-wrap').className = 'wrap ' + (sous ? 'cm-moyen' : 'cm-large');
     z.innerHTML = sous ? '<a class="cm-retour" href="#compte">‹ Mon compte</a><h1 class="cm-sous-t">' + esc(sous === 'notifs-reglages' ? SOUS_COMPTE.notifs : SOUS_COMPTE[sous]) + '</h1><div id="mon-dossier" data-sous="' + sous + '"><p class="mute attente" role="status"><span>Chargement…</span></p></div>' + (sous === 'dispos' ? '<div id="mes-dispos" class="panel" hidden></div>' : '')
       : '<div id="mon-dossier"><p class="mute attente" role="status"><span>Chargement de ton dossier…</span></p></div>';
-    chargerMonDossier(); if (sous === 'dispos') afficherMesDispos();
+    const md = $('#mon-dossier');
+    if (DOS && (sous === '' || sous === 'infos' || sous === 'notifs')) peindreDossier(md);   // copie affichée tout de suite
+    chargerMonDossier(true); if (sous === 'dispos') afficherMesDispos();
     return;
   }
   z.innerHTML = (lienPerime ? note('Ce lien n’est plus valable : il a déjà servi, ou un lien plus récent l’a remplacé. Ouvrez seulement le lien le plus récent, une seule fois. Si cela ne marche pas, ' + (PARAM.mdp_oubli_actif === true ? 'appuyez sur « Mot de passe oublié ? » plus bas (une demande par jour), ou ' : '') + 'demandez un nouveau lien à l’administration sur Messenger.', 'r') : '') + '<div class="cx-tete"><img src="' + ($('.brand img') || {}).src + '" alt="" width="72" height="79"><h1>Content de te revoir</h1><p class="mute">Connecte-toi à ton espace membre</p></div>'
@@ -1541,7 +1560,7 @@ function htmlMesNotifs() {
   const nonLues = DOS.notif.filter(n => !n.lu).length;
   return DOS.notif.length ? '<ul class="taches">' + DOS.notif.map(n => '<li class="' + (n.lu ? '' : 'notif-nouv') + '"><span>' + esc(texteSysteme(n.texte)) + '</span><span class="dim small nowrap">' + dateLoc(n.cree_le) + '</span></li>').join('') + '</ul>' + (nonLues ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="notif-lues">Tout marquer comme lu</button></div>' : '') : '<p class="mute">Aucune notification.</p>';
 }
-async function chargerMonDossier() {
+async function chargerMonDossier(fond) {
   const z = $('#mon-dossier'); if (!z || !SB || !SESSION) return;
   // Toujours filtré sur la fiche de la personne connectée : l'administrateur, lui, a le droit de lire
   // les fiches, demandes et notifications de tous les membres.
@@ -1555,7 +1574,15 @@ async function chargerMonDossier() {
     SB.from('notifications').select('id, texte, lu, cree_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20)
   ]);
   if (!z.isConnected) return;
-  DOS = { m, dem: b.data || [], notif: c.data || [] };
+  const nouveau = { m, dem: b.data || [], notif: c.data || [] };
+  // Copie déjà affichée et identique : rien à redessiner ; saisie en cours : on ne l'efface pas.
+  if (fond && z.dataset.peint && (JSON.stringify(nouveau) === JSON.stringify(DOS) || saisieDans(z))) { DOS = nouveau; return; }
+  DOS = nouveau;
+  peindreDossier(z);
+}
+function peindreDossier(z) {
+  const m = DOS.m;
+  z.dataset.peint = '1';
   const sous = z.dataset.sous || '';
   if (sous === 'clans') { afficherClans(z, m); return; }
   if (sous === 'infos') { z.innerHTML = htmlMesInfos(m); return; }
@@ -4567,94 +4594,11 @@ ACTIONS['evc-retirer'] = async b => {
   toast('Événement retiré.'); afficherCalendrierAdmin();
 };
 
-/* ----- Installer le site sur l'écran d'accueil (demande de Katana du 25/11/2026) -----
-   Proposé dès l'ouverture sur téléphone, jamais quand le site est déjà installé :
-   ouvert depuis l'icône, installation notée sur ce téléphone, ou application trouvée par Chrome.
-   Android (Chrome, Samsung Internet…) : un seul bouton « Installer » (fenêtre du navigateur).
-   Navigateur de Facebook ou Messenger : bouton « Ouvrir dans Chrome ». Sinon : chemin dans le menu.
-   « Plus tard » : plus proposé pendant INSTALL_PLUS_TARD_JOURS ; le bouton du bas de page reste. */
-const INSTALL_PLUS_TARD_JOURS = 7, INSTALL_CLE = 'dfmm-installation';
-const INST = { evt: null, mode: null, pret: false };
-const estAndroid = () => /android/i.test(navigator.userAgent);
-const navIntegre = () => /FBAN|FBAV|FB_IAB|FB4A|FBIOS|Instagram|Messenger/i.test(navigator.userAgent);
-function lireInst() { try { return JSON.parse(localStorage.getItem(INSTALL_CLE) || '{}') || {}; } catch (e) { return {}; } }
-function noterInst(o) { try { localStorage.setItem(INSTALL_CLE, JSON.stringify(Object.assign(lireInst(), o))); } catch (e) { /* stockage indisponible : sans conséquence */ } }
-async function siteInstalle() {
-  if (estInstalle()) { noterInst({ installe: true }); return true; }
-  if (lireInst().installe) return true;
-  try {
-    if (navigator.getInstalledRelatedApps) { const l = await navigator.getInstalledRelatedApps(); if (l && l.length) { noterInst({ installe: true }); return true; } }
-  } catch (e) { /* question impossible : on continue */ }
-  return false;
-}
-const plusTardEnCours = () => { const t = lireInst().plus_tard; return !!t && Date.now() - t < INSTALL_PLUS_TARD_JOURS * 864e5; };
-function modeInstallation() {
-  if (estInstalle()) return null;
-  if (INST.evt) return 'bouton';
-  if (lireInst().installe) return null;
-  if (navIntegre()) return estAndroid() ? 'chrome' : 'safari';
-  if (estAndroid()) return 'menu';
-  if (estIOS()) return 'ios';
-  return null;
-}
-function lienChrome() {
-  const ici = location.origin + location.pathname;
-  return 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(ici) + ';end';
-}
-function htmlInstallation(mode) {
-  const tete = '<img src="icons/icone-192.png" alt=""><b>Installez DFMM Community sur votre téléphone</b>';
-  const tard = '<button class="btn sm ghost" type="button" data-act="inst-plus-tard">Plus tard</button>';
-  const fait = '<button class="btn sm ghost" type="button" data-act="inst-fait">C’est déjà fait</button>';
-  if (mode === 'bouton') return tete + '<p>Une icône sur l’écran d’accueil, comme une application : le site s’ouvre en un geste.</p><div class="row-btns"><button class="btn" type="button" data-act="inst-installer">Installer</button>' + tard + '</div>';
-  if (mode === 'chrome') return tete + '<p>Vous êtes dans Facebook ou Messenger, qui ne peut pas installer le site. Ouvrez-le dans Chrome, puis touchez <b>Installer</b>.</p><div class="row-btns"><a class="btn" href="' + esc(lienChrome()) + '">Ouvrir dans Chrome</a>' + fait + tard + '</div>';
-  if (mode === 'safari') return tete + '<p>Vous êtes dans Facebook ou Messenger : touchez <b>⋯</b> (en haut ou en bas), puis <b>Ouvrir dans le navigateur</b>. Ensuite : bouton <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>.</p><div class="row-btns">' + fait + tard + '</div>';
-  if (mode === 'menu') return tete + '<p>Touchez <b>⋮</b> en haut à droite du navigateur, puis <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>, puis <b>Installer</b>.</p><div class="row-btns">' + fait + tard + '</div>';
-  if (mode === 'ios') return tete + '<p>Touchez le bouton <b>Partager</b> (carré avec une flèche vers le haut), puis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</p><div class="row-btns">' + fait + tard + '</div>';
-  return '';
-}
-function montrerInstallation(mode) {
-  const z = $('#inst'); if (!z) return;
-  INST.mode = mode; z.innerHTML = htmlInstallation(mode); z.hidden = !mode;
-}
-function cacherInstallation() { const z = $('#inst'); if (z) { z.hidden = true; z.innerHTML = ''; } INST.mode = null; }
-function majBoutonPied() { const b = $('#inst-pied'); if (b) b.hidden = !INST.pret || !modeInstallation(); }
-async function proposerInstallation() {
-  const deja = await siteInstalle() && !INST.evt;
-  INST.pret = true; majBoutonPied();
-  if (deja) return;
-  const telephone = estAndroid() || estIOS();
-  if (!telephone || plusTardEnCours()) return;
-  // Chrome peut annoncer l'installation un peu après l'ouverture : petite attente avant le chemin par le menu.
-  const mode = modeInstallation();
-  if (mode === 'menu' && !INST.evt) { setTimeout(() => { if (!INST.mode && !plusTardEnCours()) montrerInstallation(modeInstallation()); }, 4000); return; }
-  if (mode) montrerInstallation(mode);
-}
-window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault(); INST.evt = e;
-  noterInst({ installe: false });   // le navigateur ne le propose que si le site n'est pas installé
-  majBoutonPied();
-  if ((estAndroid() || estIOS()) && !plusTardEnCours() && INST.pret) montrerInstallation('bouton');
-  else if (INST.mode) montrerInstallation('bouton');
-});
-window.addEventListener('appinstalled', () => {
-  noterInst({ installe: true }); INST.evt = null; cacherInstallation(); majBoutonPied();
-  toast('L’application DFMM Community est installée : l’icône est sur l’écran d’accueil.');
-});
-ACTIONS['inst-installer'] = async b => {
-  const e = INST.evt;
-  if (!e) { montrerInstallation(modeInstallation()); return; }
-  b.disabled = true; INST.evt = null;
-  try {
-    await e.prompt();
-    const r = await e.userChoice;
-    if (r && r.outcome === 'accepted') { noterInst({ installe: true }); cacherInstallation(); toast('Installation en cours : l’icône DFMM Community arrive sur l’écran d’accueil.'); }
-    else { noterInst({ plus_tard: Date.now() }); cacherInstallation(); }
-  } catch (err) { montrerInstallation(estAndroid() ? 'menu' : null); }
-  majBoutonPied();
-};
-ACTIONS['inst-plus-tard'] = () => { noterInst({ plus_tard: Date.now() }); cacherInstallation(); };
-ACTIONS['inst-fait'] = () => { noterInst({ installe: true }); cacherInstallation(); majBoutonPied(); };
-ACTIONS['inst-montrer'] = () => { const m = modeInstallation() || (estAndroid() ? 'menu' : null); if (m) montrerInstallation(m); };
+/* ----- Plus de proposition d'installer le raccourci (demande de Katana du 20/12/2026) -----
+   L'application Android (APK) remplace le raccourci : rien n'est proposé, ni sur le site ni dans l'application.
+   On empêche aussi le petit bandeau d'installation que Chrome affiche de lui-même.
+   L'invitation à télécharger l'APK viendra quand l'application sera finalisée (session 12, docs/appdroid-dfmm.md). */
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); });
 
 /* ---------------- Mise à jour de l'application (15/12/2026) ----------------
    Le raccourci installé n'a pas de bouton « Actualiser » : sans cela, il fallait désinstaller et réinstaller.
@@ -4718,7 +4662,7 @@ async function demarrer() {
   try { PUB = JSON.parse($('#pub-data').textContent || 'null'); } catch (e) { PUB = null; }
   lierEvenements();
   router();
-  proposerInstallation();
+  document.body.classList.toggle('apk', DANS_APK);   // application Android : pas d'animation à l'ouverture des onglets
   if (!DANS_APK && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   empreinteSite().then(v => { VERSION_SITE = v; });
   verifierMiseAJour(true);
@@ -6036,7 +5980,7 @@ ACTIONS['ag-enregistrer'] = async b => {
 // Discussions (DFMM Community, étape 4, migration 0037)
 // Groupes pour tous, réservés et temporaires ; messages relus toutes les 8 secondes tant que la discussion est ouverte.
 // =====================================================================
-const DI = { liste: null, err: '', prom: null, qui: '', fil: null, cle: '', dernier: 0, minuterie: null, envoi: false, lu: 0 };
+const DI = { liste: null, err: '', prom: null, qui: '', fil: null, cle: '', dernier: 0, minuterie: null, envoi: false, lu: 0, fils: {}, recharge: '' };
 const DI_CAT = { tous: 'Pour tous', reserve: 'Réservés', temporaire: 'Groupes temporaires' };
 const diQui = () => (SESSION && SESSION.user && SESSION.user.id) || '';
 function diHeure(iso) {
@@ -6100,7 +6044,7 @@ document.addEventListener('change', async e => {
 function diArreter() { if (DI.minuterie) { clearInterval(DI.minuterie); DI.minuterie = null; } }
 function rendreDiscussions() {
   const z = $('#di-zone'); if (!z) return;
-  if (DI.qui !== diQui()) { DI.liste = null; DI.fil = null; DI.qui = diQui(); LJ.liste = null; LJ.filtre = ''; }
+  if (DI.qui !== diQui()) { DI.liste = null; DI.fil = null; DI.fils = {}; DI.qui = diQui(); LJ.liste = null; LJ.filtre = ''; }
   if (!SESSION) {
     diArreter();
     z.innerHTML = '<div class="eq-tete">' + eqTag('Discussions', 'g') + '<h1 class="eq-h1">Discussions</h1><p class="mute">Les groupes de messages de la communauté : pour tous, réservés, ou temporaires pour un match ou un rendez-vous.</p></div>'
@@ -6298,14 +6242,19 @@ function diFiltrer() {
   if ($('#di-vide')) $('#di-vide').hidden = !!q;
 }
 function rendreDiscFil(z, cle) {
-  if (DI.cle !== cle) { DI.cle = cle; DI.fil = null; DI.dernier = 0; diArreter(); }
+  if (DI.cle !== cle) {
+    diArreter(); DI.cle = cle;
+    // Discussion déjà ouverte : ses messages s'affichent tout de suite, puis sont relus en arrière-plan.
+    DI.fil = DI.fils[cle] || null; DI.dernier = DI.fil ? diDernier(DI.fil) : 0;
+    DI.recharge = DI.fil ? cle : '';
+  }
   if (!DI.fil) {
     z.innerHTML = '<a class="cm-retour" href="#discussions">‹ Discussions</a><p class="mute attente" role="status"><span>Chargement des messages…</span></p>';
     if (!DI.prom) DI.prom = SB.rpc('discussions_lire', { p_cle: cle }).then(({ data, error }) => {
       DI.prom = null;
       if (DI.cle !== cle) return;
       if (error || !data) { z.innerHTML = '<a class="cm-retour" href="#discussions">‹ Discussions</a>' + note(esc(error ? erreurRpc(error) : 'Discussion introuvable.'), 'r'); return; }
-      DI.fil = data; DI.dernier = (data.messages || []).reduce((a, x) => Math.max(a, x.id), 0);
+      DI.fil = data; DI.dernier = diDernier(data); diGarder(cle, data);
       if (UI.vue === 'discussions' && UI.diSous === cle) rendreDiscFil(z, cle);
     });
     return;
@@ -6343,6 +6292,21 @@ function rendreDiscFil(z, cle) {
     t.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); diEnvoyer(); } });
   }
   if (!DI.minuterie) DI.minuterie = setInterval(diRelire, 8000);
+  if (DI.recharge === cle) { DI.recharge = ''; diRelireTout(cle); }
+}
+const diDernier = f => (f.messages || []).reduce((a, x) => Math.max(a, x.id), 0);
+function diGarder(cle, fil) {
+  delete DI.fils[cle]; DI.fils[cle] = fil;
+  const k = Object.keys(DI.fils); if (k.length > 10) delete DI.fils[k[0]];   // 10 discussions gardées au plus
+}
+// Relecture complète d'une discussion affichée depuis sa copie (messages retirés ou modifiés compris).
+async function diRelireTout(cle) {
+  const { data, error } = await SB.rpc('discussions_lire', { p_cle: cle });
+  if (error || !data || DI.cle !== cle || UI.vue !== 'discussions' || UI.diSous !== cle) return;
+  const z = $('#di-zone');
+  if (saisieDans(z)) { diRelire(); return; }   // message en cours d'écriture : seulement les nouveaux messages
+  DI.fil = data; DI.dernier = diDernier(data); diGarder(cle, data);
+  rendreDiscFil(z, cle);
 }
 async function diRelire() {
   if (UI.vue !== 'discussions' || !UI.diSous || UI.diSous !== DI.cle || !DI.fil) { diArreter(); return; }
