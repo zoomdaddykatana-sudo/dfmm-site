@@ -8,7 +8,7 @@
 name: APK d'essai
 on:
   push:
-    paths: ['app-android/**', 'outils/donnees-embarquees.mjs', '.github/workflows/apk-essai.yml']
+    paths: ['app-android/**', 'outils/donnees-embarquees.mjs', 'outils/version-appli.mjs', '.github/workflows/apk-essai.yml']
   workflow_dispatch:
 permissions:
   contents: read

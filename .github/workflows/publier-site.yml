@@ -39,6 +39,8 @@ jobs:
         env:
           TERSER_VERSION: '5.44.1'
         run: bash outils/compacter.sh _site "$TERSER_VERSION"
+      - name: Version pour l'application Android (mise à jour sans réinstaller)
+        run: node outils/version-appli.mjs _site --copies
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 20/12/2026, Claude Code, application Android session 7 : mise à jour sans réinstaller (`version-appli.json` et copies `appli/` à chaque publication, dossier préparé sur le téléphone, installé à la prochaine ouverture ou avec « Mettre à jour l'application »), [fiche](appdroid-dfmm.md) section 12. <br>
+**À savoir pour Codex** — Aucun écran nouveau : l'avis passe par `#maj` (Mon compte) ; nouveau texte « Nouvelle application à installer » + bouton « Télécharger » seulement si l'APK est trop ancien. Toute PR qui a besoin d'un nouveau module natif relève `app-android/version-minimale.txt`. <br>
+**À faire** — Essai de Katana (fiche, section 12) ; session 8 (notifications Firebase). <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 20/12/2026, Claude Code, application Android session 6 : construction signée « APK DFMM (version signée) » (`apk.yml`, à la main, Releases, lien fixe), données publiques embarquées (`outils/donnees-embarquees.mjs`, `semerCopiesEmbarquees`), APK allégé, [fiche](appdroid-dfmm.md) section 11. <br>
 **À savoir pour Codex** — Aucun écran nouveau. Dans l'APK seulement, les fonds de cartes du briefing viennent de raw.githubusercontent.com (`BR_FONDS`, vide sur le site). La clé n'est jamais dans le dépôt. <br>
 **À faire** — Katana suit `outils/cle-android.md` (clé, deux secrets, première construction) ; ensuite session 7. <br>

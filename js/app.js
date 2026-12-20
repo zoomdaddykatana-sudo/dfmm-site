@@ -4759,6 +4759,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); });
 var MAJ = { version: null, date: null, dernier: 0, refuse: null };
 const FICHIERS_MAJ = ['index.html', 'js/app.js', 'js/regles.js'];
 async function lireVersionEnLigne() {
+  if (APK_MAJ) { try { const d = await manifesteEnLigne(); return { cle: d.version, date: new Date(d.date), dist: d }; } catch (e) { return null; } }
   try {
     const r = await Promise.all(FICHIERS_MAJ.map(f => fetch(f, { method: 'HEAD', cache: 'no-store' })));
     if (r.some(x => !x.ok)) return null;
@@ -4781,12 +4782,17 @@ function montrerBandeauMaj() {
 async function verifierMiseAJour(force) {
   if (!force && Date.now() - MAJ.dernier < 10 * 60 * 1000) return;
   MAJ.dernier = Date.now();
+  // Application Android : la version de référence est celle des fichiers de l'application, pas la première lecture.
+  if (APK_MAJ && !MAJ.version) { const l = await manifesteLocal(); if (l) { MAJ.version = l.version; MAJ.date = new Date(l.date); majTexteVersion(); } }
   const v = await lireVersionEnLigne();
   if (!v || !v.cle) return;
   if (!MAJ.version) { MAJ.version = v.cle; MAJ.date = v.date; majTexteVersion(); return; }
-  if (v.cle !== MAJ.version && v.cle !== MAJ.refuse) montrerBandeauMaj();
+  if (v.cle === MAJ.version) return;
+  if (APK_MAJ) apkNouvelleVersion(v.dist);
+  else if (v.cle !== MAJ.refuse) montrerBandeauMaj();
 }
 async function mettreAJourAppli() {
+  if (APK_MAJ) return mettreAJourApk();
   toast('Mise à jour en cours…');
   try {
     if (window.caches) { const cles = await caches.keys(); await Promise.all(cles.map(k => caches.delete(k))); }
@@ -4800,8 +4806,122 @@ async function mettreAJourAppli() {
   } catch (e) { /* on recharge quand même */ }
   location.reload();
 }
-ACTIONS['maj-appli'] = b => { if (b) b.disabled = true; mettreAJourAppli(); };
+ACTIONS['maj-appli'] = b => { if (b) b.disabled = true; mettreAJourAppli().finally(() => { if (b) b.disabled = false; }); };
 ACTIONS['maj-plus-tard'] = () => { const z = $('#maj'); if (z) { z.hidden = true; z.innerHTML = ''; } lireVersionEnLigne().then(v => { if (v) MAJ.refuse = v.cle; }); };
+/* ----- Application Android, session 7 (20/12/2026) : mise à jour sans réinstaller (docs/appdroid-dfmm.md, section 12) -----
+   L'APK contient une copie du site. À chaque publication, GitHub écrit version-appli.json (liste des fichiers et
+   empreintes, outils/version-appli.mjs) et une copie de chaque fichier sous appli/<empreinte>. L'application compare
+   cette liste à la sienne ; si elle a changé, elle prépare en arrière-plan un dossier complet sur le téléphone
+   (maj-a ou maj-b, en alternance) : fichiers inchangés recopiés de l'application, fichiers changés téléchargés et
+   vérifiés (empreinte). Le dossier est utilisé à la prochaine ouverture, ou tout de suite avec « Mettre à jour
+   l'application » (module « WebView » de Capacitor). Un nouvel APK installé reprend toujours sa propre copie. */
+const APK_MAJ = DANS_APK && !!(window.Capacitor && window.Capacitor.nativePromise);
+const APK_CODE = +((navigator.userAgent.match(/\bDFMMAndroid\/(\d+)/) || [])[1] || 0);   // 0 : APK d'essai
+const SITE_EN_LIGNE = 'https://zoomdaddykatana-sudo.github.io/dfmm-site/';
+const APK_LIEN = 'https://github.com/zoomdaddykatana-sudo/dfmm-site/releases/latest/download/DFMM-Community.apk';
+const TEXTES_APPLI = /\.(html|js|css|json|svg|txt|webmanifest|xml)$|^LICENSE$/;   // comme outils/version-appli.mjs
+const MAJ_PRETE = 'dfmm-maj-prete';
+const PAGE_DEPART = '<!DOCTYPE html>\n<html lang="fr"><head><meta charset="utf-8"><title>DFMM Community</title>\n<meta http-equiv="refresh" content="0;url=dfmm-site/index.html">\n<style>html,body{background:#000;margin:0}</style></head><body></body></html>\n';
+const natif = (p, m, o) => window.Capacitor.nativePromise(p, m, o || {});
+const b64Octets = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function octetsB64(u) { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+const sha256 = async u => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', u)), x => x.toString(16).padStart(2, '0')).join('');
+// Fonds de cartes du briefing lus en ligne dans l'application (session 6) : même retouche que app-android/preparer.sh.
+const cspApk = h => h.replace(/img-src 'self' data: blob:(?! https:\/\/raw\.githubusercontent\.com)/, '$& https://raw.githubusercontent.com');
+function majPrete() { try { return JSON.parse(lireLS(MAJ_PRETE) || 'null'); } catch (e) { return null; } }
+async function manifesteLocal() { try { const r = await fetch('version-appli.json', { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
+// Lectures en ligne par Android (CapacitorHttp) : dans l'application, l'adresse du site est servie par le téléphone.
+async function manifesteEnLigne() {
+  const r = await natif('CapacitorHttp', 'request', { url: SITE_EN_LIGNE + 'version-appli.json?t=' + Date.now(), method: 'GET', responseType: 'text' });
+  const d = r.status === 200 ? (typeof r.data === 'string' ? JSON.parse(r.data) : r.data) : null;
+  if (!d || !d.version || !d.fichiers) throw Error('liste des fichiers illisible (' + r.status + ')');
+  return d;
+}
+let MAJ_EN_COURS = null;
+function preparerMajApk(d, suivi) { return MAJ_EN_COURS || (MAJ_EN_COURS = preparerMajApk_(d, suivi).finally(() => { MAJ_EN_COURS = null; })); }
+async function preparerMajApk_(d, suivi) {
+  const loc = await manifesteLocal();
+  const { path: actuel } = await natif('WebView', 'getServerBasePath');
+  const cible = /\/maj-a$/.test(actuel || '') ? 'maj-b' : 'maj-a';
+  const ecrire = (chemin, data, texte) => natif('Filesystem', 'writeFile', Object.assign({ path: cible + '/' + chemin, data, directory: 'DATA', recursive: true }, texte ? { encoding: 'utf8' } : {}));
+  ecrireLS(MAJ_PRETE, null);
+  await natif('Filesystem', 'rmdir', { path: cible, directory: 'DATA', recursive: true }).catch(() => {});
+  const noms = Object.keys(d.fichiers), file = noms.slice();
+  let fait = 0;
+  const un = async n => {
+    const f = d.fichiers[n], l = loc && loc.fichiers && loc.fichiers[n];
+    let o;
+    if (l && l.h === f.h) {   // inchangé : recopié depuis l'application, rien de téléchargé
+      const r = await fetch(n, { cache: 'no-store' });
+      if (!r.ok) throw Error(n + ' illisible');
+      o = new Uint8Array(await r.arrayBuffer());
+    } else {
+      const r = await natif('CapacitorHttp', 'request', { url: SITE_EN_LIGNE + 'appli/' + f.h + (TEXTES_APPLI.test(n) ? '.txt' : '.bin'), method: 'GET', responseType: 'arraybuffer' });
+      if (r.status !== 200 || typeof r.data !== 'string') throw Error(n + ' : réponse ' + r.status);
+      o = b64Octets(r.data);
+      if (await sha256(o) !== f.h) throw Error(n + ' : fichier abîmé');
+      if (n === 'index.html') o = new TextEncoder().encode(cspApk(new TextDecoder().decode(o)));
+    }
+    await ecrire('dfmm-site/' + n, octetsB64(o));
+    fait++; if (suivi && (fait % 10 === 0 || fait === noms.length)) suivi(fait, noms.length);
+  };
+  await Promise.all([0, 1, 2, 3].map(async () => { while (file.length) await un(file.shift()); }));
+  try { const r = await fetch('donnees-embarquees.json'); if (r.ok) await ecrire('dfmm-site/donnees-embarquees.json', await r.text(), true); } catch (e) { /* facultatif */ }
+  await ecrire('index.html', PAGE_DEPART, true);
+  await ecrire('dfmm-site/version-appli.json', JSON.stringify(d), true);
+  const { uri } = await natif('Filesystem', 'getUri', { path: cible, directory: 'DATA' });
+  const p = { version: d.version, depuis: loc ? loc.version : null, cible, chemin: decodeURIComponent(uri.replace(/^file:\/\//, '')) };
+  ecrireLS(MAJ_PRETE, JSON.stringify(p));
+  return p;
+}
+async function appliquerMajApk(p) {
+  await natif('WebView', 'setServerBasePath', { path: p.chemin });   // recharge l'application sur le nouveau dossier
+  await natif('WebView', 'persistServerBasePath').catch(() => {});  // refait au démarrage suivant, au cas où
+}
+// Au démarrage : installe une version préparée, garde le dossier utilisé pour les ouvertures suivantes, efface les autres.
+async function apkDemarrage() {
+  try {
+    const [{ path: actuel }, loc] = await Promise.all([natif('WebView', 'getServerBasePath'), manifesteLocal()]);
+    const p = majPrete();
+    if (p && loc && p.version !== loc.version && p.depuis === loc.version) {
+      const ok = await natif('Filesystem', 'stat', { path: p.cible + '/dfmm-site/version-appli.json', directory: 'DATA' }).then(() => true, () => false);
+      if (ok) { await appliquerMajApk(p); return true; }
+    }
+    ecrireLS(MAJ_PRETE, null);
+    const m = /\/(maj-[ab])$/.exec(actuel || '');
+    if (m) await natif('WebView', 'persistServerBasePath');
+    ['maj-a', 'maj-b'].filter(x => !m || x !== m[1]).forEach(x => { natif('Filesystem', 'rmdir', { path: x, directory: 'DATA', recursive: true }).catch(() => {}); });
+  } catch (e) { console.warn('Mise à jour de l’application :', e); }
+  return false;
+}
+function montrerBandeauApk() {
+  const z = $('#maj'); if (!z) return;
+  z.innerHTML = '<b>Nouvelle application à installer</b><a class="btn sm" href="' + APK_LIEN + '" target="_blank" rel="noopener">Télécharger</a>';
+  z.hidden = false;
+}
+const apkTropAncien = d => !!(d.apk_min && APK_CODE && d.apk_min > APK_CODE);
+function apkNouvelleVersion(d) {
+  if (apkTropAncien(d)) { montrerBandeauApk(); return; }
+  const p = majPrete();
+  if (p && p.version === d.version) { if (d.version !== MAJ.refuse) montrerBandeauMaj(); return; }
+  // Téléchargement discret des seuls fichiers changés ; installée à la prochaine ouverture.
+  preparerMajApk(d).then(() => { if (d.version !== MAJ.refuse) montrerBandeauMaj(); }).catch(e => console.warn('Mise à jour de l’application :', e));
+}
+async function mettreAJourApk() {
+  toast('Recherche d’une nouvelle version…');
+  try {
+    const [d, l] = await Promise.all([manifesteEnLigne(), manifesteLocal()]);
+    if (l && d.version === l.version) { toast('L’application est déjà à jour.'); return; }
+    if (apkTropAncien(d)) { montrerBandeauApk(); toast('Cette mise à jour demande d’installer la nouvelle application : touchez « Télécharger ».', true); return; }
+    let p = majPrete();
+    if (!p || p.version !== d.version) p = await preparerMajApk(d, (n, t) => toast('Mise à jour : ' + n + ' fichiers sur ' + t + '…'));
+    toast('Mise à jour installée, redémarrage…');
+    await appliquerMajApk(p);
+  } catch (e) {
+    console.warn('Mise à jour de l’application :', e);
+    toast(navigator.onLine === false ? SANS_INTERNET : 'Mise à jour impossible pour le moment. Réessayez plus tard.', true);
+  }
+}
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verifierMiseAJour(); });
 setInterval(() => { if (document.visibilityState === 'visible') verifierMiseAJour(true); }, 30 * 60 * 1000);
 
@@ -4811,6 +4931,7 @@ async function demarrer() {
   lierEvenements();
   router();
   document.body.classList.toggle('apk', DANS_APK);   // application Android : pas d'animation à l'ouverture des onglets
+  if (APK_MAJ && await apkDemarrage()) return;   // nouvelle version préparée : l'application redémarre dessus
   if (!DANS_APK && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   empreinteSite().then(v => { VERSION_SITE = v; });
   verifierMiseAJour(true);
