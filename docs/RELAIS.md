@@ -16,8 +16,8 @@ Modèle d'entrée :
 
 **Fait** — 20/12/2026, Claude Code, application Android session 12 : annonce sur le site (encadré de l'accueil, page d'aide `#appli`, migration 0067 : `apk_annonce` à non, `apk_lien`)
 **À savoir pour Codex** — Encadré `#apk-annonce` (`.apk-encart`, `.site-seul`, caché dans l'APK), page `[data-view=appli]` (`.apk-aide`, `.apk-etapes`, `#apk-fb`, `#apk-ios`) ; liens `[data-apk-lien]` remplis par `majLienApk` ; mise en forme libre, garder identifiants et `data-si`.
-**À faire** — Katana : valider les textes (fiche, section 18), publier l'APK signé, puis `apk_annonce` à oui ; ensuite session 13 (test pilote).
-**Questions pour Katana** — Validation des textes.
+**À faire** — Katana : publier l'APK signé, puis `apk_annonce` à oui ; ensuite session 13 (test pilote).
+**Questions pour Katana** — Aucune (textes validés mot pour mot le 20/12/2026 : ne pas les reformuler).
 
 **Fait** — 20/12/2026, Claude Code, application Android session 11 : note sur 100, catégorie et réglages conseillés dans « Mon téléphone » (moteur `L.telEvaluer` dans `js/regles.js`, méthode DFMM-SCORE-1.0-provisoire ; migration 0066 : noms des options du jeu dans `tel_reglages`), [fiche](appdroid-dfmm.md) section 17. <br>
 **À savoir pour Codex** — Écran `#tel-zone` : carte `.tel-res` (classes `tel-r`, `tel-r2`, `tel-v1` à `tel-v3`, `tel-g` selon la catégorie), valeurs brutes repliées dans `details.tel-details` ; mise en forme libre, garder « estimation, pas une mesure », la ligne Wikipedia et « Rien n’est envoyé ni gardé ». <br>
