@@ -7,6 +7,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 Modèle d'entrée :
 
 ```
+## 2026-12-20 — Claude Code — Application Android, session 13 (test pilote)
+- **Fait** : écran « Test de l'application » (`#avis-appli`, APK seulement) et bouton « Donner mon avis » dans Mon compte ; compte rendu envoyé par `ecrire_a_katana` ; kit du test (fiche, section 19). Sans migration.
+- **À savoir pour l'autre** : la mise en forme peut être reprise par Codex (classe `.avis-liste`) en gardant les identifiants `avis-*` et l'action `avis-envoyer` ; essai `avis-appli-apk`.
+- **À faire** : Katana répond aux trois questions de la section 19, recrute les testeurs ; Claude Code corrige les problèmes remontés.
+
 ## AAAA-MM-JJ — Claude Code ou Codex — sujet
 - **Fait** : ...
 - **À savoir pour l'autre** : ...

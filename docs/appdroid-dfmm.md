@@ -135,6 +135,7 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 11 | 20/12/2026 | PR 286 | Note sur 100, catégorie et réglages conseillés dans « Mon téléphone » (migration 0066 exécutée), section 17. **Essai de Katana** (section 17). Prochaine : session 12. |
 | 10 | 20/12/2026 | PR 284 | Tables dans Administration > Téléphones (migration 0065 exécutée) : 309 puces avec codes Android, note et sources, exigences du jeu par version, 12 réglages conseillés, 47 sources (section 16). Prochaine : session 11. |
 | 12 | 20/12/2026 | (cette PR) | Annonce sur le site : encadré de l'accueil, page d'aide « Installer l'application » (`#appli`), bouton de téléchargement, « Android seulement » (migration 0067 exécutée), section 18. Textes validés par Katana ; **éteinte** tant que l'APK signé n'est pas publié. Prochaine : session 13. |
+| 13 | 20/12/2026 | (cette PR) | Kit du test pilote : écran « Test de l'application » (`#avis-appli`, bouton « Donner mon avis » dans Mon compte) qui envoie le compte rendu du testeur dans la messagerie de l'administration, sans migration ; message de recrutement (section 19). **Katana** : choisir l'APK du test, recruter 5 à 10 membres, transmettre les retours. Corrections ensuite, puis session 14. |
 
 ## 7. APK d'essai (session 2, 20/12/2026)
 
@@ -318,3 +319,41 @@ Réponses de Katana (session 1, 20/12/2026) :
 2. Créer la clé et lancer « APK DFMM (version signée) » ([guide](../outils/cle-android.md)) : sans cela, le lien par défaut ne mène à rien.
 3. Puis Administration > Paramètres > Site > « Application Android : afficher l'encadré… » à **oui**.
 
+
+## 19. Test pilote (session 13, 20/12/2026)
+
+**Fait dans le code (sans migration)** : écran « Test de l'application » (`#avis-appli`, application seulement, membres connectés), bouton « Donner mon avis » dans Mon compte (à côté de « Mon téléphone »), entrée de recherche « Test de l'application ».
+- 12 points (installation, démarrage, connexion gardée, sans Internet, retour d'Internet, notifications, bulles, photos et captures, Facebook et Messenger, Mon téléphone, mise à jour, vitesse), chacun « Pas essayé », « Oui, ça marche » ou « Non, problème », et une zone libre (1 500 caractères).
+- « Envoyer à l'administration » : le compte rendu arrive dans la **messagerie de l'administration** (fonction `ecrire_a_katana` existante, limite habituelle par 24 h), commençant par « [Test de l’application] » et la version de l'application. Katana répond comme à tout message.
+- Case **décochée par défaut** « Joindre le résultat de Mon téléphone » : ajoute une ligne (marque, modèle, Android, RAM, puce reconnue, catégorie et note). Sans la case, rien du téléphone n'est envoyé.
+- Réponses gardées sur l'appareil jusqu'à l'envoi (brouillon habituel, 7 jours). Hors connexion : « Disponible quand vous serez connecté. ».
+- Essais : node 154/154 ; écrans `avis-appli-apk` 9/9, `telephone-apk` 10/10, `annonce-apk` 7/7.
+
+**Avant le test (Katana)** :
+1. Choisir l'APK du test (question 1 ci-dessous). Avec l'APK d'essai : Administration > Paramètres > Site > « apk_lien » = `https://github.com/zoomdaddykatana-sudo/dfmm-site/releases/download/apk-essai/DFMM-Community-essai.apk` ; laisser « apk_annonce » à non (le lien est envoyé en privé aux testeurs).
+2. Choisir 5 à 10 membres de confiance, si possible avec des téléphones différents (un ancien, un récent, un Android 11 ou plus pour les bulles).
+3. Leur envoyer le message ci-dessous par Messenger.
+
+**Message de recrutement (à copier, à valider par Katana)** :
+
+```
+Salut ! Tu fais partie des premiers à tester l'application Android DFMM Community 🎮
+1. Ouvre ce lien dans Chrome (pas dans Messenger) pour télécharger l'application : [LIEN DE L'APK]
+2. Installe-la en suivant les étapes de cette page : https://zoomdaddykatana-sudo.github.io/dfmm-site/#appli
+3. Connecte-toi avec ton compte DFMM.
+4. Utilise-la normalement pendant quelques jours : agenda, discussions, classements, et « Mon téléphone » dans Mon compte.
+5. Essaie aussi en mode avion pour voir ce qui reste lisible.
+6. Puis : Mon compte > « Donner mon avis », réponds aux points et touche « Envoyer ».
+Merci ! Ton avis aide toute la communauté.
+```
+
+`[LIEN DE L'APK]` : celui de la question 1 (la page `#appli` n'affiche pas de bouton tant que « apk_annonce » est à non).
+
+**Questions pour Katana** :
+1. Quel APK pour le test ? **Recommandé : l'APK d'essai** (déjà construit, environ 9 Mo), car la clé définitive n'est pas encore créée. Inconvénient : quand l'APK signé sortira, les testeurs devront désinstaller l'essai puis installer la version signée (une fois). Autre choix : créer d'abord la clé ([guide](../outils/cle-android.md)) et tester directement la version signée.
+2. Valides-tu les textes de l'écran « Test de l'application » (12 points, tutoiement comme la page d'aide) et le message de recrutement ?
+3. Notifications et bulles ne marchent qu'après le projet Firebase ([guide](../outils/firebase-notifications.md)) : test sans elles (points marqués « Pas essayé »), ou Firebase avant le test ?
+
+**Pendant le test** : Claude Code relit les messages « [Test de l’application] » (nombres et problèmes seulement, jamais de nom), regroupe les problèmes et les corrige, une PR par problème. Fin du test conseillée : 7 jours ou 5 comptes rendus reçus.
+
+**Après le test** : session 14 (publication).

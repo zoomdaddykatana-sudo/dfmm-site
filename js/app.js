@@ -88,6 +88,7 @@ function rendre() {
   if (UI.vue === 'briefing') rendreBriefing();
   if (UI.vue === 'reglement') majRegl();
   if (UI.vue === 'telephone') rendreTelephone();
+  if (UI.vue === 'avis-appli') rendreAvisAppli();
   brMajPastille();
 }
 function rendreChip() {
@@ -555,6 +556,7 @@ function entreesRecherche() {
   aj('Processus', 'Site', 'comment ca marche etapes qui fait quoi', { hash: '#processus' });
   if (!DANS_APK && PARAM.apk_annonce === true) aj('Application Android', 'Site', 'application appli apk android telecharger installer telephone compatibilite hors ligne', { hash: '#appli' });
   if (DANS_APK && !MODE_BULLE) aj('Mon téléphone', 'Application', 'telephone processeur puce ram memoire stockage ecran compatibilite cpu gpu', { hash: '#telephone' });
+  if (DANS_APK && !MODE_BULLE) aj('Test de l’application', 'Application', 'avis test pilote probleme bug signaler retour application', { hash: '#avis-appli' });
   $$('#toc button[data-goto]').forEach(b => aj(b.textContent.replace(/^\s*\d+\.?\s*/, '').replace(/\s+/g, ' ').trim(), 'Règlement', 'chapitre', { chap: b.dataset.goto }, -4));
   if (!co) {
     aj('Se connecter', 'Mon compte', 'connexion login mot de passe compte', { hash: '#compte' });
@@ -643,7 +645,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------------- Navigation et démarrage ---------------- */
-const VUES = ['accueil', 'activites', 'league-uv', 'agenda', 'discussions', 'briefing', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'equipe', 'inscription', 'compte', 'admin', 'telephone', 'appli'];
+const VUES = ['accueil', 'activites', 'league-uv', 'agenda', 'discussions', 'briefing', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'equipe', 'inscription', 'compte', 'admin', 'telephone', 'appli', 'avis-appli'];
 function router() {
   const h = (location.hash || '').slice(1);
   let vue = h, t = '';
@@ -666,6 +668,7 @@ function router() {
     vue = 'briefing'; UI.brSous = '';
   }
   if (vue === 'telephone' && (!DANS_APK || MODE_BULLE)) vue = 'accueil';   // outil du téléphone : application seulement, jamais sur le site
+  if (vue === 'avis-appli' && (!DANS_APK || MODE_BULLE)) vue = 'accueil';   // test de l'application : application seulement (session 13)
   if (vue === 'appli' && DANS_APK) vue = 'accueil';   // page d'aide pour installer l'APK : sur le site seulement
   if (vue === 'participer') vue = 'inscription';   // ancienne adresse de la page retirée : on garde la redirection
   if (VUES.indexOf(vue) < 0) vue = 'accueil';
@@ -1538,7 +1541,7 @@ function htmlMonDossier(m) {
 }
 // Bouton « Se déconnecter » bien visible, tout en bas de Mon compte (demande de Katana du 13/12/2026).
 // Bloc « Application » (15/12/2026) : bouton « Mettre à jour l’application » juste au-dessus de « Se déconnecter ».
-const BLOC_MAJ_APPLI = () => '<div class="cm-appli"><p class="small mute"><strong>Application DFMM</strong><span class="maj-version">' + esc(texteVersionAppli()) + '</span></p>' + (DANS_APK && !MODE_BULLE ? '<a class="btn ghost" href="#telephone">Mon téléphone</a>' : '') + '<button class="btn ghost" type="button" data-act="maj-appli"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 16-1l1 2M3 14l1 2a8.5 8.5 0 0 0 16-1"/></svg>Mettre à jour l’application</button></div>';
+const BLOC_MAJ_APPLI = () => '<div class="cm-appli"><p class="small mute"><strong>Application DFMM</strong><span class="maj-version">' + esc(texteVersionAppli()) + '</span></p>' + (DANS_APK && !MODE_BULLE ? '<a class="btn ghost" href="#telephone">Mon téléphone</a><a class="btn ghost" href="#avis-appli">Donner mon avis</a>' : '') + '<button class="btn ghost" type="button" data-act="maj-appli"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 16-1l1 2M3 14l1 2a8.5 8.5 0 0 0 16-1"/></svg>Mettre à jour l’application</button></div>';
 const BOUTON_SORTIE = '<div class="cm-sortie"><button class="btn cm-deco" type="button" data-act="deconnexion"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Se déconnecter</button></div>';
 
 // Sous-écran « Mes informations » : fiche, connexion, effacement des données.
@@ -5044,6 +5047,63 @@ ACTIONS['tel-copier'] = async () => {
   let R = null; try { R = TELO.base && L.telEvaluer(TEL.d, TELO.base); } catch (e) { /* valeurs seules */ }
   const t = 'Mon téléphone (application DFMM)\n' + (R ? 'Résultat · ' + R.categorie + (R.plage ? ' · note ' + (R.plage[0] === R.plage[1] ? R.plage[0] : R.plage.join(' à ')) + '/100' : '') + ' · ' + R.identification.nom + '\n' : '') + telLignes(TEL.d).map(([grp, lib, v]) => grp + ' · ' + lib + ' : ' + (v || 'non lu')).join('\n');
   try { await navigator.clipboard.writeText(t); toast('Valeurs copiées.'); } catch (e) { toast('Copie impossible.', true); }
+};
+/* ----- Application Android, session 13 (20/12/2026) : test pilote (docs/appdroid-dfmm.md, section 19) -----
+   Écran « Test de l'application » (#avis-appli, application seulement) : le testeur coche chaque point et envoie
+   le compte rendu dans la messagerie de l'administration (ecrire_a_katana, sans migration). Rien n'est envoyé seul :
+   le résultat de « Mon téléphone » n'est joint que si la case est cochée. */
+const AVIS_POINTS = [
+  ['install', 'Installation', 'Le téléchargement et l’installation ont marché.'],
+  ['demarrage', 'Démarrage', 'Maki sur fond noir, puis l’accueil, sans écran blanc.'],
+  ['connexion', 'Connexion gardée', 'Après avoir fermé complètement l’application, tu es toujours connecté.'],
+  ['hors', 'Sans Internet', 'En mode avion, l’accueil, l’agenda et les classements restent lisibles avec le bandeau « Hors connexion ».'],
+  ['retour', 'Retour d’Internet', 'Le bandeau disparaît seul quand Internet revient.'],
+  ['notif', 'Notifications', 'Les notifications arrivent, même application fermée.'],
+  ['bulle', 'Bulles de discussion', 'Un message de discussion s’ouvre en bulle (Android 11 et plus).'],
+  ['images', 'Photos et captures', 'Le choix d’une image s’ouvre (photo de profil, capture).'],
+  ['liens', 'Facebook et Messenger', 'Les liens s’ouvrent dans Facebook ou Messenger.'],
+  ['telephone', 'Mon téléphone', 'La puce est reconnue et la note semble juste.'],
+  ['maj', 'Mise à jour', '« Mettre à jour l’application » marche.'],
+  ['vitesse', 'Vitesse', 'L’application est fluide sur ton téléphone.']
+];
+const AVIS_CHOIX = [['', 'Pas essayé'], ['oui', 'Oui, ça marche'], ['non', 'Non, problème']];
+function rendreAvisAppli() {
+  const z = $('#avis-zone'); if (!z) return;
+  if (!SESSION) { z.innerHTML = note('Connecte-toi pour envoyer ton avis.') + '<div class="row-btns"><a class="btn" href="#compte">Me connecter</a></div>'; return; }
+  if (z.querySelector('[data-brouillon="avis-appli"]')) return;   // formulaire déjà affiché : on ne l'efface pas
+  z.innerHTML = '<p class="mute small">Merci de tester l’application. Pour chaque point, choisis une réponse, puis touche « Envoyer ». Ton avis arrive dans la messagerie de l’administration (Mon compte).</p>'
+    + '<div class="panel" data-brouillon="avis-appli"><ol class="avis-liste">' + AVIS_POINTS.map(([k, t, d]) =>
+      '<li><label class="lab" for="avis-' + k + '"><b>' + esc(t) + '</b> <span class="mute small">' + esc(d) + '</span></label><select id="avis-' + k + '">'
+      + AVIS_CHOIX.map(([v, l]) => '<option value="' + v + '">' + esc(l) + '</option>').join('') + '</select></li>').join('') + '</ol>'
+    + '<label class="lab" for="avis-txt">Problèmes rencontrés, idées (facultatif)</label><textarea id="avis-txt" rows="4" maxlength="1500" placeholder="Ce qui ne marche pas, sur quel écran, ce que tu voudrais."></textarea>'
+    + (telDispo() ? '<label class="coche"><input type="checkbox" id="avis-tel"> Joindre le résultat de « Mon téléphone » (modèle, Android, puce, mémoire, note)</label>' : '')
+    + '<div class="row-btns"><button class="btn" type="button" data-act="avis-envoyer">Envoyer à l’administration</button></div></div>';
+}
+function texteAvisAppli() {
+  const sym = { oui: '✔', non: '✘', '': '–' };
+  const l = ['[Test de l’application]', 'Application : ' + texteVersionAppli()];
+  AVIS_POINTS.forEach(([k, t]) => { const r = v('avis-' + k); l.push(sym[r] + ' ' + t + (r ? '' : ' : pas essayé')); });
+  const t = v('avis-txt'); if (t) l.push('Remarques : ' + t);
+  const c = $('#avis-tel');
+  if (c && c.checked && TEL.d) {
+    let R = null; try { R = TELO.base && L.telEvaluer(TEL.d, TELO.base); } catch (e) { /* valeurs seules */ }
+    const d = TEL.d, ram = d.ramTotale ? fN(telRamAnnoncee(d.ramTotale)) + ' Go' : 'non lue';
+    l.push('Téléphone : ' + [d.marque, d.modele].filter(Boolean).join(' ') + ' · Android ' + (d.android || '?') + ' · RAM ' + ram
+      + (R ? ' · ' + R.identification.nom + ' · ' + R.categorie + (R.plage ? ' (' + (R.plage[0] === R.plage[1] ? R.plage[0] : R.plage.join(' à ')) + '/100)' : '') : ''));
+  }
+  return l.join('\n');
+}
+ACTIONS['avis-envoyer'] = async b => {
+  if (!AVIS_POINTS.some(([k]) => v('avis-' + k)) && !v('avis-txt')) { toast('Réponds au moins à un point.', true); return; }
+  const c = $('#avis-tel');
+  if (c && c.checked && !TEL.d && telDispo()) await lireTelephone();
+  if (navigator.onLine === false) { toast(SANS_INTERNET, true); return; }
+  b.disabled = true;
+  const { error } = await SB.rpc('ecrire_a_katana', { p_texte: texteAvisAppli(), p_publication: null });
+  b.disabled = false;
+  if (error) { toast(erreurRpc(error), true); return; }
+  oublierBrouillon('avis-appli');
+  $('#avis-zone').innerHTML = note('<b>Merci !</b> Ton avis est arrivé à l’administration. Tu verras sa réponse dans Mon compte, rubrique « Messages ».') + '<div class="row-btns"><a class="btn ghost" href="#compte">‹ Mon compte</a></div>';
 };
 /* ----- Application Android, session 7 (20/12/2026) : mise à jour sans réinstaller (docs/appdroid-dfmm.md, section 12) -----
    L'APK contient une copie du site. À chaque publication, GitHub écrit version-appli.json (liste des fichiers et
