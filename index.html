@@ -1745,6 +1745,10 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
   @media(hover:hover){a.act-carte:hover{transform:translateY(-2px)}}
 }
 .apk .view:not([hidden]),.apk #adm-shell> :first-child{animation:none}
+/* Bulle de discussion de l'application Android (session 8 bis) : la discussion seule */
+.bulle header.top,.bulle .foot,.bulle #maj{display:none!important}
+body.bulle{padding-bottom:0}
+.bulle .band{padding-top:10px;padding-bottom:10px}
 @keyframes entree{from{opacity:.45;transform:translateY(5px)}}
 @keyframes pulsation{to{opacity:.55}}
 .clan-fiche{overflow-wrap:anywhere;margin-top:16px}

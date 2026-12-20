@@ -4497,6 +4497,10 @@ const estInstalle = () => (window.matchMedia && matchMedia('(display-mode: stand
 // Application Android (session 2 du projet APPDROID, 20/12/2026) : Capacitor ajoute « DFMMAndroid » à l'agent du navigateur.
 // Dans l'APK, pas de service worker ni de Web Push : notifications par Firebase (session 8, plus bas).
 const DANS_APK = /\bDFMMAndroid\b/.test(navigator.userAgent);
+// Bulle de discussion (session 8 bis) : fenêtre BulleActivity de l'application, ouverte sur ?bulle=1#discussions…
+// Seulement la discussion : ni en-tête, ni menu, ni pied de page ; pas de mise à jour ni d'inscription aux notifications
+// (la fenêtre principale s'en charge).
+const MODE_BULLE = DANS_APK && /[?&]bulle=1(&|$)/.test(location.search);
 const pushPossible = () => !DANS_APK && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
 /* Notifications dans l'application Android (session 8 du projet APPDROID, migration 0064) : Firebase Cloud Messaging, par le
    module « PushNotifications » de Capacitor. Un APK construit avec le fichier Firebase ajoute « DFMMFCM » à l'agent du
@@ -4850,6 +4854,7 @@ function montrerBandeauMaj() {
   z.hidden = false;
 }
 async function verifierMiseAJour(force) {
+  if (MODE_BULLE) return;
   if (!force && Date.now() - MAJ.dernier < 10 * 60 * 1000) return;
   MAJ.dernier = Date.now();
   // Application Android : la version de référence est celle des fichiers de l'application, pas la première lecture.
@@ -5001,7 +5006,8 @@ async function demarrer() {
   lierEvenements();
   router();
   document.body.classList.toggle('apk', DANS_APK);   // application Android : pas d'animation à l'ouverture des onglets
-  if (APK_MAJ && await apkDemarrage()) return;   // nouvelle version préparée : l'application redémarre dessus
+  document.body.classList.toggle('bulle', MODE_BULLE);
+  if (APK_MAJ && !MODE_BULLE && await apkDemarrage()) return;   // nouvelle version préparée : l'application redémarre dessus
   if (!DANS_APK && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   empreinteSite().then(v => { VERSION_SITE = v; });
   verifierMiseAJour(true);
@@ -5027,7 +5033,7 @@ async function demarrer() {
     // Hors connexion, connexion expirée : le membre garde la lecture de ses copies (session 5 de l'application).
     const garde = !data.session && (navigator.onLine === false || 'parametres' in HORS) ? sessionGardee() : null;
     await majSession(data.session || garde, !!garde);
-    apkNotifs();
+    if (!MODE_BULLE) apkNotifs();
     if (LIEN_EMAIL !== null) confirmerEmailParLien(LIEN_EMAIL);
   } else PRET = true;
   rendreBandeau();

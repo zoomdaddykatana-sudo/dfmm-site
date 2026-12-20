@@ -1,6 +1,7 @@
 // Essai de bout en bout des notifications dans l'application Android (session 8 du projet APPDROID, migration 0064).
 // Un faux Capacitor imite le téléphone et son module « PushNotifications » (Firebase) : autorisation, jeton, canal,
 // notification touchée, jeton renouvelé. Vérifie aussi l'ancien APK (sans Firebase) et le refus de l'autorisation.
+// Session 8 bis : fenêtre d'une bulle de discussion (?bulle=1).
 // Sans APK construit, version-appli.json et donnees-embarquees.json manquent (404 attendus, ignorés).
 // Lancer : node tests/e2e/notifications-apk.e2e.js [dossier des captures]   (Playwright et Chromium requis)
 const { chromium } = require('playwright');
@@ -124,6 +125,25 @@ srv.listen(PORT, async () => {
       await cap(t3.p, 'notifs-apk-4-ancien');
     });
     await t3.c.close();
+
+    // Session 8 bis : fenêtre d'une bulle de discussion (BulleActivity ouvre ?bulle=1#discussions-…).
+    const t4 = await telephone(UA + ' DFMMFCM', { perm: 'granted', jeton: JETON });
+    await etape('Bulle de discussion : la discussion seule, sans en-tête ni menu, sans inscription aux notifications', async () => {
+      await t4.p.goto(URL0 + '?bulle=1#discussions-general'); await t4.p.waitForSelector('[data-view="discussions"]:not([hidden])');
+      await t4.p.waitForTimeout(400);
+      if (!(await t4.p.evaluate(() => document.body.classList.contains('bulle')))) throw new Error('mode bulle absent');
+      if (await t4.p.isVisible('header.top') || await t4.p.isVisible('#nav') || await t4.p.isVisible('.foot')) throw new Error('en-tête, menu ou pied visible');
+      const appels = await t4.p.evaluate(() => window.FAUX_PN.appels);
+      if (appels.some(a => /createChannel|register/.test(a))) throw new Error('notifications préparées dans la bulle : ' + appels.join());
+      await cap(t4.p, 'notifs-apk-5-bulle');
+    });
+    await t4.c.close();
+    const t5 = await telephone('Mozilla/5.0 (Linux; Android 14) Chrome/131.0 Mobile Safari/537.36', null);
+    await etape('Site dans le navigateur : ?bulle=1 ignoré', async () => {
+      await t5.p.goto(URL0 + '?bulle=1#discussions'); await t5.p.waitForSelector('[data-view="discussions"]:not([hidden])');
+      if (await t5.p.evaluate(() => document.body.classList.contains('bulle')) || !(await t5.p.isVisible('#nav'))) throw new Error('mode bulle sur le site');
+    });
+    await t5.c.close();
   } finally {
     await b.close(); srv.close();
   }
