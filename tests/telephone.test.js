@@ -121,6 +121,17 @@ test('quatrième téléphone relevé (POCO, Android 12) : Snapdragon 732G, 40, �
   assert.ok(!v.raisons.some(x => x.code === 'IDENT'));
 });
 
+test('cinquième téléphone relevé (motorola, Android 14) : Snapdragon 8 Gen 1 par son nom, 12 Go, 70, « Confortable »', () => {
+  // Valeurs copiées par Katana le 20/12/2026 : nom « SM8450 », plateforme taro, 1 × 3 + 3 × 2,5 + 4 × 1,79 GHz, Adreno 730, 11,01 Go (12 Go annoncés).
+  const d = { sdk: 34, abis: ['arm64-v8a', 'armeabi-v7a', 'armeabi'], socModele: 'SM8450', hardware: 'qcom', plateforme: 'taro', carte: 'hiphi',
+    gpu: 'Adreno (TM) 730', frequences: [2995200, 2496000, 1785600], coeurs: 8, ramTotale: 11.01 * Go, stockageLibre: 165.51e9 };
+  const r = L.telEvaluer(tel(d), base);
+  assert.strictEqual(r.identification.nom, 'Snapdragon 8 Gen 1');
+  assert.deepStrictEqual(r.plage, [70, 70]);
+  assert.strictEqual(r.categorie, 'Confortable');
+  assert.ok(!r.raisons.some(x => x.code === 'IDENT'));
+});
+
 test('système 32 bits : « Incompatible » même avec une puce puissante', () => {
   const r = L.telEvaluer(tel({ socModele: 'SM8250', abis: ['armeabi-v7a', 'armeabi'] }), base);
   assert.strictEqual(r.categorie, 'Incompatible');
