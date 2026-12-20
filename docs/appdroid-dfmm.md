@@ -123,3 +123,29 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 0 | 18/12/2026 | (cette fiche) | Plan validé, aucun code. |
 | 0 bis | 19/12/2026 | (cette PR) | Exigences officielles relevées (section 2 bis) ; l'élément « capture officielle » de la session 10 est fait. |
 | 1 | 20/12/2026 | PR 270, 271 et suivante | Session terminée : sept choix tranchés (section 4), règle Google vérifiée, base DFMM HARDWARE DATABASE V1 retenue pour les notes des puces. Prochaine : session 2. |
+| 2 | 20/12/2026 | (cette PR) | APK d'essai construit par GitHub Actions (« APK d'essai », environ 19 Mo). Prochaine étape : essai de Katana (section 7), puis session 3. |
+
+## 7. APK d'essai (session 2, 20/12/2026)
+
+**Comment c'est fait** (détail dans le dossier `app-android/` et `.github/workflows/apk-essai.yml`) :
+- Le site, compacté comme pour GitHub Pages, est emballé avec **Capacitor 9.2.0**. Le dossier `android/` n'est pas gardé dans le dépôt : `app-android/preparer.sh` le recrée à chaque construction (à garder dans le dépôt à partir de la session 9, quand il y aura un module natif).
+- Dans l'application, l'adresse est **exactement celle du site** (`https://zoomdaddykatana-sudo.github.io/dfmm-site/`), mais les fichiers viennent du téléphone. Les fonctions Supabase (limitées au site depuis l'audit) acceptent donc l'application sans changement, et les liens des e-mails pointent vers le vrai site.
+- L'application ajoute « DFMMAndroid » à l'agent du navigateur ; `js/app.js` s'en sert (`DANS_APK`) pour ne pas installer le service worker ni proposer les notifications Web Push (Firebase en session 8).
+- Identifiant de l'application : **`mg.dfmm.community`** (ne plus le changer après la session 6). Icône et écran de démarrage : maki DFMM sur fond noir pur. Micro autorisé pour le briefing.
+- **Android 8 au minimum** (exigence de Capacitor 9), alors que le jeu accepte Android 7.1 : un téléphone sous Android 7 garde le site.
+- **Clé d'essai** (clé « debug » d'Android, gardée par le cache de GitHub) : ne pas diffuser l'APK aux joueurs. Si GitHub vide le cache (7 jours sans construction), désinstaller l'essai avant d'installer le suivant.
+- **Taille** : environ 19 Mo, surtout à cause des fonds de cartes du briefing (`cartes/`, 10 Mo). À réduire en session 6 (objectif 5 à 10 Mo, contrainte 13).
+- Le bouton « Mettre à jour l'application » ne sert à rien dans l'APK pour le moment (session 7) : pour une nouvelle version du site, réinstaller l'APK reconstruit.
+
+**Téléchargement** (après la fusion sur main) : https://github.com/zoomdaddykatana-sudo/dfmm-site/releases/download/apk-essai/DFMM-Community-essai.apk . Reconstruire : GitHub > Actions > « APK d'essai » > Run workflow (branche main).
+
+**Essai de Katana (environ 15 min), sur son téléphone Android** — noter pour chaque point : OK, ou ce qui se passe.
+
+1. Installation : ouvrir le lien ci-dessus dans Chrome, télécharger, autoriser « sources inconnues » si Android le demande, installer. L'icône DFMM apparaît.
+2. Démarrage : maki sur fond noir, puis l'accueil du site.
+3. Connexion avec son compte (case « Se souvenir de moi » cochée) ; fermer complètement l'application et la rouvrir : toujours connecté ?
+4. Envoi d'une capture (un match d'essai, à annuler ensuite) : le choix de l'image s'ouvre-t-il ?
+5. Photo de profil : le choix de l'image s'ouvre-t-il ? (remplacer par la même photo).
+6. Micro de la salle de briefing : Android demande-t-il l'autorisation du micro ? la voix passe-t-elle ?
+7. Liens Facebook et Messenger (page, groupe, bouton de contact) : s'ouvrent-ils dans l'application Facebook ou Messenger ?
+8. Téléchargement depuis Facebook : envoyer le lien de l'APK dans Messenger, le toucher : le téléchargement marche-t-il, ou faut-il « Ouvrir dans Chrome » ?

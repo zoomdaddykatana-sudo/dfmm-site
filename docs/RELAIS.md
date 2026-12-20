@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 20/12/2026, Claude Code, application Android session 2 : APK d'essai (Capacitor, GitHub Actions « APK d'essai »), [fiche](appdroid-dfmm.md) section 7. <br>
+**À savoir pour Codex** — Aucun écran touché ; `DANS_APK` dans `js/app.js` repère l'application ; dossier `app-android/` exclu du site publié. <br>
+**À faire** — Essai de Katana (liste de la section 7), puis session 3 (données publiques hors ligne). <br>
+**Questions pour Katana** — Résultat des 8 points de l'essai.
+
 **Fait** — 20/12/2026, Claude Code, application Android session 1 terminée, [fiche](appdroid-dfmm.md) section 4. <br>
 **À savoir pour Codex** — Aucun écran touché ; notes des puces = base DFMM HARDWARE DATABASE V1 (Drive de Katana). <br>
 **À faire** — Session 2 (APK d'essai, Claude Code). <br>
