@@ -320,7 +320,14 @@ srv.listen(8765, async () => {
     });
     await etape('hors concours : DFMM-8 déclaré depuis sa fiche, « HC » sans rang, lauréat d’aucun titre, aucun lot, publication et page publique', async () => {
       await p.goto('http://localhost:8765/#admin-membres'); await p.waitForTimeout(700);
+      await p.evaluate(() => { const B = window.FAUSSE_BASE; B.membres_prives = B.membres_prives || []; if (!B.membres_prives.some(x => x.membre_id === 8)) B.membres_prives.push({ membre_id: 8, email: 'dfmm8@test.invalid' }); });
       await p.click('[data-act="fiche-ouvrir"][data-id="8"]'); await p.waitForTimeout(500);
+      // Lien de nouveau mot de passe en un appui depuis la fiche (20/12/2026) : message Messenger prêt à copier.
+      if (!await p.locator('[data-act="fiche-lien-mdp"]').count()) throw new Error('bouton « Lien de nouveau mot de passe » absent');
+      await p.evaluate(() => { window.FAUX_INVOKE_AVANT = window.FAUX_INVOKE; window.FAUX_INVOKE = n => n === 'lien-reinitialisation' ? { data: { lien: 'https://exemple.invalid/?mdp=' + 'c'.repeat(56) }, error: null } : (window.FAUX_INVOKE_AVANT ? window.FAUX_INVOKE_AVANT(n) : { data: null, error: null }); });
+      await p.click('[data-act="fiche-lien-mdp"]'); await p.waitForSelector('#fi-lien-mdp #l-lien');
+      if (!/Appuie sur le lien[\s\S]*Enregistrer/.test(await p.inputValue('#l-lien'))) throw new Error('message Messenger incomplet');
+      await p.evaluate(() => { window.FAUX_INVOKE = window.FAUX_INVOKE_AVANT; });
       await p.check('#fi-hc'); await p.click('[data-act="fiche-hc"]'); await p.waitForTimeout(300);
       if (!/motif est obligatoire/.test(await p.textContent('#fi-hc-err'))) throw new Error('motif non exigé');
       await p.fill('#fi-hc-motif', 'Administrateur joueur'); await p.click('[data-act="fiche-hc"]'); await p.waitForTimeout(600);

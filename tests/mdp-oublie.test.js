@@ -19,7 +19,7 @@ test('1 demande par adresse et par jour par défaut, réglable', () => {
 test('la fonction ne garde ni n’écrit l’adresse, et ne dit pas si un compte existe', () => {
   assert.doesNotMatch(fn, /console\.\w+\([^)]*adr\b/);
   assert.match(fn, /empreinte\('mdp:' \+ adr\)/);
-  assert.match(fn, /if \(place === 'limite'\) return reponse\(\{ ok: true \}\)/);
+  assert.match(fn, /if \(place === 'limite'\) return reponse\(\{ ok: true, limite: true \}\)/);
   assert.match(fn, /if \(error \|\| !\/\^\[0-9a-f\]\{40,128\}\$\/\.test\(jeton\)\) return reponse\(\{ ok: true \}\)/);
 });
 
@@ -51,4 +51,12 @@ test('le lien de l’administration (Messenger) mène au site avec le jeton, san
   const fn = lire('supabase/functions/lien-reinitialisation/index.ts');
   assert.doesNotMatch(fn, /action_link/);
   assert.match(fn, /SITE \+ '\?mdp=' \+ jeton/);
+});
+
+test('récupération simplifiée (20/12/2026) : un seul champ avec l’œil, faute de frappe proposée, lien en un appui depuis la fiche', () => {
+  assert.match(app, /data-act="voir-mdp" data-champ="n-mdp"/);
+  assert.doesNotMatch(app, /id="n-mdp2"/);
+  assert.match(app, /function adresseProposee\(email\)/);
+  assert.match(app, /ACTIONS\['fiche-lien-mdp'\]/);
+  assert.match(app, /if \(data\.limite\)/);
 });
