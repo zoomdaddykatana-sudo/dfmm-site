@@ -950,7 +950,7 @@ var L = (function () {
     var conf = [force].concat(cands.map(function (i) { return base.puces[i].conf; })).sort().pop();
     if (!resolu) conf = [conf, 'D'].sort().pop();
     var noms = cands.map(function (i) { return base.puces[i].nom; });
-    return { statut: resolu ? 'identifie' : 'ambigu', nom: resolu ? noms[0] : noms.join(' ou '), candidats: cands, methode: methode, confiance: conf, remarques: remarques };
+    return { statut: resolu ? 'identifie' : 'ambigu', nom: telSans(noms).join(' ou '), candidats: cands, methode: methode, confiance: conf, remarques: remarques };
   }
   // Évaluation complète à partir des valeurs lues par le module natif (TelephonePlugin.java).
   function telEvaluer(d, base) {
