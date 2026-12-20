@@ -33,7 +33,8 @@ const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], com
   agenda_rencontres: [],
   discussions_messages: [{ id: 101, cle: 'general', membre_id: 3, texte: 'Bonjour la communauté', le: '2026-12-13T06:30:00Z' },
     { id: 102, cle: 'commandants', membre_id: 6, texte: 'Composition jeudi.', le: '2026-12-12T15:47:00Z' }] };
-for (let i = 1; i <= 6; i++) base.membres.push({ id: i, matricule: 99350 + i, nom_gamer: 'Faux ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' });
+for (let i = 1; i <= 6; i++) base.membres.push({ id: i, matricule: 99350 + i, nom_gamer: 'Faux ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00', uid_public: i === 3 });
+base.comptes_jeu.push({ id: 31, membre_id: 3, uid: '99000031', pseudo: 'FauxPseudo3', statut: 'actif' }, { id: 32, membre_id: 3, uid: '99000032', pseudo: 'FauxPseudo3b', statut: 'en_pause' }, { id: 41, membre_id: 4, uid: '99000041', pseudo: 'FauxPseudo4', statut: 'actif' });
 fs.writeFileSync(path.join(WWW, 'base.js'), 'window.FAUSSE_BASE = ' + JSON.stringify(base) + '; if (window.FAUX_ROLE === "membre") window.FAUSSE_BASE.membres.find(m => m.id === window.FAUX_MOI).user_id = "admin-faux";');
 for (const f of ['faux-supabase.js', 'equipe-faux.js', 'agenda-faux.js', 'discussions-faux.js']) fs.copyFileSync(path.join(__dirname, f), path.join(WWW, f));
 let html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
@@ -78,7 +79,7 @@ srv.listen(PORT, async () => {
   const clic = async (p, sel) => { await p.click(sel, { timeout: 5000 }); await p.waitForTimeout(500); };
   const bouton = async (p, txt) => { await p.click('#modal-f button:has-text("' + txt + '")', { timeout: 5000 }); await p.waitForTimeout(500); };
   const egal = (a, b, quoi) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(quoi + ' : ' + JSON.stringify(a) + ' au lieu de ' + JSON.stringify(b)); };
-  const groupes = p => p.$$eval('#di-zone a.di-grp b', a => a.map(x => x.textContent));
+  const groupes = p => p.$$eval('#di-zone a.di-grp:not(.di-joueurs) b', a => a.map(x => x.textContent));
   try {
     // ---------- Visiteur, téléphone ----------
     let { c, p } = await fenetre(TELEPHONE, 'visiteur');
@@ -114,6 +115,18 @@ srv.listen(PORT, async () => {
       absent(t, ['Commandants', 'Équipe nationale', 'Réservés']);
       egal(await groupes(p), ['Général DFMM', 'LEAGUE UV', 'Rendez-vous Extraction (13/12)', 'Mini-tournoi 2 contre 2 (17/12)'], 'groupes (inscrit au rendez-vous et au tournoi)');
       await cap(p, 'discussions-2-liste-membre');
+    });
+    await etape('Membre : liste des joueurs (pseudos à copier, UID seulement si le joueur l’a choisi, filtre)', async () => {
+      await clic(p, '#di-zone a[href="#discussions-joueurs"]'); await p.waitForTimeout(400);
+      const t = await zone(p);
+      contient(t, ['Liste des joueurs', 'Faux 1', 'FauxPseudo3', 'FauxPseudo3b', '2e compte', 'UID 99000031', 'FauxPseudo4', 'Suspendu']);
+      absent(t, ['99000041']);
+      if (!(await p.$('#di-zone button[data-act="copier"][data-v="FauxPseudo4"]'))) throw new Error('bouton Copier absent');
+      await p.fill('#lj-filtre', 'pseudo4'); await p.waitForTimeout(200);
+      const t2 = await zone(p); contient(t2, ['FauxPseudo4']); absent(t2, ['FauxPseudo3']);
+      await p.fill('#lj-filtre', ''); await p.waitForTimeout(200);
+      await cap(p, 'discussions-2b-liste-joueurs');
+      await hash(p, '#discussions');
     });
     await etape('Membre : ouvre Général DFMM, écrit un message (touche Entrée), il s’affiche à droite (« Toi »)', async () => {
       await clic(p, '#di-zone a[href="#discussions-general"]'); await p.waitForTimeout(400);

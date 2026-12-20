@@ -1042,6 +1042,15 @@ body:has([data-view="briefing"]:not([hidden]) .br-direct.br-plein){
 .di-section h2::after{content:"";height:1px;background:var(--line);flex:1}
 .di-salon{--accent:#55e3ac;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;background:linear-gradient(105deg,color-mix(in srgb,var(--accent) 9%,transparent),transparent 65%),var(--panel);border-left:3px solid var(--accent)}
 .di-briefing{--accent:#ffda45;border-color:var(--accent)}
+.di-joueurs .di-embleme{color:var(--green)}
+.lj-filtre{width:100%;margin:4px 0 12px}
+.lj-liste{display:grid;gap:8px}
+@media(min-width:900px){.lj-liste{grid-template-columns:1fr 1fr}}
+.lj-joueur{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.lj-joueur header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.lj-compte{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px dashed rgba(255,255,255,.08)}
+.lj-pseudo{font-weight:600;word-break:break-all}
+.lj-btns{display:flex;gap:6px;flex-shrink:0}
 .di-briefing .eq-tag{color:var(--accent);border-color:currentColor;white-space:normal}
 .di-league{--accent:#70bdff}
 .di-equipe{--accent:#b6a2ff}
@@ -2459,7 +2468,7 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
           <h2><span class="cn">12</span>Confidentialité</h2>
           <ul>
             <li>Publics : nom de gamer, pseudos, matricule et statistiques des classements.</li>
-            <li>Privés : identité, e-mail, date de naissance, UID (visible uniquement par l’organisation et le joueur concerné) et historique des comptes.</li>
+            <li>Privés : identité, e-mail, date de naissance, UID (visible uniquement par l’organisation et le joueur concerné) et historique des comptes. Sauf si vous activez «&nbsp;Afficher mon UID aux membres&nbsp;» dans Mon compte : il est alors visible par les membres inscrits connectés, dans la liste des joueurs. Vous pouvez le désactiver à tout moment.</li>
             <li>Ne publiez jamais les informations personnelles ou l’UID d’un autre joueur. Pour toute question ou contestation, utilisez le canal privé indiqué par l’organisation.</li>
             <li><b>Litiges</b> : les discussions, témoignages, captures et échanges avec l’administration sont confidentiels. Seules l’administration et les personnes convoquées y ont accès. Il est interdit de les divulguer, de les copier ou de les publier, sur quelque support que ce soit. Une personne convoquée peut dire qu’elle a été convoquée et parler de ce qui la concerne directement, sans reprendre les témoignages ni les captures des autres. Les décisions publiées ne sont pas concernées.<span class="chg">Nouveau</span></li>
           </ul>
@@ -2495,7 +2504,7 @@ p.attente{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;ma
           <ul>
             <li><b>Tout le monde</b> : nom de gamer, pseudos, matricule, statistiques et classements.</li>
             <li><b>Vous</b> : vos informations dans «&nbsp;Mon compte&nbsp;», vos messages et les captures que vous avez envoyées.</li>
-            <li><b>L’administration seule</b> : tout le reste.</li>
+            <li><b>L’administration seule</b> : tout le reste, dont votre UID. Sauf si vous activez «&nbsp;Afficher mon UID aux membres&nbsp;» dans Mon compte : il est alors visible par les membres inscrits connectés, dans la liste des joueurs. Vous pouvez le désactiver à tout moment.</li>
             <li><b>Les personnes convoquées à un litige</b> : seulement ce qui concerne ce litige.</li>
             <li><b>Les services techniques</b> : Supabase (base de données et fichiers), GitHub Pages (hébergement du site), volsever (reçoit seulement l’UID, pour lire le pseudo), le service de notifications de votre téléphone, et claude.ai, à qui l’administration fait lire les captures de fin de match.</li>
             <li><b>Sauvegarde</b> : chaque semaine, une copie va dans l’espace privé de l’administration.</li>

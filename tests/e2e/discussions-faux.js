@@ -40,6 +40,18 @@
   }
   const lus = () => (DB.discussions_lus = DB.discussions_lus || {});
   window.FAUX_RPC = Object.assign(window.FAUX_RPC || {}, {
+    // Liste des joueurs (migration 0062) : membres actifs validés ; UID seulement si uid_public.
+    liste_joueurs: () => {
+      exiger(role() !== 'visiteur', 'Liste réservée aux membres inscrits.');
+      return T('membres').filter(m => m.statut === 'actif' && m.matricule && !m.donnees_effacees).sort((a, b) => a.matricule - b.matricule)
+        .map(m => ({ matricule: m.matricule, nom: m.nom_gamer, suspendu: window.FAUX_SUSPENDU === m.id,
+          comptes: T('comptes_jeu').filter(c => c.membre_id === m.id && c.statut !== 'remplace').sort((a, b) => (b.statut === 'actif') - (a.statut === 'actif'))
+            .map(c => ({ pseudo: c.pseudo, actif: c.statut === 'actif', uid: m.uid_public ? c.uid : null })) }));
+    },
+    regler_uid_public: ({ p_public }) => {
+      exiger(role() !== 'visiteur', 'Réglage réservé aux membres inscrits.');
+      T('membres').find(m => m.id === moi()).uid_public = !!p_public; return !!p_public;
+    },
     discussions_liste: () => {
       const l = groupes();
       return { admin: adm(), ouvertes: ouvertes(), groupes: l.map(g => {
