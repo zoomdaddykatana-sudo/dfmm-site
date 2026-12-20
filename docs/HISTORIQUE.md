@@ -641,3 +641,10 @@ Demande de Katana du 18/12/2026 : « option de remplacement de mdp par les utili
 - **En service le 18/12/2026** : script Google recollé et essai `essaiMdp` reçu par Katana ; `mdp_oubli_actif` mis à oui
   par Claude Code ; appel réel avec une fausse adresse (`@test.invalid`) : réponse « ok », aucun e-mail ; la ligne de
   comptage de l'essai a été supprimée (0 ligne restante).
+
+## 20/12/2026 — Sondage des disponibilités : préavis à choix multiple (migration 0060)
+
+- Demande de Katana : la question 3 « Prévenu combien de temps avant ? » accepte plusieurs choix (avant : un seul), plus une réponse libre écrite par le membre (champ « Autre réponse », 100 caractères au plus, facultatif).
+- Base : colonnes `preavis_choix` (liste) et `preavis_autre` ajoutées à `disponibilites` ; l'ancienne colonne `preavis` est gardée et reçoit le délai le plus court coché. `enregistrer_disponibilites` prend 2 paramètres de plus (`p_preavis_choix`, `p_preavis_autre`) ; un appel avec `p_preavis` seul reste accepté. Les 12 réponses existantes avec un délai ont été reprises (liste d'un élément).
+- Administration > Disponibilités : tableau du préavis compté par case cochée (« Autre réponse écrite » ajoutée), liste des réponses libres, colonne « Prévenu avant (autre réponse) » dans l'export CSV.
+- Test `supabase/tests/0060_disponibilites_preavis_multiple_test.sql` (12/12). Le test 0033 vérifie l'ancienne signature : il échoue s'il est relancé après la 0060, c'est normal.
