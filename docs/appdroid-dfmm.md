@@ -300,6 +300,12 @@ Réponses de Katana (session 1, 20/12/2026) :
 - La copie collée n'avait pas la ligne « Jeu déjà installé » : l'application de ce téléphone n'avait pas encore reçu la mise à jour du 20/12/2026 (PR 297 et 298). Elle arrive à la prochaine ouverture (section 12).
 - **Bilan** : 5 téléphones reconnus (Android 8.1 à 15, MediaTek et Qualcomm, du Snapdragon 660 au Dimensity 9000). Reste la comparaison avec CPU-X (étape 2 de l'essai de la section 15).
 
+**Sixième téléphone relevé** (20/12/2026) : realme RMX3840 (realme 12 Pro 5G), nom de code `RE5C82L1`, sous **Android 14 (API 34)**. Nom de la puce lu : « QTI SM7435 » ; code matériel `qcom`, plateforme et carte `parrot`, `ro.chipname` et ligne Hardware « non lu » (normal, le nom exact suffit) ; 4 × 2,4 + 4 × 1,96 GHz ; Adreno (TM) 710 ; 11,14 Go de RAM (12 Go annoncés) ; 410,54 Go libres ; 1080 × 2412, 120 Hz. Reconnu sans ambiguïté : **Snapdragon 7s Gen 2** (`QC-SD7sG2`, code `SM7435-AB`, note 51). Résultat : 51 + 1 (12 Go) = **52/100, « Confortable »** (pile sur le seuil Confortable de 52), comme affiché par l'outil. Essai ajouté dans `tests/telephone.test.js`.
+- **Jeu « non lu »** alors que la case « déjà installé » est cochée : l'APK de ce téléphone date d'avant la détection automatique (PR 298), son module natif ne renvoie pas encore `jeuInstalle`. Comportement prévu (la case reste). À revérifier avec un APK reconstruit depuis `main` : la ligne doit devenir « installé, version … », ce qui confirmera aussi le nom de paquet `com.proxima.dfm`.
+- **Plateforme `parrot`** commune aux Snapdragon 6 Gen 1, 6 Gen 3, 6s Gen 4 et 7s Gen 2 : sans le nom de la puce, l'outil donnerait les quatre et la note la plus basse (51 à 52, essai ajouté). Cas théorique : ces puces sortent toutes avec Android 12 ou plus, où le nom exact est toujours lu. Rien à changer.
+- **Vulkan 1.1** : version déclarée par le système, comme au cinquième relevé. Sans effet sur la note.
+- **Bilan** : 6 téléphones reconnus. Reste la comparaison avec CPU-X (étape 2 de l'essai de la section 15).
+
 ## 17. Note et conseils (session 11, 20/12/2026)
 
 - **Moteur** `L.telEvaluer(valeurs lues, base)` dans `js/regles.js` (testé par `tests/telephone.test.js`, 14 essais, avec les 309 puces de la migration 0065) : méthode **DFMM-SCORE-1.0-provisoire** reprise de `16_DFMM_SCORING.js` et `15_DFMM_SCORING.md` (archive V1), adaptée aux tables de la session 10 au lieu de `13_DFMM_DATABASE_OFFLINE.json` :
