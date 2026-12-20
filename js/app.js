@@ -87,6 +87,7 @@ function rendre() {
   if (UI.vue === 'discussions') rendreDiscussions();
   if (UI.vue === 'briefing') rendreBriefing();
   if (UI.vue === 'reglement') majRegl();
+  if (UI.vue === 'telephone') rendreTelephone();
   brMajPastille();
 }
 function rendreChip() {
@@ -551,6 +552,7 @@ function entreesRecherche() {
   if (!$('#nav-cagnotte').hidden) aj('Cagnotte', 'Site', 'don dons mvola lots pass deluxe argent', { hash: '#cagnotte' });
   aj('Règlement', 'Site', 'regles regle chapitres', { hash: '#reglement' });
   aj('Processus', 'Site', 'comment ca marche etapes qui fait quoi', { hash: '#processus' });
+  if (DANS_APK && !MODE_BULLE) aj('Mon téléphone', 'Application', 'telephone processeur puce ram memoire stockage ecran compatibilite cpu gpu', { hash: '#telephone' });
   $$('#toc button[data-goto]').forEach(b => aj(b.textContent.replace(/^\s*\d+\.?\s*/, '').replace(/\s+/g, ' ').trim(), 'Règlement', 'chapitre', { chap: b.dataset.goto }, -4));
   if (!co) {
     aj('Se connecter', 'Mon compte', 'connexion login mot de passe compte', { hash: '#compte' });
@@ -639,7 +641,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------------- Navigation et démarrage ---------------- */
-const VUES = ['accueil', 'activites', 'league-uv', 'agenda', 'discussions', 'briefing', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'equipe', 'inscription', 'compte', 'admin'];
+const VUES = ['accueil', 'activites', 'league-uv', 'agenda', 'discussions', 'briefing', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'equipe', 'inscription', 'compte', 'admin', 'telephone'];
 function router() {
   const h = (location.hash || '').slice(1);
   let vue = h, t = '';
@@ -661,6 +663,7 @@ function router() {
   if (estVisiteur() && (vue !== 'briefing' || !/^\d*$/.test(UI.brSous))) {
     vue = 'briefing'; UI.brSous = '';
   }
+  if (vue === 'telephone' && (!DANS_APK || MODE_BULLE)) vue = 'accueil';   // outil du téléphone : application seulement, jamais sur le site
   if (vue === 'participer') vue = 'inscription';   // ancienne adresse de la page retirée : on garde la redirection
   if (VUES.indexOf(vue) < 0) vue = 'accueil';
   const chg = UI.vue !== vue || UI.sousPrec !== UI.compteSous || (vue === 'equipe' && eqAvant !== UI.eqSous) || (vue === 'agenda' && agAvant !== UI.agSous) || (vue === 'discussions' && diAvant !== UI.diSous) || (vue === 'briefing' && brAvant !== UI.brSous);
@@ -1522,7 +1525,7 @@ function htmlMonDossier(m) {
 }
 // Bouton « Se déconnecter » bien visible, tout en bas de Mon compte (demande de Katana du 13/12/2026).
 // Bloc « Application » (15/12/2026) : bouton « Mettre à jour l’application » juste au-dessus de « Se déconnecter ».
-const BLOC_MAJ_APPLI = () => '<div class="cm-appli"><p class="small mute"><strong>Application DFMM</strong><span class="maj-version">' + esc(texteVersionAppli()) + '</span></p><button class="btn ghost" type="button" data-act="maj-appli"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 16-1l1 2M3 14l1 2a8.5 8.5 0 0 0 16-1"/></svg>Mettre à jour l’application</button></div>';
+const BLOC_MAJ_APPLI = () => '<div class="cm-appli"><p class="small mute"><strong>Application DFMM</strong><span class="maj-version">' + esc(texteVersionAppli()) + '</span></p>' + (DANS_APK && !MODE_BULLE ? '<a class="btn ghost" href="#telephone">Mon téléphone</a>' : '') + '<button class="btn ghost" type="button" data-act="maj-appli"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 16-1l1 2M3 14l1 2a8.5 8.5 0 0 0 16-1"/></svg>Mettre à jour l’application</button></div>';
 const BOUTON_SORTIE = '<div class="cm-sortie"><button class="btn cm-deco" type="button" data-act="deconnexion"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Se déconnecter</button></div>';
 
 // Sous-écran « Mes informations » : fiche, connexion, effacement des données.
@@ -4883,6 +4886,83 @@ async function mettreAJourAppli() {
 }
 ACTIONS['maj-appli'] = b => { if (b) b.disabled = true; mettreAJourAppli().finally(() => { if (b) b.disabled = false; }); };
 ACTIONS['maj-plus-tard'] = () => { const z = $('#maj'); if (z) { z.hidden = true; z.innerHTML = ''; } lireVersionEnLigne().then(v => { if (v) MAJ.refuse = v.cle; }); };
+
+/* Outil de compatibilité, session 9 du projet APPDROID (20/12/2026) : écran brut « Mon téléphone », application seulement.
+   Le module natif « DfmmTelephone » (app-android/natif/TelephonePlugin.java) lit le téléphone ; la puce graphique vue par le
+   navigateur (WebGL) est ajoutée pour comparaison. Rien n'est envoyé ni gardé. Note et réglages conseillés : sessions 10 et 11.
+   Un APK construit avant la session 9 n'a pas le module : il propose de télécharger la nouvelle application. */
+const TEL = { d: null, err: '', prom: null };
+const telDispo = () => !!(window.Capacitor && window.Capacitor.nativePromise) && (window.Capacitor.PluginHeaders || []).some(h => h && h.name === 'DfmmTelephone');
+function gpuNavigateur() {
+  try {
+    const c = document.createElement('canvas'), gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+    if (!gl) return '';
+    const x = gl.getExtension('WEBGL_debug_renderer_info');
+    const t = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+    const p = gl.getExtension('WEBGL_lose_context'); if (p) p.loseContext();
+    return t;
+  } catch (e) { return ''; }
+}
+const telGo = (o, b) => o ? fN(o / b) + ' Go' : '';
+// Capacité annoncée la plus proche (Android montre un peu moins que la capacité vendue).
+const telRamAnnoncee = o => { const g = o / 1073741824; return [1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 18, 24, 32].find(x => x >= g * 0.98) || Math.ceil(g); };
+function telFrequences(f) {
+  if (!f || !f.length || f.every(x => !x)) return '';
+  const g = {}; f.forEach(x => { g[x] = (g[x] || 0) + 1; });
+  return Object.keys(g).map(Number).sort((a, b) => b - a).map(k => g[k] + ' × ' + (k ? fN(k / 1e6) + ' GHz' : 'illisible')).join(' + ');
+}
+function telLignes(d) {
+  const L = [];
+  const aj = (groupe, lib, v) => L.push([groupe, lib, v === undefined || v === null || v === '' ? '' : String(v)]);
+  aj('Appareil', 'Fabricant', d.fabricant); aj('Appareil', 'Marque', d.marque); aj('Appareil', 'Modèle', d.modele); aj('Appareil', 'Nom de code', d.appareil);
+  aj('Système', 'Android', d.android ? d.android + (d.sdk ? ' (API ' + d.sdk + ')' : '') : '');
+  aj('Système', 'Android Go', d.androidGo === undefined ? '' : d.androidGo ? 'oui' : 'non');
+  aj('Processeur', 'Puce (Android 12 et plus)', [d.socFabricant, d.socModele].filter(x => x && x !== 'unknown').join(' '));
+  aj('Processeur', 'Code matériel', d.hardware); aj('Processeur', 'Plateforme', d.plateforme); aj('Processeur', 'Carte', d.carte);
+  aj('Processeur', 'Nom de puce (ro.chipname)', d.chipname); aj('Processeur', 'Hardware (/proc/cpuinfo)', d.cpuinfo);
+  aj('Processeur', 'Cœurs', d.coeurs); aj('Processeur', 'Fréquences maximales', telFrequences(d.frequences));
+  aj('Processeur', 'Architecture', (d.abis || []).join(', '));
+  aj('Puce graphique', 'Nom', d.gpu); aj('Puce graphique', 'Fabricant', d.gpuFabricant); aj('Puce graphique', 'OpenGL ES', d.gpuVersion);
+  aj('Puce graphique', 'Vulkan', d.vulkan === '' ? 'non déclaré' : d.vulkan); aj('Puce graphique', 'Vue par le navigateur', d.gpuWeb);
+  aj('Mémoire', 'RAM totale', d.ramTotale ? telGo(d.ramTotale, 1073741824) + ' (environ ' + fN(telRamAnnoncee(d.ramTotale)) + ' Go annoncés)' : '');
+  aj('Mémoire', 'RAM libre maintenant', telGo(d.ramDisponible, 1073741824));
+  aj('Stockage', 'Espace total', telGo(d.stockageTotal, 1e9)); aj('Stockage', 'Espace libre', telGo(d.stockageLibre, 1e9));
+  aj('Écran', 'Définition', d.ecranLargeur ? d.ecranLargeur + ' × ' + d.ecranHauteur + ' pixels' : '');
+  aj('Écran', 'Densité', d.ecranDpi ? d.ecranDpi + ' dpi' : '');
+  aj('Écran', 'Fréquence', d.ecranHz ? d.ecranHz + ' Hz' + (d.ecranHzMax > d.ecranHz ? ' (jusqu’à ' + d.ecranHzMax + ' Hz)' : '') : '');
+  return L;
+}
+async function lireTelephone() {
+  if (TEL.prom) return TEL.prom;
+  TEL.err = '';
+  TEL.prom = window.Capacitor.nativePromise('DfmmTelephone', 'lire', {})
+    .then(d => { TEL.d = Object.assign({}, d, { gpuWeb: gpuNavigateur() }); })
+    .catch(e => { TEL.err = (e && e.message) || 'lecture impossible'; })
+    .finally(() => { TEL.prom = null; if (UI.vue === 'telephone') rendreTelephone(); });
+  return TEL.prom;
+}
+function rendreTelephone() {
+  const z = $('#tel-zone'); if (!z) return;
+  if (!telDispo()) {
+    z.innerHTML = note('Cette version de l’application ne sait pas encore lire le téléphone. Installez la nouvelle version, puis rouvrez cet écran.') + '<div class="row-btns"><a class="btn" href="' + APK_LIEN + '" target="_blank" rel="noopener">Télécharger l’application</a></div>';
+    return;
+  }
+  if (!TEL.d && !TEL.err && !TEL.prom) lireTelephone();
+  if (!TEL.d) { z.innerHTML = TEL.err ? note('Lecture impossible : ' + esc(TEL.err), 'r') + '<div class="row-btns"><button class="btn" type="button" data-act="tel-relire">Réessayer</button></div>' : '<p class="mute attente" role="status"><span>Lecture du téléphone…</span></p>'; return; }
+  let g = '', h = '';
+  telLignes(TEL.d).forEach(([grp, lib, v]) => {
+    if (grp !== g) { h += (g ? '</dl></div>' : '') + '<div class="panel tel-grp"><h3>' + esc(grp) + '</h3><dl class="tel-liste">'; g = grp; }
+    h += '<dt>' + esc(lib) + '</dt><dd' + (v ? '' : ' class="dim"') + '>' + esc(v || 'non lu') + '</dd>';
+  });
+  z.innerHTML = '<p class="mute small">Ce que l’application lit sur ce téléphone. Rien n’est envoyé ni gardé.</p>' + h + '</dl></div>'
+    + '<div class="row-btns"><button class="btn ghost" type="button" data-act="tel-relire">Relire</button><button class="btn" type="button" data-act="tel-copier">Copier les valeurs</button></div>';
+}
+ACTIONS['tel-relire'] = () => { TEL.d = null; TEL.err = ''; rendreTelephone(); };
+ACTIONS['tel-copier'] = async () => {
+  if (!TEL.d) return;
+  const t = 'Mon téléphone (application DFMM)\n' + telLignes(TEL.d).map(([grp, lib, v]) => grp + ' · ' + lib + ' : ' + (v || 'non lu')).join('\n');
+  try { await navigator.clipboard.writeText(t); toast('Valeurs copiées.'); } catch (e) { toast('Copie impossible.', true); }
+};
 /* ----- Application Android, session 7 (20/12/2026) : mise à jour sans réinstaller (docs/appdroid-dfmm.md, section 12) -----
    L'APK contient une copie du site. À chaque publication, GitHub écrit version-appli.json (liste des fichiers et
    empreintes, outils/version-appli.mjs) et une copie de chaque fichier sous appli/<empreinte>. L'application compare

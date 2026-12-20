@@ -1,0 +1,129 @@
+// Essai de bout en bout de l'écran « Mon téléphone » de l'application Android (session 9 du projet APPDROID).
+// Un faux Capacitor imite le module natif « DfmmTelephone » (app-android/natif/TelephonePlugin.java) : valeurs lues,
+// regroupement des fréquences, RAM annoncée, copie ; ancien APK sans le module ; lecture en échec ; site sans l'écran.
+// Sans APK construit, version-appli.json et donnees-embarquees.json manquent (404 attendus, ignorés).
+// Lancer : node tests/e2e/telephone-apk.e2e.js [dossier des captures]   (Playwright et Chromium requis)
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
+const SITE = path.join(__dirname, '..', '..'), ICI = fs.mkdtempSync(path.join(os.tmpdir(), 'dfmm-telephone-apk-')), WWW = path.join(ICI, 'www');
+const CAPTURES = process.argv[2] ? path.resolve(process.argv[2]) : ICI;
+fs.mkdirSync(CAPTURES, { recursive: true });
+fs.cpSync(SITE, WWW, { recursive: true, filter: s => !/\/(\.git|tests|docs|supabase|outils|app-android|node_modules)(\/|$)/.test(s.slice(SITE.length)) });
+const PARAMS = {}; const dm = path.join(SITE, 'supabase/migrations');
+for (const f of fs.readdirSync(dm).sort()) {
+  const sql = fs.readFileSync(path.join(dm, f), 'utf8');
+  for (const m of sql.matchAll(/^\s*\('([a-z0-9_]+)',\s*'((?:[^']|'')*)',\s*'(entier|decimal|heure|jour|booleen|texte)',\s*'((?:[^']|'')*)',\s*'([^']*)',\s*(\d+)\)/gm)) PARAMS[m[1]] = { cle: m[1], valeur: JSON.parse(m[2]), type: m[3], libelle: m[4].replace(/''/g, "'"), section: m[5], ordre: +m[6] };
+  for (const m of sql.matchAll(/delete from public\.parametres where cle = '([a-z0-9_]+)'/g)) delete PARAMS[m[1]];
+}
+const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], comptes_jeu: [], comptes_periodes: [], pseudos_historique: [],
+  saisons: [{ id: 1, nom: 'Aurora', debut: '2026-11-10', fin: '2027-01-21', active: true, statut: 'en_cours' }], sanctions: [], dossiers: [], convocations: [], messages_litige: [], lots: [], actualites: [], messages: [],
+  publications: [], matchs: [], matchs_exceptions: [], match_lignes: [], captures: [], registre: [], journal: [], demandes: [], notifications: [], volsever_appels: [], parametres_historique: [], membres_prives: [],
+  jours_match: [], salles: [], participations: [], evenements: [], contributions: [], cagnotte_compteur: [{ id: 1, dernier: 0 }], creneaux: [], disponibilites: [] };
+base.membres.push({ id: 1, user_id: 'admin-faux', matricule: 99001, nom_gamer: 'Faux Joueur', statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' });
+base.periodes.push({ id: 101, membre_id: 1, debut: '2026-11-17T21:00:00Z', fin: null });
+fs.writeFileSync(path.join(WWW, 'base.js'), 'window.FAUSSE_BASE = ' + JSON.stringify(base) + ';');
+fs.copyFileSync(path.join(__dirname, 'faux-supabase.js'), path.join(WWW, 'faux-supabase.js'));
+let html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
+html = html.replace(/<script src="js\/vendor\/supabase-[^>]*><\/script>/, '<script src="base.js"></script><script src="faux-supabase.js"></script>');
+fs.writeFileSync(path.join(WWW, 'index.html'), html);
+const PORT = 8784, URL0 = 'http://localhost:' + PORT + '/';
+const srv = http.createServer((q, r) => { let f = path.join(WWW, decodeURIComponent(q.url.split('?')[0].split('#')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': f.endsWith('.svg') ? 'image/svg+xml' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream' }); r.end(d); }); });
+// Faux Capacitor (window.Capacitor.nativePromise et PluginHeaders, comme native-bridge.js et JSExport.java).
+function fauxCapacitor(o) {
+  window.FAUX_TEL = { appels: 0 };
+  window.Capacitor = {
+    PluginHeaders: o.module ? [{ name: 'DfmmTelephone', methods: [{ name: 'lire', rtype: 'promise' }] }] : [],
+    nativePromise: async (plugin, m) => {
+      if (plugin !== 'DfmmTelephone' || !o.module) throw new Error('module absent');
+      window.FAUX_TEL.appels++;
+      if (o.echec && window.FAUX_TEL.appels === 1) throw new Error('module en panne');
+      return { fabricant: 'Xiaomi', marque: 'POCO', modele: 'POCO F2 Pro', appareil: 'lmi', android: '12', sdk: 31, socFabricant: 'QTI', socModele: 'SM8250',
+        hardware: 'qcom', carte: 'kona', plateforme: 'kona', chipname: '', cpuinfo: '', abis: ['arm64-v8a', 'armeabi-v7a'], coeurs: 8,
+        frequences: [1804800, 1804800, 1804800, 1804800, 2419200, 2419200, 2419200, 2841600], ramTotale: 7999999000, ramDisponible: 3221225472, androidGo: false,
+        glesVersion: '3.2', stockageTotal: 256e9, stockageLibre: 41.5e9, vulkan: '1.1', ecranLargeur: 1080, ecranHauteur: 2400, ecranDpi: 440, ecranHz: 60, ecranHzMax: 120,
+        gpu: 'Adreno (TM) 650', gpuFabricant: 'Qualcomm', gpuVersion: 'OpenGL ES 3.2 V@0502.0' };
+    },
+    addListener: () => ({ remove: async () => {} })
+  };
+}
+
+srv.listen(PORT, async () => {
+  const b = await chromium.launch();
+  const erreurs = []; let echecs = 0, n = 0;
+  const etape = async (nom, fn) => { n++; try { await fn(); console.log('OK  ' + nom); } catch (e) { echecs++; console.log('ÉCHEC ' + nom + ' : ' + e.message.split('\n')[0]); } };
+  const cap = async (p, nom) => p.screenshot({ path: path.join(CAPTURES, nom + '.png'), fullPage: true });
+  async function telephone(ua, opts) {
+    const c = await b.newContext({ viewport: { width: 380, height: 800 }, isMobile: true, hasTouch: true, userAgent: ua });
+    await c.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: URL0.slice(0, -1) });
+    await c.addInitScript(() => localStorage.setItem('faux-membre', '1'));
+    if (opts) await c.addInitScript(fauxCapacitor, opts);
+    const p = await c.newPage();
+    await p.clock.setFixedTime(new Date('2026-12-20T07:00:00Z'));
+    p.on('pageerror', e => erreurs.push('page : ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) erreurs.push('console : ' + m.text()); });
+    return { c, p };
+  }
+  const UA = 'Mozilla/5.0 (Linux; Android 12) Chrome/131.0 Mobile Safari/537.36 DFMMAndroid/400';
+  try {
+    const { c, p } = await telephone(UA, { module: true });
+    await etape('Mon compte dans l’application : bouton « Mon téléphone »', async () => {
+      await p.goto(URL0 + '#compte'); await p.waitForSelector('.cm-appli a[href="#telephone"]');
+      await p.click('.cm-appli a[href="#telephone"]');
+      await p.waitForSelector('#tel-zone .tel-liste');
+    });
+    await etape('Valeurs lues : puce, fréquences regroupées, RAM annoncée, stockage, écran, puce graphique', async () => {
+      const t = await p.textContent('#tel-zone');
+      for (const x of ['QTI SM8250', 'kona', '1 × 2,84 GHz + 3 × 2,42 GHz + 4 × 1,8 GHz', '7,45 Go (environ 8 Go annoncés)', '41,5 Go', '256 Go', '1080 × 2400 pixels', '60 Hz (jusqu’à 120 Hz)', 'Adreno (TM) 650', '1.1', 'Android Go', 'non lu'])
+        if (!t.includes(x)) throw new Error('absent : ' + x);
+      if (await p.evaluate(() => window.FAUX_TEL.appels) !== 1) throw new Error('lecture répétée');
+      await cap(p, 'telephone-1-valeurs');
+    });
+    await etape('« Copier les valeurs » : texte complet dans le presse-papiers', async () => {
+      await p.click('[data-act="tel-copier"]');
+      await p.waitForFunction(async () => /SM8250/.test(await navigator.clipboard.readText()));
+      const t = await p.evaluate(() => navigator.clipboard.readText());
+      if (!/^Mon téléphone \(application DFMM\)\nAppareil · Fabricant : Xiaomi/.test(t) || !/Écran · Densité : 440 dpi/.test(t)) throw new Error(t.slice(0, 200));
+    });
+    await etape('« Relire » : nouvelle lecture du téléphone', async () => {
+      await p.click('[data-act="tel-relire"]');
+      await p.waitForFunction(() => window.FAUX_TEL.appels === 2);
+      await p.waitForSelector('#tel-zone .tel-liste');
+    });
+    await etape('Recherche : « Mon téléphone » proposé dans l’application', async () => {
+      await p.evaluate(() => { location.hash = '#accueil'; });
+      await p.keyboard.press('Control+K'); await p.fill('#cherche-q', 'telephone processeur');
+      await p.waitForFunction(() => /Mon téléphone/.test(document.querySelector('#cherche-res').textContent));
+    });
+    await c.close();
+
+    const t2 = await telephone(UA, { module: true, echec: true });
+    await etape('Lecture en échec : message et « Réessayer »', async () => {
+      await t2.p.goto(URL0 + '#telephone'); await t2.p.waitForSelector('[data-act="tel-relire"]');
+      if (!/Lecture impossible : module en panne/.test(await t2.p.textContent('#tel-zone'))) throw new Error('message absent');
+      await t2.p.click('[data-act="tel-relire"]'); await t2.p.waitForSelector('#tel-zone .tel-liste');
+    });
+    await t2.c.close();
+
+    const t3 = await telephone(UA, { module: false });
+    await etape('Ancien APK (sans le module) : « Télécharger l’application »', async () => {
+      await t3.p.goto(URL0 + '#telephone'); await t3.p.waitForSelector('#tel-zone a[href*="DFMM-Community.apk"]');
+      await cap(t3.p, 'telephone-2-ancien');
+    });
+    await t3.c.close();
+
+    const t4 = await telephone('Mozilla/5.0 (Linux; Android 14) Chrome/131.0 Mobile Safari/537.36', null);
+    await etape('Site dans le navigateur : ni écran, ni bouton, ni recherche', async () => {
+      await t4.p.goto(URL0 + '#telephone'); await t4.p.waitForSelector('[data-view="accueil"]:not([hidden])');
+      if (await t4.p.isVisible('[data-view="telephone"]')) throw new Error('écran visible sur le site');
+      await t4.p.goto(URL0 + '#compte'); await t4.p.waitForSelector('.cm-appli');
+      if (await t4.p.locator('a[href="#telephone"]').count()) throw new Error('bouton visible sur le site');
+      await t4.p.keyboard.press('Control+K'); await t4.p.fill('#cherche-q', 'telephone processeur'); await t4.p.waitForTimeout(300);
+      if (/Mon téléphone/.test(await t4.p.textContent('#cherche-res'))) throw new Error('proposé par la recherche du site');
+    });
+    await t4.c.close();
+  } finally {
+    await b.close(); srv.close();
+  }
+  if (erreurs.length) { echecs++; console.log('ERREURS JS : ' + erreurs.join(' | ')); }
+  console.log((n - echecs) + ' / ' + n + ' étapes réussies. Captures : ' + CAPTURES);
+  process.exit(echecs ? 1 : 0);
+});

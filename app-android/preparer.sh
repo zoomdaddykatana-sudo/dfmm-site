@@ -2,7 +2,8 @@
 # Application Android DFMM : prépare le projet Android à partir du site (session 2, complété en session 6).
 # Lancé par GitHub Actions (« APK d'essai » et « APK DFMM (version signée) ») depuis le dossier app-android, après « npm ci ».
 # Facultatif : APK_VERSION_CODE (nombre entier qui augmente à chaque version) et APK_VERSION_NOM (texte montré au joueur).
-# Le dossier android/ n'est pas gardé dans le dépôt : il est recréé à chaque construction.
+# Le dossier android/ n'est pas gardé dans le dépôt : il est recréé à chaque construction ; le code natif propre à DFMM
+# (app-android/natif/) y est recopié.
 set -euo pipefail
 cd "$(dirname "$0")"
 TERSER_VERSION="${TERSER_VERSION:?Version de Terser manquante}"
@@ -104,8 +105,11 @@ fi
 #    le vérifie même sans Firebase). DfmmMessagingService remplace le service Firebase du module de Capacitor ;
 #    BulleActivity est la fenêtre d'une bulle (réglages exigés par Android : allowEmbedded, resizeableActivity, documentLaunchMode).
 cp ../icons/badge-96.png "$RES/drawable/ic_stat_dfmm.png"
+# Session 9 : TelephonePlugin (module « DfmmTelephone », lecture du téléphone pour l'outil de compatibilité), enregistré par
+#    notre MainActivity, qui remplace celle du modèle de Capacitor.
 JAVA=android/app/src/main/java/mg/dfmm/community
 cp natif/*.java "$JAVA/"
+grep -q 'registerPlugin(TelephonePlugin.class)' "$JAVA/MainActivity.java"
 sed -i 's#implementation project(.:capacitor-android.)#&\n    implementation "com.google.firebase:firebase-messaging:25.0.1"#' "$GRADLE"
 grep -q 'firebase-messaging:25.0.1' "$GRADLE"
 node -e '

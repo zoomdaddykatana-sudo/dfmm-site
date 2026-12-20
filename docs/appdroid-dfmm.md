@@ -131,11 +131,12 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 7 | 20/12/2026 | PR 280 | Mise à jour sans réinstaller : l'application télécharge seulement les fichiers changés du site, les installe à la prochaine ouverture ou tout de suite avec « Mettre à jour l'application » (section 12). **Essai de Katana** à faire (section 12). Prochaine : session 8. |
 | 8 | 20/12/2026 | PR 281 | Notifications par Firebase Cloud Messaging (migration 0064 exécutée, fonction `rappels` adaptée, module `@capacitor/push-notifications` 9.0.2), section 13. **En attente de Katana** : projet Firebase et deux secrets ([guide](../outils/firebase-notifications.md)), puis essai. Prochaine : session 8 bis. |
 | 8 bis | 20/12/2026 | PR 282 | Bulles de discussion : messages de discussion en données seules, notification de conversation et bulle fabriquées par l'application (`app-android/natif/`), fenêtre de la bulle = discussion du site en mode « bulle » (section 14). Aucune migration. **Essai de Katana** après Firebase (section 14). Prochaine : session 9. |
+| 9 | 20/12/2026 | (cette PR) | Lecture du téléphone : module natif `DfmmTelephone` et écran brut « Mon téléphone » (application seulement), section 15. Aucune migration. **Katana** : comparaison avec CPU-X sur 3 téléphones (section 15). Prochaine : session 10. |
 
 ## 7. APK d'essai (session 2, 20/12/2026)
 
 **Comment c'est fait** (détail dans le dossier `app-android/` et `.github/workflows/apk-essai.yml`) :
-- Le site, compacté comme pour GitHub Pages, est emballé avec **Capacitor 9.2.0**. Le dossier `android/` n'est pas gardé dans le dépôt : `app-android/preparer.sh` le recrée à chaque construction (à garder dans le dépôt à partir de la session 9, quand il y aura un module natif).
+- Le site, compacté comme pour GitHub Pages, est emballé avec **Capacitor 9.2.0**. Le dossier `android/` n'est pas gardé dans le dépôt : `app-android/preparer.sh` le recrée à chaque construction (décision de la session 9 : il reste hors du dépôt ; le code natif propre à DFMM est rangé dans `app-android/natif/` et recopié à chaque construction).
 - Dans l'application, l'adresse est **exactement celle du site** (`https://zoomdaddykatana-sudo.github.io/dfmm-site/`), mais les fichiers viennent du téléphone. Les fonctions Supabase (limitées au site depuis l'audit) acceptent donc l'application sans changement, et les liens des e-mails pointent vers le vrai site.
 - L'application ajoute « DFMMAndroid » à l'agent du navigateur ; `js/app.js` s'en sert (`DANS_APK`) pour ne pas installer le service worker ni proposer les notifications Web Push (Firebase en session 8).
 - Identifiant de l'application : **`mg.dfmm.community`** (ne plus le changer après la session 6). Icône et écran de démarrage : maki DFMM sur fond noir pur. Micro autorisé pour le briefing.
@@ -236,4 +237,22 @@ Réponses de Katana (session 1, 20/12/2026) :
 3. Une notification « Général DFMM » arrive-t-elle (dans les 2 minutes) ? Toucher la petite icône de bulle en bas à droite de la notification : une bulle ronde avec le maki apparaît-elle ?
 4. Toucher la bulle : la discussion s'ouvre-t-elle en petite fenêtre, sans menu, connectée ? Peut-on écrire un message ?
 5. Ouvrir Delta Force pendant ce temps : la bulle reste-t-elle par-dessus le jeu (ou disparaît-elle en mode jeu) ?
+
+## 15. Lecture du téléphone (session 9, 20/12/2026)
+
+- **Module natif** `DfmmTelephone` (`app-android/natif/TelephonePlugin.java`, méthode `lire`), enregistré par notre `MainActivity` (même dossier, remplace celle du modèle de Capacitor ; `preparer.sh` vérifie l'enregistrement). Il lit, sans aucune autorisation demandée au joueur :
+  - appareil : fabricant, marque, modèle, nom de code ; Android (version et API), Android Go (« appareil à faible mémoire ») ;
+  - processeur : nom exact sur Android 12 et plus (`Build.SOC_MANUFACTURER` et `SOC_MODEL`) ; sur tous : codes `Build.HARDWARE`, `Build.BOARD`, `ro.board.platform`, `ro.chipname` (Samsung Exynos), ligne « Hardware » de `/proc/cpuinfo` (souvent absente) ; nombre de cœurs, fréquence maximale de chaque cœur, architectures ;
+  - puce graphique : nom, fabricant et version OpenGL ES lus par un petit contexte OpenGL hors écran ; version Vulkan déclarée ; plus, pour comparaison, le nom vu par le navigateur (WebGL, `js/app.js`) ;
+  - mémoire vive totale et libre ; stockage interne total et libre ; écran (définition réelle, densité, fréquence actuelle et la plus haute).
+- **Écran « Mon téléphone »** (`#telephone`, `js/app.js`, `rendreTelephone`) : **application seulement** (sur le site, l'adresse renvoie à l'accueil ; ni bouton, ni recherche). Accès : bouton « Mon téléphone » dans Mon compte (bloc « Application DFMM »), et la recherche de l'application. Valeurs brutes par groupes, boutons « Relire » et « Copier les valeurs ». **Rien n'est envoyé ni gardé** (chapitre 13 inchangé).
+- **Unités** : RAM en Go de 1 024³ octets, comme CPU-X, avec la capacité annoncée la plus proche (« 7,45 Go (environ 8 Go annoncés) ») ; stockage en Go de 10⁹ octets, comme les Paramètres d'Android.
+- **Codes des anciens téléphones** (Android 8 à 11, par exemple `mt6768` = Helio G85) : affichés tels quels ici ; leur correspondance avec les puces de la base DFMM HARDWARE DATABASE V1 et la note viennent en sessions 10 et 11.
+- **APK plus ancien** (sans le module) : l'écran propose « Télécharger l'application » ; `version-minimale.txt` **n'a pas** été relevé (le reste du site marche dans l'ancien APK). Le module est détecté par `Capacitor.PluginHeaders`.
+- Essai : `node tests/e2e/telephone-apk.e2e.js` (8 étapes, faux Capacitor). Compilation du code natif vérifiée par la construction « APK d'essai » de la PR.
+
+**Essai de Katana (15 min)** — sur 3 téléphones Android différents si possible (dont un ancien, Android 11 ou moins), avec l'APK d'essai reconstruit après la fusion (lien de la section 7) et l'application **CPU-X** (Play Store, gratuite) :
+1. Ouvrir l'application DFMM, se connecter, Mon compte > « Mon téléphone ». Les groupes Appareil, Système, Processeur, Puce graphique, Mémoire, Stockage et Écran s'affichent-ils ?
+2. Ouvrir CPU-X et comparer : modèle, nom de la puce (onglet SoC), nombre de cœurs et fréquences, puce graphique (GPU), RAM totale, stockage, définition de l'écran. Noter toute valeur différente ou « non lu ».
+3. Dans DFMM, toucher « Copier les valeurs », puis coller le texte dans la conversation avec Claude (une fois par téléphone) : il servira à vérifier la correspondance des codes en session 10.
 
