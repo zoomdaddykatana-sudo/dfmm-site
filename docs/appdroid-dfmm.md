@@ -128,7 +128,7 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 4 | 20/12/2026 | PR 276 | Relecture seule au retour d'Internet et message « Disponible quand vous serez connecté. » sur les envois (section 9). Prochaine : session 5. |
 | 5 | 20/12/2026 | PR 277 | Copie de « Mon compte » (notifications comprises) et des discussions, effacée à « Se déconnecter » (section 10). Texte du chapitre 13 validé par Katana. Prochaine : session 6. |
 | 6 | 20/12/2026 | (cette PR) | Construction signée « APK DFMM (version signée) », données publiques embarquées, APK allégé (section 11). **En attente de Katana** : créer la clé et placer les deux secrets ([guide](../outils/cle-android.md)), puis lancer la construction. Prochaine : session 7. |
-| 7 | 20/12/2026 | (cette PR) | Mise à jour sans réinstaller : l'application télécharge seulement les fichiers changés du site, les installe à la prochaine ouverture ou tout de suite avec « Mettre à jour l'application » (section 12). **Essai de Katana** à faire (section 12). Prochaine : session 8. |
+| 7 | 20/12/2026 | PR 280 | Mise à jour sans réinstaller : l'application télécharge seulement les fichiers changés du site, les installe à la prochaine ouverture ou tout de suite avec « Mettre à jour l'application » (section 12). **Essai de Katana** à faire (section 12). Prochaine : session 8. |
 
 ## 7. APK d'essai (session 2, 20/12/2026)
 
