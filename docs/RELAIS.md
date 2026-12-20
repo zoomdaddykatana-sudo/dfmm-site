@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 20/12/2026, Claude Code, application Android session 5 : copie de « Mon compte » (notifications comprises) et des discussions sur l'appareil du membre, effacée à « Se déconnecter », [fiche](appdroid-dfmm.md) section 10. <br>
+**À savoir pour Codex** — Aucun écran nouveau : la copie s'affiche dans les écrans existants avec le bandeau `#hors-ligne`. Clés `dfmm-perso|…` à ne jamais lire pour une autre personne. <br>
+**À faire** — Session 6 (clé définitive, APK signé dans les Releases). <br>
+**Questions pour Katana** — Validation mot pour mot des deux lignes ajoutées au chapitre 13 (avant la fusion).
+
 **Fait** — 20/12/2026, Claude Code, application Android session 4 : relecture seule au retour d'Internet et message « Disponible quand vous serez connecté. » sur les envois ratés, [fiche](appdroid-dfmm.md) section 9. <br>
 **À savoir pour Codex** — Aucun écran nouveau ; le message passe par le `#toast` existant (et `erreurRpc`). <br>
 **À faire** — Session 5 (données du membre hors ligne : Mon compte, notifications, discussions). <br>

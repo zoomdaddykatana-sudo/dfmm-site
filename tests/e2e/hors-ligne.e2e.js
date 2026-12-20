@@ -1,7 +1,8 @@
-// Essai de bout en bout de la copie locale des données publiques (application Android, session 3, 20/12/2026) :
+// Essai de bout en bout de la copie locale des données publiques (application Android, session 3, 20/12/2026)
+// et des données du membre (session 5 : Mon compte, notifications, discussions ; effacées à « Se déconnecter ») :
 // en ligne, réglages, classements et agenda sont gardés sur l'appareil (sans adresse exacte ni inscription du membre) ;
 // sans connexion, la page les affiche avec le bandeau « Hors connexion · informations du … » ; de retour en ligne, le bandeau disparaît.
-// Fausse base en mémoire (tests/e2e/faux-supabase.js + equipe-faux.js + agenda-faux.js) : faux membres, aucune donnée réelle.
+// Fausse base en mémoire (tests/e2e/faux-supabase.js + equipe-faux.js + agenda-faux.js + discussions-faux.js) : faux membres, aucune donnée réelle.
 // « faux-hors-ligne » (localStorage) imite l'absence d'Internet : chaque lecture de la fausse base répond par une erreur.
 // Lancer : node tests/e2e/hors-ligne.e2e.js [dossier des captures]   (Playwright et Chromium requis)
 const { chromium } = require('playwright');
@@ -37,10 +38,13 @@ const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], com
     { evenement_id: 4, membre_id: 2, equipe_id: null }],
   agenda_rencontres: [] };
 for (let i = 1; i <= 5; i++) base.membres.push({ id: i, matricule: 99350 + i, nom_gamer: 'Faux ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' });
+base.membres[1].user_id = 'admin-faux';   // faux membre n° 2 relié à la fausse connexion (Mon compte)
+base.notifications.push({ id: 1, membre_id: 2, texte: 'Notification d’essai hors connexion', lu: false, cree_le: '2026-12-12T09:00:00Z' });
+base.discussions_messages = [{ id: 1, cle: 'general', membre_id: 3, texte: 'Message d’essai à relire sans Internet', le: '2026-12-12T10:00:00Z' }];
 fs.writeFileSync(path.join(WWW, 'base.js'), 'window.FAUSSE_BASE = ' + JSON.stringify(base) + ';');
-for (const f of ['faux-supabase.js', 'equipe-faux.js', 'agenda-faux.js']) fs.copyFileSync(path.join(__dirname, f), path.join(WWW, f));
+for (const f of ['faux-supabase.js', 'equipe-faux.js', 'agenda-faux.js', 'discussions-faux.js']) fs.copyFileSync(path.join(__dirname, f), path.join(WWW, f));
 let html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
-html = html.replace(/<script src="js\/vendor\/supabase-[^>]*><\/script>/, '<script src="base.js"></script><script src="faux-supabase.js"></script><script src="equipe-faux.js"></script><script src="agenda-faux.js"></script>');
+html = html.replace(/<script src="js\/vendor\/supabase-[^>]*><\/script>/, '<script src="base.js"></script><script src="faux-supabase.js"></script><script src="equipe-faux.js"></script><script src="agenda-faux.js"></script><script src="discussions-faux.js"></script>');
 fs.writeFileSync(path.join(WWW, 'index.html'), html);
 
 const PORT = 8790, URL0 = 'http://localhost:' + PORT + '/';
@@ -155,6 +159,68 @@ srv.listen(PORT, async () => {
       vrai((await texte(p2, '#ag-zone')).includes('Lecture de l’agenda impossible'), 'message absent');
     });
     await c2.close();
+
+    // Session 5 (20/12/2026) : copie des données du membre (Mon compte, notifications, discussions).
+    const c3 = await b.newContext(TELEPHONE);
+    await c3.addInitScript(() => { if (location.protocol !== 'http:') return; localStorage.setItem('faux-membre', '1'); window.FAUX_ROLE = 'membre'; window.FAUX_MOI = 2; });
+    const p3 = await c3.newPage();
+    await p3.clock.setFixedTime(new Date('2026-12-13T07:00:00Z'));
+    p3.on('pageerror', e => erreurs.push('page : ' + e.message));
+    const perso = nom => p3.evaluate(k => JSON.parse(localStorage.getItem('dfmm-perso|' + k) || 'null'), nom);
+    const clesPerso = () => p3.evaluate(() => Object.keys(localStorage).filter(k => k.indexOf('dfmm-perso|') === 0));
+    await etape('Membre en ligne : copie de Mon compte et des discussions, à son nom', async () => {
+      await aller(p3, '#compte-notifs');
+      vrai((await texte(p3, '#mon-dossier')).includes('Notification d’essai hors connexion'), 'notification non affichée');
+      await aller(p3, '#discussions');
+      await p3.click('a[href="#discussions-general"]');
+      await p3.waitForTimeout(400);
+      vrai((await texte(p3, '#di-zone')).includes('Message d’essai à relire sans Internet'), 'message non affiché');
+      await p3.waitForTimeout(300);
+      const d = await perso('dossier'), di = await perso('discussions');
+      vrai(d && d.u === 'admin-faux' && d.v.m.nom_gamer === 'Faux 2' && d.v.notif.length === 1, 'Mon compte non gardé');
+      vrai(di && di.u === 'admin-faux' && di.v.liste.groupes.length >= 2 && di.v.fils.general.messages.length === 1, 'discussions non gardées');
+    });
+    await p3.evaluate(() => localStorage.setItem('faux-hors-ligne', '1'));
+    await etape('Membre hors connexion : notifications et discussions depuis la copie', async () => {
+      await aller(p3, '#compte-notifs');
+      vrai((await texte(p3, '#mon-dossier')).includes('Notification d’essai hors connexion'), 'notification absente');
+      vrai(await p3.isVisible('#hors-ligne'), 'bandeau absent');
+      await cap(p3, 'hors-ligne-notifications');
+      await aller(p3, '#discussions');
+      vrai((await texte(p3, '#di-zone')).includes('Général DFMM'), 'liste des discussions absente');
+      await aller(p3, '#discussions-general');
+      vrai((await texte(p3, '#di-zone')).includes('Message d’essai à relire sans Internet'), 'message absent');
+      await cap(p3, 'hors-ligne-discussion');
+    });
+    await etape('Connexion expirée hors connexion : Mon compte lisible depuis la copie, puis reprise au retour d’Internet', async () => {
+      await p3.evaluate(() => { localStorage.setItem('faux-session-expiree', '1'); localStorage.setItem('sb-ijpbplzbjohfrqwnvrqv-auth-token', JSON.stringify({ refresh_token: 'faux', user: { id: 'admin-faux', email: 'membre@test.invalid', app_metadata: {} } })); });
+      await aller(p3, '#compte-infos');
+      vrai((await texte(p3, '#mon-dossier')).includes('Faux 2'), 'dossier absent : ' + (await texte(p3, '#compte-zone')).slice(0, 100));
+      vrai(await p3.isVisible('#hors-ligne'), 'bandeau absent');
+      await p3.evaluate(() => { localStorage.removeItem('faux-hors-ligne'); localStorage.removeItem('faux-session-expiree'); window.dispatchEvent(new Event('online')); });
+      await p3.waitForTimeout(800);
+      vrai(await p3.isHidden('#hors-ligne'), 'bandeau resté');
+      vrai((await texte(p3, '#mon-dossier')).includes('Faux 2'), 'dossier absent après le retour');
+    });
+    await etape('Copie d’une autre personne : jamais affichée, effacée', async () => {
+      await p3.evaluate(() => localStorage.setItem('dfmm-perso|essai', JSON.stringify({ t: Date.now(), u: 'autre-personne', v: { x: 1 } })));
+      await aller(p3, '#compte');
+      vrai(!(await clesPerso()).includes('dfmm-perso|essai'), 'copie d’une autre personne gardée');
+      vrai((await clesPerso()).includes('dfmm-perso|dossier'), 'copie du membre effacée à tort');
+    });
+    await etape('« Se déconnecter » efface la copie du membre', async () => {
+      await p3.click('[data-act="deconnexion"]');
+      await p3.waitForTimeout(300);
+      vrai(!(await clesPerso()).length, 'copies restantes : ' + (await clesPerso()).join(','));
+      vrai(await p3.evaluate(() => !!localStorage.getItem('dfmm-copie|parametres')), 'copie publique effacée à tort');
+    });
+    await etape('« Se souvenir de moi » décoché : rien de personnel gardé', async () => {
+      await p3.evaluate(() => localStorage.setItem('dfmm-souvenir', 'non'));
+      await aller(p3, '#compte-notifs');
+      await aller(p3, '#discussions');
+      vrai(!(await clesPerso()).length, 'copies gardées : ' + (await clesPerso()).join(','));
+    });
+    await c3.close();
   } catch (e) { echecs++; console.log('ERREUR ' + e.message); }
   const vraies = erreurs.filter(e => !/Failed to load resource/.test(e));
   if (vraies.length) { echecs++; console.log('Erreurs de la page :\n' + vraies.join('\n')); }

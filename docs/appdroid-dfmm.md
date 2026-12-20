@@ -126,6 +126,7 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 2 | 20/12/2026 | PR 273 | APK d'essai construit par GitHub Actions (« APK d'essai », environ 19 Mo). Prochaine étape : essai de Katana (section 7), puis session 3. |
 | 3 | 20/12/2026 | PR 275 | Copie locale des données publiques (réglages, classements, agenda) et bandeau « Hors connexion · informations du … » (section 8). Prochaine : session 4. |
 | 4 | 20/12/2026 | PR 276 | Relecture seule au retour d'Internet et message « Disponible quand vous serez connecté. » sur les envois (section 9). Prochaine : session 5. |
+| 5 | 20/12/2026 | PR suivante | Copie de « Mon compte » (notifications comprises) et des discussions, effacée à « Se déconnecter » (section 10). Texte du chapitre 13 proposé, à valider par Katana avant la fusion. Prochaine : session 6. |
 
 ## 7. APK d'essai (session 2, 20/12/2026)
 
@@ -171,3 +172,11 @@ Réponses de Katana (session 1, 20/12/2026) :
 - **Envois** : tout envoi raté faute d'Internet (inscription, message, capture, etc.) affiche **« Disponible quand vous serez connecté. »** à la place du message technique (`SANS_INTERNET`, appliqué dans `texteSysteme`). Rien n'est mis en attente : le joueur refait l'envoi une fois connecté. Hors connexion, l'agenda copié ne montre de toute façon aucun bouton d'inscription.
 - Essai : `node tests/e2e/hors-ligne.e2e.js` (11 étapes, dont le retour sans rechargement et l'envoi raté).
 
+## 10. Données du membre (session 5, 20/12/2026)
+
+- **Ce qui est gardé** (localStorage, clés `dfmm-perso|dossier` et `dfmm-perso|discussions`, `js/app.js`, `persoGarder`) : « Mon compte » tel que lu (fiche, comptes de jeu, demandes, 20 dernières notifications) et les discussions (liste des groupes, 10 discussions au plus, 50 derniers messages chacune). Chaque copie porte l'identifiant du membre : jamais affichée à une autre personne.
+- **Rien n'est gardé** si « Se souvenir de moi » est décoché (appareil partagé). **Effacement** : « Se déconnecter », fin de connexion annoncée par Supabase, ou connexion d'une autre personne sur l'appareil. Les copies publiques (session 3) restent.
+- **Affichage** : copie montrée tout de suite à l'ouverture de Mon compte, des notifications ou des discussions, puis relue ; sans connexion, la copie reste avec le bandeau « Hors connexion · informations du … ». Sous-écrans non copiés (messages avec Katana, disponibilités, clans, réglages des notifications) : message habituel.
+- **Connexion expirée hors connexion** (jeton d'une heure, non renouvelable sans Internet) : la connexion gardée sur l'appareil sert à lire les copies seulement (`SESSION_HORS`), sans aucune requête ; au retour d'Internet, la vraie connexion est reprise (ou le formulaire de connexion s'affiche si elle n'est plus valable).
+- **Chapitre 13** : deux lignes ajoutées (« Ce qui est gardé » et « Combien de temps »), **à valider mot pour mot par Katana**.
+- Essai : `node tests/e2e/hors-ligne.e2e.js` (17 étapes, dont 6 pour cette session).
