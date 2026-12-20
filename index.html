@@ -1876,6 +1876,9 @@ body.bulle{padding-bottom:0}
   #cal-liste [data-d="annuler"]{margin-left:auto}
 }
 
+.apk-encart{text-align:center;max-width:720px}.apk-encart p{margin:8px auto;max-width:56ch}.apk-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
+.apk-android{background:var(--green);color:#04110A}.apk-aide{max-width:760px}.apk-aide .apk-btns{justify-content:flex-start}.apk-alerte{border-left-color:var(--red);background:var(--redbg)}
+.apk-etapes{padding-left:22px}.apk-etapes li{margin:0 0 14px}.apk-etapes li>b{display:block}.apk-etapes li>span{display:block}.apk-savoir li{margin:0 0 8px}.apk .site-seul{display:none!important}
 .hm-identite,.hm-invitation{text-align:center;border-block:1px solid var(--line);background:radial-gradient(ellipse at 50% 0,#e5393524,transparent 75%),#0c1016}
 .hm-identite{display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(112deg,transparent 14%,#e5393510 14% 15%,transparent 15% 16%,#e5393510 16% 21%,transparent 21%),radial-gradient(ellipse at 50% 15%,#e5393530,transparent 65%),#0c1016}
 .hm-identite img{display:block;width:92px;height:auto}
@@ -2056,6 +2059,20 @@ body.bulle{padding-bottom:0}
           <div class="hm-legende"><b>Rencontres</b><small>Du chat vocal aux fous rires autour du barbecue.</small></div>
         </a>
       </div>
+    </div>
+  </div>
+
+  <!-- Annonce de l'application Android (session 12) : visible si « apk_annonce » est à oui, jamais dans l'application -->
+  <div class="band site-seul" id="apk-annonce" data-si="apk_annonce" hidden>
+    <div class="wrap apk-encart">
+      <span class="badge apk-android">Android seulement</span>
+      <h2 class="hm-h2">L’application DFMM Community</h2>
+      <p>Tout le site dans ton téléphone, même sans Internet. En plus, un outil réservé à l’application : vérifie si ton téléphone tient Delta Force Mobile, et avec quels réglages graphiques.</p>
+      <div class="apk-btns">
+        <a class="btn" data-apk-lien href="#appli">Télécharger l’application</a>
+        <a class="btn ghost" href="#appli">Comment l’installer</a>
+      </div>
+      <p class="mute small">Gratuite · moins de 10 Mo · pas sur Google Play : téléchargement depuis ce site uniquement.</p>
     </div>
   </div>
 
@@ -2769,6 +2786,33 @@ body.bulle{padding-bottom:0}
       <a class="cm-retour" href="#compte">‹ Mon compte</a>
       <h1 class="cm-sous-t">Mon téléphone</h1>
       <div id="tel-zone"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INSTALLER L'APPLICATION ANDROID (session 12) ============ -->
+<section class="view" data-view="appli" hidden>
+  <div class="band">
+    <div class="wrap apk-aide">
+      <a class="cm-retour" href="#accueil">‹ Accueil</a>
+      <h1 class="cm-sous-t">Installer l’application</h1>
+      <p><span class="badge apk-android">Android seulement</span> L’application DFMM Community a le même contenu que le site, marche sans Internet et ajoute l’outil « Mon téléphone ».</p>
+      <p class="note apk-alerte" id="apk-fb" hidden><b>Tu es dans Facebook ou Messenger.</b> Leur navigateur bloque souvent le téléchargement. Touche les trois points <b>⋮</b> (en haut à droite), puis <b>« Ouvrir dans Chrome »</b> (ou « Ouvrir dans le navigateur »).</p>
+      <p class="note apk-alerte" id="apk-ios" hidden><b>Tu es sur iPhone.</b> L’application n’existe pas pour iPhone : continue avec ce site, il contient les mêmes informations.</p>
+      <ol class="apk-etapes">
+        <li><b>Avant de commencer</b><span>Un téléphone Android 8 ou plus récent et environ 100 Mo libres (l’application, puis les images téléchargées une seule fois à la première ouverture, de préférence en Wi-Fi).</span></li>
+        <li><b>Télécharger</b><span>Ouvre cette page dans <b>Chrome</b>, puis touche le bouton ci-dessous. Si Chrome prévient que « ce type de fichier peut être dangereux », touche <b>« Télécharger quand même »</b>.</span>
+          <span class="apk-btns"><a class="btn" data-apk-lien data-si="apk_annonce" hidden href="#appli">Télécharger l’application</a><span class="mute" data-sinon="apk_annonce">Le téléchargement ouvrira bientôt.</span></span></li>
+        <li><b>Installer</b><span>Ouvre le fichier <b>DFMM-Community.apk</b> (notification de Chrome, ou Fichiers &gt; Téléchargements). Android demande d’autoriser Chrome à installer des applications : touche <b>Paramètres</b>, active <b>« Autoriser cette source »</b>, reviens en arrière, puis touche <b>Installer</b>. Si Play Protect affiche un avertissement, touche <b>« Plus de détails »</b> puis <b>« Installer quand même »</b>.</span></li>
+        <li><b>Première ouverture</b><span>Connecte-toi une fois avec ton adresse e-mail et ton mot de passe (la connexion du site ne passe pas dans l’application). Accepte les notifications si tu veux recevoir les rappels.</span></li>
+        <li><b>Mises à jour</b><span>L’application se met à jour seule, sans réinstaller : la nouvelle version s’installe à l’ouverture suivante, ou tout de suite avec « Mettre à jour l’application » dans Mon compte.</span></li>
+      </ol>
+      <h2 class="hm-h2">À savoir</h2>
+      <ul class="apk-savoir">
+        <li>L’application est gratuite et ne contient aucune publicité.</li>
+        <li>Télécharge-la uniquement depuis ce site, jamais à partir d’un fichier envoyé par quelqu’un d’autre.</li>
+        <li>« Mon téléphone » lit les caractéristiques de ton téléphone pour donner une note et des réglages conseillés : rien n’est envoyé ni gardé.</li>
+      </ul>
     </div>
   </div>
 </section>
