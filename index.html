@@ -1479,6 +1479,8 @@ a.act-carte:hover{border-color:var(--green2)}
 .btn.cm-deco:hover{background:var(--redbg);color:#fff}
 .cm-retour{display:inline-block;margin-bottom:8px;font-weight:600;text-decoration:none}
 .cm-sous-t{font-size:30px;margin-bottom:14px}
+.tel-wrap{max-width:820px}.tel-grp{margin-bottom:12px}.tel-grp h3{margin:0 0 8px}
+.tel-liste{display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:6px 12px;margin:0}.tel-liste dt{color:var(--mute)}.tel-liste dd{margin:0;overflow-wrap:anywhere;font-weight:600}.tel-liste dd.dim{font-weight:400}
 #mes-matchs-libres>h3:first-child,#mes-messages>h3:first-child,#compte-zone #mes-dispos>h3:first-child{display:none}
 #mes-sanctions:not(:empty),#mes-convocations:not(:empty){background:var(--panel);border:1px solid var(--line);padding:4px 16px 14px}
 @media(min-width:900px){.cm-grille{grid-template-columns:minmax(0,55fr) minmax(0,45fr);gap:24px}.cm-col{gap:24px}.cm-tete h1{font-size:48px}.cm-tete{align-items:center}}
@@ -2750,6 +2752,17 @@ body.bulle{padding-bottom:0}
       <div class="sec-head" id="compte-tete" hidden><h1>Mon compte</h1></div>
       <div id="maj" role="status" hidden></div>
       <div id="compte-zone"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MON TÉLÉPHONE (application Android seulement, session 9) ============ -->
+<section class="view" data-view="telephone" hidden>
+  <div class="band">
+    <div class="wrap tel-wrap">
+      <a class="cm-retour" href="#compte">‹ Mon compte</a>
+      <h1 class="cm-sous-t">Mon téléphone</h1>
+      <div id="tel-zone"></div>
     </div>
   </div>
 </section>

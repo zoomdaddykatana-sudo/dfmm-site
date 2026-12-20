@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 20/12/2026, Claude Code, application Android session 9 : lecture du téléphone (module natif `DfmmTelephone`, `app-android/natif/TelephonePlugin.java` et `MainActivity.java`) et écran brut « Mon téléphone » (`#telephone`, application seulement), [fiche](appdroid-dfmm.md) section 15. <br>
+**À savoir pour Codex** — Nouvel écran `[data-view="telephone"]` (`#tel-zone`, classes `tel-grp`, `tel-liste`) : mise en forme libre, mais il ne doit jamais apparaître sur le site (garde dans `router`). L'écran final de l'outil viendra en session 11. <br>
+**À faire** — Katana : comparaison avec CPU-X sur 3 téléphones (fiche, section 15) ; ensuite session 10 (tables dans Administration). <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 20/12/2026, Claude Code, application Android session 8 bis : bulles de discussion (messages de discussion Firebase en données seules, notification de conversation et bulle fabriquées par `app-android/natif/`, fenêtre de la bulle = discussion en mode `?bulle=1`), [fiche](appdroid-dfmm.md) section 14. <br>
 **À savoir pour Codex** — Mode « bulle » : classe `bulle` sur `body` (APK seulement, `MODE_BULLE`) qui cache en-tête, menu et pied ; à garder si l'écran des discussions change. <br>
 **À faire** — Katana : Firebase puis essai des bulles (fiche, section 14) ; ensuite session 9 (lecture du téléphone). <br>
