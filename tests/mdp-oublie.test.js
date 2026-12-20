@@ -28,8 +28,9 @@ test('le script Google n’envoie que le message prévu, vers le site', () => {
   assert.match(gs, /SITE \+ '\?mdp=' \+ jeton/);
 });
 
-test('le site ouvre le lien par verifyOtp et propose les deux boutons', () => {
-  assert.match(app, /verifyOtp\(\{ token_hash: LIEN_MDP, type: 'recovery' \}\)/);
+test('le site n’utilise le lien qu’à l’enregistrement (robot de Gmail, 20/12/2026) et propose les deux boutons', () => {
+  assert.doesNotMatch(app, /verifyOtp\(\{ token_hash: LIEN_MDP/);
+  assert.match(app, /async function changerMdp[\s\S]{0,900}verifyOtp\(\{ token_hash: JETON_MDP, type: 'recovery' \}\)[\s\S]{0,400}updateUser/);
   assert.match(app, /data-act="mdp-oublie"/);
   assert.match(app, /data-act="moi-mdp"/);
   assert.match(app, /ACTIONS\['moi-mdp'\][\s\S]{0,1500}signInWithPassword/);
@@ -44,4 +45,10 @@ test('envoi raté : la demande est rendue, le joueur peut réessayer (migration 
   assert.match(fn, /if \(!envoye\) \{ await rendre\(\);/);
   // Adresse inconnue (generateLink refusé) : la demande reste comptée, pour ne pas dire si un compte existe.
   assert.match(fn, /if \(error \|\| !\/\^\[0-9a-f\]\{40,128\}\$\/\.test\(jeton\)\) return reponse\(\{ ok: true \}\);/);
+});
+
+test('le lien de l’administration (Messenger) mène au site avec le jeton, sans lien Supabase direct', () => {
+  const fn = lire('supabase/functions/lien-reinitialisation/index.ts');
+  assert.doesNotMatch(fn, /action_link/);
+  assert.match(fn, /SITE \+ '\?mdp=' \+ jeton/);
 });
