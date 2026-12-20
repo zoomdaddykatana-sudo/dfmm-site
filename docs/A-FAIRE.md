@@ -67,7 +67,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Association déclarée comme propriétaire juridique de DFMM Community | 1 | 2 | 2 | L | K | Attend Katana | [Fiche](PROPRIETE-DFMM.md) |
 | Search Console : confirmer les indexations et suivre les requêtes des guides (impressions comptées depuis le 18/12/2026, e-mail Google du 20/12) | 2 | 1 | 2 | S | K | En cours | `SEO-DFMM.md`, relevé J1 vers le 21/12/2026 |
 | Tester une page `e/<n°>.html` dans « Test des résultats enrichis » de Google | 2 | 1 | 2 | S | CC | À faire | Après le premier événement publié |
-| Application Android, sessions 6 à 14 (sessions 1 à 5 faites le 20/12/2026) | 1 | 2 | 2 | L | CC + CX | À faire : session 6 (clé définitive : Katana crée la clé et place le secret) | [Fiche](appdroid-dfmm.md) |
+| Application Android, sessions 6 à 14 (sessions 1 à 6 faites le 20/12/2026) | 1 | 2 | 2 | L | CC + CX | Attend Katana : créer la clé et placer les deux secrets ([guide](../outils/cle-android.md)), lancer « APK DFMM (version signée) » ; puis session 7 | [Fiche](appdroid-dfmm.md) |
 | Site : inviter les visiteurs à télécharger l'application Android (APK), à la place de l'ancien raccourci retiré le 20/12/2026 | 1 | 2 | 2 | S | CC | Bloqué (application finalisée, session 12) | [Fiche](appdroid-dfmm.md) |
 | Application Android : compte développeur Google à 25 $ (refusé pour le moment le 20/12/2026) | 1 | 2 | 2 | S | K | Attend Katana | À reposer avant la session 14 ou avant 2027. [Fiche](appdroid-dfmm.md), section 4 |
 | Bulle de discussion comme Messenger | 1 | 2 | 2 | M | CC | Bloqué (application Android, session 8 bis) | [Fiche](bulle-discussion.md) |
