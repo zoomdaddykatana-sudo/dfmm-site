@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 20/12/2026, Claude Code, application Android session 11 : note sur 100, catégorie et réglages conseillés dans « Mon téléphone » (moteur `L.telEvaluer` dans `js/regles.js`, méthode DFMM-SCORE-1.0-provisoire ; migration 0066 : noms des options du jeu dans `tel_reglages`), [fiche](appdroid-dfmm.md) section 17. <br>
+**À savoir pour Codex** — Écran `#tel-zone` : carte `.tel-res` (classes `tel-r`, `tel-r2`, `tel-v1` à `tel-v3`, `tel-g` selon la catégorie), valeurs brutes repliées dans `details.tel-details` ; mise en forme libre, garder « estimation, pas une mesure », la ligne Wikipedia et « Rien n’est envoyé ni gardé ». <br>
+**À faire** — Katana : essai sur son téléphone (fiche, section 17) et valeurs de deux autres téléphones ; ensuite session 12 (annonce sur le site). <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 20/12/2026, Claude Code, application Android session 10 : tables de l'outil « Mon téléphone » (migration 0065 : `tel_puces`, `tel_sources`, `tel_exigences`, `tel_reglages`) et onglet Administration > Système > Téléphones (`TAB.telephones`), [fiche](appdroid-dfmm.md) section 16. <br>
 **À savoir pour Codex** — Onglet en cartes `.card-l` dans des sections `.adm-params` (`#tel-ex`, `#tel-rg`, `#tel-pu`) : mise en forme libre ; garder les `data-act` `tel-…`. <br>
 **À faire** — Katana : valeurs copiées de « Mon téléphone » (section 15) et captures des options graphiques du jeu ; ensuite session 11 (note et conseils). <br>

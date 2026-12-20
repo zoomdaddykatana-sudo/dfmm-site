@@ -132,6 +132,7 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 8 | 20/12/2026 | PR 281 | Notifications par Firebase Cloud Messaging (migration 0064 exécutée, fonction `rappels` adaptée, module `@capacitor/push-notifications` 9.0.2), section 13. **En attente de Katana** : projet Firebase et deux secrets ([guide](../outils/firebase-notifications.md)), puis essai. Prochaine : session 8 bis. |
 | 8 bis | 20/12/2026 | PR 282 | Bulles de discussion : messages de discussion en données seules, notification de conversation et bulle fabriquées par l'application (`app-android/natif/`), fenêtre de la bulle = discussion du site en mode « bulle » (section 14). Aucune migration. **Essai de Katana** après Firebase (section 14). Prochaine : session 9. |
 | 9 | 20/12/2026 | PR 283 | Lecture du téléphone : module natif `DfmmTelephone` et écran brut « Mon téléphone » (application seulement), section 15. Aucune migration. **Katana** : comparaison avec CPU-X sur 3 téléphones (section 15). Prochaine : session 10. |
+| 11 | 20/12/2026 | (cette PR) | Note sur 100, catégorie et réglages conseillés dans « Mon téléphone » (migration 0066 exécutée), section 17. **Essai de Katana** (section 17). Prochaine : session 12. |
 | 10 | 20/12/2026 | PR 284 | Tables dans Administration > Téléphones (migration 0065 exécutée) : 309 puces avec codes Android, note et sources, exigences du jeu par version, 12 réglages conseillés, 47 sources (section 16). Prochaine : session 11. |
 
 ## 7. APK d'essai (session 2, 20/12/2026)
@@ -279,3 +280,22 @@ Réponses de Katana (session 1, 20/12/2026) :
 - **Écran** (sans effet sur la fluidité) : Afficher les noms des joueurs, Marges d'écran, Style de roue ; Effets des coups (couleur).
 
 **Premier téléphone relevé** (valeurs de « Mon téléphone ») : téléphone vivo sous Android 15. Puce lue `MT6983Z/CZA`, code matériel `mt6983`, 1 × 3,05 + 3 × 2,85 + 4 × 1,8 GHz, Mali-G710 MC10, 11,15 Go de RAM (12 Go annoncés). Reconnu sans ambiguïté par `tel_puces` : **Dimensity 9000** (`MT-D9000`, note 71 ; le Dimensity 9000+ a un autre code et 3,2 GHz). Comparaison avec CPU-X et deux autres téléphones, dont un ancien : encore à faire.
+
+## 17. Note et conseils (session 11, 20/12/2026)
+
+- **Moteur** `L.telEvaluer(valeurs lues, base)` dans `js/regles.js` (testé par `tests/telephone.test.js`, 14 essais, avec les 309 puces de la migration 0065) : méthode **DFMM-SCORE-1.0-provisoire** reprise de `16_DFMM_SCORING.js` et `15_DFMM_SCORING.md` (archive V1), adaptée aux tables de la session 10 au lieu de `13_DFMM_DATABASE_OFFLINE.json` :
+  - **identification** : nom exact (Android 12 et plus), puis codes `hardware`, `ro.board.platform`, `ro.chipname`, carte, ligne Hardware ; départage par la puce graphique, la fréquence maximale (± 0,05 GHz) et le nombre de cœurs ; à défaut, puce graphique seule (approximatif). Un code partagé n'est jamais attribué au hasard : « X ou Y », note la plus basse pour la catégorie. Table des modèles de téléphones de la V1 non reprise (absente des tables) ;
+  - **note du téléphone** = note de la puce + RAM physique (< 2 Go −15, 2 Go −10, 3 Go −5, 4 Go −3, 6 Go −1, 8 Go 0, 12 Go et plus +1), jamais la RAM virtuelle ;
+  - **catégories** (les « fourchettes » du plan) : Incompatible (32 bits, Android sous le minimum de l'APK, stockage libre sous le minimum : corrigeable), Très limité (sous un minimum officiel ou note < Jouable), Jouable, Confortable, Excellent, Données insuffisantes (puce non reconnue) ; plafonds : Android < 10 = au plus Jouable, RAM < 8 Go = au plus Confortable ;
+  - **seuils tirés des exigences retenues** dans Administration : Jouable = puce minimum + RAM minimum (10), Confortable = puce recommandée + RAM recommandée − 8 (52), Excellent = 75 (choix DFMM). Changer une référence dans Administration déplace les seuils.
+- **Données** : tables lues en lecture publique (`chargerTelOutil`), gardées sur l'appareil (copie « telephones ») ; hors connexion, la copie sert avec « Données de l’outil du … » ; premier lancement sans Internet : copie embarquée dans l'APK (`outils/donnees-embarquees.mjs`, champ `telephones`).
+- **Écran** (`rendreTelephone`) : carte du résultat (catégorie, note sur 100 ou fourchette « 38 à 39 », explication, « estimation, pas une mesure », repères des seuils), processeur reconnu et fiabilité (toutes les notes V1 : « faible », confiance D), « À savoir » (raisons), réglages conseillés de la catégorie (profils Fluidité, Équilibre, Qualité, Économie), « aucun FPS promis », valeurs brutes repliées, mention Wikipedia (CC BY-SA 4.0). « Copier les valeurs » ajoute la ligne du résultat. Rien n'est envoyé ni gardé.
+- **Migration 0066** (test 6 essais, local et vrai projet) : les 12 réglages prennent les noms des options du jeu relevés par Katana (section 16 bis : Qualité Lisse à Max, FPS Bas à 185 FPS) ; catégories, profils et justifications inchangés ; `verifie` à vrai (noms confirmés), confiance inchangée (propositions non testées).
+- Essais : node 154/154 ; écrans `telephone-apk` 10/10, `hors-ligne` 18/18, `administration` 19/19.
+
+**Essai de Katana (10 min)** — APK d'essai reconstruit après la fusion (lien de la section 7) :
+1. Mon compte > « Mon téléphone » : le téléphone vivo (Dimensity 9000, 12 Go) doit afficher **72/100, « Confortable »** et les réglages Fluidité et Équilibre.
+2. Les noms des réglages correspondent-ils à ce que le jeu propose (Qualité, FPS, options) ? Un réglage proposé est-il grisé dans le jeu ?
+3. Mode avion, puis rouvrir l'écran : la note s'affiche encore, avec « Données de l’outil du … ».
+4. Sur les deux autres téléphones (dont un ancien) : « Copier les valeurs » et coller dans la conversation (la ligne « Résultat » en tête permet de vérifier la puce reconnue).
+

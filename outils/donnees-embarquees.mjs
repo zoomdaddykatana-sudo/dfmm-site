@@ -1,7 +1,7 @@
 // Application Android DFMM, session 6 (20/12/2026) : données publiques embarquées dans l'APK (contrainte 10).
 // Lancé par app-android/preparer.sh au moment de la construction : lit, comme un visiteur non connecté
-// (clé publishable de config.js), les réglages, les classements publiés, la saison active, l'agenda public
-// et les matchs de l'équipe nationale, puis écrit le fichier donné en argument.
+// (clé publishable de config.js), les réglages, les classements publiés, la saison active, l'agenda public,
+// les matchs de l'équipe nationale et les tables de l'outil « Mon téléphone », puis écrit le fichier donné en argument.
 // Au premier lancement sans Internet, js/app.js (semerCopiesEmbarquees) s'en sert comme copie locale.
 // Rien de personnel : ce sont les lectures d'un visiteur, et l'agenda passe encore par agendaSansPerso dans l'application.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -24,20 +24,25 @@ async function lire(chemin, corps) {
   return r.json();
 }
 
-const [parametres, pubs, saisons, agenda, equipe] = await Promise.all([
+const [parametres, pubs, saisons, agenda, equipe, puces, exigences, reglages] = await Promise.all([
   lire('parametres?select=*&order=section.asc,ordre.asc'),
   lire('publications?select=*&order=publie_le.desc'),
   lire('saisons?select=*&active=eq.true'),
   lire('rpc/agenda_public', {}),
-  lire('rpc/equipe_publique', {}).catch(() => null)
+  lire('rpc/equipe_publique', {}).catch(() => null),
+  // Outil « Mon téléphone » (session 11) : tables publiques de la session 10, mêmes colonnes que js/app.js (chargerTelOutil).
+  lire('tel_puces?select=id,nom,codes,coeurs,gpu,arm64,note_soc,nature_note,confiance_note').catch(() => null),
+  lire('tel_exigences?select=type,niveau,valeur,statut&statut=eq.retenu').catch(() => null),
+  lire('tel_reglages?select=id,categorie,profil,qualite,frequence,autres,justification,confiance,verifie').catch(() => null)
 ]);
 if (!Array.isArray(parametres) || !parametres.length) throw Error('Aucun réglage lu');
 const donnees = {
   t: Date.now(),
   parametres,
   classements: { pubs: pubs || [], saisons: saisons || [] },
-  agenda: { pub: agenda, eq: equipe ? { maintenant: equipe.maintenant, matchs: equipe.matchs || [] } : null }
+  agenda: { pub: agenda, eq: equipe ? { maintenant: equipe.maintenant, matchs: equipe.matchs || [] } : null },
+  telephones: puces && puces.length ? { puces, exigences: exigences || [], reglages: reglages || [] } : null
 };
 writeFileSync(sortie, JSON.stringify(donnees));
 console.log('Données embarquées : ' + parametres.length + ' réglages, ' + donnees.classements.pubs.length
-  + ' classements publiés, ' + ((agenda && agenda.evenements) || []).length + ' événements à l’agenda.');
+  + ' classements publiés, ' + ((agenda && agenda.evenements) || []).length + ' événements à l’agenda, ' + (puces || []).length + ' puces pour l’outil des téléphones.');

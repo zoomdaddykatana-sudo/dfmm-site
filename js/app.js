@@ -810,11 +810,11 @@ function copieGarder(nom, v) { try { ecrireLS(COPIE_PREFIXE + nom, JSON.stringif
 // Premier lancement de l'application sans Internet (session 6, contrainte 10) : l'APK embarque les lectures publiques
 // faites à sa construction (outils/donnees-embarquees.mjs). Elles servent de copie seulement si l'appareil n'en a pas encore.
 async function semerCopiesEmbarquees() {
-  const noms = ['parametres', 'classements', 'agenda'].filter(n => !copieLire(n));
+  const noms = ['parametres', 'classements', 'agenda', 'telephones'].filter(n => !copieLire(n));
   if (!noms.length) return;
   try {
     const d = await (await fetch('donnees-embarquees.json')).json();
-    const v = { parametres: d.parametres, classements: d.classements, agenda: d.agenda && { pub: agendaSansPerso(d.agenda.pub), eq: d.agenda.eq } };
+    const v = { parametres: d.parametres, classements: d.classements, agenda: d.agenda && { pub: agendaSansPerso(d.agenda.pub), eq: d.agenda.eq }, telephones: d.telephones };
     noms.forEach(n => { if (d.t && v[n]) try { ecrireLS(COPIE_PREFIXE + n, JSON.stringify({ t: d.t, v: v[n] })); } catch (e) { /* stockage plein */ } });
   } catch (e) { /* fichier absent (construction d'essai ancienne) : rien à semer */ }
 }
@@ -4890,7 +4890,7 @@ ACTIONS['maj-plus-tard'] = () => { const z = $('#maj'); if (z) { z.hidden = true
 
 /* Outil de compatibilité, session 9 du projet APPDROID (20/12/2026) : écran brut « Mon téléphone », application seulement.
    Le module natif « DfmmTelephone » (app-android/natif/TelephonePlugin.java) lit le téléphone ; la puce graphique vue par le
-   navigateur (WebGL) est ajoutée pour comparaison. Rien n'est envoyé ni gardé. Note et réglages conseillés : sessions 10 et 11.
+   navigateur (WebGL) est ajoutée pour comparaison. Rien n'est envoyé ni gardé. Note et réglages conseillés : session 11 (plus bas).
    Un APK construit avant la session 9 n'a pas le module : il propose de télécharger la nouvelle application. */
 const TEL = { d: null, err: '', prom: null };
 const telDispo = () => !!(window.Capacitor && window.Capacitor.nativePromise) && (window.Capacitor.PluginHeaders || []).some(h => h && h.name === 'DfmmTelephone');
@@ -4942,6 +4942,66 @@ async function lireTelephone() {
     .finally(() => { TEL.prom = null; if (UI.vue === 'telephone') rendreTelephone(); });
   return TEL.prom;
 }
+/* Session 11 (20/12/2026) : note sur 100, fourchette et réglages conseillés (L.telEvaluer, js/regles.js).
+   Base de l'outil = tables publiques de la session 10, gardées sur l'appareil (copie « telephones ») ; au premier
+   lancement sans Internet, la copie embarquée dans l'APK (outils/donnees-embarquees.mjs). Le résultat n'est ni envoyé ni gardé. */
+const TELO = { base: null, t: 0, hors: false, prom: null, err: '' };
+const TEL_COUL = { 'Incompatible': 'tel-r', 'Très limité': 'tel-r2', 'Jouable': 'tel-v1', 'Confortable': 'tel-v2', 'Excellent': 'tel-v3', 'Données insuffisantes': 'tel-g' };
+const TEL_CONF = { A: 'élevée', B: 'bonne', C: 'moyenne', D: 'faible', U: 'aucune' };
+function telBaseDepuis(v) { return v && v.puces && v.puces.length ? L.telBase(v.puces, v.exigences, v.reglages) : null; }
+async function chargerTelOutil() {
+  if (TELO.prom) return TELO.prom;
+  TELO.prom = (async () => {
+    try {
+      if (!SB) throw Error('hors connexion');
+      const r = await Promise.all([
+        SB.from('tel_puces').select('id,nom,codes,coeurs,gpu,arm64,note_soc,nature_note,confiance_note'),
+        SB.from('tel_exigences').select('type,niveau,valeur,statut').eq('statut', 'retenu'),
+        SB.from('tel_reglages').select('id,categorie,profil,qualite,frequence,autres,justification,confiance,verifie')]);
+      const e = r.find(x => x.error); if (e) throw e.error;
+      const v = { puces: r[0].data, exigences: r[1].data, reglages: r[2].data };
+      if (!telBaseDepuis(v)) throw Error('tables vides');
+      TELO.base = telBaseDepuis(v); TELO.t = Date.now(); TELO.hors = false; TELO.err = '';
+      copieGarder('telephones', v);
+    } catch (e) {
+      const c = copieLire('telephones');
+      if (c && telBaseDepuis(c.v)) { TELO.base = telBaseDepuis(c.v); TELO.t = c.t; TELO.hors = true; }
+      else TELO.err = 'Données de l’outil indisponibles : reconnectez-vous à Internet, puis touchez « Relire ».';
+    }
+  })().finally(() => { TELO.prom = null; if (UI.vue === 'telephone') rendreTelephone(); });
+  return TELO.prom;
+}
+function telResultat(R) {
+  const c = R.categorie, p = R.plage, id = R.identification;
+  const noteTxt = p ? (p[0] === p[1] ? p[0] : p[0] + ' à ' + p[1]) : '—';
+  let h = '<div class="panel tel-res ' + TEL_COUL[c] + '"><div class="tel-res-t"><div><span class="mute small">Résultat pour Delta Force Mobile</span><b class="tel-cat">' + esc(c) + '</b></div>'
+    + '<div class="tel-note" aria-label="Note du téléphone"><b>' + noteTxt + '</b><span>/100</span></div></div>'
+    + '<p class="tel-expl">' + esc(TEL_EXPL[c]) + '</p>'
+    + '<p class="mute small">Note estimée à partir des caractéristiques publiques du processeur et de la mémoire vive, <b>pas une mesure</b> (méthode ' + esc(R.methode) + ').'
+    + ' Repères : Jouable dès ' + R.seuils.jouable + ', Confortable dès ' + R.seuils.confortable + ', Excellent dès ' + R.seuils.excellent + '.</p></div>';
+  h += '<div class="panel tel-grp"><h3>Processeur</h3><dl class="tel-liste"><dt>Reconnu</dt><dd' + (id.candidats.length ? '' : ' class="dim"') + '>' + esc(id.nom) + '</dd>'
+    + (id.methode ? '<dt>Reconnu par</dt><dd>' + esc(id.methode) + '</dd>' : '')
+    + '<dt>Fiabilité</dt><dd>' + esc(TEL_CONF[id.confiance] || '—') + '</dd>'
+    + (R.plageSoc ? '<dt>Puissance du processeur</dt><dd>' + (R.plageSoc[0] === R.plageSoc[1] ? R.plageSoc[0] : R.plageSoc[0] + ' à ' + R.plageSoc[1]) + ' / 100</dd>' : '')
+    + (R.ram !== null ? '<dt>Mémoire vive comptée</dt><dd>' + fN(R.ram) + ' Go</dd>' : '') + '</dl></div>';
+  const ra = R.raisons.filter(x => x.type !== 'info'), info = R.raisons.filter(x => x.type === 'info');
+  if (ra.length || info.length) h += '<div class="panel tel-grp"><h3>À savoir</h3><ul class="tel-raisons">'
+    + ra.map(x => '<li class="' + (x.type === 'corrigeable' ? 'tel-corr' : 'tel-bloq') + '">' + esc(x.texte) + '</li>').join('')
+    + info.map(x => '<li>' + esc(x.texte) + '</li>').join('') + '</ul></div>';
+  if (R.reglages.length) h += '<div class="panel tel-grp"><h3>Réglages conseillés</h3><p class="mute small">Dans le jeu : Réglages › Graphismes et son › Graphismes. Propositions d’après les exigences officielles, pas encore vérifiées par des essais DFMM. Une option grisée n’est pas disponible sur ce téléphone.</p>'
+    + R.reglages.map(g => '<div class="tel-rg"><b>' + esc(TEL_PROFILS[g.profil] || g.profil) + '</b><dl class="tel-liste"><dt>Qualité</dt><dd>' + esc(g.qualite) + '</dd><dt>FPS</dt><dd>' + esc(g.frequence) + '</dd>'
+      + (g.autres ? '<dt>Autres options</dt><dd>' + esc(g.autres) + '</dd>' : '') + '</dl></div>').join('')
+    + '<p class="mute small">Aucun nombre d’images par seconde n’est promis : utilisez le compteur de performances du jeu.</p></div>';
+  return h;
+}
+const TEL_EXPL = {
+  'Incompatible': 'Le jeu ne peut pas être installé ou lancé sur ce téléphone, pour la raison indiquée plus bas.',
+  'Très limité': 'Le téléphone est sous les exigences minimales officielles ou très proche : le jeu risque d’être lent, de chauffer ou de se fermer.',
+  'Jouable': 'Le téléphone dépasse le minimum officiel. Jouez avec des réglages bas pour rester fluide.',
+  'Confortable': 'Le téléphone est proche du niveau recommandé officiel. Réglages moyens possibles.',
+  'Excellent': 'Le téléphone dépasse nettement le niveau recommandé officiel. Réglages élevés possibles, selon la chauffe.',
+  'Données insuffisantes': 'Le processeur n’a pas pu être reconnu : aucune note fiable n’est possible. Touchez « Copier les valeurs » et envoyez-les à DFMM pour qu’il soit ajouté.'
+};
 function rendreTelephone() {
   const z = $('#tel-zone'); if (!z) return;
   if (!telDispo()) {
@@ -4949,19 +5009,28 @@ function rendreTelephone() {
     return;
   }
   if (!TEL.d && !TEL.err && !TEL.prom) lireTelephone();
+  if (!TELO.base && !TELO.err && !TELO.prom) chargerTelOutil();
   if (!TEL.d) { z.innerHTML = TEL.err ? note('Lecture impossible : ' + esc(TEL.err), 'r') + '<div class="row-btns"><button class="btn" type="button" data-act="tel-relire">Réessayer</button></div>' : '<p class="mute attente" role="status"><span>Lecture du téléphone…</span></p>'; return; }
   let g = '', h = '';
   telLignes(TEL.d).forEach(([grp, lib, v]) => {
     if (grp !== g) { h += (g ? '</dl></div>' : '') + '<div class="panel tel-grp"><h3>' + esc(grp) + '</h3><dl class="tel-liste">'; g = grp; }
     h += '<dt>' + esc(lib) + '</dt><dd' + (v ? '' : ' class="dim"') + '>' + esc(v || 'non lu') + '</dd>';
   });
-  z.innerHTML = '<p class="mute small">Ce que l’application lit sur ce téléphone. Rien n’est envoyé ni gardé.</p>' + h + '</dl></div>'
-    + '<div class="row-btns"><button class="btn ghost" type="button" data-act="tel-relire">Relire</button><button class="btn" type="button" data-act="tel-copier">Copier les valeurs</button></div>';
+  let r = '';
+  if (TELO.base) {
+    try { r = telResultat(L.telEvaluer(TEL.d, TELO.base)); } catch (e) { r = note('Calcul impossible : ' + esc(e.message || e), 'r'); }
+    if (TELO.hors) r += '<p class="mute small">Données de l’outil du ' + texteDateCopie(TELO.t) + ' (hors connexion).</p>';
+  } else r = TELO.err ? note(esc(TELO.err), 'r') : '<p class="mute attente" role="status"><span>Calcul de la note…</span></p>';
+  z.innerHTML = '<p class="mute small">Calculé sur ce téléphone. Rien n’est envoyé ni gardé.</p>' + r
+    + '<details class="tel-details"><summary>Valeurs lues sur le téléphone</summary>' + h + '</dl></div></details>'
+    + '<div class="row-btns"><button class="btn ghost" type="button" data-act="tel-relire">Relire</button><button class="btn" type="button" data-act="tel-copier">Copier les valeurs</button></div>'
+    + '<p class="mute small">Données techniques en partie issues de Wikipedia (contributeurs de Wikipedia, CC BY-SA 4.0). Exigences : fiche officielle de Delta Force Mobile.</p>';
 }
-ACTIONS['tel-relire'] = () => { TEL.d = null; TEL.err = ''; rendreTelephone(); };
+ACTIONS['tel-relire'] = () => { TEL.d = null; TEL.err = ''; if (TELO.err || TELO.hors) { TELO.base = null; TELO.err = ''; } rendreTelephone(); };
 ACTIONS['tel-copier'] = async () => {
   if (!TEL.d) return;
-  const t = 'Mon téléphone (application DFMM)\n' + telLignes(TEL.d).map(([grp, lib, v]) => grp + ' · ' + lib + ' : ' + (v || 'non lu')).join('\n');
+  let R = null; try { R = TELO.base && L.telEvaluer(TEL.d, TELO.base); } catch (e) { /* valeurs seules */ }
+  const t = 'Mon téléphone (application DFMM)\n' + (R ? 'Résultat · ' + R.categorie + (R.plage ? ' · note ' + (R.plage[0] === R.plage[1] ? R.plage[0] : R.plage.join(' à ')) + '/100' : '') + ' · ' + R.identification.nom + '\n' : '') + telLignes(TEL.d).map(([grp, lib, v]) => grp + ' · ' + lib + ' : ' + (v || 'non lu')).join('\n');
   try { await navigator.clipboard.writeText(t); toast('Valeurs copiées.'); } catch (e) { toast('Copie impossible.', true); }
 };
 /* ----- Application Android, session 7 (20/12/2026) : mise à jour sans réinstaller (docs/appdroid-dfmm.md, section 12) -----
