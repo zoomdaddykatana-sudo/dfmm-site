@@ -1,0 +1,117 @@
+// Outil « Mon téléphone » (application Android, session 11) : note et conseils, méthode DFMM-SCORE-1.0-provisoire.
+// Les puces viennent de la migration 0065 (mêmes lignes que la vraie base), les exemples de 15_DFMM_SCORING.md.
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const L = require('../js/regles.js');
+
+const sql = fs.readFileSync(__dirname + '/../supabase/migrations/0065_telephones_tables.sql', 'utf8');
+const RE = /^  \('([A-Za-z0-9-]+)', '[^']*', '([^']+)', (?:'[^']*'|null), (?:\d+|null), (?:array\[([^\]]*)\]::text\[\]|'\{\}'), '([^']*)', '([^']*)', (true|false), (\d+|null), [^,]+, [^,]+, [^,]+, '(\w+)', '[^']*', '(\w)', '(\w)'/;
+const puces = sql.split('\n').map(l => RE.exec(l)).filter(Boolean).map(m => ({
+  id: m[1], nom: m[2], codes: m[3] ? m[3].split(',').map(x => x.trim().replace(/'/g, '')) : [], coeurs: m[4], gpu: m[5],
+  arm64: m[6] === 'true', note_soc: m[7] === 'null' ? null : +m[7], nature_note: m[8], confiance_carac: m[9], confiance_note: m[10]
+}));
+const exigences = [
+  ['android_version', 'minimum', '7.1'], ['android_version', 'recommended', '10'], ['ram_physical', 'minimum', '3'], ['ram_physical', 'recommended', '8'],
+  ['storage_free', 'minimum', '7'], ['storage_free', 'recommended', '15'], ['soc_reference', 'minimum', 'QC-SD450'], ['soc_reference', 'recommended', 'QC-SD865'],
+  ['min_sdk_apk', 'technique', '24'], ['abi', 'technique', 'arm64-v8a'], ['storage_free', 'minimum', '26', 'a_verifier']
+].map(([type, niveau, valeur, statut]) => ({ type, niveau, valeur, statut: statut || 'retenu' }));
+const reglages = [{ id: 'P07', categorie: 'Confortable', profil: 'equilibre' }, { id: 'P06', categorie: 'Confortable', profil: 'fluidite' }, { id: 'P03', categorie: 'Jouable', profil: 'fluidite' }];
+const base = L.telBase(puces, exigences, reglages);
+const Go = 1073741824;
+const tel = o => Object.assign({ sdk: 35, abis: ['arm64-v8a', 'armeabi-v7a'], ramTotale: 7.45 * Go, stockageLibre: 60e9 }, o);
+
+test('les 309 puces de la migration sont lues', () => {
+  assert.strictEqual(puces.length, 309);
+  assert.strictEqual(base.puces['QC-SD450'].note, 15);
+});
+
+test('seuils tirés des références officielles retenues (10, 52, 75)', () => {
+  const s = L.telSeuils(base);
+  assert.deepStrictEqual([s.jouable, s.confortable, s.excellent, s.socMin], [10, 52, 75, 15]);
+});
+
+test('classe de RAM : jamais la RAM virtuelle, capacité commerciale la plus proche', () => {
+  assert.strictEqual(L.telClasseRam(11.15 * Go), 12);
+  assert.strictEqual(L.telClasseRam(2.8 * Go), 3);
+  assert.strictEqual(L.telClasseRam(5.5 * Go), 6);
+  assert.strictEqual(L.telClasseRam(null), null);
+  assert.strictEqual(L.telNoteTel(39, 6), 38);
+});
+
+test('téléphone de Katana : Dimensity 9000 reconnu par son nom, 12 Go, « Confortable »', () => {
+  const r = L.telEvaluer(tel({ socModele: 'MT6983Z/CZA', hardware: 'mt6983', gpu: 'Mali-G710 MC10', frequences: [3050000, 2850000, 1800000], coeurs: 8, ramTotale: 11.15 * Go }), base);
+  assert.strictEqual(r.identification.nom, 'Dimensity 9000');
+  assert.strictEqual(r.identification.statut, 'identifie');
+  assert.deepStrictEqual(r.plage, [72, 72]);
+  assert.strictEqual(r.categorie, 'Confortable');
+  assert.deepStrictEqual(r.reglages.map(x => x.id), ['P06', 'P07']);
+});
+
+test('code seul mt6983 (Android 11 et moins) : départagé par la fréquence', () => {
+  const r = L.telEvaluer(tel({ hardware: 'mt6983', frequences: [3200000, 2850000, 1800000], ramTotale: 11.15 * Go }), base);
+  assert.strictEqual(r.identification.nom, 'Dimensity 9000+');
+});
+
+test('Helio G99 et 6 Go (exemple 1 de la méthode) : 38, « Jouable »', () => {
+  const r = L.telEvaluer(tel({ socModele: 'MT6789V/CD', hardware: 'mt6789', ramTotale: 5.6 * Go }), base);
+  assert.strictEqual(r.identification.nom, 'Helio G99');
+  assert.deepStrictEqual(r.plage, [38, 38]);
+  assert.strictEqual(r.categorie, 'Jouable');
+  // Code seul : Helio G99, G100 et G200 possibles, la note la plus basse compte.
+  const v = L.telEvaluer(tel({ hardware: 'mt6789', ramTotale: 5.6 * Go }), base);
+  assert.strictEqual(v.identification.statut, 'ambigu');
+  assert.deepStrictEqual(v.plage, [38, 39]);
+  assert.strictEqual(v.categorie, 'Jouable');
+});
+
+test('Snapdragon 865 et 8 Go : 60 mais Android 9 limite à « Jouable »', () => {
+  const r = L.telEvaluer(tel({ hardware: 'qcom', plateforme: 'kona', socModele: 'SM8250', frequences: [2841600, 2419200, 1804800], sdk: 28, ramTotale: 7.4 * Go }), base);
+  assert.deepStrictEqual(r.plage, [60, 60]);
+  assert.strictEqual(r.categorie, 'Jouable');
+  assert.ok(r.raisons.some(x => x.code === 'ANDROID_REC'));
+});
+
+test('système 32 bits : « Incompatible » même avec une puce puissante', () => {
+  const r = L.telEvaluer(tel({ socModele: 'SM8250', abis: ['armeabi-v7a', 'armeabi'] }), base);
+  assert.strictEqual(r.categorie, 'Incompatible');
+  assert.ok(r.raisons.some(x => x.code === 'ABI' && x.type === 'bloquant'));
+});
+
+test('Android 6 : « Incompatible » ; Android 7.0 : « Très limité »', () => {
+  assert.strictEqual(L.telEvaluer(tel({ socModele: 'SM8250', sdk: 23 }), base).categorie, 'Incompatible');
+  assert.strictEqual(L.telEvaluer(tel({ socModele: 'SM8250', sdk: 24 }), base).categorie, 'Très limité');
+});
+
+test('stockage plein : « Incompatible », corrigeable ; la valeur « à vérifier » de 26 Go est ignorée', () => {
+  const r = L.telEvaluer(tel({ socModele: 'SM8250', stockageLibre: 5e9 }), base);
+  assert.strictEqual(r.categorie, 'Incompatible');
+  assert.ok(r.raisons.some(x => x.code === 'STOCKAGE' && x.type === 'corrigeable'));
+  assert.notStrictEqual(L.telEvaluer(tel({ socModele: 'SM8250', stockageLibre: 20e9 }), base).categorie, 'Incompatible');
+});
+
+test('RAM sous le minimum : « Très limité »', () => {
+  const r = L.telEvaluer(tel({ socModele: 'SM8250', ramTotale: 1.8 * Go }), base);
+  assert.strictEqual(r.categorie, 'Très limité');
+});
+
+test('processeur inconnu : « Données insuffisantes », aucune note inventée', () => {
+  const r = L.telEvaluer(tel({ hardware: 'qcom', socModele: 'XYZ123' }), base);
+  assert.strictEqual(r.categorie, 'Données insuffisantes');
+  assert.strictEqual(r.plage, null);
+  assert.strictEqual(r.identification.statut, 'non_identifie');
+});
+
+test('puce graphique seule : identification approximative', () => {
+  const r = L.telEvaluer(tel({ hardware: 'qcom', gpu: 'Adreno (TM) 650' }), base);
+  assert.strictEqual(r.identification.confiance, 'D');
+  assert.ok(r.identification.candidats.length >= 1);
+});
+
+test('code partagé non départagé : variantes et note la plus basse', () => {
+  const b = L.telBase(puces.map(p => p.id === 'MT-G85' ? Object.assign({}, p, { codes: p.codes.concat('MT6768') }) : p), exigences, reglages);
+  const r = L.telEvaluer(tel({ hardware: 'mt6768', ramTotale: 3.7 * Go }), b);
+  assert.strictEqual(r.identification.statut, 'ambigu');
+  assert.deepStrictEqual(r.plageSoc, [28, 30]);
+  assert.strictEqual(r.categorie, 'Jouable');
+});

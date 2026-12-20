@@ -848,6 +848,162 @@ var L = (function () {
     return res;
   }
 
+  // ---------- Outil « Mon téléphone » : note et conseils (application Android, session 11, 20/12/2026) ----------
+  // Méthode DFMM-SCORE-1.0-provisoire de la base DFMM HARDWARE DATABASE V1 (16_DFMM_SCORING.js, 15_DFMM_SCORING.md),
+  // adaptée aux tables Supabase de la session 10 (tel_puces, tel_exigences retenues, tel_reglages).
+  // Notes = estimations à partir des caractéristiques publiques, jamais des mesures. Rien n'est envoyé ni gardé.
+  var TEL_CATS = ['Incompatible', 'Très limité', 'Jouable', 'Confortable', 'Excellent', 'Données insuffisantes'];
+  var TEL_RANG = { 'Très limité': 1, 'Jouable': 2, 'Confortable': 3, 'Excellent': 4 };
+  var TEL_API = { 21: '5.0', 22: '5.1', 23: '6.0', 24: '7.0', 25: '7.1', 26: '8.0', 27: '8.1', 28: '9', 29: '10', 30: '11', 31: '12', 32: '12L', 33: '13', 34: '14', 35: '15', 36: '16', 37: '17' };
+  var TEL_ANDROID = { '5': 21, '5.0': 21, '5.1': 22, '6': 23, '6.0': 23, '7': 24, '7.0': 24, '7.1': 25, '8': 26, '8.0': 26, '8.1': 27, '9': 28, '10': 29, '11': 30, '12': 31, '13': 33, '14': 34, '15': 35, '16': 36 };
+  var TEL_GENERIQUES = { QCOM: 1, MT: 1, MTK: 1, UNKNOWN: 1, QUALCOMM: 1, RANCHU: 1, GOLDFISH: 1, MEDIATEK: 1, EXYNOS: 1 };
+  var TEL_BASE = /^(MT\d{4}|SM\d{4}|SDM\d{3}|MSM\d{4}|QM\d{3}|S5E\d{4}|UMS\d{3,4}|EXYNOS\d{3,4}|KIRIN\d{3,4}|GS\d{3}|T\d{3,4}|SC\d{4}|SP\d{4})/;
+  // Méthode : classes de RAM, ajustement de la note du téléphone, marge du seuil « Confortable », seuil « Excellent » (choix DFMM).
+  var TEL_METHODE = { version: 'DFMM-SCORE-1.0-provisoire', ram: [1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 18, 24, 32],
+    ajust: [[0, -15], [2, -10], [3, -5], [4, -3], [6, -1], [8, 0], [12, 1]], marge: 8, excellent: 75 };
+  function telNum(x) { return typeof x === 'number' && isFinite(x); }
+  function telCode(c) { return String(c == null ? '' : c).toUpperCase().replace(/\s+/g, ''); }
+  function telBaseCode(c) { var n = telCode(c), m = TEL_BASE.exec(n); return m ? m[1] : n; }
+  // Nom de puce graphique comparable : « Mali-G710 MC10 » = « Mali-G710 MP10 », « Adreno (TM) 650 » = « Adreno 650 ».
+  function telGpuCle(s) { return String(s || '').toUpperCase().replace(/\(TM\)/g, '').replace(/^POWERVR ?ROGUE/, 'POWERVR').replace(/[^A-Z0-9]/g, '').replace(/M[PC](\d+)$/, 'MP$1'); }
+  function telSans(a) { var o = [], s = {}; a.forEach(function (x) { if (!s[x]) { s[x] = 1; o.push(x); } }); return o; }
+  function telCommun(a, b) { return a.filter(function (x) { return b.indexOf(x) >= 0; }); }
+  function telClusters(s) {
+    return String(s || '').split('+').map(function (p) { var m = /^(\d+)x([A-Z0-9]+)@([0-9.]+)$/.exec(p.trim()); return m ? { n: +m[1], ghz: +m[3] } : null; }).filter(Boolean);
+  }
+  // Prépare la base à partir des lignes des tables (ou de leur copie locale).
+  function telBase(puces, exigences, reglages) {
+    var p = {}, k = {}, kb = {}, ex = {};
+    (puces || []).forEach(function (r) {
+      var cl = telClusters(r.coeurs);
+      p[r.id] = { id: r.id, nom: r.nom, note: telNum(r.note_soc) ? r.note_soc : null, gpu: r.gpu || '', gpuCle: telGpuCle(r.gpu), arm64: r.arm64 !== false,
+        conf: r.confiance_note || 'D', ghz: cl.length ? Math.max.apply(null, cl.map(function (c) { return c.ghz; })) : null,
+        coeurs: cl.reduce(function (s, c) { return s + c.n; }, 0) || null, nature: r.nature_note || 'estimation' };
+      (r.codes || []).forEach(function (c) {
+        var n = telCode(c), b = telBaseCode(n);
+        (k[n] = k[n] || []).push(r.id); if ((kb[b] = kb[b] || []).indexOf(r.id) < 0) kb[b].push(r.id);
+      });
+    });
+    (exigences || []).forEach(function (e) { if (!e.statut || e.statut === 'retenu') ex[e.type + ':' + e.niveau] = e; });
+    return { puces: p, k: k, kb: kb, ex: ex, reglages: reglages || [] };
+  }
+  function telExigence(base, cle) { var e = base.ex[cle]; return e && e.valeur != null && e.valeur !== '' ? e.valeur : null; }
+  function telClasseRam(octets) {
+    if (!telNum(octets) || octets <= 0) return null;
+    var g = octets / 1073741824, c = TEL_METHODE.ram;
+    for (var i = 0; i < c.length; i++) if (c[i] >= g - 0.05) return c[i];
+    return c[c.length - 1];
+  }
+  function telAjustRam(ram) { var a = null; TEL_METHODE.ajust.forEach(function (e) { if (ram >= e[0]) a = e[1]; }); return a; }
+  function telNoteTel(noteSoc, ram) { return telNum(noteSoc) && telNum(ram) ? Math.max(0, Math.min(100, noteSoc + telAjustRam(ram))) : null; }
+  // Seuils tirés des références officielles retenues : Jouable = puce minimum + RAM minimum ; Confortable = puce
+  // recommandée + RAM recommandée − marge ; Excellent = choix DFMM (aucune référence officielle).
+  function telSeuils(base) {
+    var pMin = base.puces[telExigence(base, 'soc_reference:minimum')], pRec = base.puces[telExigence(base, 'soc_reference:recommended')];
+    var rMin = telClasseRam(+telExigence(base, 'ram_physical:minimum') * 1073741824), rRec = telClasseRam(+telExigence(base, 'ram_physical:recommended') * 1073741824);
+    var j = pMin && rMin ? telNoteTel(pMin.note, rMin) : null, c = pRec && rRec ? telNoteTel(pRec.note, rRec) : null;
+    return { jouable: j == null ? 10 : j, confortable: c == null ? 52 : c - TEL_METHODE.marge, excellent: TEL_METHODE.excellent,
+      socMin: pMin ? pMin.note : null, socMinNom: pMin ? pMin.nom : '', socRecNom: pRec ? pRec.nom : '' };
+  }
+  function telChercheCode(code, base) {
+    var n = telCode(code); if (!n || TEL_GENERIQUES[n]) return [];
+    var b = telBaseCode(n);
+    if (base.k[n]) return n === b && base.kb[b] && base.kb[b].length > base.k[n].length ? base.kb[b].slice() : base.k[n].slice();
+    var s = n.split('/')[0]; if (base.k[s]) return base.k[s].slice();
+    return base.kb[b] ? base.kb[b].slice() : [];
+  }
+  // Identification progressive : nom exact (Android 12+), codes matériels, puce graphique, fréquence et cœurs, puce graphique seule.
+  // Un code partagé n'est jamais attribué au hasard : variantes possibles, la moins puissante compte.
+  function telIdentifier(d, base) {
+    var cands = null, methode = null, force = 'U', remarques = [];
+    function prendre(l, m, f) { if (l.length) { cands = l; methode = m; force = f; } }
+    if (d.socModele && d.socModele !== 'unknown') prendre(telChercheCode(d.socModele, base), 'nom de la puce', 'A');
+    [[d.hardware, 'code matériel', 'B'], [d.plateforme, 'plateforme', 'B'], [d.chipname, 'nom de puce', 'B'], [d.carte, 'carte', 'C'], [d.cpuinfo, 'Hardware', 'C']].forEach(function (e) {
+      if (!e[0]) return;
+      var l = telChercheCode(e[0], base); if (!l.length) return;
+      if (!cands) prendre(l, e[1], e[2]);
+      else { var i = telCommun(cands, l); if (i.length) cands = i; }
+    });
+    var gpu = telGpuCle(d.gpu || d.gpuWeb);
+    if (cands && gpu) {
+      var f = cands.filter(function (i) { return base.puces[i].gpuCle === gpu; });
+      if (f.length) cands = f; else remarques.push('La puce graphique lue (' + (d.gpu || d.gpuWeb) + ') ne correspond à aucun processeur possible : vérification conseillée.');
+    }
+    var fr = (d.frequences || []).filter(function (x) { return telNum(x) && x > 0; });
+    if (cands && cands.length > 1 && fr.length) {
+      var obs = Math.max.apply(null, fr) / 1e6;
+      var ff = cands.filter(function (i) { return base.puces[i].ghz != null && Math.abs(base.puces[i].ghz - obs) <= 0.05; });
+      if (ff.length) cands = ff;
+    }
+    if (cands && cands.length > 1 && telNum(d.coeurs)) {
+      var fc = cands.filter(function (i) { return base.puces[i].coeurs === d.coeurs; });
+      if (fc.length) cands = fc;
+    }
+    if (!cands && gpu) {
+      var g = Object.keys(base.puces).filter(function (i) { return base.puces[i].gpuCle === gpu; });
+      if (g.length) { prendre(g, 'puce graphique seule (approximatif)', 'D'); remarques.push('Processeur reconnu seulement par sa puce graphique : résultat approximatif.'); }
+    }
+    if (!cands || !cands.length) return { statut: 'non_identifie', nom: 'Processeur non reconnu', candidats: [], methode: null, confiance: 'U', remarques: remarques };
+    cands = telSans(cands);
+    var memes = telSans(cands.map(function (i) { return base.puces[i].note + '|' + base.puces[i].gpuCle; })).length === 1;
+    var resolu = cands.length === 1 || memes;
+    var conf = [force].concat(cands.map(function (i) { return base.puces[i].conf; })).sort().pop();
+    if (!resolu) conf = [conf, 'D'].sort().pop();
+    var noms = cands.map(function (i) { return base.puces[i].nom; });
+    return { statut: resolu ? 'identifie' : 'ambigu', nom: resolu ? noms[0] : noms.join(' ou '), candidats: cands, methode: methode, confiance: conf, remarques: remarques };
+  }
+  // Évaluation complète à partir des valeurs lues par le module natif (TelephonePlugin.java).
+  function telEvaluer(d, base) {
+    d = d || {};
+    var raisons = [];
+    function aj(type, code, msg) { raisons.push({ type: type, code: code, texte: msg }); }
+    var S = telSeuils(base);
+    var minSdk = +telExigence(base, 'min_sdk_apk:technique') || null, abi = telExigence(base, 'abi:technique');
+    var stoMin = +telExigence(base, 'storage_free:minimum') || null, ramMin = +telExigence(base, 'ram_physical:minimum') || null, ramRec = +telExigence(base, 'ram_physical:recommended') || null;
+    var andMinV = telExigence(base, 'android_version:minimum'), andRecV = telExigence(base, 'android_version:recommended');
+    var andMin = TEL_ANDROID[andMinV] || null, andRec = TEL_ANDROID[andRecV] || null;
+    var sdk = telNum(d.sdk) ? d.sdk : null, andTxt = sdk ? 'Android ' + (TEL_API[sdk] || d.android || 'API ' + sdk) : '';
+    if (d.abis && d.abis.length) {
+      if (abi && d.abis.indexOf(abi) < 0) aj('bloquant', 'ABI', 'Le système du téléphone fonctionne en 32 bits (' + d.abis.join(', ') + '). Delta Force Mobile n’existe qu’en 64 bits : il ne peut pas être installé.');
+    } else aj('info', 'ABI_INCONNUE', 'Architecture du système non lue : compatibilité 64 bits non vérifiée.');
+    if (sdk !== null) {
+      if (minSdk && sdk < minSdk) aj('bloquant', 'ANDROID', andTxt + ' est trop ancien : la version actuelle du jeu demande au moins Android ' + (TEL_API[minSdk] || minSdk) + '.');
+      else if (andMin && sdk < andMin) aj('limite', 'ANDROID_MIN', andTxt + ' : en dessous du minimum officiel (Android ' + andMinV + ').');
+    } else aj('info', 'ANDROID_INCONNU', 'Version d’Android non lue.');
+    var ram = telClasseRam(d.ramTotale);
+    if (ram === null) aj('info', 'RAM_INCONNUE', 'Mémoire vive non lue.');
+    else if (ramMin && ram < ramMin) aj('limite', 'RAM_MIN', 'Mémoire vive de ' + String(ram).replace('.', ',') + ' Go : en dessous du minimum officiel de ' + ramMin + ' Go. La « RAM virtuelle » ne compte pas.');
+    var stockage = false;
+    if (telNum(d.stockageLibre)) {
+      if (stoMin && d.stockageLibre / 1e9 < stoMin) {
+        stockage = true;
+        aj('corrigeable', 'STOCKAGE', 'Il reste ' + (d.stockageLibre / 1e9).toFixed(1).replace('.', ',') + ' Go libres. Le jeu demande au moins ' + stoMin + ' Go libres (sans doute plus aujourd’hui) : libérez de la place, puis touchez « Relire ».');
+      }
+    } else aj('info', 'STOCKAGE_INCONNU', 'Espace libre non lu.');
+    var id = telIdentifier(d, base);
+    var notes = id.candidats.map(function (i) { return base.puces[i].note; }).filter(telNum);
+    var plageSoc = notes.length ? [Math.min.apply(null, notes), Math.max.apply(null, notes)] : null;
+    var plage = plageSoc && ram !== null ? [telNoteTel(plageSoc[0], ram), telNoteTel(plageSoc[1], ram)] : null;
+    if (plageSoc && S.socMin != null && plageSoc[1] < S.socMin) aj('limite', 'SOC_MIN', 'Processeur moins puissant que la référence minimale officielle (' + S.socMinNom + ' ou équivalent).');
+    if (id.candidats.length && id.candidats.every(function (i) { return !base.puces[i].arm64; }) && !raisons.some(function (r) { return r.code === 'ABI'; }))
+      aj('bloquant', 'SOC_32BITS', 'Ce processeur ne sait pas faire tourner les applications 64 bits demandées par le jeu.');
+    var cat;
+    if (raisons.some(function (r) { return r.type === 'bloquant'; }) || stockage) cat = 'Incompatible';
+    else if (raisons.some(function (r) { return r.type === 'limite'; })) cat = 'Très limité';
+    else if (!plage) cat = 'Données insuffisantes';
+    else {
+      var n = plage[0];
+      cat = n < S.jouable ? 'Très limité' : n < S.confortable ? 'Jouable' : n < S.excellent ? 'Confortable' : 'Excellent';
+      if (sdk !== null && andRec && sdk < andRec && TEL_RANG[cat] > TEL_RANG['Jouable']) { cat = 'Jouable'; aj('info', 'ANDROID_REC', 'Android ' + andRecV + ' ou plus est recommandé officiellement : résultat limité à « Jouable ».'); }
+      if (ramRec && ram < ramRec && TEL_RANG[cat] > TEL_RANG['Confortable']) { cat = 'Confortable'; aj('info', 'RAM_REC', ramRec + ' Go de mémoire vive sont recommandés officiellement : résultat limité à « Confortable ».'); }
+    }
+    if (id.statut === 'ambigu') aj('info', 'AMBIGU', 'Plusieurs processeurs possibles : le résultat est calculé avec le moins puissant.');
+    id.remarques.forEach(function (t) { aj('info', 'IDENT', t); });
+    var ordre = { fluidite: 1, equilibre: 2, qualite: 3, economie: 4 };
+    var reglages = base.reglages.filter(function (r) { return r.categorie === cat; }).sort(function (a, b) { return (ordre[a.profil] || 9) - (ordre[b.profil] || 9); });
+    return { categorie: cat, plage: plage, plageSoc: plageSoc, ram: ram, identification: id, raisons: raisons, reglages: reglages, seuils: S, methode: TEL_METHODE.version };
+  }
+
   return {
     STATS: STATS, CATS: CATS, PROVINCES: PROVINCES, CARTES: CARTES, PARAMS_REQUIS: PARAMS_REQUIS,
     regles: regles, nowStr: nowStr, versLocal: versLocal, validDT: validDT, validD: validD, normDT: normDT,
@@ -864,7 +1020,8 @@ var L = (function () {
     clotureCagnotte: clotureCagnotte, finGraceCagnotte: finGraceCagnotte, paiementAvantCloture: paiementAvantCloture, etatCagnotte: etatCagnotte,
     encodeMsg: encodeMsg, decodeMsg: decodeMsg, parseLignes: parseLignes, nombre: nombre,
     minutesMatin: minutesMatin, agendaIcs: agendaIcs, lienGoogleAgenda: lienGoogleAgenda,
-    statsJoueurs: statsJoueurs, valeurStat: valeurStat, topStats: topStats
+    statsJoueurs: statsJoueurs, valeurStat: valeurStat, topStats: topStats,
+    TEL_CATS: TEL_CATS, telBase: telBase, telEvaluer: telEvaluer, telIdentifier: telIdentifier, telClasseRam: telClasseRam, telNoteTel: telNoteTel, telSeuils: telSeuils
   };
 })();
 if (typeof module !== 'undefined') module.exports = L;

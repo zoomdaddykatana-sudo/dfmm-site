@@ -1,4 +1,4 @@
-// Essai de bout en bout de l'écran « Mon téléphone » de l'application Android (session 9 du projet APPDROID).
+// Essai de bout en bout de l'écran « Mon téléphone » de l'application Android (sessions 9 et 11 du projet APPDROID).
 // Un faux Capacitor imite le module natif « DfmmTelephone » (app-android/natif/TelephonePlugin.java) : valeurs lues,
 // regroupement des fréquences, RAM annoncée, copie ; ancien APK sans le module ; lecture en échec ; site sans l'écran.
 // Sans APK construit, version-appli.json et donnees-embarquees.json manquent (404 attendus, ignorés).
@@ -19,6 +19,16 @@ const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], com
   saisons: [{ id: 1, nom: 'Aurora', debut: '2026-11-10', fin: '2027-01-21', active: true, statut: 'en_cours' }], sanctions: [], dossiers: [], convocations: [], messages_litige: [], lots: [], actualites: [], messages: [],
   publications: [], matchs: [], matchs_exceptions: [], match_lignes: [], captures: [], registre: [], journal: [], demandes: [], notifications: [], volsever_appels: [], parametres_historique: [], membres_prives: [],
   jours_match: [], salles: [], participations: [], evenements: [], contributions: [], cagnotte_compteur: [{ id: 1, dernier: 0 }], creneaux: [], disponibilites: [] };
+// Outil « Mon téléphone » (session 11) : quelques puces et les exigences de la migration 0065, réglages de la migration 0066.
+const pu = (id, nom, codes, coeurs, gpu, note) => ({ id, nom, codes, coeurs, gpu, arm64: true, note_soc: note, nature_note: 'estimation', confiance_note: 'D' });
+base.tel_puces = [pu('QC-SD450', 'Snapdragon 450', ['SDM450'], '8xA53@1.8', 'Adreno 506', 15), pu('QC-SD865', 'Snapdragon 865', ['SM8250'], '1xA77@2.84+3xA77@2.42+4xA55@1.8', 'Adreno 650', 60),
+  pu('QC-SD865P', 'Snapdragon 865+', ['SM8250-AB'], '1xA77@3.1+3xA77@2.42+4xA55@1.8', 'Adreno 650', 60), pu('QC-SD870', 'Snapdragon 870', ['SM8250-AC'], '1xA77@3.2+3xA77@2.42+4xA55@1.8', 'Adreno 650', 61)];
+base.tel_exigences = [['android_version', 'minimum', '7.1'], ['android_version', 'recommended', '10'], ['ram_physical', 'minimum', '3'], ['ram_physical', 'recommended', '8'],
+  ['storage_free', 'minimum', '7'], ['soc_reference', 'minimum', 'QC-SD450'], ['soc_reference', 'recommended', 'QC-SD865'], ['min_sdk_apk', 'technique', '24'], ['abi', 'technique', 'arm64-v8a']]
+  .map(([type, niveau, valeur]) => ({ type, niveau, valeur, statut: 'retenu' }));
+base.tel_reglages = [{ id: 'P06', categorie: 'Confortable', profil: 'fluidite', qualite: 'Standard', frequence: 'Haut, ou 90 FPS si proposé (non grisé)', autres: 'Profondeur de champ désactivée', verifie: true },
+  { id: 'P07', categorie: 'Confortable', profil: 'equilibre', qualite: 'HD', frequence: 'Moyen ou Haut', autres: 'Anti-aliasing activé', verifie: true },
+  { id: 'P03', categorie: 'Jouable', profil: 'fluidite', qualite: 'Lisse', frequence: 'Moyen', autres: null, verifie: true }];
 base.membres.push({ id: 1, user_id: 'admin-faux', matricule: 99001, nom_gamer: 'Faux Joueur', statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' });
 base.periodes.push({ id: 101, membre_id: 1, debut: '2026-11-17T21:00:00Z', fin: null });
 fs.writeFileSync(path.join(WWW, 'base.js'), 'window.FAUSSE_BASE = ' + JSON.stringify(base) + ';');
@@ -68,7 +78,16 @@ srv.listen(PORT, async () => {
     await etape('Mon compte dans l’application : bouton « Mon téléphone »', async () => {
       await p.goto(URL0 + '#compte'); await p.waitForSelector('.cm-appli a[href="#telephone"]');
       await p.click('.cm-appli a[href="#telephone"]');
-      await p.waitForSelector('#tel-zone .tel-liste');
+      await p.waitForSelector('#tel-zone .tel-res');
+    });
+    await etape('Note et conseils : Snapdragon 865 reconnu, 60/100, « Confortable », réglages du jeu', async () => {
+      const t = await p.textContent('#tel-zone');
+      for (const x of ['Confortable', '60/100', 'Snapdragon 865', 'nom de la puce', 'pas une mesure', 'Fluidité', 'Équilibre', 'Standard', '90 FPS si proposé', 'Wikipedia', 'Rien n’est envoyé ni gardé'])
+        if (!t.includes(x)) throw new Error('absent : ' + x);
+      if (/Snapdragon 865\+|Snapdragon 870/.test(t)) throw new Error('variante non départagée');
+      if (await p.isVisible('#tel-zone details .tel-liste')) throw new Error('valeurs dépliées');
+      await cap(p, 'telephone-0-note');
+      await p.click('#tel-zone details summary');
     });
     await etape('Valeurs lues : puce, fréquences regroupées, RAM annoncée, stockage, écran, puce graphique', async () => {
       const t = await p.textContent('#tel-zone');
@@ -81,12 +100,19 @@ srv.listen(PORT, async () => {
       await p.click('[data-act="tel-copier"]');
       await p.waitForFunction(async () => /SM8250/.test(await navigator.clipboard.readText()));
       const t = await p.evaluate(() => navigator.clipboard.readText());
-      if (!/^Mon téléphone \(application DFMM\)\nAppareil · Fabricant : Xiaomi/.test(t) || !/Écran · Densité : 440 dpi/.test(t)) throw new Error(t.slice(0, 200));
+      if (!/^Mon téléphone \(application DFMM\)\nRésultat · Confortable · note 60\/100 · Snapdragon 865\nAppareil · Fabricant : Xiaomi/.test(t) || !/Écran · Densité : 440 dpi/.test(t)) throw new Error(t.slice(0, 200));
     });
     await etape('« Relire » : nouvelle lecture du téléphone', async () => {
       await p.click('[data-act="tel-relire"]');
       await p.waitForFunction(() => window.FAUX_TEL.appels === 2);
-      await p.waitForSelector('#tel-zone .tel-liste');
+      await p.waitForSelector('#tel-zone .tel-res');
+    });
+    await etape('Hors connexion : note calculée avec la copie des tables gardée sur l’appareil', async () => {
+      await p.evaluate(() => localStorage.setItem('faux-hors-ligne', '1'));
+      await p.reload(); await p.waitForSelector('#tel-zone .tel-res');
+      const t = await p.textContent('#tel-zone');
+      if (!t.includes('60/100') || !/Données de l’outil du \d\d\/12\/2026/.test(t)) throw new Error(t.slice(0, 300));
+      await p.evaluate(() => localStorage.removeItem('faux-hors-ligne'));
     });
     await etape('Recherche : « Mon téléphone » proposé dans l’application', async () => {
       await p.evaluate(() => { location.hash = '#accueil'; });
@@ -99,7 +125,7 @@ srv.listen(PORT, async () => {
     await etape('Lecture en échec : message et « Réessayer »', async () => {
       await t2.p.goto(URL0 + '#telephone'); await t2.p.waitForSelector('[data-act="tel-relire"]');
       if (!/Lecture impossible : module en panne/.test(await t2.p.textContent('#tel-zone'))) throw new Error('message absent');
-      await t2.p.click('[data-act="tel-relire"]'); await t2.p.waitForSelector('#tel-zone .tel-liste');
+      await t2.p.click('[data-act="tel-relire"]'); await t2.p.waitForSelector('#tel-zone .tel-res');
     });
     await t2.c.close();
 
