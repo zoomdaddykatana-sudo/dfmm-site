@@ -743,6 +743,9 @@ const CFG = window.DFMM_CONFIG || null;
 // Bouton « Confirmer mon adresse » de l'e-mail (migration 0052) : lien lu puis retiré tout de suite de l'adresse.
 // Lien « Choisir un nouveau mot de passe » de l'e-mail « Mot de passe oublié » (migration 0056, 18/12/2026) : ?mdp=<jeton>.
 // Le jeton n'est utilisé que par le site (verifyOtp) : un robot qui ouvre le lien de l'e-mail ne le consomme pas.
+// 20/12/2026 : le robot de Gmail ouvrait aussi la page et le site utilisait le jeton au chargement (lien « plus valable »
+// pour le joueur). Le jeton n'est plus utilisé qu'au clic sur « Enregistrer », avec le nouveau mot de passe déjà tapé.
+// Les liens créés par l'administration (Messenger) prennent la même forme ?mdp=<jeton>.
 const LIEN_MDP = (() => { try { const q = new URLSearchParams(location.search), v = q.get('mdp'); if (v === null) return null; q.delete('mdp'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); return /^[0-9a-f]{40,128}$/.test(v) ? v : ''; } catch (e) { return null; } })();
 const LIEN_EMAIL = (() => { try { const q = new URLSearchParams(location.search), v = q.get('confirmer-email'); if (v === null) return null; q.delete('confirmer-email'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); return v; } catch (e) { return null; } })();
 const RETOUR_LIEN = (() => { const h = new URLSearchParams((location.hash || '').replace(/^#/, '')); return { recup: h.get('type') === 'recovery', erreur: h.get('error_code') || h.get('error') || '' }; })();
@@ -761,6 +764,9 @@ const STOCKAGE_CONNEXION = {
 const SB = (window.supabase && CFG) ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabasePublishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: STOCKAGE_CONNEXION } }) : null;
 const PARAM = {};
 let PARAMS = [], SESSION = null, RECUP = RETOUR_LIEN.recup;
+// Jeton du lien « Choisir un nouveau mot de passe », gardé jusqu'à l'enregistrement (onglet seulement, jamais utilisé seul).
+let JETON_MDP = (() => { try { if (LIEN_MDP) sessionStorage.setItem('dfmm-jeton-mdp', LIEN_MDP); else if (LIEN_MDP === '') sessionStorage.removeItem('dfmm-jeton-mdp'); return sessionStorage.getItem('dfmm-jeton-mdp') || null; } catch (e) { return LIEN_MDP || null; } })();
+function oublierJetonMdp() { JETON_MDP = null; try { sessionStorage.removeItem('dfmm-jeton-mdp'); } catch (e) { /* sans conséquence */ } }
 // Membre relié à la connexion (en-tête, accueil des membres) : lu une fois par session.
 let MOI = null;
 // Écoute branchée tout de suite, pour ne pas manquer le signal « réinitialisation ».
@@ -962,8 +968,9 @@ function rendreCompte() {
   if (!SB) { z.innerHTML = note('Connexion impossible pour le moment.', 'r'); return; }
   if (!PRET) { z.innerHTML = '<p class="mute attente" role="status"><span>Chargement…</span></p>'; return; }
   const lienPerime = !SESSION && (RETOUR_LIEN.erreur || RECUP);
-  if (SESSION && RECUP) {
-    z.innerHTML = '<form id="f-mdp" class="panel" novalidate><h3>Choisir un nouveau mot de passe</h3><label class="lab" for="n-mdp">Nouveau mot de passe (8 caractères au moins)</label><input type="password" id="n-mdp" autocomplete="new-password"><label class="lab" for="n-mdp2">Le même, une seconde fois</label><input type="password" id="n-mdp2" autocomplete="new-password"><div id="n-err" class="err" role="alert"></div><div class="row-btns"><button class="btn" type="submit">Enregistrer</button></div></form>';
+  if ((SESSION && RECUP) || JETON_MDP) {
+    if (tete) tete.hidden = true;
+    z.innerHTML = '<form id="f-mdp" class="panel" novalidate><h3>Choisir un nouveau mot de passe</h3>' + (JETON_MDP ? '<p class="small mute">Ton lien est bien arrivé. Tape ton nouveau mot de passe deux fois, puis appuie sur « Enregistrer ».</p>' : '') + '<label class="lab" for="n-mdp">Nouveau mot de passe (8 caractères au moins)</label><input type="password" id="n-mdp" autocomplete="new-password"><label class="lab" for="n-mdp2">Le même, une seconde fois</label><input type="password" id="n-mdp2" autocomplete="new-password"><div id="n-err" class="err" role="alert"></div><div class="row-btns"><button class="btn" type="submit">Enregistrer</button></div></form>';
     return;
   }
   if (SESSION) {
@@ -980,7 +987,7 @@ function rendreCompte() {
     chargerMonDossier(true); if (sous === 'dispos') afficherMesDispos();
     return;
   }
-  z.innerHTML = (lienPerime ? note('Ce lien n’est plus valable : il a déjà servi, ou un lien plus récent l’a remplacé. Ouvrez seulement le lien le plus récent, une seule fois. Si cela ne marche pas, ' + (PARAM.mdp_oubli_actif === true ? 'appuyez sur « Mot de passe oublié ? » plus bas (une demande par jour), ou ' : '') + 'demandez un nouveau lien à l’administration sur Messenger.', 'r') : '') + '<div class="cx-tete"><img src="' + ($('.brand img') || {}).src + '" alt="" width="72" height="79"><h1>Content de te revoir</h1><p class="mute">Connecte-toi à ton espace membre</p></div>'
+  z.innerHTML = (lienPerime ? ('<div class="note r cx-perime"><p>Ce lien n’est plus valable : il a déjà servi, ou un lien plus récent l’a remplacé.</p>' + (PARAM.mdp_oubli_actif === true ? '<p>Demande un nouveau lien : il arrive par e-mail en une minute.</p><p class="row-btns"><button type="button" class="btn" data-act="mdp-oublie">Recevoir un nouveau lien</button></p><p class="small">Pas d’e-mail ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + '.</p>' : '<p>' + lienPageDfmm('Demande un nouveau lien à l’administration sur Messenger') + '.</p>') + '</div>') : '') + '<div class="cx-tete"><img src="' + ($('.brand img') || {}).src + '" alt="" width="72" height="79"><h1>Content de te revoir</h1><p class="mute">Connecte-toi à ton espace membre</p></div>'
     + '<form id="f-connexion" class="cx-form" novalidate><label class="lab" for="c-email">E-mail</label><input type="email" id="c-email" name="email" autocomplete="username" placeholder="ton@email.com" value="' + esc(lireLS(EMAIL_CLE) || '') + '"><label class="lab" for="c-mdp">Mot de passe</label><div class="cx-mdp"><input type="password" id="c-mdp" name="password" autocomplete="current-password" placeholder="8 caractères au moins"><button type="button" class="cx-oeil" data-act="voir-mdp" aria-label="Afficher le mot de passe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><label class="cx-souvenir"><input type="checkbox" id="c-souvenir"' + (seSouvenir() ? ' checked' : '') + '><span><b>Se souvenir de moi sur cet appareil</b><span class="small mute">Tu restes connecté, même dans l’application installée, et ton téléphone propose d’enregistrer ton mot de passe. Décoche sur un appareil partagé.</span></span></label><div id="c-err" class="err" role="alert"></div><button class="btn btn-xl" type="submit">Se connecter</button>' + (PARAM.mdp_oubli_actif === true ? '<p class="cx-oubli"><button type="button" class="lien" data-act="mdp-oublie">Mot de passe oublié ?</button></p>' : '<p class="mute small cx-oubli">Mot de passe oublié ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + ' : elle t’enverra un lien pour en choisir un nouveau.</p>') + '</form>'
     + '<div class="cx-pied"><p class="mute">Pas encore membre ?</p><a class="btn-contour" href="#inscription">Rejoindre DFMM Community</a></div>' + (PARAM.inscriptions_ouvertes === true ? '' : note('Les inscriptions à DFMM Community sont fermées pour le moment.'));
 }
@@ -1056,9 +1063,18 @@ async function changerMdp(e) {
   err.textContent = '';
   if (a.length < 8) { err.textContent = 'Le mot de passe doit faire 8 caractères au moins.'; return; }
   if (a !== b) { err.textContent = 'Les deux mots de passe ne sont pas identiques.'; return; }
+  const btn = e.submitter || $('#f-mdp button[type=submit]'); if (btn) btn.disabled = true;
+  if (JETON_MDP) {
+    // Le lien n'est utilisé qu'ici : il ouvre la connexion juste avant l'enregistrement du nouveau mot de passe.
+    const { error: eLien } = await SB.auth.verifyOtp({ token_hash: JETON_MDP, type: 'recovery' });
+    oublierJetonMdp();
+    if (eLien) { if (btn) btn.disabled = false; RETOUR_LIEN.erreur = 'lien'; RECUP = false; rendreCompte(); return; }
+    RECUP = true;
+  }
   const { error } = await SB.auth.updateUser({ password: a });
-  if (error) { err.textContent = 'Enregistrement impossible : ' + error.message; return; }
-  RECUP = false; toast('Nouveau mot de passe enregistré.'); rendreCompte();
+  if (btn) btn.disabled = false;
+  if (error) { err.textContent = 'Enregistrement impossible : ' + texteSysteme(error.message); return; }
+  RECUP = false; RETOUR_LIEN.erreur = ''; toast('Nouveau mot de passe enregistré.'); rendreCompte();
 }
 // Déconnecte cet appareil seulement (les autres appareils restent connectés) ; l'e-mail retenu reste proposé.
 async function seDeconnecter() { oublierBrouillonsDe(brQui()); persoEffacer(); await SB.auth.signOut({ scope: 'local' }); persoEffacer(); RECUP = false; toast('Vous êtes déconnecté.'); location.hash = '#accueil'; }
@@ -1168,7 +1184,7 @@ async function creerLien(b) {
   const email = v('l-email'), out = $('#l-sortie');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { out.innerHTML = '<p class="err">Adresse e-mail invalide.</p>'; return; }
   b.disabled = true; out.innerHTML = '<p class="mute">Création du lien…</p>';
-  const { data, error } = await SB.functions.invoke('lien-reinitialisation', { body: { email, redirectTo: location.origin + location.pathname } });
+  const { data, error } = await SB.functions.invoke('lien-reinitialisation', { body: { email } });
   b.disabled = false;
   if (error || !data || !data.lien) {
     let m = data && data.erreur;
@@ -1176,7 +1192,7 @@ async function creerLien(b) {
     out.innerHTML = '<p class="err">' + esc(m || 'Création impossible. La fonction « lien-reinitialisation » est-elle installée dans Supabase ?') + '</p>';
     return;
   }
-  out.innerHTML = '<label class="lab" for="l-lien">Lien à envoyer au joueur</label><textarea id="l-lien" class="msg-out" rows="4" readonly>' + esc(data.lien) + '</textarea><div class="row-btns"><button class="btn" type="button" data-act="lien-copier">Copier le lien</button></div>';
+  out.innerHTML = '<label class="lab" for="l-lien">Lien à envoyer au joueur</label><p class="small mute">Le lien ne sert qu’au moment où le joueur enregistre son nouveau mot de passe : l’aperçu de Messenger ne l’use plus.</p><textarea id="l-lien" class="msg-out" rows="4" readonly>' + esc(data.lien) + '</textarea><div class="row-btns"><button class="btn" type="button" data-act="lien-copier">Copier le lien</button></div>';
 }
 
 /* ---------------- Lot 2A : inscription, membres, sauvegarde ---------------- */
@@ -5247,10 +5263,7 @@ async function demarrer() {
   if (SB) {
     // Vitesse sur téléphone (18/12/2026) : session, réglages et classements publics demandés en même temps,
     // au lieu de l'un après l'autre (un aller-retour avec Supabase au lieu de trois).
-    if (LIEN_MDP !== null) {
-      const { error: eMdp } = LIEN_MDP ? await SB.auth.verifyOtp({ token_hash: LIEN_MDP, type: 'recovery' }) : { error: true };
-      if (eMdp) RETOUR_LIEN.erreur = 'lien'; else RECUP = true;
-    }
+    if (LIEN_MDP === '') RETOUR_LIEN.erreur = 'lien';   // lien abîmé (jeton illisible)
     // Hors connexion, une connexion expirée ferait patienter la bibliothèque jusqu'à 30 secondes : 4 secondes au plus.
     const session = navigator.onLine === false
       ? Promise.race([SB.auth.getSession(), new Promise(ok => setTimeout(() => ok({ data: { session: null } }), 4000))])
@@ -5262,7 +5275,7 @@ async function demarrer() {
       chargerPublic().catch(e => { console.warn('Classements illisibles :', e); })
     ]);
     PRET = true;
-    if (RECUP || RETOUR_LIEN.erreur) location.hash = '#compte';
+    if (RECUP || JETON_MDP || RETOUR_LIEN.erreur) location.hash = '#compte';
     // Hors connexion, connexion expirée : le membre garde la lecture de ses copies (session 5 de l'application).
     const garde = !data.session && (navigator.onLine === false || 'parametres' in HORS) ? sessionGardee() : null;
     await majSession(data.session || garde, !!garde);

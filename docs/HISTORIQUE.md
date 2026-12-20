@@ -707,3 +707,10 @@ Retour de Katana après l'installation de l'APK d'essai : « on est déjà dans 
 - Tables `tel_puces` (309), `tel_sources` (47), `tel_exigences` (13 dont 11 retenues), `tel_reglages` (12), reprises de la base DFMM HARDWARE DATABASE V1 (Drive de Katana) et de l'image officielle du lancement ; lecture publique, écriture par Katana seul ; onglet Administration > Système > Téléphones. Détail : `docs/appdroid-dfmm.md`, section 16.
 - Point ouvert : code `MT6768` (Helio P65 dans la base V1, Helio G85 et voisins dans la pratique), à trancher avec les relevés de Katana.
 
+
+### Lien de réinitialisation du mot de passe usé par un robot (20/12/2026)
+
+- Constat (journaux d'authentification de Supabase) : lien « Mot de passe oublié » envoyé à 20 h 43 ; une minute plus tard, une adresse de Google (robot de Gmail qui inspecte les liens) a ouvert la page, et le site utilisait le jeton dès le chargement (`verifyOtp`) ; le joueur a ensuite vu « Ce lien n'est plus valable ». La demande du jour lui a été rendue (une ligne de `prive.mdp_oublis` supprimée).
+- Correction : le jeton `?mdp=` est gardé dans l'onglet (`sessionStorage`, `dfmm-jeton-mdp`) et n'est utilisé qu'au clic sur « Enregistrer », avec le nouveau mot de passe déjà tapé deux fois (`changerMdp`). Un robot qui ouvre la page n'use plus le lien.
+- Le lien créé par l'administration (fonction `lien-reinitialisation`, envoyé par Messenger) prend la même forme `…/dfmm-site/?mdp=<jeton>` au lieu du lien Supabase direct, que l'aperçu de Messenger pouvait user.
+- Écran « lien plus valable » : bouton « Recevoir un nouveau lien » (ouvre « Mot de passe oublié ») et lien Messenger, au lieu d'un texte renvoyant « plus bas ».
