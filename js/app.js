@@ -539,6 +539,7 @@ function entreesRecherche() {
   if (!$('#nav-agenda').hidden) aj('Agenda', 'Site', 'agenda evenement evenements tournoi squad extraction detonation inscription', { hash: '#agenda' });
   if (!$('#nav-agenda').hidden) aj('Rencontres', 'Agenda', 'rencontre rencontres fete soiree en vrai presentiel lieu sortie', { hash: '#agenda-f-rencontre' });
   if (!$('#nav-discussions').hidden) aj('Discussions', 'Site', 'discussion discussions chat groupe message messages', { hash: '#discussions' });
+  if (co) aj('Liste des joueurs', 'Discussions', 'liste joueurs membres inscrits pseudo pseudos copier nom gamer uid inviter ami amis', { hash: '#discussions-joueurs' });
   if (co) aj('Salle de briefing', 'Discussions', 'briefing brief reunion meeting vocal voix appel audio carte strategie strat commandants capitaines dessin phase phases calque calques tracer tracage zones frontieres', { hash: '#briefing' });
   aj('Équipe nationale', 'Site', 'equipe nationale selection match 7g', { hash: '#equipe' });
   aj('Joueurs de l’équipe nationale', 'Équipe nationale', 'chercher joueur joueurs pseudo equipe fiches', { hash: '#equipe-joueurs' });
@@ -1359,6 +1360,7 @@ function htmlMonDossier(m) {
       + (pause.length && !encours('compte_actif') && !attente ? boutonCm('moi-actif', 'Changer de compte actif', R ? 'délai ' + R.delai_changement_compte_jours + ' jours' : '') : '')
       + (attente ? '<p class="cm-pied-c">Prochain changement de compte actif possible le ' + fDT(L.versLocal(prochain.toISOString())) + '.</p>' : '');
   }
+  if (m.statut === 'actif' && m.matricule && !m.donnees_effacees) comptes += '<div class="cm-ligne statique"><label class="coche"><input type="checkbox" id="cm-uid-public"' + (m.uid_public ? ' checked' : '') + '><span>Afficher mon UID aux membres<span class="dim small" style="display:block">Dans la <a href="#discussions-joueurs">liste des joueurs</a>, visible seulement par les membres inscrits connectés.</span></span></label></div>';
   if (cpts.length) c2 += carteCm('Mes comptes de jeu', comptes);
   h += '<div class="cm-grille"><div class="cm-col">' + c1 + '</div><div class="cm-col">' + c2
     + '<nav class="cm-liens"><a href="#compte-infos">Mes informations</a>' + (m.statut === 'actif' && !ADMIN ? '<button type="button" class="lien" data-act="moi-retrait">Demander mon retrait</button>' : '') + '</nav></div></div>' + BLOC_MAJ_APPLI() + BOUTON_SORTIE;
@@ -1543,7 +1545,7 @@ async function chargerMonDossier() {
   const z = $('#mon-dossier'); if (!z || !SB || !SESSION) return;
   // Toujours filtré sur la fiche de la personne connectée : l'administrateur, lui, a le droit de lire
   // les fiches, demandes et notifications de tous les membres.
-  const a = await SB.from('membres').select('id, matricule, nom_gamer, statut, decision, dernier_changement_compte, donnees_effacees, photo_profil, hors_concours, membres_prives(code_messenger), comptes_jeu(id, uid, pseudo, statut, pseudos_historique(pseudo, debut, fin))').eq('user_id', SESSION.user.id).maybeSingle();
+  const a = await SB.from('membres').select('id, matricule, nom_gamer, statut, decision, dernier_changement_compte, donnees_effacees, photo_profil, hors_concours, uid_public, membres_prives(code_messenger), comptes_jeu(id, uid, pseudo, statut, pseudos_historique(pseudo, debut, fin))').eq('user_id', SESSION.user.id).maybeSingle();
   if (!z.isConnected) return;
   if (a.error) { z.innerHTML = note('Lecture impossible : ' + esc(a.error.message), 'r'); return; }
   const m = a.data;
@@ -6047,10 +6049,55 @@ async function chargerDiscussions() {
   if (error || !data) { DI.liste = null; DI.err = 'Lecture des discussions impossible' + (error ? ' : ' + erreurRpc(error) : '.'); return; }
   DI.liste = data; DI.err = '';
 }
+// Liste des joueurs (migration 0062, demande de Katana du 20/12/2026) : membres validés, réservée aux membres connectés.
+// UID affiché seulement si le joueur l'a choisi dans Mon compte (« Afficher mon UID aux membres »).
+const LJ = { liste: null, err: '', prom: null, filtre: '' };
+function rendreListeJoueurs(z) {
+  const retour = '<a class="cm-retour" href="#discussions">‹ Discussions</a>';
+  if (!PRET || !SB) { z.innerHTML = retour + '<p class="mute attente" role="status"><span>Chargement de la liste des joueurs…</span></p>'; return; }
+  if (!LJ.liste && !LJ.err) {
+    z.innerHTML = retour + '<p class="mute attente" role="status"><span>Chargement de la liste des joueurs…</span></p>';
+    if (!LJ.prom) LJ.prom = SB.rpc('liste_joueurs').then(({ data, error }) => {
+      LJ.prom = null;
+      if (error || !Array.isArray(data)) LJ.err = 'Lecture de la liste impossible' + (error ? ' : ' + erreurRpc(error) : '.');
+      else LJ.liste = data;
+      if (UI.vue === 'discussions' && UI.diSous === 'joueurs') rendreListeJoueurs($('#di-zone'));
+    });
+    return;
+  }
+  if (LJ.err) { z.innerHTML = retour + note(esc(LJ.err), 'r'); LJ.err = ''; return; }
+  z.innerHTML = retour + '<div class="eq-tete">' + eqTag('Membres', 'g') + '<h1 class="eq-h1">Liste des joueurs</h1><p class="mute">Les ' + LJ.liste.length + ' membres inscrits, par matricule. Touche « Copier » pour copier le pseudo exact et l’inviter en jeu. L’UID n’apparaît que si le joueur l’a choisi dans Mon compte.</p></div>'
+    + '<input type="search" id="lj-filtre" class="lj-filtre" placeholder="Pseudo, nom de gamer, matricule…" aria-label="Filtrer la liste des joueurs" autocomplete="off" value="' + esc(LJ.filtre) + '">'
+    + '<div id="lj-liste" class="lj-liste"></div>';
+  afficherListeJoueurs();
+}
+function afficherListeJoueurs() {
+  const b = $('#lj-liste'); if (!b || !LJ.liste) return;
+  const n = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const f = n(LJ.filtre);
+  const l = LJ.liste.filter(j => !f || n(j.nom).includes(f) || n(matTxt(j.matricule)).includes(f) || String(j.matricule) === f || (j.comptes || []).some(c => n(c.pseudo).includes(f)));
+  b.innerHTML = l.length ? l.map(j => '<article class="lj-joueur"><header><b>' + esc(j.nom) + '</b><span class="puce-mat">' + matTxt(j.matricule) + '</span>' + (j.suspendu ? eqTag('Suspendu', 'r') : '') + '</header>'
+    + ((j.comptes || []).length ? (j.comptes || []).map(c => '<div class="lj-compte"><span><span class="lj-pseudo">' + esc(c.pseudo) + '</span>' + (c.actif ? '' : ' <span class="dim small">2e compte</span>') + (c.uid ? '<span class="dim small" style="display:block">UID ' + esc(c.uid) + '</span>' : '') + '</span>'
+      + '<span class="lj-btns"><button type="button" class="btn sm ghost" data-act="copier" data-v="' + esc(c.pseudo) + '" aria-label="Copier le pseudo ' + esc(c.pseudo) + '">Copier</button>'
+      + (c.uid ? '<button type="button" class="btn sm ghost" data-act="copier" data-v="' + esc(c.uid) + '" aria-label="Copier l’UID de ' + esc(c.pseudo) + '">UID</button>' : '') + '</span></div>').join('')
+      : '<p class="dim small" style="margin:0">Aucun compte de jeu.</p>') + '</article>').join('')
+    : '<p class="mute">Aucun joueur ne correspond.</p>';
+}
+document.addEventListener('input', e => { if (e.target && e.target.id === 'lj-filtre') { LJ.filtre = e.target.value; afficherListeJoueurs(); } });
+document.addEventListener('change', async e => {
+  if (!e.target || e.target.id !== 'cm-uid-public') return;
+  const cb = e.target, val = cb.checked; cb.disabled = true;
+  const { error } = await SB.rpc('regler_uid_public', { p_public: val });
+  cb.disabled = false;
+  if (error) { cb.checked = !val; toast(erreurRpc(error), true); return; }
+  if (DOS && DOS.m) DOS.m.uid_public = val;
+  LJ.liste = null;
+  toast(val ? 'Ton UID est visible par les membres dans la liste des joueurs.' : 'Ton UID est caché de la liste des joueurs.');
+});
 function diArreter() { if (DI.minuterie) { clearInterval(DI.minuterie); DI.minuterie = null; } }
 function rendreDiscussions() {
   const z = $('#di-zone'); if (!z) return;
-  if (DI.qui !== diQui()) { DI.liste = null; DI.fil = null; DI.qui = diQui(); }
+  if (DI.qui !== diQui()) { DI.liste = null; DI.fil = null; DI.qui = diQui(); LJ.liste = null; LJ.filtre = ''; }
   if (!SESSION) {
     diArreter();
     z.innerHTML = '<div class="eq-tete">' + eqTag('Discussions', 'g') + '<h1 class="eq-h1">Discussions</h1><p class="mute">Les groupes de messages de la communauté : pour tous, réservés, ou temporaires pour un match ou un rendez-vous.</p></div>'
@@ -6058,6 +6105,7 @@ function rendreDiscussions() {
     return;
   }
   const s = UI.diSous || '';
+  if (s === 'joueurs') { diArreter(); DI.cle = ''; return rendreListeJoueurs(z); }
   if (s) return rendreDiscFil(z, s);
   diArreter(); DI.cle = '';
   if (!PRET || (!DI.liste && !DI.err)) {
@@ -6078,6 +6126,10 @@ function rendreDiscussions() {
       + '<span class="eq-ligne"><b>Salle de briefing</b>' + eqTag(statut) + '</span>'
       + '<span class="mute small">Voix, carte du jeu et dessins en direct · sur invitation de l’administration</span></span></a>';
   }
+  h += '<a class="eq-carte di-grp di-salon di-joueurs" href="#discussions-joueurs">'
+    + '<span class="di-embleme">' + diIcone('joueurs') + '</span><span class="di-info">'
+    + '<span class="eq-ligne"><b>Liste des joueurs</b>' + eqTag('Membres') + '</span>'
+    + '<span class="mute small">Noms de gamer et pseudos en jeu des membres, à copier pour les inviter</span></span></a>';
   ['tous', 'reserve', 'temporaire'].forEach(c => {
     const g = (L0.groupes || []).filter(x => x.categorie === c);
     if (!g.length) return;
@@ -6087,6 +6139,7 @@ function rendreDiscussions() {
   z.innerHTML = h;
 }
 const DI_ICONES = {
+  joueurs: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21c.8-4 3.6-6 7-6s6.2 2 7 6 M16 3.5a4 4 0 0 1 0 7.5 M18 15c2 .7 3.4 2.6 4 6',
   briefing: 'M9 5a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0z M5 10a7 7 0 0 0 14 0 M12 17v5 M8 22h8',
   tous: 'M3 4h18v13H9l-6 4z M8 10h.1m4 0h.1m4 0h.1',
   reserve: 'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3m-4 5v2',

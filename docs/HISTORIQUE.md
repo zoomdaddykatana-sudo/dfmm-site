@@ -673,3 +673,12 @@ Demande de Katana du 18/12/2026 : « option de remplacement de mdp par les utili
 - Administration > Disponibilités : tableau du préavis compté par case cochée (« Autre réponse écrite » ajoutée), liste des réponses libres, colonne « Prévenu avant (autre réponse) » dans l'export CSV.
 - Test `supabase/tests/0060_disponibilites_preavis_multiple_test.sql` (12/12). Le test 0033 vérifie l'ancienne signature : il échoue s'il est relancé après la 0060, c'est normal.
 - Le même jour, migration 0061 : la question 2 « Qu'est-ce qui t'empêche de jouer plus souvent ? » reçoit aussi une réponse libre (champ « Autre réponse », 100 caractères, facultatif ; colonne `obstacles_autre`, paramètre `p_obstacles_autre`). Administration : ligne « Autre réponse écrite » dans le tableau des obstacles, liste des réponses écrites, colonne CSV « Ce qui empêche de jouer (autre réponse) ». Test `0061_disponibilites_obstacles_autre_test.sql` (8/8). Les tests 0033 et 0060 vérifient les anciennes signatures : ils échouent s'ils sont relancés après la 0061, c'est normal.
+
+## Liste des joueurs (20/12/2026, migration 0062)
+
+Demande de Katana du 20/12/2026. Choix de Katana : la liste est dans **Discussions** (carte « Liste des joueurs », adresse `#discussions-joueurs`) ; elle montre **tous les membres validés** (statut actif avec matricule, suspendus compris avec l'étiquette « Suspendu ») ; fiches aux données effacées et comptes remplacés écartés.
+- Réservée aux membres validés connectés et à l'administration : fonction `liste_joueurs()` (refus « Liste réservée aux membres inscrits. » sinon, anon sans droit).
+- Par joueur : nom de gamer, matricule, pseudos de ses comptes (compte actif en premier, « 2e compte » pour l'autre), bouton « Copier » le pseudo ; filtre par pseudo, nom de gamer ou matricule (accents ignorés).
+- UID : colonne `membres.uid_public` (non par défaut) ; case « Afficher mon UID aux membres » dans Mon compte > Mes comptes de jeu (fonction `regler_uid_public`). Coché : UID affiché avec un bouton « UID » pour le copier.
+- Chapitre 13 : phrase validée mot pour mot par Katana ajoutée à la ligne « Privés » et à « L'administration seule : tout le reste, dont votre UID. » (« dont votre UID » ajouté pour que la phrase se lise).
+- Vérification sur le vrai projet : 49 joueurs listables, aucun UID public au départ, anon refusé.
