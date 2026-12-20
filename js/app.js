@@ -4077,7 +4077,8 @@ function htmlMesDispos(d) {
     + DISPO_JOURS.map(j => '<span class="dj">' + j[1] + '</span>' + DISPO_CRENEAUX.map(c => cel(j[0] + ' ' + c[0])).join('')).join('') + '</div>'
     + '<p class="small" id="dp-cpt" aria-live="polite"></p></fieldset>'
     + '<fieldset class="dispo-q"><legend>2. Qu’est-ce qui t’empêche de jouer plus souvent ?</legend><p class="small mute">Plusieurs choix possibles.</p><div class="dispo-opts">'
-    + DISPO_OBSTACLES.map(o => '<label class="coche"><input type="checkbox" name="dp-obs" value="' + o[0] + '"' + (obs.indexOf(o[0]) >= 0 ? ' checked' : '') + '><span>' + esc(o[1]) + '</span></label>').join('') + '</div></fieldset>'
+    + DISPO_OBSTACLES.map(o => '<label class="coche"><input type="checkbox" name="dp-obs" value="' + o[0] + '"' + (obs.indexOf(o[0]) >= 0 ? ' checked' : '') + '><span>' + esc(o[1]) + '</span></label>').join('') + '</div>'
+    + '<label class="lab" for="dp-obs-autre">Autre réponse : écris-la (facultatif, 100 caractères au plus)</label><input type="text" id="dp-obs-autre" maxlength="100" value="' + esc((l && l.obstacles_autre) || '') + '" placeholder="Exemple : mon travail le soir"></fieldset>'
     + '<fieldset class="dispo-q"><legend>3. Prévenu combien de temps avant ?</legend><p class="small mute">Plusieurs choix possibles.</p><div class="dispo-opts">'
     + DISPO_PREAVIS.map(o => '<label class="coche"><input type="checkbox" name="dp-pre" value="' + o[0] + '"' + (pre.indexOf(o[0]) >= 0 ? ' checked' : '') + '><span>' + esc(o[1]) + '</span></label>').join('') + '</div>'
     + '<label class="lab" for="dp-pre-autre">Autre réponse : écris-la (facultatif, 100 caractères au plus)</label><input type="text" id="dp-pre-autre" maxlength="100" value="' + esc((l && l.preavis_autre) || '') + '" placeholder="Exemple : une semaine avant"></fieldset>'
@@ -4104,12 +4105,12 @@ ACTIONS['dispo-enregistrer'] = async b => {
   if (!cases.length) { err.textContent = 'Coche au moins une case dans la grille.'; return; }
   const obstacles = Array.from(document.querySelectorAll('input[name="dp-obs"]:checked')).map(x => x.value);
   const preavis_choix = Array.from(document.querySelectorAll('input[name="dp-pre"]:checked')).map(x => x.value);
-  const preavis_autre = v('dp-pre-autre') || null, commentaire = v('dp-com') || null;
+  const obstacles_autre = v('dp-obs-autre') || null, preavis_autre = v('dp-pre-autre') || null, commentaire = v('dp-com') || null;
   b.disabled = true;
-  const { data, error } = await SB.rpc('enregistrer_disponibilites', { p_cases: cases, p_obstacles: obstacles, p_commentaire: commentaire, p_preavis_choix: preavis_choix, p_preavis_autre: preavis_autre });
+  const { data, error } = await SB.rpc('enregistrer_disponibilites', { p_cases: cases, p_obstacles: obstacles, p_commentaire: commentaire, p_preavis_choix: preavis_choix, p_preavis_autre: preavis_autre, p_obstacles_autre: obstacles_autre });
   b.disabled = false;
   if (error) { err.textContent = 'Enregistrement impossible : ' + erreurRpc(error); return; }
-  DISPO = { uid: SESSION.user.id, etat: 'rempli', ligne: { cases, obstacles, preavis: preavis_choix[0] || null, preavis_choix, preavis_autre, commentaire, maj_le: data || new Date().toISOString() } }; DISPO_PROM = null;
+  DISPO = { uid: SESSION.user.id, etat: 'rempli', ligne: { cases, obstacles, obstacles_autre, preavis: preavis_choix[0] || null, preavis_choix, preavis_autre, commentaire, maj_le: data || new Date().toISOString() } }; DISPO_PROM = null;
   const z = $('#mes-dispos'); z.innerHTML = htmlMesDispos(DISPO); majCompteurDispos();
   const o = $('#dp-ok'); o.innerHTML = note('Enregistré. Tu peux modifier à tout moment.'); o.setAttribute('tabindex', '-1'); o.focus({ preventScroll: false });
 };
@@ -4124,7 +4125,7 @@ TAB.disponibilites = {
 async function afficherDisposAdmin() {
   const z = $('#dp-adm'); if (!z || !SB) return;
   const [a, b] = await Promise.all([
-    SB.from('disponibilites').select('membre_id, cases, obstacles, preavis, preavis_choix, preavis_autre, commentaire, maj_le'),
+    SB.from('disponibilites').select('membre_id, cases, obstacles, obstacles_autre, preavis, preavis_choix, preavis_autre, commentaire, maj_le'),
     SB.from('membres').select('id, matricule, nom_gamer, statut, comptes_jeu(pseudo, statut)').eq('statut', 'actif')
   ]);
   if (!z.isConnected) return;
@@ -4163,11 +4164,12 @@ function htmlDisposAdmin() {
     + '<div class="dispo-grille"><span></span>' + DISPO_CRENEAUX.map(c => '<span class="dh">' + c[1].replace('–', '–<br>') + '</span>').join('')
     + DISPO_JOURS.map(j => '<span class="dj">' + j[1] + '</span>' + DISPO_CRENEAUX.map(c => cel(j[0] + ' ' + c[0])).join('')).join('') + '</div>'
     + '<div id="dpa-liste" aria-live="polite" aria-atomic="true">' + htmlListeDispo() + '</div></div>';
-  h += '<div class="dpa-stats">' + tableau('Ce qui empêche de jouer plus souvent', 'Réponse', compte(DISPO_OBSTACLES, (d, k) => (d.obstacles || []).indexOf(k) >= 0));
+  h += '<div class="dpa-stats">' + tableau('Ce qui empêche de jouer plus souvent', 'Réponse', compte(DISPO_OBSTACLES, (d, k) => (d.obstacles || []).indexOf(k) >= 0).concat([['Autre réponse écrite', lignes.filter(d => d.obstacles_autre).length]]));
   h += tableau('Prévenu combien de temps avant (plusieurs choix possibles)', 'Délai', compte(DISPO_PREAVIS, (d, k) => dispoPreavis(d).indexOf(k) >= 0)
     .concat([['Autre réponse écrite', lignes.filter(d => d.preavis_autre).length], ['Sans réponse', lignes.filter(d => !dispoPreavis(d).length && !d.preavis_autre).length]])) + '</div>';
-  const pa = lignes.filter(d => d.preavis_autre);
-  h += '<div class="panel"><h3>Délai de prévenance : autres réponses écrites</h3>' + (pa.length ? '<ul class="taches">' + pa.map(d => '<li><span><b>' + matTxt(d.m.mat) + '</b> · ' + esc(d.preavis_autre) + '</span><span class="dim small nowrap">' + dateLoc(d.maj_le) + '</span></li>').join('') + '</ul>' : '<p class="mute small">Aucune autre réponse.</p>') + '</div>';
+  const libres = (titre, cle) => { const ls = lignes.filter(d => d[cle]); return '<div class="panel"><h3>' + titre + '</h3>' + (ls.length ? '<ul class="taches">' + ls.map(d => '<li><span><b>' + matTxt(d.m.mat) + '</b> · ' + esc(d[cle]) + '</span><span class="dim small nowrap">' + dateLoc(d.maj_le) + '</span></li>').join('') + '</ul>' : '<p class="mute small">Aucune autre réponse.</p>') + '</div>'; };
+  h += libres('Ce qui empêche de jouer : autres réponses écrites', 'obstacles_autre');
+  h += libres('Délai de prévenance : autres réponses écrites', 'preavis_autre');
   const com = lignes.filter(d => d.commentaire);
   h += '<div class="panel"><h3>Autres créneaux et commentaires</h3>' + (com.length ? '<ul class="taches">' + com.map(d => '<li><span><b>' + matTxt(d.m.mat) + '</b> · ' + esc(d.commentaire) + '</span><span class="dim small nowrap">' + dateLoc(d.maj_le) + '</span></li>').join('') + '</ul>' : '<p class="mute small">Aucun commentaire.</p>') + '</div>';
   return h;
@@ -4190,10 +4192,10 @@ ACTIONS['dispo-csv'] = () => {
   if (!DPA || !DPA.lignes.length) return;
   const cols = ['matricule', 'nom_gamer', 'pseudo', 'mis_a_jour'], tete = ['Matricule', 'Nom de gamer', 'Pseudo', 'Mis à jour le'];
   DISPO_JOURS.forEach(j => DISPO_CRENEAUX.forEach(c => { cols.push(j[0] + ' ' + c[0]); tete.push(j[1] + ' ' + c[1]); }));
-  cols.push('obstacles', 'preavis', 'preavis_autre', 'commentaire'); tete.push('Ce qui empêche de jouer', 'Prévenu avant', 'Prévenu avant (autre réponse)', 'Commentaire');
+  cols.push('obstacles', 'obstacles_autre', 'preavis', 'preavis_autre', 'commentaire'); tete.push('Ce qui empêche de jouer', 'Ce qui empêche de jouer (autre réponse)', 'Prévenu avant', 'Prévenu avant (autre réponse)', 'Commentaire');
   const rows = DPA.lignes.map(d => {
     const r = { matricule: matTxt(d.m.mat), nom_gamer: d.m.nom, pseudo: d.m.pseudo, mis_a_jour: dateLoc(d.maj_le),
-      obstacles: (d.obstacles || []).map(o => dispoLib(DISPO_OBSTACLES, o)).join(', '), preavis: dispoPreavis(d).map(o => dispoLib(DISPO_PREAVIS, o)).join(', '), preavis_autre: d.preavis_autre || '', commentaire: d.commentaire || '' };
+      obstacles: (d.obstacles || []).map(o => dispoLib(DISPO_OBSTACLES, o)).join(', '), obstacles_autre: d.obstacles_autre || '', preavis: dispoPreavis(d).map(o => dispoLib(DISPO_PREAVIS, o)).join(', '), preavis_autre: d.preavis_autre || '', commentaire: d.commentaire || '' };
     (d.cases || []).forEach(c => { r[c.jour + ' ' + c.creneau] = DISPO_NIV[c.niveau] || ''; });
     return r;
   });
