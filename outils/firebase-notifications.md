@@ -58,3 +58,7 @@ Il faut créer un projet Firebase, puis placer **deux secrets** : un fichier pou
 Note ce qui se passe à chaque point (OK, ou ce que tu vois) et dis-le à Claude.
 
 Pour la version signée (« APK DFMM (version signée) »), rien de plus à faire : elle prend le même secret.
+
+## Étape 6 — Bulles de discussion (Android 11 et plus)
+
+Suivre l'« Essai de Katana » de la fiche `docs/appdroid-dfmm.md`, section 14 (environ 10 min).
