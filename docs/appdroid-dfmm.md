@@ -135,7 +135,7 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 11 | 20/12/2026 | PR 286 | Note sur 100, catégorie et réglages conseillés dans « Mon téléphone » (migration 0066 exécutée), section 17. **Essai de Katana** (section 17). Prochaine : session 12. |
 | 10 | 20/12/2026 | PR 284 | Tables dans Administration > Téléphones (migration 0065 exécutée) : 309 puces avec codes Android, note et sources, exigences du jeu par version, 12 réglages conseillés, 47 sources (section 16). Prochaine : session 11. |
 | 12 | 20/12/2026 | (cette PR) | Annonce sur le site : encadré de l'accueil, page d'aide « Installer l'application » (`#appli`), bouton de téléchargement, « Android seulement » (migration 0067 exécutée), section 18. Textes validés par Katana ; **éteinte** tant que l'APK signé n'est pas publié. Prochaine : session 13. |
-| 13 | 20/12/2026 | (cette PR) | Kit du test pilote : écran « Test de l'application » (`#avis-appli`, bouton « Donner mon avis » dans Mon compte) qui envoie le compte rendu du testeur dans la messagerie de l'administration, sans migration ; message de recrutement (section 19). **Katana** : choisir l'APK du test, recruter 5 à 10 membres, transmettre les retours. Corrections ensuite, puis session 14. |
+| 13 | 20/12/2026 | (cette PR) | Kit du test pilote : écran « Test de l'application » (`#avis-appli`, bouton « Donner mon avis » dans Mon compte) qui envoie le compte rendu du testeur dans la messagerie de l'administration, sans migration ; message de recrutement (section 19). Katana a choisi l'APK d'essai, validé les textes et mis Firebase après le test ; « apk_lien » sur l'APK d'essai. **Katana** : recruter 5 à 10 membres, envoyer le message, transmettre les retours. Corrections ensuite, puis session 14. |
 
 ## 7. APK d'essai (session 2, 20/12/2026)
 
@@ -349,7 +349,9 @@ Merci ! Ton avis aide toute la communauté.
 
 `[LIEN DE L'APK]` : celui de la question 1 (la page `#appli` n'affiche pas de bouton tant que « apk_annonce » est à non).
 
-**Questions pour Katana** :
+**Réponses de Katana (20/12/2026)** : 1. **APK d'essai** pour le test ; 2. **textes validés** (écran « Test de l'application » et message de recrutement) ; 3. **Firebase après le test** (notifications et bulles : « Pas essayé » pendant le test). Fait par Claude Code le 20/12/2026 : « apk_lien » pointe vers l'APK d'essai (« apk_annonce » reste à non). Le lien à mettre dans le message à la place de `[LIEN DE L'APK]` : `https://github.com/zoomdaddykatana-sudo/dfmm-site/releases/download/apk-essai/DFMM-Community-essai.apk`. À la sortie de l'APK signé : remettre « apk_lien » sur `releases/latest/download/DFMM-Community.apk`.
+
+Questions posées (pour mémoire) :
 1. Quel APK pour le test ? **Recommandé : l'APK d'essai** (déjà construit, environ 9 Mo), car la clé définitive n'est pas encore créée. Inconvénient : quand l'APK signé sortira, les testeurs devront désinstaller l'essai puis installer la version signée (une fois). Autre choix : créer d'abord la clé ([guide](../outils/cle-android.md)) et tester directement la version signée.
 2. Valides-tu les textes de l'écran « Test de l'application » (12 points, tutoiement comme la page d'aide) et le message de recrutement ?
 3. Notifications et bulles ne marchent qu'après le projet Firebase ([guide](../outils/firebase-notifications.md)) : test sans elles (points marqués « Pas essayé »), ou Firebase avant le test ?
