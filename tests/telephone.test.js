@@ -84,6 +84,18 @@ test('deuxième téléphone relevé (HONOR, Android 8.1) : Snapdragon 660 par la
   assert.ok(!r.raisons.some(x => x.type === 'limite' || x.type === 'bloquant'));
 });
 
+test('troisième téléphone relevé (realme, Android 13) : code MT6833 partagé, même note, 38, « Jouable »', () => {
+  // Valeurs copiées par Katana le 20/12/2026. MT6833 = Dimensity 700 ou 6020 (même note, même puce graphique) : les deux noms sont montrés.
+  const r = L.telEvaluer(tel({ sdk: 33, abis: ['arm64-v8a', 'armeabi-v7a', 'armeabi'], socModele: 'MT6833', hardware: 'mt6833', plateforme: 'mt6833', carte: 'k6833v1_64_k419',
+    cpuinfo: 'MT6833', gpu: 'Mali-G57 MC2', frequences: [2200000, 2000000], coeurs: 8, ramTotale: 7.46 * Go, stockageLibre: 36.3e9 }), base);
+  assert.strictEqual(r.identification.statut, 'identifie');
+  assert.deepStrictEqual(r.identification.candidats.sort(), ['MT-D6020', 'MT-D700']);
+  assert.strictEqual(r.identification.nom, 'Dimensity 700 ou Dimensity 6020');
+  assert.deepStrictEqual(r.plage, [38, 38]);
+  assert.strictEqual(r.categorie, 'Jouable');
+  assert.ok(!r.raisons.some(x => x.type === 'limite' || x.type === 'bloquant'));
+});
+
 test('système 32 bits : « Incompatible » même avec une puce puissante', () => {
   const r = L.telEvaluer(tel({ socModele: 'SM8250', abis: ['armeabi-v7a', 'armeabi'] }), base);
   assert.strictEqual(r.categorie, 'Incompatible');
