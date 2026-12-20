@@ -86,6 +86,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 20/12/2026 | Lien « Choisir un nouveau mot de passe » : plus usé par le robot de Gmail ni par l'aperçu de Messenger (jeton utilisé seulement à « Enregistrer »), bouton « Recevoir un nouveau lien » sur l'écran « lien plus valable » | 295 |
 | 20/12/2026 | Application Android, session 13 : écran « Test de l'application » et kit du test pilote (sans migration) | — |
 | 20/12/2026 | Application Android, session 12 : annonce sur le site, éteinte en attendant Katana (migration 0067) | — |
 | 20/12/2026 | Application Android, session 8 bis : bulles de discussion Android (sans migration) | — |

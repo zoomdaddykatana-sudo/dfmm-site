@@ -1,6 +1,8 @@
 // LEAGUE UV — DFMM · Fonction « lien-reinitialisation »
 // Crée un lien de réinitialisation du mot de passe, SANS envoyer d'e-mail.
 // Katana copie le lien et l'envoie lui-même au joueur (Messenger).
+// 20/12/2026 : le lien mène au site (?mdp=<jeton>), comme celui de l'e-mail « Mot de passe oublié » :
+// l'aperçu de Messenger (robot) ne l'use plus, le jeton ne sert qu'au clic sur « Enregistrer ».
 // Réservée à l'administrateur. La clé secrète n'est lue que dans Supabase.
 import { createClient } from 'npm:@supabase/supabase-js@2.117.3';
 
@@ -11,6 +13,7 @@ const entetes = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Content-Type': 'application/json; charset=utf-8',
 };
+const SITE = 'https://zoomdaddykatana-sudo.github.io/dfmm-site/';
 const reponse = (corps: unknown, statut = 200) =>
   new Response(JSON.stringify(corps), { status: statut, headers: entetes });
 
@@ -31,7 +34,7 @@ Deno.serve(async (req) => {
     const { data: moi } = await appelant.auth.getUser();
 
     // 2. Données reçues
-    const { email, redirectTo } = await req.json().catch(() => ({}));
+    const { email } = await req.json().catch(() => ({}));
     if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       return reponse({ erreur: 'Adresse e-mail invalide.' }, 400);
     }
@@ -41,9 +44,9 @@ Deno.serve(async (req) => {
     const { data, error } = await admin.auth.admin.generateLink({
       type: 'recovery',
       email: email.trim().toLowerCase(),
-      options: typeof redirectTo === 'string' && redirectTo ? { redirectTo } : undefined,
     });
-    if (error || !data?.properties?.action_link) {
+    const jeton = data?.properties?.hashed_token ?? '';
+    if (error || !/^[0-9a-f]{40,128}$/.test(jeton)) {
       return reponse({ erreur: 'Aucun compte avec cette adresse, ou création impossible.' }, 400);
     }
 
@@ -52,7 +55,7 @@ Deno.serve(async (req) => {
       type: 'Compte', decision: 'Lien de réinitialisation du mot de passe créé',
       objet: data.user?.id ?? null, auteur: moi?.user?.id ?? null,
     });
-    return reponse({ lien: data.properties.action_link });
+    return reponse({ lien: SITE + '?mdp=' + jeton });
   } catch (_e) {
     return reponse({ erreur: 'Erreur inattendue.' }, 500);
   }

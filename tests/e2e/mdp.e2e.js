@@ -44,6 +44,7 @@ fs.writeFileSync(path.join(WWW, 'fausse-connexion.js'), `(() => {
     };
     window.FAUX_MDP = [];
     c.auth.verifyOtp = async ({ token_hash, type }) => {
+      window.FAUX_VERIF = (window.FAUX_VERIF || 0) + 1;
       if (type !== 'recovery' || token_hash !== 'a'.repeat(56)) return { data: {}, error: { message: 'Token has expired or is invalid' } };
       const s = { user: { id: 'admin-faux', email: 'joueur@test.invalid' } }; S.setItem(CLE, JSON.stringify(s));
       ecoutes.forEach(f => f('PASSWORD_RECOVERY', s)); return { data: { session: s }, error: null };
@@ -107,10 +108,22 @@ srv.listen(PORT, async () => {
       await p.waitForFunction(() => /Trop de demandes/.test(document.querySelector('#mo-err').textContent));
       await p.click('#modal-f button');
     });
-    await etape('Lien périmé de l’e-mail : message et bouton proposé', async () => {
-      await p.goto(URL0 + '?mdp=' + 'b'.repeat(56) + '#accueil'); await p.waitForSelector('#f-connexion');
-      if (!/plus valable/.test(await p.textContent('#compte-zone'))) throw new Error('pas de message');
+    await etape('Lien périmé de l’e-mail : jeton utilisé seulement à l’enregistrement, puis message et bouton', async () => {
+      await p.goto(URL0 + '?mdp=' + 'b'.repeat(56) + '#accueil'); await p.waitForSelector('#f-mdp');
       if (/mdp=/.test(await p.evaluate(() => location.href))) throw new Error('jeton resté dans l’adresse');
+      await p.fill('#n-mdp', 'nouveau-mdp-0'); await p.fill('#n-mdp2', 'nouveau-mdp-0');
+      await p.click('#f-mdp button[type=submit]');
+      await p.waitForSelector('#f-connexion');
+      if (!/plus valable/.test(await p.textContent('#compte-zone'))) throw new Error('pas de message');
+      if (!await p.locator('.cx-perime [data-act="mdp-oublie"]').count()) throw new Error('pas de bouton « Recevoir un nouveau lien »');
+      await cap(p, 'mdp-3b-perime');
+      if (JSON.stringify(await p.evaluate(() => window.FAUX_MDP)) !== '[]') throw new Error('mot de passe enregistré sans lien valable');
+    });
+    await etape('Lien valable : la page seule n’utilise pas le jeton (robot de Gmail)', async () => {
+      await p.goto(URL0 + '?mdp=' + 'a'.repeat(56)); await p.waitForSelector('#f-mdp');
+      if (await p.evaluate(() => sessionStorage.getItem('dfmm-jeton-mdp')) !== 'a'.repeat(56)) throw new Error('jeton non gardé');
+      await p.waitForTimeout(500);
+      if (await p.evaluate(() => window.FAUX_VERIF || 0)) throw new Error('jeton utilisé sans clic');
     });
     await etape('Lien valable de l’e-mail : « Choisir un nouveau mot de passe » puis enregistrement', async () => {
       await p.goto(URL0 + '?mdp=' + 'a'.repeat(56)); await p.waitForSelector('#f-mdp');
