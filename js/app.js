@@ -4319,7 +4319,10 @@ ACTIONS['ev-salle-libre'] = async b => {
 const RAP = { etat: null, html: '' };
 const estIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const estInstalle = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-const pushPossible = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
+// Application Android (session 2 du projet APPDROID, 20/12/2026) : Capacitor ajoute « DFMMAndroid » à l'agent du navigateur.
+// Dans l'APK, pas de service worker ni de Web Push (Firebase prévu en session 8).
+const DANS_APK = /\bDFMMAndroid\b/.test(navigator.userAgent);
+const pushPossible = () => !DANS_APK && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
 function b64uVersOctets(t) { const s = String(t).replace(/-/g, '+').replace(/_/g, '/'); return Uint8Array.from(atob(s + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0)); }
 function memeCle(sub, cle) {
   const k = sub && sub.options && sub.options.applicationServerKey; if (!k) return true;
@@ -4716,7 +4719,7 @@ async function demarrer() {
   lierEvenements();
   router();
   proposerInstallation();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!DANS_APK && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   empreinteSite().then(v => { VERSION_SITE = v; });
   verifierMiseAJour(true);
   if (SB) {

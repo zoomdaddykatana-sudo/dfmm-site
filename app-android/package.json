@@ -1,0 +1,11 @@
+{
+  "name": "dfmm-app-android",
+  "private": true,
+  "description": "Application Android DFMM Community (APK) : le site emballé avec Capacitor. Construite seulement par GitHub Actions.",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/cli": "9.2.0",
+    "@capacitor/core": "9.2.0"
+  }
+}
