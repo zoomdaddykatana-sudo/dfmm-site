@@ -108,6 +108,34 @@ srv.listen(PORT, async () => {
       const v = await p.evaluate(() => [...document.querySelectorAll('[data-param="salle_ouverture_min"]')].map(e => e.textContent));
       vrai(v.length && v.every(x => x === '17'), 'réglage : ' + v.join(','));
     });
+    // Session 4 (20/12/2026) : retour d'Internet sans recharger la page, et message sur les envois.
+    await etape('Retour d’Internet (événement « online ») : bandeau retiré et copie relue, sans recharger', async () => {
+      await aller(p, '#agenda');
+      vrai(await p.isVisible('#hors-ligne'), 'bandeau absent avant le retour');
+      await p.clock.setFixedTime(new Date('2026-12-13T08:30:00Z'));   // 11 h 30 : la nouvelle copie doit porter cette heure
+      await p.evaluate(() => { localStorage.removeItem('faux-hors-ligne'); window.dispatchEvent(new Event('online')); });
+      await p.waitForTimeout(700);
+      vrai(await p.isHidden('#hors-ligne'), 'bandeau resté');
+      const ag = await copie('agenda'), r = await copie('parametres');
+      vrai(ag.t === Date.parse('2026-12-13T08:30:00Z') && r.t === ag.t, 'copies non relues');
+      vrai((await texte(p, '#ag-zone')).includes('Fête de fin d’année DFMM'), 'agenda non affiché');
+    });
+    await etape('Envoi sans Internet : « Disponible quand vous serez connecté. »', async () => {
+      await aller(p, '#agenda-e-3');
+      await p.evaluate(() => localStorage.setItem('faux-hors-ligne', '1'));   // Internet perdu, page déjà ouverte
+      await p.click('[data-act="ag-participer"][data-oui="1"]');
+      await p.waitForTimeout(300);
+      const t = await texte(p, '#toast');
+      vrai(t === 'Disponible quand vous serez connecté.', 'message : ' + t);
+      await cap(p, 'hors-ligne-envoi');
+    });
+    await etape('Retour sur l’application (bandeau affiché) : relecture automatique', async () => {
+      await aller(p, '#agenda');
+      vrai(await p.isVisible('#hors-ligne'), 'bandeau absent');
+      await p.evaluate(() => { localStorage.removeItem('faux-hors-ligne'); document.dispatchEvent(new Event('visibilitychange')); });
+      await p.waitForTimeout(700);
+      vrai(await p.isHidden('#hors-ligne'), 'bandeau resté');
+    });
     await etape('Retour en ligne : bandeau retiré', async () => {
       await p.evaluate(() => localStorage.removeItem('faux-hors-ligne'));
       await aller(p, '#agenda');

@@ -27,8 +27,12 @@ const UI = { vue: 'accueil', admVue: 'bord', tab: 'parametres', tabRendu: '', gr
 /* ---------------- Interface générale ---------------- */
 let toastT = 0;
 // Les anciens libellés du serveur restent inchangés en base.
+// Envoi ou lecture impossible faute d'Internet (application Android, session 4, 20/12/2026) : message simple pour le joueur.
+const SANS_INTERNET = 'Disponible quand vous serez connecté.';
+const RE_SANS_INTERNET = /Failed to fetch|NetworkError|Load failed|Network request failed|Failed to send a request|ERR_INTERNET_DISCONNECTED|fetch failed/i;
 function texteSysteme(texte) {
   if (typeof texte !== 'string') return texte;
+  if (RE_SANS_INTERNET.test(texte)) return SANS_INTERNET;
   return texte.replace(/seul Katana\b/g, 'seule l’administration')
     .replace(/Katana, organisateur de ce match/g, 'l’administration, organisatrice de ce match')
     .replace(/(^|[.!?]\s+)Katana\b/g, '$1L’administration')
@@ -811,7 +815,42 @@ function rendreHorsConnexion() {
   b.hidden = !t.length;
   b.textContent = t.length ? 'Hors connexion · informations du ' + texteDateCopie(Math.min(...t)) : '';
   document.body.classList.toggle('hors-ligne', !!t.length);
+  if (t.length && !RETOUR.minuterie) RETOUR.minuterie = setInterval(retourInternet, 60000);   // Supabase injoignable sans événement « online »
+  if (!t.length && RETOUR.minuterie) { clearInterval(RETOUR.minuterie); RETOUR.minuterie = 0; }
 }
+/* Retour d'Internet (application Android, session 4, 20/12/2026) : dès que la connexion revient (événement « online »,
+   retour sur l'application, ou toutes les minutes tant que le bandeau est affiché), les copies affichées sont relues,
+   la connexion du membre est reprise si elle n'avait pas pu être lue, les onglets restés en erreur sont rechargés,
+   puis la page est redessinée (sauf pendant une saisie). Rien à faire si tout était à jour. */
+const RETOUR = { minuterie: 0, prom: null };
+function retourInternet() {
+  if (RETOUR.prom || !SB || !PRET || navigator.onLine === false) return RETOUR.prom;
+  const enPanne = [[AG, 'pub'], [EQ, 'pub'], [DI, 'liste'], [BR, 'liste']].filter(([o]) => o.err || o.panne);
+  if (!Object.keys(HORS).length && !enPanne.length && SESSION) return null;
+  RETOUR.prom = (async () => {
+    const avant = Object.keys(HORS).length;
+    const t = [];
+    if ('parametres' in HORS) t.push(chargerParametres().then(() => { if (!('parametres' in HORS)) rendreBandeau(); }));
+    if ('classements' in HORS) t.push(chargerPublic().catch(() => {}));
+    if ('agenda' in HORS) t.push(chargerAgenda().catch(() => {}));
+    await Promise.all(t);
+    const relu = avant > Object.keys(HORS).length;
+    let sessionReprise = false;
+    if (!SESSION && (relu || !avant)) {
+      const { data } = await SB.auth.getSession().catch(() => ({ data: {} }));
+      if (data && data.session) { await majSession(data.session); sessionReprise = true; }
+    }
+    // Onglets restés en erreur (sans copie) : rechargés seulement si Internet répond de nouveau.
+    if (relu || !avant) enPanne.forEach(([o, c]) => { if (!o.prom) { o[c] = null; o.err = ''; if ('panne' in o) o.panne = false; } });
+    if (!sessionReprise && (relu || (!avant && enPanne.length))) {
+      const z = $('.view:not([hidden])');
+      if (!saisieDans(z)) { UI.tabRendu = ''; rendre(); }
+    }
+  })().catch(() => {}).then(() => { RETOUR.prom = null; });
+  return RETOUR.prom;
+}
+window.addEventListener('online', () => { retourInternet(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Object.keys(HORS).length) retourInternet(); });
 // Agenda gardé sans rien de personnel : ni adresse exacte, ni inscription ou équipe du membre, ni liste des inscrits (Katana).
 function agendaSansPerso(a) {
   if (!a) return a;

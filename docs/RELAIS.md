@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 20/12/2026, Claude Code, application Android session 4 : relecture seule au retour d'Internet et message « Disponible quand vous serez connecté. » sur les envois ratés, [fiche](appdroid-dfmm.md) section 9. <br>
+**À savoir pour Codex** — Aucun écran nouveau ; le message passe par le `#toast` existant (et `erreurRpc`). <br>
+**À faire** — Session 5 (données du membre hors ligne : Mon compte, notifications, discussions). <br>
+**Questions pour Katana** — Validation du texte du chapitre 13 pour la session 5 (à préparer en début de session 5).
+
 **Fait** — 20/12/2026, Claude Code, application Android session 3 : copie locale des données publiques (réglages, classements, agenda sans rien de personnel) et bandeau « Hors connexion · informations du … », [fiche](appdroid-dfmm.md) section 8. <br>
 **À savoir pour Codex** — Bandeau `#hors-ligne` (`.banner.hors` dans `index.html`) : style libre, garder l'identifiant et le texte. Essai `tests/e2e/hors-ligne.e2e.js`. <br>
 **À faire** — Session 4 (retour d'Internet : mise à jour seule, message sur les envois). <br>
