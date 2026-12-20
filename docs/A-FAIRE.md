@@ -2,7 +2,7 @@
 
 Registre unique des tâches, problèmes, projets et envies de Katana. **Partagé par Claude Code et Codex** : le dépôt est notre seul lieu commun, puisque Codex ne lit pas le Drive. Il n'y a donc **pas de copie sur le Drive** : une seule liste, jamais deux versions qui se contredisent.
 
-Dernier classement : 19/12/2026, par Claude Code.
+Dernier classement : 20/12/2026, par Claude Code.
 
 ## Consigne (Claude Code et Codex)
 
@@ -49,6 +49,8 @@ Dernier classement : 19/12/2026, par Claude Code.
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
 | Brancher les quatre totaux publics de l'accueil (bloc masqué en attendant) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
+| Liste des joueurs réservée aux membres inscrits : nom de gamer et pseudos de leurs comptes, bouton « Copier » le pseudo ; UID affiché seulement si le joueur l'active dans « Mon compte » | 2 | 2 | 4 | M | CC | Attend Katana | Emplacement de la liste ; textes du chapitre 13 à valider (l'UID y est dit privé) |
+| Vérification automatique des pseudos chez volsever : 10 joueurs par jour, par ordre de matricule (DFMM-1, DFMM-2, DFMM-3…), puis retour à DFMM-1 à la fin de la liste | 2 | 2 | 4 | M | CC | À faire | Session suivante (demande du 20/12/2026) ; partage le quota volsever de 45 appels par jour |
 | Priorité 5 de Codex : prochains matchs sur téléphone et accès direct aux tâches urgentes du tableau de bord | 2 | 2 | 4 | M | CX | À faire | `RELAIS.md` |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
 | Guide PDF avant la prochaine saison | 2 | 2 | 4 | M | CC | À faire | Avant le 21/01/2027 |
