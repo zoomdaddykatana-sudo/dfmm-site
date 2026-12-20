@@ -682,3 +682,12 @@ Demande de Katana du 20/12/2026. Choix de Katana : la liste est dans **Discussio
 - UID : colonne `membres.uid_public` (non par défaut) ; case « Afficher mon UID aux membres » dans Mon compte > Mes comptes de jeu (fonction `regler_uid_public`). Coché : UID affiché avec un bouton « UID » pour le copier.
 - Chapitre 13 : phrase validée mot pour mot par Katana ajoutée à la ligne « Privés » et à « L'administration seule : tout le reste, dont votre UID. » (« dont votre UID » ajouté pour que la phrase se lise).
 - Vérification sur le vrai projet : 49 joueurs listables, aucun UID public au départ, anon refusé.
+
+### Pseudos vérifiés chaque jour chez volsever (migration 0063, 20/12/2026)
+
+Demande de Katana du 20/12/2026 (registre, PR 267) : 10 joueurs par jour, par ordre de matricule (DFMM-1, DFMM-2…), puis retour au début.
+- Comptes relus : compte de jeu actif d'un membre actif avec matricule (Katana DFMM-6 compris). Curseur (dernier matricule et compte relus) dans `prive.pseudos_auto`, compteurs remis à zéro chaque jour de Madagascar.
+- Pseudo différent : remplacé par `changer_pseudo` (historique daté), journal « Vérification automatique quotidienne », notification au joueur (même texte que la vérification avant publication, 0023). Pseudo identique : rien au journal. UID introuvable : noté au journal, pseudo gardé, curseur avancé. volsever muet ou limite : arrêt immédiat, curseur inchangé.
+- Réglages (Paramètres > Volsever) : `pseudos_auto_par_jour` 10 (0 = arrêté), `pseudos_auto_heure` 3, `pseudos_auto_reserve` 20 (la relecture s'arrête quand il ne reste que 20 appels sur les 45 des 24 dernières heures), `pseudos_auto_essais` 4 (réveils par jour au plus).
+- Tâche `pg_cron` « dfmm-pseudos-auto » (`7,37 * * * *`) → `pseudos_auto_reveil()` → fonction `equipe-pseudos` avec le mot de passe de `prive.equipe_config` et le corps `{ quotidien: true }` ; les appels sont notés dans `volsever_appels` avec `compte_id`. Dernier bilan dans `prive.pseudos_auto.dernier_bilan`.
+- Tests : SQL 0063 19/19 en local et dans le vrai projet (nettoyage vérifié : 0 faux membre, 0 ligne de journal) ; node 137/137 ; SQL 0034 53/53. En local, la migration 0055 demande d'abord de retirer Canal d'Akh de `rotation_cartes` (changement fait dans la vraie base le 29/11/2026 hors migration).

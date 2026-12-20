@@ -7,7 +7,9 @@
 //   2. Katana : { mettre_a_jour: true } relit les pseudos des joueurs actuels (les moins récemment relus d'abord),
 //      jusqu'à la limite des appels (15 par minute : relancer une minute après pour la suite) ;
 //   3. la base (pg_cron + pg_net, fonction equipe_pseudos_reveil), avec le mot de passe de prive.equipe_config dans
-//      l'en-tête x-equipe-cle : relit les pseudos des retenus et remplaçants des matchs qui commencent bientôt.
+//      l'en-tête x-equipe-cle : relit les pseudos des retenus et remplaçants des matchs qui commencent bientôt ;
+//   4. la base (pg_cron, fonction pseudos_auto_reveil, migration 0063), même mot de passe, corps { quotidien: true } :
+//      relit chaque jour les pseudos de 10 membres par ordre de matricule (comptes de jeu actifs), puis retour au début.
 // Sécurité : « Verify JWT » DÉSACTIVÉ (la base n'envoie pas de jeton) ; les usages 1 et 2 vérifient eux-mêmes que
 // l'appelant est l'administrateur ; l'usage 3 n'est accepté qu'avec le mot de passe. L'UID n'est jamais écrit dans
 // le journal de la fonction.
@@ -47,7 +49,7 @@ const reponse = (corps: unknown, statut = 200) => new Response(JSON.stringify(co
 
 // Appel à volsever (ou pas, si la limite est atteinte ou la clé absente), noté dans « volsever_appels ».
 // deno-lint-ignore no-explicit-any
-async function appelerVolsever(sb: any, uid: string, joueurId: number | null) {
+async function appelerVolsever(sb: any, uid: string, joueurId: number | null, compteId: number | null = null) {
   const { data: ps } = await sb.from('parametres').select('cle, valeur').in('cle', ['volsever_max_jour', 'volsever_max_minute', 'volsever_delai_s']);
   const P: Record<string, number> = {};
   (ps ?? []).forEach((p: { cle: string; valeur: unknown }) => { P[p.cle] = Number(p.valeur); });
@@ -70,7 +72,7 @@ async function appelerVolsever(sb: any, uid: string, joueurId: number | null) {
       r = { resultat: e instanceof DOMException && e.name === 'AbortError' ? 'delai' : 'erreur', pseudo: null, http: null };
     } finally { clearTimeout(minuteur); }
   }
-  await sb.from('volsever_appels').insert({ equipe_joueur_id: joueurId, resultat: r.resultat, pseudo_trouve: r.pseudo, http: r.http });
+  await sb.from('volsever_appels').insert({ equipe_joueur_id: joueurId, compte_id: compteId, resultat: r.resultat, pseudo_trouve: r.pseudo, http: r.http });
   return r;
 }
 
@@ -104,6 +106,23 @@ Deno.serve(async (req) => {
     if (cleBase !== null) {
       const { data: conf } = await sb.rpc('equipe_fonction_config');
       if (!conf || !egal(cleBase, conf.secret)) return reponse({ erreur: 'refusé' }, 401);
+      const corpsBase = await req.json().catch(() => ({}));
+      // 4. Relecture quotidienne par ordre de matricule ; arrêt à la première limite ou au premier silence de volsever
+      if (corpsBase && corpsBase.quotidien) {
+        const { data: lot } = await sb.rpc('pseudos_auto_liste');
+        const b = { le: new Date().toISOString(), prevus: 0, relus: 0, changes: 0, introuvables: 0, arret: '' };
+        const liste = ((lot && lot.liste) ?? []) as { compte: number; uid: string }[];
+        b.prevus = liste.length;
+        for (const c of liste) {
+          const r = await appelerVolsever(sb, c.uid, null, c.compte);
+          if (r.resultat !== 'trouve' && r.resultat !== 'introuvable') { b.arret = r.resultat; break; }
+          const { data: n } = await sb.rpc('pseudos_auto_noter', { p_compte: c.compte, p_resultat: r.resultat, p_trouve: r.pseudo });
+          if (r.resultat === 'introuvable') b.introuvables++; else b.relus++;
+          if (n && n.change) b.changes++;
+        }
+        await sb.rpc('pseudos_auto_bilan', { p_bilan: b });
+        return reponse(b);
+      }
       const { data: matchs } = await sb.rpc('equipe_matchs_a_relire');
       const bilans = [];
       for (const m of (matchs ?? []) as number[]) {
