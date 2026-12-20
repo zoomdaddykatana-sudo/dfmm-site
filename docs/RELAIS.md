@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 20/12/2026, Claude Code, application Android session 8 : notifications par Firebase Cloud Messaging (migration 0064 exécutée, fonction `rappels` adaptée, module `@capacitor/push-notifications`). <br>
+**À savoir pour Codex** — Aucun écran nouveau : « Réglage notifications » (`#cm-rappels`) a deux textes de plus dans l'application (autorisation bloquée dans Android, ancien APK avec « Télécharger l'application »). Ne pas toucher à `PUSH_APK` ni à `dfmm-fcm-jeton`. <br>
+**À faire** — Katana suit `outils/firebase-notifications.md` (projet Firebase, secrets `FIREBASE_GOOGLE_SERVICES` et `FCM_COMPTE_SERVICE`, essai) ; ensuite session 8 bis (bulles). <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 20/12/2026, Claude Code, application Android session 7 : mise à jour sans réinstaller (`version-appli.json` et copies `appli/` à chaque publication, dossier préparé sur le téléphone, installé à la prochaine ouverture ou avec « Mettre à jour l'application »), [fiche](appdroid-dfmm.md) section 12. <br>
 **À savoir pour Codex** — Aucun écran nouveau : l'avis passe par `#maj` (Mon compte) ; nouveau texte « Nouvelle application à installer » + bouton « Télécharger » seulement si l'APK est trop ancien. Toute PR qui a besoin d'un nouveau module natif relève `app-android/version-minimale.txt`. <br>
 **À faire** — Essai de Katana (fiche, section 12) ; session 8 (notifications Firebase). <br>

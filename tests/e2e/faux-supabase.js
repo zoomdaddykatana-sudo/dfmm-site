@@ -222,6 +222,8 @@
     abonner_rappels: p => { (DB.abonnements_push = DB.abonnements_push || []).push(p.p); return null; },
     desabonner_rappels: p => { DB.abonnements_push = (DB.abonnements_push || []).filter(x => x.endpoint !== p.p_endpoint); return null; },
     essai_rappel: () => null,
+    sujets_telephone: p => { const a = (DB.abonnements_push || []).find(x => x.endpoint === p.p_endpoint); if (!a) return null; if (p.p_sujets) a.sujets = p.p_sujets; return a.sujets || []; },
+    renouveler_jeton_rappels: p => { const a = (DB.abonnements_push || []).find(x => x.endpoint === p.p_ancien); if (a) a.endpoint = p.p_nouveau; return null; },
     rappels_admin: () => ({ actifs: true, tache: true, cle_prete: true, telephones: 2, personnes: 2, en_echec: 0, dernier_reveil: '2026-11-21T07:00:00Z',
       dernier_envoi: '2026-11-21T07:00:05Z', dernier_bilan: { envoyes: 2, echecs: 0, oublies: 0, messages: 1 }, envoyes_7j: 3 }),
     // ---------- Cagnotte (migration 0028) ----------

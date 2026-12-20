@@ -54,6 +54,8 @@ jobs:
           TERSER_VERSION: '5.44.1'
           APK_VERSION_CODE: ${{ steps.version.outputs.code }}
           APK_VERSION_NOM: ${{ steps.version.outputs.nom }}
+          # Session 8 : fichier google-services.json du projet Firebase (notifications), placé par Katana. Absent = APK sans notifications.
+          FIREBASE_GOOGLE_SERVICES: ${{ secrets.FIREBASE_GOOGLE_SERVICES }}
         run: |
           npm ci --no-audit --no-fund
           bash preparer.sh

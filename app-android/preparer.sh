@@ -38,9 +38,10 @@ HTML
 # 2. Projet Android tiré du modèle de Capacitor.
 # Session 7 : le numéro de l'APK (versionCode) est ajouté à l'agent du navigateur (« DFMMAndroid/123 ») :
 # js/app.js sait ainsi si l'APK est trop ancien pour une version du site (version-minimale.txt).
-if [ -n "${APK_VERSION_CODE:-}" ]; then
-  node -e 'const f="capacitor.config.json",c=JSON.parse(require("fs").readFileSync(f));c.appendUserAgent="DFMMAndroid/"+process.argv[1];require("fs").writeFileSync(f,JSON.stringify(c,null,2))' "$APK_VERSION_CODE"
-fi
+# Session 8 : « DFMMFCM » en plus quand l'APK contient Firebase (notifications) : js/app.js ne propose les notifications
+# que dans ce cas (un APK sans Firebase planterait à l'activation).
+UA="DFMMAndroid${APK_VERSION_CODE:+/$APK_VERSION_CODE}${FIREBASE_GOOGLE_SERVICES:+ DFMMFCM}"
+node -e 'const f="capacitor.config.json",c=JSON.parse(require("fs").readFileSync(f));c.appendUserAgent=process.argv[1];require("fs").writeFileSync(f,JSON.stringify(c,null,2))' "$UA"
 rm -rf android
 npx cap add android
 
@@ -79,6 +80,27 @@ XML
 sed -i 's#<item name="android:background">@drawable/splash</item>#&\n        <item name="windowSplashScreenBackground">\#000000</item>#' "$RES/values/styles.xml"
 grep -q windowSplashScreenBackground "$RES/values/styles.xml"
 
-# 5. Copie du site dans le projet Android.
+# 5. Notifications (session 8) : Firebase Cloud Messaging. Le fichier google-services.json du projet Firebase vient du
+#    secret GitHub FIREBASE_GOOGLE_SERVICES (jamais dans le dépôt) ; le modèle de Capacitor active alors Firebase.
+#    Petite icône des notifications : le maki blanc (badge-96), couleur rouge DFMM, canal « dfmm » par défaut.
+if [ -n "${FIREBASE_GOOGLE_SERVICES:-}" ]; then
+  printf '%s' "$FIREBASE_GOOGLE_SERVICES" > android/app/google-services.json
+  node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1]));if(!(j.client||[]).some(c=>c.client_info&&c.client_info.android_client_info&&c.client_info.android_client_info.package_name==="mg.dfmm.community")){console.error("google-services.json : application mg.dfmm.community absente.");process.exit(1)}' android/app/google-services.json
+  cp ../icons/badge-96.png "$RES/drawable/ic_stat_dfmm.png"
+  cat > "$RES/values/dfmm_notifications.xml" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="dfmm_rouge">#E53935</color>
+    <string name="dfmm_canal">dfmm</string>
+</resources>
+XML
+  sed -i 's#</application>#    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_dfmm" />\n        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/dfmm_rouge" />\n        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="@string/dfmm_canal" />\n    </application>#' "$MANIFESTE"
+  grep -q default_notification_channel_id "$MANIFESTE"
+  echo "Firebase : notifications activées dans l'APK."
+else
+  echo "Firebase : secret FIREBASE_GOOGLE_SERVICES absent, APK construit sans notifications."
+fi
+
+# 6. Copie du site dans le projet Android.
 npx cap sync android
 echo "Projet Android prêt."

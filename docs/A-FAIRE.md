@@ -67,7 +67,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Association déclarée comme propriétaire juridique de DFMM Community | 1 | 2 | 2 | L | K | Attend Katana | [Fiche](PROPRIETE-DFMM.md) |
 | Search Console : confirmer les indexations et suivre les requêtes des guides (impressions comptées depuis le 18/12/2026, e-mail Google du 20/12) | 2 | 1 | 2 | S | K | En cours | `SEO-DFMM.md`, relevé J1 vers le 21/12/2026 |
 | Tester une page `e/<n°>.html` dans « Test des résultats enrichis » de Google | 2 | 1 | 2 | S | CC | À faire | Après le premier événement publié |
-| Application Android, sessions 8 à 14 (sessions 1 à 7 faites le 20/12/2026) | 1 | 2 | 2 | L | CC + CX | Attend Katana : créer la clé et placer les deux secrets ([guide](../outils/cle-android.md)), lancer « APK DFMM (version signée) » ; essai de la mise à jour sans réinstaller (fiche, section 12) ; puis session 8 | [Fiche](appdroid-dfmm.md) |
+| Application Android, sessions 8 bis à 14 (sessions 1 à 8 faites le 20/12/2026) | 1 | 2 | 2 | L | CC + CX | Attend Katana : clé et deux secrets ([guide](../outils/cle-android.md)) ; projet Firebase et deux secrets ([guide](../outils/firebase-notifications.md)) ; essais (fiche, sections 12 et 13) ; puis session 8 bis | [Fiche](appdroid-dfmm.md) |
 | Site : inviter les visiteurs à télécharger l'application Android (APK), à la place de l'ancien raccourci retiré le 20/12/2026 | 1 | 2 | 2 | S | CC | Bloqué (application finalisée, session 12) | [Fiche](appdroid-dfmm.md) |
 | Application Android : compte développeur Google à 25 $ (refusé pour le moment le 20/12/2026) | 1 | 2 | 2 | S | K | Attend Katana | À reposer avant la session 14 ou avant 2027. [Fiche](appdroid-dfmm.md), section 4 |
 | Bulle de discussion comme Messenger | 1 | 2 | 2 | M | CC | Bloqué (application Android, session 8 bis) | [Fiche](bulle-discussion.md) |
@@ -85,6 +85,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 20/12/2026 | Application Android, session 8 : notifications par Firebase (migration 0064) | — |
 | 20/12/2026 | Application Android, session 7 : mise à jour sans réinstaller (seuls les fichiers changés sont téléchargés) | — |
 | 20/12/2026 | Plus de proposition d'installer le raccourci (site et application) ; onglets déjà ouverts réaffichés tout de suite, mis à jour en arrière-plan | — |
 | 20/12/2026 | Vérification automatique des pseudos chez volsever : 10 joueurs par jour par ordre de matricule, retour au début en fin de liste, migration 0063 | — |

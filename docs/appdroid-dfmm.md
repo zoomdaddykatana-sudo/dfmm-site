@@ -129,6 +129,7 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 5 | 20/12/2026 | PR 277 | Copie de « Mon compte » (notifications comprises) et des discussions, effacée à « Se déconnecter » (section 10). Texte du chapitre 13 validé par Katana. Prochaine : session 6. |
 | 6 | 20/12/2026 | (cette PR) | Construction signée « APK DFMM (version signée) », données publiques embarquées, APK allégé (section 11). **En attente de Katana** : créer la clé et placer les deux secrets ([guide](../outils/cle-android.md)), puis lancer la construction. Prochaine : session 7. |
 | 7 | 20/12/2026 | PR 280 | Mise à jour sans réinstaller : l'application télécharge seulement les fichiers changés du site, les installe à la prochaine ouverture ou tout de suite avec « Mettre à jour l'application » (section 12). **Essai de Katana** à faire (section 12). Prochaine : session 8. |
+| 8 | 20/12/2026 | (cette PR) | Notifications par Firebase Cloud Messaging (migration 0064 exécutée, fonction `rappels` adaptée, module `@capacitor/push-notifications` 9.0.2), section 13. **En attente de Katana** : projet Firebase et deux secrets ([guide](../outils/firebase-notifications.md)), puis essai. Prochaine : session 8 bis. |
 
 ## 7. APK d'essai (session 2, 20/12/2026)
 
@@ -208,3 +209,11 @@ Réponses de Katana (session 1, 20/12/2026) :
 3. Toucher « Mettre à jour l'application » : l'application redémarre-t-elle en quelques secondes, toujours connectée, avec une date plus récente ?
 4. (Autre jour) Sans toucher le bouton : fermer complètement l'application, la rouvrir deux fois : la date a-t-elle changé ?
 
+## 13. Notifications (session 8, 20/12/2026)
+
+- **Principe** : l'application reçoit les mêmes notifications que le site (rappels de match, cases de « Réglage notifications », essai), mais par **Firebase Cloud Messaging** (FCM) au lieu du Web Push. Le jeton Firebase de l'appareil est rangé dans `abonnements_push` avec `type = 'fcm'` (migration 0064, **exécutée le 20/12/2026**) : mêmes choix (`sujets_telephone`), même limite de 5 appareils, jeton oublié si Google répond 404. Jeton renouvelé par Firebase : `renouveler_jeton_rappels` garde les choix.
+- **Envoi** (`supabase/functions/rappels`) : pour les téléphones de l'application, jeton d'accès Google signé avec le compte de service (secret Supabase **`FCM_COMPTE_SERVICE`**, JSON complet), puis API FCM v1 : titre et texte, page à ouvrir (`data.url`), canal `dfmm`, petite icône `ic_stat_dfmm` (maki blanc, `icons/badge-96.png`), couleur #E53935. Sans le secret, ces téléphones sont sautés sans compter d'échec.
+- **APK** : module `@capacitor/push-notifications` 9.0.2 ; `preparer.sh` écrit `android/app/google-services.json` depuis le secret GitHub **`FIREBASE_GOOGLE_SERVICES`** (vérifie le package `mg.dfmm.community`), ajoute l'icône, la couleur et le canal par défaut, et « DFMMFCM » à l'agent du navigateur. Sans le secret, l'APK est construit sans notifications.
+- **Site dans l'application** (`js/app.js`, `PUSH_APK`, `apkNotifs`) : « Recevoir les rappels » demande l'autorisation d'Android (Android 13 et plus), puis le jeton ; notification touchée = la page annoncée ; application ouverte = la notification s'affiche quand même. Un APK sans « DFMMFCM » (plus ancien) affiche « installez la nouvelle version » et le bouton « Télécharger l'application » : `version-minimale.txt` n'a **pas** été relevé (le reste du site marche dans l'ancien APK).
+- **À faire par Katana** : [guide](../outils/firebase-notifications.md) (projet Firebase, deux secrets, APK d'essai, essai de notification).
+- Essais : `supabase/tests/0064_notifications_application_test.sql` (11), `tests/rappels.test.js` (signature RS256, message FCM), `node tests/e2e/notifications-apk.e2e.js` (7 étapes, faux Capacitor).

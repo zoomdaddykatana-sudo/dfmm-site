@@ -2,6 +2,9 @@
 // Appelée chaque minute par la base (pg_cron + pg_net, fonction rappels_reveil) quand un rappel est à envoyer.
 // Elle prend les rappels (rappels_prendre), les chiffre pour chaque téléphone inscrit et les envoie au service de
 // notification du téléphone (Google, Apple, Mozilla), puis note le résultat (rappels_resultats).
+// Application Android (migration 0064, session 8 du projet APPDROID) : ses téléphones (type « fcm ») reçoivent le message par
+// Firebase Cloud Messaging, avec le compte de service Firebase rangé dans le secret Supabase FCM_COMPTE_SERVICE (placé par
+// Katana). Sans ce secret, ces téléphones sont simplement sautés (rien n'est compté comme échec).
 // Sécurité : « Verify JWT » DÉSACTIVÉ (la base n'envoie pas de jeton) ; la fonction n'accepte que l'appel qui porte
 // le mot de passe tiré au hasard par la migration (en-tête x-rappels-cle), rangé dans le schéma privé.
 // La clé des notifications (VAPID) est créée ici au premier appel et rangée dans le schéma privé : aucun secret à placer.
@@ -84,10 +87,37 @@ function contenu(message) {
 function dureeVie(message, maintenantMs) {
   return Math.max(0, Math.floor((new Date(message.expire).getTime() - maintenantMs) / 1000));
 }
-// Requête complète vers le service de notification d'un téléphone.
-async function preparerEnvoi(abonnement, message, cles, sujet, maintenantMs) {
+// Firebase (application Android) : jeton signé (JWT RS256) avec la clé du compte de service, échangé contre un jeton
+// d'accès de Google (1 h). compte = contenu du fichier JSON du compte de service.
+const GOOGLE_JETON = 'https://oauth2.googleapis.com/token';
+async function assertionGoogle(compte, maintenantS) {
+  const h = b64uEnc(ENC.encode(JSON.stringify({ alg: 'RS256', typ: 'JWT' })));
+  const c = b64uEnc(ENC.encode(JSON.stringify({ iss: compte.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging',
+    aud: GOOGLE_JETON, iat: maintenantS, exp: maintenantS + 3600 })));
+  const der = atob(String(compte.private_key).replace(/-----[^-]+-----/g, '').replace(/\s+/g, ''));
+  const k = await crypto.subtle.importKey('pkcs8', Uint8Array.from(der, x => x.charCodeAt(0)),
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', k, ENC.encode(h + '.' + c)));
+  return h + '.' + c + '.' + b64uEnc(sig);
+}
+// Message Firebase pour l'application : titre et texte affichés par Android, page à ouvrir au toucher (data.url),
+// canal « dfmm » créé par l'application, petite icône et couleur DFMM. Même contenu que pour le site.
+function messageFcm(jeton, message, ttl) {
+  const c = JSON.parse(contenu(message));
+  return { message: { token: jeton, notification: { title: c.titre, body: c.texte }, data: { url: c.url, tag: c.tag },
+    android: { priority: 'high', ttl: ttl + 's', collapse_key: c.tag,
+      notification: { channel_id: 'dfmm', tag: c.tag, icon: 'ic_stat_dfmm', color: '#E53935' } } } };
+}
+// Requête complète vers le service de notification d'un téléphone. fcm = {projet, acces} (application) ou null.
+async function preparerEnvoi(abonnement, message, cles, sujet, maintenantMs, fcm = null) {
   const ttl = dureeVie(message, maintenantMs);
   if (ttl <= 0) return null;
+  if (abonnement.type === 'fcm') {
+    if (!fcm) return null;
+    return { url: 'https://fcm.googleapis.com/v1/projects/' + encodeURIComponent(fcm.projet) + '/messages:send',
+      init: { method: 'POST', body: JSON.stringify(messageFcm(abonnement.endpoint, message, ttl)),
+        headers: { Authorization: 'Bearer ' + fcm.acces, 'Content-Type': 'application/json; charset=utf-8' } } };
+  }
   const jeton = await jetonVapid(abonnement.endpoint, sujet, cles.prive, Math.floor(maintenantMs / 1000));
   return { url: abonnement.endpoint, init: { method: 'POST', body: await chiffrer(contenu(message), abonnement.p256dh, abonnement.auth),
     headers: { Authorization: 'vapid t=' + jeton + ', k=' + cles.publique, 'Content-Encoding': 'aes128gcm',
@@ -123,10 +153,26 @@ Deno.serve(async (req) => {
   const { data: lotR, error: e3 } = await sb.rpc('rappels_prendre');
   if (e3) { console.error('rappels_prendre :', e3.message); return reponse({ erreur: 'rappels illisibles' }, 500); }
   const messages = lotR?.messages ?? [], abonnements = lotR?.abonnements ?? [];
+  // Application Android : jeton d'accès Firebase, seulement s'il y a des téléphones de l'application et un message.
+  let fcm: { projet: string; acces: string } | null = null;
+  const secretFcm = Deno.env.get('FCM_COMPTE_SERVICE') ?? '';
+  if (messages.length && secretFcm && abonnements.some((a: { type?: string }) => a.type === 'fcm')) {
+    try {
+      const compte = JSON.parse(secretFcm);
+      const r = await fetch(GOOGLE_JETON, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+          assertion: await assertionGoogle(compte, Math.floor(Date.now() / 1000)) }) });
+      const j = await r.json();
+      if (r.ok && j.access_token && compte.project_id) fcm = { projet: compte.project_id, acces: j.access_token };
+      else console.error('Firebase : jeton d\'accès refusé (' + r.status + ').');
+    } catch (e) { console.error('Firebase : compte de service illisible.', (e as Error).message); }
+  } else if (!secretFcm && abonnements.some((a: { type?: string }) => a.type === 'fcm')) {
+    console.log('Firebase : secret FCM_COMPTE_SERVICE absent, application sautée.');
+  }
   const taches: { id: number; cle: string; prep: Promise<{ url: string; init: RequestInit } | null> }[] = [];
   const maintenant = Date.now();
   for (const m of messages) for (const a of destinataires(m, abonnements)) {
-    taches.push({ id: a.id, cle: m.cle, prep: preparerEnvoi(a, m, cles, conf.sujet, maintenant) });
+    taches.push({ id: a.id, cle: m.cle, prep: preparerEnvoi(a, m, cles, conf.sujet, maintenant, fcm) });
   }
   const envois: { id: number; http: number | null }[] = [];
   const parCle: Record<string, number> = {};
