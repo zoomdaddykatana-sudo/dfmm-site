@@ -714,3 +714,11 @@ Retour de Katana après l'installation de l'APK d'essai : « on est déjà dans 
 - Correction : le jeton `?mdp=` est gardé dans l'onglet (`sessionStorage`, `dfmm-jeton-mdp`) et n'est utilisé qu'au clic sur « Enregistrer », avec le nouveau mot de passe déjà tapé deux fois (`changerMdp`). Un robot qui ouvre la page n'use plus le lien.
 - Le lien créé par l'administration (fonction `lien-reinitialisation`, envoyé par Messenger) prend la même forme `…/dfmm-site/?mdp=<jeton>` au lieu du lien Supabase direct, que l'aperçu de Messenger pouvait user.
 - Écran « lien plus valable » : bouton « Recevoir un nouveau lien » (ouvre « Mot de passe oublié ») et lien Messenger, au lieu d'un texte renvoyant « plus bas ».
+
+### Récupération du compte simplifiée (20/12/2026, demande de Katana)
+
+- Évaluation : 52 comptes, 5 e-mails « Mot de passe oublié » en 2 jours, Gmail permet 100 envois par jour (partagés avec le code de confirmation) : large marge. Les connexions mobiles de Madagascar partagent souvent une même adresse IP : 3 demandes par connexion pouvaient bloquer des joueurs.
+- Réglages changés par Claude Code : `mdp_oubli_par_jour` 1 → 3, `mdp_oubli_par_ip` 3 → 10, `mdp_oubli_total_jour` 20 → 30.
+- Joueur : un seul champ « Nouveau mot de passe » avec l'œil (au lieu de deux champs), curseur placé dedans, longueur tapée rappelée en cas d'erreur ; adresse retenue et mot de passe proposé au gestionnaire du téléphone après l'enregistrement ; fautes de frappe du domaine (gmial.com, gmail.co, yaho.fr…) proposées en un appui (`adresseProposee`) ; « Corriger l'adresse » après l'envoi ; limite de l'adresse atteinte = écran « Déjà demandé aujourd'hui » (ouvrir le dernier e-mail) au lieu d'un faux « envoyé » (la limite compte toute adresse tapée : rien ne dit si un compte existe).
+- Administration : bouton « Lien de nouveau mot de passe » dans la fiche d'un membre (adresse de l'inscription), message Messenger prêt à copier avec le lien et trois étapes, aussi dans Administration > Accès.
+- Proposé (A-FAIRE, P2) : code à 6 chiffres dans l'e-mail, à taper sans quitter l'application ; demande à Katana de recoller le script Gmail.

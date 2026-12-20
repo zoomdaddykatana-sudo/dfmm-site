@@ -961,6 +961,7 @@ async function majSession(session, hors = false) {
   UI.tabRendu = '';
   rendre();
 }
+const ICONE_OEIL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 function rendreCompte() {
   const z = $('#compte-zone');
   $('#compte-wrap').className = 'wrap';
@@ -970,7 +971,8 @@ function rendreCompte() {
   const lienPerime = !SESSION && (RETOUR_LIEN.erreur || RECUP);
   if ((SESSION && RECUP) || JETON_MDP) {
     if (tete) tete.hidden = true;
-    z.innerHTML = '<form id="f-mdp" class="panel" novalidate><h3>Choisir un nouveau mot de passe</h3>' + (JETON_MDP ? '<p class="small mute">Ton lien est bien arrivé. Tape ton nouveau mot de passe deux fois, puis appuie sur « Enregistrer ».</p>' : '') + '<label class="lab" for="n-mdp">Nouveau mot de passe (8 caractères au moins)</label><input type="password" id="n-mdp" autocomplete="new-password"><label class="lab" for="n-mdp2">Le même, une seconde fois</label><input type="password" id="n-mdp2" autocomplete="new-password"><div id="n-err" class="err" role="alert"></div><div class="row-btns"><button class="btn" type="submit">Enregistrer</button></div></form>';
+    z.innerHTML = '<form id="f-mdp" class="panel cx-form" novalidate><h3>Choisir un nouveau mot de passe</h3><p class="small mute">' + (JETON_MDP ? 'Ton lien est bien arrivé. ' : '') + 'Tape ton nouveau mot de passe (8 caractères au moins), puis appuie sur « Enregistrer ». L’œil permet de vérifier ce que tu as tapé.</p><label class="lab" for="n-mdp">Nouveau mot de passe</label><div class="cx-mdp"><input type="password" id="n-mdp" autocomplete="new-password" placeholder="8 caractères au moins"><button type="button" class="cx-oeil" data-act="voir-mdp" data-champ="n-mdp" aria-label="Afficher le mot de passe">' + ICONE_OEIL + '</button></div><div id="n-err" class="err" role="alert"></div><button class="btn btn-xl" type="submit">Enregistrer</button></form>';
+    setTimeout(() => { const i = $('#n-mdp'); if (i) i.focus(); }, 50);
     return;
   }
   if (SESSION) {
@@ -1011,20 +1013,55 @@ async function seConnecter(e) {
 }
 // Mot de passe oublié en libre-service (migration 0056, demande de Katana du 18/12/2026) : 1 demande par adresse et par 24 h.
 // Même réponse qu'un compte existe ou non : personne ne peut savoir quelles adresses sont inscrites.
-ACTIONS['mdp-oublie'] = () => {
-  modal('Mot de passe oublié', '<p>Tape l’adresse e-mail de ton compte : tu vas recevoir un lien pour choisir un nouveau mot de passe (usage unique, valable 1 heure).</p>'
-    + '<label class="lab" for="mo-email">E-mail</label><input type="email" id="mo-email" autocomplete="username" autocapitalize="none" spellcheck="false" value="' + esc(v('c-email') || lireLS(EMAIL_CLE) || '') + '">'
-    + '<p class="small mute"><b>Pensez à vérifier vos spams dans Gmail.</b> Une seule demande par jour. Pas d’e-mail ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + '.</p><div id="mo-err" class="err" role="alert"></div>', [
+// Fautes de frappe courantes dans le domaine de l'adresse (20/12/2026) : le site propose la correction en un appui.
+const DOMAINES_COURANTS = ['gmail.com', 'mail.com', 'ymail.com', 'yahoo.fr', 'yahoo.com', 'hotmail.com', 'hotmail.fr', 'outlook.com', 'outlook.fr', 'icloud.com', 'live.fr', 'live.com'];
+function distanceMots(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i].concat(Array(b.length).fill(0)));
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function adresseProposee(email) {
+  const m = /^([^\s@]+)@([^\s@]+)$/.exec(email || ''); if (!m) return '';
+  const dom = m[2].toLowerCase(); if (DOMAINES_COURANTS.includes(dom)) return '';
+  if (/^g?m?a?i?l\.?c?o?m?$/.test(dom) && dom.length < 6) return m[1] + '@gmail.com';
+  let mieux = '', dmin = 3;
+  DOMAINES_COURANTS.forEach(x => { const dd = distanceMots(dom, x); if (dd < dmin) { dmin = dd; mieux = x; } });
+  return mieux ? m[1] + '@' + mieux : '';
+}
+// Mot de passe oublié en libre-service (migration 0056, demande de Katana du 18/12/2026), simplifié le 20/12/2026 :
+// réglages mdp_oubli_par_jour (3 demandes par adresse en 24 h), correction proposée des fautes de frappe,
+// demande refusée par la limite annoncée clairement (le seul message qui ne dit pas si un compte existe).
+// Même réponse qu'un compte existe ou non : personne ne peut savoir quelles adresses sont inscrites.
+ACTIONS['mdp-oublie'] = (b, adresse) => {
+  modal('Mot de passe oublié', '<p>Tape l’adresse e-mail de ton compte (celle de ton inscription). Tu vas recevoir un e-mail avec un bouton pour choisir un nouveau mot de passe.</p>'
+    + '<label class="lab" for="mo-email">E-mail</label><input type="email" id="mo-email" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email" value="' + esc((typeof adresse === 'string' && adresse) || v('c-email') || lireLS(EMAIL_CLE) || '') + '">'
+    + '<div id="mo-prop"></div><div id="mo-err" class="err" role="alert"></div>'
+    + '<p class="small mute">Pas d’e-mail ? Regarde dans les spams, ou ' + lienPageDfmm('écris à l’administration sur Messenger') + '.</p>', [
     { label: 'Annuler', cls: 'ghost' },
     { label: 'Recevoir le lien', onClick: async el => {
-      const email = v('mo-email').toLowerCase(), err = $('#mo-err');
+      const email = v('mo-email').toLowerCase().replace(/\s+/g, ''), err = $('#mo-err'), prop = $('#mo-prop');
       err.textContent = '';
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Adresse e-mail invalide.'; return false; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Adresse e-mail incomplète : elle ressemble à prenom@gmail.com.'; return false; }
+      const autre = adresseProposee(email);
+      if (autre && prop.dataset.vu !== email) {
+        prop.dataset.vu = email;
+        prop.innerHTML = '<div class="note">Tu voulais dire <b>' + esc(autre) + '</b> ?<p class="row-btns"><button type="button" class="btn sm" id="mo-oui">Oui, corriger</button></p><p class="small mute">Sinon, appuie encore sur « Recevoir le lien ».</p></div>';
+        $('#mo-oui').addEventListener('click', () => { $('#mo-email').value = autre; prop.innerHTML = ''; prop.dataset.vu = ''; });
+        return false;
+      }
       el.disabled = true;
       const { data, error } = await SB.functions.invoke('mdp-oublie', { body: { email } });
       el.disabled = false;
       if (error || !data || !data.ok) { err.textContent = await erreurFonction(data, error, 'L’e-mail n’a pas pu partir. Réessaie plus tard, ou écris à l’administration sur Messenger.'); return false; }
-      modal('E-mail envoyé', '<p>Si un compte existe avec l’adresse <b>' + esc(email) + '</b>, un e-mail vient de partir avec le bouton « Choisir un nouveau mot de passe ».</p><p class="small mute"><b>Pensez à vérifier vos spams dans Gmail.</b> Une seule demande par jour : si rien n’arrive, ' + lienPageDfmm('écris à l’administration sur Messenger') + '.</p>', [{ label: 'Fermer' }]);
+      if (data.limite) {
+        modal('Déjà demandé aujourd’hui', '<p>Plusieurs liens ont déjà été demandés aujourd’hui pour <b>' + esc(email) + '</b>.</p><p>Ouvre <b>le dernier e-mail reçu</b> (regarde aussi dans les spams). Les liens plus anciens ne marchent plus.</p><p>Toujours bloqué ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + ' : elle t’enverra un lien tout de suite.</p>', [{ label: 'Fermer' }]);
+        return false;
+      }
+      modal('Regarde tes e-mails', '<p>Si <b>' + esc(email) + '</b> est l’adresse de ton compte, un e-mail arrive dans une minute avec le bouton rouge « Choisir un nouveau mot de passe ».</p><p class="small mute"><b>Rien reçu ? Regarde dans les spams.</b> Toujours rien après 5 minutes : l’adresse n’est peut-être pas celle de ton inscription. Tu peux la corriger ou ' + lienPageDfmm('écrire à l’administration sur Messenger') + '.</p>', [
+        { label: 'Corriger l’adresse', cls: 'ghost', onClick: () => { setTimeout(() => ACTIONS['mdp-oublie'](null, email), 0); return true; } },
+        { label: 'Fermer' }
+      ]);
       return false;
     } }
   ]);
@@ -1059,10 +1096,9 @@ ACTIONS['moi-mdp'] = () => {
 };
 async function changerMdp(e) {
   e.preventDefault();
-  const a = $('#n-mdp').value, b = $('#n-mdp2').value, err = $('#n-err');
+  const a = $('#n-mdp').value, err = $('#n-err');
   err.textContent = '';
-  if (a.length < 8) { err.textContent = 'Le mot de passe doit faire 8 caractères au moins.'; return; }
-  if (a !== b) { err.textContent = 'Les deux mots de passe ne sont pas identiques.'; return; }
+  if (a.length < 8) { err.textContent = 'Le mot de passe doit faire 8 caractères au moins (tu en as tapé ' + a.length + ').'; return; }
   const btn = e.submitter || $('#f-mdp button[type=submit]'); if (btn) btn.disabled = true;
   if (JETON_MDP) {
     // Le lien n'est utilisé qu'ici : il ouvre la connexion juste avant l'enregistrement du nouveau mot de passe.
@@ -1074,7 +1110,14 @@ async function changerMdp(e) {
   const { error } = await SB.auth.updateUser({ password: a });
   if (btn) btn.disabled = false;
   if (error) { err.textContent = 'Enregistrement impossible : ' + texteSysteme(error.message); return; }
-  RECUP = false; RETOUR_LIEN.erreur = ''; toast('Nouveau mot de passe enregistré.'); rendreCompte();
+  RECUP = false; RETOUR_LIEN.erreur = ''; toast('Nouveau mot de passe enregistré. Tu es connecté.');
+  // Le téléphone propose d'enregistrer le nouveau mot de passe (Chrome, Android, Edge).
+  const adr = SESSION && SESSION.user && SESSION.user.email;
+  if (adr) ecrireLS(EMAIL_CLE, seSouvenir() ? adr : null);
+  if (adr && seSouvenir() && window.PasswordCredential && navigator.credentials) {
+    try { await navigator.credentials.store(new window.PasswordCredential({ id: adr, password: a, name: adr })); } catch (x) { /* sans conséquence */ }
+  }
+  rendreCompte();
 }
 // Déconnecte cet appareil seulement (les autres appareils restent connectés) ; l'e-mail retenu reste proposé.
 async function seDeconnecter() { oublierBrouillonsDe(brQui()); persoEffacer(); await SB.auth.signOut({ scope: 'local' }); persoEffacer(); RECUP = false; toast('Vous êtes déconnecté.'); location.hash = '#accueil'; }
@@ -1173,27 +1216,44 @@ TAB.acces = {
       <label class="lab" for="l-email">E-mail du compte du joueur</label>
       <input type="email" id="l-email" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="l-aide">
       <button class="btn" type="button" data-act="lien-creer">Créer le lien</button>
-      <p class="small mute">Usage unique · Valable 1 heure par défaut</p>
+      <p class="small mute">Usage unique · Valable 1 heure · Aussi dans la fiche de chaque membre (bouton « Lien de nouveau mot de passe »)</p>
       <div id="l-sortie" aria-live="polite"></div>
     </section>
     <section class="panel" id="vs-panneau"><h3>Appels à volsever</h3><p class="mute small attente" role="status"><span>Chargement…</span></p></section>
   </div>`,
   body: () => ''
 };
+// Lien « Choisir un nouveau mot de passe » créé par l'administration (envoyé par Messenger).
+async function lienMdpPour(email) {
+  const { data, error } = await SB.functions.invoke('lien-reinitialisation', { body: { email } });
+  if (!error && data && data.lien) return { lien: data.lien };
+  let m = data && data.erreur;
+  if (!m && error && error.context && typeof error.context.json === 'function') { try { m = (await error.context.json()).erreur; } catch (e) { m = ''; } }
+  return { erreur: m || 'Création impossible. La fonction « lien-reinitialisation » est-elle installée dans Supabase ?' };
+}
+// Message Messenger prêt à copier (20/12/2026) : le joueur n'a qu'à appuyer sur le lien puis taper son nouveau mot de passe.
+const messageLienMdp = lien => 'Salut ! Voici ton lien pour choisir un nouveau mot de passe DFMM Community :\n\n' + lien
+  + '\n\n1. Appuie sur le lien.\n2. Tape ton nouveau mot de passe (8 caractères au moins).\n3. Appuie sur « Enregistrer » : tu es connecté.\n\n'
+  + 'Le lien sert une seule fois et reste valable 1 heure. Si un message « lien plus valable » s’affiche, réponds-moi ici.\n\nKatana — DFMM Community';
+function sortieLienMdp(lien) {
+  return '<label class="lab" for="l-lien">Message à envoyer au joueur sur Messenger</label><p class="small mute">Le lien ne sert qu’au moment où le joueur enregistre son nouveau mot de passe : l’aperçu de Messenger ne l’use plus.</p><textarea id="l-lien" class="msg-out" rows="9" readonly>' + esc(messageLienMdp(lien)) + '</textarea><div class="row-btns"><button class="btn" type="button" data-act="lien-copier">Copier le message</button></div>';
+}
 async function creerLien(b) {
-  const email = v('l-email'), out = $('#l-sortie');
+  const email = v('l-email').toLowerCase(), out = $('#l-sortie');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { out.innerHTML = '<p class="err">Adresse e-mail invalide.</p>'; return; }
   b.disabled = true; out.innerHTML = '<p class="mute">Création du lien…</p>';
-  const { data, error } = await SB.functions.invoke('lien-reinitialisation', { body: { email } });
+  const r = await lienMdpPour(email);
   b.disabled = false;
-  if (error || !data || !data.lien) {
-    let m = data && data.erreur;
-    if (!m && error && error.context && typeof error.context.json === 'function') { try { m = (await error.context.json()).erreur; } catch (e) { m = ''; } }
-    out.innerHTML = '<p class="err">' + esc(m || 'Création impossible. La fonction « lien-reinitialisation » est-elle installée dans Supabase ?') + '</p>';
-    return;
-  }
-  out.innerHTML = '<label class="lab" for="l-lien">Lien à envoyer au joueur</label><p class="small mute">Le lien ne sert qu’au moment où le joueur enregistre son nouveau mot de passe : l’aperçu de Messenger ne l’use plus.</p><textarea id="l-lien" class="msg-out" rows="4" readonly>' + esc(data.lien) + '</textarea><div class="row-btns"><button class="btn" type="button" data-act="lien-copier">Copier le lien</button></div>';
+  out.innerHTML = r.lien ? sortieLienMdp(r.lien) : '<p class="err">' + esc(r.erreur) + '</p>';
 }
+// Depuis la fiche d'un membre : lien créé en un appui avec l'adresse de son inscription.
+ACTIONS['fiche-lien-mdp'] = async b => {
+  b.disabled = true;
+  const r = await lienMdpPour(b.dataset.email || '');
+  b.disabled = false;
+  const z = $('#fi-lien-mdp'); if (!z) return;
+  z.innerHTML = r.lien ? sortieLienMdp(r.lien) : '<p class="err">' + esc(r.erreur) + ' Si le joueur s’est inscrit avec une autre adresse, utilisez Administration > Accès.</p>';
+};
 
 /* ---------------- Lot 2A : inscription, membres, sauvegarde ---------------- */
 const ADM = { nbInsc: 0, derniereSauvegarde: null, sauvegardeEnRetard: false };
@@ -1285,7 +1345,7 @@ function insVerifierPage(n) {
 ACTIONS['cl-ouvrir'] = b => { const k = b.dataset.k; UI.clOuvert[k] = !UI.clOuvert[k]; const s2 = b.closest('.cl-acc'); s2.classList.toggle('ouvert', UI.clOuvert[k]); b.setAttribute('aria-expanded', UI.clOuvert[k]); };
 ACTIONS['cl-top10'] = b => { const k = b.dataset.k; UI.clTop10[k] = !UI.clTop10[k]; const s2 = b.closest('.cl-acc'); s2.classList.toggle('top10', UI.clTop10[k]); b.textContent = UI.clTop10[k] ? 'Voir seulement le top 3' : 'Voir le top 10'; };
 ACTIONS['cl-archives'] = () => { const a = $('#cl-archives'); a.hidden = !a.hidden; if (!a.hidden) $('#cl-arch').focus(); };
-ACTIONS['voir-mdp'] = b => { const i = $('#c-mdp'); if (!i) return; i.type = i.type === 'password' ? 'text' : 'password'; b.setAttribute('aria-label', i.type === 'password' ? 'Afficher le mot de passe' : 'Cacher le mot de passe'); };
+ACTIONS['voir-mdp'] = b => { const i = $('#' + (b.dataset.champ || 'c-mdp')); if (!i) return; i.type = i.type === 'password' ? 'text' : 'password'; b.setAttribute('aria-label', i.type === 'password' ? 'Afficher le mot de passe' : 'Cacher le mot de passe'); };
 ACTIONS['ins-page'] = b => insAller(Number(b.dataset.p));
 ACTIONS['ins-suite'] = () => { const f = $('#f-inscription'), n = Number(f.dataset.page || 1), m = insVerifierPage(n); if (m) { $('#i-err').textContent = m; return; } insAller(n + 1); };
 ACTIONS['ins-retour'] = () => { const n = Number($('#f-inscription').dataset.page || 1); if (n > 1) insAller(n - 1); else location.hash = '#accueil'; };
@@ -1901,8 +1961,8 @@ async function deciderDemandeSB(b) {
 async function ouvrirFiche(id) {
   const { data: m, error } = await SB.from('membres').select('*, membres_prives(*), comptes_jeu(id, uid, pseudo, statut, ajoute_le, pseudos_historique(pseudo, debut, fin)), periodes(debut, fin), demandes(type, statut, cree_le, motif_decision)').eq('id', id).single();
   if (error) { toast('Lecture impossible : ' + error.message, true); return; }
-  const p = m.membres_prives || {}, cpts = m.comptes_jeu || [];
-  let h = '<div class="fi-profil"><section><h3>Informations du membre</h3><dl class="kv"><dt>Statut</dt><dd>' + badgeStatut(STATUTS_MB[m.statut]) + '</dd><dt>Nom réel</dt><dd>' + esc(p.nom_reel || '—') + '</dd><dt>E-mail</dt><dd>' + esc(p.email || '—') + '</dd><dt>Facebook</dt><dd>' + lienFb(p.facebook) + '</dd><dt>Approuvé le</dt><dd>' + (m.date_approbation ? fDc(L.versLocal(m.date_approbation)) : '—') + '</dd><dt>Dernier changement de compte</dt><dd>' + dateLoc(m.dernier_changement_compte) + '</dd><dt>Périodes actives</dt><dd>' + ((m.periodes || []).sort((a, b) => String(a.debut).localeCompare(String(b.debut))).map(x => 'du ' + dateLoc(x.debut) + (x.fin ? ' au ' + dateLoc(x.fin) : ' à aujourd’hui')).join('<br>') || '—') + '</dd></dl>';
+  const p = un(m.membres_prives) || {}, cpts = m.comptes_jeu || [];
+  let h = '<div class="fi-profil"><section><h3>Informations du membre</h3><dl class="kv"><dt>Statut</dt><dd>' + badgeStatut(STATUTS_MB[m.statut]) + '</dd><dt>Nom réel</dt><dd>' + esc(p.nom_reel || '—') + '</dd><dt>E-mail</dt><dd>' + esc(p.email || '—') + (p.email && m.statut !== 'en_attente' ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="fiche-lien-mdp" data-email="' + esc(p.email) + '">Lien de nouveau mot de passe</button></div><div id="fi-lien-mdp" aria-live="polite"></div>' : '') + '</dd><dt>Facebook</dt><dd>' + lienFb(p.facebook) + '</dd><dt>Approuvé le</dt><dd>' + (m.date_approbation ? fDc(L.versLocal(m.date_approbation)) : '—') + '</dd><dt>Dernier changement de compte</dt><dd>' + dateLoc(m.dernier_changement_compte) + '</dd><dt>Périodes actives</dt><dd>' + ((m.periodes || []).sort((a, b) => String(a.debut).localeCompare(String(b.debut))).map(x => 'du ' + dateLoc(x.debut) + (x.fin ? ' au ' + dateLoc(x.fin) : ' à aujourd’hui')).join('<br>') || '—') + '</dd></dl>';
   h += '</section><section><h3>Comptes de jeu</h3>' + (cpts.map(x =>
     '<dl class="kv fi-compte"><dt>Pseudo</dt><dd><b>' + esc(x.pseudo) + '</b></dd>'
     + '<dt>UID</dt><dd>' + esc(x.uid) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_CPT[x.statut] || x.statut) + '</dd>'

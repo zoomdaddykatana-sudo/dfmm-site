@@ -48,6 +48,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
+| Code à 6 chiffres dans l'e-mail « Mot de passe oublié » (en plus du bouton), à taper dans le site ou l'application sans changer d'appli : script Gmail à recoller par Katana (Deploy > Manage deployments > Edit > New version) | 1 | 2 | 2 | S | CC + K | À faire (proposé le 20/12/2026) | — |
 | Brancher les quatre totaux publics de l'accueil (bloc masqué en attendant) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
 | Priorité 5 de Codex : prochains matchs sur téléphone et accès direct aux tâches urgentes du tableau de bord | 2 | 2 | 4 | M | CX | À faire | `RELAIS.md` |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
@@ -86,6 +87,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 20/12/2026 | Récupération du compte simplifiée : un seul champ de mot de passe avec l'œil, faute de frappe dans l'adresse corrigée en un appui, « déjà demandé » annoncé, 3 demandes par adresse en 24 h (10 par connexion, 30 pour le site), lien et message Messenger en un appui depuis la fiche d'un membre | 296 |
 | 20/12/2026 | Lien « Choisir un nouveau mot de passe » : plus usé par le robot de Gmail ni par l'aperçu de Messenger (jeton utilisé seulement à « Enregistrer »), bouton « Recevoir un nouveau lien » sur l'écran « lien plus valable » | 295 |
 | 20/12/2026 | Application Android, session 13 : écran « Test de l'application » et kit du test pilote (sans migration) | — |
 | 20/12/2026 | Application Android, session 12 : annonce sur le site, éteinte en attendant Katana (migration 0067) | — |

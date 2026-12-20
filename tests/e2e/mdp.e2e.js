@@ -94,11 +94,25 @@ srv.listen(PORT, async () => {
       if (await p.inputValue('#mo-email') !== 'Joueur@Test.invalid') throw new Error('adresse non reprise');
       await cap(p, 'mdp-2-demande');
       await p.click('#modal-f button:last-child');
-      await p.waitForFunction(() => /E-mail envoyé/.test(document.querySelector('#modal-t').textContent));
+      await p.waitForFunction(() => /Regarde tes e-mails/.test(document.querySelector('#modal-t').textContent));
       const a = await p.evaluate(() => window.APPELS.filter(x => x[0] === 'fonction:mdp-oublie'));
       if (JSON.stringify(a) !== '[["fonction:mdp-oublie",{"email":"joueur@test.invalid"}]]') throw new Error(JSON.stringify(a));
-      if (!/Une seule demande par jour/.test(await p.textContent('#modal-b'))) throw new Error('quota non annoncé');
+      if (!/spams/.test(await p.textContent('#modal-b'))) throw new Error('spams non rappelés');
       await cap(p, 'mdp-3-envoye');
+      await p.click('#modal-f button:first-child');   // « Corriger l'adresse » : la demande revient avec l'adresse
+      await p.waitForFunction(() => document.querySelector('#mo-email') && document.querySelector('#mo-email').value === 'joueur@test.invalid');
+    });
+    await etape('Faute de frappe : correction proposée en un appui, puis envoi', async () => {
+      await p.fill('#mo-email', 'joueur@gmial.com');
+      await p.click('#modal-f button:last-child');
+      await p.waitForSelector('#mo-oui');
+      await cap(p, 'mdp-3a-faute');
+      await p.click('#mo-oui');
+      if (await p.inputValue('#mo-email') !== 'joueur@gmail.com') throw new Error('adresse non corrigée');
+      await p.evaluate(() => { window.FAUX_INVOKE = () => ({ data: { ok: true, limite: true }, error: null }); });
+      await p.click('#modal-f button:last-child');
+      await p.waitForFunction(() => /Déjà demandé/.test(document.querySelector('#modal-t').textContent));
+      if (!/dernier e-mail/.test(await p.textContent('#modal-b'))) throw new Error('consigne absente');
       await p.click('#modal-f button');
     });
     await etape('Mot de passe oublié : refus de la fonction affiché', async () => {
@@ -111,7 +125,7 @@ srv.listen(PORT, async () => {
     await etape('Lien périmé de l’e-mail : jeton utilisé seulement à l’enregistrement, puis message et bouton', async () => {
       await p.goto(URL0 + '?mdp=' + 'b'.repeat(56) + '#accueil'); await p.waitForSelector('#f-mdp');
       if (/mdp=/.test(await p.evaluate(() => location.href))) throw new Error('jeton resté dans l’adresse');
-      await p.fill('#n-mdp', 'nouveau-mdp-0'); await p.fill('#n-mdp2', 'nouveau-mdp-0');
+      await p.fill('#n-mdp', 'nouveau-mdp-0');
       await p.click('#f-mdp button[type=submit]');
       await p.waitForSelector('#f-connexion');
       if (!/plus valable/.test(await p.textContent('#compte-zone'))) throw new Error('pas de message');
@@ -129,7 +143,11 @@ srv.listen(PORT, async () => {
       await p.goto(URL0 + '?mdp=' + 'a'.repeat(56)); await p.waitForSelector('#f-mdp');
       if (/mdp=/.test(await p.evaluate(() => location.href))) throw new Error('jeton resté dans l’adresse');
       await cap(p, 'mdp-4-nouveau');
-      await p.fill('#n-mdp', 'nouveau-mdp-1'); await p.fill('#n-mdp2', 'nouveau-mdp-1');
+      await p.click('[data-champ="n-mdp"]');
+      if (await p.getAttribute('#n-mdp', 'type') !== 'text') throw new Error('œil inactif');
+      await p.fill('#n-mdp', 'court'); await p.click('#f-mdp button[type=submit]');
+      if (!/tu en as tapé 5/.test(await p.textContent('#n-err'))) throw new Error('longueur non expliquée');
+      await p.fill('#n-mdp', 'nouveau-mdp-1');
       await p.click('#f-mdp button[type=submit]');
       await p.waitForSelector('#mon-dossier');
       if (JSON.stringify(await p.evaluate(() => window.FAUX_MDP)) !== '["nouveau-mdp-1"]') throw new Error('non enregistré');

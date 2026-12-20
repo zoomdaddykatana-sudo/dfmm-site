@@ -71,8 +71,9 @@ Deno.serve(async (req) => {
       if (er) console.error('mdp-oublie : place non rendue', er.message);
     };
     if (el) { console.error('mdp-oublie : réservation', el.message); return reponse({ erreur: MESSAGES.echec[0] }, 500); }
-    // Déjà une demande pour cette adresse aujourd'hui : même réponse qu'un envoi (rien ne part).
-    if (place === 'limite') return reponse({ ok: true });
+    // Limite de l'adresse atteinte (20/12/2026) : le joueur est prévenu d'ouvrir le dernier e-mail reçu.
+    // La limite compte toute adresse tapée, inscrite ou non : cette réponse ne dit pas si un compte existe.
+    if (place === 'limite') return reponse({ ok: true, limite: true });
     if (place !== 'ok') { const [m, s] = MESSAGES[String(place)] || MESSAGES.echec; return reponse({ erreur: m }, s); }
 
     // Lien à usage unique (aucun e-mail n'est envoyé par Supabase). Adresse inconnue : rien ne part, même réponse.
