@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 20/12/2026, Claude Code, application Android session 6 : construction signée « APK DFMM (version signée) » (`apk.yml`, à la main, Releases, lien fixe), données publiques embarquées (`outils/donnees-embarquees.mjs`, `semerCopiesEmbarquees`), APK allégé, [fiche](appdroid-dfmm.md) section 11. <br>
+**À savoir pour Codex** — Aucun écran nouveau. Dans l'APK seulement, les fonds de cartes du briefing viennent de raw.githubusercontent.com (`BR_FONDS`, vide sur le site). La clé n'est jamais dans le dépôt. <br>
+**À faire** — Katana suit `outils/cle-android.md` (clé, deux secrets, première construction) ; ensuite session 7. <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 20/12/2026, Claude Code, application Android session 5 : copie de « Mon compte » (notifications comprises) et des discussions sur l'appareil du membre, effacée à « Se déconnecter », [fiche](appdroid-dfmm.md) section 10. <br>
 **À savoir pour Codex** — Aucun écran nouveau : la copie s'affiche dans les écrans existants avec le bandeau `#hors-ligne`. Clés `dfmm-perso|…` à ne jamais lire pour une autre personne. <br>
 **À faire** — Session 6 (clé définitive, APK signé dans les Releases). <br>

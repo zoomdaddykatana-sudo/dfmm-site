@@ -160,6 +160,27 @@ srv.listen(PORT, async () => {
     });
     await c2.close();
 
+    // Session 6 (20/12/2026) : premier lancement de l'application sans Internet, avec les données embarquées à sa construction.
+    const ev = base.agenda_evenements[3];
+    fs.writeFileSync(path.join(WWW, 'donnees-embarquees.json'), JSON.stringify({ t: Date.parse('2026-12-12T07:00:00Z'), parametres: base.parametres,
+      classements: { pubs: base.publications, saisons: base.saisons },
+      agenda: { pub: { admin: false, peut_participer: false, maintenant: '2026-12-13T07:00:00Z', evenements: [Object.assign({}, ev, { inscrits: 1, moi_inscrit: true, equipes: [] })] }, eq: null } }));
+    const c4 = await b.newContext(Object.assign({ userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile DFMMAndroid' }, TELEPHONE));
+    await c4.addInitScript(() => { localStorage.setItem('faux-hors-ligne', '1'); });
+    const p4 = await c4.newPage();
+    await p4.clock.setFixedTime(new Date('2026-12-13T07:00:00Z'));
+    await etape('Application, premier lancement sans Internet : données embarquées affichées avec le bandeau', async () => {
+      await aller(p4, '#classements');
+      vrai((await texte(p4, '#cl-meta')).includes('Classement provisoire n°1'), 'classements absents');
+      vrai((await texte(p4, '#hors-ligne')) === 'Hors connexion · informations du 12/12/2026 à 10 h 00', 'bandeau : ' + await texte(p4, '#hors-ligne'));
+      await aller(p4, '#agenda');
+      vrai((await texte(p4, '#ag-zone')).includes('Fête de fin d’année DFMM'), 'agenda absent');
+      const r = await p4.evaluate(() => JSON.parse(localStorage.getItem('dfmm-copie|agenda')).v.pub.evenements[0]);
+      vrai(r.adresse === null && r.moi_inscrit === false, 'adresse ou inscription gardée');
+      await cap(p4, 'hors-ligne-apk-premier-lancement');
+    });
+    await c4.close();
+
     // Session 5 (20/12/2026) : copie des données du membre (Mon compte, notifications, discussions).
     const c3 = await b.newContext(TELEPHONE);
     await c3.addInitScript(() => { if (location.protocol !== 'http:') return; localStorage.setItem('faux-membre', '1'); window.FAUX_ROLE = 'membre'; window.FAUX_MOI = 2; });

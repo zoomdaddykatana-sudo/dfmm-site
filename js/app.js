@@ -803,6 +803,17 @@ function copieLire(nom) {
   try { const o = JSON.parse(lireLS(COPIE_PREFIXE + nom) || 'null'); return o && o.t && o.v !== undefined ? o : null; } catch (e) { return null; }
 }
 function copieGarder(nom, v) { try { ecrireLS(COPIE_PREFIXE + nom, JSON.stringify({ t: Date.now(), v })); } catch (e) { /* trop gros ou stockage plein : sans conséquence */ } }
+// Premier lancement de l'application sans Internet (session 6, contrainte 10) : l'APK embarque les lectures publiques
+// faites à sa construction (outils/donnees-embarquees.mjs). Elles servent de copie seulement si l'appareil n'en a pas encore.
+async function semerCopiesEmbarquees() {
+  const noms = ['parametres', 'classements', 'agenda'].filter(n => !copieLire(n));
+  if (!noms.length) return;
+  try {
+    const d = await (await fetch('donnees-embarquees.json')).json();
+    const v = { parametres: d.parametres, classements: d.classements, agenda: d.agenda && { pub: agendaSansPerso(d.agenda.pub), eq: d.agenda.eq } };
+    noms.forEach(n => { if (d.t && v[n]) try { ecrireLS(COPIE_PREFIXE + n, JSON.stringify({ t: d.t, v: v[n] })); } catch (e) { /* stockage plein */ } });
+  } catch (e) { /* fichier absent (construction d'essai ancienne) : rien à semer */ }
+}
 function horsConnexion(nom, t) { const c = t ? { t } : copieLire(nom); HORS[nom] = c ? c.t : Date.now(); rendreHorsConnexion(); }
 function connexionRetrouvee(nom) { if (!(nom in HORS)) return; delete HORS[nom]; rendreHorsConnexion(); }
 function texteDateCopie(ms) {
@@ -4814,6 +4825,7 @@ async function demarrer() {
     const session = navigator.onLine === false
       ? Promise.race([SB.auth.getSession(), new Promise(ok => setTimeout(() => ok({ data: { session: null } }), 4000))])
       : SB.auth.getSession();
+    if (DANS_APK) await semerCopiesEmbarquees();
     const [{ data }] = await Promise.all([
       session,
       chargerParametres(),
@@ -6592,7 +6604,10 @@ const brCreditTFH = '<a class="br-credit" href="https://tacforcehub.com/" target
 const brCreditCarte = c => (c?.nom?.startsWith('TFH - ') || c?.fichier?.startsWith('tfh-')) ? brCreditTFH : '';
 // Références locales compatibles avec le champ fichier (.jpg) de la salle.
 const brFondLocal = f => Object.keys(TFH_CARTES).find(cle => f === 'tfh-' + cle + '-local.jpg');
-const brUrlCarte = f => brFondLocal(f) ? 'cartes/tacforcehub/' + brFondLocal(f) + '.webp' : SB.storage.from('briefing-cartes').getPublicUrl(f).data.publicUrl;
+// Fonds de cartes (10 Mo) laissés hors de l'APK pour le garder léger (session 6) : l'application les lit en ligne
+// sur GitHub (le briefing demande Internet de toute façon). Le site les sert toujours lui-même.
+const BR_FONDS = DANS_APK ? 'https://raw.githubusercontent.com/zoomdaddykatana-sudo/dfmm-site/main/' : '';
+const brUrlCarte = f => brFondLocal(f) ? BR_FONDS + 'cartes/tacforcehub/' + brFondLocal(f) + '.webp' : SB.storage.from('briefing-cartes').getPublicUrl(f).data.publicUrl;
 const brHote = () => !!(BR.s && BR.s.role === 'hote');
 const brPeutDessiner = () => !!(BR.s && BR.s.statut === 'ouverte' && (BR.s.role === 'hote' || (BR.s.role === 'parle' && BR.s.dessin_invites)));
 const brArr = x => Math.round(x * 10000) / 10000;

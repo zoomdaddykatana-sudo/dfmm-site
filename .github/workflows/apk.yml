@@ -1,0 +1,95 @@
+# Application Android DFMM, session 6 (20/12/2026) : APK signé avec la clé définitive, publié dans les Releases GitHub.
+# Se lance seulement à la main : GitHub > Actions > « APK DFMM (version signée) » > Run workflow (branche main).
+# Il faut d'abord les deux secrets placés par Katana (guide : outils/cle-android.md) :
+#   APK_CLE              : le fichier de la clé (dfmm-community.p12) écrit en base64
+#   APK_CLE_MOT_DE_PASSE : son mot de passe
+# La clé n'est jamais dans le dépôt. Perdue = tous les joueurs doivent désinstaller puis réinstaller.
+# Lien de téléchargement fixe (toujours la dernière version) :
+# https://github.com/zoomdaddykatana-sudo/dfmm-site/releases/latest/download/DFMM-Community.apk
+name: APK DFMM (version signée)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: apk-signe
+  cancel-in-progress: false
+jobs:
+  apk:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Vérifier les secrets de la clé
+        env:
+          APK_CLE: ${{ secrets.APK_CLE }}
+          APK_CLE_MOT_DE_PASSE: ${{ secrets.APK_CLE_MOT_DE_PASSE }}
+        run: |
+          if [ -z "$APK_CLE" ] || [ -z "$APK_CLE_MOT_DE_PASSE" ]; then
+            echo "::error::Secrets APK_CLE et APK_CLE_MOT_DE_PASSE absents : suivre le guide outils/cle-android.md."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Numéro de version
+        id: version
+        run: |
+          # Nombre de commits de main : il augmente toujours, comme Android l'exige.
+          n=$(git rev-list --count HEAD)
+          echo "code=$n" >> "$GITHUB_OUTPUT"
+          echo "nom=1.0.$n" >> "$GITHUB_OUTPUT"
+      - name: Préparer le projet Android
+        working-directory: app-android
+        env:
+          TERSER_VERSION: '5.44.1'
+          APK_VERSION_CODE: ${{ steps.version.outputs.code }}
+          APK_VERSION_NOM: ${{ steps.version.outputs.nom }}
+        run: |
+          npm ci --no-audit --no-fund
+          bash preparer.sh
+      - name: Construire l'APK
+        working-directory: app-android/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+      - name: Signer l'APK avec la clé définitive
+        working-directory: app-android
+        env:
+          APK_CLE: ${{ secrets.APK_CLE }}
+          APK_CLE_MOT_DE_PASSE: ${{ secrets.APK_CLE_MOT_DE_PASSE }}
+        run: |
+          OUTILS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          CLE="$RUNNER_TEMP/dfmm-community.p12"
+          printf '%s' "$APK_CLE" | tr -d ' \r\n' | base64 -d > "$CLE"
+          mkdir -p sortie
+          "$OUTILS/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk sortie/aligne.apk
+          "$OUTILS/apksigner" sign --ks "$CLE" --ks-type PKCS12 --ks-key-alias dfmm \
+            --ks-pass env:APK_CLE_MOT_DE_PASSE --key-pass env:APK_CLE_MOT_DE_PASSE \
+            --out sortie/DFMM-Community.apk sortie/aligne.apk
+          rm -f "$CLE" sortie/aligne.apk
+          # Empreinte publique de la clé : la même à chaque version (sinon Android refuse la mise à jour).
+          "$OUTILS/apksigner" verify --print-certs sortie/DFMM-Community.apk | grep -i 'SHA-256'
+          ls -lh sortie
+      - name: Publier dans les Releases GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NOM: ${{ steps.version.outputs.nom }}
+        run: |
+          TAG="android-$NOM"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --latest --target "$GITHUB_SHA" --title "Application Android DFMM Community $NOM" \
+              --notes "Application Android DFMM Community, version $NOM. Android 8 ou plus. Télécharger DFMM-Community.apk ci-dessous, dans Chrome."
+          fi
+          gh release upload "$TAG" app-android/sortie/DFMM-Community.apk --clobber
+          echo "Lien fixe : https://github.com/$GH_REPO/releases/latest/download/DFMM-Community.apk"

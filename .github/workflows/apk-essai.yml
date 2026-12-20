@@ -1,13 +1,14 @@
 # Application Android DFMM, session 2 (20/12/2026) : APK d'essai (site emballé avec Capacitor).
 # Se lance quand app-android/ ou ce fichier change, ou à la main : GitHub > Actions > « APK d'essai » > Run workflow.
 # Clé d'essai seulement (clé « debug » d'Android, gardée d'une construction à l'autre par le cache de GitHub) :
-# la clé définitive viendra en session 6. Si le cache est vidé, il faudra désinstaller l'essai avant de réinstaller.
+# la clé définitive sert au workflow « APK DFMM (version signée) » (apk.yml, session 6). Si le cache est vidé,
+# il faudra désinstaller l'essai avant de réinstaller. Essai et version signée ne s'installent pas l'un sur l'autre.
 # Sur main, l'APK est aussi mis en téléchargement direct (pré-version « apk-essai ») :
 # https://github.com/zoomdaddykatana-sudo/dfmm-site/releases/download/apk-essai/DFMM-Community-essai.apk
 name: APK d'essai
 on:
   push:
-    paths: ['app-android/**', '.github/workflows/apk-essai.yml']
+    paths: ['app-android/**', 'outils/donnees-embarquees.mjs', '.github/workflows/apk-essai.yml']
   workflow_dispatch:
 permissions:
   contents: read

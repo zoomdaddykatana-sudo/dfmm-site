@@ -127,6 +127,7 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 3 | 20/12/2026 | PR 275 | Copie locale des données publiques (réglages, classements, agenda) et bandeau « Hors connexion · informations du … » (section 8). Prochaine : session 4. |
 | 4 | 20/12/2026 | PR 276 | Relecture seule au retour d'Internet et message « Disponible quand vous serez connecté. » sur les envois (section 9). Prochaine : session 5. |
 | 5 | 20/12/2026 | PR 277 | Copie de « Mon compte » (notifications comprises) et des discussions, effacée à « Se déconnecter » (section 10). Texte du chapitre 13 validé par Katana. Prochaine : session 6. |
+| 6 | 20/12/2026 | (cette PR) | Construction signée « APK DFMM (version signée) », données publiques embarquées, APK allégé (section 11). **En attente de Katana** : créer la clé et placer les deux secrets ([guide](../outils/cle-android.md)), puis lancer la construction. Prochaine : session 7. |
 
 ## 7. APK d'essai (session 2, 20/12/2026)
 
@@ -180,3 +181,12 @@ Réponses de Katana (session 1, 20/12/2026) :
 - **Connexion expirée hors connexion** (jeton d'une heure, non renouvelable sans Internet) : la connexion gardée sur l'appareil sert à lire les copies seulement (`SESSION_HORS`), sans aucune requête ; au retour d'Internet, la vraie connexion est reprise (ou le formulaire de connexion s'affiche si elle n'est plus valable).
 - **Chapitre 13** : deux lignes ajoutées (« Ce qui est gardé » et « Combien de temps »), **validées mot pour mot par Katana le 20/12/2026**.
 - Essai : `node tests/e2e/hors-ligne.e2e.js` (17 étapes, dont 6 pour cette session).
+
+## 11. Clé et versions (session 6, 20/12/2026)
+
+- **Construction signée** : `.github/workflows/apk.yml`, lancée à la main seulement (GitHub > Actions > « APK DFMM (version signée) » > Run workflow, branche main). Signature par `apksigner` avec la clé définitive (secrets `APK_CLE` en base64 et `APK_CLE_MOT_DE_PASSE`, alias `dfmm`, format PKCS12), jamais dans le dépôt. L'empreinte SHA-256 du certificat s'affiche dans le journal de la construction.
+- **Versions** : `versionCode` = nombre de commits de main (augmente toujours), `versionName` = `1.0.<ce nombre>`. Chaque construction crée la Release `android-1.0.<n>`, marquée « dernière ». **Lien fixe** : https://github.com/zoomdaddykatana-sudo/dfmm-site/releases/latest/download/DFMM-Community.apk (la pré-version `apk-essai` n'est jamais « dernière »).
+- **Essai et version signée** : même identifiant `mg.dfmm.community`, signatures différentes → désinstaller l'un avant d'installer l'autre. L'APK d'essai reste pour les essais de Katana.
+- **Données publiques embarquées** (contrainte 10) : `outils/donnees-embarquees.mjs` lit, comme un visiteur (clé publishable), réglages, classements publiés, saison active, agenda public et matchs de l'équipe nationale, et écrit `donnees-embarquees.json` dans l'APK (environ 60 Ko). Au démarrage de l'application, `semerCopiesEmbarquees` (`js/app.js`) en fait la copie locale **seulement si l'appareil n'en a pas** (l'agenda passe par `agendaSansPerso`). Premier lancement sans Internet : pages remplies avec le bandeau « Hors connexion · informations du <date de construction> ». Construction refusée si Supabase ne répond pas.
+- **Taille** (contrainte 13) : fonds de cartes du briefing (`cartes/tacforcehub/*.webp`, 10 Mo) et images de partage Facebook laissés hors de l'APK ; l'application lit les fonds sur `raw.githubusercontent.com` (`BR_FONDS`, ajouté à la CSP de la copie embarquée seulement, le site garde la sienne) ; icône en une seule taille (512 px). Contenu du site embarqué : environ 3 Mo au lieu de 13. Taille finale de l'APK à relever à la première construction.
+- Essai : `node tests/e2e/hors-ligne.e2e.js` (18 étapes, dont le premier lancement de l'application sans Internet).
