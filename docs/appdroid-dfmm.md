@@ -134,7 +134,7 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 9 | 20/12/2026 | PR 283 | Lecture du téléphone : module natif `DfmmTelephone` et écran brut « Mon téléphone » (application seulement), section 15. Aucune migration. **Katana** : comparaison avec CPU-X sur 3 téléphones (section 15). Prochaine : session 10. |
 | 11 | 20/12/2026 | PR 286 | Note sur 100, catégorie et réglages conseillés dans « Mon téléphone » (migration 0066 exécutée), section 17. **Essai de Katana** (section 17). Prochaine : session 12. |
 | 10 | 20/12/2026 | PR 284 | Tables dans Administration > Téléphones (migration 0065 exécutée) : 309 puces avec codes Android, note et sources, exigences du jeu par version, 12 réglages conseillés, 47 sources (section 16). Prochaine : session 11. |
-| 12 | 20/12/2026 | (cette PR) | Annonce sur le site : encadré de l'accueil, page d'aide « Installer l'application » (`#appli`), bouton de téléchargement, « Android seulement » (migration 0067 exécutée), section 18. **Éteinte** tant que Katana n'a pas validé les textes et publié l'APK signé. Prochaine : session 13. |
+| 12 | 20/12/2026 | (cette PR) | Annonce sur le site : encadré de l'accueil, page d'aide « Installer l'application » (`#appli`), bouton de téléchargement, « Android seulement » (migration 0067 exécutée), section 18. Textes validés par Katana ; **éteinte** tant que l'APK signé n'est pas publié. Prochaine : session 13. |
 
 ## 7. APK d'essai (session 2, 20/12/2026)
 
@@ -311,8 +311,10 @@ Réponses de Katana (session 1, 20/12/2026) :
 - Pas de texte sur l'option Android « développeurs non vérifiés » (règle Google de 2027) : à ajouter à la page d'aide si Katana garde l'absence de compte développeur (section 4, choix 7).
 - Essais : node 154/154 ; écrans `annonce-apk` 7/7 (et 2/2 réglage à non, `ANNONCE_NON=1`), `community` 13/13, `recherche` 16/16, `hors-ligne` 18/18.
 
+**Textes de l'encadré et de la page d'aide validés mot pour mot par Katana le 20/12/2026.**
+
 **À faire par Katana, avant d'allumer** :
-1. Valider ou corriger les textes de l'encadré et de la page d'aide (tutoiement comme sur l'accueil).
+1. ~~Valider les textes~~ : fait le 20/12/2026.
 2. Créer la clé et lancer « APK DFMM (version signée) » ([guide](../outils/cle-android.md)) : sans cela, le lien par défaut ne mène à rien.
 3. Puis Administration > Paramètres > Site > « Application Android : afficher l'encadré… » à **oui**.
 
