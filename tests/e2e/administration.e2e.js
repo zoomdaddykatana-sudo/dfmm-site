@@ -17,7 +17,14 @@ PARAMS.inscriptions_ouvertes.valeur = true; PARAMS.version_test.valeur = false;
 const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], comptes_jeu: [], comptes_periodes: [], pseudos_historique: [],
   saisons: [{ id: 1, nom: 'Aurora', debut: '2026-11-10', fin: '2027-01-21', active: true, statut: 'en_cours' }], sanctions: [], dossiers: [], convocations: [], messages_litige: [], lots: [], actualites: [], messages: [],
   publications: [], matchs: [], matchs_exceptions: [], match_lignes: [], captures: [], registre: [], journal: [], demandes: [], notifications: [], volsever_appels: [], parametres_historique: [], membres_prives: [],
-  jours_match: [], salles: [], participations: [], evenements: [], contributions: [], cagnotte_compteur: [{ id: 1, dernier: 0 }], creneaux: [], disponibilites: [] };
+  jours_match: [], salles: [], participations: [], evenements: [], contributions: [], cagnotte_compteur: [{ id: 1, dernier: 0 }], creneaux: [], disponibilites: [],
+  // Outil « Mon téléphone » (migration 0065) : extrait de la base V1.
+  tel_sources: [{ id: 'DF-FB-2025', titre: 'Image officielle du lancement', url: 'https://www.facebook.com/share/p/1GxPYhvTmV/' }, { id: 'S02', titre: 'Wikipedia — List of MediaTek systems on chips', url: 'https://en.wikipedia.org/wiki/List_of_MediaTek_systems_on_chips' }],
+  tel_puces: [{ id: 'QC-SD450', fabricant: 'Qualcomm', nom: 'Snapdragon 450', codes: ['SDM450'], coeurs: '8xA53@1.8', gpu: 'Adreno 506', arm64: true, note_soc: 15, nature_note: 'estimation', sources: ['S01'] },
+    { id: 'MT-G85', fabricant: 'MediaTek', nom: 'Helio G85', annee: 2020, codes: ['MT6769V/CZ', 'MT6769Z'], coeurs: '2xA75@2.0+6xA55@1.8', gpu: 'Mali-G52 MC2', arm64: true, note_soc: 29, nature_note: 'estimation', sources: ['S02'] }],
+  tel_exigences: [{ id: 1, version_jeu: 'Lancement mondial mobile (avril 2025)', type: 'ram_physical', niveau: 'minimum', valeur: '3', unite: 'GB', classe: 'A', source: 'DF-FB-2025', statut: 'retenu', bloquant: false },
+    { id: 2, version_jeu: 'Lancement mondial mobile (avril 2025)', type: 'soc_reference', niveau: 'minimum', valeur: 'QC-SD450', unite: 'puce', classe: 'A', source: 'DF-FB-2025', statut: 'retenu', bloquant: false }],
+  tel_reglages: [{ id: 'P03', categorie: 'Jouable', profil: 'fluidite', qualite: 'Bas', frequence: 'Niveau moyen', autres: 'Ombres désactivées', justification: 'Au-dessus du minimum', confiance: 'C', verifie: false }] };
 for (let i = 1; i <= 8; i++) {
   base.membres.push({ id: i, matricule: i, nom_gamer: 'Faux ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' });
   base.comptes_jeu.push({ id: 10 + i, membre_id: i, uid: '99' + i, pseudo: (i === 1 ? 'PKL¬Un' : 'Joueur' + i), statut: 'actif' });
@@ -240,6 +247,33 @@ srv.listen(PORT, async () => {
       await cap(p, '10-demandes-' + nom);
       await c.close();
     }
+
+    await etape('Téléphones : exigences, réglages, recherche d’une puce et ajout d’un code', async () => {
+      const { c, p } = await fenetre(TELEPHONE, 0, '', false);
+      await p.goto(URL0 + '#admin-telephones');
+      await p.waitForSelector('#tel-ex .card-l', { timeout: 5000 });
+      const ex = (await p.textContent('#tel-ex')).replace(/\s+/g, ' ');
+      if (!/Mémoire vive \(RAM physique\) · Minimum : 3 Go/.test(ex) || !/Snapdragon 450 \(note 15\)/.test(ex) || !/Image officielle du lancement/.test(ex)) throw new Error(ex);
+      if (!/Jouable/i.test(await p.textContent('#tel-rg')) || !/À confirmer/.test(await p.textContent('#tel-rg'))) throw new Error('réglages');
+      await p.fill('#tel-rech', 'helio g 85');
+      await p.waitForSelector('#tel-pu .card-l');
+      if (!/Note 29 \/ 100/.test(await p.textContent('#tel-pu'))) throw new Error(await p.textContent('#tel-pu'));
+      await p.click('#tel-pu [data-act="tel-pu-modifier"]');
+      await p.fill('#tp-codes', 'MT6769V/CZ, MT6769Z, mt6768');
+      await p.fill('#tp-note', '31');
+      await p.click('#modal-f button:has-text("Enregistrer")');
+      if (!/source qui la justifie/.test(await p.textContent('#a-err'))) throw new Error('note changée sans source acceptée');
+      await p.fill('#tp-note', '29');
+      await p.click('#modal-f button:has-text("Enregistrer")');
+      await p.waitForSelector('#modal', { state: 'hidden' });
+      await p.fill('#tel-rech', 'mt6768');
+      await p.waitForFunction(() => /Helio G85/.test(document.querySelector('#tel-pu').textContent));
+      const jr = await p.evaluate(() => window.FAUSSE_BASE.journal.find(j => j.type === 'Téléphones'));
+      if (!jr || jr.objet !== 'Helio G85') throw new Error('journal : ' + JSON.stringify(jr));
+      if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('débordement');
+      await cap(p, '11-telephones');
+      await c.close();
+    });
 
     // ---------- Ordinateur : menu de gauche, tableau de bord avec « Cette semaine » ----------
     ({ c, p } = await fenetre(ORDINATEUR, 0, '', false));
