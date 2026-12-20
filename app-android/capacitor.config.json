@@ -1,0 +1,15 @@
+{
+  "appId": "mg.dfmm.community",
+  "appName": "DFMM Community",
+  "webDir": "www",
+  "appendUserAgent": "DFMMAndroid",
+  "backgroundColor": "#000000",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "zoomdaddykatana-sudo.github.io"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

@@ -33,7 +33,7 @@ jobs:
         run: |
           mkdir _site
           git archive HEAD -- . ':(exclude).*' ':(exclude)supabase' ':(exclude)tests' \
-            ':(exclude)docs' ':(exclude)outils' ':(exclude)*.md' | tar -x -C _site
+            ':(exclude)docs' ':(exclude)outils' ':(exclude)*.md' ':(exclude)app-android' | tar -x -C _site
         shell: bash
       - name: Compacter et vérifier les trois scripts
         env:
