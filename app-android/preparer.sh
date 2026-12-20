@@ -86,7 +86,6 @@ grep -q windowSplashScreenBackground "$RES/values/styles.xml"
 if [ -n "${FIREBASE_GOOGLE_SERVICES:-}" ]; then
   printf '%s' "$FIREBASE_GOOGLE_SERVICES" > android/app/google-services.json
   node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1]));if(!(j.client||[]).some(c=>c.client_info&&c.client_info.android_client_info&&c.client_info.android_client_info.package_name==="mg.dfmm.community")){console.error("google-services.json : application mg.dfmm.community absente.");process.exit(1)}' android/app/google-services.json
-  cp ../icons/badge-96.png "$RES/drawable/ic_stat_dfmm.png"
   cat > "$RES/values/dfmm_notifications.xml" <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
@@ -100,6 +99,32 @@ XML
 else
   echo "Firebase : secret FIREBASE_GOOGLE_SERVICES absent, APK construit sans notifications."
 fi
+
+# 5 bis. Bulles de discussion (session 8 bis) : code natif d'app-android/natif (toujours ajouté, pour que la construction
+#    le vérifie même sans Firebase). DfmmMessagingService remplace le service Firebase du module de Capacitor ;
+#    BulleActivity est la fenêtre d'une bulle (réglages exigés par Android : allowEmbedded, resizeableActivity, documentLaunchMode).
+cp ../icons/badge-96.png "$RES/drawable/ic_stat_dfmm.png"
+JAVA=android/app/src/main/java/mg/dfmm/community
+cp natif/*.java "$JAVA/"
+sed -i 's#implementation project(.:capacitor-android.)#&\n    implementation "com.google.firebase:firebase-messaging:25.0.1"#' "$GRADLE"
+grep -q 'firebase-messaging:25.0.1' "$GRADLE"
+node -e '
+const fs = require("fs"), f = process.argv[1];
+let m = fs.readFileSync(f, "utf8");
+m = m.replace("<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"",
+  "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" xmlns:tools=\"http://schemas.android.com/tools\"");
+const ajout = `        <service android:name="com.capacitorjs.plugins.pushnotifications.MessagingService" tools:node="remove" />
+        <service android:name=".DfmmMessagingService" android:exported="false">
+            <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
+        </service>
+        <activity android:name=".BulleActivity" android:exported="false" android:label="DFMM Community"
+            android:theme="@style/AppTheme.NoActionBar" android:allowEmbedded="true" android:resizeableActivity="true"
+            android:documentLaunchMode="always" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density" />
+    </application>`;
+m = m.replace("</application>", ajout);
+fs.writeFileSync(f, m);' "$MANIFESTE"
+grep -q 'xmlns:tools' "$MANIFESTE" && grep -q 'BulleActivity' "$MANIFESTE" && grep -q 'tools:node="remove"' "$MANIFESTE"
 
 # 6. Copie du site dans le projet Android.
 npx cap sync android

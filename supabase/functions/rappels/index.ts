@@ -102,8 +102,15 @@ async function assertionGoogle(compte, maintenantS) {
 }
 // Message Firebase pour l'application : titre et texte affichés par Android, page à ouvrir au toucher (data.url),
 // canal « dfmm » créé par l'application, petite icône et couleur DFMM. Même contenu que pour le site.
+// Session 8 bis (bulles de discussion) : un message de discussion part SANS bloc « notification » (données seules). C'est
+// l'application (DfmmMessagingService, app-android/natif) qui fabrique alors la notification de conversation et sa bulle.
+// Même texte que pour le site : jamais le contenu des messages.
+const TAGS_DISCUSSION = ['discussions', 'disc_general', 'disc_league'];
 function messageFcm(jeton, message, ttl) {
   const c = JSON.parse(contenu(message));
+  if (TAGS_DISCUSSION.includes(c.tag)) return { message: { token: jeton,
+    data: { type: 'discussion', titre: c.titre, texte: c.texte, url: c.url, tag: c.tag },
+    android: { priority: 'high', ttl: ttl + 's', collapse_key: c.tag } } };
   return { message: { token: jeton, notification: { title: c.titre, body: c.texte }, data: { url: c.url, tag: c.tag },
     android: { priority: 'high', ttl: ttl + 's', collapse_key: c.tag,
       notification: { channel_id: 'dfmm', tag: c.tag, icon: 'ic_stat_dfmm', color: '#E53935' } } } };

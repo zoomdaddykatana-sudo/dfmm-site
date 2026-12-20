@@ -129,7 +129,8 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 5 | 20/12/2026 | PR 277 | Copie de « Mon compte » (notifications comprises) et des discussions, effacée à « Se déconnecter » (section 10). Texte du chapitre 13 validé par Katana. Prochaine : session 6. |
 | 6 | 20/12/2026 | (cette PR) | Construction signée « APK DFMM (version signée) », données publiques embarquées, APK allégé (section 11). **En attente de Katana** : créer la clé et placer les deux secrets ([guide](../outils/cle-android.md)), puis lancer la construction. Prochaine : session 7. |
 | 7 | 20/12/2026 | PR 280 | Mise à jour sans réinstaller : l'application télécharge seulement les fichiers changés du site, les installe à la prochaine ouverture ou tout de suite avec « Mettre à jour l'application » (section 12). **Essai de Katana** à faire (section 12). Prochaine : session 8. |
-| 8 | 20/12/2026 | (cette PR) | Notifications par Firebase Cloud Messaging (migration 0064 exécutée, fonction `rappels` adaptée, module `@capacitor/push-notifications` 9.0.2), section 13. **En attente de Katana** : projet Firebase et deux secrets ([guide](../outils/firebase-notifications.md)), puis essai. Prochaine : session 8 bis. |
+| 8 | 20/12/2026 | PR 281 | Notifications par Firebase Cloud Messaging (migration 0064 exécutée, fonction `rappels` adaptée, module `@capacitor/push-notifications` 9.0.2), section 13. **En attente de Katana** : projet Firebase et deux secrets ([guide](../outils/firebase-notifications.md)), puis essai. Prochaine : session 8 bis. |
+| 8 bis | 20/12/2026 | PR 282 | Bulles de discussion : messages de discussion en données seules, notification de conversation et bulle fabriquées par l'application (`app-android/natif/`), fenêtre de la bulle = discussion du site en mode « bulle » (section 14). Aucune migration. **Essai de Katana** après Firebase (section 14). Prochaine : session 9. |
 
 ## 7. APK d'essai (session 2, 20/12/2026)
 
@@ -217,3 +218,22 @@ Réponses de Katana (session 1, 20/12/2026) :
 - **Site dans l'application** (`js/app.js`, `PUSH_APK`, `apkNotifs`) : « Recevoir les rappels » demande l'autorisation d'Android (Android 13 et plus), puis le jeton ; notification touchée = la page annoncée ; application ouverte = la notification s'affiche quand même. Un APK sans « DFMMFCM » (plus ancien) affiche « installez la nouvelle version » et le bouton « Télécharger l'application » : `version-minimale.txt` n'a **pas** été relevé (le reste du site marche dans l'ancien APK).
 - **À faire par Katana** : [guide](../outils/firebase-notifications.md) (projet Firebase, deux secrets, APK d'essai, essai de notification).
 - Essais : `supabase/tests/0064_notifications_application_test.sql` (11), `tests/rappels.test.js` (signature RS256, message FCM), `node tests/e2e/notifications-apk.e2e.js` (7 étapes, faux Capacitor).
+
+## 14. Bulles de discussion (session 8 bis, 20/12/2026)
+
+- **Principe** : les trois sujets de discussion des notifications (« Discussions réservées », « Général DFMM », « LEAGUE UV », migration 0057) partent de la fonction `rappels` **sans bloc « notification »** (données seules : `type = discussion`, titre, texte, page, sujet ; `TAGS_DISCUSSION`). L'application fabrique alors elle-même la notification. Les autres sujets ne changent pas. Texte inchangé : jamais le contenu des messages. Aucune migration, rien de plus gardé sur le téléphone (chapitre 13 inchangé).
+- **Code natif** (`app-android/natif/`, copié par `preparer.sh` dans `mg/dfmm/community`, toujours, même sans Firebase, pour que chaque construction le vérifie) :
+  - `DfmmMessagingService` remplace le service Firebase du module de Capacitor (`tools:node="remove"` dans le manifeste) ; tout message qui n'est pas une discussion lui est rendu tel quel. Pour une discussion : canal « Discussions » (`dfmm-discussions`, importance haute, bulles permises), raccourci de conversation `disc-<sujet>` (exigé par Android 11 pour une bulle), notification de conversation (maki DFMM, rouge #E53935) avec sa bulle. Toucher la notification ouvre la page comme avant (`google.message_id` et `url`, lus par le module de Capacitor).
+  - `BulleActivity` : fenêtre de la bulle, une seconde fenêtre Capacitor (même site, même connexion, mêmes copies) ouverte sur `dfmm-site/index.html?bulle=1#<page>`. Elle laisse le module des notifications à la fenêtre principale.
+- **Site** (`js/app.js`, `MODE_BULLE`, seulement dans l'APK) : classe `bulle` sur la page : ni en-tête, ni menu du bas, ni pied de page ; pas de recherche de mise à jour, pas d'inscription aux notifications dans la bulle. Dans le navigateur, `?bulle=1` est ignoré.
+- **Quand il n'y a pas de bulle** (Android 8 à 10, Android Go, mode jeu en plein écran, bulles refusées par le joueur) : Android montre la notification de conversation normale. Sur Android 11 et plus, la première fois, le joueur touche la petite icône de bulle de la notification (ou Paramètres > Applications > DFMM Community > Notifications > Bulles) ; ensuite les nouvelles notifications de cette discussion arrivent en bulle.
+- **Pas d'APK à relever** : aucun APK avec Firebase n'existait (secret pas encore placé), `version-minimale.txt` inchangé.
+- Essais : `tests/rappels.test.js` (message en données seules), `node tests/e2e/notifications-apk.e2e.js` (9 étapes, dont la fenêtre de la bulle). Compilation du code natif vérifiée par la construction « APK d'essai » de la PR (réussie, APK de 8,7 Mo).
+
+**Essai de Katana (10 min)**, après le guide Firebase (`outils/firebase-notifications.md`, étape 6), sur un téléphone Android 11 ou plus :
+1. Dans l'application : Mon compte > Notifications > Réglage notifications : cocher « Discussion Général DFMM » (notifications déjà activées).
+2. Fermer l'application. Depuis un autre compte (ou demander à un membre), écrire un message dans « Général DFMM ».
+3. Une notification « Général DFMM » arrive-t-elle (dans les 2 minutes) ? Toucher la petite icône de bulle en bas à droite de la notification : une bulle ronde avec le maki apparaît-elle ?
+4. Toucher la bulle : la discussion s'ouvre-t-elle en petite fenêtre, sans menu, connectée ? Peut-on écrire un message ?
+5. Ouvrir Delta Force pendant ce temps : la bulle reste-t-elle par-dessus le jeu (ou disparaît-elle en mode jeu) ?
+

@@ -29,7 +29,7 @@ Aujourd'hui (migration 0054), les groupes généraux (« Général DFMM », « L
 | 2 | Discussions générales à cocher | **Fait le 19/12/2026** (migration 0057). | — |
 | 3 | Messages privés | Conversations entre deux joueurs (migration), chapitre 13. | Décisions ci-dessous, validation des textes |
 | 4 | Finitions | « En train d'écrire… », réactions, notifications des messages privés. | — |
-| 5 | Bulles Android | Dans l'APK, après la session 8 de `docs/appdroid-dfmm.md` (session 8 bis). | Essai sur son téléphone |
+| 5 | Bulles Android | **Fait le 20/12/2026** (session 8 bis de `docs/appdroid-dfmm.md`, section 14) : bulles officielles d'Android 11 et plus, une par discussion notifiée ; contenu = la discussion du site en mode « bulle ». | Essai sur son téléphone (après Firebase) |
 
 ## Décisions à prendre par Katana
 

@@ -1,0 +1,136 @@
+package mg.dfmm.community;
+
+// Application Android DFMM, session 8 bis (20/12/2026) : bulles de discussion.
+// Remplace le service Firebase du module « PushNotifications » de Capacitor (app-android/preparer.sh) :
+// - message de discussion (données seules, type « discussion », envoyé par la fonction Supabase « rappels ») :
+//   notification de conversation fabriquée ici, avec sa bulle (Android 11 et plus, si le joueur l'autorise) ;
+// - tout autre message : traité comme avant par le module de Capacitor.
+// Sans bulle possible (Android 8 à 10, Android Go, mode jeu, bulles refusées) : Android affiche la notification normale.
+// Texte = celui du site, jamais le contenu des messages.
+
+import android.Manifest;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.os.Build;
+import android.util.Log;
+import androidx.annotation.NonNull;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
+import androidx.core.app.Person;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.LocusIdCompat;
+import androidx.core.content.pm.ShortcutInfoCompat;
+import androidx.core.content.pm.ShortcutManagerCompat;
+import androidx.core.graphics.drawable.IconCompat;
+import com.capacitorjs.plugins.pushnotifications.MessagingService;
+import com.google.firebase.messaging.RemoteMessage;
+import java.util.Collections;
+import java.util.Map;
+
+public class DfmmMessagingService extends MessagingService {
+
+    static final String CANAL = "dfmm-discussions";
+
+    @Override
+    public void onMessageReceived(@NonNull RemoteMessage message) {
+        Map<String, String> d = message.getData();
+        if (!"discussion".equals(d.get("type"))) {
+            super.onMessageReceived(message);
+            return;
+        }
+        try {
+            afficher(this, d);
+        } catch (Exception e) {
+            Log.e("DFMM", "Notification de discussion impossible", e);
+        }
+    }
+
+    // Titre de la conversation, d'après le sujet de la notification (migration 0057).
+    static String titre(String tag) {
+        switch (tag) {
+            case "disc_general": return "Général DFMM";
+            case "disc_league": return "LEAGUE UV";
+            default: return "Discussions réservées";
+        }
+    }
+
+    static String val(Map<String, String> d, String cle, String defaut) {
+        String v = d.get(cle);
+        return v == null || v.isEmpty() ? defaut : v;
+    }
+
+    static void afficher(Context ctx, Map<String, String> d) {
+        String tag = val(d, "tag", "discussions");
+        if (!tag.matches("[a-z_]+")) tag = "discussions";
+        String url = val(d, "url", "./#discussions");
+        String page = url.matches("\\./#[a-z0-9-]+") ? url.substring(3) : "discussions";
+        String titre = titre(tag);
+        String texte = val(d, "texte", "De nouveaux messages vous attendent.");
+        String raccourci = "disc-" + tag;
+
+        // Canal « Discussions » (bulles autorisées), à côté du canal « dfmm » des autres notifications.
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+            if (nm != null && nm.getNotificationChannel(CANAL) == null) {
+                NotificationChannel c = new NotificationChannel(CANAL, "Discussions", NotificationManager.IMPORTANCE_HIGH);
+                c.setDescription("Nouveaux messages des discussions, en bulle sur Android 11 et plus");
+                if (Build.VERSION.SDK_INT >= 29) c.setAllowBubbles(true);
+                nm.createNotificationChannel(c);
+            }
+        }
+
+        // Icône de la bulle : le maki DFMM (icône adaptative, 256 px pour rester léger).
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inScaled = false;
+        o.inSampleSize = 2;
+        Bitmap maki = BitmapFactory.decodeResource(ctx.getResources(), R.mipmap.ic_launcher_foreground, o);
+        IconCompat icone = maki != null ? IconCompat.createWithAdaptiveBitmap(maki) : IconCompat.createWithResource(ctx, R.mipmap.ic_launcher);
+        Person dfmm = new Person.Builder().setName("DFMM Community").setKey("dfmm").setIcon(icone).setImportant(true).build();
+        Person moi = new Person.Builder().setName("Vous").setKey("moi").build();
+
+        // Toucher la notification : l'application, sur la page annoncée (même chemin que les autres notifications :
+        // le module de Capacitor lit « google.message_id » et transmet « url » au site).
+        Intent ouvrir = new Intent(ctx, MainActivity.class).setAction(Intent.ACTION_VIEW)
+            .putExtra("google.message_id", raccourci).putExtra("url", url).putExtra("tag", tag)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent piOuvrir = PendingIntent.getActivity(ctx, (raccourci + ":ouvrir").hashCode(), ouvrir,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        // Raccourci de conversation (obligatoire pour les bulles depuis Android 11).
+        ShortcutInfoCompat sc = new ShortcutInfoCompat.Builder(ctx, raccourci)
+            .setShortLabel(titre).setLongLived(true).setIcon(icone).setPerson(dfmm)
+            .setCategories(Collections.singleton("android.shortcut.conversation"))
+            .setIntent(new Intent(ouvrir).setFlags(0)).build();
+        ShortcutManagerCompat.pushDynamicShortcut(ctx, sc);
+
+        // Bulle : petite fenêtre BulleActivity, qui ouvre la discussion du site en mode « bulle ».
+        Intent bulle = new Intent(ctx, BulleActivity.class).setAction(Intent.ACTION_VIEW)
+            .setData(Uri.parse("dfmm-bulle://" + page)).putExtra(BulleActivity.PAGE, page);
+        PendingIntent piBulle = PendingIntent.getActivity(ctx, (raccourci + ":bulle").hashCode(), bulle,
+            PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0));
+        NotificationCompat.BubbleMetadata meta = new NotificationCompat.BubbleMetadata.Builder(piBulle, icone)
+            .setDesiredHeight(640).build();
+
+        NotificationCompat.MessagingStyle style = new NotificationCompat.MessagingStyle(moi)
+            .setConversationTitle(titre).setGroupConversation(false)
+            .addMessage(texte, System.currentTimeMillis(), dfmm);
+        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CANAL)
+            .setSmallIcon(R.drawable.ic_stat_dfmm).setColor(0xFFE53935)
+            .setContentTitle(titre).setContentText(texte).setStyle(style)
+            .setShortcutId(raccourci).setLocusId(new LocusIdCompat(raccourci)).addPerson(dfmm)
+            .setCategory(NotificationCompat.CATEGORY_MESSAGE).setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true).setContentIntent(piOuvrir).setBubbleMetadata(meta);
+
+        // Android 13 et plus : rien sans l'autorisation des notifications (demandée par « Recevoir les rappels »).
+        if (Build.VERSION.SDK_INT >= 33
+            && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+        NotificationManagerCompat.from(ctx).notify(raccourci, 1, b.build());
+    }
+}

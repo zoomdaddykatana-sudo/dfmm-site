@@ -188,3 +188,18 @@ test('Firebase : message de l’application (page au toucher, canal dfmm, durée
   // Les téléphones de l'application reçoivent les mêmes messages que ceux du site.
   assert.deepEqual(A.destinataires(msg, [{ id: 7, user_id: 'u', type: 'fcm' }, { id: 8, user_id: 'u' }]).map(a => a.id), [7]);
 });
+
+test('Firebase : message de discussion en données seules (bulle fabriquée par l’application)', () => {
+  const msg = { cle: 'k', cible: 'tel:7', user_id: 'u', tag: 'disc_general', titre: 'DFMM Community',
+    texte: 'De nouveaux messages vous attendent dans la discussion Général DFMM.' };
+  const m = A.messageFcm('jeton', msg, 120).message;
+  assert.equal(m.notification, undefined);
+  assert.equal(m.android.notification, undefined);
+  assert.deepEqual(m.data, { type: 'discussion', titre: msg.titre, texte: msg.texte, url: './#discussions-general', tag: 'disc_general' });
+  assert.equal(m.android.priority, 'high');
+  assert.equal(m.android.ttl, '120s');
+  for (const [tag, page] of [['discussions', 'discussions'], ['disc_league', 'discussions-league']])
+    assert.equal(A.messageFcm('j', Object.assign({}, msg, { tag }), 60).message.data.url, './#' + page);
+  // Les autres sujets gardent la notification affichée par Android.
+  assert.ok(A.messageFcm('j', Object.assign({}, msg, { tag: 'agenda' }), 60).message.notification);
+});
