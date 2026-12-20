@@ -56,6 +56,9 @@ fi
 # 3. Micro de la salle de briefing : autorisations demandées au joueur par Android.
 MANIFESTE=android/app/src/main/AndroidManifest.xml
 sed -i 's#</manifest>#    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n</manifest>#' "$MANIFESTE"
+# Outil « Mon téléphone » : Delta Force Mobile déjà installé ? Android 11 et plus ne montre que les paquets déclarés ici
+# (liste JEUX de natif/TelephonePlugin.java ; pas de permission « toutes les applications »).
+sed -i 's#</manifest>#    <queries>\n        <package android:name="com.proxima.dfm" />\n        <package android:name="com.tencent.tmgp.dfm" />\n    </queries>\n</manifest>#' "$MANIFESTE"
 grep -q RECORD_AUDIO "$MANIFESTE"
 
 # 4. Icône DFMM (maki sur fond noir pur) à la place de celle de Capacitor.

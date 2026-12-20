@@ -36,6 +36,25 @@ import java.util.concurrent.TimeUnit;
 @CapacitorPlugin(name = "DfmmTelephone")
 public class TelephonePlugin extends Plugin {
 
+    // Delta Force Mobile déjà installé ? (demande de Katana du 20/12/2026) : version mondiale (Level Infinite) puis version
+    // chinoise. Android 11 et plus ne montre ces paquets que s'ils sont déclarés dans <queries> (app-android/preparer.sh).
+    // Aucune liste des autres applications n'est lue. « jeuInstalle » présent = détection faite par cette version de l'APK.
+    static final String[] JEUX = { "com.proxima.dfm", "com.tencent.tmgp.dfm" };
+
+    private void lireJeu(Context ctx, JSObject r) {
+        boolean trouve = false;
+        for (String p : JEUX) {
+            try {
+                android.content.pm.PackageInfo pi = ctx.getPackageManager().getPackageInfo(p, 0);
+                r.put("jeuPaquet", p);
+                r.put("jeuVersion", pi.versionName == null ? "" : pi.versionName);
+                trouve = true;
+                break;
+            } catch (PackageManager.NameNotFoundException e) { /* pas installé */ } catch (Exception e) { /* illisible */ }
+        }
+        r.put("jeuInstalle", trouve);
+    }
+
     @PluginMethod
     public void lire(PluginCall call) {
         JSObject r = new JSObject();
@@ -106,6 +125,7 @@ public class TelephonePlugin extends Plugin {
             for (Display.Mode m : d.getSupportedModes()) max = Math.max(max, m.getRefreshRate());
             r.put("ecranHzMax", Math.round(max));
         } catch (Exception e) { /* valeur laissée vide */ }
+        lireJeu(ctx, r);
         lireGpu(r);
         call.resolve(r);
     }
