@@ -49,7 +49,6 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
 | Brancher les quatre totaux publics de l'accueil (bloc masqué en attendant) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
-| Vérification automatique des pseudos chez volsever : 10 joueurs par jour, par ordre de matricule (DFMM-1, DFMM-2, DFMM-3…), puis retour à DFMM-1 à la fin de la liste | 2 | 2 | 4 | M | CC | À faire | Session suivante (demande du 20/12/2026) ; partage le quota volsever de 45 appels par jour |
 | Priorité 5 de Codex : prochains matchs sur téléphone et accès direct aux tâches urgentes du tableau de bord | 2 | 2 | 4 | M | CX | À faire | `RELAIS.md` |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
 | Guide PDF avant la prochaine saison | 2 | 2 | 4 | M | CC | À faire | Avant le 21/01/2027 |
@@ -85,6 +84,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 20/12/2026 | Vérification automatique des pseudos chez volsever : 10 joueurs par jour par ordre de matricule, retour au début en fin de liste, migration 0063 | — |
 | 20/12/2026 | Liste des joueurs dans Discussions (membres seulement, pseudos à copier, UID au choix du joueur), migration 0062 | — |
 | 20/12/2026 | Sondage des disponibilités : réponse libre à la question 2 (obstacles), migration 0061 | 266 |
 | 20/12/2026 | Sondage des disponibilités : question 3 (préavis) à choix multiple, avec réponse libre, migration 0060 | 265 |
