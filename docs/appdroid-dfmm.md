@@ -268,3 +268,14 @@ Réponses de Katana (session 1, 20/12/2026) :
 - **Code `MT6768`** : la base V1 le donne au seul Helio P65, alors que la session 9 citait `mt6768` = Helio G85 (de nombreux Helio G70 à G88 renvoient ce code dans `Build.HARDWARE`). Laissé tel quel : à confirmer avec les valeurs copiées par Katana (section 15), puis ajouter le code aux bonnes puces dans l'onglet (l'outil départagera).
 - **Pour la session 11** : l'outil part de `13_DFMM_DATABASE_OFFLINE.json` embarqué (Drive, archive V1) et **remplace** par les tables Supabase quand elles sont lisibles (exigences retenues, notes, codes, réglages), avec copie locale pour le hors-ligne. Mentionner « Données techniques en partie issues de Wikipedia (contributeurs de Wikipedia, CC BY-SA 4.0) » sur l'écran de l'outil.
 - Essais : SQL 0065 20/20 en local et dans le vrai projet ; node 140/140 ; écrans `administration` 19/19 (nouvelle étape « Téléphones »).
+
+### 16 bis. Relevés de Katana (20/12/2026)
+
+**Options graphiques du jeu** (captures de Katana, jeu en français, version de décembre 2026, menu Réglages > Graphismes et son > Graphismes). Elles remplacent les noms anglais rapportés par la base V1 (« Smooth », « HD », « Ultimate ») ; à reporter dans `tel_reglages` en session 11.
+- **Qualité** : Lisse, Standard, Exquis, HD, Ultime, Max.
+- **FPS** : Bas, Moyen, Haut, Ultra, Extrême, 90 FPS, 120 FPS, 144 FPS, 165 FPS, 185 FPS. Les niveaux trop élevés pour le téléphone sont grisés (sur le téléphone de l'essai, 120 FPS et plus étaient grisés, avec un écran jusqu'à 120 Hz) : l'outil ne doit jamais promettre un niveau.
+- **Style graphique** : Réaliste, Cinématique, Doux, Vif (apparence seulement).
+- **Autres** (oui / non) : Consommation d'énergie adaptative, Profondeur de champ, Rayonnement, Anti-aliasing, Reflet de l'eau (activé / désactivé), Éclairage volumétrique, Activer le Ray Tracing, Mode de confort oculaire. Certaines options sont grisées selon la qualité choisie ou le téléphone.
+- **Écran** (sans effet sur la fluidité) : Afficher les noms des joueurs, Marges d'écran, Style de roue ; Effets des coups (couleur).
+
+**Premier téléphone relevé** (valeurs de « Mon téléphone ») : téléphone vivo sous Android 15. Puce lue `MT6983Z/CZA`, code matériel `mt6983`, 1 × 3,05 + 3 × 2,85 + 4 × 1,8 GHz, Mali-G710 MC10, 11,15 Go de RAM (12 Go annoncés). Reconnu sans ambiguïté par `tel_puces` : **Dimensity 9000** (`MT-D9000`, note 71 ; le Dimensity 9000+ a un autre code et 3,2 GHz). Comparaison avec CPU-X et deux autres téléphones, dont un ancien : encore à faire.
