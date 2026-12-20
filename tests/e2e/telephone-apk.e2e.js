@@ -51,7 +51,8 @@ function fauxCapacitor(o) {
         hardware: 'qcom', carte: 'kona', plateforme: 'kona', chipname: '', cpuinfo: '', abis: ['arm64-v8a', 'armeabi-v7a'], coeurs: 8,
         frequences: [1804800, 1804800, 1804800, 1804800, 2419200, 2419200, 2419200, 2841600], ramTotale: 7999999000, ramDisponible: 3221225472, androidGo: false,
         glesVersion: '3.2', stockageTotal: 256e9, stockageLibre: o.libre || 41.5e9, vulkan: '1.1', ecranLargeur: 1080, ecranHauteur: 2400, ecranDpi: 440, ecranHz: 60, ecranHzMax: 120,
-        gpu: 'Adreno (TM) 650', gpuFabricant: 'Qualcomm', gpuVersion: 'OpenGL ES 3.2 V@0502.0' };
+        gpu: 'Adreno (TM) 650', gpuFabricant: 'Qualcomm', gpuVersion: 'OpenGL ES 3.2 V@0502.0',
+        ...(o.jeu ? { jeuInstalle: true, jeuPaquet: 'com.proxima.dfm', jeuVersion: '1.202.37108.5301' } : o.jeu === false ? { jeuInstalle: false } : {}) };
     },
     addListener: () => ({ remove: async () => {} })
   };
@@ -143,6 +144,29 @@ srv.listen(PORT, async () => {
       await tv.p.waitForFunction(async () => /Jeu déjà installé : oui/.test(await navigator.clipboard.readText()));
     });
     await tv.c.close();
+
+    const tj = await telephone(UA, { module: true, visiteur: true, libre: 4.3e9, jeu: true });
+    await etape('Jeu détecté automatiquement : ligne « installé », pas de case, stockage plein sans effet', async () => {
+      await tj.p.goto(URL0 + '#telephone'); await tj.p.waitForSelector('#tel-zone .tel-res');
+      const t = await tj.p.textContent('#tel-zone');
+      if (!(await tj.p.isVisible('#tel-jeu-detecte')) || await tj.p.locator('#tel-jeu').count()) throw new Error('affichage');
+      for (const x of ['Confortable', 'Delta Force Mobile est installé sur ce téléphone (version 1.202.37108.5301)', 'n’est pas demandée en plus', 'installé, version 1.202.37108.5301'])
+        if (!t.includes(x)) throw new Error('absent : ' + x);
+      if (t.includes('libérez de la place')) throw new Error('stockage encore exigé');
+      await cap(tj.p, 'telephone-5-jeu-detecte');
+      await tj.p.click('[data-act="tel-copier"]');
+      await tj.p.waitForFunction(async () => /Jeu déjà installé : oui \(détecté\)\n[\s\S]*Jeu · Delta Force Mobile : installé, version/.test(await navigator.clipboard.readText()));
+    });
+    await tj.c.close();
+    const tn = await telephone(UA, { module: true, visiteur: true, libre: 4.3e9, jeu: false });
+    await etape('Jeu non trouvé : « non trouvé » et la case reste proposée', async () => {
+      await tn.p.goto(URL0 + '#telephone'); await tn.p.waitForSelector('#tel-zone .tel-res');
+      if (!(await tn.p.isVisible('#tel-jeu'))) throw new Error('case absente');
+      if (!(await tn.p.textContent('#tel-zone')).includes('Incompatible')) throw new Error('catégorie');
+      await tn.p.click('#tel-zone details summary');
+      if (!(await tn.p.textContent('#tel-zone')).includes('non trouvé')) throw new Error('ligne Jeu');
+    });
+    await tn.c.close();
 
     const t2 = await telephone(UA, { module: true, echec: true });
     await etape('Lecture en échec : message et « Réessayer »', async () => {
