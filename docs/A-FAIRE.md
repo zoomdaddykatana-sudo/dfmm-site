@@ -66,7 +66,7 @@ Dernier classement : 19/12/2026, par Claude Code.
 | Logo du maki : accord écrit de son auteur s'il ne s'agit pas de Katana (avant tout dépôt de marque) | 1 | 2 | 2 | S | K | Attend Katana | [Fiche](PROPRIETE-DFMM.md) |
 | Déposer la marque « DFMM Community » et le logo à l'OMAPI (sans « Delta Force ») | 1 | 2 | 2 | M | K | Attend Katana | Frais à vérifier. [Fiche](PROPRIETE-DFMM.md) |
 | Association déclarée comme propriétaire juridique de DFMM Community | 1 | 2 | 2 | L | K | Attend Katana | [Fiche](PROPRIETE-DFMM.md) |
-| Search Console : confirmer les indexations et suivre les requêtes des guides | 2 | 1 | 2 | S | K | À faire | `SEO-DFMM.md` |
+| Search Console : confirmer les indexations et suivre les requêtes des guides (impressions comptées depuis le 18/12/2026, e-mail Google du 20/12) | 2 | 1 | 2 | S | K | En cours | `SEO-DFMM.md`, relevé J1 vers le 21/12/2026 |
 | Tester une page `e/<n°>.html` dans « Test des résultats enrichis » de Google | 2 | 1 | 2 | S | CC | À faire | Après le premier événement publié |
 | Application Android, sessions 2 à 14 | 1 | 2 | 2 | L | CC + CX | Bloqué (session 1) | [Fiche](appdroid-dfmm.md) |
 | Bulle de discussion comme Messenger | 1 | 2 | 2 | M | CC | Bloqué (application Android, session 8 bis) | [Fiche](bulle-discussion.md) |
