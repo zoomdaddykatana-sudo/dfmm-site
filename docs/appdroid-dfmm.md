@@ -125,7 +125,7 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 1 | 20/12/2026 | PR 270, 271 et suivante | Session terminée : sept choix tranchés (section 4), règle Google vérifiée, base DFMM HARDWARE DATABASE V1 retenue pour les notes des puces. Prochaine : session 2. |
 | 2 | 20/12/2026 | PR 273 | APK d'essai construit par GitHub Actions (« APK d'essai », environ 19 Mo). Prochaine étape : essai de Katana (section 7), puis session 3. |
 | 3 | 20/12/2026 | PR 275 | Copie locale des données publiques (réglages, classements, agenda) et bandeau « Hors connexion · informations du … » (section 8). Prochaine : session 4. |
-| 4 | 20/12/2026 | (cette PR) | Relecture seule au retour d'Internet et message « Disponible quand vous serez connecté. » sur les envois (section 9). Prochaine : session 5. |
+| 4 | 20/12/2026 | PR 276 | Relecture seule au retour d'Internet et message « Disponible quand vous serez connecté. » sur les envois (section 9). Prochaine : session 5. |
 
 ## 7. APK d'essai (session 2, 20/12/2026)
 
