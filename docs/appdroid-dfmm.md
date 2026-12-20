@@ -132,7 +132,7 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 8 | 20/12/2026 | PR 281 | Notifications par Firebase Cloud Messaging (migration 0064 exécutée, fonction `rappels` adaptée, module `@capacitor/push-notifications` 9.0.2), section 13. **En attente de Katana** : projet Firebase et deux secrets ([guide](../outils/firebase-notifications.md)), puis essai. Prochaine : session 8 bis. |
 | 8 bis | 20/12/2026 | PR 282 | Bulles de discussion : messages de discussion en données seules, notification de conversation et bulle fabriquées par l'application (`app-android/natif/`), fenêtre de la bulle = discussion du site en mode « bulle » (section 14). Aucune migration. **Essai de Katana** après Firebase (section 14). Prochaine : session 9. |
 | 9 | 20/12/2026 | PR 283 | Lecture du téléphone : module natif `DfmmTelephone` et écran brut « Mon téléphone » (application seulement), section 15. Aucune migration. **Katana** : comparaison avec CPU-X sur 3 téléphones (section 15). Prochaine : session 10. |
-| 10 | 20/12/2026 | (cette PR) | Tables dans Administration > Téléphones (migration 0065 exécutée) : 309 puces avec codes Android, note et sources, exigences du jeu par version, 12 réglages conseillés, 47 sources (section 16). Prochaine : session 11. |
+| 10 | 20/12/2026 | PR 284 | Tables dans Administration > Téléphones (migration 0065 exécutée) : 309 puces avec codes Android, note et sources, exigences du jeu par version, 12 réglages conseillés, 47 sources (section 16). Prochaine : session 11. |
 
 ## 7. APK d'essai (session 2, 20/12/2026)
 
