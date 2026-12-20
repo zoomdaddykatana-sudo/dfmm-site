@@ -2001,7 +2001,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux'];
+const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux'];
 TAB.sauvegarde = {
   shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
     + '<div id="sv-derniere" role="status"></div>'
@@ -6127,11 +6127,63 @@ function diMsg(x) {
     + '<div class="di-qui">' + imageProfil(x.photo_profil, 26) + '<div class="di-auteur"><strong>' + esc(x.moi ? 'Toi' : x.nom) + '</strong>' + (x.katana ? ' ' + eqTag('L’administration') : '')
     + '<time>' + esc(diHeure(x.le)) + '</time></div><div class="di-actions">'
     + (DI.fil.ecrire ? diBouton('repondre', 'Répondre', 'M10 5 3 12l7 7v-4q7 0 11 5-1-11-11-11z') : '')
+    + (DI.fil.ecrire ? diBouton('reagir', 'Réagir', 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 14q4 6 8 0M9 9h.1m5.9 0h.1', ' aria-expanded="false"') : '')
     + diBouton('copier', 'Copier', 'M9 9h12v12H9z M15 6V3H3v12h3')
     + (x.supprimer ? diBouton('supprimer', 'Supprimer', 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7', ' data-id="' + x.id + '"' + (x.moi ? '' : ' data-autre="1"')) : '') + '</div></div>'
     + (ref ? '<button type="button" class="di-citation" data-act="di-original" title="Voir le message d’origine" data-ref="' + ref + '">' + diCitation(ref) + '</button>' : '')
-    + '<p>' + esc(texte) + '</p></div>';
+    + '<p>' + esc(texte) + '</p>' + diReacs(x) + '</div>';
 }
+// Réactions (migration 0059, demande de Katana du 20/12/2026) : une par membre et par message,
+// en bas à droite du message avec leur nombre ; toucher la sienne l'enlève.
+const DI_REACS = [['rire', '🤣', 'Fou rire'], ['salut', '🫡', 'Salut'], ['colere', '😡', 'En colère'], ['feu', '🔥', 'Feu'],
+  ['biere', '🍻', 'Santé'], ['coeur', '♥️', 'Cœur'], ['merci', '🙏', 'Merci']];
+function diReacs(x) {
+  const r = (x.reactions || []).filter(y => y.n > 0);
+  if (!r.length) return '';
+  return '<div class="di-reacs">' + r.map(y => {
+    const d = DI_REACS.find(z => z[0] === y.c); if (!d) return '';
+    const titre = d[2] + ' : ' + y.n + (y.moi ? ' (dont toi)' : '');
+    return '<button type="button" class="di-reac' + (y.moi ? ' moi' : '') + '" data-act="di-reac" data-c="' + d[0] + '" title="' + titre + '" aria-label="' + titre + '"'
+      + (DI.fil.ecrire ? '' : ' disabled') + '><span>' + d[1] + '</span>' + y.n + '</button>';
+  }).join('') + '</div>';
+}
+function diMajReacs(x) {
+  const el = document.querySelector('#di-fil .di-msg[data-mid="' + x.id + '"]'); if (!el) return;
+  const ancien = el.querySelector(':scope > .di-reacs'), h = diReacs(x);
+  if (ancien) ancien.remove();
+  if (h) el.insertAdjacentHTML('beforeend', h);
+}
+function diFermerReacs() {
+  document.querySelectorAll('#di-fil .di-choix').forEach(e => e.remove());
+  document.querySelectorAll('#di-fil [data-act="di-reagir"][aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+}
+async function diReagir(id, code) {
+  const x = DI.fil && DI.fil.messages.find(m => m.id === id);
+  if (!x || DI.reagit) return;
+  DI.reagit = true;
+  const { data, error } = await SB.rpc('discussions_reagir', { p_id: id, p_code: code });
+  DI.reagit = false;
+  if (error) { toast(erreurRpc(error), true); return; }
+  x.reactions = data || [];
+  diMajReacs(x);
+}
+ACTIONS['di-reagir'] = b => {
+  const ouvert = b.getAttribute('aria-expanded') === 'true';
+  diFermerReacs();
+  if (ouvert || !DI.fil.ecrire) return;
+  const msg = b.closest('.di-msg');
+  const mienne = ((DI.fil.messages.find(m => m.id === Number(msg.dataset.mid)) || {}).reactions || []).find(y => y.moi);
+  b.setAttribute('aria-expanded', 'true');
+  msg.querySelector('.di-qui').insertAdjacentHTML('afterend', '<div class="di-choix" role="group" aria-label="Choisir une réaction">'
+    + DI_REACS.map(d => '<button type="button" data-act="di-choisir" data-c="' + d[0] + '" title="' + d[2] + '" aria-label="' + d[2] + '"'
+      + (mienne && mienne.c === d[0] ? ' class="moi" aria-pressed="true"' : '') + '>' + d[1] + '</button>').join('') + '</div>');
+};
+ACTIONS['di-choisir'] = b => {
+  const id = Number(b.closest('.di-msg').dataset.mid);
+  diFermerReacs();
+  diReagir(id, b.dataset.c);
+};
+ACTIONS['di-reac'] = b => { if (DI.fil.ecrire) diReagir(Number(b.closest('.di-msg').dataset.mid), b.dataset.c); };
 ACTIONS['di-original'] = b => {
   const original = $('#di-fil [data-mid="' + b.dataset.ref + '"]');
   if (!original) { toast('Message supprimé ou non chargé.', true); return; }
@@ -6236,6 +6288,14 @@ async function diRelire() {
   const accesModifie = DI.fil.ecrire !== data.ecrire || DI.fil.ferme !== data.ferme;
   DI.fil.ecrire = data.ecrire; DI.fil.ferme = data.ferme;
   if (accesModifie && UI.vue === 'discussions' && UI.diSous === cle) rendreDiscFil($('#di-zone'), cle);
+  // Réactions des messages déjà affichés (les 200 derniers) : mises à jour si elles ont changé.
+  if (data.reactions && data.reactions_depuis != null && !accesModifie) {
+    for (const x of DI.fil.messages) {
+      if (x.id < data.reactions_depuis || x.id > DI.dernier) continue;
+      const r = data.reactions[x.id] || [];
+      if (JSON.stringify(r) !== JSON.stringify(x.reactions || [])) { x.reactions = r; diMajReacs(x); }
+    }
+  }
   const nv = (data.messages || []).filter(x => x.id > DI.dernier);
   if (!nv.length) return;
   const f = $('#di-fil'); if (!f) return;

@@ -84,6 +84,7 @@ Dernier classement : 19/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 20/12/2026 | Réactions aux messages des discussions (🤣 🫡 😡 🔥 🍻 ♥️ 🙏), migration 0059 | à venir |
 | 19/12/2026 | Propriété du site : mention « © 2026 DFMM Community », page « Mentions légales », fichier `LICENSE` (tous droits réservés) | 261 |
 | 19/12/2026 | Mot de passe oublié : un envoi raté ne compte plus dans la limite (migration 0058) | — |
 | 19/12/2026 | Inscriptions à vérifier en dossiers repliés (détail au clic, « À traiter » puis « Précisions demandées ») | 260 |

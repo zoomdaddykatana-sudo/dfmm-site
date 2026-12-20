@@ -31,7 +31,13 @@
   const ouvertes = () => { const p = T('parametres').find(x => x.cle === 'discussions_ouvertes'); return !p || p.valeur !== false; };
   const ecrire = g => !g.ferme && (adm() || (role() === 'membre' && window.FAUX_SUSPENDU !== moi() && ouvertes()));
   const msgs = cle => T('discussions_messages').filter(x => x.cle === cle);
-  const vue = x => ({ id: x.id, texte: x.texte, le: x.le, nom: nom(x.membre_id), photo_profil: 'luna', matricule: null, katana: x.membre_id === 6, moi: x.membre_id === moi(), supprimer: adm() || x.membre_id === moi() });
+  const vue = x => ({ id: x.id, texte: x.texte, le: x.le, nom: nom(x.membre_id), photo_profil: 'luna', matricule: null, katana: x.membre_id === 6, moi: x.membre_id === moi(), supprimer: adm() || x.membre_id === moi(), reactions: reacs(x.id) });
+  // Réactions (migration 0059) : une par membre et par message, ordre fixe des sept.
+  const CODES = ['rire', 'salut', 'colere', 'feu', 'biere', 'coeur', 'merci'];
+  function reacs(id) {
+    const r = T('discussions_reactions').filter(y => y.message_id === id);
+    return CODES.map(c => { const l = r.filter(y => y.code === c); return l.length ? { c, n: l.length, moi: l.some(y => y.membre_id === moi()) } : null; }).filter(Boolean);
+  }
   const lus = () => (DB.discussions_lus = DB.discussions_lus || {});
   window.FAUX_RPC = Object.assign(window.FAUX_RPC || {}, {
     discussions_liste: () => {
@@ -49,7 +55,14 @@
       let plus = false;
       if (p.p_apres == null) { if (p.p_avant != null) m = m.filter(x => x.id < p.p_avant); plus = m.length > 50; m = m.slice(-50); }
       if (m.length) lus()[moi() + ':' + p.p_cle] = Math.max(lus()[moi() + ':' + p.p_cle] || 0, m[m.length - 1].id);
-      return Object.assign({}, g, { ecrire: ecrire(g), admin: adm(), messages: m.map(vue), plus_anciens: plus, maintenant: new Date().toISOString() });
+      const r = {}; let depuis = null;
+      if (p.p_apres != null) {
+        const avant = msgs(p.p_cle).filter(x => x.id <= p.p_apres).slice(-200);
+        depuis = avant.length ? avant[0].id : null;
+        avant.forEach(x => { const l = reacs(x.id); if (l.length) r[x.id] = l; });
+      }
+      return Object.assign({}, g, { ecrire: ecrire(g), admin: adm(), messages: m.map(vue), plus_anciens: plus, maintenant: new Date().toISOString(),
+        reactions: p.p_apres != null ? r : null, reactions_depuis: depuis });
     },
     discussions_ecrire: p => {
       const g = groupes().find(x => x.cle === p.p_cle); exiger(g, 'Discussion introuvable ou réservée.');
@@ -59,6 +72,16 @@
       const x = { id: ++seq, cle: p.p_cle, membre_id: moi(), texte: t, le: new Date().toISOString() };
       T('discussions_messages').push(x); lus()[moi() + ':' + p.p_cle] = x.id;
       return x.id;
+    },
+    discussions_reagir: p => {
+      const x = T('discussions_messages').find(m => m.id === Number(p.p_id)); exiger(x, 'Message introuvable (déjà supprimé ?).');
+      const g = groupes().find(y => y.cle === x.cle); exiger(g, 'Discussion introuvable ou réservée.');
+      exiger(ecrire(g), 'Vous ne pouvez pas réagir ici pour le moment (membre actif non suspendu, groupe ouvert).');
+      exiger(p.p_code == null || CODES.includes(p.p_code), 'Réaction inconnue.');
+      const avant = T('discussions_reactions').find(y => y.message_id === x.id && y.membre_id === moi());
+      DB.discussions_reactions = T('discussions_reactions').filter(y => y !== avant);
+      if (p.p_code != null && (!avant || avant.code !== p.p_code)) DB.discussions_reactions.push({ message_id: x.id, membre_id: moi(), code: p.p_code });
+      return reacs(x.id);
     },
     discussions_supprimer: p => {
       const x = T('discussions_messages').find(m => m.id === Number(p.p_id)); exiger(x, 'Message introuvable (déjà supprimé ?).');

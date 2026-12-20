@@ -659,3 +659,10 @@ Demande de Katana du 18/12/2026 : « option de remplacement de mdp par les utili
 - **Décision de Katana** : le propriétaire officiel du site, de ses contenus, du nom et du logo est « DFMM Community ».
 - **Fait** : mention « © 2026 DFMM Community — Tous droits réservés » en bas de l'accueil et des guides ; page `mentions-legales.html` (aussi dans `sitemap.xml` et le service worker) ; fichier `LICENSE` tous droits réservés, éléments tiers exclus.
 - **Analyse et suite** : [fiche](PROPRIETE-DFMM.md) (droit d'auteur automatique, code écrit par des IA, marque Delta Force de l'éditeur, nom de domaine, OMAPI, OMDA, association).
+
+## 20/12/2026 — Réactions aux messages des discussions (migration 0059)
+
+- **Demande de Katana** : sept réactions 🤣 🫡 😡 🔥 🍻 ♥️ 🙏 ; bouton (visage souriant) sur la ligne de « Répondre, Copier, Supprimer » ; réactions affichées à l'intérieur du message, en bas à droite, avec le nombre de membres pour chacune.
+- **Choix faits par Claude Code** (à changer si Katana le souhaite) : une seule réaction par membre et par message, comme Messenger (une autre la remplace, toucher la sienne l'enlève) ; seuls les nombres sont montrés, pas les noms ; réagir = mêmes droits qu'écrire (membre actif non suspendu, groupe ouvert) ; 30 réactions par minute au plus ; réaction supprimée avec son message ou la fiche de son auteur.
+- **Base** : table `discussions_reactions` (codes rire, salut, colere, feu, biere, coeur, merci ; emojis dans `js/app.js`, `DI_REACS`), fonction `discussions_reagir`, `discussions_lire` rend les réactions de chaque message et, à la relecture de 8 s, celles des 200 derniers messages (`reactions`, `reactions_depuis`). Table ajoutée à la sauvegarde. Migration exécutée le 20/12/2026, essai réel avec deux faux membres, nettoyage vérifié.
+- **Chapitre 13** : non modifié (textes validés mot pour mot par Katana) ; à compléter si Katana le veut (« réactions : gardées avec le message »).
