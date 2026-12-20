@@ -34,7 +34,10 @@
   Q.prototype.insert = function (o) { this.op = 'insert'; this.val = Array.isArray(o) ? o : [o]; return this; };
   Q.prototype.update = function (o) { this.op = 'update'; this.val = o; return this; };
   Q.prototype.upsert = function (o, opt) { this.op = 'upsert'; this.val = Array.isArray(o) ? o : [o]; this.cles = ((opt && opt.onConflict) || 'id').split(','); return this; };
-  Q.prototype.then = function (res, rej) { return Promise.resolve(this.exec()).then(res, rej); };
+  // « faux-hors-ligne » (session 3 de l'application Android) : comme sans Internet, chaque lecture répond par une erreur.
+  const horsLigne = () => !!localStorage.getItem('faux-hors-ligne');
+  const PANNE = { data: null, error: { message: 'TypeError: Failed to fetch' } };
+  Q.prototype.then = function (res, rej) { return Promise.resolve(horsLigne() ? PANNE : this.exec()).then(res, rej); };
   Q.prototype.exec = function () {
     const T = DB[this.t] = DB[this.t] || [];
     if (this.op === 'insert') {
@@ -288,7 +291,7 @@
       signOut: async () => ({})
     },
     from: t => new Q(t),
-    rpc: async (n, p) => { window.APPELS = (window.APPELS || []).concat([[n, p]]); const f = (window.FAUX_RPC && window.FAUX_RPC[n]) || RPC[n]; try { return { data: f ? f(p || {}) : null, error: null }; } catch (e) { return { data: null, error: { message: e.message } }; } },
+    rpc: async (n, p) => { if (horsLigne()) return PANNE; window.APPELS = (window.APPELS || []).concat([[n, p]]); const f = (window.FAUX_RPC && window.FAUX_RPC[n]) || RPC[n]; try { return { data: f ? f(p || {}) : null, error: null }; } catch (e) { return { data: null, error: { message: e.message } }; } },
     // Fichiers envoyés ou supprimés notés dans window.FAUX_FICHIERS (dossier, nom, action) ; aucune image gardée.
     storage: { from: d => ({
       remove: async noms => { (window.FAUX_FICHIERS = window.FAUX_FICHIERS || []).push(...noms.map(n => ({ dossier: d, nom: n, action: 'supprime' }))); return { data: noms.map(n => ({ name: n })), error: null }; },

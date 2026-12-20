@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 20/12/2026, Claude Code, application Android session 3 : copie locale des données publiques (réglages, classements, agenda sans rien de personnel) et bandeau « Hors connexion · informations du … », [fiche](appdroid-dfmm.md) section 8. <br>
+**À savoir pour Codex** — Bandeau `#hors-ligne` (`.banner.hors` dans `index.html`) : style libre, garder l'identifiant et le texte. Essai `tests/e2e/hors-ligne.e2e.js`. <br>
+**À faire** — Session 4 (retour d'Internet : mise à jour seule, message sur les envois). <br>
+**Questions pour Katana** — Aucune.
+
 **Fait** — 20/12/2026, Claude Code, application Android session 2 : APK d'essai (Capacitor, GitHub Actions « APK d'essai »), [fiche](appdroid-dfmm.md) section 7. <br>
 **À savoir pour Codex** — Aucun écran touché ; `DANS_APK` dans `js/app.js` repère l'application ; dossier `app-android/` exclu du site publié. <br>
 **À faire** — Essai de Katana (liste de la section 7), puis session 3 (données publiques hors ligne). <br>
@@ -490,6 +495,7 @@ Modèle d'entrée :
 **À savoir pour Claude Code** — Android choisit la taille et peut utiliser le raccourci adaptatif au lancement.<br>
 **À faire** — Vérifier sur Android après fusion, puis traiter le bouton de mise à jour dans une autre session.<br>
 **Questions pour Katana** — Aucune.
+
 
 ## 2026-12-15 — Claude Code — Bouton « Mettre à jour l’application »
 
