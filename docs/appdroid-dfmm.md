@@ -128,6 +128,7 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 4 | 20/12/2026 | PR 276 | Relecture seule au retour d'Internet et message « Disponible quand vous serez connecté. » sur les envois (section 9). Prochaine : session 5. |
 | 5 | 20/12/2026 | PR 277 | Copie de « Mon compte » (notifications comprises) et des discussions, effacée à « Se déconnecter » (section 10). Texte du chapitre 13 validé par Katana. Prochaine : session 6. |
 | 6 | 20/12/2026 | (cette PR) | Construction signée « APK DFMM (version signée) », données publiques embarquées, APK allégé (section 11). **En attente de Katana** : créer la clé et placer les deux secrets ([guide](../outils/cle-android.md)), puis lancer la construction. Prochaine : session 7. |
+| 7 | 20/12/2026 | (cette PR) | Mise à jour sans réinstaller : l'application télécharge seulement les fichiers changés du site, les installe à la prochaine ouverture ou tout de suite avec « Mettre à jour l'application » (section 12). **Essai de Katana** à faire (section 12). Prochaine : session 8. |
 
 ## 7. APK d'essai (session 2, 20/12/2026)
 
@@ -139,7 +140,7 @@ Réponses de Katana (session 1, 20/12/2026) :
 - **Android 8 au minimum** (exigence de Capacitor 9), alors que le jeu accepte Android 7.1 : un téléphone sous Android 7 garde le site.
 - **Clé d'essai** (clé « debug » d'Android, gardée par le cache de GitHub) : ne pas diffuser l'APK aux joueurs. Si GitHub vide le cache (7 jours sans construction), désinstaller l'essai avant d'installer le suivant.
 - **Taille** : environ 19 Mo, surtout à cause des fonds de cartes du briefing (`cartes/`, 10 Mo). À réduire en session 6 (objectif 5 à 10 Mo, contrainte 13).
-- Le bouton « Mettre à jour l'application » ne sert à rien dans l'APK pour le moment (session 7) : pour une nouvelle version du site, réinstaller l'APK reconstruit.
+- Le bouton « Mettre à jour l'application » ne servait à rien dans l'APK avant la session 7 : depuis, voir section 12.
 
 **Téléchargement** (après la fusion sur main) : https://github.com/zoomdaddykatana-sudo/dfmm-site/releases/download/apk-essai/DFMM-Community-essai.apk . Reconstruire : GitHub > Actions > « APK d'essai » > Run workflow (branche main).
 
@@ -190,3 +191,20 @@ Réponses de Katana (session 1, 20/12/2026) :
 - **Données publiques embarquées** (contrainte 10) : `outils/donnees-embarquees.mjs` lit, comme un visiteur (clé publishable), réglages, classements publiés, saison active, agenda public et matchs de l'équipe nationale, et écrit `donnees-embarquees.json` dans l'APK (environ 60 Ko). Au démarrage de l'application, `semerCopiesEmbarquees` (`js/app.js`) en fait la copie locale **seulement si l'appareil n'en a pas** (l'agenda passe par `agendaSansPerso`). Premier lancement sans Internet : pages remplies avec le bandeau « Hors connexion · informations du <date de construction> ». Construction refusée si Supabase ne répond pas.
 - **Taille** (contrainte 13) : fonds de cartes du briefing (`cartes/tacforcehub/*.webp`, 10 Mo) et images de partage Facebook laissés hors de l'APK ; l'application lit les fonds sur `raw.githubusercontent.com` (`BR_FONDS`, ajouté à la CSP de la copie embarquée seulement, le site garde la sienne) ; icône en une seule taille (512 px). Contenu du site embarqué : environ 3 Mo au lieu de 13. APK d’essai de cette session : **7,0 Mo** (au lieu de 19 Mo).
 - Essai : `node tests/e2e/hors-ligne.e2e.js` (18 étapes, dont le premier lancement de l'application sans Internet).
+
+## 12. Mise à jour sans réinstaller (session 7, 20/12/2026)
+
+- **Principe** : l'APK garde sa copie du site, mais peut en utiliser une plus récente rangée sur le téléphone. À chaque publication du site, GitHub écrit `version-appli.json` (liste des fichiers utiles à l'application avec leur empreinte SHA-256 ; la « version » est l'empreinte de cette liste) et une copie de chaque fichier sous `appli/<empreinte>.txt` ou `.bin` (`outils/version-appli.mjs`, lancé par `publier-site.yml` avec `--copies`, et par `preparer.sh` pour la copie de l'APK). Les pages `e/<n°>.html`, les fonds de cartes et les images de partage n'en font pas partie : une nouvelle page d'événement ne déclenche pas de mise à jour.
+- **Dans l'application** (`js/app.js`, `apkDemarrage`, `preparerMajApk`, `mettreAJourApk`) : à l'ouverture, au retour sur l'application et toutes les 30 min, elle lit `version-appli.json` en ligne (par Android, module `CapacitorHttp`, car l'adresse du site est servie par le téléphone). Si la version a changé, elle prépare en arrière-plan un dossier complet (`maj-a` ou `maj-b`, en alternance, module `@capacitor/filesystem` 9.0.0) : fichiers inchangés recopiés depuis l'application (rien de téléchargé), fichiers changés téléchargés puis vérifiés par leur empreinte (mise à jour abandonnée si un fichier est abîmé). `index.html` reçoit la même retouche de CSP que dans `preparer.sh`. Puis l'avis « Nouvelle version disponible » apparaît dans Mon compte.
+- **Installation** : à la **prochaine ouverture** de l'application (le module « WebView » de Capacitor sert alors le nouveau dossier et le garde pour les ouvertures suivantes ; l'ancien dossier est effacé), ou **tout de suite** avec « Mettre à jour l'application » (redémarrage de quelques secondes). Connexion, copies hors ligne et réglages ne sont pas touchés (même adresse). « L'application est déjà à jour. » si rien n'a changé. Sans Internet : « Disponible quand vous serez connecté. ».
+- **Données mobiles** : seulement les fichiers changés (le plus souvent `js/app.js`, compressé par GitHub) ; aucune image retéléchargée si elle n'a pas changé.
+- **Nouvel APK installé** : Android reprend toujours la copie du nouvel APK (règle de Capacitor : `versionCode` différent), puis la mise à jour reprend normalement.
+- **APK trop ancien** : quand une version du site a besoin d'un nouveau module natif (par exemple les notifications, session 8), mettre dans `app-android/version-minimale.txt` le `versionCode` du premier APK qui le contient. Un APK plus ancien ne télécharge pas cette version et affiche « Nouvelle application à installer » avec le bouton « Télécharger » (lien fixe des Releases). Le numéro de l'APK est lu dans l'agent du navigateur (`DFMMAndroid/<versionCode>`, ajouté par `preparer.sh`) ; l'APK d'essai n'a pas de numéro et n'est jamais bloqué.
+- Essai : `node tests/e2e/mise-a-jour-apk.e2e.js` (7 étapes, faux Capacitor qui imite le téléphone).
+
+**Essai de Katana (10 min)**, avec l'APK d'essai reconstruit après la fusion (lien de la section 7 ; désinstaller l'ancien d'abord si Android refuse) ou la version signée :
+1. Ouvrir l'application, Mon compte : noter la date sous « Application DFMM » (« version du … »).
+2. Attendre la prochaine mise à jour du site (n'importe quelle PR fusionnée qui change le site), puis rouvrir l'application et aller dans Mon compte : l'avis « Nouvelle version disponible » apparaît-il ?
+3. Toucher « Mettre à jour l'application » : l'application redémarre-t-elle en quelques secondes, toujours connectée, avec une date plus récente ?
+4. (Autre jour) Sans toucher le bouton : fermer complètement l'application, la rouvrir deux fois : la date a-t-elle changé ?
+

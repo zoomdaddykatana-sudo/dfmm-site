@@ -17,6 +17,9 @@ git -C .. archive HEAD -- . ':(exclude).*' ':(exclude)supabase' ':(exclude)tests
   ':(exclude)docs' ':(exclude)outils' ':(exclude)*.md' ':(exclude)app-android' \
   ':(exclude)cartes/tacforcehub/*.webp' ':(exclude)icons/og-*' | tar -x -C www/dfmm-site
 bash ../outils/compacter.sh www/dfmm-site "$TERSER_VERSION"
+# Session 7 : liste des fichiers et leurs empreintes (même calcul qu'à la publication du site, avant la retouche
+# de la CSP ci-dessous) : l'application la compare à celle du site pour se mettre à jour sans réinstaller.
+node ../outils/version-appli.mjs www/dfmm-site
 # Taille (session 6, contrainte 13) : les fonds de cartes du briefing (10 Mo) et les images de partage Facebook
 # restent hors de l'APK. L'application lit les fonds en ligne sur GitHub (BR_FONDS, js/app.js) : on l'autorise
 # dans la CSP de la copie embarquée seulement (le site garde la sienne).
@@ -33,6 +36,11 @@ cat > www/index.html <<'HTML'
 HTML
 
 # 2. Projet Android tiré du modèle de Capacitor.
+# Session 7 : le numéro de l'APK (versionCode) est ajouté à l'agent du navigateur (« DFMMAndroid/123 ») :
+# js/app.js sait ainsi si l'APK est trop ancien pour une version du site (version-minimale.txt).
+if [ -n "${APK_VERSION_CODE:-}" ]; then
+  node -e 'const f="capacitor.config.json",c=JSON.parse(require("fs").readFileSync(f));c.appendUserAgent="DFMMAndroid/"+process.argv[1];require("fs").writeFileSync(f,JSON.stringify(c,null,2))' "$APK_VERSION_CODE"
+fi
 rm -rf android
 npx cap add android
 
