@@ -132,8 +132,9 @@ Réponses de Katana (session 1, 20/12/2026) :
 | 8 | 20/12/2026 | PR 281 | Notifications par Firebase Cloud Messaging (migration 0064 exécutée, fonction `rappels` adaptée, module `@capacitor/push-notifications` 9.0.2), section 13. **En attente de Katana** : projet Firebase et deux secrets ([guide](../outils/firebase-notifications.md)), puis essai. Prochaine : session 8 bis. |
 | 8 bis | 20/12/2026 | PR 282 | Bulles de discussion : messages de discussion en données seules, notification de conversation et bulle fabriquées par l'application (`app-android/natif/`), fenêtre de la bulle = discussion du site en mode « bulle » (section 14). Aucune migration. **Essai de Katana** après Firebase (section 14). Prochaine : session 9. |
 | 9 | 20/12/2026 | PR 283 | Lecture du téléphone : module natif `DfmmTelephone` et écran brut « Mon téléphone » (application seulement), section 15. Aucune migration. **Katana** : comparaison avec CPU-X sur 3 téléphones (section 15). Prochaine : session 10. |
-| 11 | 20/12/2026 | (cette PR) | Note sur 100, catégorie et réglages conseillés dans « Mon téléphone » (migration 0066 exécutée), section 17. **Essai de Katana** (section 17). Prochaine : session 12. |
+| 11 | 20/12/2026 | PR 286 | Note sur 100, catégorie et réglages conseillés dans « Mon téléphone » (migration 0066 exécutée), section 17. **Essai de Katana** (section 17). Prochaine : session 12. |
 | 10 | 20/12/2026 | PR 284 | Tables dans Administration > Téléphones (migration 0065 exécutée) : 309 puces avec codes Android, note et sources, exigences du jeu par version, 12 réglages conseillés, 47 sources (section 16). Prochaine : session 11. |
+| 12 | 20/12/2026 | (cette PR) | Annonce sur le site : encadré de l'accueil, page d'aide « Installer l'application » (`#appli`), bouton de téléchargement, « Android seulement » (migration 0067 exécutée), section 18. **Éteinte** tant que Katana n'a pas validé les textes et publié l'APK signé. Prochaine : session 13. |
 
 ## 7. APK d'essai (session 2, 20/12/2026)
 
@@ -298,4 +299,20 @@ Réponses de Katana (session 1, 20/12/2026) :
 2. Les noms des réglages correspondent-ils à ce que le jeu propose (Qualité, FPS, options) ? Un réglage proposé est-il grisé dans le jeu ?
 3. Mode avion, puis rouvrir l'écran : la note s'affiche encore, avec « Données de l’outil du … ».
 4. Sur les deux autres téléphones (dont un ancien) : « Copier les valeurs » et coller dans la conversation (la ligne « Résultat » en tête permet de vérifier la puce reconnue).
+
+## 18. Annonce sur le site (session 12, 20/12/2026)
+
+- **Migration 0067** (test 9/9, local et vrai projet, rien gardé) : deux réglages dans Administration > Paramètres, section Site :
+  - « apk_annonce » (oui/non, **non** par défaut) : affiche l'encadré de l'accueil et le bouton de téléchargement ;
+  - « apk_lien » : adresse du fichier, par défaut le lien fixe de la dernière version signée (`releases/latest/download/DFMM-Community.apk`) ; https seulement (contrainte de la base). Pendant le test pilote (session 13), il peut pointer vers l'APK d'essai : `https://github.com/zoomdaddykatana-sudo/dfmm-site/releases/download/apk-essai/DFMM-Community-essai.apk`.
+- **Accueil** (`#apk-annonce`, avant « Rejoindre DFMM ») : badge « Android seulement », titre, phrase sur le hors ligne et l'outil « Mon téléphone », boutons « Télécharger l'application » et « Comment l'installer », ligne « Gratuite · moins de 10 Mo · pas sur Google Play ».
+- **Page d'aide** `#appli` (« Installer l'application », site seulement) : 5 étapes (avant de commencer : Android 8 et environ 100 Mo ; télécharger dans Chrome, « Télécharger quand même » ; installer : « Autoriser cette source », Play Protect ; première ouverture : connexion une fois, notifications ; mises à jour sans réinstaller) et « À savoir » (gratuite, télécharger depuis ce site seulement, « Mon téléphone » n'envoie rien). Avertissements automatiques : navigateur de Facebook ou Messenger (« Ouvrir dans Chrome ») ; iPhone (« continue avec ce site »). Réglage à non : la page reste lisible par lien, avec « Le téléchargement ouvrira bientôt. ».
+- **Dans l'APK** : ni encadré, ni page d'aide, ni entrée de recherche. Recherche du site : « Application Android » (mots apk, appli, installer…) quand l'annonce est allumée.
+- Pas de texte sur l'option Android « développeurs non vérifiés » (règle Google de 2027) : à ajouter à la page d'aide si Katana garde l'absence de compte développeur (section 4, choix 7).
+- Essais : node 154/154 ; écrans `annonce-apk` 7/7 (et 2/2 réglage à non, `ANNONCE_NON=1`), `community` 13/13, `recherche` 16/16, `hors-ligne` 18/18.
+
+**À faire par Katana, avant d'allumer** :
+1. Valider ou corriger les textes de l'encadré et de la page d'aide (tutoiement comme sur l'accueil).
+2. Créer la clé et lancer « APK DFMM (version signée) » ([guide](../outils/cle-android.md)) : sans cela, le lien par défaut ne mène à rien.
+3. Puis Administration > Paramètres > Site > « Application Android : afficher l'encadré… » à **oui**.
 

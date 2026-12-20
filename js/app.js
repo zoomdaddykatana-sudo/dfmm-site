@@ -553,6 +553,7 @@ function entreesRecherche() {
   if (!$('#nav-cagnotte').hidden) aj('Cagnotte', 'Site', 'don dons mvola lots pass deluxe argent', { hash: '#cagnotte' });
   aj('Règlement', 'Site', 'regles regle chapitres', { hash: '#reglement' });
   aj('Processus', 'Site', 'comment ca marche etapes qui fait quoi', { hash: '#processus' });
+  if (!DANS_APK && PARAM.apk_annonce === true) aj('Application Android', 'Site', 'application appli apk android telecharger installer telephone compatibilite hors ligne', { hash: '#appli' });
   if (DANS_APK && !MODE_BULLE) aj('Mon téléphone', 'Application', 'telephone processeur puce ram memoire stockage ecran compatibilite cpu gpu', { hash: '#telephone' });
   $$('#toc button[data-goto]').forEach(b => aj(b.textContent.replace(/^\s*\d+\.?\s*/, '').replace(/\s+/g, ' ').trim(), 'Règlement', 'chapitre', { chap: b.dataset.goto }, -4));
   if (!co) {
@@ -642,7 +643,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------------- Navigation et démarrage ---------------- */
-const VUES = ['accueil', 'activites', 'league-uv', 'agenda', 'discussions', 'briefing', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'equipe', 'inscription', 'compte', 'admin', 'telephone'];
+const VUES = ['accueil', 'activites', 'league-uv', 'agenda', 'discussions', 'briefing', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'equipe', 'inscription', 'compte', 'admin', 'telephone', 'appli'];
 function router() {
   const h = (location.hash || '').slice(1);
   let vue = h, t = '';
@@ -665,6 +666,7 @@ function router() {
     vue = 'briefing'; UI.brSous = '';
   }
   if (vue === 'telephone' && (!DANS_APK || MODE_BULLE)) vue = 'accueil';   // outil du téléphone : application seulement, jamais sur le site
+  if (vue === 'appli' && DANS_APK) vue = 'accueil';   // page d'aide pour installer l'APK : sur le site seulement
   if (vue === 'participer') vue = 'inscription';   // ancienne adresse de la page retirée : on garde la redirection
   if (VUES.indexOf(vue) < 0) vue = 'accueil';
   const chg = UI.vue !== vue || UI.sousPrec !== UI.compteSous || (vue === 'equipe' && eqAvant !== UI.eqSous) || (vue === 'agenda' && agAvant !== UI.agSous) || (vue === 'discussions' && diAvant !== UI.diSous) || (vue === 'briefing' && brAvant !== UI.brSous);
@@ -780,6 +782,15 @@ async function chargerParametres() {
   afficherParamsTextes();
 }
 // Textes publics qui citent un réglage (par exemple le seuil de membres confirmés) : valeur réelle de la base.
+// Application Android (session 12) : bouton de téléchargement = réglage « apk_lien » (https seulement, sinon page d'aide).
+function majLienApk() {
+  const l = typeof PARAM.apk_lien === 'string' && /^https:\/\/[^\s"<>]+$/.test(PARAM.apk_lien) ? PARAM.apk_lien : '#appli';
+  document.querySelectorAll('[data-apk-lien]').forEach(a => { a.href = l; if (l !== '#appli') a.setAttribute('rel', 'noopener'); });
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const fb = $('#apk-fb'), io = $('#apk-ios');
+  if (fb) fb.hidden = ios || !/\b(FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram)\b/.test(ua);
+  if (io) io.hidden = !ios;
+}
 function afficherParamsTextes() {
   document.querySelectorAll('[data-param]').forEach(e => { const v = PARAM[e.dataset.param]; if (v !== undefined && v !== null) e.textContent = String(v); });
   if (PARAM.calendrier_jour_1 !== undefined) {
@@ -791,6 +802,7 @@ function afficherParamsTextes() {
   document.querySelectorAll('[data-si]').forEach(e => { e.hidden = PARAM[e.dataset.si] !== true; });
   document.querySelectorAll('[data-sinon]').forEach(e => { e.hidden = PARAM[e.dataset.sinon] === true; });
   document.querySelectorAll('[data-cartes-indispo]').forEach(e => { const t = texteCartesIndispo(); e.textContent = t ? ' ' + t : ''; });
+  majLienApk();
   majBoutonDon();
   const pct = Number(PARAM.seuil_membres_pct);
   if (PARAM.seuil_membres_pct !== undefined && !isNaN(pct)) document.querySelectorAll('[data-requis16]').forEach(e => { e.textContent = String(L.membresRequis(16, { seuil_membres_pct: pct })); });
