@@ -132,6 +132,21 @@ test('cinquième téléphone relevé (motorola, Android 14) : Snapdragon 8 Gen 1
   assert.ok(!r.raisons.some(x => x.code === 'IDENT'));
 });
 
+test('sixième téléphone relevé (realme, Android 14) : Snapdragon 7s Gen 2 par son nom, 12 Go, 52, « Confortable »', () => {
+  // Valeurs copiées par Katana le 20/12/2026 : nom « SM7435 », plateforme parrot, 4 × 2,4 + 4 × 1,96 GHz, Adreno 710, 11,14 Go (12 Go annoncés).
+  const d = { sdk: 34, abis: ['arm64-v8a', 'armeabi-v7a', 'armeabi'], socModele: 'SM7435', hardware: 'qcom', plateforme: 'parrot', carte: 'parrot',
+    gpu: 'Adreno (TM) 710', frequences: [2400000, 1958400], coeurs: 8, ramTotale: 11.14 * Go, stockageLibre: 410.54e9 };
+  const r = L.telEvaluer(tel(d), base);
+  assert.strictEqual(r.identification.nom, 'Snapdragon 7s Gen 2');
+  assert.deepStrictEqual(r.plage, [52, 52]);
+  assert.strictEqual(r.categorie, 'Confortable');
+  assert.ok(!r.raisons.some(x => x.code === 'IDENT'));
+  // Cas théorique sans le nom de la puce (ces puces sortent toutes avec Android 12 ou plus) : plusieurs puces possibles, aucune choisie par erreur.
+  const s = L.telEvaluer(tel(Object.assign({}, d, { socModele: undefined })), base);
+  assert.ok(/Snapdragon 7s Gen 2/.test(s.identification.nom) && / ou /.test(s.identification.nom));
+  assert.deepStrictEqual(s.plage, [51, 52]);
+});
+
 test('système 32 bits : « Incompatible » même avec une puce puissante', () => {
   const r = L.telEvaluer(tel({ socModele: 'SM8250', abis: ['armeabi-v7a', 'armeabi'] }), base);
   assert.strictEqual(r.categorie, 'Incompatible');
