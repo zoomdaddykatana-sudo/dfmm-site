@@ -40,6 +40,8 @@ jobs:
         working-directory: app-android
         env:
           TERSER_VERSION: '5.44.1'
+          # Session 8 : fichier google-services.json du projet Firebase (notifications), placé par Katana. Absent = APK sans notifications.
+          FIREBASE_GOOGLE_SERVICES: ${{ secrets.FIREBASE_GOOGLE_SERVICES }}
         run: |
           npm ci --no-audit --no-fund
           bash preparer.sh

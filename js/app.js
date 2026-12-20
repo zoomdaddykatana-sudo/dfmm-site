@@ -4495,15 +4495,65 @@ const RAP = { etat: null, html: '' };
 const estIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const estInstalle = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 // Application Android (session 2 du projet APPDROID, 20/12/2026) : Capacitor ajoute « DFMMAndroid » à l'agent du navigateur.
-// Dans l'APK, pas de service worker ni de Web Push (Firebase prévu en session 8).
+// Dans l'APK, pas de service worker ni de Web Push : notifications par Firebase (session 8, plus bas).
 const DANS_APK = /\bDFMMAndroid\b/.test(navigator.userAgent);
 const pushPossible = () => !DANS_APK && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
+/* Notifications dans l'application Android (session 8 du projet APPDROID, migration 0064) : Firebase Cloud Messaging, par le
+   module « PushNotifications » de Capacitor. Un APK construit avec le fichier Firebase ajoute « DFMMFCM » à l'agent du
+   navigateur (app-android/preparer.sh) : sans lui (APK plus ancien), l'application propose de télécharger la nouvelle.
+   Le jeton Firebase de l'appareil est rangé dans la même table que les téléphones du site (abonner_rappels, type « fcm »). */
+const PUSH_APK = DANS_APK && /\bDFMMFCM\b/.test(navigator.userAgent) && !!(window.Capacitor && window.Capacitor.nativePromise && window.Capacitor.addListener);
+const notifPossible = () => PUSH_APK || pushPossible();
+const JETON_FCM = 'dfmm-fcm-jeton';
+const pnAppel = (m, o) => window.Capacitor.nativePromise('PushNotifications', m, o || {});
+let FCM_ATTENTES = [];
+async function permApk() {
+  try { const r = await pnAppel('checkPermissions'); return r && r.receive === 'granted' ? 'granted' : r && r.receive === 'denied' ? 'denied' : 'default'; }
+  catch (e) { return 'default'; }
+}
+// Jeton de l'appareil demandé à Firebase (20 s au plus).
+function jetonFirebase() {
+  return new Promise((ok, ko) => {
+    FCM_ATTENTES.push({ ok, ko });
+    setTimeout(() => ko(new Error('Firebase ne répond pas. Réessayez.')), 20000);
+    pnAppel('register').catch(ko);
+  });
+}
+// Jeton donné par Firebase : réponse attendue, ou jeton renouvelé (l'appareil garde ses choix, renouveler_jeton_rappels).
+async function jetonRecu(jeton) {
+  const attentes = FCM_ATTENTES; FCM_ATTENTES = [];
+  attentes.forEach(a => a.ok(jeton));
+  const ancien = lireLS(JETON_FCM);
+  if (attentes.length || !jeton || !ancien || ancien === jeton || !SB || !SESSION) return;
+  const { error } = await SB.rpc('renouveler_jeton_rappels', { p_ancien: ancien, p_nouveau: jeton });
+  if (!error) ecrireLS(JETON_FCM, jeton);
+}
+// Démarrage de l'application (après la lecture de la connexion) : canal des notifications, écoutes, jeton relu.
+function apkNotifs() {
+  if (!PUSH_APK || apkNotifs.fait) return;
+  apkNotifs.fait = true;
+  pnAppel('createChannel', { id: 'dfmm', name: 'DFMM Community', description: 'Rappels des matchs et notifications choisies dans Mon compte',
+    importance: 4, visibility: 1, vibration: true }).catch(() => {});
+  window.Capacitor.addListener('PushNotifications', 'registration', t => { jetonRecu(t && t.value); });
+  window.Capacitor.addListener('PushNotifications', 'registrationError', e => {
+    const attentes = FCM_ATTENTES; FCM_ATTENTES = [];
+    attentes.forEach(a => a.ko(new Error('Firebase indisponible' + (e && e.error ? ' : ' + e.error : '.'))));
+  });
+  // Notification touchée : la page qu'elle annonce (comme sur le site).
+  window.Capacitor.addListener('PushNotifications', 'pushNotificationActionPerformed', a => {
+    const page = /^\.\/#([a-z0-9-]+)$/.exec((a && a.notification && a.notification.data && a.notification.data.url) || '');
+    if (page) location.hash = '#' + page[1];
+  });
+  if (lireLS(JETON_FCM)) permApk().then(p => { if (p === 'granted') pnAppel('register').catch(() => {}); });
+}
 function b64uVersOctets(t) { const s = String(t).replace(/-/g, '+').replace(/_/g, '/'); return Uint8Array.from(atob(s + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0)); }
 function memeCle(sub, cle) {
   const k = sub && sub.options && sub.options.applicationServerKey; if (!k) return true;
   const a = new Uint8Array(k); return a.length === cle.length && a.every((x, i) => x === cle[i]);
 }
-async function abonnementTel() { if (!pushPossible()) return null; const reg = await navigator.serviceWorker.getRegistration(); return reg ? reg.pushManager.getSubscription() : null; }
+async function abonnementTel() {
+  if (PUSH_APK) { const j = lireLS(JETON_FCM); return j && await permApk() === 'granted' ? { endpoint: j } : null; }
+  if (!pushPossible()) return null; const reg = await navigator.serviceWorker.getRegistration(); return reg ? reg.pushManager.getSubscription() : null; }
 function envoyerAbonnement(sub) { const j = sub.toJSON(); return SB.rpc('abonner_rappels', { p: { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth } }); }
 const JOURS_COURTS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
 const jourCourt = iso => { const l = isoLoc(iso); return l ? JOURS_COURTS[L.dow(l.slice(0, 10))] + ' ' + l.slice(8, 10) + '/' + l.slice(5, 7) : '—'; };
@@ -4547,29 +4597,33 @@ async function majRappels() {
   if (!z.isConnected) return;
   if (error || !r) { z.innerHTML = note('Notifications indisponibles. Réessayez plus tard.'); return; }
   RAP.etat = r;
-  let sub = null, sujets = null;
+  let sub = null, sujets = null, perm = 'default';
   try {
+    perm = PUSH_APK ? await permApk() : pushPossible() ? Notification.permission : 'default';
     sub = await abonnementTel();
-    if (sub && r.peut && r.actifs && Notification.permission === 'granted') {
+    if (sub && r.peut && r.actifs && perm === 'granted') {
       const res = await SB.rpc('sujets_telephone', { p_endpoint: sub.endpoint });
       if (res.error) throw res.error;
       sujets = res.data;
     }
   } catch (e) { z.innerHTML = note('Impossible de lire vos choix. Réessayez plus tard.'); return; }
   if (!z.isConnected) return;
-  z.hidden = false; z.innerHTML = htmlRappels(r, sujets, compte);
+  z.hidden = false; z.innerHTML = htmlRappels(r, sujets, compte, perm);
   if (!compte) RAP.html = z.innerHTML;
 }
-function htmlRappels(r, sujets, compte) {
+function htmlRappels(r, sujets, compte, perm) {
   let h = '<h2 style="margin-top:0">Rappels sur ce téléphone</h2>';
   const horaires = 'le jour du match à ' + esc(heureLoc('0000-00-00T' + (PARAM.rappel_matin_heure || '10:00'))) + ', ' + Number(PARAM.rappel_avant_katana_min || 35)
     + ' min avant un match du mercredi ou du samedi, ' + Number(PARAM.rappel_avant_libre_min || 30) + ' min avant un match libre, et quand le code de la salle est disponible';
   const actifIci = Array.isArray(sujets);
   if (!r.peut) h += note('Les rappels sont réservés aux membres actifs.');
   else if (!r.actifs) h += note('Les rappels sont arrêtés pour le moment par l’administration.');
-  else if (!pushPossible()) h += note(estIOS() && !estInstalle() ? 'Sur iPhone : installez d’abord le site sur l’écran d’accueil (bouton <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>), ouvrez-le depuis la nouvelle icône, puis revenez ici.' : 'Ce navigateur ne permet pas les notifications. Sur Android, ouvrez le site avec <b>Chrome</b>.', 'a');
-  else if (Notification.permission === 'denied') h += note('Les notifications sont bloquées pour ce site. Pour les autoriser : touchez le cadenas à gauche de l’adresse du site (ou ouvrez les réglages de l’application), puis <b>Notifications</b> &gt; <b>Autoriser</b>. Revenez ensuite ici.', 'a');
-  else if (!r.cle_publique) h += note('Les rappels seront prêts dans quelques minutes : revenez plus tard.');
+  else if (DANS_APK && !PUSH_APK) h += note('Pour recevoir les notifications, installez la nouvelle version de l’application.', 'a')
+    + '<div class="row-btns"><a class="btn sm" href="' + APK_LIEN + '" target="_blank" rel="noopener">Télécharger l’application</a></div>';
+  else if (!notifPossible()) h += note(estIOS() && !estInstalle() ? 'Sur iPhone : installez d’abord le site sur l’écran d’accueil (bouton <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>), ouvrez-le depuis la nouvelle icône, puis revenez ici.' : 'Ce navigateur ne permet pas les notifications. Sur Android, ouvrez le site avec <b>Chrome</b>.', 'a');
+  else if (perm === 'denied' && PUSH_APK) h += note('Les notifications sont bloquées pour l’application. Pour les autoriser : ouvrez les <b>Paramètres</b> du téléphone, <b>Applications</b>, <b>DFMM Community</b>, <b>Notifications</b>, puis activez-les. Revenez ensuite ici.', 'a');
+  else if (perm === 'denied') h += note('Les notifications sont bloquées pour ce site. Pour les autoriser : touchez le cadenas à gauche de l’adresse du site (ou ouvrez les réglages de l’application), puis <b>Notifications</b> &gt; <b>Autoriser</b>. Revenez ensuite ici.', 'a');
+  else if (!PUSH_APK && !r.cle_publique) h += note('Les rappels seront prêts dans quelques minutes : revenez plus tard.');
   else if (actifIci) h += '<p><span class="res auto">✓ Rappels activés sur ce téléphone</span></p><p class="small">Vous recevez une notification ' + horaires + '. Le code lui-même n’est jamais dans la notification : il reste sur le site.</p>'
     + choixTel(sujets, true) + '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="rap-essai">Envoyer un essai</button><button class="btn sm ghost" type="button" data-act="rap-arreter">Arrêter les rappels</button></div>';
   else h += '<p class="small">Recevez une notification ' + horaires + ', même quand le site est fermé.</p>' + choixTel(['compte', 'resultats', 'annonces', 'agenda'], false) + '<div class="row-btns"><button class="btn" type="button" data-act="rap-activer">Recevoir les rappels</button></div><p class="dim small">Le téléphone vous demande l’autorisation : touchez <b>Autoriser</b>.</p>';
@@ -4584,6 +4638,17 @@ function htmlRappels(r, sujets, compte) {
 ACTIONS['rap-activer'] = async b => {
   b.disabled = true;
   try {
+    if (PUSH_APK) {
+      const p = await pnAppel('requestPermissions');
+      if (!p || p.receive !== 'granted') { toast('Notifications non autorisées : les rappels ne peuvent pas arriver sur ce téléphone.', true); return; }
+      const jeton = await jetonFirebase();
+      const { error } = await SB.rpc('abonner_rappels', { p: { type: 'fcm', endpoint: jeton } });
+      if (error) { toast(erreurRpc(error), true); return; }
+      ecrireLS(JETON_FCM, jeton);
+      await sauverSujets(b, { endpoint: jeton });
+      toast('Rappels activés sur ce téléphone.');
+      return;
+    }
     const perm = await Notification.requestPermission();
     if (perm !== 'granted') { toast('Notifications non autorisées : les rappels ne peuvent pas arriver sur ce téléphone.', true); return; }
     const reg = await navigator.serviceWorker.ready, cle = b64uVersOctets(RAP.etat.cle_publique);
@@ -4603,7 +4668,12 @@ ACTIONS['rap-arreter'] = async b => {
   b.disabled = true;
   try {
     const sub = await abonnementTel();
-    if (sub) { const ep = sub.endpoint; await sub.unsubscribe().catch(() => {}); await SB.rpc('desabonner_rappels', { p_endpoint: ep }); }
+    if (PUSH_APK) {
+      const j = lireLS(JETON_FCM);
+      if (j) await SB.rpc('desabonner_rappels', { p_endpoint: j });
+      await pnAppel('unregister').catch(() => {});
+      ecrireLS(JETON_FCM, null);
+    } else if (sub) { const ep = sub.endpoint; await sub.unsubscribe().catch(() => {}); await SB.rpc('desabonner_rappels', { p_endpoint: ep }); }
     toast('Rappels arrêtés sur ce téléphone.');
   } catch (e) { toast('Impossible : ' + ((e && e.message) || e), true); }
   majRappels();
@@ -4957,6 +5027,7 @@ async function demarrer() {
     // Hors connexion, connexion expirée : le membre garde la lecture de ses copies (session 5 de l'application).
     const garde = !data.session && (navigator.onLine === false || 'parametres' in HORS) ? sessionGardee() : null;
     await majSession(data.session || garde, !!garde);
+    apkNotifs();
     if (LIEN_EMAIL !== null) confirmerEmailParLien(LIEN_EMAIL);
   } else PRET = true;
   rendreBandeau();

@@ -9,7 +9,7 @@ const nc = require('node:crypto');
 
 const src = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'functions', 'rappels', 'index.ts'), 'utf8');
 const aides = src.slice(src.indexOf('// DEBUT-AIDES'), src.indexOf('// FIN-AIDES'));
-const A = new Function(aides + '; return { b64uEnc, b64uDec, creerClesVapid, jetonVapid, chiffrer, destinataires, contenu, dureeVie, preparerEnvoi, egal };')();
+const A = new Function(aides + '; return { b64uEnc, b64uDec, creerClesVapid, jetonVapid, chiffrer, destinataires, contenu, dureeVie, preparerEnvoi, egal, assertionGoogle, messageFcm };')();
 
 // Téléphone imité : clé ECDH P-256 et secret de 16 octets, comme un navigateur.
 function fauxTelephone() {
@@ -149,4 +149,42 @@ test('alerte personnelle limitée au bon appareil et au bon compte', () => {
   assert.deepEqual(A.destinataires({ ...m, user_id: 'b' }, abos), []);
   assert.equal(JSON.parse(A.contenu(m)).url, './#compte-notifs');
   assert.equal(JSON.parse(A.contenu({ ...m, tag: 'inconnu' })).url, './#evenements');
+});
+
+// Application Android (migration 0064) : Firebase Cloud Messaging.
+test('Firebase : assertion RS256 signée avec le compte de service, vérifiée par node:crypto', async () => {
+  const { privateKey, publicKey } = nc.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const compte = { client_email: 'faux@faux-projet.iam.gserviceaccount.com', project_id: 'faux-projet',
+    private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) };
+  const jwt = await A.assertionGoogle(compte, 1766200000);
+  const [h, c, s] = jwt.split('.');
+  assert.deepEqual(JSON.parse(Buffer.from(h, 'base64url')), { alg: 'RS256', typ: 'JWT' });
+  const corps = JSON.parse(Buffer.from(c, 'base64url'));
+  assert.equal(corps.iss, compte.client_email);
+  assert.equal(corps.aud, 'https://oauth2.googleapis.com/token');
+  assert.equal(corps.scope, 'https://www.googleapis.com/auth/firebase.messaging');
+  assert.equal(corps.exp - corps.iat, 3600);
+  assert.ok(nc.verify('sha256', Buffer.from(h + '.' + c), publicKey, Buffer.from(s, 'base64url')));
+});
+
+test('Firebase : message de l’application (page au toucher, canal dfmm, durée de vie)', async () => {
+  const maint = Date.parse('2026-12-20T10:00:00Z');
+  const msg = { cle: 'k', cible: 'tel:7', user_id: 'u', tag: 'agenda', titre: 'DFMM Community', texte: 'Un nouvel événement est proposé dans l’agenda.',
+    expire: new Date(maint + 600000).toISOString() };
+  const jeton = 'faux:' + 'x'.repeat(150);
+  const p = await A.preparerEnvoi({ id: 7, type: 'fcm', endpoint: jeton }, msg, null, 's', maint, { projet: 'faux-projet', acces: 'ACCES' });
+  assert.equal(p.url, 'https://fcm.googleapis.com/v1/projects/faux-projet/messages:send');
+  assert.equal(p.init.headers.Authorization, 'Bearer ACCES');
+  const m = JSON.parse(p.init.body).message;
+  assert.equal(m.token, jeton);
+  assert.deepEqual(m.notification, { title: msg.titre, body: msg.texte });
+  assert.deepEqual(m.data, { url: './#agenda', tag: 'agenda' });
+  assert.equal(m.android.ttl, '600s');
+  assert.equal(m.android.notification.channel_id, 'dfmm');
+  // Sans secret Firebase : application sautée ; message expiré : rien.
+  assert.equal(await A.preparerEnvoi({ type: 'fcm', endpoint: jeton }, msg, null, 's', maint, null), null);
+  assert.equal(await A.preparerEnvoi({ type: 'fcm', endpoint: jeton }, Object.assign({}, msg, { expire: new Date(maint).toISOString() }), null, 's', maint,
+    { projet: 'p', acces: 'a' }), null);
+  // Les téléphones de l'application reçoivent les mêmes messages que ceux du site.
+  assert.deepEqual(A.destinataires(msg, [{ id: 7, user_id: 'u', type: 'fcm' }, { id: 8, user_id: 'u' }]).map(a => a.id), [7]);
 });
