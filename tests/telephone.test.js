@@ -72,6 +72,18 @@ test('Snapdragon 865 et 8 Go : 60 mais Android 9 limite à « Jouable »', () =>
   assert.ok(r.raisons.some(x => x.code === 'ANDROID_REC'));
 });
 
+test('deuxième téléphone relevé (HONOR, Android 8.1) : Snapdragon 660 par la plateforme, 30, « Jouable »', () => {
+  // Valeurs copiées par Katana le 20/12/2026 ; fréquences bridées par le fabricant (1,96 GHz au lieu de 2,2) : sans effet, un seul candidat.
+  const r = L.telEvaluer(tel({ sdk: 27, abis: ['arm64-v8a', 'armeabi-v7a', 'armeabi'], hardware: 'qcom', plateforme: 'sdm660', cpuinfo: 'Qualcomm Technologies, Inc SDM660',
+    gpu: 'Adreno (TM) 512', frequences: [1960000, 1840000], coeurs: 8, ramTotale: 5.59 * Go, stockageLibre: 49.85e9 }), base);
+  assert.strictEqual(r.identification.nom, 'Snapdragon 660');
+  assert.strictEqual(r.identification.statut, 'identifie');
+  assert.strictEqual(r.identification.methode, 'plateforme');
+  assert.deepStrictEqual(r.plage, [30, 30]);
+  assert.strictEqual(r.categorie, 'Jouable');
+  assert.ok(!r.raisons.some(x => x.type === 'limite' || x.type === 'bloquant'));
+});
+
 test('système 32 bits : « Incompatible » même avec une puce puissante', () => {
   const r = L.telEvaluer(tel({ socModele: 'SM8250', abis: ['armeabi-v7a', 'armeabi'] }), base);
   assert.strictEqual(r.categorie, 'Incompatible');
