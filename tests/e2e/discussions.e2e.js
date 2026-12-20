@@ -207,6 +207,16 @@ srv.listen(PORT, async () => {
       await aller(p, '#discussions');
       contient(await zone(p), ['Général DFMM', 'Rendez-vous ce soir ?']);
     });
+    await etape('Onglets instantanés (20/12/2026) : liste, discussion et agenda déjà ouverts réaffichés sans « Chargement… »', async () => {
+      // Le contenu est lu juste après le changement d'adresse, avant toute réponse de la base.
+      const tout_de_suite = h => p.evaluate(x => { location.hash = x; window.dispatchEvent(new HashChangeEvent('hashchange')); const z = document.querySelector('.view:not([hidden])'); return { attente: !!z.querySelector('.attente'), t: z.textContent }; }, h);
+      await hash(p, '#discussions-general'); await hash(p, '#agenda'); await hash(p, '#discussions');
+      let r = await tout_de_suite('#agenda'); if (r.attente) throw new Error('agenda : chargement affiché');
+      r = await tout_de_suite('#discussions'); if (r.attente || !/Général DFMM/.test(r.t)) throw new Error('liste : chargement affiché');
+      r = await tout_de_suite('#discussions-general'); if (r.attente || !/Bonjour la communauté/.test(r.t)) throw new Error('discussion : chargement affiché');
+      await p.waitForTimeout(600);
+      contient(await zone(p), ['Bonjour la communauté']);
+    });
     await fermer(c, p);
 
     // ---------- Membre Faux 5 (suspendu) : lecture seule ----------
