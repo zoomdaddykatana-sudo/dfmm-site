@@ -55,7 +55,6 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Suivre le premier vrai match libre (lecture dans claude.ai, puis validation) | 1 | 3 | 3 | S | CC + K | À faire | Au premier match libre |
 | Essayer avec un vrai joueur l'effacement des données et le changement de pseudo | 1 | 3 | 3 | S | CC + K | À faire | Jamais essayés |
 | Rencontres en vrai : règle pour les mineurs | 1 | 3 | 3 | S | K | Attend Katana | Avant la première rencontre en vrai |
-| Application Android, session 1 : trois réponses restantes (images au premier lancement, ordinateur, compte développeur Google à 25 $) | 1 | 3 | 3 | S | K | Attend Katana | [Fiche](appdroid-dfmm.md), section 4 |
 | Priorité Facebook 3 : vérification automatique des codes d'inscription envoyés par Messenger | 1 | 3 | 3 | L | CC | À faire | Autorisations Meta à vérifier d'abord |
 
 ## P3 — plus tard
@@ -68,7 +67,8 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Association déclarée comme propriétaire juridique de DFMM Community | 1 | 2 | 2 | L | K | Attend Katana | [Fiche](PROPRIETE-DFMM.md) |
 | Search Console : confirmer les indexations et suivre les requêtes des guides (impressions comptées depuis le 18/12/2026, e-mail Google du 20/12) | 2 | 1 | 2 | S | K | En cours | `SEO-DFMM.md`, relevé J1 vers le 21/12/2026 |
 | Tester une page `e/<n°>.html` dans « Test des résultats enrichis » de Google | 2 | 1 | 2 | S | CC | À faire | Après le premier événement publié |
-| Application Android, sessions 2 à 14 | 1 | 2 | 2 | L | CC + CX | Bloqué (session 1) | [Fiche](appdroid-dfmm.md) |
+| Application Android, sessions 2 à 14 (session 1 faite le 20/12/2026) | 1 | 2 | 2 | L | CC + CX | À faire (prochaine : session 2) | [Fiche](appdroid-dfmm.md) |
+| Application Android : compte développeur Google à 25 $ (refusé pour le moment le 20/12/2026) | 1 | 2 | 2 | S | K | Attend Katana | À reposer avant la session 14 ou avant 2027. [Fiche](appdroid-dfmm.md), section 4 |
 | Bulle de discussion comme Messenger | 1 | 2 | 2 | M | CC | Bloqué (application Android, session 8 bis) | [Fiche](bulle-discussion.md) |
 | Priorités Facebook 2, 4, 5, 6 et 7 (publication depuis l'administration, assistant Messenger, statistiques, réponses aux commentaires, connexion avec Facebook) | 1 | 2 | 2 | L | CC | À faire | Dans cet ordre ; autorisations Meta |
 | Rencontres en vrai : accompagnants | 1 | 2 | 2 | S | K | Attend Katana | |

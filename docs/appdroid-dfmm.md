@@ -24,7 +24,7 @@ Fiche de reprise du projet d'application, pour Claude Code et Codex. **À lire a
 9. **Minimum et recommandé du jeu** : dans une table réglable dans Administration (rien en dur), mise à jour par Katana à chaque mise à jour du jeu. Source officielle relevée le 19/12/2026 (section 2 bis) ; les chiffres de presse du 18/12/2026 sont remplacés.
 10. **Premier lancement sans Internet** : l'APK embarque une copie des données publiques prise à sa construction.
 11. **Téléchargement depuis Facebook** : le navigateur intégré bloque souvent les APK → la page d'aide dit « ouvrir dans Chrome ».
-12. **Règle Google d'identité des développeurs** pour les applications installées hors Play Store : vérifiée le 20/12/2026 (section 4) ; compte développeur Google à ouvrir par Katana avant la session 6.
+12. **Règle Google d'identité des développeurs** pour les applications installées hors Play Store : vérifiée le 20/12/2026 (section 4) ; pas de compte payant pour le moment (choix 7), à reposer avant le lancement.
 13. Règles habituelles du projet : CSP stricte, `VERSION` de `sw.js` à chaque PR du site, nouvelle table dans `TABLES_SAUVEGARDE`, prochaine migration = celle indiquée dans `CLAUDE.md`, rien de personnel dans le dépôt, APK taille réduite (5 à 10 Mo, données mobiles chères).
 
 ## 2 bis. Exigences officielles du jeu (mobile, lancement)
@@ -91,18 +91,18 @@ Ordre : phase 1 avant tout (tester les risques avant d'investir) ; phase hors li
 Réponses de Katana (session 1, 20/12/2026) :
 
 1. **Envois hors ligne** : bloqués avec un message.
-2. **Images hors ligne** : affiches, logos et images de l'interface générale (photos des rubriques, logo, etc.). Elles se téléchargent **une seule fois** puis restent sur le téléphone, pour économiser les données ; Katana accepte un total d'environ 100 Mo. Mise en œuvre proposée par Claude (à confirmer) : l'APK reste petit (contrainte 13) et ces images se téléchargent au premier lancement, de préférence en Wi-Fi ; seules les images changées sont retéléchargées ensuite.
+2. **Images hors ligne** : affiches, logos et images de l'interface générale (photos des rubriques, logo, etc.). Elles se téléchargent **une seule fois** puis restent sur le téléphone, pour économiser les données ; Katana accepte un total d'environ 100 Mo. **Validé par Katana le 20/12/2026** : l'APK reste petit (contrainte 13) et ces images se téléchargent au premier lancement, de préférence en Wi-Fi ; seules les images changées sont retéléchargées ensuite.
 3. **Notifications dans l'application** : confirmées, prévues dès le lancement de l'application (session 8 avant la session 14).
 4. **Notes des puces** : **réglé**. On utilise la base déjà faite le 18/12/2026, **DFMM HARDWARE DATABASE V1** (Drive de Katana, `DFMM_HARDWARE_DATABASE_V1_original.zip`) : 309 puces, 143 puces graphiques, 244 téléphones, méthode de notation `DFMM-SCORE-1.0-provisoire` (notes calculées à partir des caractéristiques publiques, sources citées, aucun score de benchmark copié), moteur `16_DFMM_SCORING.js`, base embarquée `13_DFMM_DATABASE_OFFLINE.json` (66 Ko, 15 Ko compressée), schéma Supabase `11_DFMM_DATABASE.sql`, 55 scénarios de test réussis. Sessions 9 à 11 : partir de cette archive (lire d'abord son `24_DFMM_README.md`, `15_DFMM_SCORING.md`, `18_DFMM_VALIDATION.md`), ne pas refaire la recherche. Notes provisoires (estimations, aucun téléphone testé) : toujours affichées comme estimations.
 5. **Réglages conseillés** : d'après les **minimums officiels du jeu seulement** (les retours des membres ne sont pas jugés fiables).
-6. **Clé de signature** : copie de secours sur le **Google Drive personnel de Katana** (pas le Drive DFMM). *Reste à savoir : ordinateur disponible et système (Windows ?).*
-7. **(nouveau, issu de la vérification de la règle Google)** : *réponse attendue*, voir ci-dessous.
+6. **Clé de signature** : copie de secours sur le **Google Drive personnel de Katana** (pas le Drive DFMM). Ordinateur de Katana : **Windows 11** (Thunderobot), pour créer la clé en session 6.
+7. **Compte développeur Google** : **pas de paiement pour le moment** (20/12/2026). On avance sans le compte à 25 $ ; compte gratuit « distribution limitée » (20 appareils) possible pour le test pilote ; à reposer à Katana avant le lancement (session 14) ou avant l'application de la règle en 2027, sinon les joueurs devront activer l'option avancée d'Android (à expliquer dans la page d'aide de la session 12).
 
 ### Règle Google d'identité des développeurs (vérifiée le 20/12/2026)
 
 - À partir de 2027 dans le monde entier (déjà en place depuis le 30/09/2026 au Brésil, en Indonésie, à Singapour et en Thaïlande), un téléphone Android certifié n'installe plus normalement une application dont le développeur n'est pas vérifié par Google, **même hors Play Store**.
 - Trois voies : **compte « distribution complète »** dans l'Android Developer Console (pièce d'identité, 25 $ une fois) ; **compte « distribution limitée »** gratuit, sans pièce d'identité, **20 appareils au plus** (suffit pour le test pilote de la session 13, pas pour le lancement) ; ou **sans compte**, chaque joueur doit activer une fois une option avancée d'Android (« applications de développeurs non vérifiés »), compliqué pour des joueurs débutants.
-- Recommandation de Claude : Katana ouvre le compte « distribution complète » avant la session 6 (la clé définitive y est enregistrée). Le plan reste valable.
+- Recommandation de Claude : compte « distribution complète » avant la session 6 (la clé définitive y est enregistrée). Katana a choisi de ne pas payer pour le moment (choix 7). Le plan reste valable.
 - Sources : [blog Android Developers, mars 2026](https://android-developers.googleblog.com/2026/03/android-developer-verification-rolling-out-to-all-developers.html), [FAQ officielle](https://developer.android.com/developer-verification/guides/faq), [aide Android Developer Console](https://support.google.com/android-developer-console/answer/16561738).
 
 ## 5. Règles d'économie (Claude Code et Codex)
@@ -122,4 +122,4 @@ Réponses de Katana (session 1, 20/12/2026) :
 |---|---|---|---|
 | 0 | 18/12/2026 | (cette fiche) | Plan validé, aucun code. |
 | 0 bis | 19/12/2026 | (cette PR) | Exigences officielles relevées (section 2 bis) ; l'élément « capture officielle » de la session 10 est fait. |
-| 1 (en partie) | 20/12/2026 | PR 270 et suivante | Choix 1 à 5 et la copie de la clé tranchés (choix 4 : base DFMM HARDWARE DATABASE V1 du 18/12/2026) ; règle Google vérifiée (section 4). Restent : ordinateur de Katana, compte développeur Google, images au premier lancement. |
+| 1 | 20/12/2026 | PR 270, 271 et suivante | Session terminée : sept choix tranchés (section 4), règle Google vérifiée, base DFMM HARDWARE DATABASE V1 retenue pour les notes des puces. Prochaine : session 2. |

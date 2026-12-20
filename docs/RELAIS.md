@@ -14,6 +14,11 @@ Modèle d'entrée :
 - **Questions pour Katana** : ...
 ```
 
+**Fait** — 20/12/2026, Claude Code, application Android session 1 terminée, [fiche](appdroid-dfmm.md) section 4. <br>
+**À savoir pour Codex** — Aucun écran touché ; notes des puces = base DFMM HARDWARE DATABASE V1 (Drive de Katana). <br>
+**À faire** — Session 2 (APK d'essai, Claude Code). <br>
+**Questions pour Katana** — Compte développeur Google à 25 $, à reposer avant le lancement.
+
 **Fait** — 20/12/2026, Claude Code, application Android session 1 en partie : réponses de Katana et règle Google vérifiée, [fiche](appdroid-dfmm.md) section 4. <br>
 **À savoir pour Codex** — Aucun écran touché ; images fixes de l'interface gardées sur le téléphone après un seul téléchargement. <br>
 **À faire** — Finir la session 1 avec les trois réponses restantes, puis session 2. <br>
