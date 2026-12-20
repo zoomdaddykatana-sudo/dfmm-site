@@ -17,6 +17,10 @@ const exigences = [
   ['min_sdk_apk', 'technique', '24'], ['abi', 'technique', 'arm64-v8a'], ['storage_free', 'minimum', '26', 'a_verifier']
 ].map(([type, niveau, valeur, statut]) => ({ type, niveau, valeur, statut: statut || 'retenu' }));
 const reglages = [{ id: 'P07', categorie: 'Confortable', profil: 'equilibre' }, { id: 'P06', categorie: 'Confortable', profil: 'fluidite' }, { id: 'P03', categorie: 'Jouable', profil: 'fluidite' }];
+// Migration 0068 : code de plateforme SM6150 ajouté aux Snapdragon 730, 730G et 732G.
+const m68 = fs.readFileSync(__dirname + '/../supabase/migrations/0068_telephones_code_sm6150.sql', 'utf8');
+const ids68 = /where id in \(([^)]*)\)/.exec(m68)[1].match(/'[^']+'/g).map(x => x.replace(/'/g, ''));
+puces.filter(p => ids68.includes(p.id)).forEach(p => p.codes.push('SM6150'));
 const base = L.telBase(puces, exigences, reglages);
 const Go = 1073741824;
 const tel = o => Object.assign({ sdk: 35, abis: ['arm64-v8a', 'armeabi-v7a'], ramTotale: 7.45 * Go, stockageLibre: 60e9 }, o);
@@ -94,6 +98,23 @@ test('troisième téléphone relevé (realme, Android 13) : code MT6833 partagé
   assert.deepStrictEqual(r.plage, [38, 38]);
   assert.strictEqual(r.categorie, 'Jouable');
   assert.ok(!r.raisons.some(x => x.type === 'limite' || x.type === 'bloquant'));
+});
+
+test('quatrième téléphone relevé (POCO, Android 12) : Snapdragon 732G, 40, « Incompatible » à cause du stockage plein', () => {
+  // Valeurs copiées par Katana le 20/12/2026 : nom « SM7150 » sans variante, départagé par la fréquence (2,3 GHz) ; 4,32 Go libres sur 7 demandés.
+  const d = { sdk: 31, abis: ['arm64-v8a', 'armeabi-v7a', 'armeabi'], socModele: 'SM7150', hardware: 'qcom', plateforme: 'sm6150', carte: 'surya',
+    cpuinfo: 'Qualcomm Technologies, Inc SDMMAGPIE', gpu: 'Adreno (TM) 618', frequences: [2300000, 1800000], coeurs: 8, ramTotale: 5.5 * Go, stockageLibre: 4.32e9 };
+  const r = L.telEvaluer(tel(d), base);
+  assert.strictEqual(r.identification.nom, 'Snapdragon 732G');
+  assert.deepStrictEqual(r.plage, [40, 40]);
+  assert.strictEqual(r.categorie, 'Incompatible');
+  assert.deepStrictEqual(r.raisons.filter(x => x.type !== 'info').map(x => x.type + ':' + x.code), ['corrigeable:STOCKAGE']);
+  // Place libérée : « Jouable ».
+  assert.strictEqual(L.telEvaluer(tel(Object.assign({}, d, { stockageLibre: 20e9 })), base).categorie, 'Jouable');
+  // Même famille sous Android 11 (plateforme seule) : plus jamais prise pour un Snapdragon 675 (migration 0068).
+  const v = L.telEvaluer(tel(Object.assign({}, d, { sdk: 30, socModele: null, stockageLibre: 20e9 })), base);
+  assert.strictEqual(v.identification.nom, 'Snapdragon 732G');
+  assert.ok(!v.raisons.some(x => x.code === 'IDENT'));
 });
 
 test('système 32 bits : « Incompatible » même avec une puce puissante', () => {
