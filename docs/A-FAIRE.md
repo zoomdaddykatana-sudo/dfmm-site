@@ -67,7 +67,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Association déclarée comme propriétaire juridique de DFMM Community | 1 | 2 | 2 | L | K | Attend Katana | [Fiche](PROPRIETE-DFMM.md) |
 | Search Console : confirmer les indexations et suivre les requêtes des guides (impressions comptées depuis le 18/12/2026, e-mail Google du 20/12) | 2 | 1 | 2 | S | K | En cours | `SEO-DFMM.md`, relevé J1 vers le 21/12/2026 |
 | Tester une page `e/<n°>.html` dans « Test des résultats enrichis » de Google | 2 | 1 | 2 | S | CC | À faire | Après le premier événement publié |
-| Application Android, sessions 4 à 14 (sessions 1 à 3 faites le 20/12/2026) | 1 | 2 | 2 | L | CC + CX | À faire : session 4 (retour d'Internet) | [Fiche](appdroid-dfmm.md) |
+| Application Android, sessions 5 à 14 (sessions 1 à 4 faites le 20/12/2026) | 1 | 2 | 2 | L | CC + CX | À faire : session 5 (données du membre, texte du chapitre 13 à valider par Katana) | [Fiche](appdroid-dfmm.md) |
 | Site : inviter les visiteurs à télécharger l'application Android (APK), à la place de l'ancien raccourci retiré le 20/12/2026 | 1 | 2 | 2 | S | CC | Bloqué (application finalisée, session 12) | [Fiche](appdroid-dfmm.md) |
 | Application Android : compte développeur Google à 25 $ (refusé pour le moment le 20/12/2026) | 1 | 2 | 2 | S | K | Attend Katana | À reposer avant la session 14 ou avant 2027. [Fiche](appdroid-dfmm.md), section 4 |
 | Bulle de discussion comme Messenger | 1 | 2 | 2 | M | CC | Bloqué (application Android, session 8 bis) | [Fiche](bulle-discussion.md) |
