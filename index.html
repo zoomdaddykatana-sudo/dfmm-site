@@ -1124,6 +1124,16 @@ button.di-citation{display:block;width:100%;max-width:100%;text-align:left;font-
 .di-citation b{color:#75ebb0;margin-right:6px}
 #di-emojis{display:grid;grid-template-columns:repeat(auto-fit,minmax(42px,1fr));justify-items:center}
 #di-emojis button{font-size:22px;width:42px}
+/* Réactions (migration 0059) : choix sous l'en-tête du message, pastilles en bas à droite avec leur nombre */
+.di-choix{display:flex;flex-wrap:wrap;gap:2px;margin:2px 0 6px;padding:3px;border-radius:22px;background:#0006;border:1px solid var(--line2);width:max-content;max-width:100%}
+.di-choix button{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:none;font-size:22px;cursor:pointer;padding:0;transition:transform .12s}
+.di-choix button:is(:hover,:focus-visible){background:#ffffff18;transform:scale(1.15)}
+.di-choix button.moi{background:#ffffff26}
+.di-reacs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin:6px -4px 0 0}
+.di-reac{display:inline-flex;align-items:center;gap:3px;min-height:28px;padding:1px 8px 1px 5px;border-radius:14px;border:1px solid #ffffff22;background:#0005;color:#e4e7ec;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.di-reac span{font-size:16px;line-height:1}
+.di-reac.moi{border-color:#55e3ac;background:#1d3d30;color:#bff5dd}
+.di-reac:disabled{cursor:default}
 @media(min-width:700px){.di-msg{max-width:78%}.di-cherche{font-size:15px}}
 .eq-leg{font-size:12px;font-weight:700;padding:3px 8px;border:1px solid}
 .eq-man legend{padding:0 4px}

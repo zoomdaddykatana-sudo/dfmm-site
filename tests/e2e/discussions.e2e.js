@@ -156,6 +156,24 @@ srv.listen(PORT, async () => {
       await p.waitForTimeout(9000);
       contient(await zone(p), ['Faux 4', 'Rendez-vous ce soir ?']);
     });
+    await etape('Réactions : bouton Réagir, sept emojis, nombre en bas à droite, remplacée puis enlevée', async () => {
+      const autre = '.di-msg:has-text("Rendez-vous ce soir ?")';
+      await clic(p, autre + ' [data-act="di-reagir"]');
+      egal(await p.$$eval(autre + ' .di-choix button', a => a.map(x => x.textContent).join('')), '🤣🫡😡🔥🍻♥️🙏', 'choix');
+      await clic(p, autre + ' .di-choix [data-c="feu"]'); await p.waitForTimeout(200);
+      egal(await visible(p, autre + ' .di-choix'), false, 'choix refermé');
+      egal(await p.$$eval(autre + ' .di-reac', a => a.map(x => x.textContent + (x.classList.contains('moi') ? '*' : ''))), ['🔥1*'], 'feu');
+      await clic(p, autre + ' [data-act="di-reagir"]'); await clic(p, autre + ' .di-choix [data-c="rire"]'); await p.waitForTimeout(200);
+      egal(await p.$$eval(autre + ' .di-reac', a => a.map(x => x.textContent)), ['🤣1'], 'remplacée');
+      // Deux autres membres réagissent : vu à la relecture suivante (8 secondes).
+      await p.evaluate(() => window.FAUSSE_BASE.discussions_reactions.push({ message_id: 99999, membre_id: 4, code: 'rire' }, { message_id: 99999, membre_id: 5, code: 'colere' }));
+      await p.waitForTimeout(9000);
+      egal(await p.$$eval(autre + ' .di-reac', a => a.map(x => x.textContent)), ['🤣2', '😡1'], 'relecture');
+      egal(await p.$eval(autre + ' .di-reacs', e => { const r = e.getBoundingClientRect(), m = e.parentElement.getBoundingClientRect(); return m.right - r.right < 16 && m.bottom - r.bottom < 16; }), true, 'en bas à droite');
+      await cap(p, 'discussions-reactions');
+      await clic(p, autre + ' .di-reac.moi'); await p.waitForTimeout(200);
+      egal(await p.$$eval(autre + ' .di-reac', a => a.map(x => x.textContent)), ['🤣1', '😡1'], 'enlevée');
+    });
     await etape('Membre : supprime son propre message (pas celui des autres)', async () => {
       if ((await p.$$('.di-msg:not(.moi) [data-act="di-supprimer"]')).length) throw new Error('bouton Supprimer sur le message d’un autre');
       await clic(p, '.di-msg.moi [data-act="di-supprimer"]'); await bouton(p, 'Supprimer');
