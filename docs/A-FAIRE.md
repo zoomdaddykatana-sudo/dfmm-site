@@ -55,7 +55,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Suivre le premier vrai match libre (lecture dans claude.ai, puis validation) | 1 | 3 | 3 | S | CC + K | À faire | Au premier match libre |
 | Essayer avec un vrai joueur l'effacement des données et le changement de pseudo | 1 | 3 | 3 | S | CC + K | À faire | Jamais essayés |
 | Rencontres en vrai : règle pour les mineurs | 1 | 3 | 3 | S | K | Attend Katana | Avant la première rencontre en vrai |
-| Application Android, session 1 : trois réponses restantes (source des chiffres des puces, ordinateur, compte développeur Google à 25 $) | 1 | 3 | 3 | S | K | Attend Katana | [Fiche](appdroid-dfmm.md), section 4 |
+| Application Android, session 1 : trois réponses restantes (images au premier lancement, ordinateur, compte développeur Google à 25 $) | 1 | 3 | 3 | S | K | Attend Katana | [Fiche](appdroid-dfmm.md), section 4 |
 | Priorité Facebook 3 : vérification automatique des codes d'inscription envoyés par Messenger | 1 | 3 | 3 | L | CC | À faire | Autorisations Meta à vérifier d'abord |
 
 ## P3 — plus tard
