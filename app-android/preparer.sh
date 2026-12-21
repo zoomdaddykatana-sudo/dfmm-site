@@ -67,7 +67,10 @@ RES=android/app/src/main/res
 rm -f "$RES"/mipmap-*dpi/ic_launcher*.png
 cp ../icons/icone-512.png "$RES/mipmap-xxxhdpi/ic_launcher.png"
 cp ../icons/icone-512.png "$RES/mipmap-xxxhdpi/ic_launcher_round.png"
-cp ../icons/icone-maskable-512.png "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png"
+# Icône adaptative (Android 8 et plus) : le lanceur ne montre que les 72 dp du centre d'un premier plan de 108 dp.
+# icone-premier-plan.png (432 px) = l'icône du raccourci du site réduite aux deux tiers et centrée sur fond noir :
+# même cadrage que le raccourci, rien de coupé (retour de Katana du 21/12/2026).
+cp icone-premier-plan.png "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png"
 sed -i 's#<color name="ic_launcher_background">[^<]*</color>#<color name="ic_launcher_background">\#000000</color>#' "$RES/values/ic_launcher_background.xml"
 # Démarrage : grand maki centré sur fond noir pur (logo du 15/12/2026), à la place de l'écran de Capacitor.
 find "$RES" -name 'splash.png' -delete
