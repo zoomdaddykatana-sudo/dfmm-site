@@ -3,16 +3,16 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**Prochaine discussion — [section B](#section-b), création et reconnaissance officielle.** Relire les réponses 11 à 20 et regrouper les points encore ouverts de B1 à B9. La section A est clôturée.
+**Prochaine discussion — [section C](#section-c), identité et présentation.** Relire les réponses 21 à 27 et poser les questions encore ouvertes de C1 à C9 en un seul bloc. Les sections A et B sont clôturées.
 
 **Autorisation permanente de Katana.** À chaque session Clan DFMM, mettre à jour directement `docs/CLAN-DFMM.md` sur `main` sans redemander son accord. Consigner les réponses, les corrections, les sujets reportés et le prochain point de reprise. Cette autorisation concerne uniquement le carnet.
 
-**Ordre de révision souhaité** — B, C puis D avant de commencer E.
+**Ordre de révision souhaité** — C puis D avant de commencer E.
 
 | Section | Questions initiales | Points de reprise |
 |---|---|---|
 | [A · Place des clans](#section-a) | 1 à 10 | A1 à A19 · Terminé |
-| [B · Reconnaissance](#section-b) | 11 à 20 | B1 à B9 · Fondateurs et seuil de huit |
+| [B · Reconnaissance](#section-b) | 11 à 20 | B1 à B9 · Terminé |
 | [C · Identité](#section-c) | 21 à 27 | C1 à C9 · Comptes neutres, tags et visibilité |
 | [D · Hiérarchie](#section-d) | 28 à 40 | D1 à D13 · Grades, votes et succession. Reprendre aussi la question 36 sur l’organisation des matchs |
 
@@ -28,7 +28,7 @@ Si Katana indique une section précise, elle est prioritaire. Utiliser ce carnet
 
 Une section par session. Ouvrir la section demandée, afficher toutes ses questions numérotées et les réponses acquises, puis approfondir seulement les points ouverts. Accepter les réponses en plusieurs messages. Actualiser ce carnet avec les décisions, corrections et questions restantes. Attendre le choix de Katana avant de changer de section. Ne pas coder sans demande explicite.
 
-**Avancement** — A clôturée. B à D abordées, à approfondir. E est la première section non traitée. F à O restent ouvertes. Les questions sont reformulées avec leur numérotation initiale. Les pistes et exemples ne valent pas décision.
+**Avancement** — A et B clôturées. C et D abordées, à approfondir. E est la première section non traitée. F à O restent ouvertes. Les questions sont reformulées avec leur numérotation initiale. Les pistes et exemples ne valent pas décision.
 
 ## Sommaire
 - [A · Place des clans dans DFMM](#section-a) · 1–10
@@ -133,11 +133,11 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 **11.** Katana conserve-t-il la création et la nomination des chefs ? Oui pour le moment. Voir D39 pour les transmissions ultérieures.
 
-**12.** Un membre actif peut-il demander une création sur le site ? Oui, avec les informations du clan et les matricules ou pseudos des fondateurs. Identifiant à choisir. Piste proposée, rechercher par l'un ou l'autre puis sélectionner le bon profil.
+**12.** Un membre actif peut-il demander une création sur le site ? Oui, si ce membre est le futur chef. Il fournit les informations du clan et les matricules ou pseudos des fondateurs. Identifiant à choisir. Piste proposée, rechercher par l'un ou l'autre puis sélectionner le bon profil.
 
-**13.** Quel minimum de fondateurs ? Huit joueurs inscrits sur DFMM, sans obligation de jouer régulièrement.
+**13.** Quel minimum de fondateurs ? Huit joueurs disposant chacun d’un matricule DFMM validé, futur chef compris, sans obligation de jouer régulièrement. Voir B8 pour la dérogation.
 
-**14.** Chacun doit-il confirmer ? Oui, notification personnelle et bouton de confirmation pour empêcher les ajouts sans consentement. Piste à valider, afficher les réponses et l'avancement au demandeur avant examen par Katana.
+**14.** Chacun doit-il confirmer ? Oui. Dès huit confirmations, le dossier est transmis à Katana pour examen. Chaque joueur reçoit une notification personnelle avec un bouton de confirmation pour empêcher les ajouts sans consentement. Piste à valider, afficher les réponses et l'avancement au demandeur avant examen par Katana.
 
 **15.** Quelle ancienneté exiger du chef ? Aucune pour le moment.
 
@@ -151,16 +151,19 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 **20.** L'administration peut-elle refuser un clan et pourquoi ? Oui, au cas par cas. Note de refus motivée obligatoire et communiquée au demandeur.
 
-### À approfondir
-- B1. Le demandeur et le futur chef comptent-ils dans les huit ?
-- B2. Le demandeur doit-il être le futur chef ?
-- B3. Huit confirmations sur quinze déclarations suffisent-elles ? Que deviennent les autres ?
-- B4. Peut-on remplacer un fondateur qui refuse sans reprendre tout le dossier ?
-- B5. Un membre d'un autre clan peut-il confirmer une fondation ?
-- B6. Le dossier expire-t-il faute de confirmations ? Après combien de temps ?
-- B7. Un clan reconnu qui passe sous huit membres garde-t-il son statut ?
-- B8. Prévoir une dérogation pour les clans existants de sept joueurs ?
-- B9. Faut-il huit matricules validés ou une inscription en attente suffit-elle ?
+### Décisions validées — section B clôturée
+
+- **B1.** Le demandeur compte parmi les huit fondateurs.
+- **B2.** Le demandeur doit être le futur chef du clan.
+- **B3.** Si huit des quinze joueurs déclarés confirment, le dossier est transmis à Katana. Les sept autres restent en attente et rejoignent le clan dès qu’ils confirment individuellement leur participation.
+- **B4.** En cas de refus, le dossier reste en attente. Le demandeur peut remplacer le joueur sans recommencer la demande ni perdre les confirmations acquises.
+- **B5.** Un joueur doit quitter son clan actuel avant de pouvoir confirmer la fondation d’un autre clan.
+- **B6.** La demande expire si les huit confirmations ne sont pas réunies dans un délai de **14 jours**.
+- **B7.** Un clan reconnu conserve son statut s’il passe sous huit membres. Une participation insuffisante à la vie communautaire, notamment aux événements, peut justifier sa dissolution sur le site DFMM. Le clan reste libre de poursuivre ses activités ailleurs.
+- **B8.** Katana peut exceptionnellement reconnaître un clan déjà existant qui compte sept joueurs matriculés.
+- **B9.** Chaque fondateur doit avoir un matricule DFMM validé. Une inscription en attente ne suffit pas.
+
+**Sujets reportés** — Statuts de reconnaissance, critères de participation communautaire, conditions de dissolution pour inactivité et conservation de l’historique des clans dissous.
 
 <a id="section-c"></a>
 
