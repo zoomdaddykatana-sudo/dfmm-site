@@ -3,7 +3,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**Prochaine discussion — [section C](#section-c), identité et présentation.** Reprendre C8 lorsque Katana aura recueilli les règlements des clans. Les sections A et B sont clôturées.
+**Reprise — [section D](#section-d), D13.** Préciser les modes de succession et les candidats possibles, puis revoir les votes D7–D8. A et B clôturées. C8 attend les règlements des clans.
 
 **Autorisation permanente de Katana.** À chaque session Clan DFMM, mettre à jour directement `docs/CLAN-DFMM.md` sur `main` sans redemander son accord. Consigner les réponses, les corrections, les sujets reportés et le prochain point de reprise. Cette autorisation concerne uniquement le carnet.
 
@@ -14,7 +14,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 | [A · Place des clans](#section-a) | 1 à 10 | A1 à A19 · Terminé |
 | [B · Reconnaissance](#section-b) | 11 à 20 | B1 à B9 · Terminé |
 | [C · Identité](#section-c) | 21 à 27 | C1 à C7 et C9 décidés · C8 reporté |
-| [D · Hiérarchie](#section-d) | 28 à 40 | D1 à D13 · Grades, votes et succession. Reprendre aussi la question 36 sur l’organisation des matchs |
+| [D · Hiérarchie](#section-d) | 28 à 40 | D1 à D13 · Rôles et gouvernance en cours. Entraînements reportés (36). |
 
 **Message à copier dans une nouvelle session**
 
@@ -133,9 +133,9 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 **11.** Katana conserve-t-il la création et la nomination des chefs ? Oui pour le moment. Voir D39 pour les transmissions ultérieures.
 
-**12.** Un membre actif peut-il demander une création sur le site ? Oui, si ce membre est le futur chef. Il fournit les informations du clan et les matricules ou pseudos des fondateurs. Identifiant à choisir. Piste proposée, rechercher par l'un ou l'autre puis sélectionner le bon profil.
+**12.** Un membre actif peut-il demander une création sur le site ? Oui, si ce membre est le futur chef. Il fournit les informations du clan et les matricules ou pseudos des membres constitutifs et désigne les fondateurs. Identifiant à choisir. Piste proposée, rechercher par l'un ou l'autre puis sélectionner le bon profil.
 
-**13.** Quel minimum de fondateurs ? Huit joueurs disposant chacun d’un matricule DFMM validé, futur chef compris, sans obligation de jouer régulièrement. Voir B8 pour la dérogation.
+**13.** Quel minimum de membres constitutifs ? Huit joueurs disposant chacun d’un matricule DFMM validé, futur chef compris, sans obligation de jouer régulièrement. Voir B8 pour la dérogation.
 
 **14.** Chacun doit-il confirmer ? Oui. Dès huit confirmations, le dossier est transmis à Katana pour examen. Chaque joueur reçoit une notification personnelle avec un bouton de confirmation pour empêcher les ajouts sans consentement. Piste à valider, afficher les réponses et l'avancement au demandeur avant examen par Katana.
 
@@ -153,7 +153,7 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 ### Décisions validées — section B clôturée
 
-- **B1.** Le demandeur compte parmi les huit fondateurs.
+- **B1.** Le demandeur compte parmi les huit membres constitutifs.
 - **B2.** Le demandeur doit être le futur chef du clan.
 - **B3.** Si huit des quinze joueurs déclarés confirment, le dossier est transmis à Katana. Les sept autres restent en attente et rejoignent le clan dès qu’ils confirment individuellement leur participation.
 - **B4.** En cas de refus, le dossier reste en attente. Le demandeur peut remplacer le joueur sans recommencer la demande ni perdre les confirmations acquises.
@@ -161,7 +161,7 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 - **B6.** La demande expire si les huit confirmations ne sont pas réunies dans un délai de **14 jours**.
 - **B7.** Un clan reconnu conserve son statut s’il passe sous huit membres. Une participation insuffisante à la vie communautaire, notamment aux événements, peut justifier sa dissolution sur le site DFMM. Le clan reste libre de poursuivre ses activités ailleurs.
 - **B8.** Katana peut exceptionnellement reconnaître un clan déjà existant qui compte sept joueurs matriculés.
-- **B9.** Chaque fondateur doit avoir un matricule DFMM validé. Une inscription en attente ne suffit pas.
+- **B9.** Chaque membre constitutif doit avoir un matricule DFMM validé. Une inscription en attente ne suffit pas.
 
 **Sujets reportés** — Statuts de reconnaissance, critères de participation communautaire, conditions de dissolution pour inactivité et conservation de l’historique des clans dissous.
 
@@ -216,46 +216,56 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 ## D — Hiérarchie et gouvernance
 
-**28.** Quels grades retenir ? Fondateur, chef, vice-chef, capitaine, membre et recrue en période d'essai. Aucun plafond par grade.
+**28.** Quels rôles retenir ? Chef, vice-chef, capitaine, membre et recrue en période d’essai. Le titre de fondateur retrace l’origine du clan. Voir D1 à D3.
 
-**29.** Fondateur et chef peuvent-ils être différents ? Oui, plusieurs fondateurs possibles.
+**29.** Fondateur et chef peuvent-ils être différents ? Oui. Nombre de fondateurs illimité.
 
-**30.** Plusieurs chefs simultanés ? Oui.
+**30.** Plusieurs chefs simultanés ? Non, un seul chef en fonction.
 
-**31.** Combien de vice-chefs ? Au choix du clan, sans limite.
+**31.** Combien de vice-chefs ? Deux au maximum.
 
-**32.** Grades communs ou personnalisables ? Communs à tous. Demandes supplémentaires à Katana en message privé.
+**32.** Rôles communs ou personnalisables ? Communs à tous. Demandes supplémentaires à Katana en message privé. Nombre de capitaines illimité.
 
-**33.** Qui accepte ou refuse les candidatures ? Fondateurs, chefs et vice-chefs uniquement. Katana propose un vote oui/non nominatif avec décompte, discussion et choix du fonctionnement par clan. Paramètres accessibles aux fondateurs et chefs. Pistes non tranchées — décision individuelle, vote consultatif, majorité simple ou qualifiée, unanimité.
+**33.** Qui accepte ou refuse les candidatures ? Fondateurs encore membres, chef et vice-chefs. Le fonctionnement du vote reste à valider (D7 et D8). Voir D6 pour les réglages.
 
-**34.** Qui invite des joueurs extérieurs ? À configurer par clan, de certains dirigeants à tous les membres. Inclusion des recrues à préciser.
+**34.** Qui invite des joueurs extérieurs ? Choix du clan, de certains dirigeants à tous les membres. Participation des recrues et effet de l’invitation à préciser (D12).
 
-**35.** Qui exclut ou bannit ? Base proposée par Katana, seul le chef en fonction bannit avec motif visible au reste du clan. Possibilité de configurer cette permission à revoir. Exclusion simple à préciser.
+**35.** Qui exclut ou bannit ? Le chef peut bannir directement un capitaine. Voir D10 pour les protections. La visibilité du motif dans le clan, la délégation du bannissement et l’exclusion simple restent à préciser.
 
-**36.** Qui organise un match au nom du clan ? **Sans réponse**, distinguer entraînement, amical et compétition.
+**36.** Qui organise les matchs ? En interne, Katana envisage le chef et les vice-chefs. Entraînements reportés. Matchs amicaux et organisation des compétitions à préciser séparément de l’inscription.
 
-**37.** Qui inscrit le clan à une compétition ? Seuls les chefs pour les compétitions DFMM organisées sur le site. Les compétitions extérieures sont hors périmètre.
+**37.** Qui inscrit le clan à une compétition ? Le chef pour les compétitions DFMM organisées sur le site. Les compétitions extérieures sont hors périmètre.
 
-**38.** Qui modifie les informations du clan ? Seuls les chefs. Les fondateurs ont aussi accès aux paramètres de gouvernance.
+**38.** Qui modifie les informations du clan ? Le chef. Les accès aux paramètres de gouvernance sont précisés en D6.
 
-**39.** Le chef peut-il transmettre son poste sans passer par Katana ? Oui en principe. Katana envisage un vote activable ou désactivable dans les paramètres.
+**39.** Comment transmettre le rôle de chef ? Katana ne connaît pas de pratique établie à ce jour. Il envisage un réglage par clan permettant notamment le vote ou la nomination directe. Aucun mode imposé. Voir D13.
 
-**40.** Si le chef disparaît, devient inactif ou est sanctionné ? Le vice-chef assure le relais et les responsables contactent Katana pour régulariser les grades. Cas de plusieurs dirigeants et sanctions à préciser.
+**40.** Si le chef disparaît, devient inactif ou est sanctionné ? Relais par un vice-chef et contact avec Katana pour régulariser la situation. Modalités à valider en D13.
 
-### À approfondir
-- D1. Les huit membres constitutifs reçoivent-ils tous le grade de fondateur ?
-- D2. Peut-on cumuler les grades de fondateur, chef ou capitaine ?
-- D3. Le titre de fondateur reste-t-il après le départ de la direction ?
-- D4. Qui nomme et rétrograde les vice-chefs et capitaines ?
-- D5. Un chef peut-il retirer son grade à un autre chef ?
-- D6. Un dirigeant peut-il modifier seul les paramètres en cas de désaccord ?
-- D7. Qui voit les votes nominatifs et leur décompte, tous les membres ou les dirigeants ?
-- D8. Qui tranche en cas d'égalité ? Quel seuil retenir et faut-il un nombre minimum de votants ?
-- D9. Le capitaine dirige-t-il les matchs, les entraînements ou la sélection des joueurs ?
-- D10. Un chef peut-il bannir un fondateur, un autre chef ou un vice-chef ?
-- D11. Katana nomme-t-il seulement les premiers chefs ? Qui gère les nominations suivantes ?
-- D12. Une invitation par un simple membre vaut-elle admission ou faut-il l'accord des dirigeants ?
-- D13. Qui assure l'intérim si plusieurs chefs ou vice-chefs restent disponibles ? Une succession automatique est-elle souhaitée ?
+### Décisions et points ouverts
+
+- **D1.** Le futur chef qui dépose la demande désigne les véritables fondateurs. Les huit confirmations de la section B ne confèrent aucun titre automatique. Un clan créé par trois personnes peut ainsi garder ses trois fondateurs.
+- **D2.** On parle de rôles. Pas de cumul de rôles actifs. Peut-on porter le titre de fondateur tout en exerçant un rôle actif ? À confirmer.
+- **D3.** Le titre reste acquis après avoir quitté la direction. Après le départ du clan, le fondateur figure dans l’historique, sans être compté dans l’effectif ni conserver de droits internes.
+- **D4.** Le chef en fonction nomme et rétrograde les vice-chefs et les capitaines.
+- **D5.** Seuls les fondateurs encore membres peuvent destituer le chef. Modalités collectives à préciser.
+- **D6.** Le chef peut modifier seul les paramètres de gouvernance et en déléguer l’accès aux vice-chefs en fonction.
+- **D7.** Katana envisage de rendre les votes nominatifs et le décompte visibles à tout le clan. Visibilité et moment de publication à confirmer.
+- **D8.** Seuils, égalités et participation restent ouverts. Voir les propositions ci-dessous.
+- **D9.** Chaque clan définit les missions de ses capitaines. Un joueur actif peut former les nouveaux, conseiller dans sa spécialité (ingénierie, soins…), animer le groupe ou relayer les informations du chef. Aucune de ces missions n’est obligatoire.
+- **D10.** Le chef ne peut pas bannir directement un fondateur ou un vice-chef. Il adresse une demande à l’administration DFMM, qui prévient la personne concernée. Le rôle de capitaine ne donne aucune protection contre le bannissement direct.
+- **D11.** Le demandeur est le premier chef après validation par Katana. Une nomination ultérieure ne crée pas de deuxième poste de chef.
+- **D12.** Il s’agit d’une invitation à rejoindre le clan. Reste à décider si l’acceptation du joueur suffit ou si un dirigeant doit aussi donner son accord.
+- **D13.** Reprendre la piste de Katana en question 39. Qui peut être choisi, tout membre ou seulement un vice-chef ? Qui vote ou nomme ? Comment départager deux vice-chefs pour l’intérim ? Distinguer remplacement temporaire et succession définitive.
+
+### Propositions à valider par Katana
+
+- **D7–D8.** Selon le clan, décision directe, vote consultatif, majorité simple (plus de la moitié des suffrages exprimés), majorité renforcée (au moins deux tiers) ou unanimité de tous les électeurs. Discussion et vote nominatif pendant 48 h, règles figées à l’ouverture, choix modifiable jusqu’à la clôture. Publication des noms, votes et résultats dans le clan après clôture.
+- **D8.** Participation minimale de la moitié des électeurs, arrondie au supérieur. L’abstention compte uniquement pour la participation. En cas de participation insuffisante, prolonger une fois de 24 h puis annuler si le seuil reste hors d’atteinte. À égalité, une proposition soumise à un vote décisionnel est rejetée.
+- **D5.** Destitution avec l’accord des deux tiers des fondateurs encore membres, hors chef concerné. Saisir DFMM si aucun fondateur ne peut voter.
+- **D10.** Demande motivée avec preuves facultatives. Réponses possibles « Accepter mon départ », « Contester la demande » ou « Présenter ma défense ». Le silence ne vaut pas accord. L’administration statue après examen.
+- **D12.** Faire valider une invitation de membre par un dirigeant après acceptation du joueur. Pour une invitation du chef ou d’un vice-chef, l’acceptation du joueur suffirait.
+- **D13.** Intérim programmé ou vice-chef prioritaire désigné à l’avance. En cas d’inactivité, rappel à 14 jours, intérim à 21 jours et examen de la succession à 30 jours, sans transfert automatique. Pendant l’intérim, gestion courante uniquement, sans dissolution, changement des règles de succession ni prise définitive du poste. Si aucun vice-chef n’est disponible, solliciter les fondateurs encore membres puis DFMM. En cas de sanction, supervision par DFMM. Pour un départ volontaire, demander l’accord du successeur.
 
 <a id="section-e"></a>
 
@@ -309,7 +319,7 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 **62.** Le chef peut-il répartir les membres en équipes internes selon les modes de jeu ?
 
-**Repère D28.** Le grade de recrue est retenu. L'absence de plafond par grade laisse ouverte la question de la taille totale.
+**Repère D28.** Le rôle de recrue est retenu. La taille totale du clan reste à préciser.
 
 <a id="section-g"></a>
 
