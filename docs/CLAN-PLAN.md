@@ -34,15 +34,15 @@ Décision de Katana du 21/12/2026 : Claude Code vérifie le travail **après la 
 | **Contrôle 1** | Vérification de A par Claude Code, avant B | 0072 | Fait (PR n° 318) |
 | B | Rôles et gestion interne | 0073 | Fait (PR n° 319) |
 | C | Création d'un clan par un inscrit | 0074 | Fait (PR n° 321) |
-| D | Candidatures et invitations | 0075 | En cours |
+| D | Candidatures et invitations | 0075 | Fait (PR n° 324) |
 | E | Départs, exclusions, bannissements, parcours | 0076 | À faire |
 | **Contrôle 2** | Vérification de B à E par Claude Code, avant F | — | À faire |
 | F | Annuaires et logo dans les classements | 0077 si besoin | À faire |
 | G | Espace privé : trois discussions et « Disponible maintenant » | 0078 | À faire |
 | H | Défis et matchs amicaux | 0079 | À faire |
-| I | Tableau des performances et fiche chiffrée | 0081 si besoin | À faire |
+| I | Tableau des performances et fiche chiffrée | 0080 si besoin | À faire |
 | **Contrôle 3** | Vérification de F à I par Claude Code, avant J | — | À faire |
-| J | Lancement : chapitre 13, notifications, accès rapides, activation | 0080 si besoin | À faire |
+| J | Lancement : chapitre 13, notifications, accès rapides, activation | 0081 si besoin | À faire |
 
 Les numéros de migration se décalent si une autre migration est passée entre-temps : prendre toujours le numéro libre suivant.
 
@@ -147,7 +147,7 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 - Écran : formulaire de demande (recherche par matricule ou nom de gamer, comme la liste des joueurs), avancement visible par le demandeur, confirmation par le joueur, examen par Katana dans Administration.
 - Essais SQL et e2e.
 
-**Fait.** PR n° 321, migration 0074 [testée et exécutée](https://github.com/zoomdaddykatana-sudo/dfmm-site/actions/runs/50817164017). Prochaine migration libre vérifiée, 0075. Tables sauvegardées `clan_dossiers` et `clan_dossier_joueurs`. Mon compte → Clans permet de déposer la fiche, désigner les fondateurs, suivre les réponses, remplacer un joueur ou répondre à une demande. Administration → Créations de clans permet de valider ou de refuser avec motif. Écrans `editerFicheClan`, `selectionClan`, `htmlDossiersClan`, `examinerClans`. Fonctions `creation_clan`, `chercher_creation_clan`, `mes_dossiers_clan`, `clan_libre`, `clan_integrer`, `depot_logo_clan` et déclencheur `clan_engagement`. Cinq tests SQL, deux confirmations concurrentes, 162 tests du site et 24 scénarios Chromium réussis.
+**Fait.** PR n° 321, migration 0074 [testée et exécutée](https://github.com/zoomdaddykatana-sudo/dfmm-site/actions/runs/50817164017). Tables sauvegardées `clan_dossiers` et `clan_dossier_joueurs`. Mon compte → Clans permet de déposer la fiche, désigner les fondateurs, suivre les réponses, remplacer un joueur ou répondre à une demande. Administration → Créations de clans permet de valider ou de refuser avec motif. Écrans `editerFicheClan`, `selectionClan`, `htmlDossiersClan`, `examinerClans`. Fonctions `creation_clan`, `chercher_creation_clan`, `mes_dossiers_clan`, `clan_libre`, `clan_integrer`, `depot_logo_clan` et déclencheur `clan_engagement`. Cinq tests SQL, deux confirmations concurrentes, 162 tests du site et 24 scénarios Chromium réussis.
 
 **Choix faits.** Le dépôt vaut confirmation du futur chef. Un brouillon privé réserve un numéro pour le logo, avec les limites de A. Le minimum et l’échéance sont fixés au dépôt. Le dossier incomplet expire à la lecture et le changement est enregistré à la prochaine opération. Une fois le minimum atteint, le dossier reste dans la file de Katana sans nouvelle échéance ni alerte supplémentaire. Pour un clan déclaré déjà existant, Katana vérifie cette condition et peut accorder explicitement la dérogation à sept confirmations. Seuls les joueurs en attente ou ayant refusé sont remplaçables avant décision. Une confirmation engage le joueur dans un seul dossier à la fois, y compris face à l’ancien écran. Les déclarés encore en attente peuvent confirmer après validation. Le titre est inscrit dans `clan_fondateurs` avant chaque affiliation. La décision et son motif éventuel sont notifiés au chef et aux fondateurs confirmés.
 
@@ -158,7 +158,7 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 **À lire.** Carnet : `#section-e` (E1 à E14), G11, garde-fous de la revue. Section « Fait » de A à C.
 
 **Faire.**
-- Migration 0074 : `clan_candidatures` (type `candidature` ou `invitation`, message de 200 caractères au plus, statut, expiration) ; recrutement ouvert ou fermé (fermé = plus de candidatures, invitations toujours possibles) ; texte libre « Conditions de recrutement » sur la fiche ; case du joueur « Je ne veux pas recevoir d'invitations ».
+- Migration 0075 : `clan_candidatures` (type `candidature` ou `invitation`, message de 200 caractères au plus, statut, expiration) ; recrutement ouvert ou fermé (fermé = plus de candidatures, invitations toujours possibles) ; texte libre « Conditions de recrutement » sur la fiche ; case du joueur « Je ne veux pas recevoir d'invitations ».
 - Règles : plusieurs candidatures en parallèle, une seule en cours par clan, au plus `clan_candidatures_par_jour` nouvelles par 24 h ; candidature expirée après `clan_candidature_jours`, invitation après `clan_invitation_jours` (notification « invitation expirée ») ; invitations par le chef et les vice-chefs seulement, aux inscrits sans clan ; acceptation par le joueur suffit ; dès qu'un joueur rejoint un clan, ses autres candidatures et invitations deviennent inactives et affichent « Ce joueur appartient déjà à un autre clan » ; pas de délai après un refus.
 - Remplacer la règle actuelle « une seule demande en cours » de 0053.
 - Le parcours du candidat (clans précédents, dates, rôles ; jamais de motif ni de sanction) est visible par la gestion du clan seulement si le candidat coche son accord.
@@ -167,9 +167,13 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 
 **Hors périmètre.** Questionnaire et critères automatiques (E10, E11) : version 2.
 
-**Fait.** —
+**Fait.** PR n° 324, migration 0075 [testée et exécutée](https://github.com/zoomdaddykatana-sudo/dfmm-site/actions/runs/50821422979). Prochaine migration libre vérifiée, 0076. Mon compte → Clans → Candidatures et invitations, fiche → Postuler et gestion → Recrutement. Les conditions figurent aussi dans les dossiers de création. Tables sauvegardées `clan_candidatures`, `clan_preferences` et `clan_anciens`. Fonctions `recrutement_clan`, `repondre_clan`, `clan_traiter`, `expirer_clans` et déclencheur `clan_affiliation`. Six tests SQL, reprise de 0053, deux acceptations concurrentes, 162 tests du site et 24 scénarios Chromium réussis.
 
-**Choix faits.** —
+**Choix faits.**
+- Le transfert des demandes de 0053 se fait dans une seule transaction. Leur date inconnue reste vide. La dernière notification identifiable par son destinataire et son texte est rattachée sans renvoi. `mes_clans` reconstitue les demandes et `gerer_clan` utilise les mêmes décisions. Avant l’ouverture, l’ancien écran garde une seule demande sans échéance. Le délai des anciennes demandes commencera au premier passage de `expirer_clans` après l’ouverture.
+- À l’ouverture, une demande en attente par type, joueur et clan. Les candidatures déposées dans les dernières 24 h comptent même après refus ou retrait. Les délais sont fixés à l’envoi. Les conditions sont limitées à 1 000 caractères. La préférence bloque les futures invitations. La tâche `dfmm-clans-expiration` passe toutes les cinq minutes et les consultations et décisions vérifient aussi l’échéance. Seul le passage à l’état expiré avertit le joueur invité.
+- Le verrou de création de C sérialise les dépôts et les décisions. Une candidature ne réserve aucune place. Une confirmation en cours bloque une acceptation ailleurs via `clan_libre` et `clan_engagement`. L’index de 0053 garantit une affiliation unique. Les arrivées par recrutement donnent le rôle de recrue si l’essai est activé. Toute affiliation, y compris une nomination ou confirmation tardive, désactive les autres demandes et complète les notifications existantes par leur identifiant.
+- L’accord vaut pour une candidature en attente et pour sa gestion en fonction seulement. `clan_anciens` garde le clan, les dates connues et le dernier rôle à la sortie depuis 0075. En E, reprendre ces données sans doublons et conserver la liste stricte des champs transmis, sans motif ni sanction. En F, rendre « Je cherche un clan » incompatible avec le refus des invitations.
 
 <a id="session-e"></a>
 
@@ -178,7 +182,7 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 **À lire.** Carnet : `#section-g` (G1 à G18). Section « Fait » de A à D.
 
 **Faire.**
-- Migration 0075 : `clan_parcours` (entrées et sorties, rôle, motif, type de sortie) ; `clan_bannissements` (durée : 24 h, 3, 7, 14, 30 ou 90 jours, permanent).
+- Migration 0076 : `clan_parcours` (entrées et sorties, rôle, motif, type de sortie) ; `clan_bannissements` (durée : 24 h, 3, 7, 14, 30 ou 90 jours, permanent).
 - Départ volontaire : motif obligatoire dans la liste G1, dans l'ordre, commentaire facultatif pour « Raison personnelle » ; effet immédiat et définitif ; `clan_delai_depart_h` avant de postuler ailleurs (temps restant affiché). Le chef doit avoir proposé un successeur (session B).
 - Exclusion simple (chef seul) : `clan_delai_exclusion_h` avant de repostuler au même clan, réinvitation possible tout de suite. Bannissement (chef seul) : pas de retour avant l'échéance ; levée par la gestion en fonction.
 - Motifs visibles seulement par la direction du clan. Ancienneté actuelle et cumulée (G16). Retour comme simple affilié (G15).
@@ -214,7 +218,7 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 **À lire.** Carnet : `#section-h` (H1, H3, H13, H14, H16, H17, H11, H19), R6 de la revue. Code : migration `0037` des discussions et l'écran Discussions (Grep `discussions_groupes`).
 
 **Faire.**
-- Migration 0077 : trois discussions créées pour chaque clan, en reprenant le système de discussions existant : « Dirigeants » (direction : chef, vice-chefs, fondateurs affiliés), « Général » et « Compétitions et rencontres » (tous les affiliés). Accès retiré dès le départ ; messages gardés jusqu'à suppression par l'auteur, sans nom après effacement d'un compte ; les nouveaux affiliés voient tout l'historique.
+- Migration 0078 : trois discussions créées pour chaque clan, en reprenant le système de discussions existant : « Dirigeants » (direction : chef, vice-chefs, fondateurs affiliés), « Général » et « Compétitions et rencontres » (tous les affiliés). Accès retiré dès le départ ; messages gardés jusqu'à suppression par l'auteur, sans nom après effacement d'un compte ; les nouveaux affiliés voient tout l'historique.
 - Bouton « Disponible pour jouer maintenant » : visible des affiliés pendant `clan_dispo_minutes`, puis fin automatique.
 - Essais SQL et e2e (un ancien affilié ne lit plus rien).
 
@@ -231,7 +235,7 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 **À lire.** Carnet : `#section-i` (défis, organisation, diffusion), questions 112, 114, 115. Section « Fait » de A à G.
 
 **Faire.**
-- Migration 0078 : `clan_defis`.
+- Migration 0079 : `clan_defis`.
   - Défi privé : envoyé par le chef ou un vice-chef depuis la fiche d'un autre clan ; mode, format, date, heure, carte, enjeu facultatif ; visible seulement par la gestion des deux clans ; contre-proposition possible ; les deux chefs confirment.
   - Défi ouvert : réglage « Ouvert aux défis » sur la fiche ; bouton « Relever le défi » pour tout inscrit, affilié ou non ; l'équipe qui relève se décrit librement (non-inscrits et étrangers permis).
   - Résultat : victoire, défaite ou égalité ; déclaré par un camp, confirmé par l'autre (pour un défi ouvert, par l'inscrit qui l'a relevé) ; le résultat seul est gardé, sans performances individuelles.

@@ -50,7 +50,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
 | Code à 6 chiffres dans l'e-mail « Mot de passe oublié » (en plus du bouton), à taper dans le site ou l'application sans changer d'appli : script Gmail à recoller par Katana (Deploy > Manage deployments > Edit > New version) | 1 | 2 | 2 | S | CC + K | À faire (proposé le 20/12/2026) | — |
-| Clans : lancement en 10 sessions de codage (A à J), interrupteur `clans_actifs` à non jusqu'à J | 2 | 2 | 4 | L | CX | En cours | [Plan](CLAN-PLAN.md) · A faite (PR 316), contrôle 1 fait (PR 318), B faite (PR 319), C faite (PR 321), D en cours · Katana valide les textes du chapitre 13 en session J |
+| Clans : lancement en 10 sessions de codage (A à J), interrupteur `clans_actifs` à non jusqu'à J | 2 | 2 | 4 | L | CX | En cours | [Plan](CLAN-PLAN.md) · A faite (PR 316), contrôle 1 fait (PR 318), B faite (PR 319), C faite (PR 321), D faite (PR 324), prochaine étape E · Katana valide les textes du chapitre 13 en session J |
 | Brancher les quatre totaux publics de l'accueil (bloc masqué en attendant) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
 | Priorité 5 de Codex : prochains matchs sur téléphone et accès direct aux tâches urgentes du tableau de bord | 2 | 2 | 4 | M | CX | À faire | `RELAIS.md` |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
@@ -90,6 +90,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 21/12/2026 | Clans, session D · Candidatures et invitations. Migration 0075 exécutée. | 324 |
 | 21/12/2026 | Search Console : quatre pages vérifiées, relevé J1 (1 clic, 4 impressions, position 5,75) | — |
 | 21/12/2026 | Clans, session C · Création, confirmations, fondateurs et examen par Katana. Migration 0074 exécutée. | 321 |
 | 21/12/2026 | Clans, session B · Rôles, intérim, recrues, fondateurs et demandes à Katana. Migration 0073 exécutée. | 319 |
