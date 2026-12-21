@@ -38,6 +38,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
 | Lien du site ouvert dans Facebook Lite : alerte « site non sécurisé » sans bouton pour continuer (le site est bien en HTTPS) | 3 | 2 | 6 | S | K | Attend Katana | Essai dans Chrome, puis capture de l'alerte et modèle du téléphone |
+| Équipe nationale · archiver les deux victoires, reprendre la saisie LEAGUE UV et présenter les rencontres | 3 | 2 | 6 | M | CC | À faire | [Reprise du scrim](HISTORIQUE.md#scrim-dfmm-20261220) |
 | Renouveler la connexion Facebook de Make (publications automatiques) | 2 | 3 | 6 | S | K | À faire | Avant le 28/01/2027 |
 | Préparer la fin de la saison Aurora (passage de saison, classements de fin) | 2 | 3 | 6 | M | CC | À faire | Le 21/01/2027 (date non confirmée) |
 | Surveiller la première vraie inscription avec le code par e-mail (code reçu, puis confirmé dans « Mon compte ») | 2 | 3 | 6 | S | CC | Récurrent | Limite Gmail : 100 e-mails par jour |
