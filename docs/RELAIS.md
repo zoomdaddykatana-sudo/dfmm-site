@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 21/12/2026, Claude Code, contrôle 1 des clans (PR 318) : session A relue et conforme ; migration 0072 (limites des textes de la fiche, trois logos au plus par clan dans le stockage).
+**À savoir pour Codex** — Session B prend la migration 0073 ; nouveaux champs texte = limite dans `clan_limites` et `maxlength` dans l'écran.
+**À faire** — Session B.
+**Questions pour Katana** — Aucune (C8 : droits du règlement interne, à trancher plus tard).
+
 **Fait** — 21/12/2026, Codex, session A (PR 316), fiches et logos des clans, migration 0071 exécutée et vérifiée.
 **À savoir pour Claude Code** — `clans_actifs` reste à non, `clan_etat_role` synchronise le rôle avec l’ancien écran et les dates historiques inconnues restent vides.
 **À faire** — Contrôle 1 du [plan](CLAN-PLAN.md#controles) par Claude Code avant la session B, puis mise à jour de la ligne du contrôle.
