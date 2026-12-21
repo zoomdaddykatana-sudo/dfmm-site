@@ -259,6 +259,8 @@ Réponses de Katana (session 1, 20/12/2026) :
 
 **Essai de Katana (5 min)**, avec l'APK signé suivant, Android 11 ou plus : ouvrir Discussions > Général DFMM, toucher « Bulle » en haut à droite. Soit la bulle s'ouvre ; soit un message demande de toucher l'icône de bulle de la notification (une seule fois), puis toucher « Bulle » de nouveau. Vérifier qu'on peut écrire dans la bulle.
 
+**21/12/2026 — essai de Katana réussi** (APK signé 1.0.614) : la bulle s'ouvre. **Améliorations demandées pour plus tard** (registre, P2) : bulle ronde au lieu de carrée, sans le petit rond collé en bas à droite ; le message reçu lui-même dans la notification et la bulle (décision de contenu à prendre, chapitre 13) ; recherche sur Messenger (notification, bulle, son, clignotement) avant de coder ; design revu.
+
 ## 15. Lecture du téléphone (session 9, 20/12/2026)
 
 - **Module natif** `DfmmTelephone` (`app-android/natif/TelephonePlugin.java`, méthode `lire`), enregistré par notre `MainActivity` (même dossier, remplace celle du modèle de Capacitor ; `preparer.sh` vérifie l'enregistrement). Il lit, sans aucune autorisation demandée au joueur :
