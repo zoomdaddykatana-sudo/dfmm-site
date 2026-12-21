@@ -3,7 +3,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**Revue de cohérence du 21/12/2026.** Le carnet a été relu en entier et comparé au site. Les décisions sont reportées dans les sections concernées et résumées dans la [revue de cohérence](#revue-coherence) ; R1 à R7 tranchées. **Prochaine reprise — plan de codage du lancement, puis textes du chapitre 13 à valider par Katana.** Les votes D7–D8 et la succession détaillée D13 sont reportés à la version 2.
+**Revue de cohérence du 21/12/2026.** Le carnet a été relu en entier et comparé au site. Les décisions sont reportées dans les sections concernées et résumées dans la [revue de cohérence](#revue-coherence) ; R1 à R7 tranchées. **Prochaine étape — codage, selon le [plan de codage](CLAN-PLAN.md) (sessions A à J).** Les votes D7–D8 et la succession détaillée D13 sont reportés à la version 2.
 
 **[Section H](#section-h) clôturée.** **[Section I](#section-i) renseignée.** Question 100 reportée. **[Section J](#section-j) renseignée.** **[Section K](#section-k) clôturée.** **[Section L](#section-l) clôturée.** Revoir la question 130 lors de la conception du championnat et la question 132 avec les chefs de clan. **[Section M](#section-m) renseignée.** Questions 135 à 142 reportées.
 
