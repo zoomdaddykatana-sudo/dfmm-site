@@ -3,7 +3,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**[Section H](#section-h) clôturée.** **[Section I](#section-i) renseignée.** Question 100 reportée. Reprendre en [J · Compositions et résultats](#section-j), question 103. Expliquer chaque question en deux ou trois phrases et enregistrer les réponses sur GitHub seulement en fin de discussion.
+**[Section H](#section-h) clôturée.** **[Section I](#section-i) renseignée.** Question 100 reportée. **[Section J](#section-j) renseignée.** Reprendre en [K · Relations avec la LEAGUE UV](#section-k), question 116. Expliquer chaque question en deux ou trois phrases et enregistrer les réponses sur GitHub seulement en fin de discussion.
 
 **[Section G](#section-g) clôturée.** G19 écartée et G20 validée. Reprendre la succession en D13 et les conditions de médiation en G9. G13 attend la consultation des chefs.
 
@@ -546,29 +546,55 @@ Le mode spectateur reste indisponible pour le public dans les salons accessibles
 
 **103.** Le chef sélectionne-t-il lui-même les représentants du clan ?
 
+Chaque clan choisit ses représentants et sa méthode de sélection, y compris en compétition officielle interclans. Pour l’équipe nationale, l’administration pilote la sélection. Si plusieurs membres du clan sont retenus et remplissent les critères de niveau, le clan peut exprimer sa préférence parmi eux.
+
 **104.** Chaque joueur doit-il confirmer sa présence ?
+
+DFMM n’impose aucune confirmation individuelle en amical ou en compétition officielle interclans. Chaque clan peut utiliser un sondage interne facultatif pour connaître les disponibilités de ses membres à une date et une heure données.
 
 **105.** Peut-on désigner titulaires et remplaçants ?
 
+Oui, les clans peuvent désigner des titulaires et des remplaçants.
+
 **106.** Quand verrouiller la composition avant le match ?
+
+Aucun verrouillage en amical ou en compétition officielle interclans. Les clans peuvent modifier leur composition à tout moment, même à la dernière minute, dans le respect des règles de participation.
 
 **107.** Peut-on emprunter exceptionnellement un joueur extérieur ?
 
+En compétition officielle interclans, aucun emprunt. Titulaires et remplaçants doivent être inscrits sur DFMM et identifiés sur le site comme membres du clan représenté. En amical, les clans peuvent convenir d’accepter des joueurs extérieurs, même non inscrits sur DFMM.
+
 **108.** Faut-il jouer uniquement avec le compte actif sur DFMM ?
+
+Oui en match officiel. En amical, les clans choisissent librement les comptes utilisés, y compris des comptes non déclarés sur DFMM. Le site facilite les demandes de défi et leur organisation.
 
 **109.** Que se passe-t-il si le compte actif change après l'inscription au match ?
 
+Avant le début du match officiel, le joueur peut changer de compte à condition de déclarer le nouveau compte actif dans **Mon compte** sur DFMM.
+
 **110.** Quelles preuves de résultat le jeu fournit-il pour chaque mode ?
+
+Pour les matchs officiels, l’administration recueille les preuves ou désigne des responsables comme en LEAGUE UV. Les captures fournies par différentes personnes doivent concorder. Les écrans disponibles pour chaque mode restent à recenser.
 
 **111.** Les deux chefs doivent-ils envoyer des captures ?
 
+Les deux chefs ne sont pas tenus d’envoyer eux-mêmes les captures. Pour les matchs officiels, les responsables désignés peuvent s’en charger.
+
 **112.** Les deux camps doivent-ils confirmer le résultat ?
+
+Oui. En amical, un chef déclare le résultat et le chef adverse le confirme pour permettre son enregistrement. En compétition officielle interclans, les deux clans confirment le résultat avant la validation définitive par l’administration.
 
 **113.** Qui tranche si leurs déclarations divergent ?
 
+Appliquer la procédure de règlement des litiges de la LEAGUE UV.
+
 **114.** Enregistrer seulement le résultat collectif ou aussi les performances individuelles ?
 
+Toujours enregistrer les performances individuelles. Pour le clan, conserver uniquement la victoire ou la défaite. Il reste à préciser comment enregistrer les performances des joueurs non inscrits en amical.
+
 **115.** Afficher les amicaux dans l'historique visible des clans ?
+
+Les amicaux sont enregistrés dans l’historique. Chaque clan choisit dans ses paramètres si son historique des amicaux est public ou privé. Le choix de l’un ne modifie pas celui de l’autre. Un même résultat peut donc apparaître sur les deux fiches publiques, sur une seule ou sur aucune.
 
 <a id="section-k"></a>
 
