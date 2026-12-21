@@ -3,7 +3,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**[Section H](#section-h) clôturée.** Reprendre en [I · Confrontations entre clans](#section-i), question 88. Expliquer chaque question en deux ou trois phrases et enregistrer les réponses sur GitHub seulement en fin de discussion.
+**[Section H](#section-h) clôturée.** **[Section I](#section-i) renseignée.** Question 100 reportée. Reprendre en [J · Compositions et résultats](#section-j), question 103. Expliquer chaque question en deux ou trois phrases et enregistrer les réponses sur GitHub seulement en fin de discussion.
 
 **[Section G](#section-g) clôturée.** G19 écartée et G20 validée. Reprendre la succession en D13 et les conditions de médiation en G9. G13 attend la consultation des chefs.
 
@@ -25,6 +25,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 | [F · Effectifs et essais](#section-f) | 55 à 62 | Section clôturée. Fonctionnalité F8 reportée. |
 | [G · Départs, exclusions et transferts](#section-g) | 63 à 75 | G1 à G18 · G19 écartée · G20 validée · Suivi en D13, G9 et G13. |
 | [H · Vie quotidienne](#section-h) | 76 à 87 | H1 à H26 · Clôturée. Assiduité et espace permanent reportés. |
+| [I · Confrontations entre clans](#section-i) | 88 à 102 | Retards, absences et forfaits à reprendre (100). |
 
 **Message à copier dans une nouvelle session**
 
@@ -504,35 +505,40 @@ Les modifications du questionnaire s’appliquent aussi aux candidatures déjà 
 
 ## I — Confrontations entre clans
 
-**88.** Quels modes conviennent aux confrontations interclans ?
+### Modes et salons personnalisés (88 à 91)
 
-**89.** Quels formats utilisez-vous ou envisagez-vous — 4, 5, 8, 16, 24 joueurs par camp ou autre ?
+| Mode | Capacité du salon | Rencontres organisées par DFMM |
+|---|---|---|
+| Unité des victorieux (Guerre) | De 1v1 à 20v20 | À partir de 8v8 en ligue Free |
+| Détonation | Jusqu’à 5v5 | Format envisagé de 5v5, le maximum actuel |
 
-**90.** Comment créez-vous les salles privées dans Delta Force Mobile ?
+Le seuil de 8v8 ne s’applique pas aux défis libres entre clans. L’hôte crée le salon dans le jeu et invite directement les joueurs ou partage le code du salon avec un mot de passe facultatif. La création est gratuite. Chaque participant doit disposer de la carte choisie.
 
-**91.** Quels coûts ou restrictions s'appliquent ?
+### Défis entre clans (92 à 96)
 
-**92.** Un chef peut-il lancer un défi depuis la fiche adverse ?
+- **Défi privé.** Un chef peut défier un clan depuis la fiche de celui-ci. Seuls les chefs et vice-chefs des deux clans concernés voient le défi.
+- **Conditions.** Le défi précise le mode, le format, la date, l’heure et la carte. Les armes sont libres et il est inutile de renseigner les remplaçants. Prévoir en principe au moins deux manches, sans imposer ce minimum à ce stade.
+- **Enjeu facultatif.** Les clans peuvent proposer un enjeu dans le respect du règlement communautaire et du fair-play. La rivalité toxique et la diffamation sont exclues.
+- **Accord.** Les dirigeants peuvent discuter après l’envoi du défi, proposer une autre date ou modifier les conditions. Les deux chefs confirment les conditions finales.
+- **Défi ouvert.** Un clan peut publier sur sa propre fiche une annonce « Nous cherchons un adversaire ». Tous les clans peuvent postuler.
 
-**93.** Que contient le défi — mode, format, date, heure, carte, manches, règlement, restrictions d'armes, remplaçants, enjeu ?
+### Organisation des rencontres (97 à 100)
 
-**94.** L'adversaire peut-il proposer une autre date ou modifier les conditions ?
+Les clans organisent librement leurs entraînements et leurs défis amicaux. Seule l’administration DFMM organise et supervise les rencontres officielles de la communauté, notamment les tournois et les scrims officiels.
 
-**95.** Les deux chefs doivent-ils confirmer les conditions finales ?
+Pour un défi, les deux clans choisissent ensemble qui crée le salon et partage les accès.
 
-**96.** Peut-on publier un défi ouvert à tous les clans ?
+**100 — Discussion reportée.** Reprendre plus tard le traitement des retards, des absences et des forfaits, notamment pour les matchs officiels.
 
-**97.** Distinguer entraînements, amicaux et matchs officiels ?
+### Spectateurs et diffusion (101 et 102)
 
-**98.** L'administration DFMM doit-elle superviser chaque match officiel ?
+Le mode spectateur reste indisponible pour le public dans les salons accessibles à DFMM. La diffusion en direct et les commentaires sont autorisés pour les rencontres officielles. Pour les défis et scrims privés, les clans doivent s’informer mutuellement et se mettre d’accord avant toute diffusion.
 
-**99.** Qui crée la salle et communique identifiant et mot de passe ?
+### À faire et pistes à étudier
 
-**100.** Comment traiter retards, absences et forfaits ?
-
-**101.** Autoriser les spectateurs ?
-
-**102.** Permettre diffusion en direct et commentaires ?
+- [ ] Créer un groupe de discussion commun réservé aux chefs et vice-chefs de clan en fonction. Mettre à jour les accès lors des changements de dirigeants.
+- [ ] Étudier un espace de match réservé aux personnes concernées pour partager la date, l’heure, la carte, le code du salon et le mot de passe éventuel.
+- [ ] À terme, se renseigner sur les conditions requises pour demander à Delta Force l’accès aux salons avancés et à leurs options de configuration.
 
 <a id="section-j"></a>
 
