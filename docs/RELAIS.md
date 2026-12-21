@@ -7,6 +7,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 Modèle d'entrée :
 
 ```
+## 2026-12-21 — Claude Code — Équipe nationale, session 2 (partie publique des rencontres)
+- **Fait** : migration 0070 (affiche de chaque manche, `equipe_derniere_victoire`, réglage `equipe_victoire_jours`) ; page publique de la rencontre dans `#equipe-match-<id>` (aperçu pour Katana avant publication), rubrique « Rencontres jouées », rencontres sur les fiches (invités compris), affiches dessinées par le site, carte « Dernière victoire » de l'accueil (`#home-victoire`), bouton « Publier les résultats » ; deux lignes du chapitre 13 validées par Katana.
+- **À savoir pour l'autre** : jamais de tri par valeur, de MVP, de médaille ni de « 2-0 » ; textes du chapitre 13 validés mot pour mot (ne pas reformuler). Classes reprenables : `.eq-verdict`, `.eq-manche-r`, `.eq-affiche-img`, `.eq-tab-pub`, `.eq-nom`, `.eq-detail`, `.eq-renc`, `.hm-victoire` ; garder `data-act` `eq-ligne`, `eq-publier`, `eq-affiches`.
+- **À faire** : Katana publie la rencontre contre 7G.
+
 ## 2026-12-21 — Claude Code — Équipe nationale, session 1 (rencontres)
 - **Fait** : migration 0069 (fiches sans UID, case « Fait partie de l'équipe », manches et lignes des rencontres, liaison automatique à l'inscription) ; écrans de Katana `#equipe-resultats-<id>` et `#equipe-fiches` ; les deux manches du 20/12 enregistrées, non publiées.
 - **À savoir pour l'autre** : correction de la note précédente : les chiffres de chaque joueur, score compris, sont publics ; seul « qui est le meilleur » est exclu (aucun tri par valeur, MVP ni médaille). Tableaux en ordre alphabétique (`eqTriPseudo`). Classes `.eq-tab`, `.eq-tab-z`, `.eq-bascule` reprenables par Codex.

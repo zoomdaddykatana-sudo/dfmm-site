@@ -38,6 +38,17 @@ Le rapprochement provisoire donne 18 participants communs et 22 distincts. Véri
 - Import fait : 2 manches, 40 lignes, 22 fiches (9 reliées à un compte), toutes hors équipe en attendant que Katana coche ; deux joueurs sont des remplaçants d'urgence à laisser décochés. **Rien publié.**
 - Session 2 : page publique de la rencontre, rubrique « Rencontres jouées », affiche par manche sans chiffres, carte « Dernière victoire » de l'accueil (durée réglable), bouton « Publier », ligne du chapitre 13 sur les pseudos publiés sans compte à faire valider mot pour mot par Katana.
 
+### Session 2 de Claude Code (21/12/2026, migration 0070 exécutée, PR 308)
+
+- **Page publique de la rencontre** (`#equipe-match-<id>`, `eqBlocRencontre`) : bandeau « Madagascar contre … · Victoire » (jamais « 2-0 »), une carte par manche jouée (affiche, carte, date et heure lues sur la capture, tableau des lignes de Madagascar par ordre alphabétique), ligne complète d'un joueur en touchant son pseudo (fenêtre, `eq-ligne`, lien vers sa fiche), listes **Effectif** (joueurs actuels), **Sélection prévue** (composition publiée) et **Ont joué** (une ligne par fiche avec ses manches, « Invité » pour une fiche hors équipe). La faction n'est jamais publiée. Avant publication, Katana voit la même page en « Aperçu ».
+- **Rencontres jouées** : rubrique de l'onglet Équipe (la plus récente en haut, `eqCarteRencontre`) ; ces rencontres quittent « Matchs joués ». Chaque fiche a une carte « Rencontres jouées » ; un invité a une fiche réduite (pseudo de la capture et rencontres, `eqVueFicheInvite`).
+- **Affiche de chaque manche** (`eqDessinerAffiche`, 1200 × 630, même style que les vignettes de l'agenda) : maki, « ÉQUIPE NATIONALE · SCRIM », « MADAGASCAR contre 7G », carte, date, « VICTOIRE » ; aucun chiffre de joueur, aucun pseudo. Fichier `equipe-m<n°>-<manche>-<horodatage>-<hasard>.jpg` dans l'espace public `affiches`, noté par `equipe_affiche_manche` (l'ancienne est supprimée). Exemple : `docs/captures/affiche-manche-exemple.jpg`.
+- **Publier les résultats** (Katana seul, sur la page de la rencontre) : dessine les affiches manquantes puis appelle `equipe_publier_resultats`. « Retirer du public » et « Refaire les affiches » restent possibles.
+- **Accueil** : carte « Dernière victoire » (`#home-victoire`, fonction publique `equipe_derniere_victoire`) pendant `equipe_victoire_jours` jours (14, Paramètres > Équipe nationale, 0 = jamais) **comptés depuis la publication des résultats** ; seulement une rencontre gagnée.
+- Migration 0070 : réglage, colonne `equipe_resultats.affiche`, `equipe_affiche_manche`, `equipe_derniere_victoire`, `equipe_rencontre_json` avec l'affiche, `stockage_etat` (une affiche de manche n'est pas orpheline). Test `0070_equipe_rencontres_publiques_test.sql` 14/14.
+- **Chapitre 13** : deux lignes validées mot pour mot par Katana le 21/12/2026 (« Qui voit » : résultats publiés et chiffres de chaque manche, aucun classement ; « Joueurs de l'équipe nationale non inscrits » : fiche sans UID, pseudo de la capture et chiffres publiés, retrait par Messenger).
+- Recherche : entrée « Rencontres jouées ». Écrans : `tests/e2e/equipe.e2e.js` 32 étapes.
+
 Katana poursuivait avec Claude. La session de Codex avait produit des notes et des brouillons uniquement. Aucun code, aucune migration ni publication de résultats. La demande finale porte sur la transmission des notes.
 
 ## 18/12/2026 — Sanctions regroupées par joueur
