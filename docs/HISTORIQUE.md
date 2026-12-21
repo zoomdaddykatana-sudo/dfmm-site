@@ -775,3 +775,9 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 - Joueur : un seul champ « Nouveau mot de passe » avec l'œil (au lieu de deux champs), curseur placé dedans, longueur tapée rappelée en cas d'erreur ; adresse retenue et mot de passe proposé au gestionnaire du téléphone après l'enregistrement ; fautes de frappe du domaine (gmial.com, gmail.co, yaho.fr…) proposées en un appui (`adresseProposee`) ; « Corriger l'adresse » après l'envoi ; limite de l'adresse atteinte = écran « Déjà demandé aujourd'hui » (ouvrir le dernier e-mail) au lieu d'un faux « envoyé » (la limite compte toute adresse tapée : rien ne dit si un compte existe).
 - Administration : bouton « Lien de nouveau mot de passe » dans la fiche d'un membre (adresse de l'inscription), message Messenger prêt à copier avec le lien et trois étapes, aussi dans Administration > Accès.
 - Proposé (A-FAIRE, P2) : code à 6 chiffres dans l'e-mail, à taper sans quitter l'application ; demande à Katana de recoller le script Gmail.
+
+### Essai des bulles, partie 1, et alerte à chaque message (21/12/2026)
+
+- Essai de Katana (APK 1.0.604) : notification « Général DFMM » reçue ; deuxième message retenu par la pause de 15 minutes de 0057 ; bulle pas essayée (icône de bulle non touchée).
+- Décision de Katana : une notification à chaque nouveau message des discussions (« on s'en fout que les gens reçoivent des notifications toutes les 5 secondes », les cases de « Réglage notifications » suffisent). Migration 0078 : `rappels_dus` annonce chaque nouveau dernier message non lu d'un autre membre, une seule fois (clé du message) ; autres sujets inchangés (3 minutes). Test 0057 adapté.
+- Idée de Katana : « Ouvrir en bulle » dans le menu d'une discussion (registre, P2).
