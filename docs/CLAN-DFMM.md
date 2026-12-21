@@ -3,11 +3,13 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**Reprise — [section D](#section-d), D13.** Préciser les modes de succession et les candidats possibles, puis revoir les votes D7–D8. A et B clôturées. C8 attend les règlements des clans.
+**Reprise — [section E](#section-e).** Décider si l’adhésion immédiate est proposée (E1), puis détailler la configuration du questionnaire et des critères (E10–E11).
+
+**À reprendre également — [section D](#section-d), D13.** Préciser les modes de succession et les candidats possibles, puis revoir les votes D7–D8. A et B clôturées. C8 attend les règlements des clans.
 
 **Autorisation permanente de Katana.** À chaque session Clan DFMM, mettre à jour directement `docs/CLAN-DFMM.md` sur `main` sans redemander son accord. Consigner les réponses, les corrections, les sujets reportés et le prochain point de reprise. Cette autorisation concerne uniquement le carnet.
 
-**Ordre de révision souhaité** — C puis D avant de commencer E.
+**Ordre de révision initial** — C puis D avant de commencer E.
 
 | Section | Questions initiales | Points de reprise |
 |---|---|---|
@@ -15,6 +17,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 | [B · Reconnaissance](#section-b) | 11 à 20 | B1 à B9 · Terminé |
 | [C · Identité](#section-c) | 21 à 27 | C1 à C7 et C9 décidés · C8 reporté |
 | [D · Hiérarchie](#section-d) | 28 à 40 | D1 à D13 · Rôles et gouvernance en cours. Entraînements reportés (36). |
+| [E · Recrutement](#section-e) | 41 à 54 | E1, E10 et E11 à approfondir |
 
 **Message à copier dans une nouvelle session**
 
@@ -28,7 +31,7 @@ Si Katana indique une section précise, elle est prioritaire. Utiliser ce carnet
 
 Une section par session. Ouvrir la section demandée, afficher toutes ses questions numérotées et les réponses acquises, puis approfondir seulement les points ouverts. Accepter les réponses en plusieurs messages. Actualiser ce carnet avec les décisions, corrections et questions restantes. Attendre le choix de Katana avant de changer de section. Ne pas coder sans demande explicite.
 
-**Avancement** — A et B clôturées. C et D abordées, à approfondir. E est la première section non traitée. F à O restent ouvertes. Les questions sont reformulées avec leur numérotation initiale. Les pistes et exemples ne valent pas décision.
+**Avancement** — A et B clôturées. C et D abordées, à approfondir. E en cours. F à O restent ouvertes. Les questions sont reformulées avec leur numérotation initiale. Les pistes et exemples ne valent pas décision.
 
 ## Sommaire
 - [A · Place des clans dans DFMM](#section-a) · 1–10
@@ -273,31 +276,61 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 **41.** Quels modes proposer — adhésion immédiate, candidature, invitation uniquement ou recrutement fermé ?
 
+**E1.** Le clan peut inviter un joueur qui consulte l’invitation puis confirme son adhésion. Le joueur peut aussi proposer sa candidature. Le clan peut fermer le recrutement pour bloquer les nouvelles candidatures. Il peut toujours envoyer des invitations quand le recrutement est fermé. Option à décider pour le recrutement ouvert — permettre au joueur de cliquer sur « Rejoindre » et de devenir membre sans invitation ni validation du clan.
+
 **42.** Un joueur sans clan peut-il envoyer plusieurs candidatures simultanées malgré la limite actuelle ?
+
+**E2.** Oui, un joueur sans clan peut déposer plusieurs candidatures en parallèle.
 
 **43.** Peut-il recevoir plusieurs invitations à la fois ?
 
+**E3.** Oui, plusieurs clans peuvent inviter simultanément le même joueur.
+
 **44.** Peut-il recevoir une invitation avec une candidature en attente ailleurs ?
+
+**E4.** Oui, même si une candidature est en attente ailleurs.
 
 **45.** Peut-on inviter un membre d'un autre clan ?
 
+**E5.** Non, seuls les joueurs sans clan peuvent être invités.
+
 **46.** Son chef actuel doit-il en être informé ?
+
+**E6.** Sans objet au vu de la règle 45.
 
 **47.** L'acceptation d'une invitation ou l'adhésion annule-t-elle les autres invitations et candidatures ?
 
+**E7.** Dès que le joueur rejoint un clan, toutes ses autres candidatures et invitations en attente deviennent inactives. Elles restent visibles et ne permettent plus de rejoindre un autre clan. Les notifications existantes sont conservées et mises à jour avec la mention « Ce joueur appartient déjà à un autre clan ».
+
 **48.** Après quel délai les invitations expirent-elles ?
+
+**E8.** Les invitations expirent après 14 jours.
 
 **49.** Peut-on joindre un message personnalisé à une invitation ?
 
+**E9.** Oui. Message limité à 200 caractères.
+
 **50.** Prévoir une lettre de motivation ou un questionnaire défini par le clan ?
+
+**E10.** Aucune lettre de motivation. Chaque clan peut créer et modifier un questionnaire de cinq questions maximum, à choix multiples ou à réponse courte. Chaque réponse courte est limitée à 200 caractères.
 
 **51.** Quels critères le chef peut-il imposer — matchs validés et classement LEAGUE UV, ancienneté, disponibilités, mode, province, absence de sanction ?
 
+**E11.** Les clans peuvent imposer des critères obligatoires aux candidats. Les critères disponibles et leur vérification restent à définir. Pour une évolution ultérieure, étudier la récupération des statistiques du compte du joueur à partir de son UID.
+
+**Piste à discuter pour E10 et E11.** Dans « Recrutement », le clan pourrait ajouter, modifier, réordonner ou supprimer les questions et définir les choix de réponse. Pour chaque critère, il préciserait la condition et son caractère obligatoire ou souhaité. Un aperçu permettrait de vérifier le formulaire avant publication. Les changements s’appliqueraient aux nouvelles candidatures. Les dossiers déjà envoyés conserveraient les critères, questions et réponses d’origine.
+
 **52.** Créer un annuaire des joueurs qui se déclarent à la recherche d'un clan ?
+
+**E12.** Deux annuaires sont prévus, l’un pour les joueurs qui se déclarent à la recherche d’un clan et l’autre pour les clans qui cherchent des membres.
 
 **53.** Peut-on désactiver les invitations ?
 
+**E13.** Oui, le joueur peut désactiver les invitations.
+
 **54.** Quel délai après un refus avant de renouveler une candidature ou une invitation ?
+
+**E14.** Aucun délai après un refus, pour une candidature comme pour une invitation.
 
 <a id="section-f"></a>
 
