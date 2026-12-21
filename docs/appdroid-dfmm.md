@@ -250,6 +250,15 @@ Réponses de Katana (session 1, 20/12/2026) :
 - Question de Katana : après un redémarrage du téléphone, inutile d'ouvrir l'application (Google la réveille) ; à vérifier sur les marques qui bloquent une application glissée hors des récentes (Tecno, Infinix, Xiaomi, Oppo).
 - **Idée de Katana** (registre, P2) : « Ouvrir en bulle » dans le menu d'une discussion, comme Messenger (Android permet d'ouvrir la bulle tout de suite quand l'application est à l'écran).
 
+**21/12/2026 — « Ouvrir en bulle » codé** (sans migration, rien de plus gardé ni envoyé, chapitre 13 inchangé) :
+- **Site** (`js/app.js`, `bulleDispo`, `ACTIONS['di-bulle']`) : bouton rond « Bulle » à droite du titre d'une discussion, seulement dans l'APK qui contient le module, jamais dans la bulle elle-même ni sur le site. Réponse d'Android expliquée sous le titre (`#di-bulle-info`).
+- **Module natif `DfmmBulle`** (`app-android/natif/BullePlugin.java`, enregistré par `MainActivity`) : `ouvrir { cle, titre }` publie la notification de conversation de la discussion avec `setAutoExpandBubble` et `setSuppressNotification` (bulle ouverte tout de suite, sans son), puis regarde après 0,9 s si Android l'a bien mise en bulle (`FLAG_BUBBLE`). Réponses : `ouverte` ; `icone` (Android veut l'accord une première fois : la notification reste, avec son icône de bulle à toucher ; ensuite « Bulle » ouvre directement) ; `refusees` (bulles coupées : bouton « Autoriser les bulles » = `reglages`, écran d'Android des bulles de l'application) ; `notifications` (notifications coupées) ; `ancien` (Android 10 ou moins). `reglages` ouvre l'écran des bulles.
+- **Raccourcis** : « Général DFMM » et « LEAGUE UV » gardent ceux de leurs notifications (`disc-disc_general`, `disc-disc_league` : même bulle) ; un groupe réservé a le sien (`disc-g-<clé>`). Code commun dans `DfmmMessagingService.notifier`.
+- **APK plus ancien** : pas de bouton (module détecté par `Capacitor.PluginHeaders`) ; `version-minimale.txt` **non relevé**.
+- Essais : `node tests/e2e/bulle-apk.e2e.js` (10 étapes, faux module) ; compilation par « APK d'essai » de la PR.
+
+**Essai de Katana (5 min)**, avec l'APK signé suivant, Android 11 ou plus : ouvrir Discussions > Général DFMM, toucher « Bulle » en haut à droite. Soit la bulle s'ouvre ; soit un message demande de toucher l'icône de bulle de la notification (une seule fois), puis toucher « Bulle » de nouveau. Vérifier qu'on peut écrire dans la bulle.
+
 ## 15. Lecture du téléphone (session 9, 20/12/2026)
 
 - **Module natif** `DfmmTelephone` (`app-android/natif/TelephonePlugin.java`, méthode `lire`), enregistré par notre `MainActivity` (même dossier, remplace celle du modèle de Capacitor ; `preparer.sh` vérifie l'enregistrement). Il lit, sans aucune autorisation demandée au joueur :

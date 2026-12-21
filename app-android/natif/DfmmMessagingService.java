@@ -71,10 +71,19 @@ public class DfmmMessagingService extends MessagingService {
         if (!tag.matches("[a-z_]+")) tag = "discussions";
         String url = val(d, "url", "./#discussions");
         String page = url.matches("\\./#[a-z0-9-]+") ? url.substring(3) : "discussions";
-        String titre = titre(tag);
         String texte = val(d, "texte", "De nouveaux messages vous attendent.");
-        String raccourci = "disc-" + tag;
+        notifier(ctx, "disc-" + tag, titre(tag), page, tag, texte, false);
+    }
 
+    // Raccourci de conversation d'une discussion ouverte depuis son menu (« Ouvrir en bulle », BullePlugin, 21/12/2026) :
+    // « Général DFMM » et « LEAGUE UV » gardent celui de leurs notifications (même bulle) ; un groupe réservé a le sien.
+    static String raccourciDe(String cle) {
+        if ("general".equals(cle)) return "disc-disc_general";
+        if ("league".equals(cle)) return "disc-disc_league";
+        return "disc-g-" + cle;
+    }
+
+    static void creerCanal(Context ctx) {
         // Canal « Discussions » (bulles autorisées), à côté du canal « dfmm » des autres notifications.
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager nm = ctx.getSystemService(NotificationManager.class);
@@ -85,6 +94,15 @@ public class DfmmMessagingService extends MessagingService {
                 nm.createNotificationChannel(c);
             }
         }
+    }
+
+    // Notification de conversation avec sa bulle. « auto » (« Ouvrir en bulle », application à l'écran) : la bulle
+    // s'ouvre tout de suite, sans son ni notification dans le volet ; Android l'accepte seulement si les bulles sont
+    // permises pour cette conversation (sinon la notification reste, avec son icône de bulle à toucher).
+    // Renvoie faux si l'autorisation des notifications manque (Android 13 et plus).
+    static boolean notifier(Context ctx, String raccourci, String titre, String page, String tag, String texte, boolean auto) {
+        creerCanal(ctx);
+        String url = "./#" + page;
 
         // Icône de la bulle : le maki DFMM (icône adaptative, 256 px pour rester léger).
         BitmapFactory.Options o = new BitmapFactory.Options();
@@ -116,7 +134,7 @@ public class DfmmMessagingService extends MessagingService {
         PendingIntent piBulle = PendingIntent.getActivity(ctx, (raccourci + ":bulle").hashCode(), bulle,
             PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0));
         NotificationCompat.BubbleMetadata meta = new NotificationCompat.BubbleMetadata.Builder(piBulle, icone)
-            .setDesiredHeight(640).build();
+            .setDesiredHeight(640).setAutoExpandBubble(auto).setSuppressNotification(auto).build();
 
         NotificationCompat.MessagingStyle style = new NotificationCompat.MessagingStyle(moi)
             .setConversationTitle(titre).setGroupConversation(false)
@@ -127,10 +145,12 @@ public class DfmmMessagingService extends MessagingService {
             .setShortcutId(raccourci).setLocusId(new LocusIdCompat(raccourci)).addPerson(dfmm)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE).setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true).setContentIntent(piOuvrir).setBubbleMetadata(meta);
+        if (auto) b.setSilent(true);
 
         // Android 13 et plus : rien sans l'autorisation des notifications (demandée par « Recevoir les rappels »).
         if (Build.VERSION.SDK_INT >= 33
-            && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+            && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false;
         NotificationManagerCompat.from(ctx).notify(raccourci, 1, b.build());
+        return true;
     }
 }

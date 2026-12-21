@@ -55,7 +55,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Brancher les quatre totaux publics de l'accueil (bloc masqué en attendant) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
 | Priorité 5 de Codex : prochains matchs sur téléphone et accès direct aux tâches urgentes du tableau de bord | 2 | 2 | 4 | M | CX | À faire | `RELAIS.md` |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
-| Application Android : « Ouvrir en bulle » dans le menu d'une discussion (comme Messenger), la bulle s'ouvre tout de suite sans attendre une notification | 2 | 2 | 4 | M | CC | À faire (idée de Katana du 21/12/2026), après l'essai des bulles | [Fiche](appdroid-dfmm.md), section 14 |
+| Application Android : « Ouvrir en bulle » dans une discussion (comme Messenger) — **essai de Katana** après le prochain APK signé (bouton « Bulle » en haut d'une discussion) | 2 | 2 | 4 | S | K | Codé le 21/12/2026 (module natif `DfmmBulle`) ; attend l'essai de Katana | [Fiche](appdroid-dfmm.md), section 14 |
 | Guide PDF avant la prochaine saison | 2 | 2 | 4 | M | CC | À faire | Avant le 21/01/2027 |
 | Suivre le premier vrai match libre (lecture dans claude.ai, puis validation) | 1 | 3 | 3 | S | CC + K | À faire | Au premier match libre |
 | Essayer avec un vrai joueur l'effacement des données et le changement de pseudo | 1 | 3 | 3 | S | CC + K | À faire | Jamais essayés |
@@ -92,6 +92,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 21/12/2026 | Application Android : « Ouvrir en bulle » (bouton « Bulle » en haut d'une discussion, module natif `DfmmBulle`), idée de Katana. Sans migration. | — |
 | 21/12/2026 | Notifications des discussions : une alerte à chaque nouveau message (plus de pause de 15 minutes), demande de Katana pendant l'essai des bulles. Migration 0078 (exécutée par le workflow à la fusion). | — |
 | 21/12/2026 | Clans, session F · Annuaires, préférences et logos des classements et profils. Migration 0079. | 334 |
 | 21/12/2026 | Application Android : Firebase en service (projet, deux secrets), APK signé 1.0.604, notification d'essai reçue | — |
