@@ -3,7 +3,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**Prochaine discussion — [section C](#section-c), identité et présentation.** Relire les réponses 21 à 27 et poser les questions encore ouvertes de C1 à C9 en un seul bloc. Les sections A et B sont clôturées.
+**Prochaine discussion — [section C](#section-c), identité et présentation.** Reprendre C9 sur les modes pratiqués. C8 attend les règlements des clans. Les sections A et B sont clôturées.
 
 **Autorisation permanente de Katana.** À chaque session Clan DFMM, mettre à jour directement `docs/CLAN-DFMM.md` sur `main` sans redemander son accord. Consigner les réponses, les corrections, les sujets reportés et le prochain point de reprise. Cette autorisation concerne uniquement le carnet.
 
@@ -13,7 +13,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 |---|---|---|
 | [A · Place des clans](#section-a) | 1 à 10 | A1 à A19 · Terminé |
 | [B · Reconnaissance](#section-b) | 11 à 20 | B1 à B9 · Terminé |
-| [C · Identité](#section-c) | 21 à 27 | C1 à C9 · Comptes neutres, tags et visibilité |
+| [C · Identité](#section-c) | 21 à 27 | C1 à C7 décidés · C8 reporté · C9 ouvert |
 | [D · Hiérarchie](#section-d) | 28 à 40 | D1 à D13 · Grades, votes et succession. Reprendre aussi la question 36 sur l’organisation des matchs |
 
 **Message à copier dans une nouvelle session**
@@ -177,7 +177,7 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 | Bannière | Personnalisable sur le site avec photos proposées et textes saisis. Génération envisagée. Logo intégré, styles et aperçu restent des pistes |
 | Devise, description, province ou zone d'origine | Facultatives |
 | Fondation réelle | Date affichée obligatoire. Saisie libre en année, mois et année ou date complète. À défaut utiliser la validation DFMM. Ne pas inventer les précisions manquantes |
-| Règlement interne | Dépôt obligatoire. Partie consultable avant candidature, partie réservée aux membres envisagée. Accès de l'organisation à préciser |
+| Règlement interne | Dépôt obligatoire. Contenu et droits d’accès à définir en C8 |
 | Groupe Messenger | Aucun lien sur le site |
 | Réseaux sociaux | Liens facultatifs, notamment page Facebook |
 | Modes | Classement par préférence entre Guerre, Extraction et Détonation |
@@ -189,24 +189,28 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 **23.** Le joueur doit-il porter le tag dans son pseudo ? Non.
 
-**24.** Les deux comptes doivent-ils le porter ? Non. Un seul clan par matricule. Si un compte est associé, l'autre peut rejoindre automatiquement le même clan ou rester neutre. Impossible de représenter un autre clan. Distinguer compte actif et association au clan.
+**24.** Les deux comptes doivent-ils le porter ? Non. Un seul clan par matricule. Au moins un compte doit être associé au clan du matricule. Le second peut rester neutre ou rejoindre ce même clan avec l’accord du chef. Impossible de représenter un autre clan.
 
-**25.** Le chef modifie-t-il librement nom, tag et logo ? Oui pour le nom et le logo. Procédure du tag à préciser.
+**25.** Le chef modifie-t-il librement nom, tag et logo ? Oui pour le nom et le logo. Le chef actuel peut aussi modifier le tag (C6).
 
 **26.** Faut-il une validation de Katana ? Pas de validation préalable générale. Notifier Katana de chaque modification. Voir le contrôle des ressemblances en 22.
 
-**27.** Une vraie page de profil accessible sans connexion ? Oui à la fiche dédiée, accès réservé aux inscrits connectés. La partie publique du règlement est destinée aux personnes ayant accès à la fiche.
+**27.** Une vraie page de profil accessible sans connexion ? Oui à la fiche dédiée, accès réservé aux inscrits connectés. Les droits d’accès au règlement restent à définir (C8).
+
+### Décisions complémentaires
+
+- **C1.** Pour représenter un clan dans une compétition ou un événement de la communauté DFMM, le compte utilisé doit être associé à ce clan.
+- **C2.** Le propriétaire décide de demander l’association du deuxième compte. À l’ajout de ce compte ou lorsque le joueur rejoint un clan, le site lui rappelle l’existence du deuxième compte et lui présente les options disponibles pour ce clan.
+- **C3.** Si le compte neutre devient actif, l’autre devient inactif. Le compte actif reste neutre et ne peut donc pas représenter le clan.
+- **C4.** Le chef doit donner son accord avant l’association du compte supplémentaire.
+- **C5.** Tant que le matricule appartient à un clan, au moins un compte doit y être associé.
+- **C6.** Le chef actuel peut modifier le tag. Conserver l’historique des modifications. Le contrôle concerne le site et la communauté DFMM. Les joueurs restent libres de choisir leur tag en jeu. Si le nouveau tag ressemble à celui d’un clan existant, Katana en discute personnellement avec le chef. Pour éviter les conflits, le clan peut être suspendu de toutes les compétitions DFMM. Cette mesure reste facultative.
+- **C7.** Tous les inscrits connectés, même en attente de validation, peuvent consulter les informations publiques des profils. Les visiteurs non connectés n’y ont pas accès.
 
 ### À approfondir
-- C1. Un compte neutre peut-il représenter le clan en compétition ?
-- C2. Qui décide d'associer le deuxième compte ?
-- C3. Que se passe-t-il si le compte neutre devient actif ?
-- C4. Faut-il l'accord du chef pour associer un compte supplémentaire ?
-- C5. Les deux comptes peuvent-ils rester neutres si le joueur appartient à un clan ?
-- C6. Qui peut changer le tag et quand Katana tranche-t-il une ressemblance ? Garder un historique des modifications ?
-- C7. Un inscrit connecté en attente de validation voit-il les profils ?
-- C8. Quelles parties du règlement sont obligatoires, visibles aux candidats, aux membres ou à l'administration ? Faut-il une partie réservée à l'organisation ?
-- C9. Peut-on exclure du classement un mode jamais pratiqué ?
+
+- **C8.** Katana va recueillir les règlements internes des clans pour comparer leur structure. Définir ensuite les rubriques obligatoires et les droits de consultation des inscrits connectés, candidats, membres du clan, administrateurs et organisateurs.
+- **C9.** Sur la fiche du clan, faut-il classer les trois modes par préférence ou seulement les modes pratiqués ?
 
 <a id="section-d"></a>
 
