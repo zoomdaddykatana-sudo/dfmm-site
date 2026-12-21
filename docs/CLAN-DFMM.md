@@ -3,7 +3,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**Reprise — [section F](#section-f), F6 (60).** Préciser si une recrue peut représenter son clan en compétition officielle. La règle pour la sélection nationale est acquise.
+**[Section F](#section-f) clôturée.** Prochaine section proposée — [G · Départs, exclusions et transferts](#section-g), question 63.
 
 **[Section E](#section-e) clôturée.** E1 à E14 validées. Recueillir ultérieurement les suggestions des clans.
 
@@ -20,7 +20,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 | [C · Identité](#section-c) | 21 à 27 | C1 à C7 et C9 décidés · C8 reporté |
 | [D · Hiérarchie](#section-d) | 28 à 40 | D1 à D13 · Rôles et gouvernance en cours. Entraînements reportés (36). |
 | [E · Recrutement](#section-e) | 41 à 54 | E1 à E14 · Terminé |
-| [F · Effectifs et essais](#section-f) | 55 à 62 | F6 à préciser pour les compétitions entre clans. F8 reporté. |
+| [F · Effectifs et essais](#section-f) | 55 à 62 | Section clôturée. Fonctionnalité F8 reportée. |
 
 **Message à copier dans une nouvelle session**
 
@@ -34,7 +34,7 @@ Si Katana indique une section précise, elle est prioritaire. Utiliser ce carnet
 
 Une section par session. Ouvrir la section demandée, afficher toutes ses questions numérotées et les réponses acquises, puis approfondir seulement les points ouverts. Accepter les réponses en plusieurs messages. Actualiser ce carnet avec les décisions, corrections et questions restantes. Attendre le choix de Katana avant de changer de section. Ne pas coder sans demande explicite.
 
-**Avancement** — A et B clôturées. C et D abordées, à approfondir. E clôturée. F en cours. G à O restent ouvertes. Les questions sont reformulées avec leur numérotation initiale. Les pistes et exemples ne valent pas décision.
+**Avancement** — A et B clôturées. C et D abordées, à approfondir. E et F clôturées. G à O restent ouvertes. Les questions sont reformulées avec leur numérotation initiale. Les pistes et exemples ne valent pas décision.
 
 ## Sommaire
 - [A · Place des clans dans DFMM](#section-a) · 1–10
@@ -355,7 +355,7 @@ Les modifications du questionnaire s’appliquent aussi aux candidatures déjà 
 
 **59. F5 — Comment organiser la période d’essai ?** Chaque clan peut activer ou désactiver le rôle de recrue dans ses réglages. S’il choisit de l’utiliser, il définit les modalités et la durée de l’essai.
 
-**60. F6 — Une recrue peut-elle participer aux compétitions officielles ?** Pour l’équipe nationale, tout joueur, y compris une recrue à l’essai, peut être sélectionné s’il satisfait aux critères de niveau et aux autres conditions qui seront définies. **À préciser** — Une recrue peut-elle représenter son clan en compétition officielle entre clans ?
+**60. F6 — Une recrue peut-elle participer aux compétitions officielles ?** Pour l’équipe nationale, tout joueur, y compris une recrue à l’essai, peut être sélectionné s’il satisfait aux critères de niveau et aux autres conditions qui seront définies. Pour les compétitions officielles entre clans, DFMM autorise une recrue à représenter son clan sous réserve du règlement de la compétition. Le chef de clan décide de la sélectionner ou non.
 
 **61. F7 — La recrue est-elle membre pendant l’essai ?** Oui, elle appartient déjà au clan et compte dans son effectif. L’essai relève de l’organisation interne du clan.
 
