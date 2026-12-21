@@ -866,6 +866,8 @@ var L = (function () {
   function telBaseCode(c) { var n = telCode(c), m = TEL_BASE.exec(n); return m ? m[1] : n; }
   // Nom de puce graphique comparable : « Mali-G710 MC10 » = « Mali-G710 MP10 », « Adreno (TM) 650 » = « Adreno 650 ».
   function telGpuCle(s) { return String(s || '').toUpperCase().replace(/\(TM\)/g, '').replace(/^POWERVR ?ROGUE/, 'POWERVR').replace(/[^A-Z0-9]/g, '').replace(/M[PC](\d+)$/, 'MP$1'); }
+  // Puce graphique lue sans nombre de cœurs (HUAWEI : « Mali-G76 » pour « Mali-G76 MP10 », 21/12/2026) : même famille acceptée.
+  function telGpuEgal(cleBase, lue) { return cleBase === lue || (!/MP\d+$/.test(lue) && cleBase.replace(/MP\d+$/, '') === lue); }
   function telSans(a) { var o = [], s = {}; a.forEach(function (x) { if (!s[x]) { s[x] = 1; o.push(x); } }); return o; }
   function telCommun(a, b) { return a.filter(function (x) { return b.indexOf(x) >= 0; }); }
   function telClusters(s) {
@@ -926,7 +928,7 @@ var L = (function () {
     });
     var gpu = telGpuCle(d.gpu || d.gpuWeb);
     if (cands && gpu) {
-      var f = cands.filter(function (i) { return base.puces[i].gpuCle === gpu; });
+      var f = cands.filter(function (i) { return telGpuEgal(base.puces[i].gpuCle, gpu); });
       if (f.length) cands = f; else remarques.push('La puce graphique lue (' + (d.gpu || d.gpuWeb) + ') ne correspond à aucun processeur possible : vérification conseillée.');
     }
     var fr = (d.frequences || []).filter(function (x) { return telNum(x) && x > 0; });
@@ -940,7 +942,7 @@ var L = (function () {
       if (fc.length) cands = fc;
     }
     if (!cands && gpu) {
-      var g = Object.keys(base.puces).filter(function (i) { return base.puces[i].gpuCle === gpu; });
+      var g = Object.keys(base.puces).filter(function (i) { return telGpuEgal(base.puces[i].gpuCle, gpu); });
       if (g.length) { prendre(g, 'puce graphique seule (approximatif)', 'D'); remarques.push('Processeur reconnu seulement par sa puce graphique : résultat approximatif.'); }
     }
     if (!cands || !cands.length) return { statut: 'non_identifie', nom: 'Processeur non reconnu', candidats: [], methode: null, confiance: 'U', remarques: remarques };

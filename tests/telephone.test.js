@@ -147,6 +147,17 @@ test('sixième téléphone relevé (realme, Android 14) : Snapdragon 7s Gen 2 pa
   assert.deepStrictEqual(s.plage, [51, 52]);
 });
 
+test('septième téléphone relevé (HUAWEI, Android 10) : Kirin 980 par son code, 8 Go, 53, « Confortable »', () => {
+  // Valeurs copiées par Katana le 21/12/2026 : nom de puce non lu (avant Android 12), code kirin980, 2 × 2,6 + 2 × 1,92 + 4 × 1,81 GHz, Mali-G76, 7,43 Go (8 Go annoncés).
+  const d = { sdk: 29, abis: ['arm64-v8a', 'armeabi-v7a', 'armeabi'], hardware: 'kirin980', plateforme: 'kirin980', carte: 'VOG',
+    gpu: 'Mali-G76', frequences: [2600000, 1920000, 1810000], coeurs: 8, ramTotale: 7.43 * Go, stockageLibre: 81.04e9 };
+  const r = L.telEvaluer(tel(d), base);
+  assert.strictEqual(r.identification.nom, 'Kirin 980');
+  assert.deepStrictEqual(r.plage, [53, 53]);
+  assert.strictEqual(r.categorie, 'Confortable');
+  assert.ok(!r.raisons.some(x => x.code === 'IDENT'));
+});
+
 test('système 32 bits : « Incompatible » même avec une puce puissante', () => {
   const r = L.telEvaluer(tel({ socModele: 'SM8250', abis: ['armeabi-v7a', 'armeabi'] }), base);
   assert.strictEqual(r.categorie, 'Incompatible');
