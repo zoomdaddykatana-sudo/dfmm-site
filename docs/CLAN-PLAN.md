@@ -36,13 +36,13 @@ Décision de Katana du 21/12/2026 : Claude Code vérifie le travail **après la 
 | C | Création d'un clan par un inscrit | 0074 | Fait (PR n° 321) |
 | D | Candidatures et invitations | 0075 | Fait (PR n° 324) |
 | E | Départs, exclusions, bannissements, parcours | 0076 | Fait (PR n° 327) |
-| **Contrôle 2** | Vérification de B à E par Claude Code, avant F | — | À faire |
-| F | Annuaires et logo dans les classements | 0077 si besoin | À faire |
-| G | Espace privé : trois discussions et « Disponible maintenant » | 0078 | À faire |
-| H | Défis et matchs amicaux | 0079 | À faire |
-| I | Tableau des performances et fiche chiffrée | 0080 si besoin | À faire |
+| **Contrôle 2** | Vérification de B à E par Claude Code, avant F | 0077 | Fait (PR n° 331) |
+| F | Annuaires et logo dans les classements | 0078 si besoin | À faire |
+| G | Espace privé : trois discussions et « Disponible maintenant » | 0079 | À faire |
+| H | Défis et matchs amicaux | 0080 | À faire |
+| I | Tableau des performances et fiche chiffrée | 0081 si besoin | À faire |
 | **Contrôle 3** | Vérification de F à I par Claude Code, avant J | — | À faire |
-| J | Lancement : chapitre 13, notifications, accès rapides, activation | 0081 si besoin | À faire |
+| J | Lancement : chapitre 13, notifications, accès rapides, activation | 0082 si besoin | À faire |
 
 Les numéros de migration se décalent si une autre migration est passée entre-temps : prendre toujours le numéro libre suivant.
 
@@ -202,6 +202,14 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 - Contrôle 2 à faire par Claude Code sur 0073 à 0076. Vérifier les droits RLS et SECURITY DEFINER, le verrou de C avant les décisions et les déclencheurs (engagement, rôle, retour, vérification, affiliation, fin de mandat, période). Essais locaux sur base neuve et peuplée, SQL 0053 et 0071 à 0076, site et écrans à 320, 380 et 1 280 px. Deux connexions PostgreSQL ont testé deux départs, départ et exclusion, bannissement et acceptation, levée et candidature, deux affiliations concurrentes.
 - F à J. Filtrer les archives, garder les motifs hors de la recherche et du partage, conserver les contributions attribuées et rattacher les résultats à la période. Les compétitions officielles entre clans ne sont pas encore modélisées. À leur création, arrêter la représentation lors de la sortie, interdire une seconde représentation dans l’épreuve et prévenir les organisateurs (G5). Aucune activation avant J.
 
+**Contrôle 2 (Claude Code, 21/12/2026, PR n° 331).** Relu : migrations 0073 à 0076, leurs tests, les écrans et les essais. Droits vérifiés : aucune table écrite directement par un compte, toutes les décisions passent par des fonctions SECURITY DEFINER qui prennent le verrou de C avant de lire, suspendus et effacés exclus, motifs réservés à la direction, aucun motif dans les notifications. Tests SQL 0053 et 0071 à 0077 réussis sur base neuve, 0077 rejouée sur base peuplée ; 162 tests du site ; 24 scénarios Chromium à 320, 380 et 1 280 px. Onze essais à deux connexions PostgreSQL (double départ, départ contre exclusion dans les deux ordres, deux acceptations d'invitations, acceptation contre invitation ailleurs, bannissement contre promotion, levée contre candidature dans les deux ordres, deux nominations de vice-chef, départ du chef contre validation du successeur) : un seul gagnant à chaque fois, état cohérent. Corrigé par la migration 0077 :
+- un chef resté **seul** peut partir (aucun successeur possible) et le clan vide est archivé ; l'écran prévient le chef qui part ;
+- à la validation d'une création, un joueur confirmé devenu indisponible (suspendu, inactif, données effacées) **ne bloque plus** Katana : il repasse « en attente » et pourra confirmer plus tard ; le futur chef reste obligatoire ;
+- fonctions de déclencheur `clan_fin_mandat` et `clan_retour` sans droit d'exécution pour les comptes ;
+- texte de l'effectif : la mention d'un « avertissement » de clan, qui n'existe pas, est retirée.
+
+Points ouverts, sans blocage (à trancher plus tard) : la gestion du clan (chef et vice-chefs) peut lever un bannissement décidé par Katana sur demande du chef ; l'effacement des données d'un membre ne ferme pas son affiliation ni ses périodes, et garde son commentaire de départ (à régler en J avec le chapitre 13) ; un demandeur peut remplacer plusieurs fois un même joueur en attente, ce qui renvoie une notification à chaque fois ; C8 (lecture du règlement interne). Prochaine migration libre : **0078**.
+
 <a id="session-f"></a>
 
 ## Session F — Annuaires et logo dans les classements
@@ -226,7 +234,7 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 **À lire.** Carnet : `#section-h` (H1, H3, H13, H14, H16, H17, H11, H19), R6 de la revue. Code : migration `0037` des discussions et l'écran Discussions (Grep `discussions_groupes`).
 
 **Faire.**
-- Migration 0078 : trois discussions créées pour chaque clan, en reprenant le système de discussions existant : « Dirigeants » (direction : chef, vice-chefs, fondateurs affiliés), « Général » et « Compétitions et rencontres » (tous les affiliés). Accès retiré dès le départ ; messages gardés jusqu'à suppression par l'auteur, sans nom après effacement d'un compte ; les nouveaux affiliés voient tout l'historique.
+- Migration 0079 : trois discussions créées pour chaque clan, en reprenant le système de discussions existant : « Dirigeants » (direction : chef, vice-chefs, fondateurs affiliés), « Général » et « Compétitions et rencontres » (tous les affiliés). Accès retiré dès le départ ; messages gardés jusqu'à suppression par l'auteur, sans nom après effacement d'un compte ; les nouveaux affiliés voient tout l'historique.
 - Bouton « Disponible pour jouer maintenant » : visible des affiliés pendant `clan_dispo_minutes`, puis fin automatique.
 - Essais SQL et e2e (un ancien affilié ne lit plus rien).
 
@@ -243,7 +251,7 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 **À lire.** Carnet : `#section-i` (défis, organisation, diffusion), questions 112, 114, 115. Section « Fait » de A à G.
 
 **Faire.**
-- Migration 0079 : `clan_defis`.
+- Migration 0080 : `clan_defis`.
   - Défi privé : envoyé par le chef ou un vice-chef depuis la fiche d'un autre clan ; mode, format, date, heure, carte, enjeu facultatif ; visible seulement par la gestion des deux clans ; contre-proposition possible ; les deux chefs confirment.
   - Défi ouvert : réglage « Ouvert aux défis » sur la fiche ; bouton « Relever le défi » pour tout inscrit, affilié ou non ; l'équipe qui relève se décrit librement (non-inscrits et étrangers permis).
   - Résultat : victoire, défaite ou égalité ; déclaré par un camp, confirmé par l'autre (pour un défi ouvert, par l'inscrit qui l'a relevé) ; le résultat seul est gardé, sans performances individuelles.

@@ -258,6 +258,13 @@ async function essai(browser, width, role, actif) {
         await ferme();
         assert.equal(await p.evaluate(()=>window.SORTIE_TEST.p_action),a);
       }
+      // Contrôle 2 : un chef qui peut partir (successeur proposé ou dernier affilié) est prévenu.
+      await p.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend',
+        '<button data-act="sortie-clan" data-action="depart" data-chef="1" data-clan="71" data-id="199" data-nom="Clan test">Quitter</button>'));
+      await sortie('depart').click();
+      await p.getByText(/Si tu es le dernier affilié, le clan est archivé/).waitFor();
+      await largeur();
+      await p.click('#modal-f .ghost');
     } else if (role==='admin') {
       await p.click('[data-act="effectif-clan"]');
       await p.click('[data-action="valider"]');

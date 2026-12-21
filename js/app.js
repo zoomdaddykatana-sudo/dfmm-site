@@ -1703,7 +1703,7 @@ async function afficherClans(z, m) {
     }
     if (statut) h += badge(statut, c.etat === 'banni' ? 'r' : c.etat === 'demande' ? 'o' : 'g');
     if (nouveau && c.restriction) h += '<p class="small">' + esc(c.restriction) + '</p>';
-    if (nouveau && c.periode) h += c.depart ? '<div class="row-btns">' + boutonSortie(c.id,c.periode,c.nom,'depart') + '</div>'
+    if (nouveau && c.periode) h += c.depart ? '<div class="row-btns">' + boutonSortie(c.id,c.periode,c.nom,'depart',c.etat === 'chef') + '</div>'
       : '<p class="small">Avant de partir, propose un successeur disponible dans l’effectif.</p>';
     if (!nouveau && c.etat === 'chef') {
       for (const [etat, titre, actions] of [['demande','Demandes',['accepter','refuser']], ['membre','Membres',['bannir']], ['banni','Bannis',['debannir']]]) {
@@ -2199,9 +2199,9 @@ const DUREE_BAN = '<label class="lab" for="cs-jours">Durée du bannissement</lab
     + (n === 0 ? 'Permanent' : n === 1 ? '24 heures' : n + ' jours') + '</option>').join('') + '</select>';
 const SORTIES_CLAN = { depart:'Quitter le clan', exclusion:'Exclure', bannissement:'Bannir', lever:'Lever le bannissement' };
 
-function boutonSortie(c,id,nom,action) {
+function boutonSortie(c,id,nom,action,chef) {
   return '<button class="btn sm ghost clan-danger" data-act="sortie-clan" data-action="' + action
-    + '" data-clan="' + c + '" data-id="' + id + '" data-nom="' + esc(nom) + '">' + SORTIES_CLAN[action] + '</button>';
+    + (chef ? '" data-chef="1' : '') + '" data-clan="' + c + '" data-id="' + id + '" data-nom="' + esc(nom) + '">' + SORTIES_CLAN[action] + '</button>';
 }
 
 function dureeClan(s) {
@@ -2245,6 +2245,7 @@ ACTIONS['sortie-clan'] = el => {
     lever:'Le joueur pourra de nouveau postuler. Il ne rejoindra pas automatiquement le clan.'
   };
   let h = '<div class="clan-detail"><b>' + esc(nom) + '</b><p>' + effet[action] + '</p>';
+  if (depart && el.dataset.chef) h += '<p>Chef du clan : Katana nomme le successeur proposé. Si tu es le dernier affilié, le clan est archivé.</p>';
   if (ban) h += DUREE_BAN;
   if (!lever) h += '<label for="cs-motif" class="lab">Motif obligatoire · Direction du clan uniquement</label>'
     + (depart ? '<select id="cs-motif"><option value="">Choisir un motif</option>' + MOTIFS_CLAN.map(m => '<option>' + m + '</option>').join('')
@@ -2295,7 +2296,7 @@ ACTIONS['effectif-clan'] = async el => {
   if (ADMIN) h += '<h3>Administration</h3>' + bouton(e.absence ? 'retour' : 'absence');
   if (e.relai !== 'chef') h += note('Intérim assuré par ' + (e.relai === 'admin' ? 'Katana.' : 'les vice-chefs.'));
   h += historiqueClan(e,id);
-  if (e.pouvoir) h += '<p class="small mute">Un avertissement laisse le joueur dans le clan. Une exclusion permet son retour. Un bannissement le bloque.</p>';
+  if (e.pouvoir) h += '<p class="small mute">Une exclusion permet son retour. Un bannissement le bloque jusqu’à son échéance ou sa levée.</p>';
   for (const d of e.demandes) {
     const j = e.joueurs.find(x => x.id === d.cible);
     const ban = d.sujet === 'bannissement';
