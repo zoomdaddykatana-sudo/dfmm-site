@@ -3,7 +3,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**Reprise — [section E](#section-e).** Décider si l’adhésion immédiate est proposée (E1), puis détailler la configuration du questionnaire et des critères (E10–E11).
+**Reprise — [section E](#section-e).** E1 à E14 renseignées. À préciser en E10, comment recueillir les réponses aux questions ajoutées ou modifiées après envoi. Recueillir ensuite les suggestions des clans.
 
 **À reprendre également — [section D](#section-d), D13.** Préciser les modes de succession et les candidats possibles, puis revoir les votes D7–D8. A et B clôturées. C8 attend les règlements des clans.
 
@@ -17,7 +17,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 | [B · Reconnaissance](#section-b) | 11 à 20 | B1 à B9 · Terminé |
 | [C · Identité](#section-c) | 21 à 27 | C1 à C7 et C9 décidés · C8 reporté |
 | [D · Hiérarchie](#section-d) | 28 à 40 | D1 à D13 · Rôles et gouvernance en cours. Entraînements reportés (36). |
-| [E · Recrutement](#section-e) | 41 à 54 | E1, E10 et E11 à approfondir |
+| [E · Recrutement](#section-e) | 41 à 54 | E1 à E14 renseignées · Suivi E10 |
 
 **Message à copier dans une nouvelle session**
 
@@ -276,7 +276,7 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 **41.** Quels modes proposer — adhésion immédiate, candidature, invitation uniquement ou recrutement fermé ?
 
-**E1.** Le clan peut inviter un joueur qui consulte l’invitation puis confirme son adhésion. Le joueur peut aussi proposer sa candidature. Le clan peut fermer le recrutement pour bloquer les nouvelles candidatures. Il peut toujours envoyer des invitations quand le recrutement est fermé. Option à décider pour le recrutement ouvert — permettre au joueur de cliquer sur « Rejoindre » et de devenir membre sans invitation ni validation du clan.
+**E1.** Aucune adhésion immédiate sur DFMM. Un joueur peut uniquement présenter sa candidature ou recevoir une invitation du clan qu’il consulte et confirme. Fermer le recrutement bloque les nouvelles candidatures. Le clan peut toujours inviter des joueurs. Dans les deux cas, le questionnaire et l’évaluation s’appliquent (E10 et E11).
 
 **42.** Un joueur sans clan peut-il envoyer plusieurs candidatures simultanées malgré la limite actuelle ?
 
@@ -312,13 +312,19 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 **50.** Prévoir une lettre de motivation ou un questionnaire défini par le clan ?
 
-**E10.** Aucune lettre de motivation. Chaque clan peut créer et modifier un questionnaire de cinq questions maximum, à choix multiples ou à réponse courte. Chaque réponse courte est limitée à 200 caractères.
+**E10.** Seuls le chef et les vice-chefs en fonction peuvent modifier le questionnaire et les critères. Les candidats et les joueurs invités remplissent le questionnaire du clan. Aucune lettre de motivation.
+
+L’éditeur permet d’ajouter, modifier, supprimer et réorganiser jusqu’à cinq questions, de définir les choix proposés, de rendre chaque réponse obligatoire ou facultative et de prévisualiser le formulaire avant publication. Deux formats sont disponibles, le choix multiple et la réponse courte de 200 caractères maximum.
+
+Les modifications du questionnaire s’appliquent aussi aux candidatures déjà envoyées. La façon de recueillir les réponses complémentaires reste à préciser.
 
 **51.** Quels critères le chef peut-il imposer — matchs validés et classement LEAGUE UV, ancienneté, disponibilités, mode, province, absence de sanction ?
 
-**E11.** Les clans peuvent imposer des critères obligatoires aux candidats. Les critères disponibles et leur vérification restent à définir. Pour une évolution ultérieure, étudier la récupération des statistiques du compte du joueur à partir de son UID.
+**E11.** Le clan choisit les critères à activer, fixe leurs seuils et décide pour chacun s’il est obligatoire ou facultatif. Il peut aussi créer ses propres critères. DFMM propose des exemples sans imposer de rubrique ni de valeur — matchs validés, ancienneté, classement LEAGUE UV, disponibilités, mode de jeu, province ou absence de sanction. Un clan peut par exemple demander cinq matchs validés.
 
-**Piste à discuter pour E10 et E11.** Dans « Recrutement », le clan pourrait ajouter, modifier, réordonner ou supprimer les questions et définir les choix de réponse. Pour chaque critère, il préciserait la condition et son caractère obligatoire ou souhaité. Un aperçu permettrait de vérifier le formulaire avant publication. Les changements s’appliqueraient aux nouvelles candidatures. Les dossiers déjà envoyés conserveraient les critères, questions et réponses d’origine.
+**Évaluation et exceptions.** Un critère obligatoire non rempli ne bloque pas le dépôt de la candidature. Les responsables du recrutement voient le résultat de chaque critère, y compris pour les invités. Une invitation ne dispense d’aucun contrôle. Les responsables peuvent accorder des exceptions et doivent consigner un motif écrit pour chaque exception.
+
+**Pour plus tard.** Recueillir les suggestions des clans et étudier la récupération des statistiques du compte du joueur à partir de son UID.
 
 **52.** Créer un annuaire des joueurs qui se déclarent à la recherche d'un clan ?
 
