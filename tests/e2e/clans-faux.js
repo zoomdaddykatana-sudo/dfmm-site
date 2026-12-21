@@ -40,11 +40,22 @@
   const espace = () => ({ clan:71, nom:'Clan test', tag:'A-B', role, minutes:30, agir:true, moi:dispo, groupes,
     dispos:[{ nom:'Test 4', matricule:99734, jusqu_a:'2026-11-22T09:20:00Z', moi:false }]
       .concat(dispo ? [{ nom:'Test', matricule:99711, jusqu_a:dispo, moi:true }] : []) });
+  const defis = [];
+  clan.defis_ouverts = true;
+  clan.gestion_defis = gestion;
   window.FAUX_RPC = {
+    mes_defis: () => defis,
+    defi_clan: ({p_action:a,p}) => {
+      if (a === 'ouverture') clan.defis_ouverts = p.actif;
+      if (a === 'historique') clan.amicaux_publics = p.actif;
+      if (['relever','defier'].includes(a)) defis.push({ ...p,id:1,revision:1,a:'Clan test',b:'Équipe libre',signer:true,camp_a:false,accord_a:true });
+      if (a === 'confirmer') Object.assign(defis[0],{ accord_b:true,declare_a:true,resultat:1 });
+      if (a === 'valider') defis[0].termine = true;
+    },
     espace_clan: () => { if (!clan.etat) throw new Error('Espace réservé aux affiliés du clan.'); return espace(); },
     clan_disponible: p => { dispo = p.p_actif ? '2026-11-22T09:30:00Z' : null; return espace(); },
     discussions_liste: () => ({ admin:false, ouvertes:true, groupes:[{ cle:'general', titre:'Général DFMM', categorie:'tous', sous_titre:'Toute la communauté' }]
-      .concat(clan.etat ? groupes : []) }),
+      .concat(clan.etat ? groupes : [], gestion ? [{ cle:'interclans', titre:'Chefs et vice-chefs', categorie:'clan', sous_titre:'Tous les clans reconnus' }] : []) }),
     logos_clans: p => ({ 'DFMM-99711':p.p_profils ? { logo:'71/logo.webp', nom:clan.nom } : '71/logo.webp' }),
     annuaire_clans: () => [
       { id:71, nom:'Clan test', tag:'A-B', province:'Toliara', modes:{ guerre:'1' }, recrutement_ouvert:true, logo:'71/logo.webp' },

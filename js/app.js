@@ -588,6 +588,7 @@ function entreesRecherche() {
     if (ADMIN || PARAM.clans_actifs === true) aj('Création de clan', 'Mon compte', 'demander dossier confirmation fondateur remplacer suivi', { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Candidatures et invitations', 'Mon compte › Clans', SYN_TAB.recrutement, { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Mon parcours', 'Mon compte › Clans', SYN_TAB.parcours, { hash:'#compte-clans' });
+    if (ADMIN || PARAM.clans_actifs === true) aj('Défis et amicaux', 'Mon compte › Clans', 'défi privé ouvert match amical résultats chefs vice-chefs interclans', { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Espace du clan', 'Mon compte › Clans', 'discussion discussions clan dirigeants général compétitions rencontres disponible jouer maintenant', { hash:'#compte-clans' });
     Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement' + (ADMIN || PARAM.clans_actifs ? ' fiche logo tag fondation effectif rôles vice-chef capitaine recrue successeur fondateur' : ''), dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil pseudo uid donnees informations mot de passe mdp changer' }[k] || '', { hash: '#compte-' + k }));
   }
@@ -1763,7 +1764,7 @@ async function afficherClans(z, m) {
   if ((ADMIN || PARAM.clans_actifs === true) && m.matricule && m.statut === 'actif') {
     const r = await SB.rpc('mes_dossiers_clan');
     if (!z.isConnected) return;
-    if (r.data) h = '<p class="mute">Tu peux postuler dans plusieurs clans. Dès que tu en rejoins un, les autres demandes deviennent inactives.</p><div class="row-btns"><button class="btn sm" data-act="recrutement-clan">Candidatures et invitations</button><button class="btn sm ghost" data-act="parcours-clan">Mon parcours</button></div>';
+    if (r.data) h = '<p class="mute">Tu peux postuler dans plusieurs clans. Dès que tu en rejoins un, les autres demandes deviennent inactives.</p><div class="row-btns"><button class="btn sm" data-act="recrutement-clan">Candidatures et invitations</button><button class="btn sm ghost" data-act="parcours-clan">Mon parcours</button><button class="btn sm ghost" data-act="defis-clan">Défis et amicaux</button></div>';
     if (r.data) h += '<div class="row-btns"><button class="btn sm ghost" data-act="annuaire-clans">Annuaire des clans</button>'
       + '<button class="btn sm ghost" data-act="annuaire-joueurs">Joueurs qui cherchent un clan</button></div>' + htmlDossiersClan(r.data,false);
     else h += note(erreurRpc(r.error) || 'Recrutement indisponible.');
@@ -2044,6 +2045,104 @@ ACTIONS['fiche-clan'] = async el => {
   if (error || !c) return toast('Fiche indisponible.', true);
   voirFicheClan(c);
 };
+const resultatDefi = r => r === 0 ? 'Égalité' : r > 0 ? 'Victoire' : 'Défaite';
+function amicauxClan(c) {
+  let h = '<h3>Matchs amicaux</h3><div class="row-btns">';
+  const bouton = (a, texte) => '<button class="btn sm ghost" data-act="fiche-defi" data-action="' + a + '" data-actif="' + (a === 'ouverture' ? !c.defis_ouverts : !c.amicaux_publics) + '" data-clan="' + c.id + '">' + texte + '</button>';
+  if (c.defier) h += bouton('defier','Défier ce clan');
+  if (c.defis_ouverts) h += bouton('relever','Relever le défi');
+  if (c.gestion_defis) {
+    h += bouton('ouverture', c.defis_ouverts ? 'Fermer les défis' : 'Ouvrir aux défis')
+      + bouton('historique', c.amicaux_publics ? 'Rendre l’historique privé' : 'Publier l’historique');
+  }
+  h += '</div><p class="small mute">' + (c.defis_ouverts ? 'Ouvert aux défis' : 'Défis ouverts désactivés')
+    + (c.amicaux ? (c.amicaux_publics ? ' · Historique public pour les inscrits' : ' · Historique privé du clan') : '') + '</p>';
+  if (c.amicaux) h += c.amicaux.map(x => '<p>' + esc(x.date.split('-').reverse().join('/')) + ' · '
+    + esc(x.adversaire) + ' · <b>' + resultatDefi(x.resultat) + '</b></p>').join('') || '<p>Aucun résultat confirmé.</p>';
+  return h;
+}
+ACTIONS['fiche-defi'] = async el => {
+  const a = el.dataset.action, clan = Number(el.dataset.clan);
+  if (['defier','relever'].includes(a)) return proposerDefi(a,{ clan });
+  const actif = el.dataset.actif === 'true';
+  el.disabled = true;
+  const { error } = await SB.rpc('defi_clan',{ p_action:a, p:{ clan, actif } });
+  el.disabled = false;
+  if (error) return toast(erreurRpc(error),true);
+  await ACTIONS['fiche-clan'](el);
+};
+async function envoyerDefi(a,p,el) {
+  el.disabled = true;
+  const { error } = await SB.rpc('defi_clan',{ p_action:a, p });
+  el.disabled = false;
+  if (error) return toast(erreurRpc(error),true);
+  toast('Défi mis à jour.');
+  await voirDefis();
+}
+function proposerDefi(a,d) {
+  const champ = (k,label,attrs) => '<label class="lab" for="df-' + k + '">' + label + '</label><input id="df-' + k
+    + '" name="' + k + '" value="' + esc(d[k]) + '" ' + attrs + '>';
+  let h = '<form id="df-form" class="clan-detail">';
+  if (a === 'relever') h += champ('equipe','Décris ton équipe · joueurs étrangers et non inscrits bienvenus','required maxlength="300"');
+  h += '<label class="lab" for="df-mode">Mode</label><select id="df-mode" name="mode"><option>Guerre</option><option'
+    + (d.mode === 'Détonation' ? ' selected' : '') + '>Détonation</option></select>'
+    + champ('taille','Joueurs par camp · 1 à 20 en Guerre, 1 à 5 en Détonation','type="number" min="1" required')
+    + champ('date','Date et heure de Madagascar','type="datetime-local" required')
+    + champ('carte','Carte','required maxlength="80"')
+    + champ('enjeu','Enjeu facultatif · respecte le règlement et le fair-play','maxlength="300"')
+    + champ('message','Message facultatif à l’autre camp','maxlength="500"')
+    + '<p class="mute small">Décidez ensemble qui crée le salon. Toute diffusion demande l’accord des deux camps.</p></form>';
+  modal(a === 'modifier' ? 'Contre-proposition' : a === 'relever' ? 'Relever le défi' : 'Défi privé',h,[
+    { label:'Annuler',cls:'ghost' },{ label:'Envoyer',onClick:el => {
+      const form = $('#df-form');
+      $('#df-taille').max = $('#df-mode').value === 'Guerre' ? 20 : 5;
+      for (const x of form.querySelectorAll('input:not([type])')) x.value = x.value.trim();
+      if (form.reportValidity()) return envoyerDefi(a,{ clan:d.clan,id:d.id,revision:d.revision,...Object.fromEntries(new FormData(form)) },el);
+    } }
+  ]);
+  $('#df-form').onsubmit = e => e.preventDefault();
+}
+ACTIONS['defis-clan'] = voirDefis;
+async function voirDefis() {
+  const { data,error } = await SB.rpc('mes_defis');
+  if (error) return toast(erreurRpc(error),true);
+  let h = '<div class="clan-detail"><p class="small mute">Pour lancer un défi, ouvre la fiche du clan.</p>';
+  if (!data.length) h += '<p>Aucun défi pour le moment.</p>';
+  for (const d of data) {
+    const btn = (a,t,r='') => '<button class="btn sm ghost" data-id="' + d.id + '" data-defi="' + a + '" data-r="' + r + '">' + t + '</button>';
+    const [jour,heure] = d.date.split('T');
+    h += '<section class="panel clan-fiche"><h3>' + esc(d.a) + ' contre ' + esc(d.b) + '</h3>'
+      + '<p>' + esc(jour.split('-').reverse().join('/') + ' à ' + heure) + ' · Madagascar</p>'
+      + '<p>' + esc(d.mode) + ' · ' + d.taille + 'v' + d.taille + ' · ' + esc(d.carte) + '</p>';
+    for (const [k,t] of [['equipe','Équipe'],['enjeu','Enjeu'],['message','Message']]) if (d[k]) h += '<p><b>' + t + '</b> · ' + esc(d[k]) + '</p>';
+    let actions = '';
+    if (!d.accord_a || !d.accord_b) {
+      h += '<p>Accord attendu · ' + esc([!d.accord_a && d.a,!d.accord_b && d.b].filter(Boolean).join(' et ')) + '</p>';
+      if (d.signer && !(d.camp_a ? d.accord_a : d.accord_b)) actions += btn('confirmer','Confirmer les conditions');
+      actions += btn('modifier','Faire une contre-proposition') + btn('refuser','Refuser ou retirer');
+    } else if (d.resultat == null) {
+      h += '<p>Match confirmé</p>';
+      if (d.signer) {
+        h += '<p>Déclare le résultat de ton camp</p>';
+        for (const r of [1,0,-1]) actions += btn('declarer',resultatDefi(r),r);
+      }
+    } else {
+      h += '<p><b>' + resultatDefi(d.camp_a ? d.resultat : -d.resultat) + '</b> de ton camp · ' + (d.termine ? 'Résultat confirmé' : 'À confirmer') + '</p>';
+      if (!d.termine && d.signer && d.declare_a !== d.camp_a) actions += btn('valider','Confirmer le résultat') + btn('contester','Demander une correction');
+    }
+    h += '<div class="row-btns">' + actions + '</div></section>';
+  }
+  modal('Défis et amicaux',h + '</div>',[{ label:'Fermer',cls:'ghost' }]);
+  for (const el of document.querySelectorAll('#modal-b [data-defi]')) el.onclick = () => {
+    const d = data.find(x => x.id === Number(el.dataset.id)), a = el.dataset.defi;
+    if (a === 'modifier') return proposerDefi(a,d);
+    const p = { id:d.id,revision:d.revision,resultat:el.dataset.r };
+    if (a === 'refuser') return modal('Retirer ce défi ?', '<p>Les deux camps ne verront plus ce défi.</p>',
+      [{ label:'Retour',cls:'ghost',onClick:voirDefis },{ label:'Retirer',onClick:b => envoyerDefi(a,p,b) }]);
+    return envoyerDefi(a,p,el);
+  };
+}
+
 function voirFicheClan(c) {
   let h = '<div class="clan-detail">';
   if (!c.tag || !c.logo || !c.fondation) h += note('Fiche à compléter');
@@ -2059,6 +2158,7 @@ function voirFicheClan(c) {
   h += '<p>' + (c.recrutement_ouvert ? 'Recrutement ouvert' : 'Recrutement fermé') + '</p>';
   for (const l of c.liens) if (/^https:\/\//.test(l)) h += '<p><a target="_blank" rel="noopener noreferrer" href="' + esc(l) + '">' + esc(l) + '</a></p>';
   const boutons = [{ label: 'Fermer', cls: 'ghost' }];
+  h += amicauxClan(c);
   if (!c.gestion && c.recrutement_ouvert && !c.blocage) {
     h += '<label class="lab"><input type="checkbox" id="cr-accord"> J’autorise les responsables de ce clan à voir mes anciens clans, dates et rôles pendant cette candidature.</label>'
       + '<p class="mute small">Facultatif. Expiration après ' + PARAM.clan_candidature_jours + ' jours. Limite de ' + PARAM.clan_candidatures_par_jour + ' candidatures en 24 h.</p>';
@@ -3007,7 +3107,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'clan_dispos', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
+const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'clan_dispos', 'clan_defis', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
 TAB.sauvegarde = {
   shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
     + '<div id="sv-derniere" role="status"></div>'
