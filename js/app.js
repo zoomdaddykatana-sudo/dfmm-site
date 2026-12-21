@@ -8265,7 +8265,9 @@ function rendreDiscFil(z, cle) {
   let h = '<a class="cm-retour" href="#discussions">‹ Discussions</a>'
     + '<div class="di-entete di-' + esc(type) + '"><span class="di-embleme">' + (type === 'general' ? '<img src="icons/logo-entete.webp" alt="">' : diIcone(type)) + '</span><div class="eq-tete"><div class="eq-ligne"><h1 class="eq-h1" style="margin:0">' + esc(F.titre) + '</h1>'
     + (F.categorie === 'temporaire' ? eqTag(F.ferme ? 'Fermé' : 'Temporaire', 'r') : F.categorie === 'reserve' ? eqTag('Réservé', 'g') : '') + '</div>'
-    + '<p class="mute" style="margin:2px 0 0">' + esc(texteSysteme(F.sous_titre || '')) + '</p></div></div>'
+    + '<p class="mute" style="margin:2px 0 0">' + esc(texteSysteme(F.sous_titre || '')) + '</p></div>'
+    + (bulleDispo() ? '<button type="button" class="di-bulle-btn" data-act="di-bulle" aria-label="Ouvrir en bulle" title="Ouvrir en bulle">' + icoSvg('<circle cx="12" cy="12" r="8"/><path d="M15 3h6v6M21 3l-6 6"/>', 20) + '<span>Bulle</span></button>' : '')
+    + '</div><div id="di-bulle-info" hidden></div>'
     + '<div class="di-cherche">' + icoSvg('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>', 18)
     + '<input type="search" id="di-recherche" placeholder="Message chargé ou auteur…" aria-label="Rechercher un texte ou un auteur dans les messages chargés"><span id="di-total" role="status"></span></div>';
   if (F.ferme) h += note('Groupe fermé ' + (F.ferme_le ? 'le ' + esc(fDT(isoLoc(F.ferme_le))) : '') + ' : lecture seule. Ses messages sont supprimés ' + esc(String(PARAM.discussions_conservation_jours == null ? 30 : PARAM.discussions_conservation_jours)) + ' jours après la fermeture.', 'a');
@@ -8294,6 +8296,33 @@ function rendreDiscFil(z, cle) {
   if (!DI.minuterie) DI.minuterie = setInterval(diRelire, 8000);
   if (DI.recharge === cle) { DI.recharge = ''; diRelireTout(cle); }
 }
+/* « Ouvrir en bulle » (idée de Katana du 21/12/2026, comme Messenger) : application Android seulement (module natif
+   « DfmmBulle », app-android/natif/BullePlugin.java), jamais dans la bulle elle-même. La discussion s'ouvre tout de suite
+   en bulle si Android le permet ; sinon la notification de la discussion arrive avec son icône de bulle à toucher. */
+const bulleDispo = () => DANS_APK && !MODE_BULLE && !!(window.Capacitor && window.Capacitor.nativePromise) && (window.Capacitor.PluginHeaders || []).some(h => h && h.name === 'DfmmBulle');
+const BULLE_TEXTES = {
+  icone: 'Android demande ton accord une première fois : ouvre la notification « {t} » (glisse du haut de l’écran) et touche sa petite icône de bulle, en bas à droite. Ensuite, « Bulle » l’ouvre directement.',
+  refusees: 'Les bulles sont coupées pour l’application. Touche « Autoriser les bulles », choisis « Toutes les conversations peuvent s’afficher en bulle », puis reviens ici.',
+  notifications: 'Les notifications de l’application sont coupées : la bulle en a besoin. Active-les dans Mon compte > Notifications, puis réessaie.',
+  ancien: 'Les bulles demandent Android 11 ou plus. Sur ce téléphone, la discussion reste dans l’application.'
+};
+ACTIONS['di-bulle'] = async b => {
+  const F = DI.fil, cle = DI.cle, info = $('#di-bulle-info');
+  if (!F || !cle || !info) return;
+  b.disabled = true;
+  try {
+    const r = await window.Capacitor.nativePromise('DfmmBulle', 'ouvrir', { cle, titre: String(F.titre || '') });
+    const etat = r && r.etat;
+    if (etat === 'ouverte') { info.hidden = true; return; }
+    const txt = BULLE_TEXTES[etat] || 'Bulle impossible pour le moment.';
+    info.innerHTML = note(esc(txt.replace('{t}', F.titre || 'Discussion')), etat === 'ancien' ? '' : 'a')
+      + (etat === 'refusees' ? '<button type="button" class="btn" data-act="di-bulle-reglages">Autoriser les bulles</button>' : '');
+    info.hidden = false;
+  } catch (e) {
+    toast('Bulle impossible pour le moment.', true);
+  } finally { b.disabled = false; }
+};
+ACTIONS['di-bulle-reglages'] = () => { window.Capacitor.nativePromise('DfmmBulle', 'reglages', {}).catch(() => {}); const i = $('#di-bulle-info'); if (i) i.hidden = true; };
 const diDernier = f => (f.messages || []).reduce((a, x) => Math.max(a, x.id), 0);
 function diGarder(cle, fil) {
   delete DI.fils[cle]; DI.fils[cle] = fil;

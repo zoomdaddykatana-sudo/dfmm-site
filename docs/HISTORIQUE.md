@@ -781,3 +781,7 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 - Essai de Katana (APK 1.0.604) : notification « Général DFMM » reçue ; deuxième message retenu par la pause de 15 minutes de 0057 ; bulle pas essayée (icône de bulle non touchée).
 - Décision de Katana : une notification à chaque nouveau message des discussions (« on s'en fout que les gens reçoivent des notifications toutes les 5 secondes », les cases de « Réglage notifications » suffisent). Migration 0078 : `rappels_dus` annonce chaque nouveau dernier message non lu d'un autre membre, une seule fois (clé du message) ; autres sujets inchangés (3 minutes). Test 0057 adapté.
 - Idée de Katana : « Ouvrir en bulle » dans le menu d'une discussion (registre, P2).
+
+### « Ouvrir en bulle » (21/12/2026)
+
+- Bouton « Bulle » en haut d'une discussion (APK seulement), module natif `DfmmBulle` (`BullePlugin.java`) : bulle ouverte tout de suite si Android le permet, sinon notification avec l'icône de bulle à toucher une fois, ou bouton « Autoriser les bulles ». Sans migration ; `version-minimale.txt` non relevé. Détail : [fiche](appdroid-dfmm.md), section 14.
