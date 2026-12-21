@@ -51,5 +51,5 @@ begin
   assert not exists(select from public.rappels_dus() where cible='tel:'||tel and tag='annonces'), 'pause des annonces perdue';
 end $$;
 select 'OK' as notifications_chaque_message;
-do $$ begin raise exception 'FIN DU TEST (annulation voulue)'; end $$;
+do $$ begin raise exception 'FIN DU TEST · Tout est bon (annulation voulue)'; end $$;
 rollback;
