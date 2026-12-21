@@ -5973,7 +5973,8 @@ async function apkDemarrage() {
     const [{ path: actuel }, loc] = await Promise.all([natif('WebView', 'getServerBasePath'), manifesteLocal()]);
     const p = majPrete();
     if (p && loc && p.version !== loc.version && p.depuis === loc.version) {
-      const ok = await natif('Filesystem', 'stat', { path: p.cible + '/dfmm-site/version-appli.json', directory: 'DATA' }).then(() => true, () => false);
+      const ok = (await Promise.all(['index.html', 'dfmm-site/index.html', 'dfmm-site/version-appli.json'].map(f =>
+        natif('Filesystem', 'stat', { path: p.cible + '/' + f, directory: 'DATA' }).then(() => true, () => false)))).every(Boolean);   // dossier complet (21/12/2026)
       if (ok) { await appliquerMajApk(p); return true; }
     }
     ecrireLS(MAJ_PRETE, null);
