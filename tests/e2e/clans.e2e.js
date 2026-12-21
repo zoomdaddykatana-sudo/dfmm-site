@@ -227,6 +227,67 @@ async function essai(browser, width, role, actif) {
     await ferme();
     assert.equal(await p.evaluate(() => window.RECRUTEMENT_TEST.p_action),'refuser');
   }
+  if (!actif && role !== 'admin') {
+    assert.equal(await p.locator('[data-act="parcours-clan"]').count(),0);
+  } else {
+    await p.goto('https://dfmm.test/?session=e#compte-clans');
+    await p.click('[data-act="parcours-clan"]');
+    await p.getByText(/Ancienneté cumulée · 9 j/).waitFor();
+    await largeur();
+    if (width===380 && role==='affilie') await capture('parcours-mobile');
+    await p.click('#modal-f .btn');
+    const sortie = a => p.locator('[data-act="sortie-clan"][data-action="'+a+'"]').first();
+    if (role==='chef') {
+      assert.equal(await sortie('depart').count(),0);
+      for (const a of ['lever','exclusion','bannissement']) {
+        await p.click('[data-act="effectif-clan"]');
+        if (a==='lever') await p.getByText(/Bannissements en cours/).click();
+        if (a==='exclusion') {
+          await p.getByText(/Historique des sorties/).click();
+          await largeur();
+          if (width===1280) await capture('sorties-ordinateur');
+        }
+        await sortie(a).click();
+        if (a!=='lever') await p.fill('#cs-motif','Motif fictif');
+        if (a==='bannissement') {
+          assert.deepEqual(await p.locator('#cs-jours option').evaluateAll(os=>os.map(o=>o.value)),['','1','3','7','14','30','90','0']);
+          await p.selectOption('#cs-jours','7');
+        }
+        await largeur();
+        await p.click('#modal-f .btn:not(.ghost)');
+        await ferme();
+        assert.equal(await p.evaluate(()=>window.SORTIE_TEST.p_action),a);
+      }
+    } else if (role==='admin') {
+      await p.click('[data-act="effectif-clan"]');
+      await p.click('[data-action="valider"]');
+      await p.click('#modal-f .btn:not(.ghost)');
+      await p.getByText('Choisis une durée.').waitFor();
+      await p.selectOption('#cs-jours','0');
+      await p.click('#modal-f .btn:not(.ghost)');
+      await ferme();
+      assert.equal(await p.evaluate(()=>window.DECISION_TEST.p_texte),'0');
+    } else if (role!=='membre') {
+      await sortie('depart').click();
+      assert.deepEqual((await p.locator('#cs-motif option').allTextContents()).slice(1),[
+        'Manque de disponibilité','Manque d’activité du clan','Mauvaise ambiance','Problème avec la direction',
+        'Conflit avec un membre','Objectifs différents','Souhait de rejoindre un autre clan','Création de son propre clan',
+        'Arrêt du jeu','Raison personnelle','Je préfère ne pas préciser']);
+      await p.click('#modal-f .ghost');
+      assert.equal(await p.evaluate(()=>window.SORTIE_TEST),undefined);
+      await sortie('depart').click();
+      await p.click('#modal-f .btn:not(.ghost)');
+      await p.getByText('Indique un motif.').waitFor();
+      await p.selectOption('#cs-motif','Raison personnelle');
+      assert.equal(await p.getAttribute('#cs-note','maxlength'),'500');
+      await p.fill('#cs-note','Essai privé');
+      await largeur();
+      await p.click('#modal-f .btn:not(.ghost)');
+      await ferme();
+      await p.getByText(/Temps restant avant de postuler/).waitFor();
+      assert.equal(await p.evaluate(()=>window.SORTIE_TEST.p_commentaire),'Essai privé');
+    }
+  }
   assert.deepEqual(erreurs, []);
   await p.close();
   console.log('OK', width, role, actif ? 'ouvert' : 'fermé');
