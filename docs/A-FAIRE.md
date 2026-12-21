@@ -68,7 +68,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Logo du maki : accord écrit de son auteur s'il ne s'agit pas de Katana (avant tout dépôt de marque) | 1 | 2 | 2 | S | K | Attend Katana | [Fiche](PROPRIETE-DFMM.md) |
 | Déposer la marque « DFMM Community » et le logo à l'OMAPI (sans « Delta Force ») | 1 | 2 | 2 | M | K | Attend Katana | Frais à vérifier. [Fiche](PROPRIETE-DFMM.md) |
 | Association déclarée comme propriétaire juridique de DFMM Community | 1 | 2 | 2 | L | K | Attend Katana | [Fiche](PROPRIETE-DFMM.md) |
-| Search Console : confirmer les indexations et suivre les requêtes des guides (impressions comptées depuis le 18/12/2026, e-mail Google du 20/12) | 2 | 1 | 2 | S | K | En cours | `SEO-DFMM.md`, relevé J1 vers le 21/12/2026 |
+| Search Console : relevés J30, J60, J90 et statut du sitemap (« Couldn't fetch » le 21/12/2026, fichier pourtant correct) | 2 | 1 | 2 | S | K | Récurrent | `SEO-DFMM.md` · J1 fait le 21/12/2026 · J30 vers le 17/01/2027 |
 | Tester une page `e/<n°>.html` dans « Test des résultats enrichis » de Google | 2 | 1 | 2 | S | CC | À faire | Après le premier événement publié |
 | Application Android, test pilote et publication (sessions 1 à 13 faites, session 14 préparée le 20/12/2026) | 1 | 2 | 2 | L | CC + CX | Attend Katana (ordre : fiche, section 20) : Firebase **avant** la publication (décision du 20/12/2026) ; clé et deux secrets ([guide](../outils/cle-android.md)) ; projet Firebase et deux secrets ([guide](../outils/firebase-notifications.md)) ; essais (fiche, sections 12, 13, 14 et 15, dont la comparaison avec CPU-X) ; valeurs de deux autres téléphones (dont un ancien) et essai de la note (section 17) ; textes de l'annonce validés le 20/12/2026 ; après l'APK signé, réglage « apk_annonce » à oui ; test pilote avec l'APK d'essai (textes validés, Firebase après le test, « apk_lien » réglé) : recruter 5 à 10 membres, envoyer le message de recrutement ; puis corrections et session 14 | [Fiche](appdroid-dfmm.md) |
 | Site : inviter les visiteurs à télécharger l'application Android (APK), à la place de l'ancien raccourci retiré le 20/12/2026 | 1 | 2 | 2 | S | CC | Fait (session 12, éteint, textes validés) : attend l'APK signé, puis « apk_annonce » à oui | [Fiche](appdroid-dfmm.md) |
@@ -90,6 +90,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 21/12/2026 | Search Console : quatre pages vérifiées, relevé J1 (1 clic, 4 impressions, position 5,75) | — |
 | 21/12/2026 | Clans, session C · Création, confirmations, fondateurs et examen par Katana. Migration 0074 exécutée. | 321 |
 | 21/12/2026 | Clans, session B · Rôles, intérim, recrues, fondateurs et demandes à Katana. Migration 0073 exécutée. | 319 |
 | 21/12/2026 | Équipe nationale, session 2 : page publique de la rencontre (« Victoire », manches, lignes par ordre alphabétique, détail d'un joueur), « Rencontres jouées », rencontres sur chaque fiche, affiche de chaque manche sans chiffres, carte « Dernière victoire » de l'accueil (14 jours, réglable), bouton « Publier les résultats », deux lignes du chapitre 13 validées par Katana (migration 0070) | 308 |

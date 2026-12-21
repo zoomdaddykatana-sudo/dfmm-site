@@ -22,6 +22,16 @@ Contrôles du guide avant fusion — 130 tests réussis, 13 étapes du parcours 
 
 Prochain e-mail attendu : rapport mensuel de performances (début janvier 2027) ou alerte d'erreur d'indexation. À chaque nouvel e-mail, ajouter une ligne ici.
 
+## Relevé J1 — 21/12/2026 (Madagascar, mobile, recherche Web)
+
+| Période | Clics | Impressions | Taux de clics | Position moyenne |
+| --- | --- | --- | --- | --- |
+| 17 au 19/12/2026 | 1 | 4 | 25 % | 5,75 |
+
+Par jour : 18/12 = 0 clic pour 2 impressions (position 6,5) ; 19/12 = 1 clic pour 2 impressions (position 5). Pages et requêtes : listes vides dans l'export (Google masque les requêtes trop rares). Les quatre pages du sitemap ont été vérifiées par Katana dans Inspection de l'URL le 21/12/2026.
+
+**Sitemap** : statut « Couldn't fetch » et 0 page découverte, aussi après un second envoi `sitemap.xml?v=2` le 21/12/2026. Le fichier répond pourtant en HTTP 200, `application/xml`, cinq adresses (mentions légales comprises) : retard d'affichage connu de Search Console, sans effet sur l'indexation. Revoir le statut au relevé J30 (vers le 17/01/2027) ; s'il reste bloqué, ne rien changer tant que les pages sont indexées.
+
 ## Reprise sur téléphone uniquement
 
 Katana n’a pas d’ordinateur. Donner une seule action à la fois, en français simple, avec le résultat attendu. Ne pas demander de connexion au navigateur cloud. Une connexion sur le téléphone ne donne pas accès à la session de Katana depuis Codex. Ne jamais demander de mot de passe ou de code.
