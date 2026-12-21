@@ -243,6 +243,13 @@ Réponses de Katana (session 1, 20/12/2026) :
 4. Toucher la bulle : la discussion s'ouvre-t-elle en petite fenêtre, sans menu, connectée ? Peut-on écrire un message ?
 5. Ouvrir Delta Force pendant ce temps : la bulle reste-t-elle par-dessus le jeu (ou disparaît-elle en mode jeu) ?
 
+**21/12/2026 — essai de Katana, partie 1** (APK signé 1.0.604, Android 11 ou plus) :
+- Notification « Général DFMM » reçue (message d'un autre compte, application en arrière-plan) : envoi par `rappels` une minute après le message, sans erreur.
+- Deuxième message écrit moins de 15 minutes après : aucune notification. Ce n'était pas l'application fermée : c'était la pause de 15 minutes par discussion (0057). **Décision de Katana** : une alerte à chaque nouveau message, le joueur choisit ses discussions dans « Réglage notifications ». **Migration 0078** : un message déjà annoncé ne l'est jamais deux fois (sa clé dans `rappels_envoyes`), la pause de 3 minutes des autres sujets ne change pas ; textes des cases mis à jour.
+- Pas de bulle : normal, l'icône de bulle de la notification n'avait pas été touchée (Android ne crée jamais la première bulle seul). **Reste à faire** : étapes 3 à 5 ci-dessus, après la réparation de l'application en cours dans une autre session.
+- Question de Katana : après un redémarrage du téléphone, inutile d'ouvrir l'application (Google la réveille) ; à vérifier sur les marques qui bloquent une application glissée hors des récentes (Tecno, Infinix, Xiaomi, Oppo).
+- **Idée de Katana** (registre, P2) : « Ouvrir en bulle » dans le menu d'une discussion, comme Messenger (Android permet d'ouvrir la bulle tout de suite quand l'application est à l'écran).
+
 ## 15. Lecture du téléphone (session 9, 20/12/2026)
 
 - **Module natif** `DfmmTelephone` (`app-android/natif/TelephonePlugin.java`, méthode `lire`), enregistré par notre `MainActivity` (même dossier, remplace celle du modèle de Capacitor ; `preparer.sh` vérifie l'enregistrement). Il lit, sans aucune autorisation demandée au joueur :

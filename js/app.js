@@ -5278,9 +5278,9 @@ const SUJETS_TEL = [
   ['resultats', 'Résultats', 'Mes matchs validés et les classements publiés'],
   ['annonces', 'Annonces', 'Actualités de l’administration'],
   ['agenda', 'Agenda', 'Nouveaux événements et rappel 30 min avant mes rendez-vous'],
-  ['discussions', 'Discussions réservées', 'Messages non lus de mes groupes, au plus une alerte toutes les 15 min'],
-  ['disc_general', 'Discussion Général DFMM', 'Messages non lus de toute la communauté, au plus une alerte toutes les 15 min'],
-  ['disc_league', 'Discussion LEAGUE UV', 'Messages non lus des joueurs de la LEAGUE UV, au plus une alerte toutes les 15 min']
+  ['discussions', 'Discussions réservées', 'Messages non lus de mes groupes, une alerte à chaque nouveau message'],
+  ['disc_general', 'Discussion Général DFMM', 'Messages non lus de toute la communauté, une alerte à chaque nouveau message'],
+  ['disc_league', 'Discussion LEAGUE UV', 'Messages non lus des joueurs de la LEAGUE UV, une alerte à chaque nouveau message']
 ];
 function choixTel(sujets, actif) {
   return '<fieldset class="rap-choix"><legend>En plus des rappels de match</legend>' +

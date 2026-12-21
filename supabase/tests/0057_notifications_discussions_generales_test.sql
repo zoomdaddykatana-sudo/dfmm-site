@@ -45,7 +45,7 @@ begin
   insert into public.discussions_messages(groupe_id,membre_id,texte,cree_le) values(g_gen,m,'moi',now()-interval '5 seconds');
   assert not exists(select from public.rappels_dus() where cible='tel:'||tel and tag='disc_general');
 
-  -- Les deux cases : un message lu ne déclenche rien, un non lu oui ; une seule alerte par 15 minutes.
+  -- Les deux cases : un message lu ne déclenche rien, un non lu oui ; chaque nouveau message a son alerte (0078).
   perform public.sujets_telephone(ep,array['disc_general','disc_league']);
   update public.abonnements_push set choix_le=now()-interval '1 minute' where id=tel;
   insert into public.discussions_messages(groupe_id,membre_id,texte,cree_le)
@@ -54,7 +54,7 @@ begin
   assert msg.texte like '%LEAGUE UV%';
   insert into public.rappels_envoyes(cle) values(msg.cle);
   insert into public.discussions_messages(groupe_id,membre_id,texte,cree_le) values(g_lea,m2,'encore',now()-interval '1 second');
-  assert not exists(select from public.rappels_dus() where cible='tel:'||tel and tag='disc_league');
+  assert exists(select from public.rappels_dus() where cible='tel:'||tel and tag='disc_league');
   insert into public.discussions_lus(groupe_id,membre_id,dernier_id)
     values(g_lea,m,(select max(id) from public.discussions_messages where groupe_id=g_lea))
     on conflict (groupe_id,membre_id) do update set dernier_id=excluded.dernier_id;
