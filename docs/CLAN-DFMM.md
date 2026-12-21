@@ -3,6 +3,8 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
+**Reprise — [section F](#section-f), F6 (60).** Préciser si une recrue peut représenter son clan en compétition officielle. La règle pour la sélection nationale est acquise.
+
 **[Section E](#section-e) clôturée.** E1 à E14 validées. Recueillir ultérieurement les suggestions des clans.
 
 **À reprendre également — [section D](#section-d), D13.** Préciser les modes de succession et les candidats possibles, puis revoir les votes D7–D8. A et B clôturées. C8 attend les règlements des clans.
@@ -18,6 +20,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 | [C · Identité](#section-c) | 21 à 27 | C1 à C7 et C9 décidés · C8 reporté |
 | [D · Hiérarchie](#section-d) | 28 à 40 | D1 à D13 · Rôles et gouvernance en cours. Entraînements reportés (36). |
 | [E · Recrutement](#section-e) | 41 à 54 | E1 à E14 · Terminé |
+| [F · Effectifs et essais](#section-f) | 55 à 62 | F6 à préciser pour les compétitions entre clans. F8 reporté. |
 
 **Message à copier dans une nouvelle session**
 
@@ -31,7 +34,7 @@ Si Katana indique une section précise, elle est prioritaire. Utiliser ce carnet
 
 Une section par session. Ouvrir la section demandée, afficher toutes ses questions numérotées et les réponses acquises, puis approfondir seulement les points ouverts. Accepter les réponses en plusieurs messages. Actualiser ce carnet avec les décisions, corrections et questions restantes. Attendre le choix de Katana avant de changer de section. Ne pas coder sans demande explicite.
 
-**Avancement** — A et B clôturées. C et D abordées, à approfondir. E clôturée. F à O restent ouvertes. Les questions sont reformulées avec leur numérotation initiale. Les pistes et exemples ne valent pas décision.
+**Avancement** — A et B clôturées. C et D abordées, à approfondir. E clôturée. F en cours. G à O restent ouvertes. Les questions sont reformulées avec leur numérotation initiale. Les pistes et exemples ne valent pas décision.
 
 ## Sommaire
 - [A · Place des clans dans DFMM](#section-a) · 1–10
@@ -219,7 +222,7 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 ## D — Hiérarchie et gouvernance
 
-**28.** Quels rôles retenir ? Chef, vice-chef, capitaine, membre et recrue en période d’essai. Le titre de fondateur retrace l’origine du clan. Voir D1 à D3.
+**28.** Quels rôles retenir ? Chef, vice-chef, capitaine, membre et recrue en période d’essai (rôle facultatif, voir F5). Le titre de fondateur retrace l’origine du clan. Voir D1 à D3.
 
 **29.** Fondateur et chef peuvent-ils être différents ? Oui. Nombre de fondateurs illimité.
 
@@ -342,23 +345,21 @@ Les modifications du questionnaire s’appliquent aussi aux candidatures déjà 
 
 ## F — Effectifs et périodes d'essai
 
-**55.** Un clan doit-il avoir une capacité maximale ?
+**55. F1 — Un clan a-t-il une capacité maximale ?** Non, l’effectif est illimité.
 
-**56.** Qui fixe cette capacité, DFMM ou le chef ?
+**56. F2 — Qui fixe cette capacité ?** Sans objet, aucun plafond n’est prévu.
 
-**57.** Distinguer les membres compétitifs et occasionnels ?
+**57. F3 — Distinguer les membres compétitifs et occasionnels ?** Aucune catégorie pour le moment. Les statistiques des matchs en jeu et de la participation aux événements communautaires permettront d’apprécier l’activité de chacun.
 
-**58.** Accepter les joueurs intéressés uniquement par Extraction ?
+**58. F4 — Accepter les joueurs intéressés uniquement par Extraction ?** Oui. Un clan peut accueillir tout joueur souhaitant le rejoindre, quel que soit son mode de jeu.
 
-**59.** Peut-on prévoir une période d'essai avant l'adhésion définitive ?
+**59. F5 — Comment organiser la période d’essai ?** Chaque clan peut activer ou désactiver le rôle de recrue dans ses réglages. S’il choisit de l’utiliser, il définit les modalités et la durée de l’essai.
 
-**60.** Une recrue à l'essai peut-elle participer aux compétitions officielles ?
+**60. F6 — Une recrue peut-elle participer aux compétitions officielles ?** Pour l’équipe nationale, tout joueur, y compris une recrue à l’essai, peut être sélectionné s’il satisfait aux critères de niveau et aux autres conditions qui seront définies. **À préciser** — Une recrue peut-elle représenter son clan en compétition officielle entre clans ?
 
-**61.** Est-elle déjà considérée comme membre du clan pendant l'essai ?
+**61. F7 — La recrue est-elle membre pendant l’essai ?** Oui, elle appartient déjà au clan et compte dans son effectif. L’essai relève de l’organisation interne du clan.
 
-**62.** Le chef peut-il répartir les membres en équipes internes selon les modes de jeu ?
-
-**Repère D28.** Le rôle de recrue est retenu. La taille totale du clan reste à préciser.
+**62. F8 — Le chef peut-il répartir les membres en équipes internes par mode de jeu ?** Fonctionnalité reportée. À réexaminer si les chefs de clan en font la demande.
 
 <a id="section-g"></a>
 
