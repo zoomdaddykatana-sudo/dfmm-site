@@ -22,11 +22,18 @@ async function essai(browser, width, role, actif) {
   const erreurs = [];
   p.on('pageerror', e => erreurs.push(e.message));
   p.setDefaultTimeout(4000);
+  p.setDefaultNavigationTimeout(20000);
   await p.clock.setFixedTime(new Date('2026-11-22T09:00:00Z'));
   await p.addInitScript(({ base, role, actif }) => {
     window.FAUSSE_BASE = base;
     window.FAUX_ROLE = role;
     if (role !== 'admin') localStorage.setItem('faux-membre', '1');
+    if (role === 'visiteur') {
+      localStorage.setItem('faux-visiteur','1');
+      const joueur = { mat:'DFMM-99711', nom:'[Déjà] Test', rang:1, n:2, val:15 };
+      base.publications.push({ id:1, saison_id:1, type:'final', publie_le:'2026-11-21T12:00:00Z', coupure:'2026-11-21T11:00:00Z',
+        contenu:{ nb_matchs:2, nb_joueurs:1, categories:[{ kind:'MOST', label:'MOST Medic', key:'med', lignes:[joueur], laureats:[joueur] }] } });
+    }
     if (actif) base.parametres.find(x => x.cle === 'clans_actifs').valeur = true;
   }, { base, role, actif });
   await p.route('**/*', r => {
@@ -38,6 +45,32 @@ async function essai(browser, width, role, actif) {
   });
   const largeur = async () => assert.ok(await p.evaluate(() => [document.documentElement, document.querySelector('#modal-b')]
     .every(z => z.scrollWidth <= z.clientWidth + 1)), 'Débordement ' + width);
+  if (role === 'visiteur') {
+    await p.goto('https://dfmm.test/#classements');
+    await p.waitForSelector('.cl-tab b');
+    if (actif) {
+      await p.waitForSelector('.cl-res .clan-mini');
+      await p.locator('.cl-tab .clan-mini').evaluate(img => img.decode());
+      assert.equal(await p.locator('.cl-tab b').textContent(),'[Déjà] Test');
+      assert.equal(await p.locator('.cl-tab a, .cl-tab button').count(),0);
+      assert.doesNotMatch(await p.innerText('#cl-body'),/Clan test|Motif|sanction/i);
+      if (width === 1280 && process.argv[2]) {
+        fs.mkdirSync(process.argv[2],{recursive:true});
+        await p.screenshot({path:path.join(process.argv[2],'classement-f.jpg'),quality:78});
+      }
+    } else assert.equal(await p.locator('.clan-mini').count(),0);
+    await largeur();
+    await p.keyboard.press('Control+k');
+    await p.fill('#cherche-q','annuaire');
+    assert.doesNotMatch(await p.innerText('#cherche-res'),/Annuaire des clans|Joueurs qui cherchent/);
+    await p.goto('https://dfmm.test/#compte-clans');
+    assert.equal(await p.locator('[data-act="fiche-clan"],[data-act="annuaire-clans"]').count(),0);
+    assert.equal(await p.evaluate(() => (window.APPELS || []).some(([n]) => ['fiche_clan','annuaire_clans','annuaire_joueurs_clan'].includes(n))),false);
+    assert.deepEqual(erreurs,[]);
+    await p.close();
+    console.log('OK',width,role,actif);
+    return;
+  }
   await p.goto('https://dfmm.test/#compte-clans');
   await p.waitForSelector('.clan-fiche');
   await largeur();
@@ -188,7 +221,40 @@ async function essai(browser, width, role, actif) {
     await p.getByText('« Bienvenue dans notre équipe ! »').first().waitFor();
     await largeur();
     if (width===380) await capture('recrutement-mobile');
+    await p.check('#cr-cherche');
+    assert.ok(await p.isDisabled('#cr-refus'));
+    await p.click('#modal-f .btn');
+    await p.click('[data-act="annuaire-joueurs"]');
+    await p.locator('#modal-b').getByText('DFMM-99711',{exact:false}).waitFor();
+    assert.doesNotMatch(await p.innerText('#modal-b'),/motif|sanction|banni/i);
+    await largeur();
+    await p.click('#modal-f .btn');
+    await p.keyboard.press('Control+k');
+    await p.fill('#cherche-q','annuaire des clans');
+    await p.locator('#cherche-res').getByText('Annuaire des clans').click();
+    const resultats = p.locator('#an-liste article');
+    await p.fill('#an-q','equipe');
+    assert.equal(await resultats.count(),2);
+    await p.fill('#an-q','ab');
+    assert.equal(await resultats.count(),1);
+    await p.fill('#an-q','');
+    await p.selectOption('#an-province','Toliara');
+    assert.equal(await resultats.count(),2);
+    await p.selectOption('#an-mode','extraction');
+    assert.equal(await resultats.count(),0);
+    await p.selectOption('#an-mode','guerre');
+    await p.check('#an-ouvert');
+    assert.equal(await resultats.count(),1);
+    await largeur();
+    if (width===380) await capture('annuaire-f');
+    await resultats.locator('button').click();
+    await p.waitForSelector('#cr-accord');
+    await p.click('#modal-f .ghost');
+    await perso.click();
+    assert.ok(await p.isChecked('#cr-cherche'));
+    await p.uncheck('#cr-cherche');
     await p.check('#cr-refus');
+    assert.ok(await p.isDisabled('#cr-cherche'));
     await decision('retirer').click();
     await ferme();
     await perso.click();
@@ -210,6 +276,7 @@ async function essai(browser, width, role, actif) {
     assert.equal(await p.getByText('Parcours partagé').count(),1);
     await p.getByText('Parcours partagé').click();
     await p.getByText('Équipe fictive · Capitaine',{ exact:false }).waitFor();
+    assert.doesNotMatch(await p.innerText('#modal-b'),/motif|sanction|bannissement|exclusion/i);
     await p.fill('#cr-nom','Essai 3');
     await p.click('#cr-liste button');
     assert.equal(await p.getAttribute('#cr-message','maxlength'),'200');
@@ -295,6 +362,12 @@ async function essai(browser, width, role, actif) {
       assert.equal(await p.evaluate(()=>window.SORTIE_TEST.p_commentaire),'Essai privé');
     }
   }
+  if (role === 'chef') {
+    await p.goto('https://dfmm.test/?profil=f#compte');
+    await p.waitForSelector('.cm-tete .clan-mini');
+    assert.equal(await p.innerText('.cm-tete h1'),'Test');
+    await largeur();
+  }
   assert.deepEqual(erreurs, []);
   await p.close();
   console.log('OK', width, role, actif ? 'ouvert' : 'fermé');
@@ -303,6 +376,8 @@ async function essai(browser, width, role, actif) {
   const browser = await chromium.launch({ executablePath: fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined });
   try {
     for (const width of [320, 380, 1280]) {
+      await essai(browser, width, 'visiteur', false);
+      await essai(browser, width, 'visiteur', true);
       await essai(browser, width, 'membre', false);
       await essai(browser, width, 'admin', false);
       await essai(browser, width, 'membre', true);

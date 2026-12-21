@@ -30,7 +30,19 @@
   ] : [{ ...invitation, id:13, clan:'Équipe fictive', clan_id:72 },
     { ...invitation, id:14, clan:'Groupe test', clan_id:73 },
     { ...exemple, id:15, clan:'Ancien groupe', statut:'inactive' }] };
+  const preference = { libre:!clan.etat, cherche:false };
   window.FAUX_RPC = {
+    logos_clans: p => ({ 'DFMM-99711':p.p_profils ? { logo:'71/logo.webp', nom:clan.nom } : '71/logo.webp' }),
+    annuaire_clans: () => [
+      { id:71, nom:'Clan test', tag:'A-B', province:'Toliara', modes:{ guerre:'1' }, recrutement_ouvert:true, logo:'71/logo.webp' },
+      { id:72, nom:'Équipe test', tag:'CD', province:'Toliara', modes:{ guerre:'1' }, recrutement_ouvert:false },
+      { id:73, nom:'Autre équipe', tag:'EF', province:'Mahajanga', modes:{ extraction:'1' }, recrutement_ouvert:true }
+    ],
+    annuaire_joueurs_clan: () => preference.cherche ? [{ nom:'Test', matricule:99711 }] : [],
+    recherche_clan: p => {
+      if (p.p_cherche !== undefined) preference.cherche = p.p_cherche;
+      return preference;
+    },
     recrutement_clan: () => suivi,
     repondre_clan: p => {
       window.RECRUTEMENT_TEST = p;

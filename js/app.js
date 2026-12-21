@@ -85,6 +85,7 @@ function badgeStatut(s) { return badge(s, { 'Actif': 'g', 'Validé': 'g', 'Appro
 
 function rendre() {
   rendreChip();
+  if (SB && PUBS.length && (ADMIN || PARAM.clans_actifs === true) && ['classements','activites','league-uv'].includes(UI.vue)) chargerLogosPublics();
   if (UI.vue === 'accueil') rendreAccueil();
   if (UI.vue === 'activites' || UI.vue === 'league-uv') rendreLeague();
   if (UI.vue === 'classements') rendreClassementsPublic();
@@ -143,7 +144,7 @@ function rendreBlocsLeague() {
   const tete = key => {
     const cp = p && p.categories ? p.categories.find(x => x.key === key) : null;
     if (!cp || !cp.laureats || !cp.laureats.length) return '';
-    return esc(cp.laureats.map(x => x.nom).join(', ')) + (cp.laureats.length > 1 ? ' (co-lauréats)' : '');
+    return cp.laureats.map(nomClasse).join(', ') + (cp.laureats.length > 1 ? ' (co-lauréats)' : '');
   };
   let h = '';
   ['Eliminator', 'Medic', 'Engineer', 'Objective', 'Tactician', 'Survivor'].forEach(f => {
@@ -229,9 +230,9 @@ function accCl(c, p, mat) {
   const nbL = (c.laureats || []).length, k = c.key, ouvert = !!UI.clOuvert[k], top10 = !!UI.clTop10[k];
   const titre = c.kind === 'SURV' ? c.label : c.label.replace(/^(MOST|BEST) /, '');
   const moi = mat ? (c.lignes || []).find(l => l.mat === mat) : null, tete = (c.lignes || []).find(l => !l.hc);
-  const resume = moi ? '<span class="cl-moi">' + rangTxt(moi) + '</span> ' + esc(moi.nom) + ' <span class="mute">· ' + valUnite(c.kind, moi.val) + '</span>'
-    : mat ? '<span class="mute">Pas encore classé' + (tete ? ' · en tête : ' + esc(tete.nom) : '') + '</span>'
-    : tete ? '<span class="cl-moi">' + rangTxt(tete) + '</span> ' + esc(tete.nom) + ' <span class="mute">· ' + valUnite(c.kind, tete.val) + '</span>' : '<span class="mute">Aucun joueur éligible</span>';
+  const resume = moi ? '<span class="cl-moi">' + rangTxt(moi) + '</span> ' + nomClasse(moi) + ' <span class="mute">· ' + valUnite(c.kind, moi.val) + '</span>'
+    : mat ? '<span class="mute">Pas encore classé' + (tete ? ' · en tête : ' + nomClasse(tete) : '') + '</span>'
+    : tete ? '<span class="cl-moi">' + rangTxt(tete) + '</span> ' + nomClasse(tete) + ' <span class="mute">· ' + valUnite(c.kind, tete.val) + '</span>' : '<span class="mute">Aucun joueur éligible</span>';
   let h = '<section class="cl-acc' + (ouvert ? ' ouvert' : '') + '" data-k="' + esc(k) + '"><button type="button" class="cl-acc-t" data-act="cl-ouvrir" data-k="' + esc(k) + '" aria-expanded="' + ouvert + '"><span class="cl-ico">' + icoSvg(ICO_DIST[ICO_FAM[(L.CATS.find(x => x.key === c.key) || {}).fam]] || ICO_DIST.Eliminator, 26) + '</span><span class="cl-acc-n"><b>' + esc(titre) + '</b><span class="cl-res">' + resume + '</span></span>' + ICO_CHEV.replace('class="chev"', 'class="chev cl-chev"') + '</button><div class="cl-acc-c">';
   const lignes = (c.lignes || []).slice(0, 10);
   const moiApres = moi && lignes.indexOf(moi) < 0;   // membre classé après le top 10 (ex. 27e) : sa ligne est ajoutée en dessous
@@ -241,7 +242,7 @@ function accCl(c, p, mat) {
     const ligneTr = (l, cls) => {
       const ps = (l.pseudos || []).filter(x => x && x !== l.nom);
       const rk = l.hc ? '<span class="rk hc" title="Hors concours : figure à titre indicatif, sans titre ni lot">HC</span>' : '<span class="rk">' + rangTxt(l) + '</span>';
-      return '<tr class="' + [l.hc ? 'hc' : l.rang === 1 && nbL ? 'lead1' : '', cls, mat && l.mat === mat ? 'cl-moi-l' : ''].join(' ').trim() + '"><td>' + rk + '</td><td><b>' + esc(l.nom) + '</b><div class="dim small">' + esc(l.mat) + ' · ' + l.n + ' match(s)' + (l.hc ? ' · hors concours' : '') + (ps.length ? ' · ' + esc(ps.join(', ')) : '') + '</div></td><td class="num">' + fV(c.kind, l.val) + '<div class="dim small">' + (c.kind === 'MOST' ? 'total' : c.kind === 'SURV' ? 'morts/match' : 'moyenne') + '</div></td></tr>';
+      return '<tr class="' + [l.hc ? 'hc' : l.rang === 1 && nbL ? 'lead1' : '', cls, mat && l.mat === mat ? 'cl-moi-l' : ''].join(' ').trim() + '"><td>' + rk + '</td><td><b>' + nomClasse(l) + '</b><div class="dim small">' + esc(l.mat) + ' · ' + l.n + ' match(s)' + (l.hc ? ' · hors concours' : '') + (ps.length ? ' · ' + esc(ps.join(', ')) : '') + '</div></td><td class="num">' + fV(c.kind, l.val) + '<div class="dim small">' + (c.kind === 'MOST' ? 'total' : c.kind === 'SURV' ? 'morts/match' : 'moyenne') + '</div></td></tr>';
     };
     h += '<table class="cl-tab"><tbody>' + lignes.map((l, i) => ligneTr(l, i >= 3 ? 'cl-plus' : '')).join('')
       + (moiApres ? '<tr class="cl-sep"><td colspan="3">…</td></tr>' + ligneTr(moi, '') : '') + '</tbody></table>';
@@ -510,6 +511,8 @@ const ACTIONS = {
    la liste ne contient que les pages et réglages que la personne connectée peut déjà ouvrir. */
 const SYN_TAB = {
   parcours: 'historique ancienneté départ quitter exclusion bannir bannissement lever retour',
+  annuaire: 'annuaire clans chercher province mode prioritaire guerre extraction détonation recrutement ouvert tag',
+  chercheurs: 'annuaire joueurs je cherche un clan invitations',
   recrutement: 'postuler inviter candidature invitation partager parcours recrutement conditions retirer refuser accepter',
   inscriptions: 'approuver refuser nouveau joueur nouveaux membres code messenger uv dossier',
   demandes: 'deuxieme compte second compte changement pseudo retrait effacement',
@@ -578,6 +581,10 @@ function entreesRecherche() {
     aj('S’inscrire', 'Site', 'inscription inscrire rejoindre creer compte', { hash: '#inscription' });
   } else {
     aj('Mon compte', 'Site', 'profil moi compte', { hash: '#compte' });
+    if ((ADMIN || PARAM.clans_actifs === true) && MOI && MOI.matricule && MOI.statut === 'actif') {
+      aj('Annuaire des clans', 'Mon compte › Clans', SYN_TAB.annuaire, { annuaire:'clans' });
+      aj('Joueurs qui cherchent un clan', 'Mon compte › Clans', SYN_TAB.chercheurs, { annuaire:'joueurs' });
+    }
     if (ADMIN || PARAM.clans_actifs === true) aj('Création de clan', 'Mon compte', 'demander dossier confirmation fondateur remplacer suivi', { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Candidatures et invitations', 'Mon compte › Clans', SYN_TAB.recrutement, { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Mon parcours', 'Mon compte › Clans', SYN_TAB.parcours, { hash:'#compte-clans' });
@@ -626,11 +633,13 @@ function rendreRecherche() {
 function allerRecherche(e) {
   if (!e) return;
   fermerRecherche();
+  if (e.annuaire) return ouvrirAnnuaire(e.annuaire === 'joueurs');
   if (e.joueur) {
     const m = e.joueur;
-    modal('Joueur des classements publiés', '<p><b>' + esc(m.nom) + '</b> · ' + esc(m.pseudos.join(' · '))
+    modal('Joueur des classements publiés', '<p><b><span data-profil-clan="' + matTxt(m.mat) + '"></span>' + esc(m.nom) + '</b> · ' + esc(m.pseudos.join(' · '))
       + '</p><input readonly id="mat-copie" aria-label="Matricule" value="' + esc(matTxt(m.mat)) + '">',
       [{ label: 'Fermer', cls: 'ghost' }, { label: 'Copier le matricule', onClick: () => copier($('#mat-copie')) }]);
+    afficherClansProfils($('#modal-b'));
     return;
   }
   if (e.chap) { ouvrirChap(e.chap); return; }
@@ -988,6 +997,7 @@ async function majSession(session, hors = false) {
   if (avant !== SESSION?.user?.id) { DOS = null; AG.pub = null; AG.prom = null; }   // autre personne : pas de copie de la précédente
   if (estVisiteur() && avant !== SESSION.user.id) location.hash = '#briefing';
   MOI = null;
+  logosPublics = {};
   DISPO = null; DISPO_PROM = null;
   EQ.pub = null; EQ.prom = null; EQ.sel = null; EQ.ajout = null;
   let adm = false;
@@ -1621,7 +1631,7 @@ function htmlMonDossier(m) {
   const cpts = m.comptes_jeu || [], motif = esc((m.decision || {}).motif || '');
   const etat = { en_attente: ['Ton inscription est en attente de vérification par l’administration' + (delaiTraitement() ? ' (délai : ' + delaiTraitement() + ' après l’envoi de ton code Messenger)' : '') + '.', ''], precisions: ['L’administration demande des précisions : ' + motif + '. Réponds-lui sur Messenger.', 'a'], refuse: ['Ton inscription n’a pas été acceptée. Motif : ' + motif + '.', 'r'], actif: ['', ''], retire: ['Tu as quitté la ligue. Pour revenir, demande ta réintégration à l’administration sur Messenger : tu garderas ton matricule.', ''], exclu: ['Ton accès à la ligue est fermé.', 'r'] }[m.statut] || ['', ''];
   const pseudo = ((cpts.find(x => x.statut === 'actif') || cpts[0] || {}).pseudo) || m.nom_gamer;
-  let h = '<div class="cm-tete grid-fond">' + (m.donnees_effacees ? '' : '<button type="button" class="cm-photo" data-act="ma-photo" aria-label="Choisir ou modifier ma photo de profil">' + boutonPhoto(m) + '</button>') + '<div style="flex:1;min-width:0"><p class="mute" style="margin:0">Salut,</p><h1>' + esc(pseudo) + '</h1><div class="cm-puces">' + (m.matricule ? '<span class="puce-mat">' + matTxt(m.matricule) + '</span>' : '') + '<span class="puce-st st-' + esc(m.statut) + '">' + esc(STATUTS_MB[m.statut] || m.statut) + '</span>' + (m.hors_concours === true ? '<span class="puce-st">Hors concours</span>' : '') + '<span class="puce-st st-suspendu" id="cm-susp" hidden>Suspendu</span></div></div>'
+  let h = '<div class="cm-tete grid-fond">' + (m.donnees_effacees ? '' : '<button type="button" class="cm-photo" data-act="ma-photo" aria-label="Choisir ou modifier ma photo de profil">' + boutonPhoto(m) + '</button>') + '<div style="flex:1;min-width:0"><p class="mute" style="margin:0">Salut,</p><h1><span data-profil-clan="' + matTxt(m.matricule) + '"></span>' + esc(pseudo) + '</h1><div class="cm-puces">' + (m.matricule ? '<span class="puce-mat">' + matTxt(m.matricule) + '</span>' : '') + '<span class="puce-st st-' + esc(m.statut) + '">' + esc(STATUTS_MB[m.statut] || m.statut) + '</span>' + (m.hors_concours === true ? '<span class="puce-st">Hors concours</span>' : '') + '<span class="puce-st st-suspendu" id="cm-susp" hidden>Suspendu</span></div></div>'
     + '<a class="btn ghost cm-cloche" href="#compte-notifs"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="pc-seul">Notifications</span>' + (DOS.notif.some(n => !n.lu) ? '<span class="cpt">' + DOS.notif.filter(n => !n.lu).length + '</span>' : '') + '</a></div>';
   if (etat[0]) h += note(etat[0], etat[1]);
   const codeM = (un(m.membres_prives) || {}).code_messenger;
@@ -1672,6 +1682,74 @@ const CLAN_ACTIONS = { creer: 'Ajouter un clan', nommer: 'Changer de chef', dema
   annuler: 'Annuler ma demande', quitter: 'Quitter le clan', accepter: 'Accepter', refuser: 'Refuser',
   bannir: 'Bannir', debannir: 'Lever le bannissement' };
 
+function imageClan(logo, nom = 'Logo du clan') {
+  return logo ? '<img class="clan-mini" width="22" height="22" alt="' + esc(nom) + '" src="'
+    + esc(SB.storage.from('clans').getPublicUrl(logo).data.publicUrl) + '">' : '';
+}
+let logosPublics = {};
+function nomClasse(l) {
+  return imageClan(logosPublics[l.mat]) + esc(l.nom);
+}
+// Les publications ne sont jamais modifiées. Relire les affiliations à chaque visite.
+async function chargerLogosPublics() {
+  const session = SESSION;
+  const { data } = await SB.rpc('logos_clans');
+  if (SESSION !== session) return;
+  logosPublics = data || {};
+  if (UI.vue === 'classements') rendreClassementsPublic();
+  if (['activites','league-uv'].includes(UI.vue)) rendreBlocsLeague();
+}
+function logoProfil(c) {
+  return c ? '<span title="' + esc(c.nom) + '">' + (imageClan(c.logo,c.nom) || esc(c.nom) + ' · ') + '</span>' : '';
+}
+async function afficherClansProfils(zone) {
+  if (!(ADMIN || PARAM.clans_actifs === true) || !SESSION || !zone) return;
+  const profil = zone.querySelector('[data-profil-clan]');
+  if (!profil) return;
+  const { data } = await SB.rpc('logos_clans',{ p_profils:true });
+  if (profil.isConnected && data) profil.innerHTML = logoProfil(data[profil.dataset.profilClan]);
+}
+
+async function ouvrirAnnuaire(joueurs) {
+  const titre = joueurs ? 'Joueurs qui cherchent un clan' : 'Annuaire des clans';
+  modal(titre,'<p id="an-attente" role="status">Chargement…</p>',[{label:'Fermer',cls:'ghost'}]);
+  const attente = $('#an-attente');
+  const { data, error } = await SB.rpc(joueurs ? 'annuaire_joueurs_clan' : 'annuaire_clans');
+  if (!attente.isConnected || $('#modal').hidden) return;
+  if (error || !data) { attente.textContent = 'Annuaire indisponible.'; return; }
+  if (joueurs) {
+    $('#modal-b').innerHTML = '<div class="clan-detail"><p class="mute">Pour apparaître ici, coche « Je cherche un clan » dans Candidatures et invitations.</p>'
+      + (data.map(j => '<div class="clan-joueur"><b>' + esc(j.nom) + '</b> · ' + esc(matTxt(j.matricule)) + '</div>').join('')
+        || '<p>Aucun joueur pour le moment.</p>') + '</div>';
+    return;
+  }
+  const provinces = [...new Set(data.map(c => c.province).filter(Boolean))].sort((a,b) => a.localeCompare(b,'fr'));
+  $('#modal-b').innerHTML = '<div class="clan-detail"><label class="lab" for="an-q">Nom ou tag</label><input type="search" id="an-q" autocomplete="off">'
+    + '<div class="an-filtres"><label class="lab">Province<select id="an-province"><option value="">Toutes</option>'
+    + provinces.map(p => '<option>' + esc(p) + '</option>').join('') + '</select></label>'
+    + '<label class="lab">Mode prioritaire<select id="an-mode"><option value="">Tous</option>'
+    + Object.entries(MODES_CLAN).map(([k,t]) => '<option value="' + k + '">' + t + '</option>').join('') + '</select></label></div>'
+    + '<label class="coche"><input type="checkbox" id="an-ouvert"> Recrutement ouvert</label>'
+    + '<div id="an-liste" aria-live="polite"></div></div>';
+  const filtrer = () => {
+    const q = sansAccent(v('an-q')), province = v('an-province'), mode = v('an-mode');
+    const liste = data.filter(c => (!q || sansAccent(c.nom).includes(q) || sansAccent(c.tag || '').includes(q)
+      || cleTagClan(sansAccent(c.tag || '')).includes(cleTagClan(q)))
+      && (!province || c.province === province) && (!mode || Number(c.modes[mode]) === 1)
+      && (!coche('an-ouvert') || c.recrutement_ouvert));
+    $('#an-liste').innerHTML = liste.map(c => {
+      const priorite = Object.keys(MODES_CLAN).find(k => Number(c.modes[k]) === 1);
+      return '<article class="clan-joueur">' + imageClan(c.logo) + '<b>' + esc(c.nom) + '</b> ' + esc(c.tag || '')
+        + '<p class="small">' + [esc(c.province || ''),MODES_CLAN[priorite],c.recrutement_ouvert ? 'Recrutement ouvert' : 'Recrutement fermé'].filter(Boolean).join(' · ')
+        + '</p><button class="btn sm ghost" data-act="fiche-clan" data-clan="' + esc(c.id) + '">Voir la fiche</button></article>';
+    }).join('') || '<p>Aucun clan ne correspond.</p>';
+  };
+  $('#an-q').parentElement.oninput = filtrer;
+  filtrer();
+}
+ACTIONS['annuaire-clans'] = () => ouvrirAnnuaire(false);
+ACTIONS['annuaire-joueurs'] = () => ouvrirAnnuaire(true);
+
 async function afficherClans(z, m) {
   const { data, error } = await SB.rpc('mes_clans');
   if (!z.isConnected) return;
@@ -1685,7 +1763,8 @@ async function afficherClans(z, m) {
     const r = await SB.rpc('mes_dossiers_clan');
     if (!z.isConnected) return;
     if (r.data) h = '<p class="mute">Tu peux postuler dans plusieurs clans. Dès que tu en rejoins un, les autres demandes deviennent inactives.</p><div class="row-btns"><button class="btn sm" data-act="recrutement-clan">Candidatures et invitations</button><button class="btn sm ghost" data-act="parcours-clan">Mon parcours</button></div>';
-    if (r.data) h += htmlDossiersClan(r.data,false);
+    if (r.data) h += '<div class="row-btns"><button class="btn sm ghost" data-act="annuaire-clans">Annuaire des clans</button>'
+      + '<button class="btn sm ghost" data-act="annuaire-joueurs">Joueurs qui cherchent un clan</button></div>' + htmlDossiersClan(r.data,false);
     else h += note(erreurRpc(r.error) || 'Recrutement indisponible.');
     if (ADMIN) h += '<button class="btn sm ghost" data-act="examiner-clans">Créations de clans</button>';
   }
@@ -1846,7 +1925,7 @@ async function envoyerRecrutement(p, el) {
   if (!el.isConnected || $('#modal').hidden) return;
   if (error) { toast(erreurRpc(error),true); return false; }
   toast(p.p_action === 'inviter' ? 'Invitation envoyée.' : p.p_action === 'postuler' ? 'Candidature envoyée.' : 'Modification enregistrée.');
-  if (UI.compteSous === 'clans' && p.p_action !== 'preference') chargerMonDossier();
+  if (UI.compteSous === 'clans') chargerMonDossier();
   return true;
 }
 ACTIONS['decision-recrutement'] = async el => {
@@ -1856,7 +1935,8 @@ ACTIONS['decision-recrutement'] = async el => {
 
 ACTIONS['recrutement-clan'] = async el => {
   const id = Number(el.dataset.clan) || null;
-  const { data, error } = await SB.rpc('recrutement_clan',{ p_clan:id });
+  const [{ data, error }, choix] = await Promise.all([SB.rpc('recrutement_clan',{ p_clan:id }),
+    id ? null : SB.rpc('recherche_clan')]);
   if (!el.isConnected) return;
   if (error || !data) return toast(erreurRpc(error) || 'Recrutement indisponible.',true);
   let h = '<div class="clan-detail clan-recrutement">';
@@ -1864,8 +1944,11 @@ ACTIONS['recrutement-clan'] = async el => {
     + '<input id="cr-nom" type="search" maxlength="60" autocomplete="off"><div class="row-btns" id="cr-liste" aria-live="polite"></div>'
     + '<label class="lab" for="cr-message">Message facultatif · 200 caractères</label>'
     + '<textarea id="cr-message" rows="2" maxlength="200"></textarea><button class="btn sm" id="cr-inviter" disabled>Envoyer l’invitation</button>';
-  else h += '<label class="lab"><input id="cr-refus" type="checkbox"' + (data.refus ? ' checked' : '')
+  else if (choix.data) h += '<label class="coche"><input id="cr-cherche" type="checkbox"' + (choix.data.cherche ? ' checked' : '')
+    + '> Je cherche un clan</label><p class="small mute">' + (choix.data.libre ? 'Ton nom de gamer et ton matricule apparaîtront dans l’annuaire des inscrits. Décoche une option avant de choisir l’autre.' : 'La recherche est réservée aux joueurs libres.') + '</p>'
+    + '<label class="coche"><input id="cr-refus" type="checkbox"' + (data.refus ? ' checked' : '')
     + '> Je ne veux pas recevoir d’invitations</label>';
+  else h += note('Préférences indisponibles.');
   for (const invitation of [false,true]) {
     const liste = data.demandes.filter(d => d.type === (invitation ? 'invitation' : 'candidature'));
     const titre = invitation ? (id ? 'Invitations envoyées' : 'Mes invitations') : (id ? 'Candidatures reçues' : 'Mes candidatures');
@@ -1878,9 +1961,22 @@ ACTIONS['recrutement-clan'] = async el => {
   }
   modal(id ? 'Recrutement · ' + el.dataset.nom : 'Candidatures et invitations',h + '</div>',[{ label:'Fermer',cls:'ghost' }]);
   if (!id) {
-    const refus = $('#cr-refus');
-    refus.onchange = async () => {
-      if (!await envoyerRecrutement({ p_action:'preference',p_accord:refus.checked },refus)) refus.checked = !refus.checked;
+    if (!choix.data) return;
+    const refus = $('#cr-refus'), cherche = $('#cr-cherche');
+    const regler = () => {
+      refus.disabled = cherche.checked;
+      cherche.disabled = refus.checked || (!choix.data.libre && !cherche.checked);
+    };
+    regler();
+    refus.onchange = cherche.onchange = async e => {
+      const caseChoisie = e.target;
+      refus.disabled = cherche.disabled = true;
+      const r = caseChoisie === refus
+        ? await SB.rpc('repondre_clan',{ p_action:'preference',p_accord:refus.checked })
+        : await SB.rpc('recherche_clan',{ p_cherche:cherche.checked });
+      if (r.error) caseChoisie.checked = !caseChoisie.checked;
+      regler();
+      toast(r.error ? 'Préférence non enregistrée. Rouvre les invitations.' : 'Préférence enregistrée.',!!r.error);
     };
     return;
   }
@@ -2451,6 +2547,7 @@ function peindreDossier(z) {
   if (sous === 'messages') { z.innerHTML = ADMIN ? note('Compte administrateur : pas de messagerie avec toi-même.') : '<div id="mes-messages" class="panel"></div>'; afficherMesMessages(); return; }
   if (sous === 'dispos') { z.innerHTML = ''; z.hidden = true; return; }
   z.innerHTML = htmlMonDossier(m);
+  afficherClansProfils(z);
   afficherMesSanctions(); afficherMesConvocations(); afficherMesMatchsLibres(); majCarteCompte(); afficherCodeEmail();
 }
 // Pastilles de la page Mon compte : messages de Katana non lus, état des disponibilités, suspension en cours.
@@ -7900,10 +7997,12 @@ function rendreListeJoueurs(z) {
   if (!PRET || !SB) { z.innerHTML = retour + '<p class="mute attente" role="status"><span>Chargement de la liste des joueurs…</span></p>'; return; }
   if (!LJ.liste && !LJ.err) {
     z.innerHTML = retour + '<p class="mute attente" role="status"><span>Chargement de la liste des joueurs…</span></p>';
-    if (!LJ.prom) LJ.prom = SB.rpc('liste_joueurs').then(({ data, error }) => {
+    if (!LJ.prom) LJ.prom = Promise.all([SB.rpc('liste_joueurs'),
+      ADMIN || PARAM.clans_actifs === true ? SB.rpc('logos_clans',{ p_profils:true }) : null
+    ]).then(([{ data, error }, profils]) => {
       LJ.prom = null;
       if (error || !Array.isArray(data)) LJ.err = 'Lecture de la liste impossible' + (error ? ' : ' + erreurRpc(error) : '.');
-      else LJ.liste = data;
+      else LJ.liste = data.map(j => ({ ...j, clan:profils?.data?.[matTxt(j.matricule)] }));
       if (UI.vue === 'discussions' && UI.diSous === 'joueurs') rendreListeJoueurs($('#di-zone'));
     });
     return;
@@ -7920,7 +8019,7 @@ function afficherListeJoueurs() {
   const f = n(LJ.filtre);
   const l = LJ.liste.filter(j => !f || n(j.nom).includes(f) || n(matTxt(j.matricule)).includes(f) || String(j.matricule) === f || (j.comptes || []).some(c => n(c.pseudo).includes(f)));
   b.innerHTML = l.length ? l.map(j => '<article class="lj-joueur"><header><b>' + esc(j.nom) + '</b><span class="puce-mat">' + matTxt(j.matricule) + '</span>' + (j.suspendu ? eqTag('Suspendu', 'r') : '') + '</header>'
-    + ((j.comptes || []).length ? (j.comptes || []).map(c => '<div class="lj-compte"><span><span class="lj-pseudo">' + esc(c.pseudo) + '</span>' + (c.actif ? '' : ' <span class="dim small">2e compte</span>') + (c.uid ? '<span class="dim small" style="display:block">UID ' + esc(c.uid) + '</span>' : '') + '</span>'
+    + ((j.comptes || []).length ? (j.comptes || []).map(c => '<div class="lj-compte"><span>' + logoProfil(j.clan) + '<span class="lj-pseudo">' + esc(c.pseudo) + '</span>' + (c.actif ? '' : ' <span class="dim small">2e compte</span>') + (c.uid ? '<span class="dim small" style="display:block">UID ' + esc(c.uid) + '</span>' : '') + '</span>'
       + '<span class="lj-btns"><button type="button" class="btn sm ghost" data-act="copier" data-v="' + esc(c.pseudo) + '" aria-label="Copier le pseudo ' + esc(c.pseudo) + '">Copier</button>'
       + (c.uid ? '<button type="button" class="btn sm ghost" data-act="copier" data-v="' + esc(c.uid) + '" aria-label="Copier l’UID de ' + esc(c.pseudo) + '">UID</button>' : '') + '</span></div>').join('')
       : '<p class="dim small" style="margin:0">Aucun compte de jeu.</p>') + '</article>').join('')
