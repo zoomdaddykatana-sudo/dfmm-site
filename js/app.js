@@ -576,10 +576,12 @@ function entreesRecherche() {
     aj('S’inscrire', 'Site', 'inscription inscrire rejoindre creer compte', { hash: '#inscription' });
   } else {
     aj('Mon compte', 'Site', 'profil moi compte', { hash: '#compte' });
+    if (ADMIN || PARAM.clans_actifs === true) aj('Création de clan', 'Mon compte', 'demander dossier confirmation fondateur remplacer suivi', { hash:'#compte-clans' });
     Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement' + (ADMIN || PARAM.clans_actifs ? ' fiche logo tag fondation effectif rôles vice-chef capitaine recrue successeur fondateur' : ''), dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil pseudo uid donnees informations mot de passe mdp changer' }[k] || '', { hash: '#compte-' + k }));
   }
   if (ADMIN) {
     aj('Cartes et phases', 'Salle de briefing', 'tfh cyclone cracked craqué trench lines lignes tranchées tracer', { hash: '#briefing-cartes' });
+    aj('Créations de clans', 'Administration', 'examiner dossier valider refus dérogation', { hash:'#admin' });
     aj('Tableau de bord', 'Administration', 'admin accueil a faire rappels', { hash: '#admin' }, 2);
     ADM_GRP.forEach(g => aj(g.t, 'Administration › rubrique', g.tabs.map(libTab).join(' '), { hash: '#admin-r-' + g.k }));
     TABS.filter(t => TABS_ACTIFS.indexOf(t[0]) >= 0).forEach(([k, lib]) => aj(lib, 'Administration › ' + grpDe(k).t, ((ADM_TAB_INFO[k] || [])[1] || '') + ' ' + (SYN_TAB[k] || ''), { hash: '#admin-' + k, sous: (ADM_TAB_INFO[k] || [])[1] || '' }, 3));
@@ -1675,6 +1677,12 @@ async function afficherClans(z, m) {
     + '" data-act="clan" data-action="' + action + '" data-clan="' + esc(c.id) + '" data-joueur="' + esc(j.id)
     + '" data-nom="' + esc(j.nom ? j.nom + ' · DFMM-' + j.matricule + ' · ' + c.nom : c.nom) + '">' + CLAN_ACTIONS[action] + '</button>';
   let h = '<p class="mute">Seuls les clans reconnus par DFMM sont disponibles. Le chef valide ta demande. Tu peux rejoindre un seul clan à la fois.</p>';
+  if ((ADMIN || PARAM.clans_actifs === true) && m.matricule && m.statut === 'actif') {
+    const r = await SB.rpc('mes_dossiers_clan');
+    if (!z.isConnected) return;
+    if (r.data) h += htmlDossiersClan(r.data,false);
+    if (ADMIN) h += '<button class="btn sm ghost" data-act="examiner-clans">Créations de clans</button>';
+  }
   if (ADMIN) h += '<div class="row-btns">' + bouton('creer') + '</div>';
   if (!data.length) h += note('Aucun clan disponible pour le moment.');
   for (const c of data.sort((a,b) => Number(!!b.etat) - Number(!!a.etat))) {
@@ -1853,6 +1861,139 @@ async function logoClan(fichier) {
   }
   throw new Error('Logo trop lourd ou conversion impossible.');
 }
+// Session C. Les réponses des autres joueurs restent réservées au demandeur et à Katana.
+const ETATS_CREATION = { collecte: 'Confirmations en cours', examen: 'Transmis à Katana',
+  valide: 'Clan reconnu', refuse: 'Demande refusée', expire: 'Dossier expiré' };
+function htmlDossiersClan(resultat, admin) {
+  const { dossiers, libre, moi } = resultat;
+  let h = !admin && libre ? '<button class="btn" data-act="nouveau-clan">Demander la création d’un clan</button>' : '';
+  for (const d of dossiers) {
+    const ouvert = ['collecte','examen'].includes(d.etat);
+    const bouton = (action, texte, joueur = '', secondaire = false) =>
+      '<button class="btn sm' + (secondaire ? ' ghost' : '') + '" data-act="dossier-clan" data-action="' + action
+      + '" data-id="' + d.id + '" data-joueur="' + joueur + '">' + texte + '</button>';
+    h += '<section class="panel clan-detail"><div class="clan-identite"><img width="48" height="48" alt="" src="'
+      + esc(SB.storage.from('clans').getPublicUrl(d.logo).data.publicUrl) + '"><div><b>[' + esc(d.tag) + '] ' + esc(d.nom)
+      + '</b><p>Chef · ' + esc(d.chef) + '</p></div></div>';
+    if (!admin && d.demandeur !== moi) {
+      h += '<p>Confirme ta participation' + (d.fondateur ? ' comme fondateur' : '') + '. '
+        + (d.etat === 'valide' ? 'Tu rejoindras le clan immédiatement.' : 'Tu rejoindras le clan à sa validation.') + '</p>'
+        + (!libre ? note('Tu dois être libre de tout engagement pour confirmer.') : '')
+        + '<div class="row-btns">' + (libre ? bouton('oui','Je confirme') : '') + bouton('non','Je refuse','',true) + '</div>';
+    } else {
+      const total = d.joueurs.filter(j => j.reponse === 'oui').length;
+      h += '<p>' + badge(ETATS_CREATION[d.etat], d.etat === 'valide' ? 'g' : 'o') + '</p>'
+        + '<p><b>' + total + ' / ' + d.minimum + ' confirmations</b> · ' + d.joueurs.length + ' déclarés</p>'
+        + (d.etat === 'collecte' ? '<p>Échéance · ' + dateLoc(d.echeance) + '</p>' : '')
+        + (d.fiche.motif ? note(esc(d.fiche.motif), 'r') : '');
+      if (ouvert) {
+        h += '<progress aria-label="Confirmations" max="' + d.minimum + '" value="' + Math.min(total,d.minimum) + '"></progress>';
+        for (const j of d.joueurs) {
+          h += '<div class="clan-reponse"><span>' + esc(j.nom) + ' · DFMM-' + j.matricule
+            + (j.fondateur ? ' · Fondateur' : '') + '</span><span class="small">' + ({ oui:'Confirmé', non:'Refusé', attente:'En attente' })[j.reponse]
+            + (!admin && j.reponse !== 'oui' ? ' ' + bouton('remplacer','Remplacer',j.id,true) : '') + '</span></div>';
+        }
+        if (admin) {
+          const f = d.fiche;
+          h += '<details><summary>Fiche proposée</summary><p>Fondation · ' + esc(f.fondation || 'Date de validation') + '</p>';
+          for (const [k,t] of Object.entries(CHAMPS_CLAN)) if (f[k]) h += '<p>' + t + ' · ' + esc(f[k]) + '</p>';
+          for (const [k,t] of Object.entries(MODES_CLAN)) h += '<p>' + t + ' · ' + RANG_CLAN[f.modes[k]] + '</p>';
+          h += '<p>' + (f.recrutement_ouvert ? 'Recrutement ouvert' : 'Recrutement fermé') + '</p>' + f.liens.map(l => '<p>' + esc(l) + '</p>').join('') + '</details>'
+            + (d.exception ? note('Vérifie que ce clan existe déjà avant d’accorder la dérogation.') : '')
+            + '<label class="lab">Motif obligatoire en cas de refus<textarea id="motif-clan-' + d.id + '" maxlength="500"></textarea></label>'
+            + '<div class="row-btns">' + (d.exception ? bouton('exception','Valider exceptionnellement à 7') : bouton('valider','Valider le clan'))
+            + bouton('refuser','Refuser le clan','',true) + '</div>';
+        }
+      }
+    }
+    h += '</section>';
+  }
+  return h;
+}
+async function examinerClans() {
+  const { data, error } = await SB.rpc('mes_dossiers_clan', { p_admin:true });
+  if (error || !data) return toast('Dossiers indisponibles.', true);
+  modal('Créations de clans', htmlDossiersClan(data,true) || note('Aucun dossier à examiner.'), [{ label:'Fermer' }]);
+}
+ACTIONS['examiner-clans'] = examinerClans;
+ACTIONS['dossier-clan'] = async el => {
+  const { action, id, joueur } = el.dataset;
+  if (action === 'remplacer') {
+    modal('Remplacer un joueur', choixConstitutifs(), [{ label:'Annuler', cls:'ghost' }, {
+      label:'Remplacer', onClick: async () => {
+        if (!liste.length) return toast('Choisis un joueur.', true);
+        const { error } = await SB.rpc('creation_clan', { p_action:action, p_id:+id, p_data:{ ancien:+joueur, joueurs:liste } });
+        if (error) return toast(erreurRpc(error),true);
+        chargerMonDossier();
+        return true;
+      }
+    }]);
+    const liste = selectionClan([],1);
+    return;
+  }
+  const motif = $('#motif-clan-' + id)?.value.trim();
+  if (action === 'refuser' && !motif) {
+    const champ = $('#motif-clan-' + id);
+    champ.value = '';
+    champ.required = true;
+    champ.reportValidity();
+    return;
+  }
+  el.disabled = true;
+  const { error } = await SB.rpc('creation_clan', { p_action:action, p_id:+id, p_data:{ motif } });
+  el.disabled = false;
+  if (error) return toast(erreurRpc(error),true);
+  if (['oui','non'].includes(action)) chargerMonDossier();
+  else examinerClans();
+};
+function choixConstitutifs() {
+  return '<div class="clan-detail"><p>Coche uniquement les véritables fondateurs.</p><div id="cc-liste"></div>'
+    + '<label class="lab" for="cc-nom">Matricule ou nom de gamer</label><input id="cc-nom" type="search" maxlength="60">'
+    + '<div id="cc-resultats" aria-live="polite"></div></div>';
+}
+function selectionClan(liste, max) {
+  const recherche = $('#cc-nom'), zone = $('#cc-liste'), resultats = $('#cc-resultats');
+  function peindre() {
+    zone.innerHTML = liste.map(j => '<div class="clan-joueur"><b>' + esc(j.nom) + '</b> · DFMM-' + j.matricule
+      + (j.chef ? ' · Futur chef' : '') + '<div class="row-btns"><label><input type="checkbox"' + (j.fondateur ? ' checked' : '')
+      + '> Fondateur</label>' + (j.chef ? '' : '<button type="button" class="btn sm ghost">Retirer</button>') + '</div></div>').join('');
+    [...zone.children].forEach((ligne,i) => {
+      ligne.querySelector('input').onchange = e => { liste[i].fondateur = e.target.checked; };
+      if (!liste[i].chef) ligne.querySelector('button').onclick = () => { liste.splice(i,1); peindre(); };
+    });
+    recherche.disabled = liste.length >= max;
+    resultats.innerHTML = '';
+    recherche.value = '';
+  }
+  peindre();
+  recherche.oninput = async () => {
+    const q = recherche.value.trim();
+    resultats.innerHTML = '';
+    if (!q) return;
+    const { data, error } = await SB.rpc('chercher_creation_clan', { p_texte:q });
+    if (recherche.value.trim() !== q) return;
+    if (error) { resultats.textContent = 'Recherche indisponible.'; return; }
+    for (const j of data.filter(x => !liste.some(y => y.id === x.id))) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn sm ghost';
+      b.textContent = j.nom + ' · DFMM-' + j.matricule;
+      b.onclick = () => { liste.push(j); peindre(); recherche.focus(); };
+      resultats.append(b);
+    }
+    if (!resultats.children.length) resultats.textContent = 'Aucun autre joueur trouvé.';
+  };
+  return liste;
+}
+ACTIONS['nouveau-clan'] = async () => {
+  const { data, error } = await SB.rpc('tags_clans');
+  if (error) return toast('Tags indisponibles.',true);
+  const m = DOS.m;
+  editerFicheClan({ creation:true, liens:[], recrutement_ouvert:true,
+    modes:{ guerre:'non_pratique', extraction:'non_pratique', detonation:'non_pratique' },
+    joueurs:[{ id:m.id, nom:m.nom_gamer, matricule:m.matricule, chef:true }] }, data);
+};
+
 function editerFicheClan(c, tags) {
   const champ = (k, titre, attrs = '', long = false) => '<label class="lab" for="cf-' + k + '">' + titre + '</label>'
     + (long ? '<textarea id="cf-' + k + '" ' + attrs + '>' + esc(k === 'liens' ? c.liens.join('\n') : c[k]) + '</textarea>'
@@ -1861,7 +2002,7 @@ function editerFicheClan(c, tags) {
     + champ('tag', 'Tag sans espaces', 'required maxlength="24" pattern="\\S+"')
     + '<p class="small mute">Tags pris · ' + (tags.map(t => esc(t.tag)).join(', ') || 'Aucun') + '</p><p id="cf-aide" role="status"></p>'
     + '<label class="lab" for="cf-logo">Logo public · carré centré</label><input id="cf-logo" type="file" accept="image/*"' + (c.logo ? '' : ' required') + '>'
-    + champ('fondation', 'Fondation · année, mois ou date', 'maxlength="60"' + (c.cree_le ? ' placeholder="Sinon, date de validation DFMM"' : ' required'))
+    + champ('fondation', 'Fondation · année, mois ou date', 'maxlength="60"' + (c.creation || c.cree_le ? ' placeholder="Sinon, date de validation DFMM"' : ' required'))
     + '<h3>Modes de jeu</h3>';
   for (const [k, titre] of Object.entries(MODES_CLAN)) {
     h += '<label class="lab" for="cf-' + k + '">' + titre + '</label><select id="cf-' + k + '">'
@@ -1869,8 +2010,15 @@ function editerFicheClan(c, tags) {
   }
   h += '<label class="lab"><input type="checkbox" id="cf-ouvert"' + (c.recrutement_ouvert ? ' checked' : '') + '> Recrutement ouvert</label><h3>Facultatif</h3>';
   for (const [k, titre] of Object.entries(CHAMPS_CLAN)) h += champ(k, titre, 'maxlength="' + LONGUEUR_CLAN[k] + '"', ['description','reglement'].includes(k));
-  h += champ('liens', 'Réseaux sociaux · cinq liens HTTPS au plus, un par ligne, sans Messenger', '', true) + '<div class="err" id="cf-erreur" role="alert"></div></div>';
-  modal('Modifier la fiche', h, [{ label: 'Retour', cls: 'ghost', onClick: () => voirFicheClan(c) },
+  h += champ('liens', 'Réseaux sociaux · cinq liens HTTPS au plus, un par ligne, sans Messenger', 'maxlength="1504"', true);
+  if (c.creation) h += '<h3>Joueurs · toi compris</h3><p>De ' + PARAM.clan_creation_min + ' à ' + PARAM.clan_creation_max_declares
+    + ' joueurs. Tu confirmes en envoyant le dossier. Les autres ont ' + PARAM.clan_creation_jours + ' jours pour atteindre le minimum.</p>'
+    + '<label><input type="checkbox" id="cc-existant"> Clan déjà existant (dérogation possible à 7)</label>' + choixConstitutifs();
+  h += '<div class="err" id="cf-erreur" role="alert"></div></div>';
+  if (c.creation) {
+    modal('Demander la création', h, [{ label:'Annuler', cls:'ghost' }, { label:'Envoyer', onClick:el => enregistrerFicheClan(c,el) }]);
+    selectionClan(c.joueurs,PARAM.clan_creation_max_declares);
+  } else modal('Modifier la fiche', h, [{ label: 'Retour', cls: 'ghost', onClick: () => voirFicheClan(c) },
     { label: 'Enregistrer', onClick: el => enregistrerFicheClan(c, el) }]);
   const tag = $('#cf-tag');
   tag.oninput = () => {
@@ -1891,22 +2039,31 @@ async function enregistrerFicheClan(c, el) {
   const fichier = $('#cf-logo').files[0], err = $('#cf-erreur');
   err.textContent = '';
   try {
+    if (c.creation && c.joueurs.length < ($('#cc-existant').checked ? Math.min(7,PARAM.clan_creation_min) : PARAM.clan_creation_min))
+      throw new Error('Ajoute les joueurs nécessaires avant d’envoyer le dossier.');
     const stockage = SB.storage.from('clans');
     if (fichier) {
       const blob = await logoClan(fichier);
       if (!el.isConnected) return;
+      if (c.creation) {
+        const r = await SB.rpc('creation_clan', { p_action:'preparer' });
+        if (r.error) throw new Error(erreurRpc(r.error));
+        c.id = r.data;
+      }
       f.logo = c.id + '/' + crypto.randomUUID() + '.webp';
       const envoi = await stockage.upload(f.logo, blob, { contentType: 'image/webp' });
       if (envoi.error) throw new Error(/row-level security|violates|policy|unauthorized|403/i.test(String(envoi.error.message || ''))
         ? 'Envoi du logo refusé : trois fichiers au plus par clan. Écris à l’administration.' : 'Envoi du logo impossible.');
     }
-    const { error } = await SB.rpc('modifier_clan', { p_clan: c.id, p_fiche: f });
+    const { error } = c.creation ? await SB.rpc('creation_clan', { p_action:'deposer', p_id:c.id,
+      p_data:{ fiche:f, existant:$('#cc-existant').checked, joueurs:c.joueurs.map(({id,fondateur}) => ({id,fondateur:!!fondateur})) } })
+      : await SB.rpc('modifier_clan', { p_clan: c.id, p_fiche: f });
     if (error) {
       if (fichier) await stockage.remove([f.logo]);
       throw new Error(erreurRpc(error));
     }
     if (fichier && c.logo) await stockage.remove([c.logo]);
-    if (el.isConnected) { chargerMonDossier(); toast('Fiche enregistrée.'); return true; }
+    if (el.isConnected) { chargerMonDossier(); if (!c.creation) toast('Fiche enregistrée.'); return true; }
   } catch (e) {
     err.textContent = e.name === 'InvalidStateError' ? 'Choisis une image lisible.' : e.message;
     err.scrollIntoView({ block: 'nearest' });
@@ -2036,7 +2193,7 @@ ACTIONS.clan = el => {
 
 function htmlMesNotifs() {
   const nonLues = DOS.notif.filter(n => !n.lu).length;
-  return DOS.notif.length ? '<ul class="taches">' + DOS.notif.map(n => '<li class="' + (n.lu ? '' : 'notif-nouv') + '"><span>' + esc(texteSysteme(n.texte)) + '</span><span class="dim small nowrap">' + dateLoc(n.cree_le) + '</span></li>').join('') + '</ul>' + (nonLues ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="notif-lues">Tout marquer comme lu</button></div>' : '') : '<p class="mute">Aucune notification.</p>';
+  return DOS.notif.length ? '<ul class="taches">' + DOS.notif.map(n => '<li class="' + (n.lu ? '' : 'notif-nouv') + '"><span>' + esc(texteSysteme(n.texte)) + ((ADMIN || PARAM.clans_actifs === true) && n.texte.startsWith('Fondation à confirmer · ') ? ' <a class="btn sm" href="#compte-clans">Répondre</a>' : '') + '</span><span class="dim small nowrap">' + dateLoc(n.cree_le) + '</span></li>').join('') + '</ul>' + (nonLues ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="notif-lues">Tout marquer comme lu</button></div>' : '') : '<p class="mute">Aucune notification.</p>';
 }
 async function chargerMonDossier(fond) {
   const z = $('#mon-dossier'); if (!z || !SB || !SESSION) return;
@@ -2515,7 +2672,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
+const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
 TAB.sauvegarde = {
   shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
     + '<div id="sv-derniere" role="status"></div>'
@@ -5770,6 +5927,7 @@ function tableauDeBord() {
   af.sort((a, b) => (b[4] ? 1 : 0) - (a[4] ? 1 : 0));   // ce qui attend une action d’abord, l’ordre d’urgence ensuite
   const rien = af.every(x => !x[4]);
   let h = '<div class="adm-bord"><div class="adm-bord-g">' + htmlAlertesAdmin();
+  h += '<button class="btn sm" data-act="examiner-clans">Créations de clans</button>';
   const liste = lignes => '<div class="adm-liste">' + lignes.map(x => ligneAdm('#admin-' + x[0], x[1], x[2], x[3], x[4], true)).join('') + '</div>';
   h += '<section class="adm-actions"><h2 class="adm-titre-sec">À FAIRE MAINTENANT</h2>'
     + (rien ? '<p class="adm-rien">Rien n’attend ton action pour le moment.</p>' : liste(af.filter(x => x[4]))) + '</section>';
