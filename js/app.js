@@ -57,8 +57,19 @@ function modal(titre, html, boutons, opts) {
   m.hidden = false; document.body.classList.add('modal-open'); $('#modal-b').scrollTop = 0;
 }
 function fermerModal() { $('#modal').hidden = true; document.body.classList.remove('modal-open'); MODE = ''; ED = null; }
+/* Copie dans le presse-papiers : l'API moderne, sinon l'ancienne méthode (refusée dans l'application Android, 21/12/2026). */
+async function copierTexte(t) {
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(t); return; } } catch (e) { /* ancienne méthode */ }
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+  document.body.appendChild(ta);
+  let ok = false;
+  try { ta.focus(); ta.select(); ta.setSelectionRange(0, t.length); ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  ta.remove();
+  if (!ok) throw new Error('copie');
+}
 async function copier(ta) {
-  try { await navigator.clipboard.writeText(ta.value); toast('Copié dans le presse-papiers.'); }
+  try { await copierTexte(ta.value); toast('Copié dans le presse-papiers.'); }
   catch (e) { ta.focus(); ta.select(); toast('Copie automatique refusée : le texte est sélectionné, copiez-le à la main.', true); }
 }
 function modalTexte(titre, intro, texte) {
@@ -2969,7 +2980,7 @@ ACTIONS['ed-ajout-ligne'] = () => { const l = { faction: '', pseudo: '' }; L.STA
 ACTIONS['ed-vider'] = b => { if (!b.dataset.ok) { b.dataset.ok = '1'; b.textContent = 'Confirmer : tout effacer'; return; } ED.lignes = []; ED.modifie = true; redessinerLignes(); b.dataset.ok = ''; b.textContent = 'Effacer toutes les lignes'; };
 ACTIONS['ed-suppr-ligne'] = b => { ED.lignes.splice(+b.dataset.i, 1); ED.modifie = true; redessinerLignes(); };
 async function modalConsigne() {
-  try { await navigator.clipboard.writeText(PROMPT_CLAUDE); toast('Consigne copiée : collez-la dans claude.ai avec la capture.'); }
+  try { await copierTexte(PROMPT_CLAUDE); toast('Consigne copiée : collez-la dans claude.ai avec la capture.'); }
   catch (e) { const z = $('#e-consigne'); if (z) { z.value = PROMPT_CLAUDE; z.hidden = false; z.focus(); z.select(); } toast('Copie automatique refusée : le texte est sélectionné sous le bouton, copiez-le à la main.', true); }
 }
 document.addEventListener('change', e => { if (e.target && e.target.id === 'ma-s') { UI.matchSaison = e.target.value; afficherMatchs(); } });
@@ -3500,7 +3511,7 @@ ACTIONS['li-trancher'] = async () => {
 ACTIONS['li-sanctionner'] = () => nouvelleSanction({ dossier: DL.d.id });
 ACTIONS['li-export'] = async () => {
   const t = exportDossier();
-  try { await navigator.clipboard.writeText(t); toast('Dossier copié : collez-le dans claude.ai.'); }
+  try { await copierTexte(t); toast('Dossier copié : collez-le dans claude.ai.'); }
   catch (e) { const z = $('#li-export-txt'); z.value = t; z.hidden = false; z.focus(); z.select(); toast('Copie automatique refusée : le texte est sélectionné, copiez-le à la main.', true); }
 };
 ACTIONS['li-synthese'] = () => { if (!v('li-syn')) { toast('Collez d’abord la synthèse relue.', true); return; } if (!confirm('Valider cette synthèse et archiver le dossier ?')) return; actionDossier('Synthèse validée, dossier archivé.', () => SB.rpc('valider_synthese', { p_dossier: DL.d.id, p_synthese: v('li-syn') })); };
@@ -4571,7 +4582,7 @@ function htmlEvenements(d) {
 }
 ACTIONS['ev-ouvrir'] = b => { const k = b.dataset.cle; UI.evOuvert[k] = !UI.evOuvert[k]; const c = b.closest('.ev-carte'); c.classList.toggle('ouvert', UI.evOuvert[k]); b.setAttribute('aria-expanded', UI.evOuvert[k]); };
 ACTIONS['ev-filtre'] = b => { UI.evF = b.dataset.f; if (EVT) { const z = $('#ev-zone'); z.innerHTML = htmlEvenements(EVT); majRappels(); } };
-ACTIONS['copier'] = async b => { try { await navigator.clipboard.writeText(b.dataset.v); toast('Copié.'); } catch (e) { toast('Copie impossible : recopie-le à la main.', true); } };
+ACTIONS['copier'] = async b => { try { await copierTexte(b.dataset.v); toast('Copié.'); } catch (e) { toast('Copie impossible : recopie-le à la main.', true); } };
 ACTIONS['ev-participer'] = async b => {
   b.disabled = true;
   const { error } = await SB.rpc('participer', { p_jour: Number(b.dataset.id), p_oui: b.dataset.oui === '1' });
@@ -5225,7 +5236,7 @@ ACTIONS['tel-copier'] = async () => {
   if (!TEL.d) return;
   let R = null; try { R = TELO.base && L.telEvaluer(telDonnees(), TELO.base); } catch (e) { /* valeurs seules */ }
   const t = 'Mon téléphone (application DFMM)\n' + (R ? 'Résultat · ' + R.categorie + (R.plage ? ' · note ' + (R.plage[0] === R.plage[1] ? R.plage[0] : R.plage.join(' à ')) + '/100' : '') + ' · ' + R.identification.nom + '\n' : '') + 'Jeu déjà installé : ' + (telJeuDetecte() ? 'oui (détecté)' : telJeuInstalle() ? 'oui (coché)' : 'non') + '\n' + telLignes(TEL.d).map(([grp, lib, v]) => grp + ' · ' + lib + ' : ' + (v || 'non lu')).join('\n');
-  try { await navigator.clipboard.writeText(t); toast('Valeurs copiées.'); } catch (e) { toast('Copie impossible.', true); }
+  try { await copierTexte(t); toast('Valeurs copiées.'); } catch (e) { modalTexte('Valeurs du téléphone', 'Copie automatique refusée : appuie longtemps sur le texte pour le copier.', t); }
 };
 /* ----- Application Android, session 13 (20/12/2026) : test pilote (docs/appdroid-dfmm.md, section 19) -----
    Écran « Test de l'application » (#avis-appli, application seulement) : le testeur coche chaque point et envoie
@@ -6747,7 +6758,7 @@ ACTIONS['eq-supprimer-joueur'] = b => {
     [{ label: 'Annuler', cls: 'ghost' }, { label: 'Supprimer', cls: 'danger', onClick: async () => { const ok = await eqAgir(() => eqRpc('equipe_supprimer_joueur', { p_id: j.id, p_motif: v('eq-sup-m') }), 'Fiche supprimée.'); if (ok) { location.hash = '#equipe-joueurs'; eqRecharger(); } return ok; } }]);
 };
 ACTIONS['eq-res-consigne'] = async () => {
-  try { await navigator.clipboard.writeText(PROMPT_CLAUDE); toast('Consigne copiée : colle-la dans claude.ai avec les captures de la manche.'); }
+  try { await copierTexte(PROMPT_CLAUDE); toast('Consigne copiée : colle-la dans claude.ai avec les captures de la manche.'); }
   catch (e) { const z = $('#eq-res-consigne'); if (z) { z.value = PROMPT_CLAUDE; z.hidden = false; z.classList.remove('sr-only'); z.focus(); z.select(); } toast('Copie automatique refusée : le texte est sélectionné sous le bouton, copie-le à la main.', true); }
 };
 ACTIONS['eq-res-lire'] = () => {
@@ -7044,7 +7055,7 @@ ACTIONS['ag-partager'] = async b => {
   if (navigator.share) {
     try { await navigator.share({ title: e.titre, text: texte, url }); } catch (_) { return; }
   } else {
-    try { await navigator.clipboard.writeText(url); toast('Lien copié : colle-le dans Facebook ou Messenger.'); } catch (_) { modal('Lien de l’événement', '<input type="text" readonly value="' + esc(url) + '">', [{ label: 'Fermer' }]); }
+    try { await copierTexte(url); toast('Lien copié : colle-le dans Facebook ou Messenger.'); } catch (_) { modal('Lien de l’événement', '<input type="text" readonly value="' + esc(url) + '">', [{ label: 'Fermer' }]); }
   }
   if (!pret) toast('La vignette de cet événement sera prête dans quelques minutes : ce lien montre pour l’instant l’image générale de DFMM.');
 };
@@ -7487,7 +7498,7 @@ ACTIONS['di-original'] = b => {
   original.scrollIntoView({ block: 'center' });
 };
 ACTIONS['di-copier'] = async b => {
-  try { await navigator.clipboard.writeText(b.closest('.di-msg').querySelector('p').textContent); toast('Message copié.'); }
+  try { await copierTexte(b.closest('.di-msg').querySelector('p').textContent); toast('Message copié.'); }
   catch (_) { toast('Copie impossible. Sélectionne le texte pour le copier.', true); }
 };
 function diReponse(id) {
