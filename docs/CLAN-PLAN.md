@@ -31,16 +31,16 @@ Décision de Katana du 21/12/2026 : Claude Code vérifie le travail **après la 
 | Session | Sujet | Migration | État |
 |---|---|---|---|
 | A | Fondations : nouveau modèle, fiche du clan, logo, interrupteur | 0071 | Fait (PR n° 316) |
-| **Contrôle 1** | Vérification de A par Claude Code, avant B | — | À faire |
-| B | Rôles et gestion interne | 0072 | À faire |
-| C | Création d'un clan par un inscrit | 0073 | À faire |
-| D | Candidatures et invitations | 0074 | À faire |
-| E | Départs, exclusions, bannissements, parcours | 0075 | À faire |
+| **Contrôle 1** | Vérification de A par Claude Code, avant B | 0072 | Fait (PR n° 318) |
+| B | Rôles et gestion interne | 0073 | À faire |
+| C | Création d'un clan par un inscrit | 0074 | À faire |
+| D | Candidatures et invitations | 0075 | À faire |
+| E | Départs, exclusions, bannissements, parcours | 0076 | À faire |
 | **Contrôle 2** | Vérification de B à E par Claude Code, avant F | — | À faire |
-| F | Annuaires et logo dans les classements | 0076 si besoin | À faire |
-| G | Espace privé : trois discussions et « Disponible maintenant » | 0077 | À faire |
-| H | Défis et matchs amicaux | 0078 | À faire |
-| I | Tableau des performances et fiche chiffrée | 0079 si besoin | À faire |
+| F | Annuaires et logo dans les classements | 0077 si besoin | À faire |
+| G | Espace privé : trois discussions et « Disponible maintenant » | 0078 | À faire |
+| H | Défis et matchs amicaux | 0079 | À faire |
+| I | Tableau des performances et fiche chiffrée | 0081 si besoin | À faire |
 | **Contrôle 3** | Vérification de F à I par Claude Code, avant J | — | À faire |
 | J | Lancement : chapitre 13, notifications, accès rapides, activation | 0080 si besoin | À faire |
 
@@ -114,6 +114,8 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 **Fait.** PR n° 316, migration 0071 [testée et exécutée](https://github.com/zoomdaddykatana-sudo/dfmm-site/actions/runs/50807068758). Tables `clans` et `clan_joueurs` enrichies, `clan_historique` sauvegardée, stockage public `clans`, 11 réglages. Fonctions `fiche_clan`, `tags_clans`, `modifier_clan`, `inscrit_clans`, `gestion_clan`, `depot_logo_clan`, `cle_tag_clan`, déclencheurs `clan_etat_role` et `limite_logo_clan`. Mon compte → Clans → Voir la fiche (`voirFicheClan`, `editerFicheClan`, `enregistrerFicheClan`). Tests 0053, 0071 et clans.e2e.js réussis.
 
 **Choix faits.** L’ancien champ `etat` reste compatible avec 0053. Les demandes et les bannissements n’ont pas de rôle. Les dates inconnues restent vides pour les anciens clans et affiliés. Sans date de validation connue, le chef saisit la fondation. Tag de 24 caractères maximum, graphie préservée pour un symbole seul comme ¬. Une notification regroupe les changements d’identité d’un même enregistrement. Les logos WebP sont recadrés au centre. Katana peut consulter les fiches pendant la préparation, seuls les chefs et vice-chefs peuvent modifier la leur une fois l’accès ouvert.
+
+**Contrôle 1 (Claude Code, 21/12/2026, PR n° 318).** Relu : migration 0071, test, écran, essais ; vraie base vérifiée (4 clans gardés, « Fiche à compléter », rôles repris, `clans_actifs` à non, stockage `clans` public en WebP de 200 Ko, droits des fonctions corrects). Tests 0053, 0071, site et `clans.e2e.js` réussis. Corrigé par la migration 0072 : textes facultatifs limités (devise 120, province 60, description 1 000, règlement 5 000 caractères, 5 liens de 300 caractères ; déclencheur `clan_limites`), **trois fichiers au plus par dossier de clan** dans le stockage (`depot_logo_clan_nouveau`, avec verrou) ; mêmes limites dans l'écran. Reste ouvert, sans blocage : droits de lecture du règlement interne (C8 du carnet, aujourd'hui lisible par tous les inscrits connectés) ; l'ancien logo est effacé au remplacement, l'historique garde seulement son chemin. Les numéros de migration des sessions suivantes sont décalés d'un cran.
 
 <a id="session-b"></a>
 

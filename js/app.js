@@ -1793,6 +1793,8 @@ function proposerJoueurs(id, joueurs) {
 const MODES_CLAN = { guerre: 'Guerre', extraction: 'Extraction', detonation: 'Détonation' };
 const RANG_CLAN = { 1: 'Priorité 1', 2: 'Priorité 2', 3: 'Priorité 3', non_pratique: 'Non pratiqué' };
 const CHAMPS_CLAN = { devise: 'Devise', province: 'Province ou zone d’origine', description: 'Description', reglement: 'Règlement interne' };
+// Mêmes limites que la base (migration 0072).
+const LONGUEUR_CLAN = { devise: 120, province: 60, description: 1000, reglement: 5000 };
 
 ACTIONS['fiche-clan'] = async el => {
   const { data: c, error } = await SB.rpc('fiche_clan', { p_clan: Number(el.dataset.clan) });
@@ -1849,7 +1851,7 @@ async function logoClan(fichier) {
 }
 function editerFicheClan(c, tags) {
   const champ = (k, titre, attrs = '', long = false) => '<label class="lab" for="cf-' + k + '">' + titre + '</label>'
-    + (long ? '<textarea id="cf-' + k + '">' + esc(k === 'liens' ? c.liens.join('\n') : c[k]) + '</textarea>'
+    + (long ? '<textarea id="cf-' + k + '" ' + attrs + '>' + esc(k === 'liens' ? c.liens.join('\n') : c[k]) + '</textarea>'
       : '<input type="text" id="cf-' + k + '" value="' + esc(c[k]) + '" ' + attrs + '>');
   let h = '<div class="clan-detail">' + champ('nom', 'Nom du clan', 'required maxlength="60"')
     + champ('tag', 'Tag sans espaces', 'required maxlength="24" pattern="\\S+"')
@@ -1862,8 +1864,8 @@ function editerFicheClan(c, tags) {
       + Object.entries(RANG_CLAN).map(([r, nom]) => '<option value="' + r + '"' + (r === String(c.modes[k]) ? ' selected' : '') + '>' + nom + '</option>').join('') + '</select>';
   }
   h += '<label class="lab"><input type="checkbox" id="cf-ouvert"' + (c.recrutement_ouvert ? ' checked' : '') + '> Recrutement ouvert</label><h3>Facultatif</h3>';
-  for (const [k, titre] of Object.entries(CHAMPS_CLAN)) h += champ(k, titre, '', ['description','reglement'].includes(k));
-  h += champ('liens', 'Réseaux sociaux · un lien HTTPS par ligne, sans Messenger', '', true) + '<div class="err" id="cf-erreur" role="alert"></div></div>';
+  for (const [k, titre] of Object.entries(CHAMPS_CLAN)) h += champ(k, titre, 'maxlength="' + LONGUEUR_CLAN[k] + '"', ['description','reglement'].includes(k));
+  h += champ('liens', 'Réseaux sociaux · cinq liens HTTPS au plus, un par ligne, sans Messenger', '', true) + '<div class="err" id="cf-erreur" role="alert"></div></div>';
   modal('Modifier la fiche', h, [{ label: 'Retour', cls: 'ghost', onClick: () => voirFicheClan(c) },
     { label: 'Enregistrer', onClick: el => enregistrerFicheClan(c, el) }]);
   const tag = $('#cf-tag');
@@ -1877,7 +1879,7 @@ function editerFicheClan(c, tags) {
   tag.oninput();
 }
 async function enregistrerFicheClan(c, el) {
-  for (const input of document.querySelectorAll('.clan-detail input')) if (!input.reportValidity()) return;
+  for (const input of document.querySelectorAll('.clan-detail input, .clan-detail textarea')) if (!input.reportValidity()) return;
   const lire = k => $('#cf-' + k).value.trim();
   const f = { logo: c.logo, modes: {}, recrutement_ouvert: $('#cf-ouvert').checked, liens: lire('liens').split(/\s+/).filter(Boolean) };
   for (const k of ['nom','tag','fondation',...Object.keys(CHAMPS_CLAN)]) f[k] = lire(k);
@@ -1891,7 +1893,8 @@ async function enregistrerFicheClan(c, el) {
       if (!el.isConnected) return;
       f.logo = c.id + '/' + crypto.randomUUID() + '.webp';
       const envoi = await stockage.upload(f.logo, blob, { contentType: 'image/webp' });
-      if (envoi.error) throw new Error('Envoi du logo impossible.');
+      if (envoi.error) throw new Error(/row-level security|violates|policy|unauthorized|403/i.test(String(envoi.error.message || ''))
+        ? 'Envoi du logo refusé : trois fichiers au plus par clan. Écris à l’administration.' : 'Envoi du logo impossible.');
     }
     const { error } = await SB.rpc('modifier_clan', { p_clan: c.id, p_fiche: f });
     if (error) {
