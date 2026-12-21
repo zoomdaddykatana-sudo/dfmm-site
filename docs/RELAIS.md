@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 21/12/2026, Codex, session H (PR 342), défis privés et ouverts, résultats, historiques et discussion interclans, migration 0082.
+**À savoir pour Claude Code** — `clan_defis`, `defi_clan`, `mes_defis`, `fiche_clan` et groupe `interclans` réservé aux chefs et vice-chefs en fonction, `clans_actifs` à non.
+**À faire** — Session I avec le premier numéro libre (0083 prévu), puis contrôle 3 avant J.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 21/12/2026, Claude Code, session G (PR 338) à la place de Codex (quota épuisé, rien de poussé) : espace privé des clans, migration 0080.
 **À savoir pour Codex** — Discussions de clan = catégorie `clan` de `disc_groupes` (clés `c-<clan>-…`), lues par les affiliés seulement (pas l'administration), nom gardé dans `nom_publie`, pas d'alerte de téléphone ; `clan_dispos`, `espace_clan`, `clan_disponible` ; `clans_actifs` reste à non. Nouvelle migration = 0081.
 **À faire** — Session H (défis et matchs amicaux) ; en J, chapitre 13 : les discussions de clan ne sont pas lues par l'administration.

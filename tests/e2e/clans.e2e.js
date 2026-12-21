@@ -74,6 +74,7 @@ async function essai(browser, width, role, actif) {
   await p.goto('https://dfmm.test/#compte-clans');
   await p.waitForSelector('.clan-fiche');
   await largeur();
+  assert.equal(await p.locator('[data-act="defis-clan"]').count(), actif || role === 'admin' ? 1 : 0);
   if (!actif && role !== 'admin') {
     assert.equal(await p.locator('[data-act="fiche-clan"]').count(), 0);
     assert.equal(await p.locator('[data-act="effectif-clan"]').count(), 0);
@@ -362,6 +363,34 @@ async function essai(browser, width, role, actif) {
       assert.equal(await p.evaluate(()=>window.SORTIE_TEST.p_commentaire),'Essai privé');
     }
   }
+  if (actif && ['membre','chef'].includes(role)) {
+    await p.goto('https://dfmm.test/?defi=h#compte-clans');
+    await p.click('[data-act="fiche-clan"]');
+    await p.waitForSelector('[data-action="relever"]');
+    if (role === 'chef') {
+      await p.click('[data-action="ouverture"]');
+      await p.getByText('Ouvrir aux défis',{exact:true}).waitFor();
+      assert.equal(await p.locator('[data-action="relever"]').count(),0);
+    } else {
+      await p.click('[data-action="relever"]');
+      await p.fill('#df-equipe','Équipe fictive');
+      await p.selectOption('#df-mode','Détonation');
+      await p.fill('#df-taille','5');
+      await p.fill('#df-carte','Carte test');
+      await p.fill('#df-date','2027-01-10T18:30');
+      await largeur();
+      await p.click('#modal-f .btn:not(.ghost)');
+      await p.getByText(/Détonation · 5v5/).waitFor();
+      await largeur();
+      if (process.argv[2] && width !== 320) await p.screenshot({ path:path.join(process.argv[2],'defi-' + width + '.jpg'),quality:75 });
+      await p.click('[data-defi="confirmer"]');
+      await p.getByText('Défaite',{exact:true}).waitFor();
+      await p.click('[data-defi="valider"]');
+      await p.getByText(/Résultat confirmé/).waitFor();
+      await largeur();
+    }
+    await p.click('#modal-f .btn');
+  }
   if (actif && role !== 'admin') {   // Espace privé du clan (session G)
     await p.goto('https://dfmm.test/#compte-clans');
     await p.waitForSelector('.clan-fiche');
@@ -391,7 +420,9 @@ async function essai(browser, width, role, actif) {
       await p.goto('https://dfmm.test/#discussions');
       await p.getByText('Mon clan', { exact: false }).first().waitFor();
       assert.match(await p.innerText('#di-zone'), /sauf celles des clans/);
-      assert.equal(await p.locator('a.di-clan').count(), discs.length);
+      const gestion = ['chef','vice_chef'].includes(role);
+      assert.equal(await p.locator('a.di-clan').count(), discs.length + Number(gestion));
+      assert.equal(await p.locator('a[href="#discussions-interclans"]').count(), Number(gestion));
       await largeur();
     }
   }

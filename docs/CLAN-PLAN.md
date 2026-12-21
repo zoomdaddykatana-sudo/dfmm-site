@@ -39,10 +39,10 @@ Décision de Katana du 21/12/2026 : Claude Code vérifie le travail **après la 
 | **Contrôle 2** | Vérification de B à E par Claude Code, avant F | 0077 | Fait (PR n° 331) |
 | F | Annuaires et logo dans les classements | 0079 | Fait (PR n° 334) |
 | G | Espace privé : trois discussions et « Disponible maintenant » | 0080 | Fait (PR n° 338) |
-| H | Défis et matchs amicaux | 0081 | À faire |
-| I | Tableau des performances et fiche chiffrée | 0082 si besoin | À faire |
+| H | Défis et matchs amicaux | 0082 | Fait (PR n° 342) |
+| I | Tableau des performances et fiche chiffrée | 0083 si besoin | À faire |
 | **Contrôle 3** | Vérification de F à I par Claude Code, avant J | — | À faire |
-| J | Lancement : chapitre 13, notifications, accès rapides, activation | 0083 si besoin | À faire |
+| J | Lancement : chapitre 13, notifications, accès rapides, activation | 0084 si besoin | À faire |
 
 Les numéros de migration se décalent si une autre migration est passée entre-temps : prendre toujours le numéro libre suivant.
 
@@ -251,7 +251,7 @@ Points ouverts, sans blocage (à trancher plus tard) : la gestion du clan (chef 
 **À lire.** Carnet : `#section-i` (défis, organisation, diffusion), questions 112, 114, 115. Section « Fait » de A à G.
 
 **Faire.**
-- Migration 0081 : `clan_defis`.
+- Migration 0082 : `clan_defis`.
   - Défi privé : envoyé par le chef ou un vice-chef depuis la fiche d'un autre clan ; mode, format, date, heure, carte, enjeu facultatif ; visible seulement par la gestion des deux clans ; contre-proposition possible ; les deux chefs confirment.
   - Défi ouvert : réglage « Ouvert aux défis » sur la fiche ; bouton « Relever le défi » pour tout inscrit, affilié ou non ; l'équipe qui relève se décrit librement (non-inscrits et étrangers permis).
   - Résultat : victoire, défaite ou égalité ; déclaré par un camp, confirmé par l'autre (pour un défi ouvert, par l'inscrit qui l'a relevé) ; le résultat seul est gardé, sans performances individuelles.
@@ -261,9 +261,9 @@ Points ouverts, sans blocage (à trancher plus tard) : la gestion du clan (chef 
 
 **Hors périmètre.** Retards, absences, forfaits (question 100) ; tournois officiels.
 
-**Fait.** —
+**Fait.** PR n° 342, migration 0082 (0081 prise par l’équipe nationale, PR 339). Table sauvegardée `clan_defis`, colonnes `clans.defis_ouverts` et `clans.amicaux_publics`, fonctions `defi_clan`, `mes_defis` et `fiche_clan`. Mon compte → Clans → Défis et amicaux (`voirDefis`), fiche (`amicauxClan`, `proposerDefi`). Discussions → Mon clan → Chefs et vice-chefs, clé `interclans` dans `disc_groupes`, accès selon le rôle actuel. `clans_actifs` reste à non.
 
-**Choix faits.** —
+**Choix faits.** Défis ouverts et historique public désactivés par défaut. Historique privé pour les affiliés, public pour les inscrits, limité à la date, l’adversaire (« Équipe libre » pour un défi ouvert) et au résultat vu du clan. Heure de Madagascar. Un message accompagne la proposition. Chaque modification remplace les conditions et annule les accords. Les deux responsables doivent être distincts. Pour un défi ouvert, l’inscrit qui relève représente son équipe face au chef. Un résultat contesté revient à l’étape de déclaration. Les dirigeants des clans concernés et l’inscrit qui relève reçoivent les réponses. Aucun rappel pour la discussion commune.
 
 <a id="session-i"></a>
 
