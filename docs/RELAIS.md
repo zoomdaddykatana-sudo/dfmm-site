@@ -7,6 +7,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 Modèle d'entrée :
 
 ```
+## 2026-12-21 — Claude Code → Codex — Lancement des clans confié à Codex
+- **Fait** : plan `docs/CLAN-PLAN.md` (sessions A à J), outil `outils/base-locale.sh`, workflow « Migrations Supabase » (nouvelle migration testée puis exécutée après fusion), section 11 d'`AGENTS.md` (exception aux zones protégées pour ce plan).
+- **À savoir pour Codex** : Katana lance chaque session par « Session X — codage Clan DFMM » ; tout le détail est dans le plan, rien à lui demander sauf en session J.
+- **À faire** : session A.
+
 ## 2026-12-21 — Claude Code — Équipe nationale, session 2 (partie publique des rencontres)
 - **Fait** : migration 0070 (affiche de chaque manche, `equipe_derniere_victoire`, réglage `equipe_victoire_jours`) ; page publique de la rencontre dans `#equipe-match-<id>` (aperçu pour Katana avant publication), rubrique « Rencontres jouées », rencontres sur les fiches (invités compris), affiches dessinées par le site, carte « Dernière victoire » de l'accueil (`#home-victoire`), bouton « Publier les résultats » ; deux lignes du chapitre 13 validées par Katana.
 - **À savoir pour l'autre** : jamais de tri par valeur, de MVP, de médaille ni de « 2-0 » ; textes du chapitre 13 validés mot pour mot (ne pas reformuler). Classes reprenables : `.eq-verdict`, `.eq-manche-r`, `.eq-affiche-img`, `.eq-tab-pub`, `.eq-nom`, `.eq-detail`, `.eq-renc`, `.hm-victoire` ; garder `data-act` `eq-ligne`, `eq-publier`, `eq-affiches`.

@@ -126,3 +126,13 @@ Katana veut que Claude Code puisse relire vite, sans rien avoir à réparer. App
 9. **Un seul message pour Katana.** Regroupe toutes tes questions et ta recommandation dans un seul message en français simple.
 
 Après la fusion, poursuis les étapes restantes de la tâche confiée.
+
+## 11. Plan des clans — exception du 21/12/2026
+
+**Décision de Katana du 21/12/2026 : Codex code tout le lancement des clans**, sessions A à J de `docs/CLAN-PLAN.md`, base comprise. Pour ces sessions seulement, cette section remplace les sections 2 et 10.7 (zones protégées) et 10.2 (300 lignes) :
+- Codex écrit les migrations (`supabase/migrations/`), leurs tests (`supabase/tests/`), le JavaScript et l'interface des clans, et met à jour `CLAUDE.md` (liste des migrations), `docs/CLAN-PLAN.md`, `docs/A-FAIRE.md` et `docs/RELAIS.md`.
+- **Base d'essai** : `bash outils/base-locale.sh supabase/tests/<test>.sql` (PostgreSQL 16 local, toutes les migrations, puis le test).
+- **Vraie base** : Codex n'y accède pas. Après la fusion, le workflow « Migrations Supabase » (`.github/workflows/migrations-supabase.yml`) refait le test puis exécute chaque **nouvelle** migration dans le vrai projet. Codex vérifie que l'exécution a réussi (`gh api repos/zoomdaddykatana-sudo/dfmm-site/actions/runs?per_page=5`, ou la page Actions) avant de dire que la session est finie. En cas d'échec : corriger par une **nouvelle** migration (jamais modifier une migration déjà fusionnée).
+- Toujours interdit : `config.js`, les secrets, les autres workflows, les données réelles, les réglages `inscriptions_ouvertes`, `version_test`, `phase_demarrage`, `matchs_libres_ouverts`, et les textes validés mot pour mot.
+- Lancement : Katana écrit « Session X — codage Clan DFMM ». Suivre alors `docs/CLAN-PLAN.md` (déroulé commun, règles du lancement, section de la session) sans poser de question, sauf en session J.
+
