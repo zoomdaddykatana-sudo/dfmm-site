@@ -3,7 +3,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**[Section H](#section-h) clôturée.** **[Section I](#section-i) renseignée.** Question 100 reportée. **[Section J](#section-j) renseignée.** **[Section K](#section-k) clôturée.** Reprendre en [L · Tournois et événements officiels](#section-l), question 124. Expliquer chaque question en deux ou trois phrases et enregistrer les réponses sur GitHub seulement en fin de discussion.
+**[Section H](#section-h) clôturée.** **[Section I](#section-i) renseignée.** Question 100 reportée. **[Section J](#section-j) renseignée.** **[Section K](#section-k) clôturée.** **[Section L](#section-l) clôturée.** Revoir la question 130 lors de la conception du championnat et la question 132 avec les chefs de clan. Reprendre en [M · Statistiques, prestige et récompenses](#section-m), question 134. Expliquer chaque question en deux ou trois phrases et enregistrer les réponses sur GitHub seulement en fin de discussion.
 
 **[Section G](#section-g) clôturée.** G19 écartée et G20 validée. Reprendre la succession en D13 et les conditions de médiation en G9. G13 attend la consultation des chefs.
 
@@ -638,23 +638,43 @@ Appliquer le règlement général de la LEAGUE UV en matière de fraude, d’arr
 
 **124.** Les tournois Détonation doivent-ils continuer d'accepter les équipes mixtes de plusieurs clans ?
 
+Dans les éditions de Détonation réservées aux clans, chaque équipe réunit exclusivement des membres du même clan. Dans les éditions ouvertes à toute la communauté, les joueurs composent librement leurs équipes.
+
 **125.** Créer des tournois réservés aux clans reconnus ?
+
+Oui. Seuls les clans officiellement reconnus par DFMM peuvent participer aux tournois réservés aux clans.
 
 **126.** Un clan peut-il inscrire plusieurs équipes au même tournoi ?
 
+Oui. Chaque équipe inscrite par un clan doit être composée exclusivement de membres de ce clan.
+
 **127.** Reprendre automatiquement nom, logo et membres du clan pour l'équipe ?
+
+À l’inscription, le système reprend automatiquement le nom, le logo et la liste des membres du clan pour constituer l’équipe. Si le clan inscrit plusieurs équipes, le système les numérote automatiquement, par exemple Alpha 1 et Alpha 2.
 
 **128.** Les joueurs sans clan peuvent-ils participer à certains événements interclans ?
 
+Non. Les joueurs sans clan ne peuvent participer à aucun événement réservé aux clans, même comme invités ou renforts.
+
 **129.** Créer un championnat interclans indépendant de la LEAGUE UV ?
+
+Oui. DFMM prévoit un championnat interclans indépendant de la LEAGUE UV. Sa conception commencera après celle du système de clans.
 
 **130.** Prévoir ses propres saisons, divisions, poules et phases éliminatoires ?
 
+**Décision reportée.** Le calendrier, les divisions, les poules et les phases éliminatoires seront étudiés lors de la conception du championnat interclans. La possibilité de partager les saisons de la LEAGUE UV reste ouverte.
+
 **131.** Exiger une ancienneté minimale dans le clan pour concourir ?
+
+Non. Aucune ancienneté minimale dans le clan n’est exigée pour concourir.
 
 **132.** Prévoir des périodes officielles de transfert entre saisons ?
 
+**À discuter avec les chefs de clan.** Des périodes officielles de transfert entre les saisons (mercato) sont envisagées. Leur adoption reste à confirmer.
+
 **133.** Les clans peuvent-ils organiser des événements ouverts à toute la communauté DFMM ?
+
+Pour le moment, seule l’administration DFMM organise les événements communautaires. Un clan peut toutefois publier un défi ouvert à toute la communauté. Les joueurs et les autres clans peuvent y répondre pour indiquer qu’ils souhaitent relever le défi.
 
 <a id="section-m"></a>
 
