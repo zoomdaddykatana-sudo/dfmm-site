@@ -1,7 +1,28 @@
 # Clan DFMM — Carnet de conception
 Delta Force Mobile Madagascar · DFMM Community · Katana
 
-**Reprise** — « Continue la section F du projet Clan DFMM. Lis `docs/CLAN-DFMM.md` sur la branche `main` du dépôt GitHub `zoomdaddykatana-sudo/dfmm-site`. »
+## Reprendre le projet Clan DFMM
+
+**Prochaine discussion — [section A](#section-a), question A1.** Les réponses aux questions 1 à 10 sont déjà consignées. Commencer par le choix entre sélection individuelle, clan entier ou formule mixte pour représenter Madagascar. Il reste aussi à préciser si les clans existants ont déjà un logo (question 4).
+
+**Ordre de révision souhaité** — A, B, C puis D avant de commencer E. Les 32 questions complémentaires se répartissent ainsi.
+
+| Section | Questions initiales | Points de reprise |
+|---|---|---|
+| [A · Place des clans](#section-a) | 1 à 10 | A1 · Représentation nationale |
+| [B · Reconnaissance](#section-b) | 11 à 20 | B1 à B9 · Fondateurs et seuil de huit |
+| [C · Identité](#section-c) | 21 à 27 | C1 à C9 · Comptes neutres, tags et visibilité |
+| [D · Hiérarchie](#section-d) | 28 à 40 | D1 à D13 · Grades, votes et succession. Reprendre aussi la question 36 sur l’organisation des matchs |
+
+**Message à copier dans une nouvelle session**
+
+```text
+Reprends le projet Clan DFMM. Utilise GitHub et lis ce carnet sur main avant de répondre.
+https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/docs/CLAN-DFMM.md
+Suis le point de reprise en tête du carnet. Pose une question à la fois. Aucun code.
+```
+
+Si Katana indique une section précise, elle est prioritaire. Utiliser ce carnet GitHub comme référence. À la fin d’une session, noter ici le prochain point ouvert et actualiser les réponses dans la section concernée. Conserver les numéros d’origine. Si le fichier est inaccessible, signaler le problème et demander le carnet plutôt que de reconstruire le contexte depuis la charte.
 
 Une section par session. Ouvrir la section demandée, afficher toutes ses questions numérotées et les réponses acquises, puis approfondir seulement les points ouverts. Accepter les réponses en plusieurs messages. Actualiser ce carnet avec les décisions, corrections et questions restantes. Attendre le choix de Katana avant de changer de section. Ne pas coder sans demande explicite.
 
