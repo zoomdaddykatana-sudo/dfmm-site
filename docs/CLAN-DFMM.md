@@ -3,7 +3,9 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**[Section G](#section-g) clôturée.** G19 écartée et G20 validée. Reprendre la succession en D13 et les conditions de médiation en G9. G13 attend la consultation des chefs. Prochaine série proposée — [H · Vie quotidienne](#section-h), question 76.
+**[Section H](#section-h) clôturée.** Reprendre en [I · Confrontations entre clans](#section-i), question 88. Expliquer chaque question en deux ou trois phrases et enregistrer les réponses sur GitHub seulement en fin de discussion.
+
+**[Section G](#section-g) clôturée.** G19 écartée et G20 validée. Reprendre la succession en D13 et les conditions de médiation en G9. G13 attend la consultation des chefs.
 
 **[Section E](#section-e) clôturée.** E1 à E14 validées. Recueillir ultérieurement les suggestions des clans.
 
@@ -22,6 +24,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 | [E · Recrutement](#section-e) | 41 à 54 | E1 à E14 · Terminé |
 | [F · Effectifs et essais](#section-f) | 55 à 62 | Section clôturée. Fonctionnalité F8 reportée. |
 | [G · Départs, exclusions et transferts](#section-g) | 63 à 75 | G1 à G18 · G19 écartée · G20 validée · Suivi en D13, G9 et G13. |
+| [H · Vie quotidienne](#section-h) | 76 à 87 | H1 à H26 · Clôturée. Assiduité et espace permanent reportés. |
 
 **Message à copier dans une nouvelle session**
 
@@ -452,29 +455,50 @@ Les modifications du questionnaire s’appliquent aussi aux candidatures déjà 
 
 ## H — Vie quotidienne
 
-**76.** Créer un espace privé réservé aux membres du clan ?
+**Section clôturée.** Les questions 76 à 87 correspondent à H1 à H12. Les précisions H13 à H26 sont regroupées avec les décisions concernées.
 
-**77.** Prévoir un fil d'annonces du chef ?
+### Espace privé et communication
 
-**78.** Ajouter une discussion collective comme celles de DFMM ?
+**76 et 78 · H1, H3, H13 et H14 — Discussions Feo.** Chaque clan dispose d’un espace privé avec exactement trois discussions obligatoires. La création de discussions supplémentaires est exclue pour limiter le stockage.
 
-**79.** Permettre les messages individuels sur le site ?
+| Discussion | Accès | Usage |
+|---|---|---|
+| Dirigeants | Fondateur, chef et vice-chef uniquement | Gestion interne |
+| Général | Tous les membres du clan | Échanges quotidiens |
+| Compétitions et rencontres | Tous les membres du clan | Discussions importantes sur les tournois, compétitions, scrims et rencontres |
 
-**80.** Messenger reste-t-il le canal principal malgré l'absence de lien sur la fiche ?
+**77 · H2 et H15 — Annonces officielles.** Prévoir un fil avec filtre dédié et notifications aux membres. Le chef peut publier de droit et autoriser jusqu’à deux autres personnes à publier, soit trois personnes au maximum.
 
-**81.** Les membres peuvent-ils publier leurs disponibilités ?
+**79 et 80 · H4 et H5 — Communications.** Aucune messagerie individuelle entre membres sur le site. DFMM favorise l’usage du site et laisse chaque clan libre de ses communications extérieures. Messenger et les autres plateformes restent hors du périmètre de DFMM.
 
-**82.** Un membre ordinaire peut-il proposer un rendez-vous ?
+**H16 et H17 — Historique.** Dès son départ, un membre perd tout accès aux discussions du clan. Ses messages restent visibles aux personnes autorisées, avec le pseudo utilisé au moment de chaque publication. Les nouveaux membres peuvent consulter tout l’historique des discussions auxquelles ils ont accès.
 
-**83.** Intégrer un agenda privé du clan à l'agenda général DFMM ?
+### Disponibilités et événements
 
-**84.** Proposer les réponses « Présent », « Absent » et « Incertain » ?
+**81 · H6 — Saisie unique.** La vue communautaire réunit les disponibilités de tous les joueurs, tous clans confondus. La vue privée reprend les mêmes données, filtrées sur les membres du clan et consultables uniquement par eux.
 
-**85.** Le chef peut-il suivre l'assiduité ?
+**82 · H7 — Rendez-vous.** Les dirigeants peuvent activer ou désactiver dans les paramètres du clan la possibilité pour les membres ordinaires de proposer une activité.
 
-**86.** Prévoir un bouton « Disponible pour jouer maintenant » ?
+**83 · H8 — Agenda.** L’agenda général DFMM intègre les événements privés du clan. Seuls ses membres les voient. Les dirigeants peuvent ainsi repérer les conflits de calendrier et restent libres de maintenir des événements simultanés.
 
-**87.** Les chefs peuvent-ils épingler consignes, stratégies et compositions ?
+**84 · H9 et H18 — Participation.** Pour les événements de clan et de la communauté, proposer trois boutons « Présent », « Absent » et « Incertain ». Permettre d’identifier les personnes sans réponse.
+
+**85 · H10 — Assiduité. Principe accepté, mise en œuvre reportée.** Le chef souhaite suivre les présences réelles, distinctes des intentions déclarées. Étudier l’extraction des pseudos à partir de captures d’écran, si possible sans API externe, puis le rapprochement avec l’effectif et la vérification manuelle avant validation.
+
+**86 · H11 et H19 — Disponibilité immédiate.** Le bouton « Disponible pour jouer maintenant » signale la disponibilité du joueur à son clan pendant 30 minutes. Le statut expire automatiquement.
+
+### Modération et épinglage
+
+**H20, H22 et H24 — Modérateurs.** Les dirigeants disposent automatiquement des pouvoirs de modération. Ils peuvent nommer jusqu’à deux modérateurs par discussion, quel que soit leur grade. Cette nomination ne donne aucun accès à la discussion des dirigeants.
+
+**H23 — Permissions.** Dans sa discussion, un modérateur peut signaler un message aux dirigeants, avertir un membre, le mettre temporairement en sourdine, épingler et désépingler des messages. Il ne peut pas supprimer de message.
+
+**87 · H12, H21, H25 et H26 — Épinglage dans toutes les discussions Feo.** Les dirigeants et les modérateurs désignés peuvent épingler et désépingler dans les discussions de clan auxquelles ils ont accès selon leurs fonctions. Dans les discussions communautaires, ces droits reviennent aux administrateurs et aux modérateurs communautaires.
+
+- Trois messages épinglés maximum par discussion. Chaque épinglage expire automatiquement après sept jours.
+- Pour épingler un quatrième message, la personne doit choisir lequel désépingler. Aucun remplacement automatique.
+
+**H12 — Espace permanent reporté.** L’emplacement des consignes, stratégies, compositions et du règlement interne reste à déterminer indépendamment de l’épinglage temporaire.
 
 <a id="section-i"></a>
 
