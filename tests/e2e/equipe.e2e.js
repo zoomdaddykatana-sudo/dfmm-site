@@ -298,6 +298,65 @@ srv.listen(PORT, async () => {
       await p.click('[data-act="eq-effectif"][data-id="' + id + '"]'); await p.waitForTimeout(700);
       if (await p.getAttribute('[data-act="eq-effectif"][data-id="' + id + '"]', 'aria-pressed') !== 'true') throw new Error('case non cochée');
     });
+    await etape('Katana : 2e manche avec un invité, aperçu de la page publique avant publication (session 2)', async () => {
+      await hash(p, '#equipe-resultats-2'); await p.selectOption('#eq-res-n', '2'); await p.waitForTimeout(300);
+      await p.selectOption('#eq-res-carte', 'Lignes de tranchées'); await p.selectOption('#eq-res-fac', 'HAAVK');
+      await p.fill('#eq-res-coller', JSON.stringify({ carte: 'Lignes de tranchées', lignes: [
+        { faction: 'HAAVK', pseudo: 'Zulu', score: 20100, elim: 30, morts: 10, assist: 8, med: 2, ing: 1, obj: 20, tac: 9 },
+        { faction: 'HAAVK', pseudo: 'Invité¬Y', score: 31000, elim: 60, morts: 5, assist: 12, med: 0, ing: 0, obj: 30, tac: 11 },
+        { faction: 'HAAVK', pseudo: 'alpha', score: 9000, elim: 9, morts: 14, assist: 3, med: 7, ing: 0, obj: 12, tac: 2 }] }));
+      await p.click('[data-act="eq-res-lire"]'); await p.waitForTimeout(300);
+      await p.click('[data-act="eq-res-enregistrer"]'); await p.waitForTimeout(800);
+      await hash(p, '#equipe-match-2'); const t = await zone(p);
+      contient(t, ['Aperçu · pas encore publié', 'Madagascar contre Adversaire C', 'Victoire', 'Manche 1 · Cyclone', 'Manche 2 · Lignes de tranchées', 'Effectif', 'Sélection prévue', 'Ont joué · 4 joueurs', 'Invité · Manche 2', 'Manches 1 et 2', 'Publier les résultats']);
+      absent(t, ['2-0', 'MVP', 'GTI', 'HAAVK']);
+      // Ordre alphabétique des lignes, jamais par score (l'invité a le plus gros score et reste à sa place).
+      const ordre = await p.$$eval('.eq-manche-r:nth-of-type(2) .eq-nom, .eq-manche-r .eq-nom', a => a.map(x => x.textContent));
+      egal(ordre.slice(-3), ['alpha', 'Invité¬Y', 'Zulu'], 'ordre des lignes de la manche 2');
+      await cap(p, 'equipe-15-rencontre-apercu');
+    });
+    await etape('Katana : « Publier les résultats » dessine les affiches puis publie', async () => {
+      await p.click('[data-act="eq-publier"][data-oui="1"]'); await bouton(p, 'Publier'); await p.waitForTimeout(1500);
+      const f = await p.evaluate(() => (window.FAUX_FICHIERS || []).filter(x => x.dossier === 'affiches' && x.action === 'envoye').map(x => x.nom));
+      if (f.length !== 2 || !f.every(n => /^equipe-m2-[12]-[0-9a-z]+-[0-9a-z]+\.jpg$/.test(n))) throw new Error('affiches : ' + JSON.stringify(f));
+      const t = await zone(p); contient(t, ['Retirer du public', 'Refaire les affiches']); absent(t, ['Aperçu · pas encore publié']);
+      if ((await p.$$('.eq-affiche-img')).length !== 2) throw new Error('affiches non affichées');
+    });
+    await fermer(c, p);
+
+    // ---------- Visiteur : rencontre publiée ----------
+    ({ c, p } = await fenetre(TELEPHONE, 'visiteur'));
+    await aller(p, '#equipe');
+    await etape('Visiteur : rubrique « Rencontres jouées » sur l’onglet Équipe', async () => {
+      const t = await zone(p); contient(t, ['Rencontres jouées', 'DFMM contre Adversaire C', 'Victoire', 'Cyclone · Lignes de tranchées']);
+      await cap(p, 'equipe-16-rencontres-jouees');
+    });
+    await etape('Visiteur : page de la rencontre, ligne d’un joueur en le touchant', async () => {
+      await hash(p, '#equipe-match-2'); const t = await zone(p);
+      contient(t, ['Victoire', 'Manche 2 · Lignes de tranchées', 'Ont joué · 4 joueurs', 'Invité¬Y']);
+      absent(t, ['Aperçu', 'Publier les résultats', 'Retirer du public', '2-0', 'GTI', 'HAAVK']);
+      await cap(p, 'equipe-17-rencontre-publique');
+      await p.click('.eq-nom[data-p="Zulu"][data-n="1"]'); await p.waitForTimeout(300);
+      const m = (await p.textContent('#modal')).replace(/\s+/g, ' ');
+      contient(m, ['Zulu', 'Éliminations', '54', 'Contribution médicale', 'Tactique', 'Voir sa fiche']);
+      await cap(p, 'equipe-18-ligne-joueur');
+      await p.click('#modal-b [data-act="fermer-modal-lien"]'); await p.waitForTimeout(400);
+      contient(await zone(p), ['Rencontres jouées', 'DFMM contre Adversaire C', 'Cyclone, Lignes de tranchées']);
+    });
+    await etape('Visiteur : fiche d’un invité (pseudo et rencontres, rien d’autre)', async () => {
+      const id = await p.evaluate(() => window.FAUSSE_BASE.equipe_joueurs.find(x => x.pseudo === 'Invité¬Y').id);
+      await hash(p, '#equipe-joueur-' + id); const t = await zone(p);
+      contient(t, ['Invité¬Y', 'sans en faire partie', 'Rencontres jouées', 'DFMM contre Adversaire C']);
+      absent(t, ['Catégories', 'Disponibilités']);
+    });
+    await etape('Visiteur : carte « Dernière victoire » sur l’accueil, vers la rencontre', async () => {
+      await hash(p, '#accueil'); await p.waitForTimeout(500);
+      if (await p.getAttribute('#home-victoire', 'hidden') !== null) throw new Error('carte cachée');
+      const t = (await p.textContent('#home-victoire')).replace(/\s+/g, ' ');
+      contient(t, ['Dernière victoire', 'Madagascar contre Adversaire C', 'Cyclone · Lignes de tranchées']); absent(t, ['2-0']);
+      await cap(p, 'equipe-19-accueil-victoire');
+      await p.click('.hm-victoire'); await p.waitForTimeout(500); contient(await zone(p), ['Manche 1 · Cyclone']);
+    });
     await fermer(c, p);
 
     // ---------- Visiteur après publication ----------

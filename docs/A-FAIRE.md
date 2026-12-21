@@ -38,7 +38,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
 | Lien du site ouvert dans Facebook Lite : alerte « site non sécurisé » sans bouton pour continuer (le site est bien en HTTPS) | 3 | 2 | 6 | S | K | Attend Katana | Essai dans Chrome, puis capture de l'alerte et modèle du téléphone |
-| Équipe nationale · archiver les deux victoires, reprendre la saisie LEAGUE UV et présenter les rencontres | 3 | 2 | 6 | M | CC | En cours (session 1 faite le 21/12, migration 0069 ; reste la session 2 : page publique, archives, affiches, accueil) | [Reprise du scrim](HISTORIQUE.md#scrim-dfmm-20261220) |
+| Publier les résultats de la rencontre contre 7G (bouton « Publier les résultats » sur la page de la rencontre), puis, si voulu, brouillon Facebook avec l'affiche | 3 | 2 | 6 | S | K | À faire | Chemin de clics : PR 308 |
 | Renouveler la connexion Facebook de Make (publications automatiques) | 2 | 3 | 6 | S | K | À faire | Avant le 28/01/2027 |
 | Préparer la fin de la saison Aurora (passage de saison, classements de fin) | 2 | 3 | 6 | M | CC | À faire | Le 21/01/2027 (date non confirmée) |
 | Surveiller la première vraie inscription avec le code par e-mail (code reçu, puis confirmé dans « Mon compte ») | 2 | 3 | 6 | S | CC | Récurrent | Limite Gmail : 100 e-mails par jour |
@@ -89,6 +89,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 21/12/2026 | Équipe nationale, session 2 : page publique de la rencontre (« Victoire », manches, lignes par ordre alphabétique, détail d'un joueur), « Rencontres jouées », rencontres sur chaque fiche, affiche de chaque manche sans chiffres, carte « Dernière victoire » de l'accueil (14 jours, réglable), bouton « Publier les résultats », deux lignes du chapitre 13 validées par Katana (migration 0070) | 308 |
 | 20/12/2026 | Récupération du compte simplifiée : un seul champ de mot de passe avec l'œil, faute de frappe dans l'adresse corrigée en un appui, « déjà demandé » annoncé, 3 demandes par adresse en 24 h (10 par connexion, 30 pour le site), lien et message Messenger en un appui depuis la fiche d'un membre | 296 |
 | 20/12/2026 | Lien « Choisir un nouveau mot de passe » : plus usé par le robot de Gmail ni par l'aperçu de Messenger (jeton utilisé seulement à « Enregistrer »), bouton « Recevoir un nouveau lien » sur l'écran « lien plus valable » | 295 |
 | 20/12/2026 | Application Android, session 13 : écran « Test de l'application » et kit du test pilote (sans migration) | — |

@@ -126,6 +126,7 @@ function rendreAccueil() {
   rendreChiffresAccueil(PUB && PUB.chiffres);
   rendreAccueilMembre();
   afficherActualites();
+  rendreVictoireAccueil();
 }
 // Les quatre totaux doivent provenir ensemble de la source publique.
 function rendreChiffresAccueil(chiffres) {
@@ -562,6 +563,7 @@ function entreesRecherche() {
   aj('Équipe nationale', 'Site', 'equipe nationale selection match 7g', { hash: '#equipe' });
   aj('Joueurs de l’équipe nationale', 'Équipe nationale', 'chercher joueur joueurs pseudo equipe fiches', { hash: '#equipe-joueurs' });
   aj('Rejoindre l’équipe nationale', 'Équipe nationale', 'rejoindre criteres entrer equipe', { hash: '#equipe-rejoindre' });
+  aj('Rencontres jouées', 'Équipe nationale', 'rencontres jouees resultats victoire scrim manches affiches archives equipe', { hash: '#equipe' });
   if (!$('#nav-cagnotte').hidden) aj('Cagnotte', 'Site', 'don dons mvola lots pass deluxe argent', { hash: '#cagnotte' });
   aj('Règlement', 'Site', 'regles regle chapitres', { hash: '#reglement' });
   aj('Processus', 'Site', 'comment ca marche etapes qui fait quoi', { hash: '#processus' });
@@ -6037,7 +6039,9 @@ function eqVueAccueil() {
       + '<a class="btn-contour" href="#equipe-fiches">Fiches des joueurs · ' + (EQ.adm ? EQ.adm.joueurs.length : 0) + '</a>'
       + '<p class="mute small" style="margin:0">Les pseudos des retenus et des remplaçants sont aussi relus tout seuls avant chaque match (réglage « ' + esc(String(PARAM.equipe_pseudos_avant_h == null ? 2 : PARAM.equipe_pseudos_avant_h)) + ' h avant »). volsever : ' + esc(String(v ? v.max_jour : 45)) + ' demandes par jour, reste ' + esc(String(reste)) + ' sur les dernières 24 heures.</p></div>';
   }
-  const passes = P.matchs.filter(m => av.indexOf(m) < 0 && m.statut === 'prevu').reverse();
+  const renc = eqRencontresJouees();
+  if (renc.length) h += '<section class="eq-col" aria-labelledby="eq-renc-t"><h2 id="eq-renc-t">Rencontres jouées</h2><p class="mute small" style="margin:0">De la plus récente à la plus ancienne · touche une rencontre pour voir les manches et les joueurs.</p>' + renc.map(eqCarteRencontre).join('') + '</section>';
+  const passes = P.matchs.filter(m => av.indexOf(m) < 0 && m.statut === 'prevu' && !m.rencontre).reverse();
   if (passes.length) h += eqLbl('Matchs joués') + passes.map(m => eqCarteMatch(m, false)).join('');
   return h + '</div>';
 }
@@ -6070,7 +6074,7 @@ function eqPlace(m, jid) {
   const q = eqSq(c.squad); return { t: 'Retenu' + (q ? ' · Squad ' + q.code + ' (' + q.nom + ')' : ''), cls: 'vert', c: q ? q.c : '' };
 }
 function eqVueFiche(id) {
-  const j = eqJoueur(id); if (!j) return note('Joueur introuvable.', 'a');
+  const j = eqJoueur(id); if (!j) { const i = eqInvite(id); return i ? eqVueFicheInvite(i) : note('Joueur introuvable.', 'a'); }
   const adm = eqAdmin(), a = adm && EQ.adm ? EQ.adm.joueurs.find(x => String(x.id) === String(id)) : null;
   const av = eqAVenir()[0], joues = EQ.pub.matchs.filter(m => (m.composition || []).some(c => String(c.joueur_id) === String(id)) && eqCommence(m));
   let h = '<div class="eq-fiche-t"><div class="eq-av">' + esc((j.pseudo.trim()[0] || '#').toUpperCase()) + '</div><div><h1 class="eq-h1" style="margin:0">' + esc(j.pseudo) + '</h1>'
@@ -6085,7 +6089,7 @@ function eqVueFiche(id) {
   else h += '<p style="margin:0"><b>Inscrit sur le site</b></p><p class="mute small" style="margin:0">Ses disponibilités sont vues par l’administration pour préparer les matchs.</p>';
   h += '</div><div class="eq-carte">' + eqLbl('Matchs avec l’équipe')
     + (joues.length ? joues.map(m => { const p = eqPlace(m, id); return '<a class="eq-li" href="#equipe-match-' + m.id + '"><b>' + esc(eqTitre(m)) + '</b><span class="mute small">' + esc(fDc(eqLoc(m.debut)) + ' · ' + p.t) + '</span></a>'; }).join('')
-      : '<p class="mute small" style="margin:0">Aucun match joué pour le moment.</p>') + '</div>';
+      : '<p class="mute small" style="margin:0">Aucun match joué pour le moment.</p>') + '</div>' + eqRencontresDuJoueur(id);
   if (adm) h += '<div class="eq-carte rouge">' + eqLbl('Gestion de la fiche', 'r') + '<button class="btn-contour" type="button" data-act="eq-modifier-joueur" data-id="' + j.id + '">Modifier (catégories, ancien joueur)</button>'
     + '<button class="btn-contour danger-t" type="button" data-act="eq-supprimer-joueur" data-id="' + j.id + '">Supprimer la fiche (à la demande du joueur)</button></div>';
   return h;
@@ -6114,6 +6118,12 @@ function eqVueMatch(id) {
   const adm = eqAdmin(), cmd = eqCmd(), commence = eqCommence(m), np = EQ.cmd ? EQ.cmd.propositions.filter(p => String(p.match_id) === String(m.id)).length : 0;
   let h = '<div class="eq-tete">' + eqTag(m.type === 'scrim' ? 'Scrim' : 'Match', 'r') + (m.statut === 'annule' ? ' ' + eqTag('Annulé', 'r') : '') + '<h1 class="eq-h1">' + esc(eqTitre(m)) + '</h1><p class="mute">' + esc(eqQuand(m.debut)) + ' (heure de Madagascar)</p></div>'
     + '<div class="eq-carte eq-2col"><div>' + eqLbl('Adversaire') + '<p style="margin:2px 0 0"><b>' + esc(m.adversaire) + '</b></p></div><div>' + eqLbl('Format') + '<p style="margin:2px 0 0"><b>' + esc(m.format) + '</b></p></div></div>';
+  // Rencontre jouée : page publique (ou aperçu de Katana avant publication), à la place du programme.
+  if (eqRencontre(m)) {
+    h += eqBlocRencontre(m);
+    if (adm) h += '<a class="btn-contour" href="#equipe-resultats-' + m.id + '">Saisie des manches</a><a class="btn-contour" href="#equipe-saisie-match-' + m.id + '">Modifier le match</a>';
+    return h;
+  }
   if ((m.manches || []).length) h += eqLbl('Manches') + m.manches.map(x => '<div class="eq-carte eq-manche"><p class="eq-mn">Manche ' + x.n + '</p><div><p style="margin:0"><b>' + esc(x.debut ? eqQuand(x.debut) : 'Date et heure : celles du match') + '</b></p>'
     + '<p class="mute small" style="margin:2px 0 0">Carte : ' + esc(x.carte || 'pas encore décidée') + (x.cote ? ' · ' + (x.cote === 'defense' ? 'DFMM en défense' : 'DFMM en attaque') : '') + '</p>'
     + (x.note ? '<p class="small" style="margin:2px 0 0;color:#FF6B66">' + esc(x.note) + '</p>' : '') + '</div></div>').join('');
@@ -6376,7 +6386,7 @@ function eqVueResultats(id) {
   if (r) {
     h += '<div class="eq-carte"><div class="eq-ligne">' + eqLbl('Rencontre') + (r.resultat ? eqTag(EQ_RES[r.resultat], r.resultat === 'victoire' ? 'g' : 'r') : '')
       + eqTag(r.publies_le ? 'Publiée' : 'Pas encore publiée', r.publies_le ? 'g' : '') + '</div>'
-      + '<p class="mute small" style="margin:0">' + (r.publies_le ? 'Visible par tout le monde.' : 'Visible par toi seul pour le moment : la page publique arrive à l’étape suivante.') + '</p></div>';
+      + '<p class="mute small" style="margin:0">' + (r.publies_le ? 'Visible par tout le monde.' : 'Visible par toi seul pour le moment. Aperçu et bouton « Publier les résultats » sur la page de la rencontre.') + '</p></div>';
     r.manches.forEach(x => {
       const l = r.lignes.filter(y => y.manche === x.n);
       h += '<div class="eq-carte"><div class="eq-ligne">' + eqLbl('Manche ' + x.n + (x.carte ? ' · ' + x.carte : '')) + eqTag(EQ_RES[x.resultat] || x.resultat, x.resultat === 'victoire' ? 'g' : '') + '</div>'
@@ -6424,6 +6434,182 @@ function eqVueFiches() {
       + (j.uid ? '' : ' · relié tout seul à son compte quand il s’inscrit avec ce pseudo') + '</p>'
       + '<button type="button" class="eq-bascule' + (j.effectif ? ' on' : '') + '" data-act="eq-effectif" data-id="' + j.id + '" aria-pressed="' + !!j.effectif + '"><span aria-hidden="true">' + (j.effectif ? '✓' : '') + '</span>Fait partie de l’équipe</button></div>').join('')
     + '</div>';
+}
+/* ----- Partie publique des rencontres (migration 0070, session 2, décisions de Katana du 21/12/2026) -----
+   Les chiffres de chaque joueur sont publics, score compris ; jamais « qui est le meilleur » : ni MVP, ni classement,
+   ni tri par valeur, ni médaille, ni ratio. Lignes toujours par ordre alphabétique. Résultat : « Victoire », sans le nombre
+   de manches gagnées. Affiche de chaque manche dessinée ici, sans aucun chiffre de joueur, rangée dans l'espace « affiches ». */
+const EQ_NOMS = { score: 'Score', elim: 'Éliminations', morts: 'Morts', assist: 'Assistances', med: 'Contribution médicale', ing: 'Contribution ingénieur', obj: 'Objectifs', tac: 'Tactique' };
+const eqInvite = id => ((EQ.pub && EQ.pub.invites) || []).find(j => String(j.id) === String(id));
+const eqManchesJouees = r => ((r && r.manches) || []).filter(x => x.resultat !== 'non_jouee');
+// Rencontres publiées, de la plus récente à la plus ancienne.
+const eqRencontresJouees = () => ((EQ.pub && EQ.pub.matchs) || []).filter(m => m.rencontre && m.statut !== 'annule').sort((a, b) => String(b.debut).localeCompare(String(a.debut)));
+// Publiée (tout le monde) ou, pour Katana seul, aperçu avant publication.
+function eqRencontre(m) {
+  if (m.rencontre) return { r: m.rencontre, apercu: false };
+  const a = eqAdmin() ? eqRencAdm(m.id) : null;
+  return a ? { r: a, apercu: !a.publies_le } : null;
+}
+// Ont joué : une entrée par fiche (invités compris), avec les manches jouées, par ordre alphabétique.
+function eqJoueursDe(r) {
+  const vus = {};
+  ((r && r.lignes) || []).forEach(l => { const k = l.joueur_id ? 'j' + l.joueur_id : 'p' + l.pseudo; (vus[k] = vus[k] || { joueur_id: l.joueur_id, pseudo: l.pseudo, manches: [] }).manches.push(l.manche); });
+  return Object.values(vus).sort(eqTriPseudo);
+}
+const eqManchesTxt = l => (l.length > 1 ? 'Manches ' + l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] : 'Manche ' + l[0]);
+const eqFicheExiste = id => id && (eqJoueur(id) || eqInvite(id));
+function eqTablePublique(m, n, lignes) {
+  return '<div class="eq-tab-z"><table class="eq-tab eq-tab-pub"><thead><tr><th scope="col">Joueur</th>' + EQ_COLS.map(c => '<th scope="col"><abbr title="' + esc(EQ_NOMS[c[0]]) + '">' + c[1] + '</abbr></th>').join('') + '</tr></thead><tbody>'
+    + lignes.slice().sort(eqTriPseudo).map(l => '<tr><th scope="row"><button type="button" class="eq-nom" data-act="eq-ligne" data-id="' + m.id + '" data-n="' + n + '" data-p="' + esc(l.pseudo) + '">' + esc(l.pseudo) + '</button></th>'
+      + EQ_COLS.map(c => '<td>' + eqVal(l[c[0]]) + '</td>').join('') + '</tr>').join('')
+    + '</tbody></table></div>';
+}
+function eqBlocRencontre(m) {
+  const R = eqRencontre(m); if (!R) return '';
+  const r = R.r, adm = eqAdmin(), res = r.resultat;
+  let h = R.apercu ? '<div class="eq-carte rouge">' + eqLbl('Aperçu · pas encore publié', 'r') + '<p class="mute small" style="margin:0">Visible par toi seul. Vérifie chaque manche, puis « Publier les résultats » : les affiches sont dessinées à ce moment-là.</p></div>' : '';
+  if (res) h += '<div class="eq-verdict' + (res === 'victoire' ? ' v' : '') + '"><span class="eq-lbl">Madagascar contre ' + esc(m.adversaire) + '</span><b>' + esc(EQ_RES[res]) + '</b></div>';
+  eqManchesJouees(r).forEach(x => {
+    const l = r.lignes.filter(y => y.manche === x.n);
+    h += '<section class="eq-carte eq-manche-r">'
+      + (x.affiche ? '<img class="eq-affiche-img" src="' + esc(agAffiche(x.affiche)) + '" alt="Affiche de la manche ' + x.n + ' : Madagascar contre ' + esc(m.adversaire) + (x.carte ? ', ' + esc(x.carte) : '') + '" width="1200" height="630" loading="lazy">' : '')
+      + '<div class="eq-ligne"><h2>Manche ' + x.n + (x.carte ? ' · ' + esc(x.carte) : '') + '</h2>' + eqTag(EQ_RES[x.resultat] || x.resultat, x.resultat === 'victoire' ? 'g' : '') + '</div>'
+      + (x.joue_le ? '<p class="mute small" style="margin:0">' + esc(eqQuand(x.joue_le)) + ' (heure de Madagascar)</p>' : '')
+      + (l.length ? '<p class="mute small" style="margin:0">Joueurs de Madagascar · ordre alphabétique · touche un joueur pour voir sa ligne</p>' + eqTablePublique(m, x.n, l) : '')
+      + '</section>';
+  });
+  const eff = ((EQ.pub && EQ.pub.joueurs) || []).filter(j => !j.ancien), joues = eqJoueursDe(r);
+  h += '<div class="eq-carte">' + eqLbl('Effectif · ' + eqNbJ(eff.length)) + '<p style="margin:0">' + (eff.length ? eff.map(j => '<a href="#equipe-joueur-' + j.id + '">' + esc(j.pseudo) + '</a>').join(', ') : '<span class="mute">Aucun joueur.</span>') + '</p>'
+    + '<p class="mute small" style="margin:0">Les joueurs qui font partie de l’équipe aujourd’hui.</p></div>'
+    + '<div class="eq-carte">' + eqLbl('Sélection prévue') + (m.composition_le && (m.composition || []).length ? eqGroupes(m.composition, x => x.pseudo) : '<p class="mute small" style="margin:0">Pas de composition publiée avant la rencontre.</p>') + '</div>'
+    + '<div class="eq-carte">' + eqLbl('Ont joué · ' + eqNbJ(joues.length)) + joues.map(j => {
+      const inv = !(j.joueur_id && eqJoueur(j.joueur_id)), lien = eqFicheExiste(j.joueur_id);
+      return '<' + (lien ? 'a href="#equipe-joueur-' + j.joueur_id + '"' : 'div') + ' class="eq-li"><b>' + esc(j.pseudo) + '</b><span class="mute small">' + (inv ? 'Invité · ' : '') + eqManchesTxt(j.manches) + '</span></' + (lien ? 'a' : 'div') + '>';
+    }).join('') + '<p class="mute small" style="margin:0">Invités compris (remplaçants de dernière minute, joueurs hors de l’équipe). Rien ne compte dans la LEAGUE UV.</p></div>';
+  if (adm) h += '<div class="eq-carte rouge">' + eqLbl('Publication · l’administration seule', 'r')
+    + (R.apercu ? '<button class="btn" type="button" data-act="eq-publier" data-id="' + m.id + '" data-oui="1">Publier les résultats</button>'
+      : '<button class="btn-contour" type="button" data-act="eq-publier" data-id="' + m.id + '" data-oui="0">Retirer du public</button>')
+    + '<button class="btn-contour" type="button" data-act="eq-affiches" data-id="' + m.id + '">' + (eqManchesJouees(r).some(x => x.affiche) ? 'Refaire les affiches' : 'Dessiner les affiches') + '</button></div>';
+  return h;
+}
+function eqCarteRencontre(m) {
+  const r = m.rencontre, j = eqManchesJouees(r), aff = j.find(x => x.affiche);
+  return '<a class="eq-carte eq-tap eq-renc" href="#equipe-match-' + m.id + '">' + (aff ? '<img src="' + esc(agAffiche(aff.affiche)) + '" alt="" width="1200" height="630" loading="lazy">' : '')
+    + '<span class="eq-ligne"><b>' + esc(eqTitre(m)) + '</b>' + (r.resultat ? eqTag(EQ_RES[r.resultat], r.resultat === 'victoire' ? 'g' : '') : '') + '</span>'
+    + '<span class="mute small">' + esc(fDc(eqLoc(m.debut))) + (m.type === 'scrim' ? ' · scrim' : '') + '</span>'
+    + '<span class="mute small">' + esc(j.map(x => x.carte).filter(Boolean).join(' · ')) + '</span></a>';
+}
+function eqRencontresDuJoueur(id) {
+  const l = eqRencontresJouees().filter(m => m.rencontre.lignes.some(x => String(x.joueur_id) === String(id)));
+  return '<div class="eq-carte">' + eqLbl('Rencontres jouées')
+    + (l.length ? l.map(m => {
+      const n = [...new Set(m.rencontre.lignes.filter(x => String(x.joueur_id) === String(id)).map(x => x.manche))];
+      const c = eqManchesJouees(m.rencontre).filter(x => n.indexOf(x.n) >= 0).map(x => x.carte).filter(Boolean);
+      return '<a class="eq-li" href="#equipe-match-' + m.id + '"><b>' + esc(eqTitre(m)) + '</b><span class="mute small">' + esc(fDc(eqLoc(m.debut)) + (m.rencontre.resultat ? ' · ' + EQ_RES[m.rencontre.resultat] : '') + ' · ' + (c.length ? c.join(', ') : eqManchesTxt(n))) + '</span></a>';
+    }).join('') : '<p class="mute small" style="margin:0">Aucune rencontre publiée pour le moment.</p>') + '</div>';
+}
+// Fiche d'un joueur qui a joué sans faire partie de l'équipe : pseudo de la capture et rencontres publiées, rien d'autre.
+function eqVueFicheInvite(j) {
+  return '<div class="eq-fiche-t"><div class="eq-av">' + esc((j.pseudo.trim()[0] || '#').toUpperCase()) + '</div><div><h1 class="eq-h1" style="margin:0">' + esc(j.pseudo) + '</h1>'
+    + '<p class="mute small" style="margin:0">A joué avec l’équipe nationale sans en faire partie</p>'
+    + '<p class="mute small" style="margin:2px 0 0">Pseudo tel qu’il apparaît dans la capture · ' + (j.inscrit ? 'inscrit sur le site' : 'pas inscrit sur le site') + '</p></div></div>'
+    + eqRencontresDuJoueur(j.id);
+}
+// Affiche d'une manche, 1200 × 630 : maki, « Madagascar contre … », carte, date, résultat. Aucun chiffre de joueur.
+async function eqDessinerAffiche(m, x) {
+  const W = 1200, H = 630, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'), police = '"DM Sans", system-ui, sans-serif', rouge = '#E53935';
+  try { await Promise.all([document.fonts.load('italic 800 60px "DM Sans"'), document.fonts.load('700 30px "DM Sans"')]); } catch (_) { /* police du système */ }
+  c.fillStyle = '#080A0A'; c.fillRect(0, 0, W, H);
+  const g = c.createRadialGradient(250, 315, 40, 250, 315, 520); g.addColorStop(0, rouge + '40'); g.addColorStop(1, '#080A0A00');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.fillStyle = rouge; c.fillRect(0, 0, 14, H);
+  const logo = new Image(); logo.src = 'icons/logo-complet.webp';
+  await logo.decode();
+  const lh = 420, lw = Math.round(lh * logo.naturalWidth / logo.naturalHeight); c.drawImage(logo, 250 - lw / 2, 105, lw, lh);
+  const X = 500, L = 650, l = eqLoc(x.joue_le || m.debut) || '';
+  let y = 110;
+  c.fillStyle = rouge; c.font = '700 28px ' + police; c.fillText(('Équipe nationale · ' + (m.type === 'scrim' ? 'scrim' : 'match')).toUpperCase(), X, y);
+  y += 92; c.fillStyle = '#FFFFFF'; c.font = 'italic 800 84px ' + police; c.fillText('MADAGASCAR', X, y);
+  let t = 56; for (; t > 34; t -= 4) { c.font = '700 ' + t + 'px ' + police; if (c.measureText('contre ' + m.adversaire).width <= L) break; }
+  y += t + 14; c.fillText(agLignes(c, 'contre ' + m.adversaire, L, 1)[0], X, y);
+  c.font = '500 34px ' + police; c.fillStyle = '#AAB5AF';
+  if (x.carte) { y += 58; c.fillText(agLignes(c, 'Carte : ' + x.carte, L, 1)[0], X, y); }
+  if (l) { y += 48; c.fillText(fD(l.slice(0, 10)).replace(/^./, s => s.toUpperCase()), X, y); }
+  const mot = (EQ_RES[x.resultat] || '').toUpperCase();
+  if (mot) {
+    c.font = 'italic 800 64px ' + police; const lm = c.measureText(mot).width;
+    y += 40; c.fillStyle = x.resultat === 'victoire' ? rouge : '#2A2F2E'; c.fillRect(X - 6, y, lm + 52, 88);
+    c.fillStyle = '#FFFFFF'; c.fillText(mot, X + 20, y + 66);
+  }
+  c.fillStyle = rouge; c.font = 'italic 800 30px ' + police; c.fillText('DFMM COMMUNITY', X, H - 40);
+  const apres = X + c.measureText('DFMM COMMUNITY').width + 18;
+  c.fillStyle = '#8C9692'; c.font = '500 22px ' + police; c.fillText('Delta Force Mobile Madagascar', apres, H - 42);
+  return new Promise((ok, ko) => cv.toBlob(b => b ? ok(b) : ko(new Error('image')), 'image/jpeg', 0.88));
+}
+// Envoie l'affiche, la note dans la manche, puis supprime l'ancienne. Renvoie vrai si tout a marché.
+async function eqMajAffiche(m, x) {
+  try {
+    const img = await eqDessinerAffiche(m, x), nom = 'equipe-m' + m.id + '-' + x.n + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6) + '.jpg';
+    const up = await SB.storage.from('affiches').upload(nom, img, { contentType: 'image/jpeg', cacheControl: '604800' });
+    if (up.error) return false;
+    const { data, error } = await SB.rpc('equipe_affiche_manche', { p_match: m.id, p_manche: x.n, p_nom: nom });
+    if (error) { SB.storage.from('affiches').remove([nom]); return false; }
+    if (data && data !== nom) SB.storage.from('affiches').remove([data]);
+    return true;
+  } catch (_) { return false; }
+}
+async function eqAffiches(m, toutes) {
+  const R = eqRencontre(m), l = R ? eqManchesJouees(R.r).filter(x => toutes || !x.affiche) : [];
+  let rates = 0; for (const x of l) if (!(await eqMajAffiche(m, x))) rates++;
+  return rates;
+}
+ACTIONS['eq-publier'] = b => {
+  const m = eqMatch(b.dataset.id); if (!m) return;
+  const oui = b.dataset.oui === '1';
+  modal(oui ? 'Publier les résultats' : 'Retirer du public', oui
+    ? '<p>Tout le monde verra : le résultat, les cartes, les affiches et la ligne de chaque joueur de Madagascar (pseudo et chiffres), invités compris. Aucun classement entre les joueurs.</p><p class="mute small">Les affiches manquantes sont dessinées maintenant. La carte « Dernière victoire » apparaît sur l’accueil (durée : Paramètres > Équipe nationale).</p>'
+    : '<p>La rencontre redevient visible par toi seul. Les manches, les chiffres et les affiches sont gardés.</p>',
+  [{ label: 'Annuler', cls: 'ghost' }, { label: oui ? 'Publier' : 'Retirer', cls: oui ? '' : 'danger', onClick: async () => {
+    const rates = oui ? await eqAffiches(m, false) : 0;
+    const ok = await eqAgir(() => eqRpc('equipe_publier_resultats', { p_match: m.id, p_publier: oui }), oui ? 'Résultats publiés.' : 'Résultats retirés du public.');
+    if (rates) toast(rates + ' affiche(s) impossible(s) à dessiner : bouton « Dessiner les affiches » sur la page de la rencontre.', true);
+    if (ok) { VICT.t = 0; eqRecharger(); } return ok;
+  } }]);
+};
+ACTIONS['eq-affiches'] = async b => {
+  const m = eqMatch(b.dataset.id); if (!m) return;
+  b.disabled = true; const rates = await eqAffiches(m, true); b.disabled = false;
+  if (rates) toast(rates + ' affiche(s) impossible(s) à dessiner pour le moment. Réessaie dans quelques minutes.', true); else toast('Affiches prêtes.');
+  VICT.t = 0; eqRecharger();
+};
+ACTIONS['eq-ligne'] = b => {
+  const m = eqMatch(b.dataset.id), R = m && eqRencontre(m); if (!R) return;
+  const n = Number(b.dataset.n), l = R.r.lignes.find(x => x.manche === n && x.pseudo === b.dataset.p); if (!l) return;
+  const x = R.r.manches.find(y => y.n === n) || {}, lien = eqFicheExiste(l.joueur_id);
+  modal(l.pseudo, '<p class="mute small" style="margin:0 0 8px">' + esc(eqTitre(m)) + ' · manche ' + n + (x.carte ? ' · ' + esc(x.carte) : '') + '</p>'
+    + '<dl class="eq-detail">' + EQ_COLS.map(c => '<div><dt>' + esc(EQ_NOMS[c[0]]) + '</dt><dd>' + (l[c[0]] == null ? '<span class="mute">illisible</span>' : esc(String(l[c[0]]))) + '</dd></div>').join('') + '</dl>'
+    + '<p class="mute small">Chiffres de la capture de fin de manche. Rien ne compte dans la LEAGUE UV.</p>'
+    + (lien ? '<p style="margin:0"><a href="#equipe-joueur-' + l.joueur_id + '" data-act="fermer-modal-lien">Voir sa fiche →</a></p>' : ''),
+  [{ label: 'Fermer' }]);
+};
+ACTIONS['fermer-modal-lien'] = b => { fermerModal(); location.hash = b.getAttribute('href'); };
+// ---- Accueil : carte « Dernière victoire » (réglage « equipe_victoire_jours », 14 jours par défaut) ----
+const VICT = { t: 0, v: null, p: null };
+async function rendreVictoireAccueil() {
+  const band = $('#home-victoire'); if (!band || !SB) return;
+  if (Date.now() - VICT.t > 600000) {
+    VICT.t = Date.now();
+    VICT.p = SB.rpc('equipe_derniere_victoire').then(({ data, error }) => { if (!error) VICT.v = data || null; }).catch(() => {});
+  }
+  await VICT.p;
+  const v = VICT.v; band.hidden = !v; if (!v) return;
+  const aff = (v.manches || []).find(x => x.affiche), cartes = (v.manches || []).map(x => x.carte).filter(Boolean);
+  $('#home-victoire-z').innerHTML = '<a class="hm-victoire" href="#equipe-match-' + v.id + '">'
+    + (aff ? '<img src="' + esc(agAffiche(aff.affiche)) + '" alt="" width="1200" height="630" loading="lazy">' : '')
+    + '<div><span class="eq-tag r">Dernière victoire</span><h2 class="hm-h2">Madagascar contre ' + esc(v.adversaire) + '</h2>'
+    + '<p>' + esc(eqQuand(v.debut).replace(/ · .*$/, '')) + ' · ' + (v.type === 'scrim' ? 'scrim' : 'match') + ' de l’équipe nationale</p>'
+    + (cartes.length ? '<p class="mute small">' + esc(cartes.join(' · ')) + '</p>' : '') + '<span class="btn">Voir la rencontre</span></div></a>';
 }
 function eqVueCommandants() {
   if (!eqAdmin()) return note('Réservé à l’administration.', 'a');

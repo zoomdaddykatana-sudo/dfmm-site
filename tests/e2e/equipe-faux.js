@@ -18,6 +18,12 @@
     exiger(Object.values(n).every(v => v <= 4), 'Une squad a plus de 4 joueurs.');
     return l.map(x => ({ joueur_id: x.joueur_id, role: x.role, squad: x.role === 'remplacant' ? null : x.squad || null }));
   };
+  // Migration 0070 : rencontre telle que la renvoie equipe_rencontre_json (faction pour Katana seulement).
+  const resultatDe = id => { const r = T('equipe_resultats').filter(x => x.match_id === id), v = r.filter(x => x.resultat === 'victoire').length, d = r.filter(x => x.resultat === 'defaite').length;
+    return !r.some(x => x.resultat !== 'non_jouee') ? null : v > d ? 'victoire' : v < d ? 'defaite' : 'nul'; };
+  const rencontre = (id, adm) => ({ resultat: resultatDe(id),
+    manches: T('equipe_resultats').filter(r => r.match_id === id).sort((a, b) => a.n - b.n).map(r => { const o = { n: r.n, carte: r.carte, joue_le: r.joue_le, resultat: r.resultat, affiche: r.affiche || null }; if (adm) o.faction = r.faction; return o; }),
+    lignes: T('equipe_participations').filter(x => x.match_id === id).map(x => ({ manche: x.manche, joueur_id: x.joueur_id, pseudo: x.pseudo, score: x.score, elim: x.elim, morts: x.morts, assist: x.assist, med: x.med, ing: x.ing, obj: x.obj, tac: x.tac, parti: !!x.parti })) });
   window.FAUX_RPC = {
     equipe_publique: () => ({
       maintenant: iso(),
@@ -25,7 +31,10 @@
       joueurs: T('equipe_joueurs').filter(j => j.effectif !== false).map(j => ({ id: j.id, pseudo: j.pseudo, categories: j.categories, ancien: !!j.ancien, entree_le: j.entree_le, inscrit: !!membreDuUid(j.uid) }))
         .sort((a, b) => a.pseudo.toLowerCase().localeCompare(b.pseudo.toLowerCase())),
       matchs: T('equipe_matchs').slice().sort((a, b) => a.debut.localeCompare(b.debut)).map(m => Object.assign({}, m, {
-        composition: T('equipe_compositions').filter(c => c.match_id === m.id).map(c => { const j = T('equipe_joueurs').find(x => x.id === c.joueur_id); return { joueur_id: c.joueur_id, pseudo: j ? j.pseudo : c.pseudo, role: c.role, squad: c.squad }; }) }))
+        composition: T('equipe_compositions').filter(c => c.match_id === m.id).map(c => { const j = T('equipe_joueurs').find(x => x.id === c.joueur_id); return { joueur_id: c.joueur_id, pseudo: j ? j.pseudo : c.pseudo, role: c.role, squad: c.squad }; }),
+        rencontre: m.resultats_publies_le ? rencontre(m.id, false) : null })),
+      invites: T('equipe_joueurs').filter(j => j.effectif === false && T('equipe_participations').some(p => p.joueur_id === j.id && (T('equipe_matchs').find(m => m.id === p.match_id) || {}).resultats_publies_le))
+        .map(j => ({ id: j.id, pseudo: j.pseudo, inscrit: !!membreDuUid(j.uid) }))
     }),
     equipe_mes_chiffres: () => {
       const d = T('equipe_demandes').filter(x => x.membre_id === moiId()).pop();
@@ -55,10 +64,7 @@
       exiger(role() === 'admin', 'Réservé à l’administrateur.');
       return { joueurs: T('equipe_joueurs').map(j => ({ id: j.id, uid: j.uid || null, pseudo: j.pseudo, pseudo_lu_le: j.pseudo_lu_le || null, membre_id: j.uid ? membreDuUid(j.uid) : null,
           effectif: j.effectif !== false, ancien: !!j.ancien, nb_manches: T('equipe_participations').filter(x => x.joueur_id === j.id).length })),
-        rencontres: [...new Set(T('equipe_resultats').map(r => r.match_id))].map(id => ({ match_id: id, publies_le: null,
-          resultat: T('equipe_resultats').some(r => r.match_id === id && r.resultat === 'victoire') ? 'victoire' : null,
-          manches: T('equipe_resultats').filter(r => r.match_id === id).sort((a, b) => a.n - b.n),
-          lignes: T('equipe_participations').filter(x => x.match_id === id) })),
+        rencontres: [...new Set(T('equipe_resultats').map(r => r.match_id))].map(id => Object.assign({ match_id: id, publies_le: (T('equipe_matchs').find(m => m.id === id) || {}).resultats_publies_le || null }, rencontre(id, true))),
         commandants: T('equipe_commandants').map(c => { const m = DB.membres.find(x => x.id === c.membre_id); return { membre_id: m.id, matricule: m.matricule, nom_gamer: m.nom_gamer, statut: m.statut, nomme_le: c.nomme_le }; }),
         volsever: { max_jour: 45, jour: T('volsever_appels').length } };
     },
@@ -78,6 +84,22 @@
       return { lignes: (p.lignes || []).length, fiches_creees: crees, reliees_compte: 0 };
     },
     equipe_supprimer_manche: o => { DB.equipe_resultats = T('equipe_resultats').filter(r => !(r.match_id === o.p_match && r.n === o.p_manche)); DB.equipe_participations = T('equipe_participations').filter(r => !(r.match_id === o.p_match && r.manche === o.p_manche)); return null; },
+    equipe_publier_resultats: o => {
+      exiger(role() === 'admin', 'Réservé à l’administrateur.'); exiger(!o.p_publier || T('equipe_resultats').some(r => r.match_id === o.p_match), 'Enregistre d’abord au moins une manche.');
+      const m = T('equipe_matchs').find(x => x.id === o.p_match); m.resultats_publies_le = o.p_publier ? (m.resultats_publies_le || iso()) : null; return null;
+    },
+    equipe_affiche_manche: o => {
+      exiger(role() === 'admin', 'Réservé à l’administrateur.'); exiger(/^[0-9a-z-]{1,80}\.jpg$/.test(o.p_nom), 'Nom d’affiche invalide.');
+      const r = T('equipe_resultats').find(x => x.match_id === o.p_match && x.n === o.p_manche); exiger(r, 'Manche introuvable.');
+      const anc = r.affiche || null; r.affiche = o.p_nom; return anc !== o.p_nom ? anc : null;
+    },
+    equipe_derniere_victoire: () => {
+      const l = T('equipe_matchs').filter(m => m.resultats_publies_le && m.statut !== 'annule' && resultatDe(m.id) === 'victoire'
+        && new Date(m.resultats_publies_le).getTime() + 14 * 864e5 > Date.now()).sort((a, b) => b.debut.localeCompare(a.debut));
+      const m = l[0]; if (!m) return null;
+      return { id: m.id, type: m.type, adversaire: m.adversaire, debut: m.debut, publies_le: m.resultats_publies_le,
+        manches: T('equipe_resultats').filter(r => r.match_id === m.id && r.resultat !== 'non_jouee').sort((a, b) => a.n - b.n).map(r => ({ n: r.n, carte: r.carte, resultat: r.resultat, affiche: r.affiche || null })) };
+    },
     equipe_joueur_effectif: o => { exiger(role() === 'admin', 'Réservé à l’administrateur.'); T('equipe_joueurs').find(x => x.id === o.p_id).effectif = !!o.p_effectif; return null; },
     equipe_uid_demande: p => { const d = T('equipe_demandes').find(x => x.id === p.p_demande); const c = d && DB.comptes_jeu.find(x => x.membre_id === d.membre_id); return c ? c.uid : null; },
     equipe_ajouter_joueur: p => {
