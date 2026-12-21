@@ -43,14 +43,40 @@ async function essai(browser, width, role, actif) {
   await largeur();
   if (!actif && role !== 'admin') {
     assert.equal(await p.locator('[data-act="fiche-clan"]').count(), 0);
+    assert.equal(await p.locator('[data-act="effectif-clan"]').count(), 0);
     await p.click('[data-action="demander"]');
     await p.click('#modal-f .btn:not(.ghost)');
     await p.getByText('Demande en attente').waitFor();
   } else {
+    const equipe = p.locator('[data-act="effectif-clan"]');
+    if (role === 'membre') assert.equal(await equipe.count(), 0);
+    else {
+      await equipe.click();
+      await p.getByText('Essai · Deux semaines').waitFor();
+      await largeur();
+      const boutons = await p.locator('[data-act="direction-clan"]').evaluateAll(bs => [...new Set(bs.map(b => b.dataset.action))].sort());
+      const attendus = { admin: ['absence','fondateur','refuser','valider'], chef: ['bannissement','essai','fin_essai','role','succession'],
+        vice_chef: ['contester','defense','depart'] };
+      assert.deepEqual(boutons, attendus[role] || []);
+      if (process.argv[2] && width !== 320 && ['chef','admin','vice_chef'].includes(role)) {
+        fs.mkdirSync(process.argv[2], { recursive: true });
+        await p.screenshot({ path: path.join(process.argv[2], 'roles-' + role + '-' + width + '.jpg') });
+      }
+      const action = { admin: 'refuser', chef: 'role', vice_chef: 'defense' }[role];
+      if (action) {
+        await p.click('[data-action="' + action + '"]');
+        if (role === 'chef') await p.selectOption('#cl-role', 'capitaine');
+        if (role === 'vice_chef') await p.fill('#cl-texte', 'Défense fictive');
+        await largeur();
+        await p.click('#modal-f .btn:not(.ghost)');
+        await p.waitForSelector('#modal', { state: 'hidden' });
+        assert.equal(await p.evaluate(() => window.DECISION_TEST.p_action), role === 'chef' ? 'capitaine' : action);
+      } else await p.click('#modal-f .btn');
+    }
     await p.click('[data-act="fiche-clan"]');
     await p.getByText('Fiche à compléter').waitFor();
     await largeur();
-    if (role === 'admin' || role === 'membre') {
+    if (!['chef','vice_chef'].includes(role)) {
       assert.equal(await p.getByText('Modifier', { exact: true }).count(), 0);
     } else {
       await p.click('#modal-f .btn:not(.ghost)');
@@ -89,7 +115,7 @@ async function essai(browser, width, role, actif) {
       await essai(browser, width, 'membre', false);
       await essai(browser, width, 'admin', false);
       await essai(browser, width, 'membre', true);
-      await essai(browser, width, width === 380 ? 'vice_chef' : 'chef', true);
+      for (const role of ['chef','vice_chef','capitaine','affilie','recrue']) await essai(browser, width, role, true);
     }
   } finally { await browser.close(); }
 })();

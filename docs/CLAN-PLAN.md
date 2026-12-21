@@ -32,7 +32,7 @@ Décision de Katana du 21/12/2026 : Claude Code vérifie le travail **après la 
 |---|---|---|---|
 | A | Fondations : nouveau modèle, fiche du clan, logo, interrupteur | 0071 | Fait (PR n° 316) |
 | **Contrôle 1** | Vérification de A par Claude Code, avant B | 0072 | Fait (PR n° 318) |
-| B | Rôles et gestion interne | 0073 | À faire |
+| B | Rôles et gestion interne | 0073 | En cours |
 | C | Création d'un clan par un inscrit | 0074 | À faire |
 | D | Candidatures et invitations | 0075 | À faire |
 | E | Départs, exclusions, bannissements, parcours | 0076 | À faire |

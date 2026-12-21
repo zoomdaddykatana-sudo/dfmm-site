@@ -576,7 +576,7 @@ function entreesRecherche() {
     aj('S’inscrire', 'Site', 'inscription inscrire rejoindre creer compte', { hash: '#inscription' });
   } else {
     aj('Mon compte', 'Site', 'profil moi compte', { hash: '#compte' });
-    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement' + (ADMIN || PARAM.clans_actifs ? ' fiche logo tag fondation' : ''), dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil pseudo uid donnees informations mot de passe mdp changer' }[k] || '', { hash: '#compte-' + k }));
+    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement' + (ADMIN || PARAM.clans_actifs ? ' fiche logo tag fondation effectif rôles vice-chef capitaine recrue successeur fondateur' : ''), dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil pseudo uid donnees informations mot de passe mdp changer' }[k] || '', { hash: '#compte-' + k }));
   }
   if (ADMIN) {
     aj('Cartes et phases', 'Salle de briefing', 'tfh cyclone cracked craqué trench lines lignes tranchées tracer', { hash: '#briefing-cartes' });
@@ -1680,13 +1680,17 @@ async function afficherClans(z, m) {
   for (const c of data.sort((a,b) => Number(!!b.etat) - Number(!!a.etat))) {
     const statut = { chef: 'Tu diriges ce clan', membre: 'Mon clan', demande: 'Demande en attente', banni: 'Accès interdit' }[c.etat];
     h += '<section class="panel clan-fiche"><h2>' + esc(c.nom) + '</h2><p>' + (c.chef ? 'Chef · ' + esc(c.chef) : 'Sans chef actif · demandes suspendues') + '</p>';
-    if ((ADMIN || PARAM.clans_actifs === true) && m.matricule && m.statut === 'actif') {
+    const nouveau = (ADMIN || PARAM.clans_actifs === true) && m.matricule && m.statut === 'actif';
+    if (nouveau) {
       h += '<button class="btn sm ghost" data-act="fiche-clan" data-clan="' + esc(c.id) + '">Voir la fiche</button> ';
+      if (ADMIN || ['chef','membre'].includes(c.etat)) h += '<button class="btn sm ghost" data-act="effectif-clan" data-clan="'
+        + esc(c.id) + '" data-nom="' + esc(c.nom) + '">' + (ADMIN ? 'Administration et effectif' : 'Effectif et rôles') + '</button> ';
     }
     if (statut) h += badge(statut, c.etat === 'banni' ? 'r' : c.etat === 'demande' ? 'o' : 'g');
-    if (c.etat === 'chef') {
+    if (nouveau ? c.gestion : c.etat === 'chef') {
       for (const [etat, titre, actions] of [['demande','Demandes',['accepter','refuser']], ['membre','Membres',['bannir']], ['banni','Bannis',['debannir']]]) {
-        const liste = (c.joueurs || []).filter(j => j.etat === etat);
+        if (nouveau && etat !== 'demande' && !c.pouvoir) continue;
+        const liste = (c.joueurs || []).filter(j => j.etat === etat && (!nouveau || j.role !== 'vice_chef'));
         if (!liste.length) continue;
         h += '<h3>' + titre + ' · ' + liste.length + '</h3>' + liste.map(j => '<div class="clan-joueur"><b>' + esc(j.nom)
           + '</b> <span class="mute small">DFMM-' + esc(j.matricule) + '</span><div class="row-btns">' + actions.map(a => bouton(a,c,j)).join('') + '</div></div>').join('');
@@ -1908,6 +1912,95 @@ async function enregistrerFicheClan(c, el) {
     err.scrollIntoView({ block: 'nearest' });
   }
 }
+
+const ROLES_CLAN = { chef: 'Chef', vice_chef: 'Vice-chef', capitaine: 'Capitaine', affilie: 'Affilié', recrue: 'Recrue' };
+const DECISIONS_CLAN = {
+  absence: 'Signaler l’absence du chef', retour: 'Confirmer le retour du chef',
+  essai: 'Régler la période d’essai', fin_essai: 'Désactiver les recrues',
+  fondateur: 'Attribuer le titre de fondateur', succession: 'Proposer comme successeur',
+  bannissement: 'Demander le bannissement', depart: 'Accepter mon départ',
+  contester: 'Contester la demande', defense: 'Présenter ma défense',
+  valider: 'Approuver', refuser: 'Refuser', role: 'Changer le rôle'
+};
+
+ACTIONS['effectif-clan'] = async el => {
+  const id = Number(el.dataset.clan);
+  const { data: e, error } = await SB.rpc('effectif_clan', { p_clan: id });
+  if (!e || error) { toast('Effectif indisponible.'); return; }
+  const bouton = (action, j, d) => '<button class="btn sm ghost" data-act="direction-clan" data-action="' + action
+    + '" data-joueur="' + (j?.id || '') + '" data-demande="' + (d?.id || '') + '">'
+    + DECISIONS_CLAN[action] + '</button>';
+  const vice = e.joueurs.filter(j => j.role === 'vice_chef').length;
+  let h = '<div class="clan-detail clan-fiche">';
+  if (ADMIN) h += '<h3>Administration</h3>' + bouton(e.absence ? 'retour' : 'absence');
+  if (e.relai !== 'chef') h += note('Intérim assuré par ' + (e.relai === 'admin' ? 'Katana.' : 'les vice-chefs.'));
+  for (const d of e.demandes) {
+    const j = e.joueurs.find(x => x.id === d.cible);
+    const ban = d.sujet === 'bannissement';
+    h += '<section class="clan-joueur"><h3>' + (ban ? 'Bannissement demandé' : 'Succession proposée') + '</h3><p>'
+      + esc(j?.nom || 'Affilié') + ' · Demande de ' + esc(d.demandeur) + '</p>'
+      + (d.motif ? '<p>' + esc(d.motif) + '</p>' : '');
+    if (ban && (ADMIN || d.cible === e.moi)) h += d.reponse
+      ? '<p>Réponse · ' + DECISIONS_CLAN[d.reponse] + '</p><p>' + esc(d.argument || '') + '</p>'
+      : '<p>Sans réponse pour le moment. Seule la décision de Katana prend effet.</p>';
+    h += '<div class="row-btns">';
+    if (ban && d.cible === e.moi && !d.reponse) h += ['depart','contester','defense'].map(a => bouton(a,j,d)).join('');
+    if (ADMIN) h += bouton('valider',j,d) + bouton('refuser',j,d);
+    h += '</div></section>';
+  }
+  h += '<h3>Recrues</h3><p>' + (e.essai ? 'Essai · ' + esc(e.essai) : 'Rôle désactivé') + '</p>';
+  if (e.pouvoir) h += '<div class="row-btns">' + bouton('essai') + (e.essai ? bouton('fin_essai') : '') + '</div>';
+  for (const [role, titre] of Object.entries(ROLES_CLAN)) {
+    const liste = e.joueurs.filter(j => j.role === role);
+    if (!liste.length) continue;
+    h += '<h3>' + titre + ' · ' + liste.length + '</h3>';
+    for (const j of liste) {
+      h += '<div class="clan-joueur"><b>' + esc(j.nom) + '</b> · DFMM-' + esc(j.matricule)
+        + (j.fondateur ? ' · Fondateur' : '') + '<div class="row-btns">';
+      if (ADMIN && !j.fondateur) h += bouton('fondateur',j);
+      if (e.pouvoir && role !== 'chef') {
+        if (!e.demandes.some(d => d.sujet === 'succession')) h += bouton('succession',j);
+        if (j.id !== e.moi && !e.demandes.some(d => d.cible === j.id && d.sujet === 'bannissement')) {
+          h += bouton('role',j);
+          if (role === 'vice_chef') h += bouton('bannissement',j);
+        }
+      }
+      h += '</div></div>';
+    }
+  }
+  modal(el.dataset.nom + ' · Effectif', h + '</div>', [{ label: 'Fermer' }]);
+  $('#modal-b .clan-detail').contexteClan = { el, id, e, vice };
+};
+
+ACTIONS['direction-clan'] = b => {
+  const { el, id, e, vice } = b.closest('.clan-detail').contexteClan;
+  const action = b.dataset.action;
+  const j = e.joueurs.find(x => x.id === Number(b.dataset.joueur));
+  const d = e.demandes.find(x => x.id === Number(b.dataset.demande));
+  const titre = action === 'valider' ? (d.sujet === 'succession' ? 'Nommer chef' : 'Confirmer le bannissement') : DECISIONS_CLAN[action];
+  let corps = '<p>' + esc(el.dataset.nom) + (j ? ' · ' + esc(j.nom) + ' · DFMM-' + esc(j.matricule) : '') + '</p>';
+  if (action === 'role') corps += '<label class="lab" for="cl-role">Nouveau rôle</label><select id="cl-role">'
+    + Object.entries(ROLES_CLAN).filter(([r]) => r !== 'chef' && r !== j.role && (r !== 'vice_chef' || vice < 2) && (r !== 'recrue' || e.essai))
+      .map(([r,t]) => '<option value="' + r + '">' + t + '</option>').join('') + '</select>';
+  if (action === 'fin_essai') corps += '<p>Toutes les recrues deviendront de simples affiliés.</p>';
+  if (action === 'fondateur') corps += '<p>Ce titre définitif ne donne aucun pouvoir.</p>';
+  if (action === 'depart') corps += '<p>Katana prendra la décision finale.</p>';
+  const champ = { essai: 'Durée et modalités de l’essai', bannissement: 'Motif et preuves éventuelles, visibles par le vice-chef et Katana',
+    defense: 'Ta défense pour Katana', contester: 'Commentaire pour Katana (facultatif)' }[action];
+  if (champ) corps += '<label class="lab" for="cl-texte">' + champ + '</label><textarea id="cl-texte" maxlength="'
+    + (action === 'essai' ? 120 : 500) + '">' + esc(action === 'essai' ? e.essai || '' : '') + '</textarea>';
+  modal(titre, '<div class="clan-detail">' + corps + '<div class="err" role="alert" id="cl-err"></div></div>', [
+    { label: 'Retour', cls: 'ghost', onClick: () => ACTIONS['effectif-clan'](el) },
+    { label: titre, onClick: async () => {
+      const err = $('#cl-err');
+      const { error } = await SB.rpc('direction_clan', { p_clan: id, p_action: action === 'role' ? v('cl-role') : action,
+        p_joueur: j?.id || null, p_demande: d?.id || null, p_texte: champ ? v('cl-texte') : null });
+      if (error) { err.textContent = erreurRpc(error); return; }
+      chargerMonDossier();
+      if (err.isConnected) { toast('Modification enregistrée.'); return true; }
+    } }
+  ]);
+};
 
 ACTIONS.clan = el => {
   const { action, clan, joueur, nom } = el.dataset;
@@ -2422,7 +2515,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_historique', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
+const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
 TAB.sauvegarde = {
   shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
     + '<div id="sv-derniere" role="status"></div>'
