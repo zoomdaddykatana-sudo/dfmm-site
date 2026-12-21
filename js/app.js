@@ -812,6 +812,26 @@ function majLienApk() {
   const fb = $('#apk-fb'), io = $('#apk-ios');
   if (fb) fb.hidden = ios || !/\b(FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram)\b/.test(ua);
   if (io) io.hidden = !ios;
+  majApkAncien();
+}
+// Android 7 et moins (21/12/2026) : l'APK demande Android 8 (Capacitor 9). Message à la place du téléchargement.
+// Chrome récent fige la version dans l'agent (« Android 10 ») : la vraie version vient alors de userAgentData.
+let APK_ANDROID_V = null;
+function majApkAncien() {
+  if (APK_ANDROID_V === null) {
+    const m = /Android (\d+)/.exec(navigator.userAgent);
+    if (!m || /\bDFMMAndroid\b/.test(navigator.userAgent)) { APK_ANDROID_V = 0; return; }
+    APK_ANDROID_V = Number(m[1]);
+    const d = navigator.userAgentData;
+    if (d && d.platform === 'Android' && d.getHighEntropyValues) d.getHighEntropyValues(['platformVersion']).then(r => {
+      const v = parseInt(r && r.platformVersion, 10); if (v > 0) { APK_ANDROID_V = v; majApkAncien(); }
+    }).catch(() => {});
+  }
+  const ancien = APK_ANDROID_V > 0 && APK_ANDROID_V < 8, al = $('#apk-ancien');
+  if (al) { al.hidden = !ancien; const v = $('#apk-ancien-v'); if (v) v.textContent = String(APK_ANDROID_V); }
+  if (!ancien) return;
+  // Bouton de l'accueil : vers la page d'aide (qui montre le message) ; bouton de la page d'aide : caché.
+  document.querySelectorAll('[data-apk-lien]').forEach(a => { a.href = '#appli'; a.removeAttribute('rel'); if (a.closest('[data-view="appli"]')) a.hidden = true; });
 }
 function afficherParamsTextes() {
   document.querySelectorAll('[data-param]').forEach(e => { const v = PARAM[e.dataset.param]; if (v !== undefined && v !== null) e.textContent = String(v); });
