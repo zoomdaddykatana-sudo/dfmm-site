@@ -37,7 +37,6 @@ Dernier classement : 20/12/2026, par Claude Code.
 
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
-| Création de clan par un inscrit (session C) | 3 | 3 | 9 | M | CX | En cours | [Plan](CLAN-PLAN.md#session-c) |
 | Lien du site ouvert dans Facebook Lite : alerte « site non sécurisé » sans bouton pour continuer (le site est bien en HTTPS) | 3 | 2 | 6 | S | K | Attend Katana | Essai dans Chrome, puis capture de l'alerte et modèle du téléphone |
 | Publier les résultats de la rencontre contre 7G (bouton « Publier les résultats » sur la page de la rencontre), puis, si voulu, brouillon Facebook avec l'affiche | 3 | 2 | 6 | S | K | À faire | Chemin de clics : PR 308 |
 | Renouveler la connexion Facebook de Make (publications automatiques) | 2 | 3 | 6 | S | K | À faire | Avant le 28/01/2027 |
@@ -51,7 +50,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
 | Code à 6 chiffres dans l'e-mail « Mot de passe oublié » (en plus du bouton), à taper dans le site ou l'application sans changer d'appli : script Gmail à recoller par Katana (Deploy > Manage deployments > Edit > New version) | 1 | 2 | 2 | S | CC + K | À faire (proposé le 20/12/2026) | — |
-| Clans : lancement en 10 sessions de codage (A à J), interrupteur `clans_actifs` à non jusqu'à J | 2 | 2 | 4 | L | CX | En cours | [Plan](CLAN-PLAN.md) · A faite (PR 316), contrôle 1 fait (PR 318), B faite (PR 319), prochaine : C · Katana valide les textes du chapitre 13 en session J |
+| Clans : lancement en 10 sessions de codage (A à J), interrupteur `clans_actifs` à non jusqu'à J | 2 | 2 | 4 | L | CX | En cours | [Plan](CLAN-PLAN.md) · A faite (PR 316), contrôle 1 fait (PR 318), B faite (PR 319), C faite (PR 321), prochaine : D · Katana valide les textes du chapitre 13 en session J |
 | Brancher les quatre totaux publics de l'accueil (bloc masqué en attendant) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
 | Priorité 5 de Codex : prochains matchs sur téléphone et accès direct aux tâches urgentes du tableau de bord | 2 | 2 | 4 | M | CX | À faire | `RELAIS.md` |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
@@ -91,6 +90,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 21/12/2026 | Clans, session C · Création, confirmations, fondateurs et examen par Katana. Migration 0074 exécutée. | 321 |
 | 21/12/2026 | Clans, session B · Rôles, intérim, recrues, fondateurs et demandes à Katana. Migration 0073 exécutée. | 319 |
 | 21/12/2026 | Équipe nationale, session 2 : page publique de la rencontre (« Victoire », manches, lignes par ordre alphabétique, détail d'un joueur), « Rencontres jouées », rencontres sur chaque fiche, affiche de chaque manche sans chiffres, carte « Dernière victoire » de l'accueil (14 jours, réglable), bouton « Publier les résultats », deux lignes du chapitre 13 validées par Katana (migration 0070) | 308 |
 | 20/12/2026 | Récupération du compte simplifiée : un seul champ de mot de passe avec l'œil, faute de frappe dans l'adresse corrigée en un appui, « déjà demandé » annoncé, 3 demandes par adresse en 24 h (10 par connexion, 30 pour le site), lien et message Messenger en un appui depuis la fiche d'un membre | 296 |
