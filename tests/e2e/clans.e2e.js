@@ -362,6 +362,39 @@ async function essai(browser, width, role, actif) {
       assert.equal(await p.evaluate(()=>window.SORTIE_TEST.p_commentaire),'Essai privé');
     }
   }
+  if (actif && role !== 'admin') {   // Espace privé du clan (session G)
+    await p.goto('https://dfmm.test/#compte-clans');
+    await p.waitForSelector('.clan-fiche');
+    const espace = p.locator('[data-act="espace-clan"]');
+    if (role === 'membre' || await espace.count() === 0) assert.ok(role === 'membre' || !(await p.innerText('.clan-fiche')).includes('Mon clan'));
+    else {
+      await espace.click();
+      await p.getByText('Disponible pour jouer maintenant', { exact: true }).first().waitFor();
+      const discs = await p.locator('[data-act="espace-disc"]').allTextContents();
+      assert.equal(discs.some(t => t.startsWith('Dirigeants')), ['chef','vice_chef','affilie'].includes(role), role + ' : ' + discs.join(', '));
+      assert.ok(discs.some(t => t === 'Général · 2 nouveaux'));
+      assert.match(await p.innerText('#modal-b'), /Test 4/);
+      await p.click('[data-act="clan-dispo"][data-v="1"]');
+      await p.getByText(/Tu es disponible jusqu’à 12:30/).waitFor();
+      assert.match(await p.innerText('#modal-b'), /Toi/);
+      await largeur();
+      if (process.argv[2] && width !== 320 && role === 'affilie') {
+        fs.mkdirSync(process.argv[2], { recursive: true });
+        await p.screenshot({ path: path.join(process.argv[2], 'espace-clan-' + width + '.jpg') });
+      }
+      await p.click('[data-act="clan-dispo"][data-v="0"]');
+      await p.getByText('Personne n’est disponible pour le moment.').waitFor({ state: 'detached' }).catch(() => {});
+      assert.doesNotMatch(await p.innerText('#modal-b'), /Toi/);
+      await p.click('[data-act="espace-disc"][data-cle="c-71-general"]');
+      await p.waitForSelector('#modal', { state: 'hidden' });
+      assert.equal(new URL(p.url()).hash, '#discussions-c-71-general');
+      await p.goto('https://dfmm.test/#discussions');
+      await p.getByText('Mon clan', { exact: false }).first().waitFor();
+      assert.match(await p.innerText('#di-zone'), /sauf celles des clans/);
+      assert.equal(await p.locator('a.di-clan').count(), discs.length);
+      await largeur();
+    }
+  }
   if (role === 'chef') {
     await p.goto('https://dfmm.test/?profil=f#compte');
     await p.waitForSelector('.cm-tete .clan-mini');

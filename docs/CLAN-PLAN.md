@@ -38,7 +38,7 @@ Décision de Katana du 21/12/2026 : Claude Code vérifie le travail **après la 
 | E | Départs, exclusions, bannissements, parcours | 0076 | Fait (PR n° 327) |
 | **Contrôle 2** | Vérification de B à E par Claude Code, avant F | 0077 | Fait (PR n° 331) |
 | F | Annuaires et logo dans les classements | 0079 | Fait (PR n° 334) |
-| G | Espace privé : trois discussions et « Disponible maintenant » | 0080 | À faire |
+| G | Espace privé : trois discussions et « Disponible maintenant » | 0080 | Fait (PR n° 338) |
 | H | Défis et matchs amicaux | 0081 | À faire |
 | I | Tableau des performances et fiche chiffrée | 0082 si besoin | À faire |
 | **Contrôle 3** | Vérification de F à I par Claude Code, avant J | — | À faire |
@@ -240,9 +240,9 @@ Points ouverts, sans blocage (à trancher plus tard) : la gestion du clan (chef 
 
 **Hors périmètre.** Modérateurs, sourdine, épinglage, fil d'annonces, agenda privé du clan : version 2.
 
-**Fait.** —
+**Fait.** PR n° 338 (Claude Code, Codex arrêté faute de quota), migration 0080. Discussions de clan dans le système existant : clés `c-<clan>-dirigeants|general|competitions`, catégorie `clan` de `disc_groupes`, colonne `discussions_groupes.clan_id` (déclencheur `disc_groupe_clan`), nom de la publication dans `discussions_messages.nom_publie` (déclencheurs `disc_nom_publie`, `disc_effacement`, fonction `disc_nom`), `discussions_liste` et `discussions_lire` remplacées, `rappels_dus` sans les clans. Table sauvegardée `clan_dispos`, fonctions `espace_clan(clan)` et `clan_disponible(actif)`. Écran : Mon compte → Clans → « Espace du clan » (`voirEspaceClan`, actions `espace-clan`, `espace-disc`, `clan-dispo`), section « Mon clan » de Discussions, entrée de recherche. Test 0080, anciens tests des discussions et des clans, 162 tests du site, `clans.e2e.js`, `discussions.e2e.js`, `recherche.e2e.js`, `bulle-apk.e2e.js` réussis.
 
-**Choix faits.** —
+**Choix faits.** L'administration ne lit pas les discussions d'un clan dont elle n'est pas affiliée (question 159 : « seuls ses membres ») ; elle peut toujours supprimer un message par son numéro (fonction existante). Pas d'alerte de téléphone pour les messages de clan (question 162), même si le joueur a coché « discussions privées ». Un affilié suspendu lit, mais n'écrit pas et ne se dit pas disponible. Le nom gardé est le nom de gamer au moment du message ; à l'effacement du compte : « Membre », sans matricule ni photo. Interrupteur éteint : seules les fiches de l'administration voient les discussions de leur propre clan. Une disponibilité disparaît au départ du clan (lecture filtrée sur l'affiliation du moment) et à l'effacement du compte. En-tête de Discussions : « sauf celles des clans, réservées à leurs affiliés » ajouté seulement si une discussion de clan est visible ; **le chapitre 13 sera à compléter en session J** (il dit aujourd'hui que l'administration lit toutes les discussions).
 
 <a id="session-h"></a>
 
