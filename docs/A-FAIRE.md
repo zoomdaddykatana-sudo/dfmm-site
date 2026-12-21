@@ -38,6 +38,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
 | Lien du site ouvert dans Facebook Lite : alerte « site non sécurisé » sans bouton pour continuer (le site est bien en HTTPS) | 3 | 2 | 6 | S | K | Attend Katana | Essai dans Chrome, puis capture de l'alerte et modèle du téléphone |
+| Projet « Intégration équipe nationale » : légitimité et engagement de l'équipe ; étape 0 (règle des matchs officiels, matchs amicaux avec étrangers) puis diagnostic (comptages, tête-à-tête, avis des leaders), bilan le 11/01/2027 | 3 | 3 | 9 | L | K + CC | À faire | [Fiche](INTEGRATION-EQUIPE-NATIONALE.md), section 4 · prochain rappel : comptages le 23/12/2026, tête-à-tête le 28/12/2026 |
 | Publier les résultats de la rencontre contre 7G (décocher d'abord « Publier cette manche » pour la manche jouée avec un étranger, puis « Publier les résultats »), puis, si voulu, brouillon Facebook avec l'affiche | 3 | 2 | 6 | S | K | À faire | Chemin de clics : PR 308 |
 | Préparer la fin de la saison Aurora (passage de saison, classements de fin) | 2 | 3 | 6 | M | CC | À faire | Le 21/01/2027 (date non confirmée) |
 | Surveiller la première vraie inscription avec le code par e-mail (code reçu, puis confirmé dans « Mon compte ») | 2 | 3 | 6 | S | CC | Récurrent | Limite Gmail : 100 e-mails par jour |
