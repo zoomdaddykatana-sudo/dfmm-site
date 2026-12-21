@@ -37,12 +37,12 @@ Décision de Katana du 21/12/2026 : Claude Code vérifie le travail **après la 
 | D | Candidatures et invitations | 0075 | Fait (PR n° 324) |
 | E | Départs, exclusions, bannissements, parcours | 0076 | Fait (PR n° 327) |
 | **Contrôle 2** | Vérification de B à E par Claude Code, avant F | 0077 | Fait (PR n° 331) |
-| F | Annuaires et logo dans les classements | 0078 si besoin | À faire |
-| G | Espace privé : trois discussions et « Disponible maintenant » | 0079 | À faire |
-| H | Défis et matchs amicaux | 0080 | À faire |
-| I | Tableau des performances et fiche chiffrée | 0081 si besoin | À faire |
+| F | Annuaires et logo dans les classements | 0079 | Fait (PR n° 334) |
+| G | Espace privé : trois discussions et « Disponible maintenant » | 0080 | À faire |
+| H | Défis et matchs amicaux | 0081 | À faire |
+| I | Tableau des performances et fiche chiffrée | 0082 si besoin | À faire |
 | **Contrôle 3** | Vérification de F à I par Claude Code, avant J | — | À faire |
-| J | Lancement : chapitre 13, notifications, accès rapides, activation | 0082 si besoin | À faire |
+| J | Lancement : chapitre 13, notifications, accès rapides, activation | 0083 si besoin | À faire |
 
 Les numéros de migration se décalent si une autre migration est passée entre-temps : prendre toujours le numéro libre suivant.
 
@@ -223,9 +223,9 @@ Points ouverts, sans blocage (à trancher plus tard) : la gestion du clan (chef 
 - Migration seulement si une fonction de lecture publique est nécessaire pour les logos.
 - Essais e2e (visiteur : logo visible, fiche invisible).
 
-**Fait.** —
+**Fait.** PR n° 334, migration 0079 (0078 déjà prise par les notifications, PR 333). Mon compte → Clans et recherche rapide ouvrent les deux annuaires (`ouvrirAnnuaire`, `annuaire_clans`, `annuaire_joueurs_clan`). Candidatures et invitations permet de cocher « Je cherche un clan » (`recherche_clan`, colonne `clan_preferences.cherche`, table déjà sauvegardée). `logos_clans` fournit le logo actuel aux classements et aux profils de Mon compte, de la liste des joueurs et de la recherche. Interrupteur éteint.
 
-**Choix faits.** —
+**Choix faits.** Le filtre de province reprend les valeurs renseignées sur les fiches et le mode prioritaire correspond au rang 1. Les filtres se cumulent. Seuls les joueurs libres ayant choisi de figurer dans l’annuaire y apparaissent, avec leur nom de gamer et leur matricule. Il faut décocher une préférence avant de cocher l’autre. Le déclencheur `clan_fin_recherche` retire le choix à l’affiliation. En public, seuls les matricules déjà classés reçoivent un chemin de logo, sans lien ni nom de clan, y compris dans les anciens classements. Les annuaires et le parcours partagé ne révèlent ni motif ni sanction.
 
 <a id="session-g"></a>
 
@@ -234,7 +234,7 @@ Points ouverts, sans blocage (à trancher plus tard) : la gestion du clan (chef 
 **À lire.** Carnet : `#section-h` (H1, H3, H13, H14, H16, H17, H11, H19), R6 de la revue. Code : migration `0037` des discussions et l'écran Discussions (Grep `discussions_groupes`).
 
 **Faire.**
-- Migration 0079 : trois discussions créées pour chaque clan, en reprenant le système de discussions existant : « Dirigeants » (direction : chef, vice-chefs, fondateurs affiliés), « Général » et « Compétitions et rencontres » (tous les affiliés). Accès retiré dès le départ ; messages gardés jusqu'à suppression par l'auteur, sans nom après effacement d'un compte ; les nouveaux affiliés voient tout l'historique.
+- Migration 0080 : trois discussions créées pour chaque clan, en reprenant le système de discussions existant : « Dirigeants » (direction : chef, vice-chefs, fondateurs affiliés), « Général » et « Compétitions et rencontres » (tous les affiliés). Accès retiré dès le départ ; messages gardés jusqu'à suppression par l'auteur, sans nom après effacement d'un compte ; les nouveaux affiliés voient tout l'historique.
 - Bouton « Disponible pour jouer maintenant » : visible des affiliés pendant `clan_dispo_minutes`, puis fin automatique.
 - Essais SQL et e2e (un ancien affilié ne lit plus rien).
 
@@ -251,7 +251,7 @@ Points ouverts, sans blocage (à trancher plus tard) : la gestion du clan (chef 
 **À lire.** Carnet : `#section-i` (défis, organisation, diffusion), questions 112, 114, 115. Section « Fait » de A à G.
 
 **Faire.**
-- Migration 0080 : `clan_defis`.
+- Migration 0081 : `clan_defis`.
   - Défi privé : envoyé par le chef ou un vice-chef depuis la fiche d'un autre clan ; mode, format, date, heure, carte, enjeu facultatif ; visible seulement par la gestion des deux clans ; contre-proposition possible ; les deux chefs confirment.
   - Défi ouvert : réglage « Ouvert aux défis » sur la fiche ; bouton « Relever le défi » pour tout inscrit, affilié ou non ; l'équipe qui relève se décrit librement (non-inscrits et étrangers permis).
   - Résultat : victoire, défaite ou égalité ; déclaré par un camp, confirmé par l'autre (pour un défi ouvert, par l'inscrit qui l'a relevé) ; le résultat seul est gardé, sans performances individuelles.
