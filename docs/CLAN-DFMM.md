@@ -3,7 +3,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**[Section H](#section-h) clôturée.** **[Section I](#section-i) renseignée.** Question 100 reportée. **[Section J](#section-j) renseignée.** Reprendre en [K · Relations avec la LEAGUE UV](#section-k), question 116. Expliquer chaque question en deux ou trois phrases et enregistrer les réponses sur GitHub seulement en fin de discussion.
+**[Section H](#section-h) clôturée.** **[Section I](#section-i) renseignée.** Question 100 reportée. **[Section J](#section-j) renseignée.** **[Section K](#section-k) clôturée.** Reprendre en [L · Tournois et événements officiels](#section-l), question 124. Expliquer chaque question en deux ou trois phrases et enregistrer les réponses sur GitHub seulement en fin de discussion.
 
 **[Section G](#section-g) clôturée.** G19 écartée et G20 validée. Reprendre la succession en D13 et les conditions de médiation en G9. G13 attend la consultation des chefs.
 
@@ -602,19 +602,35 @@ Les amicaux sont enregistrés dans l’historique. Chaque clan choisit dans ses 
 
 **116.** Deux membres d'un clan peuvent-ils être adversaires sans restriction en ligue individuelle ?
 
+En LEAGUE UV individuelle, chaque joueur choisit librement sa faction et son escouade. Deux membres du même clan peuvent jouer ensemble ou s’affronter sans restriction liée au clan.
+
 **117.** Afficher logo ou tag à côté des joueurs dans les classements ?
+
+Afficher le logo du clan à côté du pseudo du joueur. Conserver le pseudo tel quel, y compris le tag s’il y figure déjà. DFMM n’ajoute aucun tag.
 
 **118.** Les performances individuelles alimentent-elles un classement des clans ?
 
+Oui. Les performances individuelles en LEAGUE UV alimentent un classement des clans.
+
 **119.** En cas de transfert en cours de saison, les performances passées restent-elles à l'ancien clan ?
+
+Chaque performance compte pour le clan du joueur au moment du match. Si un joueur quitte Alpha après quatre semaines pour rejoindre un autre clan, Alpha conserve les points des quatre premières semaines. Seuls les matchs joués après le transfert contribuent au classement du nouveau clan.
 
 **120.** Fournir aux chefs un tableau de bord des performances individuelles de leurs membres ?
 
+Le chef, le vice-chef et les autres membres de la direction du clan ont accès à un tableau de bord des performances individuelles de leurs membres.
+
 **121.** Distinguer le meilleur joueur de chaque clan par saison ?
+
+Chaque saison, le classement interne de chaque clan distingue son meilleur joueur. Seuls les membres du clan peuvent consulter ce classement.
 
 **122.** Un match interclans peut-il aussi compter en LEAGUE UV ?
 
+Non. Seuls les matchs libres déclarés peuvent compter en LEAGUE UV. Les matchs interclans en sont exclus.
+
 **123.** Quelles mesures prendre contre les arrangements entre membres d'un clan en ligue individuelle ?
+
+Appliquer le règlement général de la LEAGUE UV en matière de fraude, d’arrangements entre joueurs et de manipulation artificielle des résultats. Vérifier les sanctions prévues dans le règlement en vigueur.
 
 <a id="section-l"></a>
 
