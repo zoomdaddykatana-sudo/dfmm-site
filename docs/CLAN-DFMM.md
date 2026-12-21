@@ -5,7 +5,9 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 **[Section H](#section-h) clôturée.** **[Section I](#section-i) renseignée.** Question 100 reportée. **[Section J](#section-j) renseignée.** **[Section K](#section-k) clôturée.** **[Section L](#section-l) clôturée.** Revoir la question 130 lors de la conception du championnat et la question 132 avec les chefs de clan. **[Section M](#section-m) renseignée.** Questions 135 à 142 reportées.
 
-**[Section N](#section-n) renseignée.** Les sanctions ne sont pas prioritaires. Prochain point proposé à Katana — [O · Expérience utilisateur](#section-o), question 155. Présenter les questions ensemble avec une phrase d’explication par question. Soumettre les éventuelles questions de raffinement avant toute mise à jour GitHub et attendre le feu vert de Katana pour enregistrer les réponses.
+**[Section N](#section-n) renseignée.** Les sanctions ne sont pas prioritaires. 
+
+**[Section O](#section-o) clôturée.** C7 corrigée. Les 15 sections A à O ont été abordées. Prochaine reprise proposée — [D13](#section-d) sur la succession, puis D7 et D8 sur les votes. Présenter les questions ensemble avec une phrase d’explication par question. Soumettre les éventuelles questions de raffinement avant toute mise à jour GitHub et attendre le feu vert de Katana pour enregistrer les réponses.
 
 **[Section G](#section-g) clôturée.** G19 écartée et G20 validée. Reprendre la succession en D13 et les conditions de médiation en G9. G13 attend la consultation des chefs.
 
@@ -218,7 +220,7 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 - **C4.** Le chef doit donner son accord avant l’association du compte supplémentaire.
 - **C5.** Tant que le matricule appartient à un clan, au moins un compte doit y être associé.
 - **C6.** Le chef actuel peut modifier le tag. Conserver l’historique des modifications. Le contrôle concerne le site et la communauté DFMM. Les joueurs restent libres de choisir leur tag en jeu. Si le nouveau tag ressemble à celui d’un clan existant, Katana en discute personnellement avec le chef. Pour éviter les conflits, le clan peut être suspendu de toutes les compétitions DFMM. Cette mesure reste facultative.
-- **C7.** Tous les inscrits connectés, même en attente de validation, peuvent consulter les informations publiques des profils. Les visiteurs non connectés n’y ont pas accès.
+- **C7.** Seuls les inscrits connectés disposant d’un matricule DFMM peuvent consulter les informations publiques des profils de joueurs et des fiches de clans. Toute personne sans matricule reste visiteur, même si sa demande d’adhésion est en attente (voir 157 et 158).
 
 ### Règlements et modes de jeu
 
@@ -753,22 +755,35 @@ La révision des sanctions est reportée. Les pistes 143 à 146 ne modifient auc
 
 ## O — Expérience utilisateur
 
-**155.** Garder les clans dans « Mon compte » ou créer une rubrique principale ?
+**155.** Garder les clans dans « Mon compte » ou créer une rubrique principale ? Conserver la rubrique Clan dans « Mon compte ».
 
-**156.** Proposer un annuaire national avec recherche et filtres ?
+**156.** Proposer un annuaire national avec recherche et filtres ? Oui, avec recherche et filtres multicritères. L’annuaire est réservé aux inscrits connectés.
 
-**157.** Que montrer aux visiteurs non inscrits, sachant que les fiches sont réservées aux inscrits connectés en C27 ?
+**157.** Que montrer aux visiteurs non inscrits, sachant que les fiches sont réservées aux inscrits connectés en C27 ? Sur l’accueil, afficher uniquement deux compteurs publics pour la communauté, le nombre de joueurs inscrits et le nombre de clans reconnus par DFMM. Aucune fiche ni information sur un clan en particulier.
 
-**158.** Quelles informations réserver aux membres validés de DFMM ?
+**158.** Quelles informations réserver aux membres validés de DFMM ? DFMM distingue deux catégories. Un inscrit a une adhésion validée et un matricule DFMM. Toute personne sans matricule est un visiteur, y compris pendant l’examen de sa demande. La demande ne confère aucun droit supplémentaire. La consultation des profils et des fiches exige une connexion au compte inscrit.
 
-**159.** Quelles informations limiter aux membres du même clan ?
+**159.** Quelles informations limiter aux membres du même clan ? Les activités internes du clan restent strictement confidentielles. Seuls ses membres peuvent consulter ses discussions, annonces internes, événements privés et informations d’organisation, selon leurs permissions.
 
-**160.** Afficher clan actuel et logo sur les profils individuels ?
+**160.** Afficher clan actuel et logo sur les profils individuels ? Oui. Tout inscrit connecté peut consulter les informations publiques des autres joueurs, dont leur clan actuel et son logo.
 
-**161.** Adapter l'accueil selon que le joueur est sans clan, membre ou chef ?
+**161.** Adapter l'accueil selon que le joueur est sans clan, membre ou chef ? Aucune adaptation automatique pour le moment.
 
-**162.** Quelles actions déclenchent une notification ? Inclure les confirmations de fondation, les refus motivés et les modifications signalées à Katana.
+**162.** Quelles actions déclenchent une notification ? Inclure les confirmations de fondation, les refus motivés et les modifications signalées à Katana. Limiter les notifications aux personnes concernées et aux événements suivants.
 
-**163.** Quels canaux utiliser — site, e-mail, notifications mobiles ?
+- Fondation à confirmer → fondateurs concernés.
+- Reconnaissance ou refus motivé du clan → fondateurs.
+- Modification officielle à signaler → Katana.
+- Nouvelle candidature → responsables du recrutement.
+- Candidature acceptée ou refusée → candidat.
+- Invitation à rejoindre un clan → joueur invité.
+- Nomination, changement de grade ou exclusion → joueur concerné.
+- Annonce officielle du clan → membres du clan.
+- Défi ou réponse à un défi → dirigeants concernés.
+- Modification ou annulation d’un événement → participants concernés.
 
-**164.** Que doit pouvoir faire immédiatement un chef qui ouvre le site sur son téléphone ?
+Éviter les notifications systématiques pour les visites de profils, les modifications mineures, les arrivées ordinaires et les messages de discussion.
+
+**163.** Quels canaux utiliser — site, e-mail, notifications mobiles ? Utiliser le système habituel de notifications de DFMM.
+
+**164.** Que doit pouvoir faire immédiatement un chef qui ouvre le site sur son téléphone ? Prévoir quatre accès rapides pour traiter les candidatures, publier une annonce, gérer les défis et les événements, et consulter ou gérer l’effectif.
