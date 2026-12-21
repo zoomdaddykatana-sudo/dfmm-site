@@ -576,7 +576,7 @@ function entreesRecherche() {
     aj('S’inscrire', 'Site', 'inscription inscrire rejoindre creer compte', { hash: '#inscription' });
   } else {
     aj('Mon compte', 'Site', 'profil moi compte', { hash: '#compte' });
-    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement', dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil pseudo uid donnees informations mot de passe mdp changer' }[k] || '', { hash: '#compte-' + k }));
+    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement' + (ADMIN || PARAM.clans_actifs ? ' fiche logo tag fondation' : ''), dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil pseudo uid donnees informations mot de passe mdp changer' }[k] || '', { hash: '#compte-' + k }));
   }
   if (ADMIN) {
     aj('Cartes et phases', 'Salle de briefing', 'tfh cyclone cracked craqué trench lines lignes tranchées tracer', { hash: '#briefing-cartes' });
@@ -1680,6 +1680,9 @@ async function afficherClans(z, m) {
   for (const c of data.sort((a,b) => Number(!!b.etat) - Number(!!a.etat))) {
     const statut = { chef: 'Tu diriges ce clan', membre: 'Mon clan', demande: 'Demande en attente', banni: 'Accès interdit' }[c.etat];
     h += '<section class="panel clan-fiche"><h2>' + esc(c.nom) + '</h2><p>' + (c.chef ? 'Chef · ' + esc(c.chef) : 'Sans chef actif · demandes suspendues') + '</p>';
+    if ((ADMIN || PARAM.clans_actifs === true) && m.matricule && m.statut === 'actif') {
+      h += '<button class="btn sm ghost" data-act="fiche-clan" data-clan="' + esc(c.id) + '">Voir la fiche</button> ';
+    }
     if (statut) h += badge(statut, c.etat === 'banni' ? 'r' : c.etat === 'demande' ? 'o' : 'g');
     if (c.etat === 'chef') {
       for (const [etat, titre, actions] of [['demande','Demandes',['accepter','refuser']], ['membre','Membres',['bannir']], ['banni','Bannis',['debannir']]]) {
@@ -1785,6 +1788,122 @@ function proposerJoueurs(id, joueurs) {
     }
     if (liste.length > 8) zone.append('Précise ta recherche pour voir les autres joueurs.');
   });
+}
+
+const MODES_CLAN = { guerre: 'Guerre', extraction: 'Extraction', detonation: 'Détonation' };
+const RANG_CLAN = { 1: 'Priorité 1', 2: 'Priorité 2', 3: 'Priorité 3', non_pratique: 'Non pratiqué' };
+const CHAMPS_CLAN = { devise: 'Devise', province: 'Province ou zone d’origine', description: 'Description', reglement: 'Règlement interne' };
+
+ACTIONS['fiche-clan'] = async el => {
+  const { data: c, error } = await SB.rpc('fiche_clan', { p_clan: Number(el.dataset.clan) });
+  if (!el.isConnected) return;
+  if (error || !c) return toast('Fiche indisponible.', true);
+  voirFicheClan(c);
+};
+function voirFicheClan(c) {
+  let h = '<div class="clan-detail">';
+  if (!c.tag || !c.logo || !c.fondation) h += note('Fiche à compléter');
+  h += '<div class="clan-identite">';
+  if (c.logo) h += '<img width="72" height="72" alt="" src="' + esc(SB.storage.from('clans').getPublicUrl(c.logo).data.publicUrl) + '">';
+  h += '<div><b>' + esc(c.tag) + '</b><div>' + esc(c.nom) + '</div></div></div>';
+  if (c.fondation) h += '<p>Fondation · ' + esc(c.fondation) + '</p>';
+  for (const [k, titre] of Object.entries(CHAMPS_CLAN)) {
+    if (c[k]) h += '<h3>' + titre + '</h3><p>' + esc(c[k]) + '</p>';
+  }
+  h += '<h3>Modes de jeu</h3>';
+  for (const [k, titre] of Object.entries(MODES_CLAN)) h += '<p>' + titre + ' · ' + RANG_CLAN[c.modes[k]] + '</p>';
+  h += '<p>' + (c.recrutement_ouvert ? 'Recrutement ouvert' : 'Recrutement fermé') + '</p>';
+  for (const l of c.liens) if (/^https:\/\//.test(l)) h += '<p><a target="_blank" rel="noopener noreferrer" href="' + esc(l) + '">' + esc(l) + '</a></p>';
+  const boutons = [{ label: 'Fermer', cls: 'ghost' }];
+  if (c.gestion) boutons.push({ label: 'Modifier', onClick: async el => {
+    const { data, error } = await SB.rpc('tags_clans');
+    if (!el.isConnected) return;
+    if (error) return toast('Tags indisponibles. Réessaie.', true);
+    editerFicheClan(c, data.filter(t => t.id !== c.id));
+  } });
+  modal('Fiche du clan', h + '</div>', boutons);
+}
+
+function cleTagClan(t) {
+  return t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '') || t;
+}
+// Une lettre ajoutée, retirée ou remplacée. Katana tranche les ressemblances.
+function tagsProches(a, b) {
+  if (a.length > b.length) return tagsProches(b, a);
+  if (!a || b.length - a.length > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + Number(a.length === b.length)) === b.slice(i + 1);
+}
+async function logoClan(fichier) {
+  const img = await createImageBitmap(fichier);
+  const toile = document.createElement('canvas'), cote = Math.min(img.width, img.height);
+  toile.width = toile.height = 256;
+  toile.getContext('2d').drawImage(img, (img.width-cote)/2, (img.height-cote)/2, cote, cote, 0, 0, 256, 256);
+  img.close();
+  for (const qualite of [0.92, 0.75, 0.5, 0.3]) {
+    const blob = await new Promise(ok => toile.toBlob(ok, 'image/webp', qualite));
+    if (blob && blob.type === 'image/webp' && blob.size <= PARAM.clan_logo_ko * 1024) return blob;
+  }
+  throw new Error('Logo trop lourd ou conversion impossible.');
+}
+function editerFicheClan(c, tags) {
+  const champ = (k, titre, attrs = '', long = false) => '<label class="lab" for="cf-' + k + '">' + titre + '</label>'
+    + (long ? '<textarea id="cf-' + k + '">' + esc(k === 'liens' ? c.liens.join('\n') : c[k]) + '</textarea>'
+      : '<input type="text" id="cf-' + k + '" value="' + esc(c[k]) + '" ' + attrs + '>');
+  let h = '<div class="clan-detail">' + champ('nom', 'Nom du clan', 'required maxlength="60"')
+    + champ('tag', 'Tag sans espaces', 'required maxlength="24" pattern="\\S+"')
+    + '<p class="small mute">Tags pris · ' + (tags.map(t => esc(t.tag)).join(', ') || 'Aucun') + '</p><p id="cf-aide" role="status"></p>'
+    + '<label class="lab" for="cf-logo">Logo public · carré centré</label><input id="cf-logo" type="file" accept="image/*"' + (c.logo ? '' : ' required') + '>'
+    + champ('fondation', 'Fondation · année, mois ou date', 'maxlength="60"' + (c.cree_le ? ' placeholder="Sinon, date de validation DFMM"' : ' required'))
+    + '<h3>Modes de jeu</h3>';
+  for (const [k, titre] of Object.entries(MODES_CLAN)) {
+    h += '<label class="lab" for="cf-' + k + '">' + titre + '</label><select id="cf-' + k + '">'
+      + Object.entries(RANG_CLAN).map(([r, nom]) => '<option value="' + r + '"' + (r === String(c.modes[k]) ? ' selected' : '') + '>' + nom + '</option>').join('') + '</select>';
+  }
+  h += '<label class="lab"><input type="checkbox" id="cf-ouvert"' + (c.recrutement_ouvert ? ' checked' : '') + '> Recrutement ouvert</label><h3>Facultatif</h3>';
+  for (const [k, titre] of Object.entries(CHAMPS_CLAN)) h += champ(k, titre, '', ['description','reglement'].includes(k));
+  h += champ('liens', 'Réseaux sociaux · un lien HTTPS par ligne, sans Messenger', '', true) + '<div class="err" id="cf-erreur" role="alert"></div></div>';
+  modal('Modifier la fiche', h, [{ label: 'Retour', cls: 'ghost', onClick: () => voirFicheClan(c) },
+    { label: 'Enregistrer', onClick: el => enregistrerFicheClan(c, el) }]);
+  const tag = $('#cf-tag');
+  tag.oninput = () => {
+    const cle = cleTagClan(tag.value.trim());
+    const pris = tags.some(t => cle === cleTagClan(t.tag));
+    const proches = tags.filter(t => tagsProches(cle, cleTagClan(t.tag))).map(t => t.tag);
+    tag.setCustomValidity(pris ? 'Tag déjà pris.' : '');
+    $('#cf-aide').textContent = pris ? 'Tag déjà pris.' : proches.length ? 'Tags proches · ' + proches.join(', ') : '';
+  };
+  tag.oninput();
+}
+async function enregistrerFicheClan(c, el) {
+  for (const input of document.querySelectorAll('.clan-detail input')) if (!input.reportValidity()) return;
+  const lire = k => $('#cf-' + k).value.trim();
+  const f = { logo: c.logo, modes: {}, recrutement_ouvert: $('#cf-ouvert').checked, liens: lire('liens').split(/\s+/).filter(Boolean) };
+  for (const k of ['nom','tag','fondation',...Object.keys(CHAMPS_CLAN)]) f[k] = lire(k);
+  for (const k of Object.keys(MODES_CLAN)) f.modes[k] = lire(k);
+  const fichier = $('#cf-logo').files[0], err = $('#cf-erreur');
+  err.textContent = '';
+  try {
+    const stockage = SB.storage.from('clans');
+    if (fichier) {
+      const blob = await logoClan(fichier);
+      if (!el.isConnected) return;
+      f.logo = c.id + '/' + crypto.randomUUID() + '.webp';
+      const envoi = await stockage.upload(f.logo, blob, { contentType: 'image/webp' });
+      if (envoi.error) throw new Error('Envoi du logo impossible.');
+    }
+    const { error } = await SB.rpc('modifier_clan', { p_clan: c.id, p_fiche: f });
+    if (error) {
+      if (fichier) await stockage.remove([f.logo]);
+      throw new Error(erreurRpc(error));
+    }
+    if (fichier && c.logo) await stockage.remove([c.logo]);
+    if (el.isConnected) { chargerMonDossier(); toast('Fiche enregistrée.'); return true; }
+  } catch (e) {
+    err.textContent = e.name === 'InvalidStateError' ? 'Choisis une image lisible.' : e.message;
+    err.scrollIntoView({ block: 'nearest' });
+  }
 }
 
 ACTIONS.clan = el => {
@@ -2300,7 +2419,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
+const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_historique', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
 TAB.sauvegarde = {
   shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
     + '<div id="sv-derniere" role="status"></div>'
