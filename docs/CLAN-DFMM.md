@@ -3,7 +3,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**[Section G](#section-g) · G1 à G13 consignées.** Reprendre la succession en D13 et les conditions de médiation en G9. G13 attend la consultation des chefs. Prochaine série proposée — [H · Vie quotidienne](#section-h), question 76.
+**[Section G](#section-g) · G1 à G18 consignées, G19 écartée.** G20 reste ouverte sur les départs volontaires groupés. Reprendre la succession en D13 et les conditions de médiation en G9. G13 attend la consultation des chefs. Prochaine série proposée — [H · Vie quotidienne](#section-h), question 76.
 
 **[Section E](#section-e) clôturée.** E1 à E14 validées. Recueillir ultérieurement les suggestions des clans.
 
@@ -21,7 +21,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 | [D · Hiérarchie](#section-d) | 28 à 40 | D1 à D13 · Rôles et gouvernance en cours. Entraînements reportés (36). |
 | [E · Recrutement](#section-e) | 41 à 54 | E1 à E14 · Terminé |
 | [F · Effectifs et essais](#section-f) | 55 à 62 | Section clôturée. Fonctionnalité F8 reportée. |
-| [G · Départs, exclusions et transferts](#section-g) | 63 à 75 | G1 à G13 · Suivi en D13, G9 et G13. |
+| [G · Départs, exclusions et transferts](#section-g) | 63 à 75 | G1 à G18 · G19 écartée · G20 ouverte · Suivi en D13, G9 et G13. |
 
 **Message à copier dans une nouvelle session**
 
@@ -431,6 +431,22 @@ Les modifications du questionnaire s’appliquent aussi aux candidatures déjà 
 **75.** Existe-t-il un problème de débauchage abusif entre clans ?
 
 **G13.** Consulter les chefs de clan actuels pour identifier les éventuels problèmes de débauchage, leur fréquence, leurs effets et les solutions possibles. Aucune mesure spécifique au débauchage décidée avant cette consultation.
+
+### Questions complémentaires
+
+**G14 — Départ accidentel.** Un départ confirmé est définitif, même en cas d’erreur. Pour revenir, le joueur doit demander sa réintégration.
+
+**G15 — Retour et grades.** Un ancien membre revient comme simple membre. Les fondateurs conservent leur titre conformément à D3. Le chef ou la direction en fonction attribue les rôles. Les anciens grades ne sont pas rétablis automatiquement.
+
+**G16 — Ancienneté.** Conserver deux compteurs. L’ancienneté actuelle court depuis la dernière adhésion. L’ancienneté cumulée additionne toutes les périodes d’adhésion au même clan, hors interruptions.
+
+**G17 — Contributions.** Le clan conserve les contributions du membre après son départ, avec leur attribution.
+
+**G18 — Levée des sanctions.** Seule la direction en fonction du clan peut lever un bannissement interne, y compris lorsqu’une direction précédente l’a prononcé. Seule l’administration DFMM peut lever les sanctions communautaires qu’elle impose.
+
+**G19 — Exclusions simultanées.** Question écartée. Aucune règle spécifique adoptée. Si un incident survient, notamment une prise de contrôle suivie d’exclusions visant à saboter le clan, examiner les faits en profondeur avant de décider des mesures à prendre.
+
+**G20 — Départs volontaires groupés.** Question ouverte. Faut-il prévoir une alerte lorsque plusieurs membres quittent le clan de leur propre initiative en peu de temps ?
 
 <a id="section-h"></a>
 
