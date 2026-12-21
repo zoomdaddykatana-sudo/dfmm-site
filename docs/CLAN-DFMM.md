@@ -3,6 +3,8 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
+**Revue de cohérence du 21/12/2026.** Le carnet a été relu en entier et comparé au site. Les décisions de Katana sont reportées dans les sections concernées et résumées dans la [revue de cohérence](#revue-coherence). **Prochaine reprise — les questions restantes de la revue (R1 à R7), avant tout codage.** Les votes D7–D8 et la succession détaillée D13 ne sont plus prioritaires pour le lancement (voir R1).
+
 **[Section H](#section-h) clôturée.** **[Section I](#section-i) renseignée.** Question 100 reportée. **[Section J](#section-j) renseignée.** **[Section K](#section-k) clôturée.** **[Section L](#section-l) clôturée.** Revoir la question 130 lors de la conception du championnat et la question 132 avec les chefs de clan. **[Section M](#section-m) renseignée.** Questions 135 à 142 reportées.
 
 **[Section N](#section-n) renseignée.** Les sanctions ne sont pas prioritaires. 
@@ -67,7 +69,14 @@ DFMM réunit les joueurs de Delta Force Mobile à Madagascar. Le système du jeu
 
 Lors de la première lecture du [dépôt](https://github.com/zoomdaddykatana-sudo/dfmm-site), le [guide](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/rejoindre-dfmm.html) décrivait une validation manuelle avec capture du profil, UID, Messenger et vérification de l'e-mail selon le dossier. Le matricule est attribué après approbation. Deux comptes Delta Force maximum par matricule, un seul actif à la fois, sept jours entre changements. La LEAGUE UV est individuelle et saisonnière en Victory Unite.
 
-La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/supabase/migrations/0053_clans.sql) prévoit un chef unique et une seule adhésion ou demande en cours, des notifications et un motif obligatoire de départ ou de bannissement. L'ancien champ de clan à l'inscription ne vaut pas adhésion. Le [suivi du projet](../CLAUDE.md) indique que la migration 0053 a été exécutée. L’état de la production n’a pas été contrôlé directement. Le projet autorise désormais plusieurs chefs. La limite des candidatures reste à décider en E42.
+La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/supabase/migrations/0053_clans.sql) prévoit un chef unique et une seule adhésion ou demande en cours, des notifications et un motif obligatoire de départ ou de bannissement. L'ancien champ de clan à l'inscription ne vaut pas adhésion. Le [suivi du projet](../CLAUDE.md) indique que la migration 0053 a été exécutée. Le 21/12/2026, la production comptait 4 clans créés par Katana, chacun avec son chef, 1 affilié et 1 demande en attente. Le projet garde un seul chef par clan (question 30). Plusieurs candidatures simultanées sont permises (E2), contrairement à la migration 0053.
+
+### Vocabulaire (21/12/2026)
+
+- **Inscrit** — personne qui a un matricule DFMM validé. Toute autre personne est un **visiteur**.
+- **Affilié** — inscrit qui appartient à un clan. Remplace « membre du clan ».
+- **Direction** ou **dirigeants** — chef, vice-chefs (deux au maximum) et fondateurs encore affiliés.
+- **Gestion** — seuls le chef et les vice-chefs en fonction paramètrent et gèrent le clan. Le titre de fondateur ne donne aucun pouvoir.
 
 <a id="section-a"></a>
 
@@ -241,11 +250,11 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 **32.** Rôles communs ou personnalisables ? Communs à tous. Demandes supplémentaires à Katana en message privé. Nombre de capitaines illimité.
 
-**33.** Qui accepte ou refuse les candidatures ? Fondateurs encore membres, chef et vice-chefs. Le fonctionnement du vote reste à valider (D7 et D8). Voir D6 pour les réglages.
+**33.** Qui accepte ou refuse les candidatures ? Le chef et les vice-chefs en fonction (décision du 21/12/2026 : le fondateur n’a aucun pouvoir). Voir D6 pour les réglages.
 
 **34.** Qui invite des joueurs extérieurs ? Choix du clan, de certains dirigeants à tous les membres. Participation des recrues et effet de l’invitation à préciser (D12).
 
-**35.** Qui exclut ou bannit ? Le chef peut bannir directement un capitaine. Voir D10 pour les protections. Voir G12 pour la confidentialité des motifs et G6 pour les sanctions. La délégation du bannissement et les pouvoirs d’exclusion restent à préciser.
+**35.** Qui exclut ou bannit ? **Le chef seul peut bannir un affilié ordinaire** (21/12/2026). Le chef peut bannir directement un capitaine. Voir D10 pour les protections. Voir G12 pour la confidentialité des motifs et G6 pour les sanctions. La délégation du bannissement et les pouvoirs d’exclusion restent à préciser.
 
 **36.** Qui organise les matchs ? En interne, Katana envisage le chef et les vice-chefs. Entraînements reportés. Matchs amicaux et organisation des compétitions à préciser séparément de l’inscription.
 
@@ -260,10 +269,10 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 ### Décisions et points ouverts
 
 - **D1.** Le futur chef qui dépose la demande désigne les véritables fondateurs. Les huit confirmations de la section B ne confèrent aucun titre automatique. Un clan créé par trois personnes peut ainsi garder ses trois fondateurs.
-- **D2.** On parle de rôles. Pas de cumul de rôles actifs. Peut-on porter le titre de fondateur tout en exerçant un rôle actif ? À confirmer.
+- **D2.** On parle de rôles. Pas de cumul de rôles actifs. **Fondateur est un titre honorifique, sans aucun pouvoir, cumulable avec un rôle** : un fondateur peut être chef, vice-chef ou simple affilié (21/12/2026).
 - **D3.** Le titre reste acquis après avoir quitté la direction. Après le départ du clan, le fondateur figure dans l’historique, sans être compté dans l’effectif ni conserver de droits internes.
 - **D4.** Le chef en fonction nomme et rétrograde les vice-chefs et les capitaines.
-- **D5.** Seuls les fondateurs encore membres peuvent destituer le chef. Modalités collectives à préciser.
+- **D5.** ~~Seuls les fondateurs encore membres peuvent destituer le chef.~~ Caduc depuis le 21/12/2026 : le fondateur n’a aucun pouvoir. Katana nomme les chefs (question 11). Voir R1.
 - **D6.** Le chef peut modifier seul les paramètres de gouvernance et en déléguer l’accès aux vice-chefs en fonction.
 - **D7.** Katana envisage de rendre les votes nominatifs et le décompte visibles à tout le clan. Visibilité et moment de publication à confirmer.
 - **D8.** Seuils, égalités et participation restent ouverts. Voir les propositions ci-dessous.
@@ -464,7 +473,7 @@ Les modifications du questionnaire s’appliquent aussi aux candidatures déjà 
 
 ### Espace privé et communication
 
-**76 et 78 · H1, H3, H13 et H14 — Discussions Feo.** Chaque clan dispose d’un espace privé avec exactement trois discussions obligatoires. La création de discussions supplémentaires est exclue pour limiter le stockage.
+**76 et 78 · H1, H3, H13 et H14 — Discussions du clan.** Chaque clan dispose d’un espace privé avec exactement trois discussions obligatoires. La création de discussions supplémentaires est exclue pour limiter le stockage.
 
 | Discussion | Accès | Usage |
 |---|---|---|
@@ -498,7 +507,7 @@ Les modifications du questionnaire s’appliquent aussi aux candidatures déjà 
 
 **H23 — Permissions.** Dans sa discussion, un modérateur peut signaler un message aux dirigeants, avertir un membre, le mettre temporairement en sourdine, épingler et désépingler des messages. Il ne peut pas supprimer de message.
 
-**87 · H12, H21, H25 et H26 — Épinglage dans toutes les discussions Feo.** Les dirigeants et les modérateurs désignés peuvent épingler et désépingler dans les discussions de clan auxquelles ils ont accès selon leurs fonctions. Dans les discussions communautaires, ces droits reviennent aux administrateurs et aux modérateurs communautaires.
+**87 · H12, H21, H25 et H26 — Épinglage dans toutes les discussions.** Les dirigeants et les modérateurs désignés peuvent épingler et désépingler dans les discussions de clan auxquelles ils ont accès selon leurs fonctions. Dans les discussions communautaires, ces droits reviennent aux administrateurs et aux modérateurs communautaires.
 
 - Trois messages épinglés maximum par discussion. Chaque épinglage expire automatiquement après sept jours.
 - Pour épingler un quatrième message, la personne doit choisir lequel désépingler. Aucun remplacement automatique.
@@ -513,7 +522,7 @@ Les modifications du questionnaire s’appliquent aussi aux candidatures déjà 
 
 | Mode | Capacité du salon | Rencontres organisées par DFMM |
 |---|---|---|
-| Unité des victorieux (Guerre) | De 1v1 à 20v20 | À partir de 8v8 en ligue Free |
+| Unité des victorieux (Guerre) | De 1v1 à 20v20 | À partir de 8v8 (« ligue Free » était une mauvaise transcription : terme à confirmer, voir R7) |
 | Détonation | Jusqu’à 5v5 | Format envisagé de 5v5, le maximum actuel |
 
 Le seuil de 8v8 ne s’applique pas aux défis libres entre clans. L’hôte crée le salon dans le jeu et invite directement les joueurs ou partage le code du salon avec un mot de passe facultatif. La création est gratuite. Chaque participant doit disposer de la carte choisie.
@@ -524,7 +533,7 @@ Le seuil de 8v8 ne s’applique pas aux défis libres entre clans. L’hôte cr�
 - **Conditions.** Le défi précise le mode, le format, la date, l’heure et la carte. Les armes sont libres et il est inutile de renseigner les remplaçants. Prévoir en principe au moins deux manches, sans imposer ce minimum à ce stade.
 - **Enjeu facultatif.** Les clans peuvent proposer un enjeu dans le respect du règlement communautaire et du fair-play. La rivalité toxique et la diffamation sont exclues.
 - **Accord.** Les dirigeants peuvent discuter après l’envoi du défi, proposer une autre date ou modifier les conditions. Les deux chefs confirment les conditions finales.
-- **Défi ouvert.** Un clan peut publier sur sa propre fiche une annonce « Nous cherchons un adversaire ». Tous les clans peuvent postuler.
+- **Défi ouvert.** Un clan peut indiquer sur sa propre fiche qu’il est ouvert aux défis. **Tout inscrit peut cliquer sur « Relever le défi »** et contacter le clan, qu’il soit affilié ou non, chef ou non (21/12/2026). L’équipe qui relève le défi se compose librement, y compris de joueurs étrangers ou non inscrits. Le site sert seulement à faciliter le contact et à encourager les défis.
 
 ### Organisation des rencontres (97 à 100)
 
@@ -586,7 +595,7 @@ Les deux chefs ne sont pas tenus d’envoyer eux-mêmes les captures. Pour les m
 
 **112.** Les deux camps doivent-ils confirmer le résultat ?
 
-Oui. En amical, un chef déclare le résultat et le chef adverse le confirme pour permettre son enregistrement. En compétition officielle interclans, les deux clans confirment le résultat avant la validation définitive par l’administration.
+Oui. Résultats possibles : **victoire, défaite ou égalité** (égalité ajoutée le 21/12/2026). Chaque clan organise le nombre de manches et la façon de départager. En amical, un chef déclare le résultat et le chef adverse le confirme pour permettre son enregistrement. En compétition officielle interclans, les deux clans confirment le résultat avant la validation définitive par l’administration.
 
 **113.** Qui tranche si leurs déclarations divergent ?
 
@@ -594,7 +603,7 @@ Appliquer la procédure de règlement des litiges de la LEAGUE UV.
 
 **114.** Enregistrer seulement le résultat collectif ou aussi les performances individuelles ?
 
-Toujours enregistrer les performances individuelles. Pour le clan, conserver uniquement la victoire ou la défaite. Il reste à préciser comment enregistrer les performances des joueurs non inscrits en amical.
+Toujours enregistrer les performances individuelles. Pour le clan, conserver uniquement le résultat (victoire, défaite ou égalité). Il reste à préciser comment enregistrer les performances des joueurs non inscrits en amical.
 
 **115.** Afficher les amicaux dans l'historique visible des clans ?
 
@@ -610,11 +619,11 @@ En LEAGUE UV individuelle, chaque joueur choisit librement sa faction et son esc
 
 **117.** Afficher logo ou tag à côté des joueurs dans les classements ?
 
-Afficher le logo du clan à côté du pseudo du joueur. Conserver le pseudo tel quel, y compris le tag s’il y figure déjà. DFMM n’ajoute aucun tag.
+Afficher le logo du clan à côté du pseudo du joueur. Conserver le pseudo tel quel, y compris le tag s’il y figure déjà. DFMM n’ajoute aucun tag. Les classements sont publics : les visiteurs verront donc aussi ces logos, ce que Katana accepte (21/12/2026). C’est la seule exception à C7 et 157.
 
 **118.** Les performances individuelles alimentent-elles un classement des clans ?
 
-Oui. Les performances individuelles en LEAGUE UV alimentent un classement des clans.
+Oui sur le principe. **Mode de calcul à étudier plus en profondeur** (21/12/2026) : comment mesurer individuellement la LEAGUE UV et la rattacher aux clans. Ce classement est distinct du classement national clan contre clan (135).
 
 **119.** En cas de transfert en cours de saison, les performances passées restent-elles à l'ancien clan ?
 
@@ -622,15 +631,15 @@ Chaque performance compte pour le clan du joueur au moment du match. Si un joueu
 
 **120.** Fournir aux chefs un tableau de bord des performances individuelles de leurs membres ?
 
-Le chef, le vice-chef et les autres membres de la direction du clan ont accès à un tableau de bord des performances individuelles de leurs membres.
+**Le chef et les vice-chefs** ont accès à un tableau de bord des performances individuelles de leurs affiliés (validé le 21/12/2026). Exception voulue à « Statistiques des joueurs », réservées à Katana pour le reste de la communauté.
 
 **121.** Distinguer le meilleur joueur de chaque clan par saison ?
 
-Chaque saison, le classement interne de chaque clan distingue son meilleur joueur. Seuls les membres du clan peuvent consulter ce classement.
+Le meilleur joueur de chaque clan est **visible uniquement par les dirigeants du clan**, jamais publié pour le public ni pour les affiliés (21/12/2026). Dans les paramètres du clan, les dirigeants peuvent choisir d’afficher un classement interne à leurs affiliés. Cohérent avec la règle du 21/12/2026 « jamais qui est le meilleur » en public.
 
 **122.** Un match interclans peut-il aussi compter en LEAGUE UV ?
 
-Non. Seuls les matchs libres déclarés peuvent compter en LEAGUE UV. Les matchs interclans en sont exclus.
+Non. Seuls les matchs de la LEAGUE UV comptent (matchs du calendrier de Katana et matchs libres déclarés). Les matchs interclans en sont exclus.
 
 **123.** Quelles mesures prendre contre les arrangements entre membres d'un clan en ligue individuelle ?
 
@@ -658,7 +667,7 @@ Oui. Chaque équipe inscrite par un clan doit être composée exclusivement de m
 
 **128.** Les joueurs sans clan peuvent-ils participer à certains événements interclans ?
 
-Non. Les joueurs sans clan ne peuvent participer à aucun événement réservé aux clans, même comme invités ou renforts.
+Non. Les joueurs sans clan ne peuvent participer à aucun événement réservé aux clans, même comme invités ou renforts. Le défi ouvert n’est pas concerné (section I).
 
 **129.** Créer un championnat interclans indépendant de la LEAGUE UV ?
 
@@ -678,7 +687,7 @@ Non. Aucune ancienneté minimale dans le clan n’est exigée pour concourir.
 
 **133.** Les clans peuvent-ils organiser des événements ouverts à toute la communauté DFMM ?
 
-Pour le moment, seule l’administration DFMM organise les événements communautaires. Un clan peut toutefois publier un défi ouvert à toute la communauté. Les joueurs et les autres clans peuvent y répondre pour indiquer qu’ils souhaitent relever le défi.
+Pour le moment, seule l’administration DFMM organise les événements communautaires. Un clan peut toutefois publier un défi ouvert à toute la communauté. Tout inscrit, affilié ou non, peut le relever (section I).
 
 <a id="section-m"></a>
 
@@ -690,7 +699,7 @@ Chaque profil affiche obligatoirement les six informations suivantes, sans optio
 
 - L’effectif du clan
 - Le nombre de matchs joués
-- Le résultat de chaque match (victoire ou défaite)
+- Le résultat de chaque match (victoire, défaite ou égalité)
 - Le taux de victoire
 - Le nombre de tournois gagnés
 - L’ancienneté du clan
@@ -699,7 +708,7 @@ Seuls les matchs et tournois interclans organisés par la communauté DFMM compt
 
 **135.** Créer un classement national des clans malgaches ?
 
-**Décision reportée.** La mise en place du classement national est trop complexe pour le moment.
+**Décision reportée.** Le classement national ne compterait que les rencontres clan contre clan, entre affiliés exclusivement. Trop complexe pour le moment. Distinct du classement tiré de la LEAGUE UV (118).
 
 **Les questions 136 à 142 seront réexaminées ultérieurement.**
 
@@ -715,7 +724,7 @@ Seuls les matchs et tournois interclans organisés par la communauté DFMM compt
 
 **141.** Les clans pourraient-ils disposer de leur propre cagnotte ?
 
-**142.** Conserver définitivement le palmarès après dissolution ? Revoir B18 et C21.
+**142.** Conserver définitivement le palmarès après dissolution ? Revoir la question 18 et C21.
 
 <a id="section-n"></a>
 
@@ -729,7 +738,7 @@ La révision des sanctions est reportée. Les pistes 143 à 146 ne modifient auc
 
 **144.** Le joueur suspendu compte-t-il dans l'effectif ? Le joueur suspendu continuerait de compter dans l’effectif.
 
-**145.** Un chef suspendu perd-il temporairement ses permissions ? Le chef suspendu conserverait ses permissions de gestion.
+**145.** Un chef suspendu perd-il temporairement ses permissions ? **Résolu le 21/12/2026 (Katana a confié le choix à Claude)** : le chef suspendu garde son rôle, mais ne peut rien faire sur le site pendant la suspension, comme tout inscrit suspendu aujourd’hui. Les vice-chefs gèrent le clan en attendant. Sans vice-chef, Katana s’en charge. Le chef retrouve tous ses droits à la fin de la suspension.
 
 **146.** Peut-on sanctionner tout un clan pour le comportement de certains membres ? Aucune sanction collective pour le comportement de certains membres n’est envisagée à ce stade.
 
@@ -741,7 +750,7 @@ La révision des sanctions est reportée. Les pistes 143 à 146 ne modifient auc
 
 **149.** Un chef peut-il signaler un autre clan ? Un chef peut signaler un autre clan.
 
-**150.** Prévoir des réclamations liées aux matchs ? Les réclamations liées aux matchs sont prévues sur le modèle de la ligue UFL.
+**150.** Prévoir des réclamations liées aux matchs ? Les réclamations liées aux matchs sont prévues sur le modèle de la LEAGUE UV (« ligue UFL » était une mauvaise transcription ; lecture à confirmer, voir R7).
 
 **151.** L'administration doit-elle disposer d'un journal des actions importantes ? L’administration dispose d’un journal des actions importantes.
 
@@ -759,7 +768,7 @@ La révision des sanctions est reportée. Les pistes 143 à 146 ne modifient auc
 
 **156.** Proposer un annuaire national avec recherche et filtres ? Oui, avec recherche et filtres multicritères. L’annuaire est réservé aux inscrits connectés.
 
-**157.** Que montrer aux visiteurs non inscrits, sachant que les fiches sont réservées aux inscrits connectés en C27 ? Sur l’accueil, afficher uniquement deux compteurs publics pour la communauté, le nombre de joueurs inscrits et le nombre de clans reconnus par DFMM. Aucune fiche ni information sur un clan en particulier.
+**157.** Que montrer aux visiteurs non inscrits, sachant que les fiches sont réservées aux inscrits connectés en C27 ? Sur l’accueil, afficher uniquement deux compteurs publics pour la communauté, le nombre de joueurs inscrits et le nombre de clans reconnus par DFMM. Ils font partie des quatre totaux déjà prévus et encore masqués sur l’accueil : membres inscrits, matchs organisés, clans représentés, saisons disputées. Aucune fiche ni information sur un clan en particulier.
 
 **158.** Quelles informations réserver aux membres validés de DFMM ? DFMM distingue deux catégories. Un inscrit a une adhésion validée et un matricule DFMM. Toute personne sans matricule est un visiteur, y compris pendant l’examen de sa demande. La demande ne confère aucun droit supplémentaire. La consultation des profils et des fiches exige une connexion au compte inscrit.
 
@@ -787,3 +796,30 @@ La révision des sanctions est reportée. Les pistes 143 à 146 ne modifient auc
 **163.** Quels canaux utiliser — site, e-mail, notifications mobiles ? Utiliser le système habituel de notifications de DFMM.
 
 **164.** Que doit pouvoir faire immédiatement un chef qui ouvre le site sur son téléphone ? Prévoir quatre accès rapides pour traiter les candidatures, publier une annonce, gérer les défis et les événements, et consulter ou gérer l’effectif.
+
+<a id="revue-coherence"></a>
+
+## Revue de cohérence du 21/12/2026
+
+Relecture complète du carnet par Claude Code et comparaison avec le site. Réponses de Katana reportées ci-dessus : chef unique avec deux vice-chefs au maximum, fondateur sans pouvoir, vocabulaire « inscrit » et « affilié », bannissement d’un affilié ordinaire par le chef seul, logos visibles dans les classements publics, tableau des performances (chef et vice-chefs), meilleur joueur réservé aux dirigeants, égalité ajoutée, défi ouvert à tout inscrit, sanction du chef suspendu (145), corrections de K122 et de la référence de M142, mauvaises transcriptions retirées.
+
+### À trancher avant le codage
+
+- **R1 — Départ ou absence du chef.** Proposition : pour le lancement, le clan propose un successeur et Katana le nomme (question 11). Le chef ne peut pas quitter le clan sans avoir proposé un successeur. Votes D7–D8 et succession détaillée D13 reportés.
+- **R2 — Les 4 clans déjà créés.** Les garder tels quels comme clans existants (B8), ou leur demander une nouvelle demande avec confirmations ?
+- **R3 — Règlement interne.** Facultatif au lancement tant que C8 n’est pas défini ?
+- **R4 — Exclusion simple.** Le chef seul, comme le bannissement, ou aussi les vice-chefs ?
+- **R5 — Protection des fondateurs (D10).** Le chef ne peut pas bannir directement un fondateur. À garder maintenant que le titre est sans pouvoir ?
+- **R6 — Données personnelles.** Textes du chapitre 13 à valider avant la mise en ligne (motifs de départ, parcours consulté avec accord, discussions de clan, tableau des performances). Durée de conservation des discussions de clan et effet de l’effacement des données sur les messages d’un ancien affilié (H16–H17).
+- **R7 — Termes à confirmer.** « Ligue Free » (section I) et « ligue UFL » (150). Lecture proposée : LEAGUE UV.
+
+### Garde-fous techniques proposés (sans changer les règles)
+
+- Une seule candidature en cours par clan et une limite de candidatures par 24 h, malgré E2 et E14.
+- Expiration des candidatures sans réponse, comme les invitations (E8).
+- Un joueur inscrit dans l’annuaire « je cherche un clan » ne peut pas désactiver les invitations (E12 et E13).
+- Notifications à ajouter en 162 : candidature à compléter, demande de bannissement d’un vice-chef ou d’un fondateur (D10), invitation expirée.
+
+### Reporté à une version 2
+
+Votes D7–D8 et succession détaillée D13, questionnaire et critères automatiques (E10–E11, remplacés au lancement par un texte libre « conditions de recrutement »), deuxième compte associé (C2–C5), modérateurs, sourdine, épinglage et fil d’annonces (H15–H26), assiduité par captures (H10), bannière générée, historique des tags, classement tiré de la LEAGUE UV (118), championnat, classement national, palmarès et mercato, performances individuelles en amical (le résultat seul est gardé au lancement).
