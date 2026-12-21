@@ -3,7 +3,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**Revue de cohérence du 21/12/2026.** Le carnet a été relu en entier et comparé au site. Les décisions de Katana sont reportées dans les sections concernées et résumées dans la [revue de cohérence](#revue-coherence). **Prochaine reprise — les questions restantes de la revue (R1 à R7), avant tout codage.** Les votes D7–D8 et la succession détaillée D13 ne sont plus prioritaires pour le lancement (voir R1).
+**Revue de cohérence du 21/12/2026.** Le carnet a été relu en entier et comparé au site. Les décisions sont reportées dans les sections concernées et résumées dans la [revue de cohérence](#revue-coherence) ; R1 à R7 tranchées. **Prochaine reprise — plan de codage du lancement, puis textes du chapitre 13 à valider par Katana.** Les votes D7–D8 et la succession détaillée D13 sont reportés à la version 2.
 
 **[Section H](#section-h) clôturée.** **[Section I](#section-i) renseignée.** Question 100 reportée. **[Section J](#section-j) renseignée.** **[Section K](#section-k) clôturée.** **[Section L](#section-l) clôturée.** Revoir la question 130 lors de la conception du championnat et la question 132 avec les chefs de clan. **[Section M](#section-m) renseignée.** Questions 135 à 142 reportées.
 
@@ -277,7 +277,7 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 - **D7.** Katana envisage de rendre les votes nominatifs et le décompte visibles à tout le clan. Visibilité et moment de publication à confirmer.
 - **D8.** Seuils, égalités et participation restent ouverts. Voir les propositions ci-dessous.
 - **D9.** Chaque clan définit les missions de ses capitaines. Un joueur actif peut former les nouveaux, conseiller dans sa spécialité (ingénierie, soins…), animer le groupe ou relayer les informations du chef. Aucune de ces missions n’est obligatoire.
-- **D10.** Le chef ne peut pas bannir directement un fondateur ou un vice-chef. Il adresse une demande à l’administration DFMM, qui prévient la personne concernée. Le rôle de capitaine ne donne aucune protection contre le bannissement direct.
+- **D10.** Le chef ne peut pas bannir directement un vice-chef (protection des fondateurs retirée, R5). Il adresse une demande à l’administration DFMM, qui prévient la personne concernée. Le rôle de capitaine ne donne aucune protection contre le bannissement direct.
 - **D11.** Le demandeur est le premier chef après validation par Katana. Une nomination ultérieure ne crée pas de deuxième poste de chef.
 - **D12.** Il s’agit d’une invitation à rejoindre le clan. Reste à décider si l’acceptation du joueur suffit ou si un dirigeant doit aussi donner son accord.
 - **D13.** Reprendre la piste de Katana en question 39. Qui peut être choisi, tout membre ou seulement un vice-chef ? Qui vote ou nomme ? Comment départager deux vice-chefs pour l’intérim ? Distinguer remplacement temporaire et succession définitive.
@@ -522,7 +522,7 @@ Les modifications du questionnaire s’appliquent aussi aux candidatures déjà 
 
 | Mode | Capacité du salon | Rencontres organisées par DFMM |
 |---|---|---|
-| Unité des victorieux (Guerre) | De 1v1 à 20v20 | À partir de 8v8 (« ligue Free » était une mauvaise transcription : terme à confirmer, voir R7) |
+| Unité des victorieux (Guerre) | De 1v1 à 20v20 | À partir de 8v8 |
 | Détonation | Jusqu’à 5v5 | Format envisagé de 5v5, le maximum actuel |
 
 Le seuil de 8v8 ne s’applique pas aux défis libres entre clans. L’hôte crée le salon dans le jeu et invite directement les joueurs ou partage le code du salon avec un mot de passe facultatif. La création est gratuite. Chaque participant doit disposer de la carte choisie.
@@ -750,7 +750,7 @@ La révision des sanctions est reportée. Les pistes 143 à 146 ne modifient auc
 
 **149.** Un chef peut-il signaler un autre clan ? Un chef peut signaler un autre clan.
 
-**150.** Prévoir des réclamations liées aux matchs ? Les réclamations liées aux matchs sont prévues sur le modèle de la LEAGUE UV (« ligue UFL » était une mauvaise transcription ; lecture à confirmer, voir R7).
+**150.** Prévoir des réclamations liées aux matchs ? Les réclamations liées aux matchs sont prévues sur le modèle de la LEAGUE UV (« ligue UFL » était une mauvaise transcription, voir R7).
 
 **151.** L'administration doit-elle disposer d'un journal des actions importantes ? L’administration dispose d’un journal des actions importantes.
 
@@ -803,15 +803,19 @@ La révision des sanctions est reportée. Les pistes 143 à 146 ne modifient auc
 
 Relecture complète du carnet par Claude Code et comparaison avec le site. Réponses de Katana reportées ci-dessus : chef unique avec deux vice-chefs au maximum, fondateur sans pouvoir, vocabulaire « inscrit » et « affilié », bannissement d’un affilié ordinaire par le chef seul, logos visibles dans les classements publics, tableau des performances (chef et vice-chefs), meilleur joueur réservé aux dirigeants, égalité ajoutée, défi ouvert à tout inscrit, sanction du chef suspendu (145), corrections de K122 et de la référence de M142, mauvaises transcriptions retirées.
 
-### À trancher avant le codage
+### Décisions R1 à R7 (21/12/2026)
 
-- **R1 — Départ ou absence du chef.** Proposition : pour le lancement, le clan propose un successeur et Katana le nomme (question 11). Le chef ne peut pas quitter le clan sans avoir proposé un successeur. Votes D7–D8 et succession détaillée D13 reportés.
-- **R2 — Les 4 clans déjà créés.** Les garder tels quels comme clans existants (B8), ou leur demander une nouvelle demande avec confirmations ?
-- **R3 — Règlement interne.** Facultatif au lancement tant que C8 n’est pas défini ?
-- **R4 — Exclusion simple.** Le chef seul, comme le bannissement, ou aussi les vice-chefs ?
-- **R5 — Protection des fondateurs (D10).** Le chef ne peut pas bannir directement un fondateur. À garder maintenant que le titre est sans pouvoir ?
-- **R6 — Données personnelles.** Textes du chapitre 13 à valider avant la mise en ligne (motifs de départ, parcours consulté avec accord, discussions de clan, tableau des performances). Durée de conservation des discussions de clan et effet de l’effacement des données sur les messages d’un ancien affilié (H16–H17).
-- **R7 — Termes à confirmer.** « Ligue Free » (section I) et « ligue UFL » (150). Lecture proposée : LEAGUE UV.
+Katana a confié ces choix à Claude Code (« je te fais confiance »), en s’appuyant sur les principes de la communauté : un seul responsable clair par clan, Katana garde la nomination des chefs, le site facilite sans multiplier les règles, données personnelles réduites au nécessaire. Katana peut revenir sur chacune.
+
+- **R1 — Départ ou absence du chef.** Le chef ne peut pas quitter son clan sans avoir proposé un successeur parmi les affiliés. Katana nomme le nouveau chef (question 11). Si le chef disparaît ou devient inactif, les vice-chefs gèrent le clan en attendant, puis le clan propose un successeur à Katana. Sans vice-chef, Katana s’en charge. Votes D7–D8 et succession détaillée D13 reportés à la version 2.
+- **R2 — Les 4 clans déjà créés.** Ils sont gardés comme clans existants (même esprit que B8 et B7), sans nouvelle demande. Leur chef complète la fiche obligatoire (tag, logo, date de fondation) ; en attendant, la fiche affiche « Fiche à compléter ».
+- **R3 — Règlement interne.** Facultatif au lancement, en texte libre. Il redeviendra obligatoire quand C8 aura défini ses rubriques.
+- **R4 — Exclusion simple.** Le chef seul, comme le bannissement. Les vice-chefs ne l’obtiennent que pendant l’absence ou la suspension du chef (R1 et 145).
+- **R5 — Protection des fondateurs.** Retirée : le titre est sans pouvoir et ne protège pas non plus. La protection de D10 reste pour les vice-chefs.
+- **R6 — Données personnelles.** Discussions de clan gardées comme les discussions permanentes actuelles : jusqu’à suppression par l’auteur ; à l’effacement d’un compte, ses messages restent sans nom (H16–H17 inchangés sinon). Les textes du chapitre 13 seront préparés par Claude Code et **validés mot pour mot par Katana avant la mise en ligne** (cette validation ne se délègue pas).
+- **R7 — Termes.** « Ligue UFL » = LEAGUE UV (150). « Ligue Free » retiré : les rencontres organisées par DFMM en mode Guerre commencent à 8v8.
+
+**Prochaine étape** — Découper le lancement en sessions de codage (fiche du clan et rôles, création avec confirmations, candidatures et invitations, départs et exclusions, discussions, défis), puis faire valider les textes du chapitre 13.
 
 ### Garde-fous techniques proposés (sans changer les règles)
 
