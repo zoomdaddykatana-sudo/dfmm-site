@@ -1,0 +1,475 @@
+# Clan DFMM — Carnet de conception
+Delta Force Mobile Madagascar · DFMM Community · Katana
+
+**Reprise** — « Continue la section F du projet Clan DFMM. Lis `docs/CLAN-DFMM.md` sur la branche `main` du dépôt GitHub `zoomdaddykatana-sudo/dfmm-site`. »
+
+Une section par session. Ouvrir la section demandée, afficher toutes ses questions numérotées et les réponses acquises, puis approfondir seulement les points ouverts. Accepter les réponses en plusieurs messages. Actualiser ce carnet avec les décisions, corrections et questions restantes. Attendre le choix de Katana avant de changer de section. Ne pas coder sans demande explicite.
+
+**Avancement** — A à D abordées, à approfondir. E est la première section non traitée. F à O restent ouvertes. Les questions sont reformulées avec leur numérotation initiale. Les pistes et exemples ne valent pas décision.
+
+## Sommaire
+- [A · Place des clans dans DFMM](#section-a) · 1–10
+- [B · Création et reconnaissance officielle](#section-b) · 11–20
+- [C · Identité et présentation](#section-c) · 21–27
+- [D · Hiérarchie et gouvernance](#section-d) · 28–40
+- [E · Recrutement et invitations](#section-e) · 41–54
+- [F · Effectifs et périodes d'essai](#section-f) · 55–62
+- [G · Départs, exclusions et transferts](#section-g) · 63–75
+- [H · Vie quotidienne](#section-h) · 76–87
+- [I · Confrontations entre clans](#section-i) · 88–102
+- [J · Compositions et résultats](#section-j) · 103–115
+- [K · Relations avec la LEAGUE UV](#section-k) · 116–123
+- [L · Tournois et événements officiels](#section-l) · 124–133
+- [M · Statistiques, prestige et récompenses](#section-m) · 134–142
+- [N · Discipline et administration](#section-n) · 143–154
+- [O · Expérience utilisateur](#section-o) · 155–164
+
+## Repères
+DFMM réunit les joueurs de Delta Force Mobile à Madagascar. Le système du jeu regroupe des joueurs autour de tâches quotidiennes et de récompenses. DFMM veut faciliter les rendez-vous, le recrutement et les affrontements communautaires. Une équipe ponctuelle de tournoi, un clan durable et la sélection nationale sont trois structures distinctes.
+
+Lors de la première lecture du [dépôt](https://github.com/zoomdaddykatana-sudo/dfmm-site), le [guide](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/rejoindre-dfmm.html) décrivait une validation manuelle avec capture du profil, UID, Messenger et vérification de l'e-mail selon le dossier. Le matricule est attribué après approbation. Deux comptes Delta Force maximum par matricule, un seul actif à la fois, sept jours entre changements. La LEAGUE UV est individuelle et saisonnière en Victory Unite.
+
+La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/supabase/migrations/0053_clans.sql) prévoit un chef unique et une seule adhésion ou demande en cours, des notifications et un motif obligatoire de départ ou de bannissement. L'ancien champ de clan à l'inscription ne vaut pas adhésion. Le [suivi du projet](../CLAUDE.md) indique que la migration 0053 a été exécutée. L’état de la production n’a pas été contrôlé directement. Le projet autorise désormais plusieurs chefs. La limite des candidatures reste à décider en E42.
+
+<a id="section-a"></a>
+
+## A — Place des clans dans DFMM
+
+**1.** Les clans existaient-ils indépendamment du site et de la communauté structurée ? **Oui**, certains depuis des années, d'autres sont récents.
+
+**2.** Combien de clans actifs connais-tu à Madagascar ? **Environ cinq à sept.**
+
+**3.** Combien de membres ont-ils généralement ? **Sept à huit** pour les petits, **plus de quinze** pour les grands. La plupart jouent surtout en Opérations. Certains ne jouent jamais en Guerre en tant que clan.
+
+**4.** Ont-ils une organisation, un règlement, un logo et un groupe Messenger ? Certains ont leur propre organisation et règlement. Tous ont leur groupe Messenger. Logos existants à préciser.
+
+**5.** Comment reconnaît-on un membre ? Le préfixe du pseudo est aujourd'hui le seul indice cité. Des membres n'en portent pas.
+
+**6.** Les joueurs utilisent-ils habituellement un tag dans le jeu ? Oui, sans généralisation ni obligation DFMM.
+
+**7.** Y a-t-il des rivalités historiques ? Oui, assez mineures pour les écarter.
+
+**8.** Y a-t-il déjà des confrontations organisées hors du site ? Aucune confrontation interclans organisée à Madagascar selon Katana.
+
+**9.** Quels problèmes de gestion observes-tu ? Difficulté à mobiliser les joueurs. Katana ne fait partie d'aucun clan et ignore les causes. Ne pas lui redemander pourquoi.
+
+**10.** Quelle place donner aux clans face à la LEAGUE UV ? Katana souhaite que les clans compétitifs contribuent à l'équipe nationale lors des compétitions et événements.
+
+**A1 — À approfondir.** Sélectionner les meilleurs joueurs de plusieurs clans, envoyer des clans entiers ou combiner les deux selon les compétitions ?
+
+<a id="section-b"></a>
+
+## B — Création et reconnaissance officielle
+
+**11.** Katana conserve-t-il la création et la nomination des chefs ? Oui pour le moment. Voir D39 pour les transmissions ultérieures.
+
+**12.** Un membre actif peut-il demander une création sur le site ? Oui, avec les informations du clan et les matricules ou pseudos des fondateurs. Identifiant à choisir. Piste proposée, rechercher par l'un ou l'autre puis sélectionner le bon profil.
+
+**13.** Quel minimum de fondateurs ? Huit joueurs inscrits sur DFMM, sans obligation de jouer régulièrement.
+
+**14.** Chacun doit-il confirmer ? Oui, notification personnelle et bouton de confirmation pour empêcher les ajouts sans consentement. Piste à valider, afficher les réponses et l'avancement au demandeur avant examen par Katana.
+
+**15.** Quelle ancienneté exiger du chef ? Aucune pour le moment.
+
+**16.** Le clan doit-il exister dans le système intégré au jeu ? Non.
+
+**17.** Peut-il exister exclusivement sur le site ? Katana attend un vrai regroupement de joueurs. Les critères restent à préciser ultérieurement.
+
+**18.** Distinguer plusieurs statuts de reconnaissance ? Oui. Pistes à arbitrer — constitution, attente de validation, essai, reconnaissance, inactivité, suspension, dissolution et archivage. Katana envisage un tableau administratif de participation communautaire, une possible dissolution pour inactivité et la conservation de l'historique. Règles à définir plus tard.
+
+**19.** Une organisation peut-elle avoir plusieurs clans, par exemple une académie ? Un seul pour le moment.
+
+**20.** L'administration peut-elle refuser un clan et pourquoi ? Oui, au cas par cas. Note de refus motivée obligatoire et communiquée au demandeur.
+
+### À approfondir
+- B1. Le demandeur et le futur chef comptent-ils dans les huit ?
+- B2. Le demandeur doit-il être le futur chef ?
+- B3. Huit confirmations sur quinze déclarations suffisent-elles ? Que deviennent les autres ?
+- B4. Peut-on remplacer un fondateur qui refuse sans reprendre tout le dossier ?
+- B5. Un membre d'un autre clan peut-il confirmer une fondation ?
+- B6. Le dossier expire-t-il faute de confirmations ? Après combien de temps ?
+- B7. Un clan reconnu qui passe sous huit membres garde-t-il son statut ?
+- B8. Prévoir une dérogation pour les clans existants de sept joueurs ?
+- B9. Faut-il huit matricules validés ou une inscription en attente suffit-elle ?
+
+<a id="section-c"></a>
+
+## C — Identité et présentation
+
+**21.** Quelles informations doivent figurer sur la fiche du clan ?
+
+| Champ | Réponse de Katana |
+|---|---|
+| Nom officiel, tag ou abréviation, logo | Tous obligatoires |
+| Bannière | Personnalisable sur le site avec photos proposées et textes saisis. Génération envisagée. Logo intégré, styles et aperçu restent des pistes |
+| Devise, description, province ou zone d'origine | Facultatives |
+| Fondation réelle | Date affichée obligatoire. Saisie libre en année, mois et année ou date complète. À défaut utiliser la validation DFMM. Ne pas inventer les précisions manquantes |
+| Règlement interne | Dépôt obligatoire. Partie consultable avant candidature, partie réservée aux membres envisagée. Accès de l'organisation à préciser |
+| Groupe Messenger | Aucun lien sur le site |
+| Réseaux sociaux | Liens facultatifs, notamment page Facebook |
+| Modes | Classement par préférence entre Guerre, Extraction et Détonation |
+| Langues et horaires habituels | Supprimés de la fiche. Le malgache est attendu |
+| Conditions de recrutement | Décision reportée après consultation des chefs |
+| Palmarès | Reporté. Seuls les succès communautaires archivés et prouvés sont envisagés pour l'instant. Résultats externes ou antérieurs à étudier |
+
+**22.** Le tag doit-il être unique ? Oui. Refuser aussi les imitations, par exemple les trois mêmes lettres avec d'autres symboles ou une seule lettre différente. À la création et au changement de nom ou tag, montrer les tags existants, exclure les tags pris des disponibilités et estimer les ressemblances avec les clans existants. Katana juge manuellement les ressemblances. Point de vigilance pour la discussion, [l’historique](HISTORIQUE.md) signale que « ¬ » est un tag valide à conserver tel quel.
+
+**23.** Le joueur doit-il porter le tag dans son pseudo ? Non.
+
+**24.** Les deux comptes doivent-ils le porter ? Non. Un seul clan par matricule. Si un compte est associé, l'autre peut rejoindre automatiquement le même clan ou rester neutre. Impossible de représenter un autre clan. Distinguer compte actif et association au clan.
+
+**25.** Le chef modifie-t-il librement nom, tag et logo ? Oui pour le nom et le logo. Procédure du tag à préciser.
+
+**26.** Faut-il une validation de Katana ? Pas de validation préalable générale. Notifier Katana de chaque modification. Voir le contrôle des ressemblances en 22.
+
+**27.** Une vraie page de profil accessible sans connexion ? Oui à la fiche dédiée, accès réservé aux inscrits connectés. La partie publique du règlement est destinée aux personnes ayant accès à la fiche.
+
+### À approfondir
+- C1. Un compte neutre peut-il représenter le clan en compétition ?
+- C2. Qui décide d'associer le deuxième compte ?
+- C3. Que se passe-t-il si le compte neutre devient actif ?
+- C4. Faut-il l'accord du chef pour associer un compte supplémentaire ?
+- C5. Les deux comptes peuvent-ils rester neutres si le joueur appartient à un clan ?
+- C6. Qui peut changer le tag et quand Katana tranche-t-il une ressemblance ? Garder un historique des modifications ?
+- C7. Un inscrit connecté en attente de validation voit-il les profils ?
+- C8. Quelles parties du règlement sont obligatoires, visibles aux candidats, aux membres ou à l'administration ? Faut-il une partie réservée à l'organisation ?
+- C9. Peut-on exclure du classement un mode jamais pratiqué ?
+
+<a id="section-d"></a>
+
+## D — Hiérarchie et gouvernance
+
+**28.** Quels grades retenir ? Fondateur, chef, vice-chef, capitaine, membre et recrue en période d'essai. Aucun plafond par grade.
+
+**29.** Fondateur et chef peuvent-ils être différents ? Oui, plusieurs fondateurs possibles.
+
+**30.** Plusieurs chefs simultanés ? Oui.
+
+**31.** Combien de vice-chefs ? Au choix du clan, sans limite.
+
+**32.** Grades communs ou personnalisables ? Communs à tous. Demandes supplémentaires à Katana en message privé.
+
+**33.** Qui accepte ou refuse les candidatures ? Fondateurs, chefs et vice-chefs uniquement. Katana propose un vote oui/non nominatif avec décompte, discussion et choix du fonctionnement par clan. Paramètres accessibles aux fondateurs et chefs. Pistes non tranchées — décision individuelle, vote consultatif, majorité simple ou qualifiée, unanimité.
+
+**34.** Qui invite des joueurs extérieurs ? À configurer par clan, de certains dirigeants à tous les membres. Inclusion des recrues à préciser.
+
+**35.** Qui exclut ou bannit ? Base proposée par Katana, seul le chef en fonction bannit avec motif visible au reste du clan. Possibilité de configurer cette permission à revoir. Exclusion simple à préciser.
+
+**36.** Qui organise un match au nom du clan ? **Sans réponse**, distinguer entraînement, amical et compétition.
+
+**37.** Qui inscrit le clan à une compétition ? Seuls les chefs pour les compétitions DFMM organisées sur le site. Les compétitions extérieures sont hors périmètre.
+
+**38.** Qui modifie les informations du clan ? Seuls les chefs. Les fondateurs ont aussi accès aux paramètres de gouvernance.
+
+**39.** Le chef peut-il transmettre son poste sans passer par Katana ? Oui en principe. Katana envisage un vote activable ou désactivable dans les paramètres.
+
+**40.** Si le chef disparaît, devient inactif ou est sanctionné ? Le vice-chef assure le relais et les responsables contactent Katana pour régulariser les grades. Cas de plusieurs dirigeants et sanctions à préciser.
+
+### À approfondir
+- D1. Les huit membres constitutifs reçoivent-ils tous le grade de fondateur ?
+- D2. Peut-on cumuler les grades de fondateur, chef ou capitaine ?
+- D3. Le titre de fondateur reste-t-il après le départ de la direction ?
+- D4. Qui nomme et rétrograde les vice-chefs et capitaines ?
+- D5. Un chef peut-il retirer son grade à un autre chef ?
+- D6. Un dirigeant peut-il modifier seul les paramètres en cas de désaccord ?
+- D7. Qui voit les votes nominatifs et leur décompte, tous les membres ou les dirigeants ?
+- D8. Qui tranche en cas d'égalité ? Quel seuil retenir et faut-il un nombre minimum de votants ?
+- D9. Le capitaine dirige-t-il les matchs, les entraînements ou la sélection des joueurs ?
+- D10. Un chef peut-il bannir un fondateur, un autre chef ou un vice-chef ?
+- D11. Katana nomme-t-il seulement les premiers chefs ? Qui gère les nominations suivantes ?
+- D12. Une invitation par un simple membre vaut-elle admission ou faut-il l'accord des dirigeants ?
+- D13. Qui assure l'intérim si plusieurs chefs ou vice-chefs restent disponibles ? Une succession automatique est-elle souhaitée ?
+
+<a id="section-e"></a>
+
+## E — Recrutement et invitations
+
+**41.** Quels modes proposer — adhésion immédiate, candidature, invitation uniquement ou recrutement fermé ?
+
+**42.** Un joueur sans clan peut-il envoyer plusieurs candidatures simultanées malgré la limite actuelle ?
+
+**43.** Peut-il recevoir plusieurs invitations à la fois ?
+
+**44.** Peut-il recevoir une invitation avec une candidature en attente ailleurs ?
+
+**45.** Peut-on inviter un membre d'un autre clan ?
+
+**46.** Son chef actuel doit-il en être informé ?
+
+**47.** L'acceptation d'une invitation ou l'adhésion annule-t-elle les autres invitations et candidatures ?
+
+**48.** Après quel délai les invitations expirent-elles ?
+
+**49.** Peut-on joindre un message personnalisé à une invitation ?
+
+**50.** Prévoir une lettre de motivation ou un questionnaire défini par le clan ?
+
+**51.** Quels critères le chef peut-il imposer — matchs validés et classement LEAGUE UV, ancienneté, disponibilités, mode, province, absence de sanction ?
+
+**52.** Créer un annuaire des joueurs qui se déclarent à la recherche d'un clan ?
+
+**53.** Peut-on désactiver les invitations ?
+
+**54.** Quel délai après un refus avant de renouveler une candidature ou une invitation ?
+
+<a id="section-f"></a>
+
+## F — Effectifs et périodes d'essai
+
+**55.** Un clan doit-il avoir une capacité maximale ?
+
+**56.** Qui fixe cette capacité, DFMM ou le chef ?
+
+**57.** Distinguer les membres compétitifs et occasionnels ?
+
+**58.** Accepter les joueurs intéressés uniquement par Extraction ?
+
+**59.** Peut-on prévoir une période d'essai avant l'adhésion définitive ?
+
+**60.** Une recrue à l'essai peut-elle participer aux compétitions officielles ?
+
+**61.** Est-elle déjà considérée comme membre du clan pendant l'essai ?
+
+**62.** Le chef peut-il répartir les membres en équipes internes selon les modes de jeu ?
+
+**Repère D28.** Le grade de recrue est retenu. L'absence de plafond par grade laisse ouverte la question de la taille totale.
+
+<a id="section-g"></a>
+
+## G — Départs, exclusions et transferts
+
+**63.** Conserver le motif obligatoire pour quitter un clan ?
+
+**64.** Le départ prend-il effet immédiatement ?
+
+**65.** Quel délai avant de rejoindre un autre clan — aucun, 24 h, 72 h, sept jours ou autre ?
+
+**66.** Limiter les changements par mois ou par saison ?
+
+**67.** Peut-on partir pendant une compétition ?
+
+**68.** Distinguer exclusion simple et bannissement ?
+
+**69.** Un joueur exclu peut-il immédiatement repostuler ?
+
+**70.** Un bannissement peut-il être temporaire ?
+
+**71.** Peut-on contester un bannissement auprès de Katana ?
+
+**72.** Garder un historique des clans avec dates d'entrée et de sortie ?
+
+**73.** Les autres chefs peuvent-ils le consulter avant de recruter ?
+
+**74.** Qui voit les motifs de départ et d'exclusion ? Tenir compte du motif de bannissement visible au clan en D35.
+
+**75.** Existe-t-il un problème de débauchage abusif entre clans ?
+
+<a id="section-h"></a>
+
+## H — Vie quotidienne
+
+**76.** Créer un espace privé réservé aux membres du clan ?
+
+**77.** Prévoir un fil d'annonces du chef ?
+
+**78.** Ajouter une discussion collective comme celles de DFMM ?
+
+**79.** Permettre les messages individuels sur le site ?
+
+**80.** Messenger reste-t-il le canal principal malgré l'absence de lien sur la fiche ?
+
+**81.** Les membres peuvent-ils publier leurs disponibilités ?
+
+**82.** Un membre ordinaire peut-il proposer un rendez-vous ?
+
+**83.** Intégrer un agenda privé du clan à l'agenda général DFMM ?
+
+**84.** Proposer les réponses « Présent », « Absent » et « Incertain » ?
+
+**85.** Le chef peut-il suivre l'assiduité ?
+
+**86.** Prévoir un bouton « Disponible pour jouer maintenant » ?
+
+**87.** Les chefs peuvent-ils épingler consignes, stratégies et compositions ?
+
+<a id="section-i"></a>
+
+## I — Confrontations entre clans
+
+**88.** Quels modes conviennent aux confrontations interclans ?
+
+**89.** Quels formats utilisez-vous ou envisagez-vous — 4, 5, 8, 16, 24 joueurs par camp ou autre ?
+
+**90.** Comment créez-vous les salles privées dans Delta Force Mobile ?
+
+**91.** Quels coûts ou restrictions s'appliquent ?
+
+**92.** Un chef peut-il lancer un défi depuis la fiche adverse ?
+
+**93.** Que contient le défi — mode, format, date, heure, carte, manches, règlement, restrictions d'armes, remplaçants, enjeu ?
+
+**94.** L'adversaire peut-il proposer une autre date ou modifier les conditions ?
+
+**95.** Les deux chefs doivent-ils confirmer les conditions finales ?
+
+**96.** Peut-on publier un défi ouvert à tous les clans ?
+
+**97.** Distinguer entraînements, amicaux et matchs officiels ?
+
+**98.** L'administration DFMM doit-elle superviser chaque match officiel ?
+
+**99.** Qui crée la salle et communique identifiant et mot de passe ?
+
+**100.** Comment traiter retards, absences et forfaits ?
+
+**101.** Autoriser les spectateurs ?
+
+**102.** Permettre diffusion en direct et commentaires ?
+
+<a id="section-j"></a>
+
+## J — Compositions et résultats
+
+**103.** Le chef sélectionne-t-il lui-même les représentants du clan ?
+
+**104.** Chaque joueur doit-il confirmer sa présence ?
+
+**105.** Peut-on désigner titulaires et remplaçants ?
+
+**106.** Quand verrouiller la composition avant le match ?
+
+**107.** Peut-on emprunter exceptionnellement un joueur extérieur ?
+
+**108.** Faut-il jouer uniquement avec le compte actif sur DFMM ?
+
+**109.** Que se passe-t-il si le compte actif change après l'inscription au match ?
+
+**110.** Quelles preuves de résultat le jeu fournit-il pour chaque mode ?
+
+**111.** Les deux chefs doivent-ils envoyer des captures ?
+
+**112.** Les deux camps doivent-ils confirmer le résultat ?
+
+**113.** Qui tranche si leurs déclarations divergent ?
+
+**114.** Enregistrer seulement le résultat collectif ou aussi les performances individuelles ?
+
+**115.** Afficher les amicaux dans l'historique visible des clans ?
+
+<a id="section-k"></a>
+
+## K — Relations avec la LEAGUE UV
+
+**116.** Deux membres d'un clan peuvent-ils être adversaires sans restriction en ligue individuelle ?
+
+**117.** Afficher logo ou tag à côté des joueurs dans les classements ?
+
+**118.** Les performances individuelles alimentent-elles un classement des clans ?
+
+**119.** En cas de transfert en cours de saison, les performances passées restent-elles à l'ancien clan ?
+
+**120.** Fournir aux chefs un tableau de bord des performances individuelles de leurs membres ?
+
+**121.** Distinguer le meilleur joueur de chaque clan par saison ?
+
+**122.** Un match interclans peut-il aussi compter en LEAGUE UV ?
+
+**123.** Quelles mesures prendre contre les arrangements entre membres d'un clan en ligue individuelle ?
+
+<a id="section-l"></a>
+
+## L — Tournois et événements officiels
+
+**124.** Les tournois Détonation doivent-ils continuer d'accepter les équipes mixtes de plusieurs clans ?
+
+**125.** Créer des tournois réservés aux clans reconnus ?
+
+**126.** Un clan peut-il inscrire plusieurs équipes au même tournoi ?
+
+**127.** Reprendre automatiquement nom, logo et membres du clan pour l'équipe ?
+
+**128.** Les joueurs sans clan peuvent-ils participer à certains événements interclans ?
+
+**129.** Créer un championnat interclans indépendant de la LEAGUE UV ?
+
+**130.** Prévoir ses propres saisons, divisions, poules et phases éliminatoires ?
+
+**131.** Exiger une ancienneté minimale dans le clan pour concourir ?
+
+**132.** Prévoir des périodes officielles de transfert entre saisons ?
+
+**133.** Les clans peuvent-ils organiser des événements ouverts à toute la communauté DFMM ?
+
+<a id="section-m"></a>
+
+## M — Statistiques, prestige et récompenses
+
+**134.** Quelles statistiques afficher — effectif, matchs, victoires, défaites, taux et séries de victoires, tournois gagnés, ancienneté, membres actifs, meilleur classement ?
+
+**135.** Créer un classement national des clans malgaches ?
+
+**136.** Le fonder sur les confrontations, les performances individuelles ou les deux ?
+
+**137.** Comment éviter un avantage systématique aux grands effectifs ?
+
+**138.** Afficher badges, trophées et distinctions sur les profils ?
+
+**139.** Prévoir une progression par niveaux de clan ?
+
+**140.** Quelles récompenses — prestige, objets en jeu, lots physiques, argent ou autres ?
+
+**141.** Les clans pourraient-ils disposer de leur propre cagnotte ?
+
+**142.** Conserver définitivement le palmarès après dissolution ? Revoir B18 et C21.
+
+<a id="section-n"></a>
+
+## N — Discipline et administration
+
+**143.** Une suspension DFMM bloque-t-elle toute activité de clan ?
+
+**144.** Le joueur suspendu compte-t-il dans l'effectif ?
+
+**145.** Un chef suspendu perd-il temporairement ses permissions ?
+
+**146.** Peut-on sanctionner tout un clan pour le comportement de certains membres ?
+
+**147.** Quand Katana peut-il intervenir dans les affaires internes ?
+
+**148.** Un joueur peut-il signaler son chef ?
+
+**149.** Un chef peut-il signaler un autre clan ?
+
+**150.** Prévoir des réclamations liées aux matchs ?
+
+**151.** L'administration doit-elle disposer d'un journal des actions importantes ?
+
+**152.** Quel sort réserver à un clan vide ?
+
+**153.** Comment définir l'inactivité et au bout de combien de temps ?
+
+**154.** Un clan dissous peut-il être restauré ?
+
+<a id="section-o"></a>
+
+## O — Expérience utilisateur
+
+**155.** Garder les clans dans « Mon compte » ou créer une rubrique principale ?
+
+**156.** Proposer un annuaire national avec recherche et filtres ?
+
+**157.** Que montrer aux visiteurs non inscrits, sachant que les fiches sont réservées aux inscrits connectés en C27 ?
+
+**158.** Quelles informations réserver aux membres validés de DFMM ?
+
+**159.** Quelles informations limiter aux membres du même clan ?
+
+**160.** Afficher clan actuel et logo sur les profils individuels ?
+
+**161.** Adapter l'accueil selon que le joueur est sans clan, membre ou chef ?
+
+**162.** Quelles actions déclenchent une notification ? Inclure les confirmations de fondation, les refus motivés et les modifications signalées à Katana.
+
+**163.** Quels canaux utiliser — site, e-mail, notifications mobiles ?
+
+**164.** Que doit pouvoir faire immédiatement un chef qui ouvre le site sur son téléphone ?
