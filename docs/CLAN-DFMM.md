@@ -3,7 +3,9 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**[Section H](#section-h) clôturée.** **[Section I](#section-i) renseignée.** Question 100 reportée. **[Section J](#section-j) renseignée.** **[Section K](#section-k) clôturée.** **[Section L](#section-l) clôturée.** Revoir la question 130 lors de la conception du championnat et la question 132 avec les chefs de clan. Reprendre en [M · Statistiques, prestige et récompenses](#section-m), question 134. Expliquer chaque question en deux ou trois phrases et enregistrer les réponses sur GitHub seulement en fin de discussion.
+**[Section H](#section-h) clôturée.** **[Section I](#section-i) renseignée.** Question 100 reportée. **[Section J](#section-j) renseignée.** **[Section K](#section-k) clôturée.** **[Section L](#section-l) clôturée.** Revoir la question 130 lors de la conception du championnat et la question 132 avec les chefs de clan. **[Section M](#section-m) renseignée.** Questions 135 à 142 reportées.
+
+**[Section N](#section-n) renseignée.** Les sanctions ne sont pas prioritaires. Prochain point proposé à Katana — [O · Expérience utilisateur](#section-o), question 155. Présenter les questions ensemble avec une phrase d’explication par question. Soumettre les éventuelles questions de raffinement avant toute mise à jour GitHub et attendre le feu vert de Katana pour enregistrer les réponses.
 
 **[Section G](#section-g) clôturée.** G19 écartée et G20 validée. Reprendre la succession en D13 et les conditions de médiation en G9. G13 attend la consultation des chefs.
 
@@ -39,7 +41,7 @@ Si Katana indique une section précise, elle est prioritaire. Utiliser ce carnet
 
 Une section par session. Ouvrir la section demandée, afficher toutes ses questions numérotées et les réponses acquises, puis approfondir seulement les points ouverts. Accepter les réponses en plusieurs messages. Actualiser ce carnet avec les décisions, corrections et questions restantes. Attendre le choix de Katana avant de changer de section. Ne pas coder sans demande explicite.
 
-**Avancement** — A et B clôturées. C et D abordées, à approfondir. E et F clôturées. G à O restent ouvertes. Les questions sont reformulées avec leur numérotation initiale. Les pistes et exemples ne valent pas décision.
+**Avancement** — A et B clôturées. C et D abordées, à approfondir. E et F clôturées. Voir le suivi en tête du carnet pour les sections G à O. Les questions sont reformulées avec leur numérotation initiale. Les pistes et exemples ne valent pas décision.
 
 ## Sommaire
 - [A · Place des clans dans DFMM](#section-a) · 1–10
@@ -135,7 +137,7 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 - **G — Transferts.** Consulter les chefs sur les changements de clan abusifs susceptibles de nuire à la réputation des clans. Voir G3 pour le délai de 24 h et G13 pour la consultation.
 - **M — Statistiques.** Étudier la reconnaissance des contributions spécialisées.
-- **N — Discipline.** Reprendre l’interdiction du RMT et préciser les sanctions.
+- **N — Discipline.** L’interdiction du RMT reste en place. Les sanctions associées sont à préciser ultérieurement.
 - **Gouvernance et équipe nationale.** Formaliser les critères d’admission, la place du jugement des commandants et les conditions d’accès des chefs au rang de commandant.
 
 <a id="section-b"></a>
@@ -717,29 +719,35 @@ Seuls les matchs et tournois interclans organisés par la communauté DFMM compt
 
 ## N — Discipline et administration
 
-**143.** Une suspension DFMM bloque-t-elle toute activité de clan ?
+### Sanctions — orientations provisoires
 
-**144.** Le joueur suspendu compte-t-il dans l'effectif ?
+La révision des sanctions est reportée. Les pistes 143 à 146 ne modifient aucune règle existante. Revoir plus tard le conflit de tag (C6), l’intérim et la supervision du chef (D13) ainsi que les sanctions liées au RMT.
 
-**145.** Un chef suspendu perd-il temporairement ses permissions ?
+**143.** Une suspension DFMM bloque-t-elle toute activité de clan ? La suspension viserait les matchs, tournois et événements organisés par DFMM (administration, site ou communauté), tout en laissant le joueur participer aux activités internes et aux rencontres organisées directement entre clans.
 
-**146.** Peut-on sanctionner tout un clan pour le comportement de certains membres ?
+**144.** Le joueur suspendu compte-t-il dans l'effectif ? Le joueur suspendu continuerait de compter dans l’effectif.
 
-**147.** Quand Katana peut-il intervenir dans les affaires internes ?
+**145.** Un chef suspendu perd-il temporairement ses permissions ? Le chef suspendu conserverait ses permissions de gestion.
 
-**148.** Un joueur peut-il signaler son chef ?
+**146.** Peut-on sanctionner tout un clan pour le comportement de certains membres ? Aucune sanction collective pour le comportement de certains membres n’est envisagée à ce stade.
 
-**149.** Un chef peut-il signaler un autre clan ?
+### Administration et vie des clans
 
-**150.** Prévoir des réclamations liées aux matchs ?
+**147.** Quand Katana peut-il intervenir dans les affaires internes ? Les conditions d’intervention de Katana restent ouvertes et évolueront avec les propositions des clans et des membres de la communauté.
 
-**151.** L'administration doit-elle disposer d'un journal des actions importantes ?
+**148.** Un joueur peut-il signaler son chef ? Un joueur peut signaler toute personne, y compris son chef.
 
-**152.** Quel sort réserver à un clan vide ?
+**149.** Un chef peut-il signaler un autre clan ? Un chef peut signaler un autre clan.
 
-**153.** Comment définir l'inactivité et au bout de combien de temps ?
+**150.** Prévoir des réclamations liées aux matchs ? Les réclamations liées aux matchs sont prévues sur le modèle de la ligue UFL.
 
-**154.** Un clan dissous peut-il être restauré ?
+**151.** L'administration doit-elle disposer d'un journal des actions importantes ? L’administration dispose d’un journal des actions importantes.
+
+**152.** Quel sort réserver à un clan vide ? Un clan vide est archivé.
+
+**153.** Comment définir l'inactivité et au bout de combien de temps ? L’inactivité s’apprécie principalement selon la participation à la vie communautaire (événements, matchs, défis et confrontations), sans durée fixée pour le moment.
+
+**154.** Un clan dissous peut-il être restauré ? La question de la restauration d’un clan dissous est reportée jusqu’à ce qu’un besoin concret se présente.
 
 <a id="section-o"></a>
 
