@@ -86,6 +86,8 @@ async function essai(browser, width, role, actif) {
       assert.match(await p.textContent('#cf-aide'), /proches.*ABC/);
       await p.fill('#cf-fondation', 'Mai 2021');
       await p.fill('#cf-devise', 'Ensemble sur le terrain');
+      await p.fill("#cf-conditions_recrutement","Disponible le soir");
+      await p.uncheck("#cf-ouvert");
       await p.selectOption('#cf-guerre', '1');
       await p.setInputFiles('#cf-logo', path.join(SITE, 'icons/icone-512.png'));
       await largeur();
@@ -94,6 +96,8 @@ async function essai(browser, width, role, actif) {
       assert.deepEqual(await p.evaluate(() => window.LOGO_TEST), ['clans', 'image/webp', 256, 256]);
       await p.click('[data-act="fiche-clan"]');
       await p.getByText('Fondation · Mai 2021').waitFor();
+      await p.getByText("Disponible le soir").waitFor();
+      await p.getByText("Recrutement fermé").waitFor();
       await p.getByText('Guerre · Priorité 1').waitFor();
       assert.equal(await p.getByText('Fiche à compléter').count(), 0);
       await largeur();
@@ -166,6 +170,62 @@ async function essai(browser, width, role, actif) {
     await action('valider').click();
     await p.getByText('Aucun dossier à examiner.').waitFor();
     assert.equal(await p.evaluate(() => window.CREATION_TEST.p_action),'valider');
+  }
+  const perso = p.locator('[data-act="recrutement-clan"]:not([data-clan])');
+  const gestion = p.locator('[data-act="recrutement-clan"][data-clan]');
+  const decision = a => p.locator('[data-act="decision-recrutement"][data-action="' + a + '"]').first();
+  const ferme = () => p.waitForSelector('#modal',{state:'hidden'});
+  if (role === 'membre' && !actif) assert.equal(await perso.count(),0);
+  if (actif) assert.equal(await gestion.count(),['chef','vice_chef'].includes(role) ? 1 : 0);
+  if (role === 'membre' && actif) {
+    await p.click('[data-act="fiche-clan"]');
+    assert.equal(await p.isChecked('#cr-accord'),false);
+    await p.check('#cr-accord');
+    await p.getByRole('button',{name:'Postuler',exact:true}).click();
+    await ferme();
+    assert.equal(await p.evaluate(() => window.RECRUTEMENT_TEST.p_accord),true);
+    await perso.click();
+    await p.getByText('« Bienvenue dans notre équipe ! »').first().waitFor();
+    await largeur();
+    if (width===380) await capture('recrutement-mobile');
+    await p.check('#cr-refus');
+    await decision('retirer').click();
+    await ferme();
+    await perso.click();
+    assert.equal(await p.isChecked('#cr-refus'),true);
+    await decision('refuser').click();
+    await ferme();
+    await perso.click();
+    await decision('accepter').click();
+    await ferme();
+    await perso.click();
+    await p.locator('.clan-recrutement summary').first().click();
+    await p.getByText('Ce joueur appartient déjà à un autre clan').waitFor();
+    assert.equal(await decision('accepter').count(),0);
+    await largeur();
+  }
+  if (['chef','vice_chef'].includes(role)) {
+    await p.click('#modal-f .ghost');
+    await gestion.click();
+    assert.equal(await p.getByText('Parcours partagé').count(),1);
+    await p.getByText('Parcours partagé').click();
+    await p.getByText('Équipe fictive · Capitaine',{ exact:false }).waitFor();
+    await p.fill('#cr-nom','Essai 3');
+    await p.click('#cr-liste button');
+    assert.equal(await p.getAttribute('#cr-message','maxlength'),'200');
+    await p.fill('#cr-message','Une place est libre dans notre équipe.');
+    await largeur();
+    if (width===1280 && role==='chef') await capture('recrutement-ordinateur');
+    await p.click('#cr-inviter');
+    await ferme();
+    await gestion.click();
+    await p.getByText('« Une place est libre dans notre équipe. »').waitFor();
+    await decision('accepter').click();
+    await ferme();
+    await gestion.click();
+    await decision('refuser').click();
+    await ferme();
+    assert.equal(await p.evaluate(() => window.RECRUTEMENT_TEST.p_action),'refuser');
   }
   assert.deepEqual(erreurs, []);
   await p.close();

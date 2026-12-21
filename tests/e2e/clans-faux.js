@@ -18,7 +18,27 @@
     { ...dossier, id:75, etat:'examen', joueurs:inscrits.slice(0,8).map(j => ({ ...j, reponse:'oui' })) },
     { ...dossier, id:77, etat:'examen', joueurs:inscrits.slice(0,8).map(j => ({ ...j, reponse:'oui' })) }] : [];
   const dossiers = role === 'affilie' ? [{ ...dossier, demandeur:1, etat:'expire', joueurs:[] }] : role === 'membre' ? [{ ...dossier, fondateur:true }, { ...dossier, id:75, etat:'valide' }] : [];
+  const exemple = { clan:'Clan test', clan_id:71, type:'candidature', nom:'Essai 3', matricule:99403,
+    statut:'attente', cree_le:'2026-11-21T13:00:00Z', expire_le:'2026-12-05T13:00:00Z' };
+  const invitation = { ...exemple, type:'invitation', message:'Bienvenue dans notre équipe !' };
+  const suivi = { refus:false, demandes:gestion ? [
+    { ...exemple, id:11, parcours:[{ clan:'Équipe fictive', role:'capitaine', fin:'2026-10-01T10:00:00Z' }] },
+    { ...exemple, id:12, nom:'Essai 4', matricule:99404 }
+  ] : [{ ...invitation, id:13, clan:'Équipe fictive', clan_id:72 },
+    { ...invitation, id:14, clan:'Groupe test', clan_id:73 },
+    { ...exemple, id:15, clan:'Ancien groupe', statut:'inactive' }] };
   window.FAUX_RPC = {
+    recrutement_clan: () => suivi,
+    repondre_clan: p => {
+      window.RECRUTEMENT_TEST = p;
+      if (p.p_action === 'preference') suivi.refus = p.p_accord;
+      else if (p.p_action === 'postuler') suivi.demandes.unshift({ ...exemple,id:16 });
+      else if (p.p_action === 'inviter') suivi.demandes.push({ ...invitation,id:17,message:p.p_message });
+      else {
+        suivi.demandes.find(d => d.id === p.p_id).statut = { accepter:'acceptee', refuser:'refusee', retirer:'retiree' }[p.p_action];
+        if (p.p_action === 'accepter' && !gestion) suivi.demandes.forEach(d => { if (d.statut === 'attente') d.statut = 'inactive'; });
+      }
+    },
     mes_dossiers_clan: p => ({ moi:1, libre:role==='membre', dossiers:p.p_admin ? demandes : dossiers }),
     chercher_creation_clan: p => inscrits.filter(j => j.nom.includes(p.p_texte) || String(j.matricule) === p.p_texte),
     creation_clan: p => {
@@ -45,7 +65,7 @@
     },
     mes_clans: () => [clan],
     gerer_clan: p => { if (p.p_action === 'demander') clan.etat = 'demande'; },
-    fiche_clan: () => clan,
+    fiche_clan: () => ({ ...clan, blocage:clan.etat ? "Déjà affilié" : null }),
     tags_clans: () => [{ id: 72, tag: 'ABC' }],
     modifier_clan: p => {
       if (!gestion) throw new Error('Accès refusé');
