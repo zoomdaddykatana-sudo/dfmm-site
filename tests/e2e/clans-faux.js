@@ -31,7 +31,20 @@
     { ...invitation, id:14, clan:'Groupe test', clan_id:73 },
     { ...exemple, id:15, clan:'Ancien groupe', statut:'inactive' }] };
   const preference = { libre:!clan.etat, cherche:false };
+  // Espace privé (session G) : discussions selon le rôle et « Disponible pour jouer maintenant ».
+  const direction = ['chef','vice_chef'].includes(role) || !!joueurs.find(j => j.role === role)?.fondateur;
+  const groupes = [['dirigeants','Dirigeants'],['general','Général'],['competitions','Compétitions et rencontres']]
+    .filter(([k]) => k !== 'dirigeants' || direction).map(([k,t]) => ({ cle:'c-71-'+k, titre:t, categorie:'clan', non_lus:k === 'general' ? 2 : 0,
+      sous_titre:'A-B · Clan test · fictif', ferme:false, ecrire:true }));
+  let dispo = null;
+  const espace = () => ({ clan:71, nom:'Clan test', tag:'A-B', role, minutes:30, agir:true, moi:dispo, groupes,
+    dispos:[{ nom:'Test 4', matricule:99734, jusqu_a:'2026-11-22T09:20:00Z', moi:false }]
+      .concat(dispo ? [{ nom:'Test', matricule:99711, jusqu_a:dispo, moi:true }] : []) });
   window.FAUX_RPC = {
+    espace_clan: () => { if (!clan.etat) throw new Error('Espace réservé aux affiliés du clan.'); return espace(); },
+    clan_disponible: p => { dispo = p.p_actif ? '2026-11-22T09:30:00Z' : null; return espace(); },
+    discussions_liste: () => ({ admin:false, ouvertes:true, groupes:[{ cle:'general', titre:'Général DFMM', categorie:'tous', sous_titre:'Toute la communauté' }]
+      .concat(clan.etat ? groupes : []) }),
     logos_clans: p => ({ 'DFMM-99711':p.p_profils ? { logo:'71/logo.webp', nom:clan.nom } : '71/logo.webp' }),
     annuaire_clans: () => [
       { id:71, nom:'Clan test', tag:'A-B', province:'Toliara', modes:{ guerre:'1' }, recrutement_ouvert:true, logo:'71/logo.webp' },

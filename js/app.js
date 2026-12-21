@@ -588,6 +588,7 @@ function entreesRecherche() {
     if (ADMIN || PARAM.clans_actifs === true) aj('Création de clan', 'Mon compte', 'demander dossier confirmation fondateur remplacer suivi', { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Candidatures et invitations', 'Mon compte › Clans', SYN_TAB.recrutement, { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Mon parcours', 'Mon compte › Clans', SYN_TAB.parcours, { hash:'#compte-clans' });
+    if (ADMIN || PARAM.clans_actifs === true) aj('Espace du clan', 'Mon compte › Clans', 'discussion discussions clan dirigeants général compétitions rencontres disponible jouer maintenant', { hash:'#compte-clans' });
     Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement' + (ADMIN || PARAM.clans_actifs ? ' fiche logo tag fondation effectif rôles vice-chef capitaine recrue successeur fondateur' : ''), dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil pseudo uid donnees informations mot de passe mdp changer' }[k] || '', { hash: '#compte-' + k }));
   }
   if (ADMIN) {
@@ -1779,6 +1780,7 @@ async function afficherClans(z, m) {
       if (c.gestion) h += '<button class="btn sm" data-act="recrutement-clan" data-clan="' + c.id + '" data-nom="' + esc(c.nom) + '">Recrutement</button> ';
       if (ADMIN || ['chef','membre'].includes(c.etat)) h += '<button class="btn sm ghost" data-act="effectif-clan" data-clan="'
         + esc(c.id) + '" data-nom="' + esc(c.nom) + '">' + (ADMIN ? 'Administration et effectif' : 'Effectif et rôles') + '</button> ';
+      if (['chef','membre'].includes(c.etat)) h += '<button class="btn sm" data-act="espace-clan" data-clan="' + esc(c.id) + '">Espace du clan</button> ';
     }
     if (statut) h += badge(statut, c.etat === 'banni' ? 'r' : c.etat === 'demande' ? 'o' : 'g');
     if (nouveau && c.restriction) h += '<p class="small">' + esc(c.restriction) + '</p>';
@@ -2010,6 +2012,32 @@ const CHAMPS_CLAN = { conditions_recrutement: 'Conditions de recrutement', devis
 // Mêmes limites que la base (migration 0072).
 const LONGUEUR_CLAN = { conditions_recrutement: 1000, devise: 120, province: 60, description: 1000, reglement: 5000 };
 
+// Espace privé du clan (session G, migration 0080) : ses trois discussions et « Disponible pour jouer maintenant ».
+ACTIONS['espace-clan'] = async el => {
+  const { data, error } = await SB.rpc('espace_clan', { p_clan: Number(el.dataset.clan) });
+  if (error || !data) return toast(error ? erreurRpc(error) : 'Espace indisponible.', true);
+  voirEspaceClan(data);
+};
+function voirEspaceClan(e) {
+  const fin = iso => { const l = isoLoc(iso); return l ? l.slice(11, 16) : ''; };
+  let h = '<div class="clan-detail"><p class="mute">Réservé aux affiliés du clan. Personne d’autre ne lit ces discussions, l’administration comprise.</p><h3>Discussions</h3>';
+  h += '<div class="row-btns">' + e.groupes.map(g => '<button class="btn sm ghost" data-act="espace-disc" data-cle="' + esc(g.cle) + '">' + esc(g.titre)
+    + (g.non_lus > 0 ? ' · ' + g.non_lus + (g.non_lus > 1 ? ' nouveaux' : ' nouveau') : '') + '</button>').join('') + '</div>';
+  h += '<h3>Disponible pour jouer maintenant</h3><p class="small mute">Ton clan voit que tu es prêt à jouer pendant ' + e.minutes + ' minutes, puis l’affichage s’arrête tout seul.</p>';
+  if (e.agir) h += '<div class="row-btns"><button class="btn sm' + (e.moi ? ' ghost' : '') + '" data-act="clan-dispo" data-v="' + (e.moi ? '0' : '1') + '">'
+    + (e.moi ? 'Je ne suis plus disponible' : 'Disponible pour jouer maintenant') + '</button></div>' + (e.moi ? '<p class="small">Tu es disponible jusqu’à ' + fin(e.moi) + '.</p>' : '');
+  h += e.dispos.length ? e.dispos.map(d => '<div class="clan-joueur"><b>' + esc(d.moi ? 'Toi' : d.nom) + '</b> <span class="mute small">' + esc(matTxt(d.matricule)) + ' · jusqu’à ' + fin(d.jusqu_a) + '</span></div>').join('')
+    : '<p class="mute small">Personne n’est disponible pour le moment.</p>';
+  modal((e.tag ? e.tag + ' · ' : '') + e.nom, h + '</div>', [{ label: 'Fermer', cls: 'ghost' }]);
+}
+ACTIONS['espace-disc'] = el => { fermerModal(); location.hash = '#discussions-' + el.dataset.cle; };
+ACTIONS['clan-dispo'] = async el => {
+  el.disabled = true;
+  const { data, error } = await SB.rpc('clan_disponible', { p_actif: el.dataset.v === '1' });
+  if (error || !data) { el.disabled = false; return toast(error ? erreurRpc(error) : 'Action impossible.', true); }
+  toast(el.dataset.v === '1' ? 'Ton clan voit que tu es disponible.' : 'Tu n’apparais plus comme disponible.');
+  voirEspaceClan(data);
+};
 ACTIONS['fiche-clan'] = async el => {
   const { data: c, error } = await SB.rpc('fiche_clan', { p_clan: Number(el.dataset.clan) });
   if (!el.isConnected) return;
@@ -2979,7 +3007,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
+const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'clan_dispos', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
 TAB.sauvegarde = {
   shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
     + '<div id="sv-derniere" role="status"></div>'
@@ -7957,7 +7985,7 @@ ACTIONS['ag-enregistrer'] = async b => {
 // Groupes pour tous, réservés et temporaires ; messages relus toutes les 8 secondes tant que la discussion est ouverte.
 // =====================================================================
 const DI = { liste: null, err: '', prom: null, qui: '', fil: null, cle: '', dernier: 0, minuterie: null, envoi: false, lu: 0, fils: {}, recharge: '' };
-const DI_CAT = { tous: 'Pour tous', reserve: 'Réservés', temporaire: 'Groupes temporaires' };
+const DI_CAT = { tous: 'Pour tous', reserve: 'Réservés', clan: 'Mon clan', temporaire: 'Groupes temporaires' };
 const diQui = () => (SESSION && SESSION.user && SESSION.user.id) || '';
 function diHeure(iso) {
   const l = isoLoc(iso); if (!l) return '';
@@ -8061,7 +8089,7 @@ function rendreDiscussions() {
   }
   if (DI.err) { z.innerHTML = note(esc(DI.err), 'r'); DI.err = ''; return; }
   const L0 = DI.liste;
-  let h = '<div class="eq-tete">' + eqTag('Discussions', 'g') + '<h1 class="eq-h1">Discussions</h1><p class="mute">Chaque groupe est lu par ses membres. L’administration peut lire toutes les discussions (règlement, chapitre 13).</p></div>';
+  let h = '<div class="eq-tete">' + eqTag('Discussions', 'g') + '<h1 class="eq-h1">Discussions</h1><p class="mute">Chaque groupe est lu par ses membres. L’administration peut lire toutes les discussions (règlement, chapitre 13)' + ((L0.groupes || []).some(x => x.categorie === 'clan') ? ', sauf celles des clans, réservées à leurs affiliés' : '') + '.</p></div>';
   if (!L0.ouvertes) h += note('Discussions en lecture seule pour le moment : seule l’administration peut écrire.', 'a');
   // Salle de briefing (migration 0045) : Katana, et les membres invités à une séance ouverte.
   const brS = BR.liste ? (BR.liste.seances || []).filter(x => BR.liste.admin ? x.statut === 'ouverte' : true) : [];
@@ -8076,7 +8104,7 @@ function rendreDiscussions() {
     + '<span class="di-embleme">' + diIcone('joueurs') + '</span><span class="di-info">'
     + '<span class="eq-ligne"><b>Liste des joueurs</b>' + eqTag('Membres') + '</span>'
     + '<span class="mute small">Noms de gamer et pseudos en jeu des membres, à copier pour les inviter</span></span></a>';
-  ['tous', 'reserve', 'temporaire'].forEach(c => {
+  ['tous', 'reserve', 'clan', 'temporaire'].forEach(c => {
     const g = (L0.groupes || []).filter(x => x.categorie === c);
     if (!g.length) return;
     h += '<section class="di-section"><h2 class="eq-lbl">' + diIcone(c) + DI_CAT[c] + '</h2>'
@@ -8093,14 +8121,15 @@ const DI_ICONES = {
   league: 'M6 3h12v6a6 6 0 0 1-12 0z M6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v6m-5 0h10',
   equipe: 'M12 2l9 3v6q0 6-9 11-9-5-9-11V5z M12 7l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z',
   commandants: 'M4 9l8-5 8 5v4l-8-5-8 5z M4 17l8-5 8 5v4l-8-5-8 5z',
-  agenda: 'M3 5h18v16H3z M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5'
+  agenda: 'M3 5h18v16H3z M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5',
+  clan: 'M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z M8 12h8 M12 8v8'
 };
 function diIcone(type) {
   return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + DI_ICONES[type] + '"/></svg>';
 }
 function diCarteGroupe(g, accueil = false) {
   const d = g.dernier;
-  const type = g.categorie === 'temporaire' ? 'agenda' : g.cle;
+  const type = g.categorie === 'temporaire' ? 'agenda' : g.categorie === 'clan' ? 'clan' : g.cle;
   const statut = g.ferme ? eqTag('Fermé', 'r')
     : accueil && g.categorie === 'reserve' ? eqTag('Réservé')
     : accueil && g.categorie === 'temporaire' ? eqTag('Temporaire', 'r') : '';
