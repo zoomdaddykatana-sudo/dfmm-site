@@ -3,7 +3,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**Reprise — [section E](#section-e).** E1 à E14 renseignées. À préciser en E10, comment recueillir les réponses aux questions ajoutées ou modifiées après envoi. Recueillir ensuite les suggestions des clans.
+**[Section E](#section-e) clôturée.** E1 à E14 validées. Recueillir ultérieurement les suggestions des clans.
 
 **À reprendre également — [section D](#section-d), D13.** Préciser les modes de succession et les candidats possibles, puis revoir les votes D7–D8. A et B clôturées. C8 attend les règlements des clans.
 
@@ -17,7 +17,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 | [B · Reconnaissance](#section-b) | 11 à 20 | B1 à B9 · Terminé |
 | [C · Identité](#section-c) | 21 à 27 | C1 à C7 et C9 décidés · C8 reporté |
 | [D · Hiérarchie](#section-d) | 28 à 40 | D1 à D13 · Rôles et gouvernance en cours. Entraînements reportés (36). |
-| [E · Recrutement](#section-e) | 41 à 54 | E1 à E14 renseignées · Suivi E10 |
+| [E · Recrutement](#section-e) | 41 à 54 | E1 à E14 · Terminé |
 
 **Message à copier dans une nouvelle session**
 
@@ -31,7 +31,7 @@ Si Katana indique une section précise, elle est prioritaire. Utiliser ce carnet
 
 Une section par session. Ouvrir la section demandée, afficher toutes ses questions numérotées et les réponses acquises, puis approfondir seulement les points ouverts. Accepter les réponses en plusieurs messages. Actualiser ce carnet avec les décisions, corrections et questions restantes. Attendre le choix de Katana avant de changer de section. Ne pas coder sans demande explicite.
 
-**Avancement** — A et B clôturées. C et D abordées, à approfondir. E en cours. F à O restent ouvertes. Les questions sont reformulées avec leur numérotation initiale. Les pistes et exemples ne valent pas décision.
+**Avancement** — A et B clôturées. C et D abordées, à approfondir. E clôturée. F à O restent ouvertes. Les questions sont reformulées avec leur numérotation initiale. Les pistes et exemples ne valent pas décision.
 
 ## Sommaire
 - [A · Place des clans dans DFMM](#section-a) · 1–10
@@ -316,7 +316,7 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 L’éditeur permet d’ajouter, modifier, supprimer et réorganiser jusqu’à cinq questions, de définir les choix proposés, de rendre chaque réponse obligatoire ou facultative et de prévisualiser le formulaire avant publication. Deux formats sont disponibles, le choix multiple et la réponse courte de 200 caractères maximum.
 
-Les modifications du questionnaire s’appliquent aussi aux candidatures déjà envoyées. La façon de recueillir les réponses complémentaires reste à préciser.
+Les modifications du questionnaire s’appliquent aussi aux candidatures déjà envoyées. Le site conserve les réponses aux questions inchangées, avertit les candidats concernés et leur demande de répondre uniquement aux questions ajoutées ou modifiées. La candidature affiche le statut « Candidature à compléter » lorsqu’une nouvelle réponse obligatoire est attendue.
 
 **51.** Quels critères le chef peut-il imposer — matchs validés et classement LEAGUE UV, ancienneté, disponibilités, mode, province, absence de sanction ?
 
