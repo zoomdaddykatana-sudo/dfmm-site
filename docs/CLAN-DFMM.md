@@ -3,7 +3,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**[Section F](#section-f) clôturée.** Prochaine section proposée — [G · Départs, exclusions et transferts](#section-g), question 63.
+**[Section G](#section-g) · G1 à G13 consignées.** Reprendre la succession en D13 et les conditions de médiation en G9. G13 attend la consultation des chefs. Prochaine série proposée — [H · Vie quotidienne](#section-h), question 76.
 
 **[Section E](#section-e) clôturée.** E1 à E14 validées. Recueillir ultérieurement les suggestions des clans.
 
@@ -21,6 +21,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 | [D · Hiérarchie](#section-d) | 28 à 40 | D1 à D13 · Rôles et gouvernance en cours. Entraînements reportés (36). |
 | [E · Recrutement](#section-e) | 41 à 54 | E1 à E14 · Terminé |
 | [F · Effectifs et essais](#section-f) | 55 à 62 | Section clôturée. Fonctionnalité F8 reportée. |
+| [G · Départs, exclusions et transferts](#section-g) | 63 à 75 | G1 à G13 · Suivi en D13, G9 et G13. |
 
 **Message à copier dans une nouvelle session**
 
@@ -128,7 +129,7 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 ### Sujets reportés
 
-- **G — Transferts.** Consulter les chefs sur les changements de clan abusifs susceptibles de nuire à la réputation des clans. Aucune restriction adoptée à ce stade.
+- **G — Transferts.** Consulter les chefs sur les changements de clan abusifs susceptibles de nuire à la réputation des clans. Voir G3 pour le délai de 24 h et G13 pour la consultation.
 - **M — Statistiques.** Étudier la reconnaissance des contributions spécialisées.
 - **N — Discipline.** Reprendre l’interdiction du RMT et préciser les sanctions.
 - **Gouvernance et équipe nationale.** Formaliser les critères d’admission, la place du jugement des commandants et les conditions d’accès des chefs au rang de commandant.
@@ -236,7 +237,7 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 **34.** Qui invite des joueurs extérieurs ? Choix du clan, de certains dirigeants à tous les membres. Participation des recrues et effet de l’invitation à préciser (D12).
 
-**35.** Qui exclut ou bannit ? Le chef peut bannir directement un capitaine. Voir D10 pour les protections. La visibilité du motif dans le clan, la délégation du bannissement et l’exclusion simple restent à préciser.
+**35.** Qui exclut ou bannit ? Le chef peut bannir directement un capitaine. Voir D10 pour les protections. Voir G12 pour la confidentialité des motifs et G6 pour les sanctions. La délégation du bannissement et les pouvoirs d’exclusion restent à préciser.
 
 **36.** Qui organise les matchs ? En interne, Katana envisage le chef et les vice-chefs. Entraînements reportés. Matchs amicaux et organisation des compétitions à préciser séparément de l’inscription.
 
@@ -367,29 +368,69 @@ Les modifications du questionnaire s’appliquent aussi aux candidatures déjà 
 
 **63.** Conserver le motif obligatoire pour quitter un clan ?
 
+**G1.** Choix obligatoire dans une liste prédéfinie, dans cet ordre.
+
+1. Manque de disponibilité
+2. Manque d’activité du clan
+3. Mauvaise ambiance
+4. Problème avec la direction
+5. Conflit avec un membre
+6. Objectifs différents
+7. Souhait de rejoindre un autre clan
+8. Création de son propre clan
+9. Arrêt du jeu
+10. Raison personnelle
+11. Je préfère ne pas préciser
+
+« Raison personnelle » remplace « Autre » et permet de saisir un commentaire facultatif. « Je préfère ne pas préciser » reste en dernière position.
+
 **64.** Le départ prend-il effet immédiatement ?
+
+**G2.** Le départ prend effet immédiatement après confirmation. Pour le départ du chef unique, reprendre D13. Deux pistes restent ouvertes. Un vice-chef assure l’intérim ou les vice-chefs gèrent ensemble la transition sans chef temporaire. Ils pourraient ensuite nommer le successeur ou organiser un vote.
 
 **65.** Quel délai avant de rejoindre un autre clan — aucun, 24 h, 72 h, sept jours ou autre ?
 
+**G3.** Après un départ volontaire, attendre 24 h avant de candidater ailleurs. Afficher le temps restant et permettre la consultation des clans. Aucun délai pour une première adhésion, une exclusion simple, une dissolution ou un bannissement limité à l’ancien clan. En cas de décision administrative DFMM, appliquer les conditions de cette décision.
+
 **66.** Limiter les changements par mois ou par saison ?
+
+**G4.** Surveillance administrative sans quota mensuel ou saisonnier ni blocage automatique. Aucun seuil d’alerte fixé.
 
 **67.** Peut-on partir pendant une compétition ?
 
+**G5.** Départ autorisé pendant une compétition. En compétition officielle DFMM, le joueur cesse de représenter son ancien clan et ne peut pas en représenter un autre dans la même épreuve. Conserver ses résultats antérieurs et avertir les organisateurs. Le clan peut demander un remplacement selon le règlement. Les compétitions indépendantes fixent leurs conditions.
+
 **68.** Distinguer exclusion simple et bannissement ?
+
+**G6.** Distinguer l’avertissement (le joueur reste membre), l’exclusion simple (retour possible selon G7) et le bannissement (retour interdit jusqu’à expiration ou levée). Voir D10 pour les protections existantes.
 
 **69.** Un joueur exclu peut-il immédiatement repostuler ?
 
+**G7.** Après une exclusion simple, attendre 72 h pour repostuler dans le même clan. Le chef peut réinviter le joueur immédiatement. Afficher le délai restant. Aucun délai pour rejoindre un autre clan.
+
 **70.** Un bannissement peut-il être temporaire ?
+
+**G8.** Le responsable choisit entre 24 h, 3 jours, 7 jours, 14 jours, 30 jours, 90 jours ou un bannissement permanent. À l’expiration, le joueur peut repostuler sans réintégration automatique.
 
 **71.** Peut-on contester un bannissement auprès de Katana ?
 
+**G9.** Le clan règle les contestations internes. Katana reste neutre. Le joueur peut le contacter si les conséquences dépassent le clan, notamment si elles affectent son adhésion ailleurs ou sa participation à la communauté DFMM. Pour une médiation interne demandée par le clan, l’accord de la majorité est une piste à examiner. Aucune procédure de médiation arrêtée. Distinguer ce recours de la procédure préalable de D10.
+
 **72.** Garder un historique des clans avec dates d'entrée et de sortie ?
+
+**G10.** Conserver un historique privé des clans, dates d’entrée et de sortie, durées, grades et distinctions. Séparer les données disciplinaires et leurs droits d’accès du parcours du joueur.
 
 **73.** Les autres chefs peuvent-ils le consulter avant de recruter ?
 
-**74.** Qui voit les motifs de départ et d'exclusion ? Tenir compte du motif de bannissement visible au clan en D35.
+**G11.** Aucune publication de l’historique. Lors d’une candidature, les responsables habilités du clan destinataire peuvent consulter le parcours avec l’accord du joueur. Exclure les motifs, sanctions, contestations et notes internes.
+
+**74.** Qui voit les motifs de départ et d'exclusion ?
+
+**G12.** Seule la direction du clan concerné voit les motifs de départ, d’exclusion et de bannissement. Aucune diffusion publique, aux membres ordinaires ou aux autres clans.
 
 **75.** Existe-t-il un problème de débauchage abusif entre clans ?
+
+**G13.** Consulter les chefs de clan actuels pour identifier les éventuels problèmes de débauchage, leur fréquence, leurs effets et les solutions possibles. Aucune mesure spécifique au débauchage décidée avant cette consultation.
 
 <a id="section-h"></a>
 
