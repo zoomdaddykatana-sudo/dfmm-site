@@ -51,9 +51,10 @@ update public.clans set recrutement_ouvert=false,essai='Essai' where id=99503;
 insert into public.clan_joueurs(clan_id,membre_id,etat)
 select 99503,id,'banni' from public.membres where matricule=99510;
 insert into public.clan_joueurs(clan_id,membre_id,etat)
-select 99505,id,'membre' from public.membres where matricule=99509;
+select 99505,id,'membre' from public.membres where matricule in (99509,99501);
 select pg_temp.j(9);
-select public.gerer_clan('quitter',99505,p_motif=>'Note secrète');
+select public.sortie_clan(99505,(select id from public.clan_parcours where joueur=public.inscrit_clans() and fin is null),'depart','Raison personnelle','Note secrète');
+update public.clan_parcours set depuis=now()-interval '3 days',fin=now()-interval '2 days' where joueur=public.inscrit_clans() and fin is not null;
 do $$
 begin
   assert exists(select from public.notifications where texte like '%Ce joueur appartient déjà à un autre clan');

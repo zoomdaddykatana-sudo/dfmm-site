@@ -31,11 +31,12 @@ begin
   perform public.gerer_clan('quitter',c,p_motif=>'Départ test');
   perform public.gerer_clan('demander',c);
   perform set_config('request.jwt.claim.sub',chef,true);
-  assert exists(select from public.notifications where texte like '%Départ test');
+  assert not exists(select from public.notifications where texte like '%Départ test');
   perform public.gerer_clan('accepter',c,j);
   perform public.gerer_clan('bannir',c,j,'Ban test');
   perform set_config('request.jwt.claim.sub',joueur,true);
-  assert exists(select from public.notifications where texte like '%Ban test');
+  assert exists(select from public.notifications where texte like 'Fin de ton affiliation%');
+  assert not exists(select from public.notifications where texte like '%Ban test');
   begin perform public.gerer_clan('demander',c); assert false; exception when raise_exception then null; end;
   perform set_config('request.jwt.claim.sub',chef,true);
   perform public.gerer_clan('debannir',c,j);
