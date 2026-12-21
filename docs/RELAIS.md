@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 21/12/2026, Codex, session E (PR 327), départs, exclusions, bannissements et parcours, migration 0076 exécutée et vérifiée.
+**À savoir pour Claude Code** — `clans_actifs` reste à non, `clan_parcours` porte les périodes, `clan_anciens` reste la projection de D et `clan_motifs` reste séparée.
+**À faire** — Contrôle 2 obligatoire de B à E avant F selon le [plan](CLAN-PLAN.md#session-e), prochaine migration libre 0077.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 21/12/2026, Codex, session D (PR 324), candidatures et invitations, migration 0075 exécutée et vérifiée.
 **À savoir pour Claude Code** — `clans_actifs` reste à non et `clan_affiliation` clôt les autres demandes à chaque arrivée.
 **À faire** — Session E, départs, exclusions, bannissements et parcours, avec reprise de `clan_anciens` en 0076.

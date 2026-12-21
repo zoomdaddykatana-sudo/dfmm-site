@@ -35,7 +35,7 @@ Décision de Katana du 21/12/2026 : Claude Code vérifie le travail **après la 
 | B | Rôles et gestion interne | 0073 | Fait (PR n° 319) |
 | C | Création d'un clan par un inscrit | 0074 | Fait (PR n° 321) |
 | D | Candidatures et invitations | 0075 | Fait (PR n° 324) |
-| E | Départs, exclusions, bannissements, parcours | 0076 | En cours |
+| E | Départs, exclusions, bannissements, parcours | 0076 | Fait (PR n° 327) |
 | **Contrôle 2** | Vérification de B à E par Claude Code, avant F | — | À faire |
 | F | Annuaires et logo dans les classements | 0077 si besoin | À faire |
 | G | Espace privé : trois discussions et « Disponible maintenant » | 0078 | À faire |
@@ -167,13 +167,13 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 
 **Hors périmètre.** Questionnaire et critères automatiques (E10, E11) : version 2.
 
-**Fait.** PR n° 324, migration 0075 [testée et exécutée](https://github.com/zoomdaddykatana-sudo/dfmm-site/actions/runs/50821422979). Prochaine migration libre vérifiée, 0076. Mon compte → Clans → Candidatures et invitations, fiche → Postuler et gestion → Recrutement. Les conditions figurent aussi dans les dossiers de création. Tables sauvegardées `clan_candidatures`, `clan_preferences` et `clan_anciens`. Fonctions `recrutement_clan`, `repondre_clan`, `clan_traiter`, `expirer_clans` et déclencheur `clan_affiliation`. Six tests SQL, reprise de 0053, deux acceptations concurrentes, 162 tests du site et 24 scénarios Chromium réussis.
+**Fait.** PR n° 324, migration 0075 [testée et exécutée](https://github.com/zoomdaddykatana-sudo/dfmm-site/actions/runs/50821422979). Mon compte → Clans → Candidatures et invitations, fiche → Postuler et gestion → Recrutement. Les conditions figurent aussi dans les dossiers de création. Tables sauvegardées `clan_candidatures`, `clan_preferences` et `clan_anciens`. Fonctions `recrutement_clan`, `repondre_clan`, `clan_traiter`, `expirer_clans` et déclencheur `clan_affiliation`. Six tests SQL, reprise de 0053, deux acceptations concurrentes, 162 tests du site et 24 scénarios Chromium réussis.
 
 **Choix faits.**
 - Le transfert des demandes de 0053 se fait dans une seule transaction. Leur date inconnue reste vide. La dernière notification identifiable par son destinataire et son texte est rattachée sans renvoi. `mes_clans` reconstitue les demandes et `gerer_clan` utilise les mêmes décisions. Avant l’ouverture, l’ancien écran garde une seule demande sans échéance. Le délai des anciennes demandes commencera au premier passage de `expirer_clans` après l’ouverture.
 - À l’ouverture, une demande en attente par type, joueur et clan. Les candidatures déposées dans les dernières 24 h comptent même après refus ou retrait. Les délais sont fixés à l’envoi. Les conditions sont limitées à 1 000 caractères. La préférence bloque les futures invitations. La tâche `dfmm-clans-expiration` passe toutes les cinq minutes et les consultations et décisions vérifient aussi l’échéance. Seul le passage à l’état expiré avertit le joueur invité.
 - Le verrou de création de C sérialise les dépôts et les décisions. Une candidature ne réserve aucune place. Une confirmation en cours bloque une acceptation ailleurs via `clan_libre` et `clan_engagement`. L’index de 0053 garantit une affiliation unique. Les arrivées par recrutement donnent le rôle de recrue si l’essai est activé. Toute affiliation, y compris une nomination ou confirmation tardive, désactive les autres demandes et complète les notifications existantes par leur identifiant.
-- L’accord vaut pour une candidature en attente et pour sa gestion en fonction seulement. `clan_anciens` garde le clan, les dates connues et le dernier rôle à la sortie depuis 0075. En E, reprendre ces données sans doublons et conserver la liste stricte des champs transmis, sans motif ni sanction. En F, rendre « Je cherche un clan » incompatible avec le refus des invitations.
+- L’accord vaut pour une candidature en attente et pour sa gestion en fonction seulement. `clan_anciens` garde le clan, les dates connues et le dernier rôle à la sortie depuis 0075. E reprend ces données sans doublons et conserve la liste stricte des champs transmis, sans motif ni sanction. En F, rendre « Je cherche un clan » incompatible avec le refus des invitations.
 
 <a id="session-e"></a>
 
@@ -190,9 +190,17 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 - Reprendre les anciens états `banni` de 0053.
 - Essais SQL et e2e.
 
-**Fait.** —
+**Fait.** PR n° 327, migration 0076 [testée et exécutée](https://github.com/zoomdaddykatana-sudo/dfmm-site/actions/runs/50829925042). Mon compte → Clans → Mon parcours, Quitter le clan et Effectif et rôles. Fonctions `mon_parcours`, `sortie_clan`, `inviter_recherche_clan`, `direction_clan`, `effectif_clan`, `mes_clans`, `gerer_clan`, `mes_dossiers_clan`, `fiche_clan`. Sauvegarde des trois nouvelles tables. Prochaine migration disponible 0077.
 
-**Choix faits.** —
+**Choix faits.**
+- `clan_parcours` reprend les périodes closes distinctes de `clan_anciens` et ouvre une période par affiliation existante, avec le seul rôle connu. `clan_affiliation` fixe une même fin dans les deux tables. `clan_anciens` reste la projection de D pour la candidature consentie en attente, jamais une seconde source de durée. `clan_periode` conserve la suite des rôles. G16 réunit les intervalles par clan avant addition. Une entrée inconnue laisse le cumul inconnu. Une suspension ne ferme rien.
+- G1 à G5 et G14. Confirmation définitive sur l’identifiant de période, onze motifs, commentaire facultatif de 500 caractères pour « Raison personnelle ». Le chef propose un affilié disponible. Départ et validation revérifient le choix. Une cible indisponible peut être remplacée. Katana garde la nomination, le relais de B reste en place. Aucun résultat ni contribution supprimé.
+- G3 vise seulement une candidature ailleurs. Les invitations, le retour au clan quitté et la création restent possibles. G7 bloque une candidature au même clan après exclusion, avec réinvitation possible par le chef ou son relais. Les deux délais sont recalculés avec les réglages courants. Une réadhésion clôt l’effet de l’ancienne sortie. Première entrée selon l’essai du clan, retour comme affilié avec le titre de fondateur conservé. Une nomination explicite reste possible.
+- `clan_bannissements` reprend les lignes 0053 sans inventer de dates, de responsable ou de motif. Les interdictions sans échéance gardent la ligne « banni ». Les temporaires sont vérifiées à chaque opération, même sans connexion du joueur. Durées en multiples de 24 h, 0 pour permanent. La gestion actuelle peut lever une décision une seule fois, sans réintégration ni sanction DFMM. Les contrôles couvrent aussi les candidatures, invitations, nominations et confirmations tardives de C.
+- `clan_motifs` est distinct du parcours. Seule la direction encore affiliée voit les motifs dans l’effectif. Les tables suivent la politique de sauvegarde administrative de D. Les preuves et réponses D10 restent dans le dossier de B. Katana choisit la durée en validant. L’historique du clan indique seulement la décision administrative. Les nouvelles notifications ne reprennent aucun motif, y compris sur l’ancien écran. Interrupteur éteint, les joueurs gardent les commandes de 0053 et le motif libre.
+- À l’ouverture, la perte du dernier rôle archive le clan et clôt les demandes en attente sans les effacer. L’état « Clan archivé » se distingue de la mention E7. Aucun archivage des dossiers en formation ou des clans existants pendant la migration. Un clan sans chef mais avec des affiliés conserve l’intérim.
+- Contrôle 2 à faire par Claude Code sur 0073 à 0076. Vérifier les droits RLS et SECURITY DEFINER, le verrou de C avant les décisions et les déclencheurs (engagement, rôle, retour, vérification, affiliation, fin de mandat, période). Essais locaux sur base neuve et peuplée, SQL 0053 et 0071 à 0076, site et écrans à 320, 380 et 1 280 px. Deux connexions PostgreSQL ont testé deux départs, départ et exclusion, bannissement et acceptation, levée et candidature, deux affiliations concurrentes.
+- F à J. Filtrer les archives, garder les motifs hors de la recherche et du partage, conserver les contributions attribuées et rattacher les résultats à la période. Les compétitions officielles entre clans ne sont pas encore modélisées. À leur création, arrêter la représentation lors de la sortie, interdire une seconde représentation dans l’épreuve et prévenir les organisateurs (G5). Aucune activation avant J.
 
 <a id="session-f"></a>
 
