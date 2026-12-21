@@ -37,7 +37,6 @@ Dernier classement : 20/12/2026, par Claude Code.
 
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
-| Clans · Contrôle 2 obligatoire des sessions B à E avant F | 3 | 3 | 9 | L | CC | À faire | [Plan et vérifications](CLAN-PLAN.md#session-e) · Prochaine migration libre 0077 |
 | Lien du site ouvert dans Facebook Lite : alerte « site non sécurisé » sans bouton pour continuer (le site est bien en HTTPS) | 3 | 2 | 6 | S | K | Attend Katana | Essai dans Chrome, puis capture de l'alerte et modèle du téléphone |
 | Publier les résultats de la rencontre contre 7G (bouton « Publier les résultats » sur la page de la rencontre), puis, si voulu, brouillon Facebook avec l'affiche | 3 | 2 | 6 | S | K | À faire | Chemin de clics : PR 308 |
 | Renouveler la connexion Facebook de Make (publications automatiques) | 2 | 3 | 6 | S | K | À faire | Avant le 28/01/2027 |
@@ -51,7 +50,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
 | Code à 6 chiffres dans l'e-mail « Mot de passe oublié » (en plus du bouton), à taper dans le site ou l'application sans changer d'appli : script Gmail à recoller par Katana (Deploy > Manage deployments > Edit > New version) | 1 | 2 | 2 | S | CC + K | À faire (proposé le 20/12/2026) | — |
-| Clans : lancement en 10 sessions de codage (A à J), interrupteur `clans_actifs` à non jusqu'à J | 2 | 2 | 4 | L | CX | En cours | [Plan](CLAN-PLAN.md) · A faite (PR 316), contrôle 1 fait (PR 318), B faite (PR 319), C faite (PR 321), D faite (PR 324), E faite (PR 327), contrôle 2 obligatoire par Claude Code avant F · Katana valide les textes du chapitre 13 en session J |
+| Clans : lancement en 10 sessions de codage (A à J), interrupteur `clans_actifs` à non jusqu'à J | 2 | 2 | 4 | L | CX | En cours | [Plan](CLAN-PLAN.md) · A faite (PR 316), contrôle 1 fait (PR 318), B faite (PR 319), C faite (PR 321), D faite (PR 324), E faite (PR 327), contrôle 2 fait (PR NNN, migration 0077), F suivante · Katana valide les textes du chapitre 13 en session J |
 | Brancher les quatre totaux publics de l'accueil (bloc masqué en attendant) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
 | Priorité 5 de Codex : prochains matchs sur téléphone et accès direct aux tâches urgentes du tableau de bord | 2 | 2 | 4 | M | CX | À faire | `RELAIS.md` |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
@@ -91,6 +90,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 21/12/2026 | Clans, contrôle 2 de B à E par Claude Code · chef seul autorisé à partir, création validable malgré un joueur indisponible. Migration 0077. | NNN |
 | 21/12/2026 | Clans, session E · Départs, exclusions, bannissements et parcours. Migration 0076 exécutée. | 327 |
 | 21/12/2026 | Application Android : clé définitive et secrets placés par Katana, premier APK signé 1.0.602 construit | — |
 | 21/12/2026 | Clans, session D · Candidatures et invitations. Migration 0075 exécutée. | 324 |

@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 21/12/2026, Claude Code, contrôle 2 des clans (PR NNN) : sessions B à E relues et conformes ; migration 0077 (chef seul autorisé à partir, joueur confirmé indisponible remis en attente à la validation, droits des déclencheurs) ; détail dans le [plan](CLAN-PLAN.md#session-e).
+**À savoir pour Codex** — `clan_successeur` accepte aussi un chef sans autre affilié ; `clan_integrer` ne bloque plus la validation de Katana pour un joueur indisponible (sauf le futur chef). Nouvelle migration = 0078.
+**À faire** — Session F (annuaires et logo dans les classements).
+**Questions pour Katana** — Aucune (points ouverts sans blocage listés dans le plan).
+
 **Fait** — 21/12/2026, Codex, session E (PR 327), départs, exclusions, bannissements et parcours, migration 0076 exécutée et vérifiée.
 **À savoir pour Claude Code** — `clans_actifs` reste à non, `clan_parcours` porte les périodes, `clan_anciens` reste la projection de D et `clan_motifs` reste séparée.
 **À faire** — Contrôle 2 obligatoire de B à E avant F selon le [plan](CLAN-PLAN.md#session-e), prochaine migration libre 0077.
