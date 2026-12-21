@@ -50,6 +50,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
 | Code à 6 chiffres dans l'e-mail « Mot de passe oublié » (en plus du bouton), à taper dans le site ou l'application sans changer d'appli : script Gmail à recoller par Katana (Deploy > Manage deployments > Edit > New version) | 1 | 2 | 2 | S | CC + K | À faire (proposé le 20/12/2026) | — |
+| Clans : lancement en 10 sessions de codage (A à J), interrupteur `clans_actifs` à non jusqu'à J | 2 | 2 | 4 | L | CC | À faire | [Plan](CLAN-PLAN.md) ; Katana valide les textes du chapitre 13 en session J |
 | Brancher les quatre totaux publics de l'accueil (bloc masqué en attendant) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
 | Priorité 5 de Codex : prochains matchs sur téléphone et accès direct aux tâches urgentes du tableau de bord | 2 | 2 | 4 | M | CX | À faire | `RELAIS.md` |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |

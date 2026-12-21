@@ -1,0 +1,263 @@
+# Clan DFMM — Plan de codage du lancement
+
+Plan du 21/12/2026, préparé par Claude Code à partir de la [revue de cohérence](CLAN-DFMM.md#revue-coherence). Dix sessions, de **A** à **J**, **une par conversation**. Chaque session suit ce fichier sans rien demander à Katana, sauf la session J (textes du chapitre 13).
+
+## Lancer une session
+
+Katana ouvre une nouvelle session dans l'environnement « dfmm-site », en mode **Auto**, et colle seulement :
+
+```text
+Session B — codage Clan DFMM
+```
+
+(remplacer B par la lettre suivante du [tableau de suivi](#suivi)). Rien d'autre à écrire ni à valider : la session code, teste, exécute la migration, fusionne et donne un résumé en fin de session.
+
+<a id="suivi"></a>
+
+## Suivi
+
+| Session | Sujet | Migration | État |
+|---|---|---|---|
+| A | Fondations : nouveau modèle, fiche du clan, logo, interrupteur | 0071 | À faire |
+| B | Rôles et gestion interne | 0072 | À faire |
+| C | Création d'un clan par un inscrit | 0073 | À faire |
+| D | Candidatures et invitations | 0074 | À faire |
+| E | Départs, exclusions, bannissements, parcours | 0075 | À faire |
+| F | Annuaires et logo dans les classements | 0076 si besoin | À faire |
+| G | Espace privé : trois discussions et « Disponible maintenant » | 0077 | À faire |
+| H | Défis et matchs amicaux | 0078 | À faire |
+| I | Tableau des performances et fiche chiffrée | 0079 si besoin | À faire |
+| J | Lancement : chapitre 13, notifications, accès rapides, activation | 0080 si besoin | À faire |
+
+Les numéros de migration se décalent si une autre migration est passée entre-temps : prendre toujours le numéro libre suivant.
+
+## Déroulé commun à chaque session
+
+**Lecture (économique).** `CLAUDE.md` est déjà chargé. Lire ensuite, dans cet ordre et rien de plus :
+1. `docs/A-FAIRE.md`, seulement la consigne et le tableau P1 ;
+2. ce fichier : la partie « Déroulé commun », les « Règles du lancement » et **la section de sa propre session** ;
+3. les passages du carnet `docs/CLAN-DFMM.md` cités dans « À lire » de la session (chercher l'ancre ou le numéro avec Grep, ne jamais lire le carnet en entier) ;
+4. dans `js/app.js`, `index.html` et les migrations : seulement les fonctions touchées, trouvées avec Grep (`afficherClans`, `ACTIONS.clan`, `gerer_clan`, `mes_clans`, puis ce que les sessions précédentes ont ajouté, listé dans leur section « Fait »).
+
+Ne pas relire le journal de liaison au-delà des 7 derniers jours ni `docs/HISTORIQUE.md`, sauf un mot précis cherché avec Grep.
+
+**Travail.**
+1. Partir de `main` à jour, sur la branche donnée par l'environnement.
+2. Passer la ligne de la session à « En cours » dans le tableau de suivi.
+3. Écrire la migration et son test (`supabase/tests/00NN_<nom>_test.sql`, terminé par « FIN DU TEST »), puis : `bash outils/base-locale.sh supabase/tests/00NN_<nom>_test.sql` (base neuve, toutes les migrations, puis le test ; 5 secondes environ).
+4. Écrire l'écran et les essais : `node --test tests/*.test.js`, puis `node tests/e2e/clans.e2e.js` (fausse base `tests/e2e/clans-faux.js`, créés en session A et complétés à chaque session).
+5. Changer `VERSION` dans `sw.js`, ajouter toute nouvelle table à `TABLES_SAUVEGARDE`, toute nouvelle page à `entreesRecherche`, tout nouveau réglage dans `parametres` (section « Clans »).
+6. Exécuter la migration dans le vrai projet avec le connecteur « Supabase DFMM » (`apply_migration`), vérifier qu'elle est bien en place (fonctions présentes, nombres seulement), aucune donnée d'essai laissée.
+7. Ouvrir la PR, la fusionner dès que les vérifications sont réussies.
+8. Mettre à jour ce fichier : ligne du suivi à « Fait (PR n°) », section « Fait » de la session (noms des tables, fonctions et écrans créés, en quelques lignes), « Choix faits » s'il y en a. Ajouter la migration à la liste de `CLAUDE.md` (section 4). Entrée datée au journal de liaison.
+9. Finir par un message court à Katana : ce qui change pour les joueurs (rien tant que l'interrupteur est éteint), et la commande de la session suivante.
+
+**Décisions.** Ne pas poser de question à Katana. Si un point n'est pas réglé par ce plan ni par le carnet, choisir l'option la plus simple, cohérente avec les règles ci-dessous, et l'écrire dans « Choix faits » de la session. Seule exception : la session J, qui présente à Katana les textes du chapitre 13 en une seule fois.
+
+**Ce qui reste interdit, même en Auto.** Pas d'`update` ni de `delete` sans `where`. Essais seulement avec de faux membres (matricules 99xxx, adresses `@test.invalid`), nettoyage vérifié. Aucune donnée personnelle ni clé dans le dépôt, la PR ou le chat. Ne jamais toucher à `inscriptions_ouvertes`, `version_test`, `phase_demarrage`, `matchs_libres_ouverts`.
+
+## Règles du lancement (résumé du carnet)
+
+Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités par chaque session.
+
+**Mots.** Inscrit = matricule DFMM validé. Visiteur = toute autre personne. Affilié = inscrit d'un clan. Direction = chef, vice-chefs, fondateurs encore affiliés. Gestion = chef et vice-chefs en fonction seulement.
+
+**Interrupteur.** Réglage `clans_actifs` (oui/non, section « Clans »), **à non jusqu'à la session J**. Tant qu'il est à non, les nouveaux écrans ne s'affichent que pour Katana ; les joueurs gardent l'écran actuel des clans, qui doit continuer de marcher.
+
+**Rôles.** Un seul chef ; deux vice-chefs au plus ; capitaines sans limite ; affilié ; recrue (rôle que chaque clan active ou non). Fondateur = titre honorifique, sans pouvoir, cumulable avec tout rôle, gardé après le départ dans l'historique. Un affilié n'a qu'un seul rôle.
+
+**Pouvoirs.** Chef : tout. Vice-chefs : gestion courante (fiche, recrutement, invitations, défis), pas de nomination ni d'exclusion, sauf pendant l'absence ou la suspension du chef. Seul le chef nomme ou rétrograde vice-chefs et capitaines, exclut ou bannit. Le chef ne bannit pas directement un vice-chef : il en fait la demande à l'administration. Seule Katana (administration) nomme un chef ; le chef ne quitte pas le clan sans avoir proposé un successeur. Inscrit suspendu : garde son rôle mais ne peut rien faire sur le site pendant la suspension.
+
+**Fiche du clan.** Obligatoires : nom, tag, logo, date de fondation (texte libre : année, mois et année, ou date ; à défaut, date de validation DFMM). Facultatifs : devise, description, province, règlement interne (texte libre), liens de réseaux sociaux. Priorité de chaque mode (Guerre, Extraction, Détonation) ou « Non pratiqué ». Aucun lien Messenger. Tag unique (comparaison sans majuscules ni symboles) ; les tags existants et ressemblants sont montrés au moment du choix ; chaque changement de nom, tag ou logo est notifié à Katana. Fiche et annuaire réservés aux inscrits connectés. Les 4 clans existants sont gardés et affichent « Fiche à compléter » tant que les champs obligatoires manquent.
+
+**Visibilité.** Visiteurs : seulement les compteurs de l'accueil et le logo du clan à côté du pseudo dans les classements publics. Le reste (fiches, annuaires, profils) : inscrits connectés. La vie interne (discussions, motifs, performances) : selon le rôle, jamais en dehors du clan.
+
+**Réglages (section « Clans », rien en dur).** `clans_actifs` non · `clan_creation_min` 8 · `clan_creation_max_declares` 15 · `clan_creation_jours` 14 · `clan_invitation_jours` 14 · `clan_candidature_jours` 30 · `clan_candidatures_par_jour` 5 · `clan_delai_depart_h` 24 · `clan_delai_exclusion_h` 72 · `clan_dispo_minutes` 30 · `clan_logo_ko` 200.
+
+**Notifications.** Avec `public.notifier` (comme dans 0053), seulement pour les cas de la question 162 du carnet et de la revue (candidature à compléter, demande de bannissement d'un vice-chef, invitation expirée). Jamais pour les messages de discussion ni les petites modifications.
+
+<a id="session-a"></a>
+
+## Session A — Fondations et fiche du clan
+
+**À lire.** Carnet : `#section-c` (questions 21 à 27, C6, C7, C9), R2 et R3 de la revue. Code : migration `0053_clans.sql` en entier (courte), `afficherClans` et `ACTIONS.clan` dans `js/app.js`, la façon dont l'espace public `affiches` est créé et limité (Grep `affiches` dans les migrations).
+
+**Faire.**
+- Migration 0071 :
+  - `clans` : tag, logo (chemin), devise, description, province, fondation (texte), règlement, liens (jsonb), modes (jsonb : priorité ou « non_pratique »), recrutement_ouvert, statut (`reconnu`, `archive`), dates de création et de modification ; index unique sur le tag normalisé.
+  - `clan_joueurs` : le rôle (`chef`, `vice_chef`, `capitaine`, `affilie`, `recrue`), `fondateur` (oui/non), `depuis` ; reprise des lignes existantes (`membre` devient `affilie`) ; garder `mes_clans` et `gerer_clan` compatibles avec l'écran actuel.
+  - `clan_historique` : changements de nom, tag et logo (qui, quand, avant, après).
+  - Espace de stockage public `clans` (images seulement, `clan_logo_ko`), écriture par le chef ou un vice-chef du clan dans son dossier `<clan>/`, lecture publique (le logo est visible dans les classements).
+  - Fonctions : `fiche_clan(id)` (inscrits connectés), `modifier_clan(...)` (chef et vice-chefs ; notification à Katana pour nom, tag, logo), `tags_clans()` (liste pour l'aide au choix).
+  - Tous les réglages de la section « Clans », `clans_actifs` à non.
+- `outils/base-locale.sh` existe déjà : s'en servir.
+- Écran (visible par Katana seul tant que l'interrupteur est éteint) : fiche du clan, mode édition pour chef et vice-chefs, logo réduit dans le navigateur en carré WebP de 256 px avant l'envoi, aide au choix du tag (tags pris et ressemblants, en JavaScript), bandeau « Fiche à compléter ».
+- Essais : test SQL ; `tests/e2e/clans.e2e.js` et `tests/e2e/clans-faux.js` (nouveaux) ; vérifier que l'ancien écran des clans marche encore.
+
+**Hors périmètre.** Annuaire (F), rôles (B), création par un inscrit (C).
+
+**Fait.** —
+
+**Choix faits.** —
+
+<a id="session-b"></a>
+
+## Session B — Rôles et gestion interne
+
+**À lire.** Carnet : `#section-d` (questions 28 à 40, D1 à D13), F5 à F7, questions 145, R1, R4 et R5 de la revue. Section « Fait » de la session A.
+
+**Faire.**
+- Migration 0072 : fonctions de nomination et de rétrogradation (vice-chefs, au plus deux ; capitaines), activation du rôle de recrue par le clan (et durée d'essai en texte libre), titre de fondateur attribué par Katana, proposition de successeur par le chef (demande à l'administration), nomination du chef par Katana (reprendre l'action « nommer » existante), demande de bannissement d'un vice-chef adressée à l'administration (réponses : « Accepter mon départ », « Contester la demande », « Présenter ma défense » ; Katana tranche).
+- Règle du chef absent ou suspendu : les vice-chefs reçoivent ses pouvoirs le temps de la suspension ; sans vice-chef, Katana.
+- Écran : liste des affiliés par rôle avec boutons selon le rôle de celui qui regarde ; partie Administration pour les nominations et demandes.
+- Essais SQL et e2e (chaque rôle ne voit que ses boutons).
+
+**Hors périmètre.** Votes (D7, D8), succession détaillée (D13) : version 2.
+
+**Fait.** —
+
+**Choix faits.** —
+
+<a id="session-c"></a>
+
+## Session C — Création d'un clan par un inscrit
+
+**À lire.** Carnet : `#section-b` (questions 11 à 20, B1 à B9), D1, D11, question 162. Section « Fait » de A et B.
+
+**Faire.**
+- Migration 0073 : `clan_dossiers` (demande de création : fiche proposée, demandeur = futur chef, joueurs déclarés jusqu'à `clan_creation_max_declares`, fondateurs choisis parmi eux) et `clan_dossier_joueurs` (confirmé, refusé, en attente).
+- Règles : demandeur inscrit actif sans clan ; chaque déclaré confirme par notification ; un joueur doit quitter son clan avant de confirmer ; remplacement d'un joueur sans perdre les confirmations ; transmission à Katana dès `clan_creation_min` confirmations ; expiration après `clan_creation_jours` ; refus de Katana avec motif obligatoire ; à la validation, le clan est créé, le demandeur devient chef, les confirmés deviennent affiliés, les fondateurs reçoivent leur titre, les autres rejoignent dès qu'ils confirment. Katana peut valider exceptionnellement à 7 (B8).
+- Écran : formulaire de demande (recherche par matricule ou nom de gamer, comme la liste des joueurs), avancement visible par le demandeur, confirmation par le joueur, examen par Katana dans Administration.
+- Essais SQL et e2e.
+
+**Fait.** —
+
+**Choix faits.** —
+
+<a id="session-d"></a>
+
+## Session D — Candidatures et invitations
+
+**À lire.** Carnet : `#section-e` (E1 à E14), G11, garde-fous de la revue. Section « Fait » de A à C.
+
+**Faire.**
+- Migration 0074 : `clan_candidatures` (type `candidature` ou `invitation`, message de 200 caractères au plus, statut, expiration) ; recrutement ouvert ou fermé (fermé = plus de candidatures, invitations toujours possibles) ; texte libre « Conditions de recrutement » sur la fiche ; case du joueur « Je ne veux pas recevoir d'invitations ».
+- Règles : plusieurs candidatures en parallèle, une seule en cours par clan, au plus `clan_candidatures_par_jour` nouvelles par 24 h ; candidature expirée après `clan_candidature_jours`, invitation après `clan_invitation_jours` (notification « invitation expirée ») ; invitations par le chef et les vice-chefs seulement, aux inscrits sans clan ; acceptation par le joueur suffit ; dès qu'un joueur rejoint un clan, ses autres candidatures et invitations deviennent inactives et affichent « Ce joueur appartient déjà à un autre clan » ; pas de délai après un refus.
+- Remplacer la règle actuelle « une seule demande en cours » de 0053.
+- Le parcours du candidat (clans précédents, dates, rôles ; jamais de motif ni de sanction) est visible par la gestion du clan seulement si le candidat coche son accord.
+- Écran : bouton « Postuler » sur la fiche, liste des candidatures et invitations côté joueur et côté gestion.
+- Essais SQL et e2e.
+
+**Hors périmètre.** Questionnaire et critères automatiques (E10, E11) : version 2.
+
+**Fait.** —
+
+**Choix faits.** —
+
+<a id="session-e"></a>
+
+## Session E — Départs, exclusions, bannissements et parcours
+
+**À lire.** Carnet : `#section-g` (G1 à G18). Section « Fait » de A à D.
+
+**Faire.**
+- Migration 0075 : `clan_parcours` (entrées et sorties, rôle, motif, type de sortie) ; `clan_bannissements` (durée : 24 h, 3, 7, 14, 30 ou 90 jours, permanent).
+- Départ volontaire : motif obligatoire dans la liste G1, dans l'ordre, commentaire facultatif pour « Raison personnelle » ; effet immédiat et définitif ; `clan_delai_depart_h` avant de postuler ailleurs (temps restant affiché). Le chef doit avoir proposé un successeur (session B).
+- Exclusion simple (chef seul) : `clan_delai_exclusion_h` avant de repostuler au même clan, réinvitation possible tout de suite. Bannissement (chef seul) : pas de retour avant l'échéance ; levée par la gestion en fonction.
+- Motifs visibles seulement par la direction du clan. Ancienneté actuelle et cumulée (G16). Retour comme simple affilié (G15).
+- Clan vide = archivé (question 152).
+- Reprendre les anciens états `banni` de 0053.
+- Essais SQL et e2e.
+
+**Fait.** —
+
+**Choix faits.** —
+
+<a id="session-f"></a>
+
+## Session F — Annuaires et logo dans les classements
+
+**À lire.** Carnet : questions 117, 156, 157, 160, E12, E13. Section « Fait » de A à E. Code : la fonction qui affiche les classements publics et les profils (Grep).
+
+**Faire.**
+- Annuaire des clans (inscrits connectés) : recherche par nom ou tag, filtres province, mode prioritaire, recrutement ouvert.
+- Annuaire des joueurs qui cherchent un clan : case « Je cherche un clan » dans Mon compte (impossible avec « pas d'invitations »).
+- Logo du clan actuel à côté du pseudo dans les classements publics et sur les profils ; pseudo inchangé, aucun tag ajouté.
+- Migration seulement si une fonction de lecture publique est nécessaire pour les logos.
+- Essais e2e (visiteur : logo visible, fiche invisible).
+
+**Fait.** —
+
+**Choix faits.** —
+
+<a id="session-g"></a>
+
+## Session G — Espace privé du clan
+
+**À lire.** Carnet : `#section-h` (H1, H3, H13, H14, H16, H17, H11, H19), R6 de la revue. Code : migration `0037` des discussions et l'écran Discussions (Grep `discussions_groupes`).
+
+**Faire.**
+- Migration 0077 : trois discussions créées pour chaque clan, en reprenant le système de discussions existant : « Dirigeants » (direction : chef, vice-chefs, fondateurs affiliés), « Général » et « Compétitions et rencontres » (tous les affiliés). Accès retiré dès le départ ; messages gardés jusqu'à suppression par l'auteur, sans nom après effacement d'un compte ; les nouveaux affiliés voient tout l'historique.
+- Bouton « Disponible pour jouer maintenant » : visible des affiliés pendant `clan_dispo_minutes`, puis fin automatique.
+- Essais SQL et e2e (un ancien affilié ne lit plus rien).
+
+**Hors périmètre.** Modérateurs, sourdine, épinglage, fil d'annonces, agenda privé du clan : version 2.
+
+**Fait.** —
+
+**Choix faits.** —
+
+<a id="session-h"></a>
+
+## Session H — Défis et matchs amicaux
+
+**À lire.** Carnet : `#section-i` (défis, organisation, diffusion), questions 112, 114, 115. Section « Fait » de A à G.
+
+**Faire.**
+- Migration 0078 : `clan_defis`.
+  - Défi privé : envoyé par le chef ou un vice-chef depuis la fiche d'un autre clan ; mode, format, date, heure, carte, enjeu facultatif ; visible seulement par la gestion des deux clans ; contre-proposition possible ; les deux chefs confirment.
+  - Défi ouvert : réglage « Ouvert aux défis » sur la fiche ; bouton « Relever le défi » pour tout inscrit, affilié ou non ; l'équipe qui relève se décrit librement (non-inscrits et étrangers permis).
+  - Résultat : victoire, défaite ou égalité ; déclaré par un camp, confirmé par l'autre (pour un défi ouvert, par l'inscrit qui l'a relevé) ; le résultat seul est gardé, sans performances individuelles.
+  - Historique des amicaux public ou privé, au choix de chaque clan, sans effet sur l'autre.
+- Groupe de discussion commun aux chefs et vice-chefs de tous les clans, mis à jour à chaque changement de rôle.
+- Essais SQL et e2e.
+
+**Hors périmètre.** Retards, absences, forfaits (question 100) ; tournois officiels.
+
+**Fait.** —
+
+**Choix faits.** —
+
+<a id="session-i"></a>
+
+## Session I — Tableau des performances et fiche chiffrée
+
+**À lire.** Carnet : questions 119 à 121, 134. Section « Fait » de A à H. Code : calcul des statistiques des joueurs (Grep `statistiques` dans `js/app.js` et les migrations).
+
+**Faire.**
+- Tableau des performances LEAGUE UV des affiliés pour le chef et les vice-chefs : chaque match compte pour le clan du joueur au moment du match (dates de `clan_parcours`).
+- Meilleur joueur du clan, selon le même critère que le classement de la LEAGUE UV de la saison : visible par la direction seulement. Réglage du clan « Montrer le classement interne aux affiliés » (non par défaut).
+- Fiche : effectif, ancienneté du clan, matchs officiels DFMM (« Aucun match officiel pour l'instant » tant qu'il n'y en a pas), taux de victoire, tournois gagnés ; les amicaux restent dans l'historique, hors chiffres.
+- Rien de ce tableau en public (règle « jamais qui est le meilleur »).
+- Essais SQL et e2e.
+
+**Fait.** —
+
+**Choix faits.** —
+
+<a id="session-j"></a>
+
+## Session J — Lancement
+
+**À lire.** Carnet : questions 162 à 164, R6. Section « Fait » de toutes les sessions. `index.html` : le chapitre 13 (Grep « Données personnelles »).
+
+**Faire.**
+1. Écrire les textes du chapitre 13 pour les clans : données gardées (rôle, dates, parcours, motifs de départ, candidatures, discussions, défis), qui les voit, combien de temps. **Les présenter à Katana en une seule fois et attendre sa validation mot pour mot.** C'est la seule question du plan.
+2. Vérifier la liste des notifications (162 et revue) ; quatre accès rapides du chef dans Mon compte > Clan : candidatures, publier dans « Général », défis et événements, effectif.
+3. Entrées de recherche, aide de la page, guide « Rejoindre DFMM » si besoin.
+4. Retirer l'ancien écran des clans, mettre `clans_actifs` à oui, essais e2e complets.
+5. `docs/HISTORIQUE.md` (détail), une ligne dans `CLAUDE.md`, ligne de `docs/A-FAIRE.md` déplacée dans « Fait récemment », journal de liaison. Proposer à Katana un brouillon de publication Facebook (Brouillon seulement).
+
+**Fait.** —
+
+**Choix faits.** —
