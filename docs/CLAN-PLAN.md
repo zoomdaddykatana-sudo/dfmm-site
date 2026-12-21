@@ -14,6 +14,16 @@ Session B — codage Clan DFMM
 
 (remplacer B par la lettre suivante du [tableau de suivi](#suivi)). Rien d'autre à écrire ni à valider : la session code, teste, exécute la migration, fusionne et donne un résumé en fin de session.
 
+<a id="controles"></a>
+
+## Points de contrôle par Claude Code (obligatoires)
+
+Décision de Katana du 21/12/2026 : Claude Code vérifie le travail **après la session A**, **après la session E** et **avant d'allumer (session J)**.
+
+- **À la fin des sessions A et E**, le message final à Katana se termine par : « Avant la session suivante, demande à Claude Code : Vérifie le travail de Codex sur les clans. »
+- **Au début des sessions B, F et J**, avant toute autre action, regarder la ligne « Contrôle » du tableau de suivi. Si le contrôle précédent n'est pas marqué « Fait », **ne rien coder** et répondre seulement à Katana : « Avant cette session, demande d'abord à Claude Code : Vérifie le travail de Codex sur les clans. Relance-moi ensuite avec la même commande. »
+- Claude Code fait le contrôle (relecture des PR, test de la base, essais des écrans, vérification des droits), corrige si besoin, puis marque la ligne « Contrôle » à « Fait (PR n°) ».
+
 <a id="suivi"></a>
 
 ## Suivi
@@ -21,14 +31,17 @@ Session B — codage Clan DFMM
 | Session | Sujet | Migration | État |
 |---|---|---|---|
 | A | Fondations : nouveau modèle, fiche du clan, logo, interrupteur | 0071 | À faire |
+| **Contrôle 1** | Vérification de A par Claude Code, avant B | — | À faire |
 | B | Rôles et gestion interne | 0072 | À faire |
 | C | Création d'un clan par un inscrit | 0073 | À faire |
 | D | Candidatures et invitations | 0074 | À faire |
 | E | Départs, exclusions, bannissements, parcours | 0075 | À faire |
+| **Contrôle 2** | Vérification de B à E par Claude Code, avant F | — | À faire |
 | F | Annuaires et logo dans les classements | 0076 si besoin | À faire |
 | G | Espace privé : trois discussions et « Disponible maintenant » | 0077 | À faire |
 | H | Défis et matchs amicaux | 0078 | À faire |
 | I | Tableau des performances et fiche chiffrée | 0079 si besoin | À faire |
+| **Contrôle 3** | Vérification de F à I par Claude Code, avant J | — | À faire |
 | J | Lancement : chapitre 13, notifications, accès rapides, activation | 0080 si besoin | À faire |
 
 Les numéros de migration se décalent si une autre migration est passée entre-temps : prendre toujours le numéro libre suivant.
