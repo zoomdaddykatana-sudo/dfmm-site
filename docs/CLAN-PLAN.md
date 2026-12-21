@@ -33,7 +33,7 @@ Décision de Katana du 21/12/2026 : Claude Code vérifie le travail **après la 
 | A | Fondations : nouveau modèle, fiche du clan, logo, interrupteur | 0071 | Fait (PR n° 316) |
 | **Contrôle 1** | Vérification de A par Claude Code, avant B | 0072 | Fait (PR n° 318) |
 | B | Rôles et gestion interne | 0073 | Fait (PR n° 319) |
-| C | Création d'un clan par un inscrit | 0074 | En cours |
+| C | Création d'un clan par un inscrit | 0074 | Fait (PR n° 321) |
 | D | Candidatures et invitations | 0075 | À faire |
 | E | Départs, exclusions, bannissements, parcours | 0076 | À faire |
 | **Contrôle 2** | Vérification de B à E par Claude Code, avant F | — | À faire |
@@ -147,9 +147,9 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 - Écran : formulaire de demande (recherche par matricule ou nom de gamer, comme la liste des joueurs), avancement visible par le demandeur, confirmation par le joueur, examen par Katana dans Administration.
 - Essais SQL et e2e.
 
-**Fait.** —
+**Fait.** PR n° 321, migration 0074 [testée et exécutée](https://github.com/zoomdaddykatana-sudo/dfmm-site/actions/runs/50817164017). Prochaine migration libre vérifiée, 0075. Tables sauvegardées `clan_dossiers` et `clan_dossier_joueurs`. Mon compte → Clans permet de déposer la fiche, désigner les fondateurs, suivre les réponses, remplacer un joueur ou répondre à une demande. Administration → Créations de clans permet de valider ou de refuser avec motif. Écrans `editerFicheClan`, `selectionClan`, `htmlDossiersClan`, `examinerClans`. Fonctions `creation_clan`, `chercher_creation_clan`, `mes_dossiers_clan`, `clan_libre`, `clan_integrer`, `depot_logo_clan` et déclencheur `clan_engagement`. Cinq tests SQL, deux confirmations concurrentes, 162 tests du site et 24 scénarios Chromium réussis.
 
-**Choix faits.** —
+**Choix faits.** Le dépôt vaut confirmation du futur chef. Un brouillon privé réserve un numéro pour le logo, avec les limites de A. Le minimum et l’échéance sont fixés au dépôt. Le dossier incomplet expire à la lecture et le changement est enregistré à la prochaine opération. Une fois le minimum atteint, le dossier reste dans la file de Katana sans nouvelle échéance ni alerte supplémentaire. Pour un clan déclaré déjà existant, Katana vérifie cette condition et peut accorder explicitement la dérogation à sept confirmations. Seuls les joueurs en attente ou ayant refusé sont remplaçables avant décision. Une confirmation engage le joueur dans un seul dossier à la fois, y compris face à l’ancien écran. Les déclarés encore en attente peuvent confirmer après validation. Le titre est inscrit dans `clan_fondateurs` avant chaque affiliation. La décision et son motif éventuel sont notifiés au chef et aux fondateurs confirmés.
 
 <a id="session-d"></a>
 
