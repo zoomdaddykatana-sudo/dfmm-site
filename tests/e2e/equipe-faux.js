@@ -22,7 +22,7 @@
     equipe_publique: () => ({
       maintenant: iso(),
       moi: { connecte: role() !== 'visiteur', admin: role() === 'admin', commandant: role() === 'admin' || role() === 'cmd', joueur_id: null },
-      joueurs: T('equipe_joueurs').map(j => ({ id: j.id, pseudo: j.pseudo, categories: j.categories, ancien: !!j.ancien, entree_le: j.entree_le, inscrit: !!membreDuUid(j.uid) }))
+      joueurs: T('equipe_joueurs').filter(j => j.effectif !== false).map(j => ({ id: j.id, pseudo: j.pseudo, categories: j.categories, ancien: !!j.ancien, entree_le: j.entree_le, inscrit: !!membreDuUid(j.uid) }))
         .sort((a, b) => a.pseudo.toLowerCase().localeCompare(b.pseudo.toLowerCase())),
       matchs: T('equipe_matchs').slice().sort((a, b) => a.debut.localeCompare(b.debut)).map(m => Object.assign({}, m, {
         composition: T('equipe_compositions').filter(c => c.match_id === m.id).map(c => { const j = T('equipe_joueurs').find(x => x.id === c.joueur_id); return { joueur_id: c.joueur_id, pseudo: j ? j.pseudo : c.pseudo, role: c.role, squad: c.squad }; }) }))
@@ -53,10 +53,32 @@
     },
     equipe_admin: () => {
       exiger(role() === 'admin', 'Réservé à l’administrateur.');
-      return { joueurs: T('equipe_joueurs').map(j => ({ id: j.id, uid: j.uid, pseudo: j.pseudo, pseudo_lu_le: j.pseudo_lu_le || null, membre_id: membreDuUid(j.uid) })),
+      return { joueurs: T('equipe_joueurs').map(j => ({ id: j.id, uid: j.uid || null, pseudo: j.pseudo, pseudo_lu_le: j.pseudo_lu_le || null, membre_id: j.uid ? membreDuUid(j.uid) : null,
+          effectif: j.effectif !== false, ancien: !!j.ancien, nb_manches: T('equipe_participations').filter(x => x.joueur_id === j.id).length })),
+        rencontres: [...new Set(T('equipe_resultats').map(r => r.match_id))].map(id => ({ match_id: id, publies_le: null,
+          resultat: T('equipe_resultats').some(r => r.match_id === id && r.resultat === 'victoire') ? 'victoire' : null,
+          manches: T('equipe_resultats').filter(r => r.match_id === id).sort((a, b) => a.n - b.n),
+          lignes: T('equipe_participations').filter(x => x.match_id === id) })),
         commandants: T('equipe_commandants').map(c => { const m = DB.membres.find(x => x.id === c.membre_id); return { membre_id: m.id, matricule: m.matricule, nom_gamer: m.nom_gamer, statut: m.statut, nomme_le: c.nomme_le }; }),
         volsever: { max_jour: 45, jour: T('volsever_appels').length } };
     },
+    // Migration 0069 : manches jouées et case « Fait partie de l'équipe ».
+    equipe_enregistrer_manche: o => {
+      exiger(role() === 'admin', 'Réservé à l’administrateur.');
+      const p = o.p, m = o.p_match, n = o.p_manche;
+      exiger(p.resultat === 'non_jouee' || (p.lignes || []).length, 'Colle d’abord les lignes de Madagascar.');
+      DB.equipe_resultats = T('equipe_resultats').filter(r => !(r.match_id === m && r.n === n)).concat([{ match_id: m, n, carte: p.carte, joue_le: p.joue_le || null, faction: p.faction, resultat: p.resultat }]);
+      DB.equipe_participations = T('equipe_participations').filter(r => !(r.match_id === m && r.manche === n));
+      let crees = 0;
+      (p.lignes || []).forEach(l => {
+        let j = T('equipe_joueurs').find(x => x.pseudo === l.pseudo);
+        if (!j) { j = { id: ++seq, uid: null, pseudo: l.pseudo, categories: [], ancien: false, effectif: false, entree_le: iso().slice(0, 10) }; T('equipe_joueurs').push(j); crees++; }
+        T('equipe_participations').push(Object.assign({ match_id: m, manche: n, joueur_id: j.id }, l));
+      });
+      return { lignes: (p.lignes || []).length, fiches_creees: crees, reliees_compte: 0 };
+    },
+    equipe_supprimer_manche: o => { DB.equipe_resultats = T('equipe_resultats').filter(r => !(r.match_id === o.p_match && r.n === o.p_manche)); DB.equipe_participations = T('equipe_participations').filter(r => !(r.match_id === o.p_match && r.manche === o.p_manche)); return null; },
+    equipe_joueur_effectif: o => { exiger(role() === 'admin', 'Réservé à l’administrateur.'); T('equipe_joueurs').find(x => x.id === o.p_id).effectif = !!o.p_effectif; return null; },
     equipe_uid_demande: p => { const d = T('equipe_demandes').find(x => x.id === p.p_demande); const c = d && DB.comptes_jeu.find(x => x.membre_id === d.membre_id); return c ? c.uid : null; },
     equipe_ajouter_joueur: p => {
       exiger(/^\d{5,25}$/.test(p.p_uid), 'UID invalide.'); exiger(!T('equipe_joueurs').some(j => j.uid === p.p_uid && !j.ancien), 'Ce joueur est déjà dans l’équipe.');

@@ -7,6 +7,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 Modèle d'entrée :
 
 ```
+## 2026-12-21 — Claude Code — Équipe nationale, session 1 (rencontres)
+- **Fait** : migration 0069 (fiches sans UID, case « Fait partie de l'équipe », manches et lignes des rencontres, liaison automatique à l'inscription) ; écrans de Katana `#equipe-resultats-<id>` et `#equipe-fiches` ; les deux manches du 20/12 enregistrées, non publiées.
+- **À savoir pour l'autre** : correction de la note précédente : les chiffres de chaque joueur, score compris, sont publics ; seul « qui est le meilleur » est exclu (aucun tri par valeur, MVP ni médaille). Tableaux en ordre alphabétique (`eqTriPseudo`). Classes `.eq-tab`, `.eq-tab-z`, `.eq-bascule` reprenables par Codex.
+- **À faire** : session 2 par Claude Code (page publique, archives, affiches, accueil, bouton « Publier »).
+
 ## 2026-12-21 — Codex → Claude Code — Équipe nationale
 - **Fait** — [Décisions et observations du scrim](HISTORIQUE.md#scrim-dfmm-20261220) consignées, extraction privée provisoire.
 - **À savoir pour Claude Code** — Aucun changement du site ou de Supabase, aucune donnée de match publiée.

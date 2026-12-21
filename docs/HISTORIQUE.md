@@ -9,7 +9,7 @@ Copie complète de l'ancien CLAUDE.md, rangée ici le 29/11/2026 pour alléger l
 
 - Revoir l’espace Équipe nationale, archiver les rencontres avec une affiche par match et mettre la victoire en valeur sur l’accueil avec accès au détail.
 - Inclure les participants avec ou sans compte. Distinguer l’effectif actuel, la sélection prévue et les joueurs qui ont réellement joué chaque match.
-- Présenter les chiffres bruts de chaque joueur pour chaque match. Afficher la victoire. Pour le moment, exclure les scores collectifs et individuels, classements, ratios, statistiques internationales cumulées, analyses, médailles et distinctions publiques. Les premières maquettes avec score et MVP sont écartées.
+- ~~Exclure les scores individuels~~ **corrigé par Katana le 21/12/2026 avec Claude Code** : la ligne de chaque joueur, telle que dans la capture, est **publique** (score, éliminations, morts, assistances, contributions médicale, ingénieur, objectifs, tactique), consultable en touchant le joueur. **Jamais publié** : qui est le meilleur en quoi (pas de MVP, classement, tri par valeur, médaille, distinction, ratio, analyse). Résultat affiché : « Victoire », sans « 2-0 ».
 - Reprendre le parcours d’extraction de la LEAGUE UV dans une administration simple. Garder ces rencontres en dehors des calculs de la ligue.
 
 ### Quatre captures privées, deux matchs
@@ -30,7 +30,15 @@ Le rapprochement provisoire donne 18 participants communs et 22 distincts. Véri
 3. Proposition de tableau mobile par ordre alphabétique avec éliminations, morts, assistances, contributions médicale, ingénieur, objectifs et tactique. Ne pas confondre valeur illisible et zéro.
 4. Les brouillons privés DFMM-20-12.xlsx et DFMM-20-12.json contiennent uniquement les lignes malgaches transcrites, sans score. Le JSON est un export de travail à vérifier, pas un import LEAGUE UV testé. Les fichiers et les originaux restent hors GitHub. Les demander en privé si nécessaire.
 
-Katana poursuit avec Claude. Cette session a produit des notes et des brouillons uniquement. Aucun code, aucune migration ni publication de résultats. La demande finale porte sur la transmission des notes.
+### Session 1 de Claude Code (21/12/2026, migration 0069 exécutée)
+
+- La rencontre existait déjà (scrim contre 7G, Best of 3, 20/12 à 22 h). 7G est un clan nigérian (journal de liaison du 08/12). Les deux cartes sont deux manches : 1 Cyclone (DFMM en attaque, GTI), 2 Lignes de tranchées (défense, HAAVK), 3 Craqué non jouée. La faction est distincte du côté.
+- Migration 0069 : fiche de joueur possible **sans UID** ; case « Fait partie de l'équipe » (`effectif`) ; tables `equipe_resultats` (manches) et `equipe_participations` (lignes) ; `resultats_publies_le` sur le match ; `equipe_enregistrer_manche` (crée hors équipe la fiche d'un pseudo inconnu), `equipe_joueur_effectif`, `equipe_lier_compte`, `equipe_publier_resultats` ; à l'inscription ou au changement de pseudo, une fiche sans UID du même pseudo exact est reliée seule au compte et Katana est notifié. Les fiches hors équipe n'entrent ni dans les compositions ni dans les groupes de discussion.
+- Administration : bouton « Résultats de la rencontre » sur un match commencé (consigne `PROMPT_CLAUDE`, réponse collée, filtre par faction, tableau corrigeable) et écran « Fiches des joueurs » (bascule « Fait partie de l'équipe »).
+- Import fait : 2 manches, 40 lignes, 22 fiches (9 reliées à un compte), toutes hors équipe en attendant que Katana coche ; deux joueurs sont des remplaçants d'urgence à laisser décochés. **Rien publié.**
+- Session 2 : page publique de la rencontre, rubrique « Rencontres jouées », affiche par manche sans chiffres, carte « Dernière victoire » de l'accueil (durée réglable), bouton « Publier », ligne du chapitre 13 sur les pseudos publiés sans compte à faire valider mot pour mot par Katana.
+
+Katana poursuivait avec Claude. La session de Codex avait produit des notes et des brouillons uniquement. Aucun code, aucune migration ni publication de résultats. La demande finale porte sur la transmission des notes.
 
 ## 18/12/2026 — Sanctions regroupées par joueur
 
