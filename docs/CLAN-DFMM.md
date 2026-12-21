@@ -680,11 +680,26 @@ Pour le moment, seule l’administration DFMM organise les événements communau
 
 ## M — Statistiques, prestige et récompenses
 
-**134.** Quelles statistiques afficher — effectif, matchs, victoires, défaites, taux et séries de victoires, tournois gagnés, ancienneté, membres actifs, meilleur classement ?
+**134.** Quelles statistiques afficher sur le profil d’un clan ?
+
+Chaque profil affiche obligatoirement les six informations suivantes, sans option de personnalisation pour le moment.
+
+- L’effectif du clan
+- Le nombre de matchs joués
+- Le résultat de chaque match (victoire ou défaite)
+- Le taux de victoire
+- Le nombre de tournois gagnés
+- L’ancienneté du clan
+
+Seuls les matchs et tournois interclans organisés par la communauté DFMM comptent dans les résultats. Les organisateurs peuvent ainsi vérifier que chaque joueur appartient bien au clan qu’il représente.
 
 **135.** Créer un classement national des clans malgaches ?
 
-**136.** Le fonder sur les confrontations, les performances individuelles ou les deux ?
+**Décision reportée.** La mise en place du classement national est trop complexe pour le moment.
+
+**Les questions 136 à 142 seront réexaminées ultérieurement.**
+
+**136.** Fonder le classement national sur les confrontations, les performances individuelles ou les deux ?
 
 **137.** Comment éviter un avantage systématique aux grands effectifs ?
 
