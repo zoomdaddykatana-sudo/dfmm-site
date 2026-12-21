@@ -3,13 +3,15 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**Prochaine discussion — [section A](#section-a), question A1.** Les réponses aux questions 1 à 10 sont déjà consignées. Commencer par le choix entre sélection individuelle, clan entier ou formule mixte pour représenter Madagascar. Il reste aussi à préciser si les clans existants ont déjà un logo (question 4).
+**Prochaine discussion — [section B](#section-b), création et reconnaissance officielle.** Relire les réponses 11 à 20 et regrouper les points encore ouverts de B1 à B9. La section A est clôturée.
 
-**Ordre de révision souhaité** — A, B, C puis D avant de commencer E. Les 32 questions complémentaires se répartissent ainsi.
+**Autorisation permanente de Katana.** À chaque session Clan DFMM, mettre à jour directement `docs/CLAN-DFMM.md` sur `main` sans redemander son accord. Consigner les réponses, les corrections, les sujets reportés et le prochain point de reprise. Cette autorisation concerne uniquement le carnet.
+
+**Ordre de révision souhaité** — B, C puis D avant de commencer E.
 
 | Section | Questions initiales | Points de reprise |
 |---|---|---|
-| [A · Place des clans](#section-a) | 1 à 10 | A1 · Représentation nationale |
+| [A · Place des clans](#section-a) | 1 à 10 | A1 à A19 · Terminé |
 | [B · Reconnaissance](#section-b) | 11 à 20 | B1 à B9 · Fondateurs et seuil de huit |
 | [C · Identité](#section-c) | 21 à 27 | C1 à C9 · Comptes neutres, tags et visibilité |
 | [D · Hiérarchie](#section-d) | 28 à 40 | D1 à D13 · Grades, votes et succession. Reprendre aussi la question 36 sur l’organisation des matchs |
@@ -19,14 +21,14 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 ```text
 Reprends le projet Clan DFMM. Utilise GitHub et lis ce carnet sur main avant de répondre.
 https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/docs/CLAN-DFMM.md
-Suis le point de reprise en tête du carnet. Pose une question à la fois. Aucun code.
+Suis le point de reprise en tête du carnet. Regroupe les questions utiles de la section dans un seul message. N’ajoute aucune question si les réponses sont claires. Aucun code.
 ```
 
 Si Katana indique une section précise, elle est prioritaire. Utiliser ce carnet GitHub comme référence. À la fin d’une session, noter ici le prochain point ouvert et actualiser les réponses dans la section concernée. Conserver les numéros d’origine. Si le fichier est inaccessible, signaler le problème et demander le carnet plutôt que de reconstruire le contexte depuis la charte.
 
 Une section par session. Ouvrir la section demandée, afficher toutes ses questions numérotées et les réponses acquises, puis approfondir seulement les points ouverts. Accepter les réponses en plusieurs messages. Actualiser ce carnet avec les décisions, corrections et questions restantes. Attendre le choix de Katana avant de changer de section. Ne pas coder sans demande explicite.
 
-**Avancement** — A à D abordées, à approfondir. E est la première section non traitée. F à O restent ouvertes. Les questions sont reformulées avec leur numérotation initiale. Les pistes et exemples ne valent pas décision.
+**Avancement** — A clôturée. B à D abordées, à approfondir. E est la première section non traitée. F à O restent ouvertes. Les questions sont reformulées avec leur numérotation initiale. Les pistes et exemples ne valent pas décision.
 
 ## Sommaire
 - [A · Place des clans dans DFMM](#section-a) · 1–10
@@ -62,7 +64,7 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 **3.** Combien de membres ont-ils généralement ? **Sept à huit** pour les petits, **plus de quinze** pour les grands. La plupart jouent surtout en Opérations. Certains ne jouent jamais en Guerre en tant que clan.
 
-**4.** Ont-ils une organisation, un règlement, un logo et un groupe Messenger ? Certains ont leur propre organisation et règlement. Tous ont leur groupe Messenger. Logos existants à préciser.
+**4.** Ont-ils une organisation, un règlement, un logo et un groupe Messenger ? Certains ont leur propre organisation et règlement. Tous ont leur groupe Messenger. Certains clans ont déjà un logo et une identité visuelle, d’autres non.
 
 **5.** Comment reconnaît-on un membre ? Le préfixe du pseudo est aujourd'hui le seul indice cité. Des membres n'en portent pas.
 
@@ -76,7 +78,54 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 
 **10.** Quelle place donner aux clans face à la LEAGUE UV ? Katana souhaite que les clans compétitifs contribuent à l'équipe nationale lors des compétitions et événements.
 
-**A1 — À approfondir.** Sélectionner les meilleurs joueurs de plusieurs clans, envoyer des clans entiers ou combiner les deux selon les compétitions ?
+### Raffinement terminé — Représentation nationale
+
+**A1.** Madagascar sélectionne des joueurs individuellement. Seuls les membres de l’équipe nationale peuvent être retenus pour un match international. Les commandants adaptent la composition aux besoins tactiques, à l’enjeu et aux forces adverses. La représentativité compte dans la mesure où elle préserve les chances de victoire et la réputation de DFMM.
+
+**A2.** Les joueurs indépendants ont les mêmes chances d’intégrer l’équipe nationale que les membres de clans.
+
+**A3.** Aucun plafond par clan. En mode Guerre, Unité des Victorieux (20 contre 20), douze joueurs d’un même clan peuvent par exemple être retenus si leur niveau et la situation le justifient.
+
+**A4.** Même à niveau égal, ni le prestige ni la sous-représentation d’un clan ne donnent de priorité à ses membres.
+
+**A5.** La représentativité inclut les indépendants.
+
+**A6.** Les chefs peuvent recommander des joueurs, notamment pour remplacer un absent. Les chefs impliqués dans les compétitions, les événements, la stratégie et la coordination pourraient devenir commandants. Les commandants peuvent déjà proposer une composition et des remplaçants pour chaque match.
+
+**A7.** DFMM peut repérer et solliciter directement un joueur sans passer par son chef.
+
+**A8.** La LEAGUE UV fournit actuellement les preuves statistiques permettant de repérer les joueurs qui se distinguent parmi les joueurs malagasy.
+
+**A9.** Une sélection nationale n’oblige pas à conserver son appartenance ni ses responsabilités dans son clan.
+
+**A10.** Le classement général fondé sur le score en jeu sert de premier repère. Les statistiques spécialisées et le jugement des commandants permettent aussi de reconnaître un ingénieur qui détruit des véhicules ou un médecin indispensable malgré un score général modeste.
+
+**A11.** La contribution collective peut primer sur la performance individuelle. Les commandants apprécient aussi l’esprit d’équipe et l’effet du joueur sur l’ambiance.
+
+**A12.** Encourager la rotation lors des rencontres à faible enjeu pour donner de l’expérience internationale aux autres membres de la sélection.
+
+**A13.** La cohésion éprouvée d’une squad ou d’un clan est un avantage tactique à apprécier selon l’adversaire et l’enjeu.
+
+### Vie communautaire
+
+**A14.** Encourager l’adhésion pour renforcer le sentiment d’appartenance, la responsabilité et l’engagement. Rester indépendant est un choix tout aussi respectable.
+
+**A15.** Les clans de loisirs et de compétition bénéficient de la même reconnaissance. DFMM prévoit aussi des événements purement ludiques.
+
+**A16.** Les clans organisent librement leur fonctionnement interne dans le respect des règles communautaires. Le RMT (Real Money Trading) est strictement interdit dans toute la communauté.
+
+**A17.** Encourager les rivalités positives, les entraînements communs, les échanges d’expérience et les rencontres amicales pour mieux représenter Madagascar ensemble.
+
+**A18.** À deux ans, les priorités sont une communauté plus active et davantage de compétitions internes et externes.
+
+**A19.** Certains clans possèdent déjà un logo et une identité visuelle, d’autres non. Réponse intégrée à la question 4.
+
+### Sujets reportés
+
+- **G — Transferts.** Consulter les chefs sur les changements de clan abusifs susceptibles de nuire à la réputation des clans. Aucune restriction adoptée à ce stade.
+- **M — Statistiques.** Étudier la reconnaissance des contributions spécialisées.
+- **N — Discipline.** Reprendre l’interdiction du RMT et préciser les sanctions.
+- **Gouvernance et équipe nationale.** Formaliser les critères d’admission, la place du jugement des commandants et les conditions d’accès des chefs au rang de commandant.
 
 <a id="section-b"></a>
 
