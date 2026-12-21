@@ -21,9 +21,14 @@
   // Migration 0070 : rencontre telle que la renvoie equipe_rencontre_json (faction pour Katana seulement).
   const resultatDe = id => { const r = T('equipe_resultats').filter(x => x.match_id === id), v = r.filter(x => x.resultat === 'victoire').length, d = r.filter(x => x.resultat === 'defaite').length;
     return !r.some(x => x.resultat !== 'non_jouee') ? null : v > d ? 'victoire' : v < d ? 'defaite' : 'nul'; };
-  const rencontre = (id, adm) => ({ resultat: resultatDe(id),
-    manches: T('equipe_resultats').filter(r => r.match_id === id).sort((a, b) => a.n - b.n).map(r => { const o = { n: r.n, carte: r.carte, joue_le: r.joue_le, resultat: r.resultat, affiche: r.affiche || null }; if (adm) o.faction = r.faction; return o; }),
-    lignes: T('equipe_participations').filter(x => x.match_id === id).map(x => ({ manche: x.manche, joueur_id: x.joueur_id, pseudo: x.pseudo, score: x.score, elim: x.elim, morts: x.morts, assist: x.assist, med: x.med, ing: x.ing, obj: x.obj, tac: x.tac, parti: !!x.parti })) });
+  // Migration 0081 : manches gardées hors du public (publiee faux) et total des manches.
+  const pub = r => r.publiee !== false;
+  const bilanDe = id => { const r = T('equipe_resultats').filter(x => x.match_id === id), n = k => r.filter(x => x.resultat === k).length;
+    return { jouees: r.filter(x => x.resultat !== 'non_jouee').length, victoires: n('victoire'), defaites: n('defaite'), nuls: n('nul'), cachees: r.filter(x => x.resultat !== 'non_jouee' && !pub(x)).length }; };
+  const manchePub = (id, n) => pub(T('equipe_resultats').find(r => r.match_id === id && r.n === n) || {});
+  const rencontre = (id, adm) => ({ resultat: resultatDe(id), bilan: bilanDe(id),
+    manches: T('equipe_resultats').filter(r => r.match_id === id && (adm || pub(r))).sort((a, b) => a.n - b.n).map(r => { const o = { n: r.n, carte: r.carte, joue_le: r.joue_le, resultat: r.resultat, affiche: r.affiche || null }; if (adm) { o.faction = r.faction; o.publiee = pub(r); } return o; }),
+    lignes: T('equipe_participations').filter(x => x.match_id === id && (adm || manchePub(id, x.manche))).map(x => ({ manche: x.manche, joueur_id: x.joueur_id, pseudo: x.pseudo, score: x.score, elim: x.elim, morts: x.morts, assist: x.assist, med: x.med, ing: x.ing, obj: x.obj, tac: x.tac, parti: !!x.parti })) });
   window.FAUX_RPC = {
     equipe_publique: () => ({
       maintenant: iso(),
@@ -33,7 +38,7 @@
       matchs: T('equipe_matchs').slice().sort((a, b) => a.debut.localeCompare(b.debut)).map(m => Object.assign({}, m, {
         composition: T('equipe_compositions').filter(c => c.match_id === m.id).map(c => { const j = T('equipe_joueurs').find(x => x.id === c.joueur_id); return { joueur_id: c.joueur_id, pseudo: j ? j.pseudo : c.pseudo, role: c.role, squad: c.squad }; }),
         rencontre: m.resultats_publies_le ? rencontre(m.id, false) : null })),
-      invites: T('equipe_joueurs').filter(j => j.effectif === false && T('equipe_participations').some(p => p.joueur_id === j.id && (T('equipe_matchs').find(m => m.id === p.match_id) || {}).resultats_publies_le))
+      invites: T('equipe_joueurs').filter(j => j.effectif === false && T('equipe_participations').some(p => p.joueur_id === j.id && (T('equipe_matchs').find(m => m.id === p.match_id) || {}).resultats_publies_le && manchePub(p.match_id, p.manche)))
         .map(j => ({ id: j.id, pseudo: j.pseudo, inscrit: !!membreDuUid(j.uid) }))
     }),
     equipe_mes_chiffres: () => {
@@ -73,7 +78,8 @@
       exiger(role() === 'admin', 'Réservé à l’administrateur.');
       const p = o.p, m = o.p_match, n = o.p_manche;
       exiger(p.resultat === 'non_jouee' || (p.lignes || []).length, 'Colle d’abord les lignes de Madagascar.');
-      DB.equipe_resultats = T('equipe_resultats').filter(r => !(r.match_id === m && r.n === n)).concat([{ match_id: m, n, carte: p.carte, joue_le: p.joue_le || null, faction: p.faction, resultat: p.resultat }]);
+      const anc = T('equipe_resultats').find(r => r.match_id === m && r.n === n);
+      DB.equipe_resultats = T('equipe_resultats').filter(r => !(r.match_id === m && r.n === n)).concat([{ match_id: m, n, carte: p.carte, joue_le: p.joue_le || null, faction: p.faction, resultat: p.resultat, publiee: anc ? pub(anc) : true, affiche: anc ? anc.affiche : null }]);
       DB.equipe_participations = T('equipe_participations').filter(r => !(r.match_id === m && r.manche === n));
       let crees = 0;
       (p.lignes || []).forEach(l => {
@@ -86,7 +92,12 @@
     equipe_supprimer_manche: o => { DB.equipe_resultats = T('equipe_resultats').filter(r => !(r.match_id === o.p_match && r.n === o.p_manche)); DB.equipe_participations = T('equipe_participations').filter(r => !(r.match_id === o.p_match && r.manche === o.p_manche)); return null; },
     equipe_publier_resultats: o => {
       exiger(role() === 'admin', 'Réservé à l’administrateur.'); exiger(!o.p_publier || T('equipe_resultats').some(r => r.match_id === o.p_match), 'Enregistre d’abord au moins une manche.');
+      exiger(!o.p_publier || T('equipe_resultats').some(r => r.match_id === o.p_match && pub(r)), 'Coche au moins une manche à publier.');
       const m = T('equipe_matchs').find(x => x.id === o.p_match); m.resultats_publies_le = o.p_publier ? (m.resultats_publies_le || iso()) : null; return null;
+    },
+    equipe_publier_manche: o => {
+      exiger(role() === 'admin', 'Réservé à l’administrateur.');
+      const r = T('equipe_resultats').find(x => x.match_id === o.p_match && x.n === o.p_manche); exiger(r, 'Manche introuvable.'); r.publiee = o.p_publiee !== false; return null;
     },
     equipe_affiche_manche: o => {
       exiger(role() === 'admin', 'Réservé à l’administrateur.'); exiger(/^[0-9a-z-]{1,80}\.jpg$/.test(o.p_nom), 'Nom d’affiche invalide.');
@@ -98,7 +109,7 @@
         && new Date(m.resultats_publies_le).getTime() + 14 * 864e5 > Date.now()).sort((a, b) => b.debut.localeCompare(a.debut));
       const m = l[0]; if (!m) return null;
       return { id: m.id, type: m.type, adversaire: m.adversaire, debut: m.debut, publies_le: m.resultats_publies_le,
-        manches: T('equipe_resultats').filter(r => r.match_id === m.id && r.resultat !== 'non_jouee').sort((a, b) => a.n - b.n).map(r => ({ n: r.n, carte: r.carte, resultat: r.resultat, affiche: r.affiche || null })) };
+        manches: T('equipe_resultats').filter(r => r.match_id === m.id && r.resultat !== 'non_jouee' && pub(r)).sort((a, b) => a.n - b.n).map(r => ({ n: r.n, carte: r.carte, resultat: r.resultat, affiche: r.affiche || null })) };
     },
     equipe_joueur_effectif: o => { exiger(role() === 'admin', 'Réservé à l’administrateur.'); T('equipe_joueurs').find(x => x.id === o.p_id).effectif = !!o.p_effectif; return null; },
     equipe_uid_demande: p => { const d = T('equipe_demandes').find(x => x.id === p.p_demande); const c = d && DB.comptes_jeu.find(x => x.membre_id === d.membre_id); return c ? c.uid : null; },

@@ -315,6 +315,15 @@ srv.listen(PORT, async () => {
       egal(ordre.slice(-3), ['alpha', 'Invité¬Y', 'Zulu'], 'ordre des lignes de la manche 2');
       await cap(p, 'equipe-15-rencontre-apercu');
     });
+    await etape('Katana : manche 2 décochée (« Publier cette manche ») puis recochée (migration 0081)', async () => {
+      contient(await zone(p), ['2 manches gagnées sur 2', 'Publier cette manche']);
+      await p.click('[data-act="eq-manche-pub"][data-n="2"]'); await p.waitForTimeout(700);
+      let t = await zone(p); contient(t, ['Non publiée', '1 manche non publiée', 'Ont joué · 2 joueurs']); absent(t, ['Invité · Manche 2']);
+      if (await p.getAttribute('[data-act="eq-manche-pub"][data-n="2"]', 'aria-pressed') !== 'false') throw new Error('case encore cochée');
+      await cap(p, 'equipe-15b-manche-non-publiee');
+      await p.click('[data-act="eq-manche-pub"][data-n="2"]'); await p.waitForTimeout(700);
+      t = await zone(p); contient(t, ['Ont joué · 4 joueurs', 'Invité · Manche 2']); absent(t, ['Non publiée']);
+    });
     await etape('Katana : « Publier les résultats » dessine les affiches puis publie', async () => {
       await p.click('[data-act="eq-publier"][data-oui="1"]'); await bouton(p, 'Publier'); await p.waitForTimeout(1500);
       const f = await p.evaluate(() => (window.FAUX_FICHIERS || []).filter(x => x.dossier === 'affiches' && x.action === 'envoye').map(x => x.nom));

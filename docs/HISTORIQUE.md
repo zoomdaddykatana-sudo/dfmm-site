@@ -2,6 +2,14 @@
 
 Copie complète de l'ancien CLAUDE.md, rangée ici le 29/11/2026 pour alléger le CLAUDE.md lu à chaque session. Rien n'a été retiré : toutes les décisions, tous les lots et les détails techniques sont ici. Le CLAUDE.md du dépôt reste le point d'entrée ; ce fichier sert quand on travaille sur une partie précise (chercher le nom du lot, de la migration ou de la fonction). Les ajouts faits après le 29/11/2026 vont dans le CLAUDE.md ; un lot terminé peut être déplacé ici en une ligne. Depuis le 12/12/2026, le CLAUDE.md ne garde qu'une ligne par décision : le détail va ici (copie complète du CLAUDE.md du 12/12/2026 en annexe, à la fin de ce fichier).
 
+## 21/12/2026 — Équipe nationale · publication manche par manche (migration 0081)
+
+Demande de Katana avant de publier la rencontre contre 7G : un joueur étranger a joué une manche ; cette manche ne doit pas être publiée.
+- **Case « Publier cette manche »** sur la page de la rencontre (Katana seul, cochée par défaut, `eq-manche-pub`, fonction `equipe_publier_manche`, colonne `equipe_resultats.publiee`). Une manche décochée reste enregistrée et visible par Katana (« Non publiée », cadre en tirets) ; le public ne reçoit ni sa carte, ni ses lignes, ni son affiche ; un joueur présent seulement dans cette manche n'est pas listé comme invité ; pas d'affiche dessinée pour elle.
+- **Résultat et total** calculés sur toutes les manches jouées : bandeau « Victoire » et ligne « 2 manches gagnées sur 3 · 1 manche non publiée » (`bilan` dans `equipe_rencontre_json`). Décision de Katana du 21/12/2026 : le total s'affiche (l'ancienne règle « jamais 2-0 » reste pour le bandeau).
+- Publication refusée si aucune manche n'est cochée. Katana voit toujours sa propre version de la page (même après publication), pour cocher ou décocher.
+- Tests : `0081_equipe_manches_publiees_test.sql` 13/13, `tests/e2e/equipe.e2e.js` 33 étapes.
+
 <a id="scrim-dfmm-20261220"></a>
 ## 21/12/2026 — Équipe nationale · reprise du scrim du 20 décembre par Claude Code
 

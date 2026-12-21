@@ -38,8 +38,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
 | Lien du site ouvert dans Facebook Lite : alerte « site non sécurisé » sans bouton pour continuer (le site est bien en HTTPS) | 3 | 2 | 6 | S | K | Attend Katana | Essai dans Chrome, puis capture de l'alerte et modèle du téléphone |
-| Publier les résultats de la rencontre contre 7G (bouton « Publier les résultats » sur la page de la rencontre), puis, si voulu, brouillon Facebook avec l'affiche | 3 | 2 | 6 | S | K | À faire | Chemin de clics : PR 308 |
-| Renouveler la connexion Facebook de Make (publications automatiques) | 2 | 3 | 6 | S | K | À faire | Avant le 28/01/2027 |
+| Publier les résultats de la rencontre contre 7G (décocher d'abord « Publier cette manche » pour la manche jouée avec un étranger, puis « Publier les résultats »), puis, si voulu, brouillon Facebook avec l'affiche | 3 | 2 | 6 | S | K | À faire | Chemin de clics : PR 308 |
 | Préparer la fin de la saison Aurora (passage de saison, classements de fin) | 2 | 3 | 6 | M | CC | À faire | Le 21/01/2027 (date non confirmée) |
 | Surveiller la première vraie inscription avec le code par e-mail (code reçu, puis confirmé dans « Mon compte ») | 2 | 3 | 6 | S | CC | Récurrent | Limite Gmail : 100 e-mails par jour |
 | Classement provisoire tous les 14 jours (coupure le samedi à 16 h), avec le premier usage de « Vérifier les pseudos (volsever) » | 2 | 3 | 6 | S | CC + K | Récurrent | Prochaine coupure |
@@ -50,6 +49,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
 | Mettre à jour les textes des notifications (écrits fin novembre, quand elles ne servaient qu'à la LEAGUE UV) : essai en « DFMM Community — essai », revoir les titres des autres sujets (rappels de match, discussions, Mon compte) selon le nom officiel | 2 | 2 | 4 | S | CC | À faire (demande de Katana du 21/12/2026) | Fonction `rappels_matchs_dus` (dernière version : migration 0025), sujets de 0054 et 0057 ; une migration |
+| Renouveler la connexion Facebook de Make (dernier renouvellement le 21/12/2026) | 1 | 3 | 3 | S | K | À faire | Vers le 15/02/2027 (environ 60 jours) |
 | Code à 6 chiffres dans l'e-mail « Mot de passe oublié » (en plus du bouton), à taper dans le site ou l'application sans changer d'appli : script Gmail à recoller par Katana (Deploy > Manage deployments > Edit > New version) | 1 | 2 | 2 | S | CC + K | À faire (proposé le 20/12/2026) | — |
 | Clans : lancement en 10 sessions de codage (A à J), interrupteur `clans_actifs` à non jusqu'à J | 2 | 2 | 4 | L | CX | En cours | [Plan](CLAN-PLAN.md) · A faite (PR 316), contrôle 1 fait (PR 318), B faite (PR 319), C faite (PR 321), D faite (PR 324), E faite (PR 327), contrôle 2 fait (PR 331, migration 0077), F faite (PR 334), G faite (PR 338, Claude Code), H suivante · Katana valide les textes du chapitre 13 en session J |
 | Brancher les quatre totaux publics de l'accueil (bloc masqué en attendant) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
@@ -92,6 +92,8 @@ Dernier classement : 20/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 21/12/2026 | Équipe nationale : case « Publier cette manche » et total des manches gagnées (migration 0081) | — |
+| 21/12/2026 | Connexion Facebook de Make renouvelée par Katana (prochaine échéance vers fin février 2027) | — |
 | 21/12/2026 | Application Android : « Ouvrir en bulle » (bouton « Bulle » en haut d'une discussion, module natif `DfmmBulle`), idée de Katana. Sans migration. | — |
 | 21/12/2026 | Notifications des discussions : une alerte à chaque nouveau message (plus de pause de 15 minutes), demande de Katana pendant l'essai des bulles. Migration 0078 (exécutée par le workflow à la fusion). | — |
 | 21/12/2026 | Clans, session G · Espace privé : trois discussions par clan, « Disponible pour jouer maintenant ». Migration 0080. | 338 |
