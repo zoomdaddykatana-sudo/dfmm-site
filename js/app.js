@@ -7175,9 +7175,20 @@ const eqManchesJouees = r => ((r && r.manches) || []).filter(x => x.resultat !==
 const eqRencontresJouees = () => ((EQ.pub && EQ.pub.matchs) || []).filter(m => m.rencontre && m.statut !== 'annule').sort((a, b) => String(b.debut).localeCompare(String(a.debut)));
 // Publiée (tout le monde) ou, pour Katana seul, aperçu avant publication.
 function eqRencontre(m) {
-  if (m.rencontre) return { r: m.rencontre, apercu: false };
-  const a = eqAdmin() ? eqRencAdm(m.id) : null;
-  return a ? { r: a, apercu: !a.publies_le } : null;
+  const a = eqAdmin() ? eqRencAdm(m.id) : null;   // Katana : sa version, avec les manches gardées hors du public
+  if (a) return { r: a, apercu: !a.publies_le };
+  return m.rencontre ? { r: m.rencontre, apercu: false } : null;
+}
+// Migration 0081 : manche cochée « Publier cette manche » (vrai par défaut ; le public ne reçoit que celles-là).
+const eqPubliee = x => x.publiee !== false;
+// Lignes visibles du public : celles des manches publiées.
+const eqLignesPub = r => { const ok = ((r && r.manches) || []).filter(eqPubliee).map(x => x.n); return ((r && r.lignes) || []).filter(l => ok.indexOf(l.manche) >= 0); };
+// Total des manches (toutes, publiées ou non) : « 2 manches gagnées sur 3 ».
+function eqBilanTxt(r) {
+  const b = r && r.bilan; if (!b || !b.jouees) return '';
+  const pl = (n, un, des) => n + ' ' + (n > 1 ? des : un);
+  return pl(b.victoires, 'manche gagnée', 'manches gagnées') + ' sur ' + b.jouees + (b.nuls ? ' · ' + pl(b.nuls, 'égalité', 'égalités') : '')
+    + (b.cachees ? ' · ' + pl(b.cachees, 'manche non publiée', 'manches non publiées') : '');
 }
 // Ont joué : une entrée par fiche (invités compris), avec les manches jouées, par ordre alphabétique.
 function eqJoueursDe(r) {
@@ -7197,17 +7208,20 @@ function eqBlocRencontre(m) {
   const R = eqRencontre(m); if (!R) return '';
   const r = R.r, adm = eqAdmin(), res = r.resultat;
   let h = R.apercu ? '<div class="eq-carte rouge">' + eqLbl('Aperçu · pas encore publié', 'r') + '<p class="mute small" style="margin:0">Visible par toi seul. Vérifie chaque manche, puis « Publier les résultats » : les affiches sont dessinées à ce moment-là.</p></div>' : '';
-  if (res) h += '<div class="eq-verdict' + (res === 'victoire' ? ' v' : '') + '"><span class="eq-lbl">Madagascar contre ' + esc(m.adversaire) + '</span><b>' + esc(EQ_RES[res]) + '</b></div>';
+  const bil = eqBilanTxt(r);
+  if (res) h += '<div class="eq-verdict' + (res === 'victoire' ? ' v' : '') + '"><span class="eq-lbl">Madagascar contre ' + esc(m.adversaire) + '</span><b>' + esc(EQ_RES[res]) + '</b>' + (bil ? '<span class="mute small">' + esc(bil) + '</span>' : '') + '</div>';
   eqManchesJouees(r).forEach(x => {
-    const l = r.lignes.filter(y => y.manche === x.n);
-    h += '<section class="eq-carte eq-manche-r">'
+    const l = r.lignes.filter(y => y.manche === x.n), pub = eqPubliee(x);
+    h += '<section class="eq-carte eq-manche-r' + (pub ? '' : ' cachee') + '">'
+      + (adm ? '<div class="eq-ligne"><button type="button" class="eq-bascule' + (pub ? ' on' : '') + '" data-act="eq-manche-pub" data-id="' + m.id + '" data-n="' + x.n + '" aria-pressed="' + pub + '"><span aria-hidden="true">' + (pub ? '✓' : '') + '</span>Publier cette manche</button>'
+        + (pub ? '' : eqTag('Non publiée', 'r')) + '</div>' + (pub ? '' : '<p class="mute small" style="margin:0">Visible par toi seul : ni ses chiffres, ni ses joueurs, ni son affiche ne sont montrés. Elle compte quand même dans le résultat.</p>') : '')
       + (x.affiche ? '<img class="eq-affiche-img" src="' + esc(agAffiche(x.affiche)) + '" alt="Affiche de la manche ' + x.n + ' : Madagascar contre ' + esc(m.adversaire) + (x.carte ? ', ' + esc(x.carte) : '') + '" width="1200" height="630" loading="lazy">' : '')
       + '<div class="eq-ligne"><h2>Manche ' + x.n + (x.carte ? ' · ' + esc(x.carte) : '') + '</h2>' + eqTag(EQ_RES[x.resultat] || x.resultat, x.resultat === 'victoire' ? 'g' : '') + '</div>'
       + (x.joue_le ? '<p class="mute small" style="margin:0">' + esc(eqQuand(x.joue_le)) + ' (heure de Madagascar)</p>' : '')
       + (l.length ? '<p class="mute small" style="margin:0">Joueurs de Madagascar · ordre alphabétique · touche un joueur pour voir sa ligne</p>' + eqTablePublique(m, x.n, l) : '')
       + '</section>';
   });
-  const eff = ((EQ.pub && EQ.pub.joueurs) || []).filter(j => !j.ancien), joues = eqJoueursDe(r);
+  const eff = ((EQ.pub && EQ.pub.joueurs) || []).filter(j => !j.ancien), joues = eqJoueursDe({ lignes: eqLignesPub(r) });
   h += '<div class="eq-carte">' + eqLbl('Effectif · ' + eqNbJ(eff.length)) + '<p style="margin:0">' + (eff.length ? eff.map(j => '<a href="#equipe-joueur-' + j.id + '">' + esc(j.pseudo) + '</a>').join(', ') : '<span class="mute">Aucun joueur.</span>') + '</p>'
     + '<p class="mute small" style="margin:0">Les joueurs qui font partie de l’équipe aujourd’hui.</p></div>'
     + '<div class="eq-carte">' + eqLbl('Sélection prévue') + (m.composition_le && (m.composition || []).length ? eqGroupes(m.composition, x => x.pseudo) : '<p class="mute small" style="margin:0">Pas de composition publiée avant la rencontre.</p>') + '</div>'
@@ -7289,7 +7303,7 @@ async function eqMajAffiche(m, x) {
   } catch (_) { return false; }
 }
 async function eqAffiches(m, toutes) {
-  const R = eqRencontre(m), l = R ? eqManchesJouees(R.r).filter(x => toutes || !x.affiche) : [];
+  const R = eqRencontre(m), l = R ? eqManchesJouees(R.r).filter(x => eqPubliee(x) && (toutes || !x.affiche)) : [];
   let rates = 0; for (const x of l) if (!(await eqMajAffiche(m, x))) rates++;
   return rates;
 }
@@ -7297,7 +7311,7 @@ ACTIONS['eq-publier'] = b => {
   const m = eqMatch(b.dataset.id); if (!m) return;
   const oui = b.dataset.oui === '1';
   modal(oui ? 'Publier les résultats' : 'Retirer du public', oui
-    ? '<p>Tout le monde verra : le résultat, les cartes, les affiches et la ligne de chaque joueur de Madagascar (pseudo et chiffres), invités compris. Aucun classement entre les joueurs.</p><p class="mute small">Les affiches manquantes sont dessinées maintenant. La carte « Dernière victoire » apparaît sur l’accueil (durée : Paramètres > Équipe nationale).</p>'
+    ? '<p>Tout le monde verra : le résultat, le total des manches gagnées et, pour chaque manche cochée « Publier cette manche », la carte, l’affiche et la ligne de chaque joueur de Madagascar (pseudo et chiffres), invités compris. Aucun classement entre les joueurs.</p><p class="mute small">Les affiches manquantes sont dessinées maintenant. La carte « Dernière victoire » apparaît sur l’accueil (durée : Paramètres > Équipe nationale).</p>'
     : '<p>La rencontre redevient visible par toi seul. Les manches, les chiffres et les affiches sont gardés.</p>',
   [{ label: 'Annuler', cls: 'ghost' }, { label: oui ? 'Publier' : 'Retirer', cls: oui ? '' : 'danger', onClick: async () => {
     const rates = oui ? await eqAffiches(m, false) : 0;
@@ -7534,6 +7548,12 @@ ACTIONS['eq-res-suppr'] = b => {
     [{ label: 'Annuler', cls: 'ghost' }, { label: 'Supprimer', cls: 'danger', onClick: async () => {
       const ok = await eqAgir(() => eqRpc('equipe_supprimer_manche', { p_match: Number(b.dataset.id), p_manche: Number(b.dataset.n) }), 'Manche supprimée.');
       if (ok) { EQ.res = null; eqRecharger(); } return ok; } }]);
+};
+ACTIONS['eq-manche-pub'] = async b => {
+  const on = b.getAttribute('aria-pressed') !== 'true'; b.disabled = true;
+  const ok = await eqAgir(() => eqRpc('equipe_publier_manche', { p_match: Number(b.dataset.id), p_manche: Number(b.dataset.n), p_publiee: on }),
+    on ? 'Manche ' + b.dataset.n + ' publiée.' : 'Manche ' + b.dataset.n + ' gardée hors du public.');
+  b.disabled = false; if (ok) { VICT.t = 0; eqRecharger(); }
 };
 ACTIONS['eq-effectif'] = async b => {
   const on = b.getAttribute('aria-pressed') !== 'true'; b.disabled = true;
