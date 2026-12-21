@@ -99,7 +99,7 @@ srv.listen(PORT, async () => {
         await p.click('#apk-annonce a[href="#appli"]'); await p.waitForSelector('[data-view="appli"]:not([hidden])');
         const t = await p.textContent('[data-view="appli"]');
         for (const m of ['Chrome', 'Autoriser cette source', 'Android 8', 'Mettre à jour l’application']) if (!t.includes(m)) throw new Error('manque : ' + m);
-        if (await p.isVisible('#apk-fb') || await p.isVisible('#apk-ios')) throw new Error('avertissement affiché à tort');
+        if (await p.isVisible('#apk-fb') || await p.isVisible('#apk-ios') || await p.isVisible('#apk-ancien')) throw new Error('avertissement affiché à tort');
         if ((await p.locator('[data-view="appli"] a[data-apk-lien]:visible').count()) !== 1) throw new Error('bouton absent');
         await p.screenshot({ path: path.join(CAPTURES, 'annonce-2-aide.png'), fullPage: true });
       });
@@ -115,6 +115,21 @@ srv.listen(PORT, async () => {
       await etape('iPhone : application réservée à Android', async () => {
         const q = await page(UA_IOS); await q.goto(URL0 + '#appli'); await q.waitForSelector('#apk-ios:not([hidden])');
         if (await q.isVisible('#apk-fb')) throw new Error('avertissement Facebook en plus'); await q.context().close();
+      });
+      await etape('Android 6 : message à la place du téléchargement', async () => {
+        const q = await page('Mozilla/5.0 (Linux; Android 6.0.1; OPPO R9sk) AppleWebKit/537.36 Chrome/106.0 Mobile Safari/537.36');
+        await q.goto(URL0 + '#accueil'); await q.waitForSelector('#apk-annonce:not([hidden])'); await q.waitForTimeout(300);
+        if ((await q.getAttribute('#apk-annonce a[data-apk-lien]', 'href')) !== '#appli') throw new Error('accueil : lien de l’APK proposé');
+        await q.goto(URL0 + '#appli'); await q.waitForSelector('#apk-ancien:not([hidden])');
+        if (!(await q.textContent('#apk-ancien')).includes('Ton téléphone a Android 6.')) throw new Error('version absente');
+        if (await q.locator('[data-view="appli"] a[data-apk-lien]:visible').count()) throw new Error('bouton visible');
+        await q.screenshot({ path: path.join(CAPTURES, 'annonce-4-android6.png') }); await q.context().close();
+      });
+      await etape('Android 8 : pas de message', async () => {
+        const q = await page('Mozilla/5.0 (Linux; Android 8.1.0; ARE-L22HN) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36');
+        await q.goto(URL0 + '#appli'); await q.waitForSelector('[data-view="appli"]:not([hidden])'); await q.waitForTimeout(300);
+        if (await q.isVisible('#apk-ancien')) throw new Error('message affiché à tort');
+        if ((await q.locator('[data-view="appli"] a[data-apk-lien]:visible').count()) !== 1) throw new Error('bouton absent'); await q.context().close();
       });
       await etape('Dans l’APK : ni encadré ni page d’aide', async () => {
         const q = await page(UA_APK); await q.goto(URL0 + '#accueil'); await q.waitForSelector('.foot'); await q.waitForTimeout(600);
