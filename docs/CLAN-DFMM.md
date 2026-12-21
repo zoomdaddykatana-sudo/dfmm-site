@@ -3,7 +3,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**Prochaine discussion — [section C](#section-c), identité et présentation.** Reprendre C9 sur les modes pratiqués. C8 attend les règlements des clans. Les sections A et B sont clôturées.
+**Prochaine discussion — [section C](#section-c), identité et présentation.** Reprendre C8 lorsque Katana aura recueilli les règlements des clans. Les sections A et B sont clôturées.
 
 **Autorisation permanente de Katana.** À chaque session Clan DFMM, mettre à jour directement `docs/CLAN-DFMM.md` sur `main` sans redemander son accord. Consigner les réponses, les corrections, les sujets reportés et le prochain point de reprise. Cette autorisation concerne uniquement le carnet.
 
@@ -13,7 +13,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 |---|---|---|
 | [A · Place des clans](#section-a) | 1 à 10 | A1 à A19 · Terminé |
 | [B · Reconnaissance](#section-b) | 11 à 20 | B1 à B9 · Terminé |
-| [C · Identité](#section-c) | 21 à 27 | C1 à C7 décidés · C8 reporté · C9 ouvert |
+| [C · Identité](#section-c) | 21 à 27 | C1 à C7 et C9 décidés · C8 reporté |
 | [D · Hiérarchie](#section-d) | 28 à 40 | D1 à D13 · Grades, votes et succession. Reprendre aussi la question 36 sur l’organisation des matchs |
 
 **Message à copier dans une nouvelle session**
@@ -180,7 +180,7 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 | Règlement interne | Dépôt obligatoire. Contenu et droits d’accès à définir en C8 |
 | Groupe Messenger | Aucun lien sur le site |
 | Réseaux sociaux | Liens facultatifs, notamment page Facebook |
-| Modes | Classement par préférence entre Guerre, Extraction et Détonation |
+| Modes | Pour Guerre, Extraction et Détonation, la fiche affiche la priorité choisie par le chef ou la mention « Non pratiqué » |
 | Langues et horaires habituels | Supprimés de la fiche. Le malgache est attendu |
 | Conditions de recrutement | Décision reportée après consultation des chefs |
 | Palmarès | Reporté. Seuls les succès communautaires archivés et prouvés sont envisagés pour l'instant. Résultats externes ou antérieurs à étudier |
@@ -207,10 +207,10 @@ La [migration 0053](https://github.com/zoomdaddykatana-sudo/dfmm-site/blob/main/
 - **C6.** Le chef actuel peut modifier le tag. Conserver l’historique des modifications. Le contrôle concerne le site et la communauté DFMM. Les joueurs restent libres de choisir leur tag en jeu. Si le nouveau tag ressemble à celui d’un clan existant, Katana en discute personnellement avec le chef. Pour éviter les conflits, le clan peut être suspendu de toutes les compétitions DFMM. Cette mesure reste facultative.
 - **C7.** Tous les inscrits connectés, même en attente de validation, peuvent consulter les informations publiques des profils. Les visiteurs non connectés n’y ont pas accès.
 
-### À approfondir
+### Règlements et modes de jeu
 
 - **C8.** Katana va recueillir les règlements internes des clans pour comparer leur structure. Définir ensuite les rubriques obligatoires et les droits de consultation des inscrits connectés, candidats, membres du clan, administrateurs et organisateurs.
-- **C9.** Sur la fiche du clan, faut-il classer les trois modes par préférence ou seulement les modes pratiqués ?
+- **C9.** Dans les réglages propres à son clan, le chef choisit pour chaque mode un rang de priorité ou la mention « Non pratiqué ». Il peut par exemple classer Guerre en premier, Extraction en deuxième et Détonation en troisième, ou indiquer « Non pratiqué » pour Détonation.
 
 <a id="section-d"></a>
 
