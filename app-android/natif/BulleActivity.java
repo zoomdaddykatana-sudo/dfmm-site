@@ -18,7 +18,9 @@ public class BulleActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // Le module des notifications reste attaché à la fenêtre principale si elle est ouverte.
         Bridge principal = PushNotificationsPlugin.staticBridge;
+        Secours.verifierAuDemarrage(this);
         super.onCreate(savedInstanceState);
+        Secours.installer(getBridge());
         if (principal != null) PushNotificationsPlugin.staticBridge = principal;
         String page = getIntent().getStringExtra(PAGE);
         if (page == null || !page.matches("[a-z0-9-]+")) page = "discussions";

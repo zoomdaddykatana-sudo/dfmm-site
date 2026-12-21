@@ -11,6 +11,8 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(TelephonePlugin.class);
+        Secours.verifierAuDemarrage(this);   // 21/12/2026 : dossier de mise à jour incomplet = copie de l'APK
         super.onCreate(savedInstanceState);
+        Secours.installer(getBridge());
     }
 }
