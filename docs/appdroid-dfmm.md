@@ -164,7 +164,7 @@ Réponses de Katana (session 1, 20/12/2026) :
 8. Téléchargement depuis Facebook : envoyer le lien de l'APK dans Messenger, le toucher : le téléchargement marche-t-il, ou faut-il « Ouvrir dans Chrome » ?
 
 **Retour de Katana du 20/12/2026** : APK installé sur son téléphone, tout semble marcher jusqu'à preuve du contraire (points non tous essayés). Deux corrections faites tout de suite :
-- **Plus de proposition d'installer le raccourci**, ni dans l'application ni sur le site (le petit bandeau de Chrome est aussi empêché). L'invitation à télécharger l'APK viendra à la **session 12**, une fois l'application finalisée.
+- **Plus de proposition d'installer le raccourci**, ni dans l'application ni sur le site (le petit bandeau de Chrome est aussi empêché). L'invitation à télécharger l'APK viendra à la **session 12**, une fois l'application finalisée. **Remise sur le site le 21/12/2026** (demande de Katana, APK pas encore finalisé), jamais dans l'APK : à retirer de nouveau à la publication de l'APK signé.
 - **Onglets instantanés** : un onglet déjà ouvert (agenda, discussions et chaque discussion, équipe nationale, salle de briefing, Mon compte) s'affiche tout de suite avec sa dernière copie, puis se met à jour en arrière-plan ; « Chargement… » ne reste qu'à la première ouverture. Dans l'application, plus d'animation à l'ouverture d'un onglet. Vaut aussi pour le site. La session 3 (copie locale gardée hors ligne) prolongera ce travail.
 
 ## 8. Copie locale des données publiques (session 3, 20/12/2026)
