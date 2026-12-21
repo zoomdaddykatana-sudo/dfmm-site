@@ -2267,7 +2267,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
+const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
 TAB.sauvegarde = {
   shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
     + '<div id="sv-derniere" role="status"></div>'
@@ -5959,8 +5959,10 @@ function rendreEquipe() {
   else if (/^ajout(-d\d+)?$/.test(s)) h = eqVueAjout(id ? id.slice(1) : '');
   else if (/^saisie-match(-\d+)?$/.test(s)) h = eqVueSaisieMatch(id);
   else if (s === 'commandants') h = eqVueCommandants();
+  else if (/^resultats-\d+$/.test(s)) h = eqVueResultats(id);
+  else if (s === 'fiches') h = eqVueFiches();
   else h = eqVueAccueil();
-  const retour = s ? (/^joueur-/.test(s) ? '#equipe-joueurs' : /^(selection|composition|propositions)-/.test(s) ? '#equipe-match-' + id : '#equipe') : '';
+  const retour = s ? (/^joueur-/.test(s) ? '#equipe-joueurs' : /^(selection|composition|propositions|resultats)-/.test(s) ? '#equipe-match-' + id : '#equipe') : '';
   z.innerHTML = (retour ? '<a class="cm-retour" href="' + retour + '">‹ Retour</a>' : '') + h;
   if (s === 'joueurs') { const q = $('#eq-q'); if (q && EQ.focusQ) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
   if (/^joueur-\d+$/.test(s)) eqChargerDispos(id);
@@ -6021,6 +6023,7 @@ function eqVueAccueil() {
       + '<button class="btn-contour" type="button" data-act="eq-maj-pseudos">Mettre à jour les pseudos</button>'
       + '<a class="btn-contour" href="#equipe-saisie-match">Ajouter un match ou un scrim</a>'
       + '<a class="btn-contour" href="#equipe-commandants">Commandants · ' + (EQ.adm ? EQ.adm.commandants.length : 0) + '</a>'
+      + '<a class="btn-contour" href="#equipe-fiches">Fiches des joueurs · ' + (EQ.adm ? EQ.adm.joueurs.length : 0) + '</a>'
       + '<p class="mute small" style="margin:0">Les pseudos des retenus et des remplaçants sont aussi relus tout seuls avant chaque match (réglage « ' + esc(String(PARAM.equipe_pseudos_avant_h == null ? 2 : PARAM.equipe_pseudos_avant_h)) + ' h avant »). volsever : ' + esc(String(v ? v.max_jour : 45)) + ' demandes par jour, reste ' + esc(String(reste)) + ' sur les dernières 24 heures.</p></div>';
   }
   const passes = P.matchs.filter(m => av.indexOf(m) < 0 && m.statut === 'prevu').reverse();
@@ -6111,6 +6114,7 @@ function eqVueMatch(id) {
   if (cmd) h += (!commence && m.statut === 'prevu' ? '<a class="btn" href="#equipe-selection-' + m.id + '">Joueurs à sélectionner</a>' : '') + '<a class="btn-contour" href="#equipe-propositions-' + m.id + '">Propositions des commandants · ' + np + '</a>';
   if (SESSION && (adm || cmd || m.composition_le)) h += '<a class="btn-contour" href="#discussions-m-' + m.id + '">Groupe du match</a><p class="mute small" style="margin:0">Pour les retenus, les remplaçants, les commandants et l’administration ; fermé après le match.</p>';
   if (adm) h += '<a class="btn-contour" href="#equipe-saisie-match-' + m.id + '">Modifier le match</a>';
+  if (adm && eqCommence(m)) h += '<a class="btn" href="#equipe-resultats-' + m.id + '">Résultats de la rencontre</a>';
   return h;
 }
 // Sélection : proposition d'un commandant (finale = false) ou composition finale de Katana (finale = true).
@@ -6316,6 +6320,100 @@ function eqVueSaisieMatch(id) {
     + '<div id="eq-err" class="err" role="alert"></div><button class="btn" type="button" data-act="eq-enregistrer-match" data-id="' + esc(id || '') + '">Enregistrer</button>'
     + '<p class="mute small">La composition se ferme toute seule à l’heure du début. Une manche sans date ni heure se joue à la date et à l’heure du match.</p>';
 }
+/* ----- Rencontres jouées (migration 0069, demande de Katana du 21/12/2026) -----
+   Katana enregistre chaque manche à partir de la lecture des captures par claude.ai (même consigne que la LEAGUE UV) :
+   seules les lignes de Madagascar sont gardées, avec leurs chiffres bruts. Rien ne compte dans la LEAGUE UV.
+   Jamais de classement ni de « meilleur » : lignes toujours par ordre alphabétique du pseudo. */
+const EQ_COLS = [['score', 'Score'], ['elim', 'Élim.'], ['morts', 'Morts'], ['assist', 'Assist.'], ['med', 'Méd.'], ['ing', 'Ing.'], ['obj', 'Obj.'], ['tac', 'Tac.']];
+const EQ_RES = { victoire: 'Victoire', defaite: 'Défaite', nul: 'Égalité', non_jouee: 'Non jouée' };
+const eqTriPseudo = (a, b) => String(a.pseudo || '').localeCompare(String(b.pseudo || ''), 'fr', { sensitivity: 'base' });
+const eqRencAdm = id => ((EQ.adm && EQ.adm.rencontres) || []).find(r => String(r.match_id) === String(id));
+const eqVal = x => x === null || x === undefined || x === '' ? '<span class="mute" title="Illisible">—</span>' : esc(String(x));
+function eqTableLignes(lignes) {
+  return '<div class="eq-tab-z"><table class="eq-tab"><thead><tr><th scope="col">Joueur</th>' + EQ_COLS.map(c => '<th scope="col">' + c[1] + '</th>').join('') + '</tr></thead><tbody>'
+    + lignes.slice().sort(eqTriPseudo).map(l => '<tr><th scope="row">' + esc(l.pseudo) + '</th>' + EQ_COLS.map(c => '<td>' + eqVal(l[c[0]]) + '</td>').join('') + '</tr>').join('')
+    + '</tbody></table></div>';
+}
+function eqResInit(m) {
+  if (EQ.res && String(EQ.res.match) === String(m.id)) return EQ.res;
+  const r = eqRencAdm(m.id), faits = r ? r.manches.map(x => x.n) : [];
+  let n = 1; while (faits.indexOf(n) >= 0 && n < 9) n++;
+  const prevue = (m.manches || []).find(x => x.n === n) || {};
+  EQ.res = { match: m.id, manche: n, carte: prevue.carte || '', faction: '', resultat: 'victoire', joue_le: '', lignes: null, lu: null };
+  return EQ.res;
+}
+function eqResLireChamps() {
+  const R = EQ.res; if (!R) return;
+  const g = id => { const el = $('#' + id); return el ? el.value : null; };
+  if (g('eq-res-n') != null) R.manche = Number(g('eq-res-n'));
+  if (g('eq-res-carte') != null) R.carte = g('eq-res-carte');
+  if (g('eq-res-fac') != null) R.faction = g('eq-res-fac');
+  if (g('eq-res-res') != null) R.resultat = g('eq-res-res');
+  if (g('eq-res-quand') != null) R.joue_le = g('eq-res-quand');
+  if (R.lignes) $$('.eq-res-c').forEach(el => {
+    const l = R.lignes[Number(el.dataset.i)]; if (!l) return;
+    if (el.dataset.k === 'pseudo') l.pseudo = el.value.trim();
+    else l[el.dataset.k] = el.value.trim() === '' ? null : el.value.trim();
+  });
+}
+function eqVueResultats(id) {
+  if (!eqAdmin()) return note('Réservé à l’administration.', 'a');
+  const m = eqMatch(id); if (!m) return note('Match introuvable.', 'a');
+  const r = eqRencAdm(id), R = eqResInit(m), cartes = eqCartesConnues();
+  let h = '<div class="eq-tete">' + eqTag('L’administration seule', 'r') + '<h1 class="eq-h1">Résultats · ' + esc(eqTitre(m)) + '</h1>'
+    + '<p class="mute">Une manche à la fois : la consigne de la LEAGUE UV, les captures lues par claude.ai, puis seulement les lignes de Madagascar. Rien ne compte dans la LEAGUE UV. Les lignes restent par ordre alphabétique : aucun classement.</p></div>';
+  if (r) {
+    h += '<div class="eq-carte"><div class="eq-ligne">' + eqLbl('Rencontre') + (r.resultat ? eqTag(EQ_RES[r.resultat], r.resultat === 'victoire' ? 'g' : 'r') : '')
+      + eqTag(r.publies_le ? 'Publiée' : 'Pas encore publiée', r.publies_le ? 'g' : '') + '</div>'
+      + '<p class="mute small" style="margin:0">' + (r.publies_le ? 'Visible par tout le monde.' : 'Visible par toi seul pour le moment : la page publique arrive à l’étape suivante.') + '</p></div>';
+    r.manches.forEach(x => {
+      const l = r.lignes.filter(y => y.manche === x.n);
+      h += '<div class="eq-carte"><div class="eq-ligne">' + eqLbl('Manche ' + x.n + (x.carte ? ' · ' + x.carte : '')) + eqTag(EQ_RES[x.resultat] || x.resultat, x.resultat === 'victoire' ? 'g' : '') + '</div>'
+        + '<p class="mute small" style="margin:0">' + (x.joue_le ? esc(eqQuand(x.joue_le)) + ' · ' : '') + (x.faction ? 'Madagascar en ' + esc(x.faction) + ' · ' : '') + l.length + ' joueur' + (l.length > 1 ? 's' : '') + '</p>'
+        + (l.length ? eqTableLignes(l) : '')
+        + '<button class="btn-contour" type="button" data-act="eq-res-suppr" data-id="' + m.id + '" data-n="' + x.n + '">Supprimer cette manche</button></div>';
+    });
+  }
+  const optN = Array.from({ length: 9 }, (_, i) => '<option' + (R.manche === i + 1 ? ' selected' : '') + '>' + (i + 1) + '</option>').join('');
+  const optC = '<option value="">Carte non lue</option>' + cartes.concat(R.carte && cartes.indexOf(R.carte) < 0 ? [R.carte] : []).map(c => '<option' + (c === R.carte ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  const opt = (o, v) => Object.keys(o).map(k => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + esc(o[k]) + '</option>').join('');
+  h += '<div class="eq-carte rouge">' + eqLbl('Enregistrer une manche', 'r')
+    + '<div class="grid-f"><div><label class="lab" for="eq-res-n">Manche n°</label><select id="eq-res-n">' + optN + '</select></div>'
+    + '<div><label class="lab" for="eq-res-res">Résultat de Madagascar</label><select id="eq-res-res">' + opt(EQ_RES, R.resultat) + '</select></div></div>'
+    + '<label class="lab" for="eq-res-carte">Carte jouée</label><select id="eq-res-carte">' + optC + '</select>'
+    + '<label class="lab" for="eq-res-quand">Date et heure affichées par la capture (facultatif)</label><input id="eq-res-quand" type="datetime-local" step="1" value="' + esc(R.joue_le || '') + '">';
+  if (R.resultat !== 'non_jouee') {
+    h += '<label class="lab" for="eq-res-fac">Faction de Madagascar dans la capture</label><select id="eq-res-fac"><option value="">À choisir</option>' + opt({ GTI: 'GTI', HAAVK: 'HAAVK' }, R.faction) + '</select>'
+      + '<p class="mute small" style="margin:0">1. Copie la consigne. 2. Dans claude.ai, colle-la avec les captures de la manche (haut et bas du tableau). 3. Colle ici sa réponse.</p>'
+      + '<button class="btn-contour" type="button" data-act="eq-res-consigne">Copier la consigne</button><textarea id="eq-res-consigne" class="sr-only" hidden readonly></textarea>'
+      + '<label class="lab" for="eq-res-coller">Réponse de claude.ai</label><textarea id="eq-res-coller" rows="4" placeholder="Colle ici la réponse (elle commence par une accolade {)"></textarea>'
+      + '<button class="btn-contour" type="button" data-act="eq-res-lire">Lire la réponse</button>';
+    if (R.lignes) {
+      h += '<p class="small" style="margin:0"><b>' + R.lignes.length + ' ligne(s) de Madagascar</b> · vérifie chaque valeur avec la capture. Case vide = illisible (jamais zéro).</p>'
+        + (R.lu && R.lu.effectif != null && R.lu.effectif !== R.lignes.length ? note('La capture annonce ' + R.lu.effectif + ' joueurs pour cette faction, la réponse en donne ' + R.lignes.length + ' : vérifie qu’aucune ligne ne manque.', 'a') : '')
+        + '<div class="eq-tab-z"><table class="eq-tab eq-tab-saisie"><thead><tr><th scope="col">Joueur</th>' + EQ_COLS.map(c => '<th scope="col">' + c[1] + '</th>').join('') + '</tr></thead><tbody>'
+        + R.lignes.map((l, i) => '<tr><td><input class="eq-res-c" data-i="' + i + '" data-k="pseudo" value="' + esc(l.pseudo || '') + '" aria-label="Pseudo, ligne ' + (i + 1) + '"></td>'
+          + EQ_COLS.map(c => '<td><input class="eq-res-c" inputmode="numeric" data-i="' + i + '" data-k="' + c[0] + '" value="' + esc(l[c[0]] == null ? '' : String(l[c[0]])) + '" aria-label="' + c[1] + ', ligne ' + (i + 1) + '"></td>').join('') + '</tr>').join('')
+        + '</tbody></table></div>';
+    }
+  }
+  h += '<div id="eq-err" class="err" role="alert"></div><button class="btn" type="button" data-act="eq-res-enregistrer" data-id="' + m.id + '">Enregistrer la manche</button>'
+    + '<p class="mute small" style="margin:0">Une manche déjà enregistrée est remplacée. Chaque joueur est relié à sa fiche (même pseudo) ou à son compte du site ; sinon une fiche est créée, hors de l’équipe : coche ensuite « Fait partie de l’équipe » dans les fiches.</p></div>'
+    + '<a class="btn-contour" href="#equipe-fiches">Fiches des joueurs</a>';
+  return h;
+}
+function eqVueFiches() {
+  if (!eqAdmin()) return note('Réservé à l’administration.', 'a');
+  const l = ((EQ.adm && EQ.adm.joueurs) || []).slice().sort(eqTriPseudo), n = l.filter(j => j.effectif && !j.ancien).length;
+  return '<div class="eq-tete">' + eqTag('L’administration seule', 'r') + '<h1 class="eq-h1">Fiches des joueurs</h1>'
+    + '<p class="mute">' + l.length + ' fiche' + (l.length > 1 ? 's' : '') + ' · ' + eqNbJ(n) + ' dans l’équipe. Coche « Fait partie de l’équipe » pour tes joueurs. Les autres (remplaçants de dernière minute, invités) gardent leurs chiffres dans les rencontres sans entrer dans l’effectif.</p></div>'
+    + '<div class="eq-col">' + l.map(j => '<div class="eq-carte eq-fiche-adm"><div class="eq-ligne"><b>' + esc(j.pseudo) + '</b>'
+      + (j.ancien ? eqTag('Ancien joueur') : '') + eqTag(j.membre_id ? 'Inscrit' : j.uid ? 'UID connu' : 'Sans compte', j.membre_id ? 'g' : '') + '</div>'
+      + '<p class="mute small" style="margin:0">' + (j.nb_manches ? j.nb_manches + ' manche' + (j.nb_manches > 1 ? 's' : '') + ' jouée' + (j.nb_manches > 1 ? 's' : '') : 'Aucune manche enregistrée')
+      + (j.uid ? '' : ' · relié tout seul à son compte quand il s’inscrit avec ce pseudo') + '</p>'
+      + '<button type="button" class="eq-bascule' + (j.effectif ? ' on' : '') + '" data-act="eq-effectif" data-id="' + j.id + '" aria-pressed="' + !!j.effectif + '"><span aria-hidden="true">' + (j.effectif ? '✓' : '') + '</span>Fait partie de l’équipe</button></div>').join('')
+    + '</div>';
+}
 function eqVueCommandants() {
   if (!eqAdmin()) return note('Réservé à l’administration.', 'a');
   const l = (EQ.adm && EQ.adm.commandants) || [];
@@ -6462,6 +6560,66 @@ ACTIONS['eq-supprimer-joueur'] = b => {
     + '<label class="lab" for="eq-sup-m">Motif (obligatoire)</label><input id="eq-sup-m" type="text" maxlength="300" placeholder="Exemple : demande du joueur par Messenger le …">',
     [{ label: 'Annuler', cls: 'ghost' }, { label: 'Supprimer', cls: 'danger', onClick: async () => { const ok = await eqAgir(() => eqRpc('equipe_supprimer_joueur', { p_id: j.id, p_motif: v('eq-sup-m') }), 'Fiche supprimée.'); if (ok) { location.hash = '#equipe-joueurs'; eqRecharger(); } return ok; } }]);
 };
+ACTIONS['eq-res-consigne'] = async () => {
+  try { await navigator.clipboard.writeText(PROMPT_CLAUDE); toast('Consigne copiée : colle-la dans claude.ai avec les captures de la manche.'); }
+  catch (e) { const z = $('#eq-res-consigne'); if (z) { z.value = PROMPT_CLAUDE; z.hidden = false; z.classList.remove('sr-only'); z.focus(); z.select(); } toast('Copie automatique refusée : le texte est sélectionné sous le bouton, copie-le à la main.', true); }
+};
+ACTIONS['eq-res-lire'] = () => {
+  eqResLireChamps(); const R = EQ.res; if (!R) return;
+  const t = v('eq-res-coller'); if (!t) { toast('Colle d’abord la réponse de claude.ai.', true); return; }
+  if (!R.faction) { toast('Choisis d’abord la faction de Madagascar dans la capture (GTI ou HAAVK).', true); return; }
+  let r = null; try { r = JSON.parse(extraireJSON(t)); } catch (e) { r = null; }
+  if (!r || !Array.isArray(r.lignes)) { toast('Réponse illisible : recopie toute la réponse de claude.ai, accolades comprises.', true); return; }
+  const num = x => x === null || x === undefined || x === '' || isNaN(Number(x)) ? null : Number(x);
+  R.lignes = r.lignes.filter(x => String(x.faction || '').toUpperCase() === R.faction).map(x => {
+    const l = { pseudo: x.pseudo == null ? '' : String(x.pseudo).trim(), parti: !!x.parti };
+    EQ_COLS.forEach(c => { l[c[0]] = num(x[c[0]]); }); return l;
+  });
+  R.lu = { effectif: r.effectif && r.effectif[R.faction] != null ? Number(r.effectif[R.faction]) : null };
+  if (r.carte) { const c = eqCartesConnues().find(x => L.normPseudo(x) === L.normPseudo(r.carte)); if (c || !R.carte) R.carte = c || String(r.carte); }
+  if (!R.joue_le && r.fin && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(r.fin)) R.joue_le = String(r.fin).slice(0, 19);
+  rendreEquipe();
+  toast(R.lignes.length ? R.lignes.length + ' ligne(s) de Madagascar lue(s). Vérifie-les avec la capture.' : 'Aucune ligne pour la faction ' + R.faction + ' : vérifie la faction choisie.', !R.lignes.length);
+};
+ACTIONS['eq-res-enregistrer'] = async b => {
+  eqResLireChamps(); const R = EQ.res, err = $('#eq-err'); if (!R) return;
+  const dire = t => { if (err) err.textContent = t; toast(t, true); };
+  const p = { carte: R.carte || null, resultat: R.resultat, faction: R.faction || null, lignes: [] };
+  if (R.joue_le) { const q = R.joue_le.length === 16 ? R.joue_le + ':00' : R.joue_le; p.joue_le = q + '+03:00'; }
+  if (R.resultat !== 'non_jouee') {
+    if (!R.faction) return dire('Choisis la faction de Madagascar dans la capture.');
+    if (!R.lignes || !R.lignes.length) return dire('Lis d’abord la réponse de claude.ai.');
+    for (const l of R.lignes) {
+      if (!l.pseudo) return dire('Une ligne n’a pas de pseudo : recopie-le depuis la capture.');
+      for (const c of EQ_COLS) if (l[c[0]] != null && !/^\d{1,7}$/.test(String(l[c[0]]))) return dire('« ' + l.pseudo + ' » · ' + c[1] + ' : un nombre entier, ou une case vide si illisible.');
+    }
+    p.lignes = R.lignes.map(l => { const o = { pseudo: l.pseudo, parti: !!l.parti }; EQ_COLS.forEach(c => { o[c[0]] = l[c[0]] == null ? null : Number(l[c[0]]); }); return o; });
+  }
+  b.disabled = true;
+  const r = await eqAgir(() => eqRpc('equipe_enregistrer_manche', { p_match: Number(b.dataset.id), p_manche: R.manche, p }));
+  b.disabled = false;
+  if (r && r !== true) {
+    toast('Manche ' + R.manche + ' enregistrée : ' + r.lignes + ' ligne(s)' + (r.fiches_creees ? ', ' + r.fiches_creees + ' fiche(s) créée(s) hors équipe' : '') + '.');
+    EQ.res = null; eqRecharger();
+  }
+};
+ACTIONS['eq-res-suppr'] = b => {
+  modal('Supprimer la manche ' + b.dataset.n, '<p>Le résultat et les chiffres de cette manche sont supprimés. Les fiches des joueurs restent.</p>',
+    [{ label: 'Annuler', cls: 'ghost' }, { label: 'Supprimer', cls: 'danger', onClick: async () => {
+      const ok = await eqAgir(() => eqRpc('equipe_supprimer_manche', { p_match: Number(b.dataset.id), p_manche: Number(b.dataset.n) }), 'Manche supprimée.');
+      if (ok) { EQ.res = null; eqRecharger(); } return ok; } }]);
+};
+ACTIONS['eq-effectif'] = async b => {
+  const on = b.getAttribute('aria-pressed') !== 'true'; b.disabled = true;
+  const ok = await eqAgir(() => eqRpc('equipe_joueur_effectif', { p_id: Number(b.dataset.id), p_effectif: on }), on ? 'Ajouté à l’équipe.' : 'Retiré de l’équipe (fiche et chiffres gardés).');
+  b.disabled = false; if (ok) eqRecharger();
+};
+document.addEventListener('change', e => {
+  if (!EQ.res || !/^eq-res-(n|res)$/.test(e.target.id)) return;
+  eqResLireChamps();
+  if (e.target.id === 'eq-res-n') { const m = eqMatch(EQ.res.match), x = m && (m.manches || []).find(y => y.n === EQ.res.manche); EQ.res.carte = (x && x.carte) || ''; EQ.res.lignes = null; EQ.res.faction = ''; EQ.res.joue_le = ''; }
+  rendreEquipe();
+});
 document.addEventListener('input', e => {
   if (e.target.id === 'eq-q') { EQ.q = e.target.value; const z = $('#eq-liste'); if (z) z.innerHTML = eqListeHtml(); const n = $('#eq-nb'); if (n) n.textContent = n.textContent.replace(/· \d+ joueurs/, '· ' + eqListeFiltree().length + ' joueurs'); }
   if (e.target.id === 'eq-com' && EQ.sel) EQ.sel.com = e.target.value;

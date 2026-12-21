@@ -32,6 +32,8 @@ const J = [['Zulu', ['Driver'], '9934901'], ['alpha', ['Medic', 'Polyvalent'], '
 J.forEach(([pseudo, categories, uid], i) => base.equipe_joueurs.push({ id: i + 1, uid, pseudo, categories, ancien: pseudo === 'Omega', entree_le: '2026-12-12', pseudo_lu_le: '2026-12-12T08:00:00Z' }));
 base.equipe_matchs.push({ id: 1, type: 'match', adversaire: 'Adversaire A', format: 'Best of 3', debut: '2026-12-20T19:00:00Z', statut: 'prevu', composition_le: null, notes: 'Ordre des manches non fixé',
   manches: [{ n: 1, carte: 'Lignes de tranchées', cote: 'defense' }, { n: 2, carte: 'Cyclone', cote: 'attaque' }, { n: 3, carte: null, cote: null }] });
+base.equipe_matchs.push({ id: 2, type: 'scrim', adversaire: 'Adversaire C', format: 'Best of 3', debut: '2026-12-06T19:00:00Z', statut: 'prevu', composition_le: null, notes: null,
+  manches: [{ n: 1, carte: 'Cyclone', cote: 'attaque' }, { n: 2, carte: 'Lignes de tranchées', cote: 'defense' }] });
 base.equipe_demandes.push({ id: 1, membre_id: 4, cree_le: '2026-12-12T09:00:00Z', statut: 'en_attente', matchs_valides: 6, meilleure_stat: 'med', meilleur_rang: 2, nb_joueurs: 20 });
 fs.writeFileSync(path.join(WWW, 'base.js'), 'window.FAUSSE_BASE = ' + JSON.stringify(base) + ';');
 fs.copyFileSync(path.join(__dirname, 'faux-supabase.js'), path.join(WWW, 'faux-supabase.js'));
@@ -269,6 +271,33 @@ srv.listen(PORT, async () => {
       await hash(p, '#equipe-joueur-6'); await p.click('[data-act="eq-supprimer-joueur"]'); await p.fill('#eq-sup-m', 'Demande du joueur'); await bouton(p, 'Supprimer'); await p.waitForTimeout(700);
       await hash(p, '#equipe-joueurs'); absent((await noms(p)).join(','), ['Echo']);
     });
+    await etape('Katana : résultats d’une rencontre jouée, lignes de Madagascar lues puis corrigées, fiche créée hors équipe', async () => {
+      await hash(p, '#equipe-match-2'); await p.click('a[href="#equipe-resultats-2"]'); await p.waitForTimeout(500);
+      contient(await zone(p), ['Résultats · DFMM contre Adversaire C', 'Enregistrer une manche', 'Copier la consigne']);
+      await p.selectOption('#eq-res-fac', 'GTI');
+      await p.fill('#eq-res-coller', JSON.stringify({ carte: 'Cyclone', fin: '2026-12-06T22:25', effectif: { GTI: 2, HAAVK: 1 }, lignes: [
+        { faction: 'GTI', pseudo: 'Zulu', score: 25942, elim: 54, morts: 16, assist: 20, med: 4, ing: 0, obj: 27, tac: 17 },
+        { faction: 'GTI', pseudo: 'Remplaçant¬X', score: 8570, elim: 5, morts: 13, assist: 10, med: 0, ing: 0, obj: 17, tac: null },
+        { faction: 'HAAVK', pseudo: 'Adverse', score: 1, elim: 1, morts: 1, assist: 1, med: 1, ing: 1, obj: 1, tac: 1 }] }));
+      await p.click('[data-act="eq-res-lire"]'); await p.waitForTimeout(400);
+      contient(await zone(p), ['2 ligne(s) de Madagascar']);
+      if ((await p.$$('.eq-tab-saisie tbody tr')).length !== 2) throw new Error('lignes adverses gardées');
+      await p.fill('.eq-res-c[data-i="1"][data-k="morts"]', '12');
+      await cap(p, 'equipe-12-resultats-saisie');
+      await p.click('[data-act="eq-res-enregistrer"]'); await p.waitForTimeout(800);
+      const t = await zone(p); contient(t, ['Manche 1 · Cyclone', 'Victoire', 'Remplaçant¬X', 'Pas encore publiée']); absent(t, ['Adverse']);
+      const r = await p.evaluate(() => window.FAUSSE_BASE.equipe_participations.find(x => x.pseudo === 'Remplaçant¬X'));
+      if (r.morts !== 12 || r.tac !== null) throw new Error('valeurs : ' + JSON.stringify(r));
+      await cap(p, 'equipe-13-resultats-enregistres');
+    });
+    await etape('Katana : fiches des joueurs, « Fait partie de l’équipe » coché pour le nouveau joueur', async () => {
+      await hash(p, '#equipe-fiches'); let t = await zone(p); contient(t, ['Fiches des joueurs', 'Remplaçant¬X', 'Sans compte', '1 manche jouée']);
+      const id = await p.evaluate(() => window.FAUSSE_BASE.equipe_joueurs.find(x => x.pseudo === 'Remplaçant¬X').id);
+      if (await p.getAttribute('[data-act="eq-effectif"][data-id="' + id + '"]', 'aria-pressed') !== 'false') throw new Error('déjà dans l’équipe');
+      await cap(p, 'equipe-14-fiches');
+      await p.click('[data-act="eq-effectif"][data-id="' + id + '"]'); await p.waitForTimeout(700);
+      if (await p.getAttribute('[data-act="eq-effectif"][data-id="' + id + '"]', 'aria-pressed') !== 'true') throw new Error('case non cochée');
+    });
     await fermer(c, p);
 
     // ---------- Visiteur après publication ----------
@@ -280,6 +309,7 @@ srv.listen(PORT, async () => {
       await hash(p, '#equipe-joueur-2'); contient(await zone(p), ['Retenu · Squad Ar (rouge)']);
       await hash(p, '#equipe-joueur-7'); contient(await zone(p), ['Remplaçant']);
       await cap(p, 'equipe-11-match-visiteur');
+      await hash(p, '#equipe-joueurs'); contient((await noms(p)).join(','), ['Remplaçant¬X']);
     });
     await fermer(c, p);
     await etape('Aucune erreur JavaScript', async () => { if (erreurs.length) throw new Error(erreurs.join(' | ')); });
