@@ -30,7 +30,7 @@ Décision de Katana du 21/12/2026 : Claude Code vérifie le travail **après la 
 
 | Session | Sujet | Migration | État |
 |---|---|---|---|
-| A | Fondations : nouveau modèle, fiche du clan, logo, interrupteur | 0071 | En cours |
+| A | Fondations : nouveau modèle, fiche du clan, logo, interrupteur | 0071 | Fait (PR n° 316) |
 | **Contrôle 1** | Vérification de A par Claude Code, avant B | — | À faire |
 | B | Rôles et gestion interne | 0072 | À faire |
 | C | Création d'un clan par un inscrit | 0073 | À faire |
@@ -111,9 +111,9 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 
 **Hors périmètre.** Annuaire (F), rôles (B), création par un inscrit (C).
 
-**Fait.** —
+**Fait.** PR n° 316, migration 0071 [testée et exécutée](https://github.com/zoomdaddykatana-sudo/dfmm-site/actions/runs/50807068758). Tables `clans` et `clan_joueurs` enrichies, `clan_historique` sauvegardée, stockage public `clans`, 11 réglages. Fonctions `fiche_clan`, `tags_clans`, `modifier_clan`, `inscrit_clans`, `gestion_clan`, `depot_logo_clan`, `cle_tag_clan`, déclencheurs `clan_etat_role` et `limite_logo_clan`. Mon compte → Clans → Voir la fiche (`voirFicheClan`, `editerFicheClan`, `enregistrerFicheClan`). Tests 0053, 0071 et clans.e2e.js réussis.
 
-**Choix faits.** —
+**Choix faits.** L’ancien champ `etat` reste compatible avec 0053. Les demandes et les bannissements n’ont pas de rôle. Les dates inconnues restent vides pour les anciens clans et affiliés. Sans date de validation connue, le chef saisit la fondation. Tag de 24 caractères maximum, graphie préservée pour un symbole seul comme ¬. Une notification regroupe les changements d’identité d’un même enregistrement. Les logos WebP sont recadrés au centre. Katana peut consulter les fiches pendant la préparation, seuls les chefs et vice-chefs peuvent modifier la leur une fois l’accès ouvert.
 
 <a id="session-b"></a>
 

@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 21/12/2026, Codex, session A (PR 316), fiches et logos des clans, migration 0071 exécutée et vérifiée.
+**À savoir pour Claude Code** — `clans_actifs` reste à non, `clan_etat_role` synchronise le rôle avec l’ancien écran et les dates historiques inconnues restent vides.
+**À faire** — Contrôle 1 du [plan](CLAN-PLAN.md#controles) par Claude Code avant la session B, puis mise à jour de la ligne du contrôle.
+**Questions pour Katana** — Aucune.
+
 Modèle d'entrée :
 
 ```
