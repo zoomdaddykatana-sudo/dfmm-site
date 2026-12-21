@@ -104,6 +104,69 @@ async function essai(browser, width, role, actif) {
       }
     }
   }
+  const action = a => p.locator('[data-act="dossier-clan"][data-action="' + a + '"]').first();
+  const capture = async nom => {
+    if (!process.argv[2]) return;
+    fs.mkdirSync(process.argv[2], { recursive:true });
+    await p.waitForSelector('#toast', { state:'hidden', timeout:6000 });
+    await p.screenshot({ path:path.join(process.argv[2],nom+'.jpg'), quality:78 });
+  };
+  if (role==='membre' && !actif) assert.equal(await p.locator('[data-act="nouveau-clan"]').count(),0);
+  if (role==='affilie') await p.getByText('Dossier expiré').waitFor();
+  if (role==='membre' && actif) {
+    await p.click('#modal-f .btn');
+    await action('non').click();
+    await p.waitForSelector('[data-id="74"][data-action="non"]', { state:'detached' });
+    await action('oui').click();
+    await action('oui').waitFor({ state:'detached' });
+    await p.click('[data-act="nouveau-clan"]');
+    await p.fill('#cf-nom','Clan fictif');
+    await p.fill('#cf-tag','CF');
+    await p.setInputFiles('#cf-logo',path.join(SITE,'icons/icone-512.png'));
+    const choisir = async texte => {
+      await p.fill('#cc-nom',texte);
+      await p.locator('#cc-resultats button').first().click();
+    };
+    await choisir('Essai 2');
+    await p.locator('#cc-liste input').nth(1).check();
+    for (let i=3;i<=8;i++) await choisir('9940'+i);
+    await largeur();
+    await p.click('#modal-f .btn:not(.ghost)');
+    await action('remplacer').waitFor();
+    assert.equal(await p.evaluate(() => window.CREATION_TEST.p_data.joueurs[1].fondateur),true);
+    await p.getByText('6 / 8 confirmations').waitFor();
+    await largeur();
+    if (width===380) {
+      await p.locator('.clan-detail.panel').first().evaluate(z => window.scrollBy(0,z.getBoundingClientRect().top - 70));
+      await capture('creation-mobile');
+    }
+    await action('remplacer').click();
+    await choisir('99409');
+    await p.click('#modal-f .btn:not(.ghost)');
+    await p.getByText('DFMM-99409',{exact:false}).first().waitFor();
+    await p.getByText('6 / 8 confirmations').waitFor();
+    await largeur();
+  }
+  if (role==='admin') {
+    await p.click('#modal-f .btn');
+    await p.goto('https://dfmm.test/#admin');
+    await p.click('.adm-bord [data-act="examiner-clans"]');
+    await action('exception').waitFor();
+    await largeur();
+    if (width===1280) await capture('creation-admin');
+    await action('exception').click();
+    await action('exception').waitFor({state:'detached'});
+    assert.equal(await p.evaluate(() => window.CREATION_TEST.p_action),'exception');
+    await action('refuser').click();
+    assert.equal(await p.evaluate(() => window.CREATION_TEST.p_action),'exception');
+    await p.fill('#motif-clan-75','Motif fictif');
+    await action('refuser').click();
+    await p.locator('#motif-clan-75').waitFor({ state:'detached' });
+    assert.equal(await p.evaluate(() => window.CREATION_TEST.p_data.motif),'Motif fictif');
+    await action('valider').click();
+    await p.getByText('Aucun dossier à examiner.').waitFor();
+    assert.equal(await p.evaluate(() => window.CREATION_TEST.p_action),'valider');
+  }
   assert.deepEqual(erreurs, []);
   await p.close();
   console.log('OK', width, role, actif ? 'ouvert' : 'fermé');
