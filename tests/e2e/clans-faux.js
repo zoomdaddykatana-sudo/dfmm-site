@@ -5,11 +5,14 @@
     gestion, modes: { guerre: 'non_pratique', extraction: 'non_pratique', detonation: 'non_pratique' }, liens: [], recrutement_ouvert: true };
   const role = window.FAUX_ROLE;
   const joueurs = ['chef','vice_chef','capitaine','affilie','recrue'].map((r,i) =>
-    ({ id: i+1, nom: 'Test ' + (i+1), matricule: 99731+i, role: r, fondateur: r === 'affilie' }));
+    ({ periode:100+i, id: i+1, nom: 'Test ' + (i+1), matricule: 99731+i, role: r, fondateur: r === 'affilie' }));
   const moi = joueurs.find(j => j.role === role)?.id || 10;
   if (moi !== 10 && role !== 'chef') clan.etat = 'membre';
+  if (clan.etat) Object.assign(clan,{ periode:99+moi, depart:role!=='chef' });
   const demande = { id: 7, auteur: 1, demandeur: 'Test 1', cible: 2, sujet: 'bannissement', motif: 'Motif fictif' };
   const effectif = { joueurs, moi, relai: 'chef', pouvoir: role === 'chef', essai: 'Deux semaines',
+    bans: gestion ? [{ id:90,nom:'Essai 12',echeance:'2026-12-08T11:00:00Z' }] : null,
+    sorties: gestion ? [{ nom:'Essai 12',type:'bannissement',fin:'2026-11-08T11:00:00Z',motif:'Motif fictif' }] : null,
     demandes: ['admin','vice_chef'].includes(role) ? [demande] : [] };
   const inscrits = Array.from({ length:12 }, (_,i) => ({ id: i+2, nom:'Essai '+(i+2), matricule:99402+i }));
   const dossier = { id:74, nom:'Clan fictif', tag:'CF', logo:'74/essai.webp', chef:'Essai 2', demandeur:2,
@@ -40,6 +43,7 @@
       }
     },
     mes_dossiers_clan: p => ({ moi:1, libre:role==='membre', dossiers:p.p_admin ? demandes : dossiers }),
+    inviter_recherche_clan: p => window.FAUX_RPC.chercher_creation_clan(p),
     chercher_creation_clan: p => inscrits.filter(j => j.nom.includes(p.p_texte) || String(j.matricule) === p.p_texte),
     creation_clan: p => {
       window.CREATION_TEST = p;
@@ -62,6 +66,17 @@
     direction_clan: p => {
       window.DECISION_TEST = p;
       if (p.p_action === 'capitaine') joueurs.find(j => j.id === p.p_joueur).role = p.p_action;
+    },
+    mon_parcours: () => [
+      { clan:'Clan test',depuis:'2026-11-18T12:00:00Z',roles:['affilie','capitaine'],fondateur:true,secondes:345600,cumul:777600 },
+      { clan:'Clan test',depuis:'2026-10-01T12:00:00Z',fin:'2026-10-06T12:00:00Z',roles:['affilie'],secondes:432000,cumul:777600 },
+      { clan:'Ancien clan',fin:'2026-09-01T12:00:00Z',roles:['recrue'] }
+    ],
+    sortie_clan: p => {
+      window.SORTIE_TEST = p;
+      if (p.p_action==='depart') Object.assign(clan,{ etat:null,periode:null,restriction:'Temps restant avant de postuler ailleurs · 10 min' });
+      else if (p.p_action==='lever') effectif.bans=[];
+      else joueurs.splice(joueurs.findIndex(j=>j.periode===p.p_id),1);
     },
     mes_clans: () => [clan],
     gerer_clan: p => { if (p.p_action === 'demander') clan.etat = 'demande'; },

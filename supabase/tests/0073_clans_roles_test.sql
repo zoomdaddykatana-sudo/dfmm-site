@@ -39,7 +39,7 @@ begin
   perform pg_temp.joueur(5);
   assert public.effectif_clan(c) @> '{"pouvoir":false,"joueurs":[{"fondateur":true}]}';
   perform pg_temp.joueur(2);
-  begin perform public.gerer_clan('quitter',c,p_motif=>'Test'); assert false; exception when raise_exception then null; end;
+  begin perform public.sortie_clan(c,(public.mes_clans()#>>'{0,periode}')::bigint,'depart','Arrêt du jeu'); assert false; exception when raise_exception then null; end;
   begin perform public.direction_clan(c,'fondateur',j[4]); assert false; exception when raise_exception then null; end;
   perform public.direction_clan(c,'vice_chef',j[3]);
   perform public.direction_clan(c,'vice_chef',j[4]);
@@ -63,7 +63,7 @@ begin
   begin perform public.direction_clan(c,'refuser',null,null,d); assert false; exception when raise_exception then null; end;
   perform pg_temp.joueur(1);
   assert public.effectif_clan(c)#>>'{demandes,0,argument}'='Test défense';
-  perform public.direction_clan(c,'valider',null,null,d);
+  perform public.direction_clan(c,'valider',null,'0',d);
   assert exists(select from public.clan_joueurs where membre_id=j[3] and etat='banni' and role is null);
 end $$;
 reset role;
@@ -90,7 +90,7 @@ begin
   assert public.effectif_clan(c)->>'pouvoir'='false';
   perform pg_temp.joueur(2);
   perform public.direction_clan(c,'succession',j[5]);
-  perform public.gerer_clan('quitter',c,p_motif=>'Test');
+  perform public.sortie_clan(c,(public.mes_clans()#>>'{0,periode}')::bigint,'depart','Arrêt du jeu');
   perform pg_temp.joueur(1);
   d:=public.effectif_clan(c)#>>'{demandes,0,id}';
   perform public.direction_clan(c,'valider',null,null,d);
