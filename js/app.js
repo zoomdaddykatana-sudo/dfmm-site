@@ -4911,11 +4911,96 @@ ACTIONS['evc-retirer'] = async b => {
   toast('Événement retiré.'); afficherCalendrierAdmin();
 };
 
-/* ----- Plus de proposition d'installer le raccourci (demande de Katana du 20/12/2026) -----
-   L'application Android (APK) remplace le raccourci : rien n'est proposé, ni sur le site ni dans l'application.
-   On empêche aussi le petit bandeau d'installation que Chrome affiche de lui-même.
-   L'invitation à télécharger l'APK viendra quand l'application sera finalisée (session 12, docs/appdroid-dfmm.md). */
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); });
+/* ----- Installer le site sur l'écran d'accueil (demande de Katana du 25/11/2026) -----
+   Proposé dès l'ouverture sur téléphone, jamais quand le site est déjà installé :
+   ouvert depuis l'icône, installation notée sur ce téléphone, ou application trouvée par Chrome.
+   Android (Chrome, Samsung Internet…) : un seul bouton « Installer » (fenêtre du navigateur).
+   Navigateur de Facebook ou Messenger : bouton « Ouvrir dans Chrome ». Sinon : chemin dans le menu.
+   « Plus tard » : plus proposé pendant INSTALL_PLUS_TARD_JOURS ; le bouton du bas de page reste.
+   Retiré le 20/12/2026, remis le 21/12/2026 (demande de Katana) tant que l'APK n'est pas finalisé ; jamais dans l'APK. */
+const INSTALL_PLUS_TARD_JOURS = 7, INSTALL_CLE = 'dfmm-installation';
+const INST = { evt: null, mode: null, pret: false };
+const estAndroid = () => /android/i.test(navigator.userAgent);
+const navIntegre = () => /FBAN|FBAV|FB_IAB|FB4A|FBIOS|Instagram|Messenger/i.test(navigator.userAgent);
+function lireInst() { try { return JSON.parse(localStorage.getItem(INSTALL_CLE) || '{}') || {}; } catch (e) { return {}; } }
+function noterInst(o) { try { localStorage.setItem(INSTALL_CLE, JSON.stringify(Object.assign(lireInst(), o))); } catch (e) { /* stockage indisponible : sans conséquence */ } }
+async function siteInstalle() {
+  if (estInstalle()) { noterInst({ installe: true }); return true; }
+  if (lireInst().installe) return true;
+  try {
+    if (navigator.getInstalledRelatedApps) { const l = await navigator.getInstalledRelatedApps(); if (l && l.length) { noterInst({ installe: true }); return true; } }
+  } catch (e) { /* question impossible : on continue */ }
+  return false;
+}
+const plusTardEnCours = () => { const t = lireInst().plus_tard; return !!t && Date.now() - t < INSTALL_PLUS_TARD_JOURS * 864e5; };
+function modeInstallation() {
+  if (estInstalle()) return null;
+  if (INST.evt) return 'bouton';
+  if (lireInst().installe) return null;
+  if (navIntegre()) return estAndroid() ? 'chrome' : 'safari';
+  if (estAndroid()) return 'menu';
+  if (estIOS()) return 'ios';
+  return null;
+}
+function lienChrome() {
+  const ici = location.origin + location.pathname;
+  return 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(ici) + ';end';
+}
+function htmlInstallation(mode) {
+  const tete = '<img src="icons/icone-192.png" alt=""><b>Installez DFMM Community sur votre téléphone</b>';
+  const tard = '<button class="btn sm ghost" type="button" data-act="inst-plus-tard">Plus tard</button>';
+  const fait = '<button class="btn sm ghost" type="button" data-act="inst-fait">C’est déjà fait</button>';
+  if (mode === 'bouton') return tete + '<p>Une icône sur l’écran d’accueil, comme une application : le site s’ouvre en un geste.</p><div class="row-btns"><button class="btn" type="button" data-act="inst-installer">Installer</button>' + tard + '</div>';
+  if (mode === 'chrome') return tete + '<p>Vous êtes dans Facebook ou Messenger, qui ne peut pas installer le site. Ouvrez-le dans Chrome, puis touchez <b>Installer</b>.</p><div class="row-btns"><a class="btn" href="' + esc(lienChrome()) + '">Ouvrir dans Chrome</a>' + fait + tard + '</div>';
+  if (mode === 'safari') return tete + '<p>Vous êtes dans Facebook ou Messenger : touchez <b>⋯</b> (en haut ou en bas), puis <b>Ouvrir dans le navigateur</b>. Ensuite : bouton <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>.</p><div class="row-btns">' + fait + tard + '</div>';
+  if (mode === 'menu') return tete + '<p>Touchez <b>⋮</b> en haut à droite du navigateur, puis <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>, puis <b>Installer</b>.</p><div class="row-btns">' + fait + tard + '</div>';
+  if (mode === 'ios') return tete + '<p>Touchez le bouton <b>Partager</b> (carré avec une flèche vers le haut), puis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</p><div class="row-btns">' + fait + tard + '</div>';
+  return '';
+}
+function montrerInstallation(mode) {
+  const z = $('#inst'); if (!z) return;
+  INST.mode = mode; z.innerHTML = htmlInstallation(mode); z.hidden = !mode;
+}
+function cacherInstallation() { const z = $('#inst'); if (z) { z.hidden = true; z.innerHTML = ''; } INST.mode = null; }
+function majBoutonPied() { const b = $('#inst-pied'); if (b) b.hidden = !INST.pret || !modeInstallation(); }
+async function proposerInstallation() {
+  if (DANS_APK) return;   // dans l'application Android : jamais proposé (21/12/2026)
+  const deja = await siteInstalle() && !INST.evt;
+  INST.pret = true; majBoutonPied();
+  if (deja) return;
+  const telephone = estAndroid() || estIOS();
+  if (!telephone || plusTardEnCours()) return;
+  // Chrome peut annoncer l'installation un peu après l'ouverture : petite attente avant le chemin par le menu.
+  const mode = modeInstallation();
+  if (mode === 'menu' && !INST.evt) { setTimeout(() => { if (!INST.mode && !plusTardEnCours()) montrerInstallation(modeInstallation()); }, 4000); return; }
+  if (mode) montrerInstallation(mode);
+}
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); if (DANS_APK) return; INST.evt = e;
+  noterInst({ installe: false });   // le navigateur ne le propose que si le site n'est pas installé
+  majBoutonPied();
+  if ((estAndroid() || estIOS()) && !plusTardEnCours() && INST.pret) montrerInstallation('bouton');
+  else if (INST.mode) montrerInstallation('bouton');
+});
+window.addEventListener('appinstalled', () => {
+  noterInst({ installe: true }); INST.evt = null; cacherInstallation(); majBoutonPied();
+  toast('L’application DFMM Community est installée : l’icône est sur l’écran d’accueil.');
+});
+ACTIONS['inst-installer'] = async b => {
+  const e = INST.evt;
+  if (!e) { montrerInstallation(modeInstallation()); return; }
+  b.disabled = true; INST.evt = null;
+  try {
+    await e.prompt();
+    const r = await e.userChoice;
+    if (r && r.outcome === 'accepted') { noterInst({ installe: true }); cacherInstallation(); toast('Installation en cours : l’icône DFMM Community arrive sur l’écran d’accueil.'); }
+    else { noterInst({ plus_tard: Date.now() }); cacherInstallation(); }
+  } catch (err) { montrerInstallation(estAndroid() ? 'menu' : null); }
+  majBoutonPied();
+};
+ACTIONS['inst-plus-tard'] = () => { noterInst({ plus_tard: Date.now() }); cacherInstallation(); };
+ACTIONS['inst-fait'] = () => { noterInst({ installe: true }); cacherInstallation(); majBoutonPied(); };
+ACTIONS['inst-montrer'] = () => { const m = modeInstallation() || (estAndroid() ? 'menu' : null); if (m) montrerInstallation(m); };
 
 /* ---------------- Mise à jour de l'application (15/12/2026) ----------------
    Le raccourci installé n'a pas de bouton « Actualiser » : sans cela, il fallait désinstaller et réinstaller.
@@ -5319,6 +5404,7 @@ async function demarrer() {
   try { PUB = JSON.parse($('#pub-data').textContent || 'null'); } catch (e) { PUB = null; }
   lierEvenements();
   router();
+  proposerInstallation();
   document.body.classList.toggle('apk', DANS_APK);   // application Android : pas d'animation à l'ouverture des onglets
   document.body.classList.toggle('bulle', MODE_BULLE);
   if (APK_MAJ && !MODE_BULLE && await apkDemarrage()) return;   // nouvelle version préparée : l'application redémarre dessus

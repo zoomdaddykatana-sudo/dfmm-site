@@ -702,6 +702,10 @@ Retour de Katana après l'installation de l'APK d'essai : « on est déjà dans 
 - **APK** : classe `apk` sur `body` (`DANS_APK`) : pas d'animation `entree` à l'ouverture d'un onglet.
 - Tests : node 137/137 ; écrans lot3a (étape d'installation remplacée par « plus jamais proposé »), discussions (nouvelle étape « Onglets instantanés », qui échoue avec l'ancien code), agenda, équipe, connexion, briefing, community, mise-à-jour, disponibilités, code-email, administration, recherche, statistiques : tous réussis. `sw.js` : `VERSION` = `dfmm-onglets-instantanes-1`.
 
+### Raccourci remis sur le site (21/12/2026)
+
+Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à installer le site sur l'écran d'accueil revient, « sans rien changer ». Le bloc du 25/11/2026 est remis tel quel depuis le commit d'avant la PR 274 (`js/app.js` : `proposerInstallation`, `INST`, actions `inst-*` ; `index.html` : style `.inst`, bandeau `#inst`, bouton `#inst-pied`). Seul ajout : rien dans l'application Android (`DANS_APK`), où le site est déjà une application. Les onglets instantanés de la même PR 274 sont gardés. Test d'écran lot3a rétabli, avec une 7e vérification (APK : jamais proposé). `sw.js` : `VERSION` = `dfmm-raccourci-remis-1`. À retirer de nouveau à la publication de l'APK signé (registre).
+
 ### Application Android, session 10 : tables de l'outil des téléphones (migration 0065, 20/12/2026)
 
 - Tables `tel_puces` (309), `tel_sources` (47), `tel_exigences` (13 dont 11 retenues), `tel_reglages` (12), reprises de la base DFMM HARDWARE DATABASE V1 (Drive de Katana) et de l'image officielle du lancement ; lecture publique, écriture par Katana seul ; onglet Administration > Système > Téléphones. Détail : `docs/appdroid-dfmm.md`, section 16.
