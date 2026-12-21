@@ -3,7 +3,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**[Section G](#section-g) · G1 à G18 consignées, G19 écartée.** G20 reste ouverte sur les départs volontaires groupés. Reprendre la succession en D13 et les conditions de médiation en G9. G13 attend la consultation des chefs. Prochaine série proposée — [H · Vie quotidienne](#section-h), question 76.
+**[Section G](#section-g) clôturée.** G19 écartée et G20 validée. Reprendre la succession en D13 et les conditions de médiation en G9. G13 attend la consultation des chefs. Prochaine série proposée — [H · Vie quotidienne](#section-h), question 76.
 
 **[Section E](#section-e) clôturée.** E1 à E14 validées. Recueillir ultérieurement les suggestions des clans.
 
@@ -21,7 +21,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 | [D · Hiérarchie](#section-d) | 28 à 40 | D1 à D13 · Rôles et gouvernance en cours. Entraînements reportés (36). |
 | [E · Recrutement](#section-e) | 41 à 54 | E1 à E14 · Terminé |
 | [F · Effectifs et essais](#section-f) | 55 à 62 | Section clôturée. Fonctionnalité F8 reportée. |
-| [G · Départs, exclusions et transferts](#section-g) | 63 à 75 | G1 à G18 · G19 écartée · G20 ouverte · Suivi en D13, G9 et G13. |
+| [G · Départs, exclusions et transferts](#section-g) | 63 à 75 | G1 à G18 · G19 écartée · G20 validée · Suivi en D13, G9 et G13. |
 
 **Message à copier dans une nouvelle session**
 
@@ -446,7 +446,7 @@ Les modifications du questionnaire s’appliquent aussi aux candidatures déjà 
 
 **G19 — Exclusions simultanées.** Question écartée. Aucune règle spécifique adoptée. Si un incident survient, notamment une prise de contrôle suivie d’exclusions visant à saboter le clan, examiner les faits en profondeur avant de décider des mesures à prendre.
 
-**G20 — Départs volontaires groupés.** Question ouverte. Faut-il prévoir une alerte lorsque plusieurs membres quittent le clan de leur propre initiative en peu de temps ?
+**G20 — Départs volontaires groupés.** Aucune surveillance particulière ni alerte automatique. L’administration examine uniquement les incidents signalés par les personnes concernées et qui touchent la communauté DFMM. Elle étudie les faits avant d’envisager une intervention.
 
 <a id="section-h"></a>
 
