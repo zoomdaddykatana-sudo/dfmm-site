@@ -2,9 +2,11 @@
 
 Plan du 21/12/2026, préparé par Claude Code à partir de la [revue de cohérence](CLAN-DFMM.md#revue-coherence). Dix sessions, de **A** à **J**, **une par conversation**. Chaque session suit ce fichier sans rien demander à Katana, sauf la session J (textes du chapitre 13).
 
+**Qui code (21/12/2026) : Codex**, selon la section 11 de `AGENTS.md`. Claude Code peut reprendre n'importe quelle session avec le même déroulé ; il peut alors exécuter la migration lui-même avec le connecteur au lieu d'attendre le workflow.
+
 ## Lancer une session
 
-Katana ouvre une nouvelle session dans l'environnement « dfmm-site », en mode **Auto**, et colle seulement :
+Katana ouvre une nouvelle tâche Codex sur le dépôt (ou une session Claude Code dans l'environnement « dfmm-site », mode Auto) et colle seulement :
 
 ```text
 Session B — codage Clan DFMM
@@ -33,13 +35,13 @@ Les numéros de migration se décalent si une autre migration est passée entre-
 
 ## Déroulé commun à chaque session
 
-**Lecture (économique).** `CLAUDE.md` est déjà chargé. Lire ensuite, dans cet ordre et rien de plus :
+**Lecture (économique).** `CLAUDE.md` (et `AGENTS.md` pour Codex, sections 1, 6, 8 et 11). Lire ensuite, dans cet ordre et rien de plus :
 1. `docs/A-FAIRE.md`, seulement la consigne et le tableau P1 ;
 2. ce fichier : la partie « Déroulé commun », les « Règles du lancement » et **la section de sa propre session** ;
 3. les passages du carnet `docs/CLAN-DFMM.md` cités dans « À lire » de la session (chercher l'ancre ou le numéro avec Grep, ne jamais lire le carnet en entier) ;
 4. dans `js/app.js`, `index.html` et les migrations : seulement les fonctions touchées, trouvées avec Grep (`afficherClans`, `ACTIONS.clan`, `gerer_clan`, `mes_clans`, puis ce que les sessions précédentes ont ajouté, listé dans leur section « Fait »).
 
-Ne pas relire le journal de liaison au-delà des 7 derniers jours ni `docs/HISTORIQUE.md`, sauf un mot précis cherché avec Grep.
+Ne pas lire `docs/HISTORIQUE.md` ni `docs/RELAIS.md` en entier (seulement les entrées des 7 derniers jours de `RELAIS.md`), sauf un mot précis cherché avec Grep.
 
 **Travail.**
 1. Partir de `main` à jour, sur la branche donnée par l'environnement.
@@ -47,9 +49,9 @@ Ne pas relire le journal de liaison au-delà des 7 derniers jours ni `docs/HISTO
 3. Écrire la migration et son test (`supabase/tests/00NN_<nom>_test.sql`, terminé par « FIN DU TEST »), puis : `bash outils/base-locale.sh supabase/tests/00NN_<nom>_test.sql` (base neuve, toutes les migrations, puis le test ; 5 secondes environ).
 4. Écrire l'écran et les essais : `node --test tests/*.test.js`, puis `node tests/e2e/clans.e2e.js` (fausse base `tests/e2e/clans-faux.js`, créés en session A et complétés à chaque session).
 5. Changer `VERSION` dans `sw.js`, ajouter toute nouvelle table à `TABLES_SAUVEGARDE`, toute nouvelle page à `entreesRecherche`, tout nouveau réglage dans `parametres` (section « Clans »).
-6. Exécuter la migration dans le vrai projet avec le connecteur « Supabase DFMM » (`apply_migration`), vérifier qu'elle est bien en place (fonctions présentes, nombres seulement), aucune donnée d'essai laissée.
-7. Ouvrir la PR, la fusionner dès que les vérifications sont réussies.
-8. Mettre à jour ce fichier : ligne du suivi à « Fait (PR n°) », section « Fait » de la session (noms des tables, fonctions et écrans créés, en quelques lignes), « Choix faits » s'il y en a. Ajouter la migration à la liste de `CLAUDE.md` (section 4). Entrée datée au journal de liaison.
+6. Ouvrir la PR, la fusionner dès que les vérifications sont réussies.
+7. **Vraie base** : après la fusion, le workflow « Migrations Supabase » refait le test puis exécute la nouvelle migration. Attendre son résultat (Actions, ou `gh api repos/zoomdaddykatana-sudo/dfmm-site/actions/runs?per_page=5`). Échec = corriger par une nouvelle migration, jamais en modifiant une migration fusionnée. Aucune donnée d'essai dans la vraie base.
+8. Mettre à jour ce fichier : ligne du suivi à « Fait (PR n°) », section « Fait » de la session (noms des tables, fonctions et écrans créés, en quelques lignes), « Choix faits » s'il y en a. Ajouter la migration à la liste de `CLAUDE.md` (section 4). Entrée de quatre lignes en haut de `docs/RELAIS.md` (Claude Code la reporte au journal de liaison).
 9. Finir par un message court à Katana : ce qui change pour les joueurs (rien tant que l'interrupteur est éteint), et la commande de la session suivante.
 
 **Décisions.** Ne pas poser de question à Katana. Si un point n'est pas réglé par ce plan ni par le carnet, choisir l'option la plus simple, cohérente avec les règles ci-dessous, et l'écrire dans « Choix faits » de la session. Seule exception : la session J, qui présente à Katana les textes du chapitre 13 en une seule fois.
@@ -255,7 +257,7 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 1. Écrire les textes du chapitre 13 pour les clans : données gardées (rôle, dates, parcours, motifs de départ, candidatures, discussions, défis), qui les voit, combien de temps. **Les présenter à Katana en une seule fois et attendre sa validation mot pour mot.** C'est la seule question du plan.
 2. Vérifier la liste des notifications (162 et revue) ; quatre accès rapides du chef dans Mon compte > Clan : candidatures, publier dans « Général », défis et événements, effectif.
 3. Entrées de recherche, aide de la page, guide « Rejoindre DFMM » si besoin.
-4. Retirer l'ancien écran des clans, mettre `clans_actifs` à oui, essais e2e complets.
+4. Retirer l'ancien écran des clans, mettre `clans_actifs` à oui par une petite migration (`update ... where cle = 'clans_actifs'`), essais e2e complets.
 5. `docs/HISTORIQUE.md` (détail), une ligne dans `CLAUDE.md`, ligne de `docs/A-FAIRE.md` déplacée dans « Fait récemment », journal de liaison. Proposer à Katana un brouillon de publication Facebook (Brouillon seulement).
 
 **Fait.** —

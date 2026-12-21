@@ -10,11 +10,17 @@ cd "$(dirname "$0")/.."
 PORT=54329
 DONNEES=/var/lib/postgresql/dfmm
 BIN=/usr/lib/postgresql/16/bin
-en_pg() { if [ "$(id -un)" = postgres ]; then "$@"; else su postgres -s /bin/bash -c "$(printf '%q ' "$@")"; fi; }
+# Fonctionne en root (session Claude Code), en postgres, ou avec sudo (GitHub Actions, Codex).
+en_pg() {
+  if [ "$(id -un)" = postgres ]; then "$@"
+  elif [ "$(id -u)" = 0 ]; then su postgres -s /bin/bash -c "$(printf '%q ' "$@")"
+  else sudo -u postgres "$@"; fi
+}
+en_root() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
 psql_local() { en_pg psql -X -q -h /tmp -p "$PORT" -d dfmm -v ON_ERROR_STOP=1 "$@"; }
 
 if [ ! -s "$DONNEES/PG_VERSION" ]; then
-  mkdir -p "$DONNEES" && chown postgres:postgres "$DONNEES"
+  en_root mkdir -p "$DONNEES" && en_root chown postgres:postgres "$DONNEES"
   en_pg "$BIN/initdb" -D "$DONNEES" -A trust -U postgres >/dev/null
 fi
 if ! en_pg "$BIN/pg_ctl" -D "$DONNEES" status >/dev/null 2>&1; then
