@@ -306,6 +306,13 @@ Réponses de Katana (session 1, 20/12/2026) :
 - **Vulkan 1.1** : version déclarée par le système, comme au cinquième relevé. Sans effet sur la note.
 - **Bilan** : 6 téléphones reconnus. Reste la comparaison avec CPU-X (étape 2 de l'essai de la section 15).
 
+**Septième téléphone relevé** (21/12/2026) : HUAWEI `VOG-AL10` (P30 Pro, modèle chinois), nom de code `HWVOG`, sous **Android 10 (API 29)**, le premier HiSilicon. Nom de la puce et `ro.chipname` « non lu » (normal avant Android 12) ; code matériel et plateforme `kirin980`, carte `VOG`, ligne Hardware « vendor Kirin980 » ; 2 × 2,6 + 2 × 1,92 + 4 × 1,81 GHz ; Mali-G76, OpenGL ES 3.2, Vulkan 1.1 ; 7,43 Go de RAM (8 Go annoncés) ; 81,04 Go libres ; 1080 × 2340, 60 Hz. Reconnu sans ambiguïté par le code : **Kirin 980** (`HS-980`, note 53, estimation de confiance C/D). Résultat : 53 + 0 (8 Go) = **53/100, « Confortable »** (juste au-dessus du seuil de 52 ; Android 10 = recommandé, sans plafond), comme affiché par l'outil. Essai ajouté dans `tests/telephone.test.js`.
+- **Défaut trouvé et corrigé** (même PR, sans migration) : HUAWEI donne la puce graphique sans son nombre de cœurs (« Mali-G76 » au lieu de « Mali-G76 MP10 ») ; l'outil ajoutait à tort « La puce graphique lue (Mali-G76) ne correspond à aucun processeur possible : vérification conseillée. ». Une puce graphique lue sans « MP »/« MC » est maintenant comparée à la famille (`telGpuEgal`, `js/regles.js`). Note inchangée (53).
+- **Copie des valeurs** : premier relevé copié avec le bouton depuis la correction de la PR 307 (« Copie impossible » dans l'APK, méthode de secours) : marche.
+- **Jeu « non lu »** : APK d'avant la détection automatique (PR 298), comme au sixième relevé. Revérifier avec un APK reconstruit depuis `main`.
+- **À surveiller (notifications)** : un modèle chinois `-AL` de HUAWEI n'a en général pas les services Google ; les notifications Firebase (section 13) n'y arriveraient pas. À vérifier sur ce téléphone quand Firebase sera en place.
+- **Bilan** : 7 téléphones reconnus (Android 8.1 à 15 ; MediaTek, Qualcomm et HiSilicon). Reste la comparaison avec CPU-X (étape 2 de l'essai de la section 15).
+
 ## 17. Note et conseils (session 11, 20/12/2026)
 
 - **Moteur** `L.telEvaluer(valeurs lues, base)` dans `js/regles.js` (testé par `tests/telephone.test.js`, 14 essais, avec les 309 puces de la migration 0065) : méthode **DFMM-SCORE-1.0-provisoire** reprise de `16_DFMM_SCORING.js` et `15_DFMM_SCORING.md` (archive V1), adaptée aux tables de la session 10 au lieu de `13_DFMM_DATABASE_OFFLINE.json` :
