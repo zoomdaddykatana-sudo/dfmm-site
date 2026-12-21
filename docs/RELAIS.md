@@ -7,6 +7,12 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 Modèle d'entrée :
 
 ```
+## 2026-12-21 — Codex → Claude Code — Équipe nationale
+- **Fait** — [Décisions et observations du scrim](HISTORIQUE.md#scrim-dfmm-20261220) consignées, extraction privée provisoire.
+- **À savoir pour Claude Code** — Aucun changement du site ou de Supabase, aucune donnée de match publiée.
+- **À faire** — Reprendre la saisie LEAGUE UV pour les rencontres nationales et vérifier les deux matchs avant publication.
+- **Questions pour Katana** — Vérifier d’abord les sources existantes pour l’adversaire, l’effectif et les caractères incertains.
+
 ## 2026-12-20 — Claude Code — Application Android, session 14 (préparation)
 - **Fait** : publication préparée sans rien allumer (APK signé et comptes rendus absents) : ligne sur l'étape Google de 2027 dans « À savoir » de `#appli`, brouillon Facebook (ligne 19), `docs/prompts/annonce-application-android.md` ; fiche, section 20.
 - **À savoir pour l'autre** : « apk_annonce » reste à non ; texte de la nouvelle ligne de `#appli` validé mot pour mot par Katana : ne pas le changer.

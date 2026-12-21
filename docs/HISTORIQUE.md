@@ -2,6 +2,36 @@
 
 Copie complète de l'ancien CLAUDE.md, rangée ici le 29/11/2026 pour alléger le CLAUDE.md lu à chaque session. Rien n'a été retiré : toutes les décisions, tous les lots et les détails techniques sont ici. Le CLAUDE.md du dépôt reste le point d'entrée ; ce fichier sert quand on travaille sur une partie précise (chercher le nom du lot, de la migration ou de la fonction). Les ajouts faits après le 29/11/2026 vont dans le CLAUDE.md ; un lot terminé peut être déplacé ici en une ligne. Depuis le 12/12/2026, le CLAUDE.md ne garde qu'une ligne par décision : le détail va ici (copie complète du CLAUDE.md du 12/12/2026 en annexe, à la fin de ce fichier).
 
+<a id="scrim-dfmm-20261220"></a>
+## 21/12/2026 — Équipe nationale · reprise du scrim du 20 décembre par Claude Code
+
+### Décisions de Katana
+
+- Revoir l’espace Équipe nationale, archiver les rencontres avec une affiche par match et mettre la victoire en valeur sur l’accueil avec accès au détail.
+- Inclure les participants avec ou sans compte. Distinguer l’effectif actuel, la sélection prévue et les joueurs qui ont réellement joué chaque match.
+- Présenter les chiffres bruts de chaque joueur pour chaque match. Afficher la victoire. Pour le moment, exclure les scores collectifs et individuels, classements, ratios, statistiques internationales cumulées, analyses, médailles et distinctions publiques. Les premières maquettes avec score et MVP sont écartées.
+- Reprendre le parcours d’extraction de la LEAGUE UV dans une administration simple. Garder ces rencontres en dehors des calculs de la ligue.
+
+### Quatre captures privées, deux matchs
+
+Les captures du haut et du bas se recouvrent pour chaque match. Heures affichées dans le jeu le 20/12/2026, mode personnalisé « Unité des victorieux ».
+
+| Carte | Heure | Côté Madagascar | Résultat | Lignes Madagascar |
+|---|---|---|---|---|
+| Cyclone | 22 h 25 min 51 s | GTI, à gauche | Victoire | 20 |
+| Lignes de tranchées | 23 h 26 min 47 s | HAAVK, à droite | Victoire | 20 |
+
+Le rapprochement provisoire donne 18 participants communs et 22 distincts. Vérifier les caractères spéciaux et les éventuels changements de pseudo avant tout rattachement. Le préfixe 7G ne suffit pas pour établir le nom officiel ou le pays adverse. Vérifier la rencontre déjà planifiée et les informations de Katana avant de poser les questions restantes.
+
+### Pistes pour la reprise
+
+1. Consulter la migration 0034 et ses évolutions, puis eqVueAccueil et eqVueMatch dans js/app.js. Vérifier si les deux cartes correspondent à deux manches du même rendez-vous avant de créer une entrée.
+2. Reprendre PROMPT_CLAUDE, lireReponseClaude et remplirDepuisLecture. Copier la consigne, joindre les captures à Claude, coller la réponse, vérifier la faction et les doublons, corriger puis prévisualiser avant publication. Éviter de publier les captures brutes qui exposent des informations exclues.
+3. Proposition de tableau mobile par ordre alphabétique avec éliminations, morts, assistances, contributions médicale, ingénieur, objectifs et tactique. Ne pas confondre valeur illisible et zéro.
+4. Les brouillons privés DFMM-20-12.xlsx et DFMM-20-12.json contiennent uniquement les lignes malgaches transcrites, sans score. Le JSON est un export de travail à vérifier, pas un import LEAGUE UV testé. Les fichiers et les originaux restent hors GitHub. Les demander en privé si nécessaire.
+
+Katana poursuit avec Claude. Cette session a produit des notes et des brouillons uniquement. Aucun code, aucune migration ni publication de résultats. La demande finale porte sur la transmission des notes.
+
 ## 18/12/2026 — Sanctions regroupées par joueur
 
 PR 243 (Codex, fusionnée le 18/12/2026, en ligne). Dans Administration, `afficherSanctions` (`js/app.js`) regroupe les sanctions par joueur : les sanctions actives d’abord, puis un historique dépliable avec les sanctions levées et les suspensions échues. Les contestations en attente restent visibles. Aucun droit, aucune décision et aucune règle modifiés. Cache `dfmm-sanctions-par-joueur-1`. Tests : 131 tests Node et 18 étapes de l’écran Administration réussis.
