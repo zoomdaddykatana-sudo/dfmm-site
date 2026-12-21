@@ -32,7 +32,7 @@ Décision de Katana du 21/12/2026 : Claude Code vérifie le travail **après la 
 |---|---|---|---|
 | A | Fondations : nouveau modèle, fiche du clan, logo, interrupteur | 0071 | Fait (PR n° 316) |
 | **Contrôle 1** | Vérification de A par Claude Code, avant B | 0072 | Fait (PR n° 318) |
-| B | Rôles et gestion interne | 0073 | En cours |
+| B | Rôles et gestion interne | 0073 | Fait (PR n° 319) |
 | C | Création d'un clan par un inscrit | 0074 | À faire |
 | D | Candidatures et invitations | 0075 | À faire |
 | E | Départs, exclusions, bannissements, parcours | 0076 | À faire |
@@ -124,16 +124,16 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 **À lire.** Carnet : `#section-d` (questions 28 à 40, D1 à D13), F5 à F7, questions 145, R1, R4 et R5 de la revue. Section « Fait » de la session A.
 
 **Faire.**
-- Migration 0072 : fonctions de nomination et de rétrogradation (vice-chefs, au plus deux ; capitaines), activation du rôle de recrue par le clan (et durée d'essai en texte libre), titre de fondateur attribué par Katana, proposition de successeur par le chef (demande à l'administration), nomination du chef par Katana (reprendre l'action « nommer » existante), demande de bannissement d'un vice-chef adressée à l'administration (réponses : « Accepter mon départ », « Contester la demande », « Présenter ma défense » ; Katana tranche).
+- Migration 0073 : fonctions de nomination et de rétrogradation (vice-chefs, au plus deux ; capitaines), activation du rôle de recrue par le clan (et durée d'essai en texte libre), titre de fondateur attribué par Katana, proposition de successeur par le chef (demande à l'administration), nomination du chef par Katana (reprendre l'action « nommer » existante), demande de bannissement d'un vice-chef adressée à l'administration (réponses : « Accepter mon départ », « Contester la demande », « Présenter ma défense » ; Katana tranche).
 - Règle du chef absent ou suspendu : les vice-chefs reçoivent ses pouvoirs le temps de la suspension ; sans vice-chef, Katana.
 - Écran : liste des affiliés par rôle avec boutons selon le rôle de celui qui regarde ; partie Administration pour les nominations et demandes.
 - Essais SQL et e2e (chaque rôle ne voit que ses boutons).
 
 **Hors périmètre.** Votes (D7, D8), succession détaillée (D13) : version 2.
 
-**Fait.** —
+**Fait.** PR n° 319, migration 0073 [testée et exécutée](https://github.com/zoomdaddykatana-sudo/dfmm-site/actions/runs/50813758540). Mon compte → Clans → Effectif et rôles (Administration et effectif pour Katana). `effectif_clan` et `direction_clan` gèrent les rôles, les recrues, les fondateurs, la succession et les litiges. `clan_relai`, `pouvoir_clan` et `gestion_clan` déterminent les droits. `mes_clans` et `gerer_clan` conservent l’ancien écran et la nomination du chef. Tables sauvegardées `clan_fondateurs` et `clan_demandes_direction`. Tests SQL 0073, 0053, 0071, 0072, 162 tests du site et 24 scénarios Chromium réussis.
 
-**Choix faits.** —
+**Choix faits.** Katana signale l’absence et le retour du chef. La suspension déclenche et termine automatiquement l’intérim. Tous les vice-chefs disponibles assurent le relais, sinon Katana. Dès l’ouverture, le chef doit avoir une proposition en attente pour partir. La désactivation des recrues les rend affiliées. Durée et modalités de l’essai partagent 120 caractères. Motif et preuves en texte libre, puis une réponse du vice-chef (500 caractères chacun). La défense est réservée à son auteur et à Katana. Aucune réponse ne déclenche de bannissement automatique. Le titre de fondateur est permanent et revient à la réaffiliation via `clan_retour`. En C, inscrire les fondateurs dans `clan_fondateurs` avant l’insertion des affiliés, ou appeler `direction_clan` avec l’action `fondateur` après leur affiliation.
 
 <a id="session-c"></a>
 
@@ -142,7 +142,7 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 **À lire.** Carnet : `#section-b` (questions 11 à 20, B1 à B9), D1, D11, question 162. Section « Fait » de A et B.
 
 **Faire.**
-- Migration 0073 : `clan_dossiers` (demande de création : fiche proposée, demandeur = futur chef, joueurs déclarés jusqu'à `clan_creation_max_declares`, fondateurs choisis parmi eux) et `clan_dossier_joueurs` (confirmé, refusé, en attente).
+- Migration 0074 : `clan_dossiers` (demande de création : fiche proposée, demandeur = futur chef, joueurs déclarés jusqu'à `clan_creation_max_declares`, fondateurs choisis parmi eux) et `clan_dossier_joueurs` (confirmé, refusé, en attente).
 - Règles : demandeur inscrit actif sans clan ; chaque déclaré confirme par notification ; un joueur doit quitter son clan avant de confirmer ; remplacement d'un joueur sans perdre les confirmations ; transmission à Katana dès `clan_creation_min` confirmations ; expiration après `clan_creation_jours` ; refus de Katana avec motif obligatoire ; à la validation, le clan est créé, le demandeur devient chef, les confirmés deviennent affiliés, les fondateurs reçoivent leur titre, les autres rejoignent dès qu'ils confirment. Katana peut valider exceptionnellement à 7 (B8).
 - Écran : formulaire de demande (recherche par matricule ou nom de gamer, comme la liste des joueurs), avancement visible par le demandeur, confirmation par le joueur, examen par Katana dans Administration.
 - Essais SQL et e2e.

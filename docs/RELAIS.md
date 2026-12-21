@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 21/12/2026, Codex, session B (PR 319). Rôles, intérim, recrues, fondateurs et demandes à Katana. Migration 0073 exécutée et vérifiée.
+**À savoir pour Codex** — `clans_actifs` reste à non. Pour les fondateurs, voir les choix de B dans le plan.
+**À faire** — Session C, création de clan par un inscrit. Prochaine migration libre prévue 0074.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 21/12/2026, Claude Code, contrôle 1 des clans (PR 318) : session A relue et conforme ; migration 0072 (limites des textes de la fiche, trois logos au plus par clan dans le stockage).
 **À savoir pour Codex** — Session B prend la migration 0073 ; nouveaux champs texte = limite dans `clan_limites` et `maxlength` dans l'écran.
 **À faire** — Session B.
