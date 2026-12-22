@@ -39,7 +39,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 |---|---|---|---|---|---|---|---|
 | **Audit complet du site**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | À lancer par Katana le 23/12/2026 (message à copier dans le plan) | Avant le 25/12/2026. [Plan](AUDIT-PLAN.md), section 4 |
 | **Audit complet de l'application Android**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | À lancer par Katana le 24/12/2026, après l'audit du site | Avant le 25/12/2026. [Plan](AUDIT-PLAN.md), section 5 |
-| **Refonte de l'espace Clans** : page Clans, grandes cartes, fiche habillée, carte « Mon clan » (demande de Katana du 22/12/2026) | 3 | 2 | 6 | L | CC | En cours | Étape 1 sur 4 en ligne (PR 367). Étape suivante : fiche avec chef et vice-chefs, couleur du clan ([plan](REFONTE-CLAN.md), partie H) ; texte du chapitre 13 sur les responsables à faire valider par Katana avant la mise en ligne. [Décisions](prompts/refonte-clan.md) |
+| **Refonte de l'espace Clans** : page Clans, grandes cartes, fiche habillée, carte « Mon clan » (demande de Katana du 22/12/2026) | 3 | 2 | 6 | L | CC | En cours | Étapes 1 et 2 sur 4 en ligne (PR 367 et 369). Étape suivante : carte « Mon clan » dans Mon compte et espace « Mon clan » ([plan](REFONTE-CLAN.md), parties C4, C5 et H). [Décisions](prompts/refonte-clan.md) |
 | Clans : chaque chef complète sa fiche (tag, logo, date de fondation), puis annonce Facebook | 3 | 2 | 6 | S | K | À faire | Corrections de la session 1 en ligne, [la fiche](CLAN-CORRECTIONS.md) |
 | Lien du site ouvert dans Facebook Lite : alerte « site non sécurisé » sans bouton pour continuer (le site est bien en HTTPS) | 3 | 2 | 6 | S | K | Attend Katana | Essai dans Chrome, puis capture de l'alerte et modèle du téléphone |
 | Publier les résultats de la rencontre contre 7G (décocher d'abord « Publier cette manche » pour la manche jouée avec un étranger, puis « Publier les résultats »), puis, si voulu, brouillon Facebook avec l'affiche | 3 | 2 | 6 | S | K | À faire | Chemin de clics : PR 308 |
@@ -95,6 +95,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 22/12/2026 | [Refonte des clans](REFONTE-CLAN.md), étape 2 · Chef et vice-chefs sur la fiche pour les inscrits validés, couleur du clan, candidature protégée de la double touche, chapitre 13 validé. Migration 0090. | 369 |
 | 22/12/2026 | [Refonte des clans](REFONTE-CLAN.md), étape 1 · Page « Clans » ouverte aux visiteurs (nom, logo, recrutement), recherche et filtres, fiche sur une vraie page, chapitre 13 validé. Migration 0089. | 367 |
 | 22/12/2026 | Briefing, zones TacForce Hub, session 4 · Monument, Aftershock, Akh Canal, Coliseum, The Mog et Zenith Port (fond ajouté) : les 15 cartes sont en ligne. Sans migration. | 362 |
 | 22/12/2026 | Briefing, zones TacForce Hub, session 3 · Trainwreck, Fault, Threshold, Shafted et Knife Edge, liste « Cartes et phases » allégée. Sans migration. | 361 |

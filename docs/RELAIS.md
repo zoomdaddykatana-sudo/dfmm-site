@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, refonte des clans, étape 2 en ligne (PR 369, migration 0090) : « Encadrement » sur la fiche, couleur du clan, candidature.
+**À savoir pour Codex** — Couleurs dans `COULEURS_CLAN` (`js/app.js`), `.clc-` (`index.html`) et `couleur_clan` (base) : garder les trois identiques. Jamais sur un bouton, un texte ou une carte de l'annuaire. Ne pas retoucher ces écrans avant la fin de l'étape 4.
+**À faire** — Étape 3 (carte et espace « Mon clan »), avant les audits. Prochaine migration libre 0091.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, refonte des clans, étape 1 en ligne (PR 367, migration 0089) : page `#clans`, fiche `#clans-<id>`, lien sur l'accueil, recherche rapide, retour du téléphone, essai `tests/e2e/clans-page.e2e.js`.
 **À savoir pour Codex** — L'ordre des cartes vient de la base (`ordre_clans`) : ne jamais trier dans le site. Un visiteur appelle seulement `clans_publics`. Styles `.cla-`, `.cf-` et `.clan-logo` ; ne pas retoucher ces écrans avant la fin de l'étape 4.
 **À faire** — Étape 2 (chef et vice-chefs sur la fiche, couleur du clan), avant les audits.

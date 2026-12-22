@@ -809,3 +809,9 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 - Migration 0089 : `ordre_clans` (fiches complètes d'abord, rotation chaque jour, même ordre pour tous), `clans_publics` (visiteurs : identifiant, nom, logo, recrutement), `annuaire_clans` dans le même ordre, `affilie` dans `fiche_clan`. Vérifié sur la vraie base : quatre champs publics, annuaire et fiche refusés aux visiteurs.
 - Chapitre 13, texte validé mot pour mot par Katana : « Les visiteurs voient le nombre de clans représentés sur l'accueil, la page « Clans » avec seulement le nom, le logo et l'état du recrutement de chaque clan, et le logo du clan à côté du pseudo dans les classements publics. Ils ne peuvent pas ouvrir la fiche complète d'un clan. »
 - Compte suspendu ou pas encore validé : mêmes cartes qu'un visiteur. « Résultats officiels » absent tant que le clan n'a joué aucun match officiel.
+
+### Refonte des clans, étape 2 (22/12/2026, PR 369)
+
+- Migration 0090 : colonne `couleur` (acier par défaut, huit valeurs contrôlées par `couleur_clan`), modifiable avec la fiche par le chef et les vice-chefs ; `responsables` dans `fiche_clan` (nom de gamer et rôle, comptes actifs seulement) ; `role` et `logo` de son propre clan dans `mes_clans`. Vérifié sur la vraie base : fonctions identiques à la base locale, quatre champs publics, fiche refusée aux visiteurs.
+- Chapitre 13, phrase validée mot pour mot par Katana : « Sur la fiche d'un clan, les inscrits dont le compte est validé voient le nom de gamer du chef et des vice-chefs et le nombre d'affiliés, mais pas la liste des affiliés. »
+- Un chef suspendu reste affiché, pour ne pas révéler sa suspension. Un clan sans logo ni tag doit les ajouter avant de changer de couleur (règle existante de `modifier_clan`).
