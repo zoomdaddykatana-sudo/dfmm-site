@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, [plan de la refonte du briefing](REFONTE-BRIEFING.md) écrit par ChatGPT (PR 403), relu, corrigé et divisé en 8 sessions. Aucun code.
+**À savoir pour Codex** — Claude Code est le seul codeur de cette refonte : ne pas toucher aux écrans `br…`, `tq…` et `ic…`. Prochaine migration libre 0102.
+**À faire** — Session 1 après les audits des 23 et 24/12, lancée par Katana.
+**Questions pour Katana** — Valider les trois textes du chapitre 13 (plan, partie F5).
+
 **Fait** — 22/12/2026, Claude Code, [prompt pour ChatGPT](prompts/refonte-briefing.md) : plan de la refonte de la salle de briefing, avec 10 captures de l'état actuel. Aucun code.
 **À savoir pour Codex** — Ne pas refaire l'interface de la salle avant le plan `docs/REFONTE-BRIEFING.md`.
 **À faire** — Katana envoie le prompt ; Claude Code relit ensuite la PR du plan.
