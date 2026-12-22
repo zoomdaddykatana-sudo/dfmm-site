@@ -1530,6 +1530,7 @@ a.act-carte:hover{border-color:var(--green2)}
 .cm-cpt{display:flex;align-items:center;gap:12px}
 .cm-av{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--panel2);color:var(--mute)}
 .badge.plein{background:var(--green);color:#04110A}
+.cg-choix+.cg-deja{justify-content:center;gap:12px;margin:0 0 20px}
 /* Rubriques par activité (22/12/2026) */
 .cm-rubs{display:grid;gap:20px;align-items:start}
 .cm-rub{min-width:0}
@@ -1740,6 +1741,14 @@ a.act-carte:hover{border-color:var(--green2)}
 .cg-info{border:1px solid var(--line);padding:16px;font-size:14px;color:var(--mute)}
 .cg-info ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 .cg-info li{display:flex;gap:10px}.cg-info li>span:first-child{color:var(--green);flex:none;margin-top:1px}
+.cg-choix{display:grid;gap:12px;margin-bottom:12px}
+.cg-don{display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:16px;border:1px solid var(--line);border-top:3px solid var(--green);border-radius:12px;background:var(--panel);color:var(--ink);text-align:left;font:inherit}
+.cg-don-ligue{border-top-color:var(--red)}
+.cg-don h2,.cg-don b{margin:0;font-size:18px!important;line-height:24px}.cg-don p,.cg-don span{margin:0;font-size:14px;line-height:20px;color:var(--mute)}
+.cg-don .btn{width:100%}
+button.cg-don{cursor:pointer}button.cg-don:hover{background:var(--panel2)}.cg-don:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.don-pour{margin:0 0 8px}
+@media(min-width:760px){.wrap .cg-choix{grid-template-columns:1fr 1fr;gap:20px}}
 .modal.don .modal-c{width:min(520px,100%);border-top:2px solid var(--green)}
 .modal.don .modal-h{border-bottom:0;padding-bottom:0}
 .modal.don .modal-f{flex-direction:column-reverse;border-top:0}
@@ -2451,7 +2460,7 @@ h2+.cf-ligne{border-top:0}
 <section class="view" data-view="cagnotte" hidden>
   <div class="band">
     <div class="wrap">
-      <div class="sec-head"><h1>Cagnotte / Don</h1><p>La cagnotte finance les lots de la saison. Tout le monde peut donner, membre ou non, sans compte, par MVola.</p></div>
+      <div class="sec-head"><h1>Cagnotte / Don</h1><p>Deux dons séparés : soutenir la communauté, ou financer les lots de la LEAGUE UV. Tout le monde peut donner, membre ou non, sans compte, par MVola.</p></div>
       <div id="cg-zone"><p class="mute attente" role="status"><span>Chargement…</span></p></div>
     </div>
   </div>
@@ -2872,8 +2881,8 @@ h2+.cf-ligne{border-top:0}
           </ul>
           <h3>Cagnotte</h3>
           <ul>
-            <li><b>Pour un don</b> : montant, référence de la transaction MVola, numéro de l’expéditeur (facultatif), nom affiché ou «&nbsp;Anonyme&nbsp;», heure du paiement.</li>
-            <li><b>Publiés sur la page Cagnotte</b> : le code du don (par exemple DON-12), le nom affiché (ou «&nbsp;Anonyme&nbsp;») et le montant vérifié.</li>
+            <li><b>Pour un don</b> : le don choisi (LEAGUE UV ou communauté), montant, référence de la transaction MVola, numéro de l’expéditeur (facultatif), nom affiché ou «&nbsp;Anonyme&nbsp;», heure du paiement.</li>
+            <li><b>Publiés sur la page Cagnotte</b> : le code du don (par exemple DON-12) et le nom affiché (ou «&nbsp;Anonyme&nbsp;»). Le montant vérifié est publié seulement pour un don à la LEAGUE UV.</li>
             <li><b>Jamais publiés</b> : la référence de la transaction et le numéro de l’expéditeur. Ils sont gardés jusqu’à la publication du classement final de la saison, puis effacés.</li>
           </ul>
           <h3>Demander l’effacement</h3>
@@ -2892,11 +2901,13 @@ h2+.cf-ligne{border-top:0}
         <article class="chap" id="r-cagnotte">
           <h2><span class="cn">14</span>Cagnotte LEAGUE UV</h2>
           <p>La cagnotte finance les lots de la saison. Elle est ouverte à tous, membres ou non.<span class="chg">Nouveau</span></p>
+          <p><b>Deux dons séparés.</b> Au moment de donner, vous choisissez : LEAGUE UV (l’argent finance les lots des gagnants) ou Communauté (l’argent soutient l’organisation et l’administration de DFMM Community). Les deux sommes ne sont jamais mélangées.<span class="chg">Nouveau</span></p>
+          <p><b>Don à la communauté.</b> L’administration décide librement de son utilisation. Il ne finance pas les lots de la LEAGUE UV. Il est possible toute l’année, à partir de 500 Ar. La page affiche le nom choisi ou «&nbsp;Anonyme&nbsp;», jamais le montant.<span class="chg">Nouveau</span></p>
           <p><b>Comment donner.</b> Envoyez au moins 500 Ar par MVola au numéro officiel de DFMM affiché sur la page Cagnotte, avec si possible le motif «&nbsp;DFMM&nbsp;». Déclarez ensuite votre don sur le site : montant, référence de la transaction MVola, nom affiché (ou «&nbsp;Anonyme&nbsp;»). Le numéro de l’expéditeur est facultatif. Vous recevez un code (par exemple DON-12).</p>
           <p><b>Vérification.</b> Chaque don est vérifié par l’administration sous 48 h environ. Seuls les dons vérifiés apparaissent sur la page et dans le total. Le montant retenu est celui réellement reçu.</p>
           <p><b>Utilisation.</b> Un lot correspond à un Pass Deluxe, compté 35 000 Ar. Les lots sont débloqués un par un, dans l’ordre officiel des distinctions (MOST Eliminator, MOST Medic, MOST Engineer, MOST Objective, MOST Tactician, BEST Survivor, BEST Eliminator, BEST Medic, BEST Engineer, BEST Objective, BEST Tactician). Le titre est attribué à chaque lauréat ; le Pass seulement si le lot est débloqué.</p>
           <p><b>Clôture.</b> La cagnotte ferme automatiquement le vendredi à 23 h 59 (heure de Madagascar) qui précède la publication du classement final. Un paiement fait avant la clôture peut encore être déclaré jusqu’au samedi 12 h.</p>
-          <p><b>Reste.</b> L’argent qui ne suffit pas à débloquer un lot, ou qui n’a pas pu être attribué, est rendu à la communauté par des activités ou des compétitions.</p>
+          <p><b>Reste.</b> Pour la saison Aurora, l’argent qui ne suffit pas à débloquer un lot, ou qui n’a pas pu être attribué, est rendu à la communauté par des activités ou des compétitions. À partir de la saison suivante, il s’ajoute à la cagnotte LEAGUE UV de la saison d’après.<span class="chg">Mis à jour</span></p>
           <p><b>Aucun remboursement.</b></p>
           <p><b>Confidentialité.</b> La référence de la transaction et le numéro de l’expéditeur ne sont jamais publiés. Ils sont conservés jusqu’à la publication du classement final, puis effacés.</p>
           <p>La LEAGUE UV est une compétition communautaire indépendante de l’éditeur du jeu.</p>
