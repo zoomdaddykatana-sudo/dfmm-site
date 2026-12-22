@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, zones et phases TacForce Hub, session 2 : affichage fidèle des phases `src: 'tfh'`, carte Ascension, couche « Icônes de la carte » vide, [méthode](tagforce/NOTES.md).
+**À savoir pour Codex** — Couleurs des phases TacForce Hub dans `TFH_ZONES` : ne pas les changer. Crédit sur deux lignes (`.br-credit-z`) à garder visible.
+**À faire** — Session 3 (cinq cartes), lancée par Katana.
+**Questions pour Katana** — Section 6 du suivi.
+
 **Fait** — 22/12/2026, Claude Code, zones et phases TacForce Hub, session 1 : [inventaire et plan](tagforce/NOTES.md), aucun code.
 **À savoir pour Codex** — Icônes rattachées à la carte et non plus à la phase : ne pas étendre l'outil « Objets » du traceur, il sera remplacé.
 **À faire** — Session 2 (affichage fidèle, carte Ascension), lancée par Katana.
