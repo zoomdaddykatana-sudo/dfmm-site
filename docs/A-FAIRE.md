@@ -95,7 +95,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
-| 22/12/2026 | Administration > Clans : outils de l'administration sortis de « Mon compte », une ligne par clan. Sans migration. | — |
+| 22/12/2026 | Administration > Clans : outils de l'administration sortis de « Mon compte », une ligne par clan. Sans migration. | 378 |
 | 22/12/2026 | Bouton « Vérifier le pseudo » sur la fiche d'un membre, compté dans la rotation quotidienne. Migration 0091. | — |
 | 22/12/2026 | Deux dons séparés : LEAGUE UV (lots) et communauté (utilisation libre par l'administration, noms publics sans montants). Migration 0092. | 376 |
 | 22/12/2026 | Mon compte rangé par activité (Mon profil, Communauté, LEAGUE UV, Soutenir), une ligne par sujet ; les matchs libres ont leur page `#compte-matchs-libres`. Sans migration. | 374 |
