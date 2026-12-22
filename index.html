@@ -1895,8 +1895,25 @@ body.bulle{padding-bottom:0}
 @media(hover:hover){.cla-carte:not(.cla-vide):hover{background:#1E2129}}
 .cla-carte .chev{flex:none;width:16px;height:16px;color:#C5CBD6}
 .clan-logo{flex:none;display:block;width:56px;height:56px}
-.clan-logo img{width:100%;height:100%;object-fit:contain;background:#0B0C10;border-radius:10px;border:1px solid #737B8A;outline:1px solid #2A2D36}
+.clan-logo img{width:100%;height:100%;object-fit:contain;background:#0B0C10;border-radius:10px;border:1px solid #737B8A;outline:1px solid var(--clan,#2A2D36)}
 .clan-embleme{display:block;width:100%;height:100%}
+.clan-trait{stroke:var(--clan,#C5CFDD)}
+/* Couleur du clan (migration 0090) : accent de la fiche, jamais des boutons ni des textes */
+.clc-acier{--clan:#C5CFDD}.clc-glace{--clan:#A8DFFF}.clc-cyan{--clan:#54E5F5}.clc-ocean{--clan:#71B4FF}
+.clc-indigo{--clan:#A7AEFF}.clc-violet{--clan:#C2A7FF}.clc-turquoise{--clan:#59DED1}.clc-sauge{--clan:#ACD4BD}
+.modal-c:has(.cf-form){width:min(680px,100%)}
+.cf-couleurs{border:0;margin:14px 0 0;padding:0;min-width:0}
+.cf-couleurs legend{padding:0;color:var(--mute)}
+#cf-apercu{display:flex;justify-content:center;padding:8px 0 12px}
+#cf-apercu .clan-logo{width:80px;height:80px}
+.cf-choix{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cf-choix label{position:relative;display:flex;align-items:center;gap:8px;min-width:0;min-height:48px;padding:0 10px;background:#1E2129;border:1px solid #737B8A;border-radius:10px;font-size:14px;cursor:pointer}
+.cf-choix input{position:absolute;opacity:0;width:1px;height:1px}
+.cf-choix i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--clan)}
+.cf-choix label:has(:checked){border-color:#fff;box-shadow:inset 0 0 0 1px #fff}
+.cf-choix label:has(:checked)::after{content:"✓";margin-left:auto;font-weight:700}
+.cf-choix label:has(:focus-visible){outline:2px solid #fff;outline-offset:3px}
+@media(min-width:768px){.cf-choix{grid-template-columns:repeat(4,1fr)}}
 .clan-embleme text{font-family:"DM Sans",system-ui,sans-serif}
 .cla-texte{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .cla-nom{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;max-width:100%}
@@ -1914,7 +1931,7 @@ body.bulle{padding-bottom:0}
 .clans-wrap .panel{margin:0;padding:12px;background:#16181E;border:1px solid #2A2D36;border-radius:12px}
 .cf-identite{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .clans-wrap .cf-identite{padding:16px;background:radial-gradient(ellipse at 50% 50%,#16181E 45%,#12141A)}
-.cf-courbes{position:absolute;inset:0;width:100%;height:100%;z-index:-1;fill:none;stroke:#C5CFDD;stroke-opacity:.16;pointer-events:none}
+.cf-courbes{position:absolute;inset:0;width:100%;height:100%;z-index:-1;fill:none;stroke:var(--clan,#C5CFDD);stroke-opacity:.16;pointer-events:none}
 .cf-courbes path{vector-effect:non-scaling-stroke}
 .cf-identite .clan-logo{width:80px;height:80px;margin-bottom:4px}
 .cf-identite h1{font-size:24px!important;line-height:30px;max-width:100%}
@@ -1938,6 +1955,10 @@ h2+.cf-ligne{border-top:0}
 .cf-bloc[open] summary::after{content:"−"}
 .cf-action .btn{width:100%}
 @media(max-width:767px){
+  /* Une colonne : l'encadrement passe après les conditions */
+  .cf-gauche,.cf-droite{display:contents}
+  .cf-droite>*{order:4}
+  .cf-droite>.cf-modes{order:1}.cf-droite>.cf-conditions{order:2}.cf-encadrement{order:3}
   body:has(.cf-avec-action){padding-bottom:calc(137px + env(safe-area-inset-bottom,0px))}   /* menu du bas + barre d'action */
   .cf-action{position:fixed;z-index:39;left:0;right:0;bottom:calc(68px + env(safe-area-inset-bottom,0px));padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));background:#16181E;border-top:1px solid #2A2D36}
 }
@@ -1958,7 +1979,7 @@ h2+.cf-ligne{border-top:0}
   .cf-gauche,.cf-droite{gap:16px}
   .cf-identite .clan-logo{width:112px;height:112px}
 }
-@media(min-width:768px) and (min-height:760px){.cf-gauche{position:sticky;top:88px;align-self:start}}
+@media(min-width:768px) and (min-height:920px){.cf-gauche{position:sticky;top:88px;align-self:start}}
 @media(min-width:1080px){
   .cla-tete h1{font-size:32px!important;line-height:38px}
   .cla-outils{display:flex;gap:12px;align-items:flex-end}
@@ -2778,7 +2799,7 @@ body.vue-clans .modal-x{flex:none}
             <li><b>Les participants d’une séance de briefing</b> : les noms de gamer des invités, la carte et les dessins, et la voix des invités qui parlent.</li>
             <li><b>Les services techniques</b> (déjà cités) : volsever reçoit seulement l’UID, pour lire le pseudo, y compris pour les joueurs de l’équipe nationale qui ne sont pas inscrits sur le site.</li>
             <li><b>Les visiteurs</b> voient le nombre de clans représentés sur l’accueil, la page « Clans » avec seulement le nom, le logo et l’état du recrutement de chaque clan, et le logo du clan à côté du pseudo dans les classements publics. Ils ne peuvent pas ouvrir la fiche complète d’un clan.</li>
-            <li><b>Les inscrits connectés</b> voient les fiches et l’annuaire des clans, le clan indiqué sur les profils des joueurs, les résultats officiels des clans et les résultats des matchs amicaux que chaque clan choisit de montrer. Ils voient aussi votre nom de gamer et votre matricule si vous indiquez que vous cherchez un clan.</li>
+            <li><b>Les inscrits connectés</b> voient les fiches et l’annuaire des clans, le clan indiqué sur les profils des joueurs, les résultats officiels des clans et les résultats des matchs amicaux que chaque clan choisit de montrer. Sur la fiche d’un clan, les inscrits dont le compte est validé voient le nom de gamer du chef et des vice-chefs et le nombre d’affiliés, mais pas la liste des affiliés. Ils voient aussi votre nom de gamer et votre matricule si vous indiquez que vous cherchez un clan.</li>
             <li><b>Vous</b> pouvez consulter votre parcours dans les clans, vos candidatures et vos invitations. Votre parcours est privé. Si vous donnez votre accord lors d’une candidature, le chef et les vice-chefs du clan concerné peuvent voir vos anciens clans, vos dates d’arrivée et de départ et votre dernier rôle dans chacun de ces clans, seulement pendant l’examen de votre candidature. Les motifs de départ ne sont pas partagés.</li>
             <li><b>Les affiliés du clan</b> voient l’effectif, les rôles, les fondateurs, les joueurs disponibles pour jouer, les résultats des matchs amicaux et les discussions « Général » et « Compétitions et rencontres ». Si le classement interne est partagé, ils voient seulement les noms et les rangs des joueurs classés.</li>
             <li><b>La direction du clan</b> comprend le chef, les vice-chefs et les fondateurs encore affiliés. Elle voit aussi la discussion « Dirigeants », les départs, les exclusions, les bannissements, leurs motifs et les éventuels commentaires de départ. Elle peut voir les noms des meilleurs joueurs du clan dans la LEAGUE UV.</li>
