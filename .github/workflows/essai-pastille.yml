@@ -25,12 +25,15 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> $GITHUB_ENV; export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
           B=$ANDROID_HOME/cmdline-tools/latest/bin
           I="system-images;android-${{ matrix.api }};google_apis;x86_64"
           (yes || true) | $B/sdkmanager --licenses >/dev/null || true
           $B/sdkmanager emulator platform-tools "$I" >/dev/null
           echo no | $B/avdmanager create avd -n t -k "$I" -d pixel_5
-          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -memory 4096 > emu.log 2>&1 &
+          $B/avdmanager list avd; $ANDROID_HOME/emulator/emulator -list-avds; ls -l /dev/kvm; free -g | head -2; df -h / | tail -1
+          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader -no-snapshot -no-metrics -memory 3072 -partition-size 4096 > $GITHUB_WORKSPACE/emu.log 2>&1 &
+          sleep 25; cat $GITHUB_WORKSPACE/emu.log; pgrep -fa qemu | cut -c1-80 || echo 'émulateur arrêté'; exit $(pgrep -f qemu >/dev/null && echo 0 || echo 1)
       - name: APK
         working-directory: app-android
         env: { TERSER_VERSION: '5.44.1' }
@@ -43,7 +46,7 @@ jobs:
       - name: Essai
         run: |
           export PATH=$PATH:$ANDROID_HOME/platform-tools
-          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emu.log; adb devices; exit 1; }
           sleep 20
           adb install -g app-android/android/app/build/outputs/apk/debug/app-debug.apk
           adb install -g app-android/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
