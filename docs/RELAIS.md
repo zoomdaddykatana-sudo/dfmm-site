@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, zones et phases TacForce Hub, session 3 : Trainwreck, Fault, Threshold, Shafted et Knife Edge, vignettes légères dans « Cartes et phases », [mesures](tagforce/NOTES.md).
+**À savoir pour Codex** — Nouveau fond = relancer `python3 outils/vignettes-cartes.py` (fonction `brVignette`). Ne pas remettre les fonds entiers dans la liste.
+**À faire** — Session 4 (cinq cartes et Zenith Port), lancée par Katana.
+**Questions pour Katana** — Icônes qui changent selon la phase, avant l'éditeur d'icônes.
+
 **Fait** — 22/12/2026, Claude Code, zones et phases TacForce Hub, session 2 : affichage fidèle des phases `src: 'tfh'`, carte Ascension, couche « Icônes de la carte » vide, [méthode](tagforce/NOTES.md).
 **À savoir pour Codex** — Couleurs des phases TacForce Hub dans `TFH_ZONES` : ne pas les changer. Crédit sur deux lignes (`.br-credit-z`) à garder visible.
 **À faire** — Session 3 (cinq cartes), lancée par Katana.

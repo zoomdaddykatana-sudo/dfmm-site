@@ -8846,7 +8846,8 @@ const BR_OUTILS = [['main', BR_MAIN, 'Déplacer et zoomer'], ['stylo', BR_STYLO,
   ['rectangle', brPicto('M2 5h20v14H2Z'), 'Rectangle : glisse d’un coin au coin opposé'], ['icone', BR_POINT, 'Icône'], ['texte', brPicto('M4 8V4h16v4M12 4v16M8 20h8'), 'Texte'], ['gomme', BR_GOMME, 'Gomme : touche un dessin']];
 const LK_SRC = 'https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.js';
 const LK_SRI = 'sha384-g+JnYDMRw2v8aUuqGfwPsYxX6Zm+G0OyBebeLZJV60vNdvpbiNvrywpMOVpM5j0b';
-const TFH_CARTES = { cyclone: 'Cyclone', trenchlines: 'Trench Lines', cracked: 'Cracked', ascension: 'Ascension' };
+const TFH_CARTES = { cyclone: 'Cyclone', trenchlines: 'Trench Lines', cracked: 'Cracked', ascension: 'Ascension',
+  trainwreck: 'Trainwreck', fault: 'Fault', threshold: 'Threshold', shafted: 'Shafted', knifeedge: 'Knife Edge' };
 const brTfh = c => Object.keys(TFH_CARTES).find(cle =>
   c.nom.toLowerCase() === ('TFH - ' + TFH_CARTES[cle]).toLowerCase() || c.fichier?.startsWith('tfh-' + cle + '-'));
 const brCreditTFH = '<a class="br-credit" href="https://tacforcehub.com/" target="_blank" rel="noopener noreferrer">Maps by TacForce Hub</a>';
@@ -8858,6 +8859,8 @@ const brFondLocal = f => Object.keys(TFH_CARTES).find(cle => f === 'tfh-' + cle 
 // Fonds de cartes (10 Mo) laissés hors de l'APK pour le garder léger (session 6) : l'application les lit en ligne
 // sur GitHub (le briefing demande Internet de toute façon). Le site les sert toujours lui-même.
 const BR_FONDS = DANS_APK ? 'https://raw.githubusercontent.com/zoomdaddykatana-sudo/dfmm-site/main/' : '';
+// Petite image de la liste « Cartes et phases » (outils/vignettes-cartes.py) : le fond entier pèse jusqu'à 1,2 Mo.
+const brVignette = c => brTfh(c) ? BR_FONDS + 'cartes/tacforcehub/' + brTfh(c) + '-vignette.webp' : brUrlCarte(c.fichier);
 const brUrlCarte = f => brFondLocal(f) ? BR_FONDS + 'cartes/tacforcehub/' + brFondLocal(f) + '.webp' : SB.storage.from('briefing-cartes').getPublicUrl(f).data.publicUrl;
 const brHote = () => !!(BR.s && BR.s.role === 'hote');
 const brPeutDessiner = () => !!(BR.s && BR.s.statut === 'ouverte' && (BR.s.role === 'hote' || (BR.s.role === 'parle' && BR.s.dessin_invites)));
@@ -8915,7 +8918,7 @@ function rendreBriefing() {
   if (catalogue) {
     const cartes = L0.cartes || [];
     z.innerHTML = h + '<div class="br-cartes">' + cartes.map(c =>
-      '<a class="br-carte-l" href="#briefing-t' + c.id + '"><span class="br-apercu"><img decoding="async" loading="lazy" src="' + esc(brUrlCarte(c.fichier)) + '" alt=""></span>'
+      '<a class="br-carte-l" href="#briefing-t' + c.id + '"><span class="br-apercu"><img decoding="async" loading="lazy" src="' + esc(brVignette(c)) + '" alt=""></span>'
       + '<span><b>' + esc(c.nom.replace(/^TFH - /, '')) + '</b><small>Tracer les phases</small></span>'
       + '<span aria-hidden="true">›</span></a>').join('') + '</div>' + brCreditZones;
     return;

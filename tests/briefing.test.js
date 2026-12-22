@@ -52,6 +52,7 @@ test('cartes TacForce Hub : fond, zones et phases présents, jamais d’icône d
   assert.ok(cartesTfh.includes('ascension'));
   for (const cle of cartesTfh) {
     assert.ok(fs.existsSync(path.join(racine, 'cartes/tacforcehub', cle + '.webp')), cle);
+    assert.ok(fs.statSync(path.join(racine, 'cartes/tacforcehub', cle + '-vignette.webp')).size < 40000, cle + ' : vignette');
     lireJson('tacforcehub/' + cle + '.json').forEach((p, i) => {
       assert.equal(p.carte, cle); assert.equal(p.ordre, i + 1); assert.match(p.nom, /^TFH · /);
       assert.equal(p.donnees.src, 'tfh'); assert.deepEqual(p.donnees.m, []);
