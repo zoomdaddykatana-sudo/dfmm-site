@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, un ticket pour changer son alias, explications à l'inscription et au moment de changer (migration 0100).
+**À savoir pour Codex** — `membres.alias_ticket_le` vide = ticket disponible (`utiliser_ticket_alias`), sinon `demander_alias`. Textes : `POURQUOI_ALIAS`, `AIDE_ALIAS`, `moiAlias` (`js/app.js`). Prochaine migration libre 0101.
+**À faire** — Rien.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, alias stable : changement sur demande acceptée par Katana, ressemblances refusées (migration 0099).
 **À savoir pour Codex** — Ne jamais proposer de champ qui modifie `membres.alias` directement : passer par `demander_alias` et `decider_demande`. Les messages d'erreur SQL ne doivent pas contenir « : » (`erreurRpc` coupe ce qui précède). Prochaine migration libre 0100.
 **À faire** — Rien.

@@ -746,7 +746,7 @@ srv.listen(8765, async () => {
       const vide = await p.evaluate(() => !document.getElementById('i-nom_reel').value && !Object.keys(localStorage).some(k => k.indexOf('dfmm-brouillon|') === 0));
       if (!vide) throw new Error('« Effacer mes réponses » n’a pas tout effacé');
       await p.setViewportSize({ width: 390, height: 844 }); await p.fill('#i-nom_reel', 'Faux Nom'); await p.reload(); await p.waitForTimeout(800);
-      await p.screenshot({ path: path.join(ICI, 'inscription-brouillon-telephone.png'), fullPage: false });
+      await p.screenshot({ path: path.join(ICI, 'inscription-brouillon-telephone.png'), fullPage: true });
       if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) throw new Error('la page déborde sur téléphone');
       await p.setViewportSize({ width: 1280, height: 900 });
       // Envoi réussi : brouillon effacé, code Messenger avec le lien vers la page DFMM.

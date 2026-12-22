@@ -90,13 +90,13 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Stockage Supabase : déplacer les captures avant que le quota de 1 Go soit plein (environ 9 Mo utilisés le 19/12/2026) | 1 | 2 | 2 | M | CC | À faire | Revérifier chaque mois |
 | Dépôt de preuve à l'OMDA (règlement, textes, logo) | 1 | 1 | 1 | S | K | À faire | [Fiche](PROPRIETE-DFMM.md) |
 | Retrouver les originaux des cinq visuels de l'accueil et les ranger dans le Drive | 1 | 1 | 1 | S | K | À faire | [Fiche](ACCUEIL-DFMM.md) |
-| Chapitre 13 : phrase sur les anciens alias (gardés, vus par l'administration seule), à valider mot pour mot ; changement d'alias sur demande : fait (migration 0099) | 2 | 2 | 4 | S | CC + K | Attend Katana | Proposée le 22/12/2026 |
 | Administration en cartes à l'intérieur des onglets | 1 | 1 | 1 | M | CX | Attend Katana | Seulement si Katana le veut |
 
 ## Fait récemment (30 jours)
 
 | Date | Tâche | PR |
 |---|---|---|
+| 22/12/2026 | Alias stable : 1 ticket pour le changer soi-même, puis demande à l'administration ; alias ressemblants refusés ; règles expliquées aux joueurs. Migrations 0099 et 0100. | 392, 393 |
 | 22/12/2026 | Règle : un pseudo mis à jour l'est partout (équipe nationale, rencontres, classements publiés, statistiques). Migration 0097. | — |
 | 22/12/2026 | Hors connexion : tous les onglets affichés tout de suite (21 s avant), contenu téléchargé dès l'ouverture. Sans migration. | 384 |
 | 22/12/2026 | Tout lisible hors connexion, même les pages jamais ouvertes ; dans l'application, le membre reste toujours connecté. Migration 0093. | 381 |

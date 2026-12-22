@@ -30,7 +30,10 @@ begin
   assert public.alias_disponible('Zorvanek'), 'inscription refusée ne bloque pas';
   update public.membres set statut='actif' where id=m;
 
-  -- Demandes de m2.
+  -- Demandes de m2 (depuis la migration 0100, le ticket d'alias doit être déjà utilisé).
+  if exists (select 1 from information_schema.columns where table_schema='public' and table_name='membres' and column_name='alias_ticket_le') then
+    execute 'update public.membres set alias_ticket_le = now() where id = $1' using m2;
+  end if;
   perform set_config('request.jwt.claim.sub',v::text,true);
   foreach r in array array['Quimbaro','zorvanek','!','  '] loop
     ok := false; begin perform public.demander_alias(r); exception when others then ok := true; end;
