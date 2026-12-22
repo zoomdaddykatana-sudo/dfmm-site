@@ -634,7 +634,7 @@ function entreesRecherche() {
     Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement' + (ADMIN || PARAM.clans_actifs ? ' fiche logo tag fondation effectif rôles vice-chef capitaine recrue successeur fondateur' : ''), comptes: 'pseudo uid deuxieme compte actif changer', demandes: 'suivi demarche attente', 'matchs-libres': 'declarer organiser match capture envoyer league', dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil donnees informations mot de passe mdp changer retrait quitter effacement' }[k] || '', { hash: '#compte-' + k }));
   }
   if (ADMIN) {
-    aj('Cartes et phases', 'Salle de briefing', 'tfh cyclone cracked craqué trench lines lignes tranchées tracer', { hash: '#briefing-cartes' });
+    aj('Cartes et phases', 'Salle de briefing', 'tfh cyclone cracked craqué trench lines lignes tranchées tracer icônes objets artillerie modifier ajouter', { hash: '#briefing-cartes' });
     aj('Tableau de bord', 'Administration', 'admin accueil a faire rappels', { hash: '#admin' }, 2);
     ADM_GRP.forEach(g => aj(g.t, 'Administration › rubrique', g.tabs.map(libTab).join(' '), { hash: '#admin-r-' + g.k }));
     TABS.filter(t => TABS_ACTIFS.indexOf(t[0]) >= 0).forEach(([k, lib]) => aj(lib, 'Administration › ' + grpDe(k).t, ((ADM_TAB_INFO[k] || [])[1] || '') + ' ' + (SYN_TAB[k] || ''), { hash: '#admin-' + k, sous: (ADM_TAB_INFO[k] || [])[1] || '' }, 3));
@@ -4016,7 +4016,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'clan_dispos', 'clan_defis', 'clan_envois', 'clan_officiels', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'alias_anciens', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
+const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'clan_dispos', 'clan_defis', 'clan_envois', 'clan_officiels', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'alias_anciens', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_icones', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
 TAB.sauvegarde = {
   shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
     + '<div id="sv-derniere" role="status"></div>'
@@ -9745,6 +9745,8 @@ const brCreditZones = brCreditTFH.replace('class="br-credit"', 'class="br-credit
 // Icônes et véhicules de l'outil de cartes officiel (cartes/officiel/), sauf Zenith Port, reprise de TacForce Hub.
 const BR_OFFICIEL = 'https://www.playdeltaforce.com/events/mapswiki/en/index.html';
 const brCreditOfficiel = '<a class="br-credit br-credit-o" href="' + BR_OFFICIEL + '" target="_blank" rel="noopener noreferrer">Cartes et données : Delta Force</a>';
+// Données corrigées par Katana : ne pas les attribuer à l'éditeur.
+const brCreditIcones = corrige => corrige ? brCreditOfficiel.replace('</a>', ', complétées par DFMM</a>') : brCreditOfficiel;
 const brCreditCarte = c => (c?.nom?.startsWith('TFH - ') || c?.fichier?.startsWith('tfh-')) ? brCreditTFH : '';
 // Références locales compatibles avec le champ fichier (.jpg) de la salle.
 const brFondLocal = f => Object.keys(TFH_CARTES).find(cle => f === 'tfh-' + cle + '-local.jpg');
@@ -9770,7 +9772,7 @@ function rendreBriefing() {
   if (BR.qui !== diQui()) { BR.liste = null; BR.membres = null; BR.qui = diQui(); BR.preparation = null; BR.avertissement = null; brFond = null; brQuitterSalle(); brQuitterVoix(); }
   const tete = estVisiteur() ? '<h1>Salle de briefing</h1><p>Guest access · Listen only</p><button class="btn sm ghost" data-act="deconnexion">Sign out</button>' : '<div class="eq-tete">' + eqTag('Réservé', 'g') + '<h1 class="eq-h1">Salle de briefing</h1><p class="mute">Voix, carte du jeu et dessins en direct, pour les commandants et les briefings de stratégie. Sur invitation de l’administration.</p></div>';
   if (!SESSION) { z.innerHTML = tete + '<div class="eq-carte"><p style="margin:0">La salle de briefing est réservée aux membres connectés et invités par l’administration.</p><div class="eq-2btn"><a class="btn" href="#compte">Se connecter</a></div></div>'; return; }
-  if (/^t\d+$/.test(UI.brSous)) return rendreTraceur(z, Number(UI.brSous.slice(1)));
+  if (/^[ti]\d+$/.test(UI.brSous)) return rendreTraceur(z, Number(UI.brSous.slice(1)), UI.brSous[0] === 'i');
   const catalogue = UI.brSous === 'cartes';
   if (UI.brSous && !catalogue) return rendreBrSalle(z, Number(UI.brSous) || 0);
   if (!PRET || (!BR.liste && !BR.err)) {
@@ -9810,9 +9812,9 @@ function rendreBriefing() {
   if (catalogue) {
     const cartes = L0.cartes || [];
     z.innerHTML = h + '<div class="br-cartes">' + cartes.map(c =>
-      '<a class="br-carte-l" href="#briefing-t' + c.id + '"><span class="br-apercu"><img decoding="async" loading="lazy" src="' + esc(brVignette(c)) + '" alt=""></span>'
+      '<div class="br-carte-b"><a class="br-carte-l" href="#briefing-t' + c.id + '"><span class="br-apercu"><img decoding="async" loading="lazy" src="' + esc(brVignette(c)) + '" alt=""></span>'
       + '<span><b>' + esc(c.nom.replace(/^TFH - /, '')) + '</b><small>Tracer les phases</small></span>'
-      + '<span aria-hidden="true">›</span></a>').join('') + '</div>' + brCreditZones;
+      + '<span aria-hidden="true">›</span></a>' + (brTfh(c) ? '<a class="btn sm ghost" href="#briefing-i' + c.id + '">Modifier les icônes</a>' : '') + '</div>').join('') + '</div>' + brCreditZones;
     return;
   }
   if (!L0.ouvert) h += note('Salle fermée aux invités (réglage « Salle de briefing ouverte aux invités » à non) : toi seul peux entrer.', 'a');
@@ -10536,7 +10538,7 @@ async function brExporter() {
   briPeindre(x, im.naturalWidth, im.naturalHeight, 1 / k);
   [...BR.traits.keys()].sort((a, b) => a - b).forEach(id => brTracer(x, BR.traits.get(id).d, im.naturalWidth, im.naturalHeight, 1 / k));
   if (brCreditCarte(BR.s?.carte) || BR.s?.calque?.donnees.src === 'tfh') {
-    const credit = (briOfficiel() ? 'Cartes et données : Delta Force (playdeltaforce.com) · ' : '') + (BR.s?.calque?.donnees.src === 'tfh' ? 'Zones et phases : TacForce Hub · ' : '') + 'Maps by TacForce Hub · https://tacforcehub.com/';
+    const credit = (briOfficiel() ? 'Cartes et données : Delta Force (playdeltaforce.com)' + (BRI.corrige ? ', complétées par DFMM' : '') + ' · ' : '') + (BR.s?.calque?.donnees.src === 'tfh' ? 'Zones et phases : TacForce Hub · ' : '') + 'Maps by TacForce Hub · https://tacforcehub.com/';
     x.font = 'bold ' + Math.round(18 * k) + 'px system-ui';
     x.fillStyle = '#151918'; x.fillRect(0, cv.height - 34 * k, x.measureText(credit).width + 20 * k, 34 * k);
     x.fillStyle = '#fff'; x.fillText(credit, 10 * k, cv.height - 10 * k);
@@ -10606,19 +10608,44 @@ function brcVisible(m) {
 // ----- Icônes et véhicules de l'outil de cartes officiel (docs/CARTES-OFFICIELLES-PLAN.md) -----
 // Un fichier par carte, cartes/officiel/<clé>.json. Mobile seulement (décision de Katana, 22/12/2026) : la partie « pc » n'est jamais lue.
 // icones et vehicules : attaque / défense, par phase. occupation : { icones, vehicules }, ou null.
-const BRI_VIDE = { source: '', nbPhases: 0, icones: [], vehicules: [], occupation: null };
+const BRI_VIDE = { source: '', nbPhases: 0, icones: [], vehicules: [], occupation: null, lu: null, corrige: false };
 const BRI = { ...BRI_VIDE, cle: '', etat: '' };
 const BRI_FAMILLES = { objectifs: 'Objectifs et bases', vehicules: 'Véhicules', armes: 'Armes fixes', ravitaillement: 'Ravitaillement', munitions: 'Munitions', deplacements: 'Déplacements' };
 // Ordre de dessin : l'essentiel au-dessus.
 const BRI_ORDRE = ['munitions', 'ravitaillement', 'deplacements', 'armes', 'vehicules', 'objectifs'];
 let briNoms = null;
 async function briJson(f) { const r = await fetch('cartes/officiel/' + f + '.json'); if (!r.ok) throw Error(); return r.json(); }
+// Types posables par Katana : les icônes de carte de l'outil officiel, puis ses images de véhicules (« v_… »).
+function briType(noms, t) {
+  if (Object.hasOwn(noms.types, t)) return noms.types[t];
+  const v = t.startsWith('v_') && Object.hasOwn(noms.vehicules, t.slice(2)) && noms.vehicules[t.slice(2)];
+  return v && v.image ? { nom: v.nom, image: v.image, famille: 'vehicules', photo: true } : null;
+}
+// Corrections de Katana (migration 0101, table briefing_icones), posées par-dessus le fichier officiel.
+// a : icônes ajoutées (p : phases, 0 = occupation) ; r : icônes officielles retirées (o : occupation).
+const briCle = i => i.t + '|' + i.x + '|' + i.y + '|' + !!i.o;
+const briTri = l => l.sort((a, b) => BRI_ORDRE.indexOf(a.famille) - BRI_ORDRE.indexOf(b.famille));
+function briCorriger(lu, corr, noms) {
+  const retirees = new Set((corr?.r || []).map(briCle));
+  const ajouts = (corr?.a || []).flatMap(({ t, x, y, r, n, p }, rang) => {
+    const T = briType(noms, t);
+    return T ? [{ bri: true, type: t, x, y, r: r || 0, cond: n || '', p, rang, ...T }] : [];
+  });
+  const liste = (icones, o) => briTri(icones.filter(i => !retirees.has(briCle({ t: i.type, x: i.x, y: i.y, o })))
+    .concat(ajouts.map(i => ({ ...i, phases: i.p.filter(n => o ? n === 0 : n > 0 && n <= lu.nbPhases) })).filter(i => i.phases.length)));
+  return { icones: liste(lu.icones, false), occupation: lu.occupation && { ...lu.occupation, icones: liste(lu.occupation.icones, true) },
+    corrige: !!(ajouts.length || retirees.size) };
+}
+// À chaque lecture de la séance : les corrections arrivent avec la carte.
+function briAppliquer() {
+  if (BRI.lu) Object.assign(BRI, briCorriger(BRI.lu, BR.s?.carte?.icones, briNoms));
+}
 function briLire(d, noms, cle) {
   const lireMode = (M, parPhase) => {
     if (!Array.isArray(M?.icones) || !Array.isArray(M.vehicules)) throw Error();
     const icones = M.icones.map(({ type, x, y, r = 0, cond = '', phases }) => {
       if (!Object.hasOwn(noms.types, type) || ![x, y, r].every(Number.isFinite) || (parPhase && !Array.isArray(phases))) throw Error();
-      return { bri: true, x, y, r, cond, phases, ...noms.types[type] };
+      return { bri: true, type, x, y, r, cond, phases, ...noms.types[type] };
     }).sort((a, b) => BRI_ORDRE.indexOf(a.famille) - BRI_ORDRE.indexOf(b.famille));
     const vehicules = M.vehicules.map(v => {
       if (!Object.hasOwn(noms.vehicules, v.type)) throw Error();
@@ -10641,7 +10668,7 @@ async function briCharger() {
     lu = briLire(d, noms, cle); briNoms = noms;
   } catch { /* signalé dans le menu */ }
   if (BRI.cle !== cle) return; // Carte changée entre-temps.
-  if (lu) Object.assign(BRI, lu, { etat: '' });
+  if (lu) { Object.assign(BRI, lu, { lu, etat: '' }); briAppliquer(); }
   else Object.assign(BRI, { cle: '', etat: 'Icônes indisponibles.' }); // Nouvel essai à la prochaine synchronisation.
   brcMenuPeindre(); brDessiner();
 }
@@ -10663,16 +10690,17 @@ const briImages = new Map();
 function briImage(f) {
   if (!briImages.has(f)) {
     const im = new Image();
-    im.onload = brDessiner;
+    im.onload = () => { brDessiner(); tqDessiner(); };
     im.onerror = () => { im.rate = true; };
     im.src = 'cartes/officiel/' + f;
     briImages.set(f, im);
   }
   return briImages.get(f);
 }
-function briPeindre(x, W, H, k) {
-  const taille = Math.max(18, Math.min(30, W * k / 40)) / k;
-  for (const m of briVisibles()) {
+const briTaille = (m, W, k) => Math.max(18, Math.min(30, W * k / 40)) / k * (m.photo ? 1.6 : 1);
+function briPeindre(x, W, H, k, liste = briVisibles()) {
+  for (const m of liste) {
+    const taille = briTaille(m, W, k);
     const im = briImage(m.image);
     if (!im.naturalWidth) continue;
     const s = taille / Math.max(im.naturalWidth, im.naturalHeight), l = im.naturalWidth * s, h = im.naturalHeight * s;
@@ -10694,7 +10722,7 @@ function briVehicules() {
       : '<p class="small">Aucun véhicule.</p>');
   }).join('') + '</div>';
 }
-function brcMenu() { briCharger(); brcMenuPeindre(); }
+function brcMenu() { briAppliquer(); briCharger(); brcMenuPeindre(); }
 function brcMenuPeindre() {
   const menu = $('#br-couches'), phase = BR.s?.calque, integree = !!(BR.s?.carte && brTfh(BR.s.carte));
   if (!menu) return;
@@ -10703,7 +10731,7 @@ function brcMenuPeindre() {
   const autre = $('#br-vehicules');
   menu.ontoggle = () => { if (menu.open) autre.open = false; };
   autre.ontoggle = () => { if (autre.open) menu.open = false; };
-  $('#br-source').innerHTML = (briOfficiel() ? brCreditOfficiel : '') + (phase?.donnees.src === 'tfh' ? brCreditZones : brCreditCarte(BR.s?.carte));
+  $('#br-source').innerHTML = (briOfficiel() ? brCreditIcones(BRI.corrige) : '') + (phase?.donnees.src === 'tfh' ? brCreditZones : brCreditCarte(BR.s?.carte));
   menu.hidden = !phase && !integree;
   if (menu.hidden) { menu.open = false; menu.replaceChildren(); return; }
   const d = phase?.donnees || {}, cle = phase ? String(phase.id) : 'carte';
@@ -10719,7 +10747,7 @@ function brcMenuPeindre() {
       + (liste ? '<div class="small" data-parc="' + t + '"' + (brcMasques.has(t) || brcMasques.has('vehicule') ? ' hidden' : '') + '>' + liste + '</div>' : '');
   });
   const icones = integree ? '<h3>Icônes</h3>' + Object.entries(BRI_FAMILLES).map(([f, nom]) => ligne('bri-' + f, nom)).join('')
-    + '<small role="status">' + BRI.etat + '</small>' : '';
+    + '<small role="status">' + BRI.etat + '</small>' + (brHote() ? '<a class="btn sm ghost" href="#briefing-i' + BR.s.carte.id + '">Modifier les icônes</a>' : '') : '';
   menu.innerHTML = '<summary>Couches' + (phase ? ' · ' + esc(phase.nom) : '') + '</summary><div><small>Sur mon écran · Touche une icône en mode déplacement pour lire son nom.</small>' + icones
     + (icones && lignes.length ? '<h3>Zones</h3>' : '') + lignes.join('') + '<button class="btn sm ghost" type="button" data-act="br-couches"></button></div>';
   const bouton = () => { menu.querySelector('button').textContent = menu.querySelector('input:not(:checked)') ? 'Tout afficher' : 'Tout masquer'; };
@@ -10839,26 +10867,30 @@ const TQ = { carte: null, calques: [], id: null, nom: '', ordre: 1, z: [], m: []
   libelle: '', mt: 'lettre', mc: '#FFFFFF', mn: 'A', ref: null, refOp: 0.5, img: null, v: { s: 1, tx: 0, ty: 0 }, place: false, ptrs: new Map(), pan: null, pinch: null, obs: null, raf: 0, err: '' };
 const TQ_OUTILS = [['main', BR_MAIN, 'Déplacer et zoomer'], ['zone', brPicto('M4 7l10-4 7 8-4 10-14-3ZM3 6h2v2H3ZM16 20h2v2h-2Z'), 'Zone : touche chaque coin de la frontière, puis « Fermer la zone »'], ['repere', BR_POINT, 'Repère : touche l’endroit'],
   ['gomme', BR_GOMME, 'Gomme : touche un repère ou une zone'], ['ajuster', brPicto('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6M8 8h8v8H8Z'), 'Ajuster la capture : la faire glisser et la mettre à l’échelle']];
-async function rendreTraceur(z, carteId) {
+async function rendreTraceur(z, carteId, icones) {
   brQuitterSalle();
   if (!BR.liste || !BR.liste.admin) {
     z.innerHTML = '<p class="mute attente" role="status"><span>Chargement…</span></p>';
-    if (!BR.liste && !BR.prom) BR.prom = chargerBriefing().then(() => { BR.prom = null; if (UI.vue === 'briefing' && UI.brSous === 't' + carteId) rendreBriefing(); });
+    if (!BR.liste && !BR.prom) BR.prom = chargerBriefing().then(() => { BR.prom = null; if (UI.vue === 'briefing' && UI.brSous === (icones ? 'i' : 't') + carteId) rendreBriefing(); });
     else if (BR.liste && !BR.liste.admin) z.innerHTML = note('Le traçage des phases est réservé à l’administration.', 'r');
     return;
   }
   const c = (BR.liste.cartes || []).find(x => x.id === carteId);
-  if (!c) { z.innerHTML = '<a class="cm-retour" href="#briefing-cartes">‹ Cartes et phases</a>' + note('Carte introuvable.', 'r'); return; }
-  if (TQ.carte && TQ.carte.id === carteId && $('#tq-cv')) return;
-  Object.assign(TQ, { carte: c, libelle: '', extra: {}, calques: [], id: null, nom: 'Phase A', ordre: 1, z: [], m: [], hist: [], modif: false, outil: 'main', enCours: null, ref: null, img: null, place: false });
+  if (!c || (icones && !brTfh(c))) { z.innerHTML = '<a class="cm-retour" href="#briefing-cartes">‹ Cartes et phases</a>' + note('Carte introuvable.', 'r'); return; }
+  if (TQ.carte && TQ.carte.id === carteId && !!TQ.ic === !!icones && $('#tq-cv')) return;
+  Object.assign(TQ, { carte: c, libelle: '', extra: {}, calques: [], id: null, nom: 'Phase A', ordre: 1, z: [], m: [], hist: [], modif: false, outil: 'main', enCours: null, ref: null, img: null, place: false, ic: icones ? icVide() : null });
+  TQ.ptrs.clear(); TQ.pan = TQ.pinch = TQ.tap = null;
   z.innerHTML = '<div class="br-salle"><a class="cm-retour" href="#briefing-cartes">‹ Cartes et phases</a>'
-    + '<h1 class="eq-h1" style="margin:0">Tracer les phases — ' + esc(c.nom) + '</h1>'
-    + '<p class="mute small" style="margin:0">Choisis une phase, trace ses zones, puis enregistre-la pour la partager en briefing. Sur les phases intégrées, les icônes sont déjà placées : elles s’affichent dans la salle.</p>'
+    + (icones ? '<h1 class="eq-h1" style="margin:0">Icônes — ' + esc(c.nom.replace(/^TFH - /, '')) + '</h1>'
+      + '<p class="mute small" style="margin:0">Touche une icône pour la déplacer, la tourner ou la retirer. Pour en ajouter une, choisis-la sous la carte. « Enregistrer » la montre à tous dans la salle.</p>'
+    : '<h1 class="eq-h1" style="margin:0">Tracer les phases — ' + esc(c.nom) + '</h1>'
+    + '<p class="mute small" style="margin:0">Choisis une phase, trace ses zones, puis enregistre-la pour la partager en briefing.' + (brTfh(c) ? ' Pour les icônes : <a href="#briefing-i' + c.id + '">Modifier les icônes</a>.' : '') + '</p>')
     + '<div id="tq-barre" class="br-outils"></div>'
     + '<div class="br-scene" id="tq-scene"><canvas id="tq-cv" aria-label="Carte à tracer"></canvas><span id="tq-source">' + brCreditCarte(c) + '</span>'
     + '<div class="br-zoom"><button type="button" data-act="tq-zoom" data-k="1.4" aria-label="Zoomer">+</button><button type="button" data-act="tq-zoom" data-k="0.7" aria-label="Dézoomer">−</button><button type="button" data-act="tq-recadrer" aria-label="Revenir à la vue de départ">⟲</button></div>'
     + '<div id="tq-msg" class="br-msg" hidden></div></div>'
-    + '<p class="mute small">La capture posée en transparence reste sur ton appareil : elle n’est pas envoyée. Cartes : captures du jeu Delta Force, © son éditeur · DFMM est un projet de fans non officiel.</p></div>';
+    + (icones ? '<div id="ic-panneau" class="br-outils"></div>' : '')
+    + '<p class="mute small">' + (icones ? '' : 'La capture posée en transparence reste sur ton appareil : elle n’est pas envoyée. ') + 'Cartes : captures du jeu Delta Force, © son éditeur · DFMM est un projet de fans non officiel.</p></div>';
   const cv = $('#tq-cv');
   cv.addEventListener('pointerdown', tqDown); cv.addEventListener('pointermove', tqMove);
   cv.addEventListener('pointerup', tqUp); cv.addEventListener('pointercancel', tqUp);
@@ -10871,10 +10903,10 @@ async function rendreTraceur(z, carteId) {
     TQ.img = im; tqTaille();
   }, () => { if (cv === $('#tq-cv')) tqMsg('Image de la carte introuvable.'); });
   tqBarre(); tqTaille();
-  const { data, error } = await SB.rpc('briefing_calques', { p_carte: carteId });
+  const [{ data, error }, erreurIc] = await Promise.all([SB.rpc('briefing_calques', { p_carte: carteId }), icones ? icCharger(TQ.ic, c) : '']);
   if (cv !== $('#tq-cv')) return;
-  if (error) { tqMsg(erreurRpc(error)); return; }
-  TQ.calques = data || [];
+  if (error || erreurIc) { tqMsg(error ? erreurRpc(error) : erreurIc); return; }
+  TQ.calques = (data || []).filter(k => !icones || brIntegree(c, k));
   // L’ancienne Phase A de Cyclone ne contient que les zones.
   const initiale = (brTfh(c) && TQ.calques.find(k => k.nom === 'TFH · A')) || TQ.calques[0];
   if (initiale) tqOuvrir(initiale.id); else { TQ.ordre = 1; tqBarre(); }
@@ -10933,6 +10965,7 @@ function tqPhase({ nom, ordre, donnees }) {
 }
 
 function tqBarre() {
+  if (TQ.ic) { icBarre(); return; }
   const z = $('#tq-barre'); if (!z) return;
   $('#tq-source').innerHTML = (TQ.extra.src === 'officiel' ? brCreditOfficiel : '') + (TQ.extra.src === 'tfh' ? brCreditZones : brCreditCarte(TQ.carte));
   const integree = brIntegree(TQ.carte, TQ.calques.find(k => k.id === TQ.id));
@@ -11075,12 +11108,13 @@ function tqDown(e) {
   e.currentTarget.setPointerCapture(e.pointerId);
   const p = tqPt(e); TQ.ptrs.set(e.pointerId, p);
   if (TQ.ptrs.size === 2) {
-    TQ.pan = null; const [a, b] = [...TQ.ptrs.values()];
+    TQ.pan = null; if (TQ.ic) TQ.ic.glisse = null; const [a, b] = [...TQ.ptrs.values()];
     TQ.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, v: Object.assign({}, TQ.v), r: TQ.ref ? Object.assign({}, TQ.ref) : null };
     return;
   }
   if (TQ.ptrs.size > 2) return;
   const o = TQ.outil, im = TQ.img;
+  if (TQ.ic) { icAppui(p); return; }
   if (o === 'main') { TQ.pan = { x: p.x, y: p.y, tx: TQ.v.tx, ty: TQ.v.ty }; return; }
   if (o === 'ajuster') { if (TQ.ref) TQ.pan = { x: p.x, y: p.y, rx: TQ.ref.x, ry: TQ.ref.y, ref: true }; return; }
   TQ.tap = { x: p.x, y: p.y };
@@ -11111,6 +11145,7 @@ function tqMove(e) {
     else { TQ.v.tx = TQ.pan.tx + p.x - TQ.pan.x; TQ.v.ty = TQ.pan.ty + p.y - TQ.pan.y; }
     tqDessiner(); return;
   }
+  if (TQ.ic?.glisse) { icGlisser(p); return; }
   // Un doigt qui glisse avec un outil de traçage : déplace la carte (pas de point posé).
   if (TQ.tap && Math.hypot(p.x - TQ.tap.x, p.y - TQ.tap.y) > 8) { TQ.pan = { x: p.x, y: p.y, tx: TQ.v.tx, ty: TQ.v.ty }; TQ.tap = null; }
 }
@@ -11118,8 +11153,10 @@ function tqUp(e) {
   TQ.ptrs.delete(e.pointerId);
   if (TQ.pinch) { if (TQ.ptrs.size < 2) TQ.pinch = null; TQ.tap = null; return; }
   TQ.pan = null;
+  if (TQ.ic?.glisse) { const bouge = TQ.ic.glisse.bouge; TQ.ic.glisse = null; if (bouge) { TQ.tap = null; icBarre(); return; } }
   const t = TQ.tap; TQ.tap = null; if (!t || !TQ.img) return;
   if (e.type === 'pointercancel') return;
+  if (TQ.ic) { icToucher(t); return; }
   const c = tqCarteDe(t), o = TQ.outil;
   if (o === 'zone') { TQ.enCours = TQ.enCours || []; if (TQ.enCours.length < 600) TQ.enCours.push(c); tqBarre(); tqDessiner(); }
   else if (o === 'repere') {
@@ -11163,6 +11200,7 @@ function tqPeindre() {
   x.drawImage(im, 0, 0);
   if (TQ.ref) { x.save(); x.globalAlpha = TQ.refOp; x.drawImage(TQ.ref.img, TQ.ref.x, TQ.ref.y, TQ.ref.img.naturalWidth * TQ.ref.s, TQ.ref.img.naturalHeight * TQ.ref.s); x.restore(); }
   brcPeindre(x, { z: TQ.z, m: TQ.m, src: TQ.extra.src }, W, H, k, false, Math.min(cv.clientWidth / W, cv.clientHeight / H) || 1);
+  if (TQ.ic) icPeindre(x, W, H, k);
   const E = TQ.enCours;
   if (E && E.length) {
     const st = BRC_ZONES[TQ.zt];
@@ -11172,6 +11210,179 @@ function tqPeindre() {
     x.restore();
   }
 }
+
+// ----- Icônes d'une carte (Katana) : adresse #briefing-i<n° de carte> -----
+// Demande du 22/12/2026 : l'outil officiel n'est pas à jour. Même scène que le traceur (TQ), avec TQ.ic en plus.
+// corr = différences avec le fichier officiel ({ a, r }, voir briCorriger). sel : rang dans corr.a, ou icône officielle.
+const icVide = () => ({ lu: null, corr: { a: [], r: [] }, version: 0, sel: null, arme: '', famille: 'armes', hist: [], refaire: [], modif: false, glisse: null });
+const icBrouillon = () => 'dfmm-icones-' + TQ.carte.id;
+const icR5 = v => Math.round(Math.min(1, Math.max(0, v)) * 1e5) / 1e5;
+async function icCharger(ic, carte) {
+  const cle = brTfh(carte);
+  try {
+    const [d, noms, r] = await Promise.all([briJson(cle), briNoms || briJson('noms'), SB.rpc('briefing_icones', { p_carte: carte.id })]);
+    if (r.error) return erreurRpc(r.error);
+    briNoms = noms;
+    Object.assign(ic, { version: r.data.version, corr: { a: r.data.donnees.a, r: r.data.donnees.r } });
+    // Travail coupé avant « Enregistrer » : repris seulement si la carte n'a pas changé depuis.
+    let b = null; try { b = JSON.parse(localStorage.getItem('dfmm-icones-' + carte.id)); } catch { /* rien à reprendre */ }
+    if (b?.version === ic.version && Array.isArray(b.corr?.a) && Array.isArray(b.corr?.r)) { ic.corr = b.corr; ic.modif = true; toast('Ton travail non enregistré est repris.'); }
+    ic.lu = briLire(d, noms, cle);
+    return '';
+  } catch { return 'Icônes indisponibles. Vérifie ta connexion, puis rouvre la page.'; }
+}
+// Phases de la carte : { n, nom }, n = 0 pour l'occupation.
+const icPhases = () => {
+  const l = TQ.calques.filter(k => k.nom.startsWith('TFH · ')).map((k, i) => ({ id: k.id, n: i + 1, nom: k.nom.slice('TFH · '.length) }));
+  const o = TQ.ic.lu.occupation && TQ.calques.find(k => brOccupation(TQ.carte, k));
+  return o ? l.concat({ id: o.id, n: 0, nom: BR_OCCUPATION }) : l;
+};
+const icPhase = () => icPhases().find(p => p.id === TQ.id)?.n ?? 1;
+function icListe() {
+  const ic = TQ.ic; if (!ic.lu || !TQ.calques.length) return [];
+  const n = icPhase(), c = briCorriger(ic.lu, ic.corr, briNoms);
+  return n ? c.icones.filter(i => i.phases.includes(n)) : c.occupation?.icones || [];
+}
+const icEstSel = m => typeof TQ.ic.sel === 'number' ? m.rang === TQ.ic.sel : !!TQ.ic.sel && m.rang == null && m.type === TQ.ic.sel.type && m.x === TQ.ic.sel.x && m.y === TQ.ic.sel.y;
+const icSel = () => icListe().find(icEstSel);
+// Avant chaque changement : garder l'état pour « Annuler ».
+function icHist() { const ic = TQ.ic; ic.hist.push(JSON.stringify(ic.corr)); if (ic.hist.length > 80) ic.hist.shift(); ic.refaire = []; }
+function icChange() {
+  const ic = TQ.ic; ic.modif = true;
+  try { localStorage.setItem(icBrouillon(), JSON.stringify({ version: ic.version, corr: ic.corr })); } catch { /* sans copie locale */ }
+  tqDessiner();
+}
+// L'icône choisie devient modifiable : une icône officielle est retirée puis remise dans les ajouts de Katana.
+function icPrendre() {
+  const ic = TQ.ic;
+  if (typeof ic.sel === 'number') return ic.corr.a[ic.sel];
+  const m = icSel(), o = !icPhase(); if (!m) return null;
+  // Même icône écrite deux fois par la source (angle ou condition selon la phase) : l'autre est gardée aussi.
+  const freres = (o ? ic.lu.occupation : ic.lu).icones.filter(i => i.type === m.type && i.x === m.x && i.y === m.y);
+  ic.corr.r.push({ t: m.type, x: m.x, y: m.y, o });
+  for (const i of freres) {
+    ic.corr.a.push({ t: i.type, x: i.x, y: i.y, r: ((i.r % 360) + 360) % 360, n: i.cond.slice(0, 80), p: o ? [0] : [...i.phases] });
+    if (o || i.phases.includes(icPhase())) ic.sel = ic.corr.a.length - 1;
+  }
+  return ic.corr.a[ic.sel];
+}
+const icEcran = m => [m.x * TQ.img.naturalWidth * TQ.v.s + TQ.v.tx, m.y * TQ.img.naturalHeight * TQ.v.s + TQ.v.ty];
+const icDistance = (m, p) => { const e = icEcran(m); return Math.hypot(e[0] - p.x, e[1] - p.y); };
+function icAppui(p) {
+  const m = TQ.ic.arme ? null : icSel();
+  TQ.tap = p;
+  if (m && icDistance(m, p) < 24) TQ.ic.glisse = { p, x: m.x, y: m.y, bouge: false };
+}
+function icGlisser(p) {
+  const ic = TQ.ic, g = ic.glisse;
+  if (!g.bouge) {
+    if (Math.hypot(p.x - g.p.x, p.y - g.p.y) < 5) return;
+    icHist(); if (!icPrendre()) { ic.glisse = null; return; }
+    g.bouge = true;
+  }
+  const a = ic.corr.a[ic.sel];
+  a.x = icR5(g.x + (p.x - g.p.x) / TQ.v.s / TQ.img.naturalWidth); a.y = icR5(g.y + (p.y - g.p.y) / TQ.v.s / TQ.img.naturalHeight);
+  icChange();
+}
+function icToucher(p) {
+  const ic = TQ.ic; if (!ic.lu || !TQ.calques.length) return;
+  if (ic.arme) {
+    const c = tqCarteDe(p, true), x = c[0] / TQ.img.naturalWidth, y = c[1] / TQ.img.naturalHeight;
+    if (x < 0 || x > 1 || y < 0 || y > 1) { toast('Touche l’intérieur de la carte.', true); return; }
+    if (ic.corr.a.length >= 300) { toast('300 icônes ajoutées au plus par carte.', true); return; }
+    icHist(); ic.corr.a.push({ t: ic.arme, x: icR5(x), y: icR5(y), r: 0, n: '', p: [icPhase()] });
+    ic.sel = ic.corr.a.length - 1; ic.arme = ''; icChange(); icBarre(); return;
+  }
+  // La plus proche ; à égalité, celle du dessus.
+  let m = null, d = 24;
+  for (const i of icListe()) { const e = icDistance(i, p); if (e <= d) { d = e; m = i; } }
+  ic.sel = !m ? null : m.rang ?? { type: m.type, x: m.x, y: m.y };
+  icBarre(); tqDessiner();
+}
+function icPeindre(x, W, H, k) {
+  const liste = icListe(); briPeindre(x, W, H, k, liste);
+  const m = liste.find(icEstSel); if (!m) return;
+  x.save(); x.beginPath(); x.arc(m.x * W, m.y * H, briTaille(m, W, k) * .75, 0, 7);
+  x.lineWidth = 5 / k; x.strokeStyle = '#000'; x.stroke(); x.lineWidth = 2.5 / k; x.strokeStyle = '#FFC107'; x.stroke(); x.restore();
+}
+function icBarre() {
+  const z = $('#tq-barre'), ic = TQ.ic, q = $('#ic-panneau'); if (!z || !q) return;
+  $('#tq-source').innerHTML = (ic.lu?.source === 'officiel' ? brCreditIcones(ic.corr.a.length + ic.corr.r.length > 0) : '') + brCreditCarte(TQ.carte);
+  if (!ic.lu || !TQ.calques.length) { z.innerHTML = ''; q.innerHTML = '<p class="mute" style="margin:0" role="status">Chargement des icônes…</p>'; return; }
+  const P = icPhases(), m = icSel(), bouton = (act, nom, plus = '') => '<button type="button" class="btn sm ghost" data-act="' + act + '"' + plus + '>' + nom + '</button>';
+  z.innerHTML = '<div class="br-ligne"><label class="small" for="ic-phase">Phase</label><select id="ic-phase">' + P.map(k => '<option value="' + k.id + '"' + (k.id === TQ.id ? ' selected' : '') + '>' + esc(k.nom) + '</option>').join('') + '</select>'
+    + bouton('ic-annuler', 'Annuler', ic.hist.length ? '' : ' disabled') + bouton('ic-refaire', 'Rétablir', ic.refaire.length ? '' : ' disabled')
+    + '<button type="button" class="btn sm" data-act="ic-enregistrer"' + (ic.modif ? '' : ' disabled') + '>' + (ic.modif ? 'Enregistrer' : 'Enregistré ✓') + '</button></div>';
+  $('#ic-phase').onchange = e => { ic.sel = null; tqOuvrir(Number(e.target.value)); };
+  if (ic.arme) {
+    q.innerHTML = '<h2>' + esc(briType(briNoms, ic.arme).nom) + '</h2><p style="margin:0" role="status">Touche la carte à l’endroit voulu. Deux doigts pour zoomer.</p><div class="br-ligne">' + bouton('ic-fermer', 'Choisir une autre icône') + '</div>';
+    return;
+  }
+  if (m) {
+    const phases = m.rang == null ? (icPhase() ? m.phases : [0]) : m.p, r = Math.round(((m.r % 360) + 360) % 360);
+    q.innerHTML = '<div class="br-ligne"><h2>' + esc(m.nom) + '</h2><span class="small mute">' + (m.rang == null ? 'Icône officielle' : 'Placée par DFMM') + '</span></div>'
+      + '<div class="br-ligne ic-fleches"><span class="small">Ajuster</span>' + [['←', -1, 0, 'à gauche'], ['↑', 0, -1, 'en haut'], ['↓', 0, 1, 'en bas'], ['→', 1, 0, 'à droite']].map(([f, dx, dy, t]) => bouton('ic-bouger', f, ' data-x="' + dx + '" data-y="' + dy + '" aria-label="Déplacer ' + t + '"')).join('') + '</div>'
+      + '<label class="br-ligne small" for="ic-angle">Orientation <input type="range" id="ic-angle" min="0" max="360" step="1" value="' + r + '" style="flex:1"><output id="ic-angle-v">' + r + '°</output></label>'
+      + '<div class="br-ligne ic-phases" role="group" aria-label="Phases où l’icône est visible"><span class="small">Visible en</span>'
+      // Une icône officielle de l'occupation et une d'attaque / défense sont deux icônes séparées dans la source.
+      + P.map(k => '<label><input type="checkbox" value="' + k.n + '"' + (phases.includes(k.n) ? ' checked' : '') + '>' + esc(k.nom) + '</label>').join('') + '</div>'
+      + '<label class="small" for="ic-note">Note facultative, lue en touchant l’icône</label><input type="text" id="ic-note" maxlength="80" value="' + esc(m.cond) + '">'
+      + '<div class="br-ligne">' + bouton('ic-encore', 'En poser une autre') + '<button type="button" class="btn sm danger" data-act="ic-retirer">Retirer</button>' + bouton('ic-fermer', 'Terminé') + '</div>';
+    // Un seul « Annuler » par réglage, même si le curseur passe par cent valeurs.
+    let garde = false;
+    const modifier = fn => { if (!garde) { icHist(); garde = true; } const a = icPrendre(); if (a) { fn(a); icChange(); } };
+    const angle = $('#ic-angle'); angle.oninput = () => { $('#ic-angle-v').textContent = angle.value + '°'; modifier(a => { a.r = Number(angle.value) % 360; }); };
+    angle.onchange = icBarre;
+    const mot = $('#ic-note'); mot.oninput = () => modifier(a => { a.n = mot.value.trim(); }); mot.onchange = icBarre;
+    q.querySelector('.ic-phases').onchange = e => {
+      const p = [...q.querySelectorAll('.ic-phases input:checked')].map(c => Number(c.value));
+      if (!p.length) { e.target.checked = true; toast('Garde au moins une phase, ou touche « Retirer ».', true); return; }
+      modifier(a => { a.p = p; });
+      if (!p.includes(icPhase())) { ic.sel = null; toast('Icône gardée dans les autres phases cochées.'); }
+      icBarre();
+    };
+    return;
+  }
+  const types = Object.keys(briNoms.types).concat(Object.keys(briNoms.vehicules).map(t => 'v_' + t)).filter(t => briType(briNoms, t)?.famille === ic.famille);
+  const retirees = ic.corr.r.map((i, rang) => ({ ...i, rang })).filter(i => !!i.o === !icPhase());
+  q.innerHTML = '<h2>Ajouter une icône</h2><select id="ic-famille" aria-label="Famille d’icônes">' + Object.entries(BRI_FAMILLES).map(([f, nom]) => '<option value="' + f + '"' + (f === ic.famille ? ' selected' : '') + '>' + nom + '</option>').join('') + '</select>'
+    + '<div class="ic-choix">' + types.map(t => { const T = briType(briNoms, t); return '<button type="button" data-act="ic-poser" data-t="' + t + '"><img src="cartes/officiel/' + esc(T.image) + '" alt="">' + esc(T.nom) + '</button>'; }).join('') + '</div>'
+    + (retirees.length ? '<details><summary class="small">Icônes officielles retirées ou modifiées (' + retirees.length + ')</summary>' + retirees.map(i => '<div class="br-ligne"><span class="small">' + esc(briType(briNoms, i.t)?.nom || i.t) + '</span>' + bouton('ic-remettre', 'Remettre', ' data-i="' + i.rang + '"') + '</div>').join('') + '</details>' : '')
+    + (ic.corr.a.length + ic.corr.r.length ? '<div class="br-ligne">' + bouton('ic-officielles', 'Revenir aux icônes officielles') + '</div>' : '');
+  $('#ic-famille').onchange = e => { ic.famille = e.target.value; icBarre(); };
+}
+ACTIONS['ic-poser'] = b => { TQ.ic.arme = b.dataset.t; icBarre(); $('#tq-scene').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+ACTIONS['ic-encore'] = () => { const m = icSel(); if (m) { TQ.ic.sel = null; TQ.ic.arme = m.type; icBarre(); tqDessiner(); } };
+ACTIONS['ic-fermer'] = () => { TQ.ic.arme = ''; TQ.ic.sel = null; icBarre(); tqDessiner(); };
+// Une flèche déplace d'un pixel à l'écran : zoomer rend le réglage plus fin.
+ACTIONS['ic-bouger'] = b => {
+  if (!TQ.img) return;
+  icHist(); const a = icPrendre(); if (!a) return;
+  a.x = icR5(a.x + Number(b.dataset.x) / TQ.v.s / TQ.img.naturalWidth); a.y = icR5(a.y + Number(b.dataset.y) / TQ.v.s / TQ.img.naturalHeight);
+  const { x, y } = b.dataset; icChange(); icBarre(); $('[data-act="ic-bouger"][data-x="' + x + '"][data-y="' + y + '"]')?.focus({ preventScroll: true });
+};
+ACTIONS['ic-retirer'] = () => { const ic = TQ.ic; icHist(); if (icPrendre()) ic.corr.a.splice(ic.sel, 1); ic.sel = null; icChange(); icBarre(); };
+ACTIONS['ic-remettre'] = b => { icHist(); TQ.ic.corr.r.splice(Number(b.dataset.i), 1); icChange(); icBarre(); };
+ACTIONS['ic-officielles'] = () => modal('Revenir aux icônes officielles', '<p>Toutes tes icônes et corrections de cette carte sont retirées. « Annuler » les remet tant que tu restes sur la page.</p>', [
+  { label: 'Garder', cls: 'ghost' }, { label: 'Tout retirer', cls: 'danger', onClick: () => { icHist(); TQ.ic.corr = { a: [], r: [] }; TQ.ic.sel = null; icChange(); icBarre(); return true; } }]);
+function icReprendre(de, vers) {
+  const ic = TQ.ic; if (!ic[de].length) return;
+  ic[vers].push(JSON.stringify(ic.corr)); ic.corr = JSON.parse(ic[de].pop()); ic.sel = null; icChange(); icBarre();
+}
+ACTIONS['ic-annuler'] = () => icReprendre('hist', 'refaire');
+ACTIONS['ic-refaire'] = () => icReprendre('refaire', 'hist');
+ACTIONS['ic-enregistrer'] = async b => {
+  const ic = TQ.ic, carte = TQ.carte, envoi = JSON.stringify(ic.corr);
+  b.disabled = true;
+  const { data, error } = await SB.rpc('briefing_icones_enregistrer', { p_carte: carte.id, p_version: ic.version, p_donnees: JSON.parse(envoi) });
+  if (error) { b.disabled = false; toast(erreurRpc(error), true); return; }
+  ic.version = data;
+  // Changement fait pendant l'envoi : il reste à enregistrer.
+  ic.modif = JSON.stringify(ic.corr) !== envoi;
+  if (!ic.modif) try { localStorage.removeItem('dfmm-icones-' + carte.id); } catch { /* sans copie locale */ }
+  if (TQ.ic === ic) { if (ic.modif) icChange(); icBarre(); }
+  toast('Icônes enregistrées. Elles s’affichent dans la salle.');
+};
 
 // ----- Voix (LiveKit) -----
 function brChargerLK() {

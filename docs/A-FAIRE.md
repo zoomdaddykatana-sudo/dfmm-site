@@ -64,6 +64,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Essayer avec un vrai joueur l'effacement des données et le changement de pseudo | 1 | 3 | 3 | S | CC + K | À faire | Jamais essayés |
 | Rencontres en vrai : règle pour les mineurs | 1 | 3 | 3 | S | K | Attend Katana | Avant la première rencontre en vrai |
 | Priorité Facebook 3 : vérification automatique des codes d'inscription envoyés par Messenger | 1 | 3 | 3 | L | CC | À faire | Autorisations Meta à vérifier d'abord |
+| Briefing : ajouter les artilleries et autres icônes manquantes (Cartes et phases > « Modifier les icônes ») | 2 | 2 | 4 | S | K | À faire, à son rythme | [Plan](CARTES-OFFICIELLES-PLAN.md), section 9 |
 
 ## P3 — plus tard
 
@@ -95,6 +96,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 22/12/2026 | Briefing : page « Modifier les icônes », pour ajouter, déplacer ou retirer une icône sur chaque carte. Migration 0101. | — |
 | 22/12/2026 | Cartes officielles, session 3 · Phase « Occupation » sur 14 cartes, ménage (outil « Objets », listes vides), contrôle général sans écart : **projet terminé**. Sans migration. | 399 |
 | 22/12/2026 | Cartes officielles, session 2 · Icônes de chaque phase, véhicules à déployer et crédit dans la salle de briefing, sur les 15 cartes. Sans migration. | 398 |
 | 22/12/2026 | Cartes officielles, session 1 · Données des 15 cartes (icônes, véhicules, occupation), 0 écart avec l'outil officiel. Rien de visible. | 396 |
