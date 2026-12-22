@@ -1,5 +1,5 @@
 -- =====================================================================
--- DFMM Community · Test de la migration 0091 (deux dons séparés). À exécuter APRÈS la migration.
+-- DFMM Community · Test de la migration 0092 (deux dons séparés). À exécuter APRÈS la migration.
 -- Fausse saison, fausses références (99…), faux numéro. Tout est annulé à la fin (« FIN DU TEST », voulu).
 -- =====================================================================
 begin;
@@ -8,12 +8,12 @@ grant all on resultats to anon, authenticated, service_role;
 grant all on sequence resultats_n_seq to anon, authenticated, service_role;
 
 update public.saisons set active = false where active;
-insert into public.saisons (nom, debut, fin, active) values ('Test 0091', current_date - 5, current_date + 30, true);
+insert into public.saisons (nom, debut, fin, active) values ('Test 0092', current_date - 5, current_date + 30, true);
 update public.parametres set valeur = 'true' where cle = 'cagnotte_ouverte';
 update public.parametres set valeur = '"000000"' where cle = 'cagnotte_numero_mvola';
 update public.parametres set valeur = '50' where cle in ('cagnotte_max_heure', 'cagnotte_max_heure_ip');
-insert into auth.users (id, email) values ('00000000-0000-4000-8000-000000009101', 'adm-0091@test.invalid');
-insert into public.admins (user_id) values ('00000000-0000-4000-8000-000000009101');
+insert into auth.users (id, email) values ('00000000-0000-4000-8000-000000009201', 'adm-0092@test.invalid');
+insert into public.admins (user_id) values ('00000000-0000-4000-8000-000000009201');
 
 create function pg_temp.essai(p jsonb) returns text language plpgsql as $$
 begin return public.declarer_don(p)::text; exception when others then return 'REFUS ' || sqlerrm; end $$;
@@ -32,7 +32,7 @@ begin
     ('Communauté : toujours hors lots', c->>'pour' = 'communaute' and (c->>'hors_lots')::boolean, c::text),
     ('Choix inconnu refusé', x like 'REFUS Choisissez le don%', x);
 
-  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000009101","role":"authenticated"}', true);
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000009201","role":"authenticated"}', true);
   perform set_config('role', 'authenticated', true);
   perform public.confirmer_don((select id from public.contributions where reference = '99091001'), 40000, h);
   perform public.confirmer_don((select id from public.contributions where reference = '99091002'), 71234, h);
@@ -72,6 +72,6 @@ end $$;
 
 do $$ declare t text; begin
   select string_agg(case when ok then 'OK    ' else 'ÉCHEC ' end || test || case when ok then '' else ' → ' || coalesce(detail, 'null') end, E'\n' order by n) into t from resultats;
-  raise exception E'FIN DU TEST 0091 : % sur %\n%', (select count(*) from resultats where ok), (select count(*) from resultats), t;
+  raise exception E'FIN DU TEST 0092 : % sur %\n%', (select count(*) from resultats where ok), (select count(*) from resultats), t;
 end $$;
 rollback;

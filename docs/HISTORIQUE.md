@@ -832,4 +832,4 @@ Demande de Katana : Mon compte prenait trop de place et tournait autour de la LE
 - **Reste de la cagnotte LEAGUE UV** : promesse gardée pour Aurora (activités ou compétitions) ; à partir de la saison suivante, ajouté à la cagnotte de la saison d'après (report à coder, voir `A-FAIRE.md`).
 - Textes des chapitres 13 et 14 validés mot pour mot par Katana.
 
-Migration 0091 : colonne `contributions.pour` (`ligue` par défaut, `communaute`), contrainte « communauté = toujours hors lots », fonctions `declarer_don`, `confirmer_don`, `ajouter_don` et `cagnotte_publique`. Les dons déjà reçus restent à la LEAGUE UV. Le don à la communauté reste possible après la clôture et entre deux saisons.
+Migration 0092 : colonne `contributions.pour` (`ligue` par défaut, `communaute`), contrainte « communauté = toujours hors lots », fonctions `declarer_don`, `confirmer_don`, `ajouter_don` et `cagnotte_publique`. Les dons déjà reçus restent à la LEAGUE UV. Le don à la communauté reste possible après la clôture et entre deux saisons.

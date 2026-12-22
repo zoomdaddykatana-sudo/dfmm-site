@@ -6,8 +6,8 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Fait** — 22/12/2026, Claude Code, Mon compte rangé par activité (PR 374, sans migration).
 **À savoir pour Codex** — `rubriqueCm` et `ligneRub` (`js/app.js`), styles `.cm-rub` (`index.html`). La carte « Mon clan » de Mon compte est devenue une ligne. Nouveau sujet = une ligne dans la rubrique de son activité, jamais un formulaire sur la page principale.
-Deux dons séparés (PR 376, migration 0091) : `DONS_POUR` et `donChoix` (`js/app.js`). Le montant d'un don à la communauté n'est jamais envoyé au public par la base : ne pas l'ajouter à un écran public.
-**À faire** — Audit du site, puis audit de l'application. Prochaine migration libre 0092.
+Deux dons séparés (PR 376, migration 0092) : `DONS_POUR` et `donChoix` (`js/app.js`). Le montant d'un don à la communauté n'est jamais envoyé au public par la base : ne pas l'ajouter à un écran public.
+**À faire** — Audit du site, puis audit de l'application. Prochaine migration libre 0093.
 **Questions pour Katana** — Aucune.
 
 **Fait** — 22/12/2026, Claude Code, refonte des clans, étape 4 en ligne (PR 372, sans migration) : contrôles généraux et corrections. Refonte terminée.

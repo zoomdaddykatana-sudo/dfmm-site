@@ -5064,7 +5064,7 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'lo2-
 
 /* ----- Cagnotte / Don (migration 0028, note de conception du 29/11/2026) ----- */
 // Public : seulement les dons confirmés (code, nom affiché ou « Anonyme », montant) ; jamais de référence ni de numéro.
-// Deux dons séparés depuis le 22/12/2026 (migration 0091) : « ligue » (lots des gagnants) et « communaute » (soutien, utilisation
+// Deux dons séparés depuis le 22/12/2026 (migration 0092) : « ligue » (lots des gagnants) et « communaute » (soutien, utilisation
 // libre par l'administration ; en public, le nom choisi mais jamais le montant). Textes validés par Katana.
 const DONS_POUR = {
   communaute: { nom: 'Communauté', titre: 'Soutenir la communauté', texte: 'Ce don soutient l’organisation et l’administration de DFMM Community. L’administration décide librement de son utilisation. Il ne finance pas les lots de la LEAGUE UV. Aucun remboursement.' },

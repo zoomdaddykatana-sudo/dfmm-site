@@ -1,5 +1,5 @@
 -- =====================================================================
--- DFMM Community · Migration 0091 : deux dons séparés (décision de Katana du 22/12/2026)
+-- DFMM Community · Migration 0092 : deux dons séparés (décision de Katana du 22/12/2026)
 --  - « ligue » : cagnotte LEAGUE UV, qui finance les lots des gagnants (règles de 0028 inchangées) ;
 --  - « communaute » : soutien à l'organisation et à l'administration, utilisation libre par l'administration, toute l'année.
 -- Un don à la communauté est toujours « hors lots » (contrainte) : il n'entre jamais dans le total ni dans les lots.
