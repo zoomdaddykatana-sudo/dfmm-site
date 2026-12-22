@@ -9,8 +9,8 @@
 |---|---|---|
 | 1 | Inventaire et plan, aucune zone reprise | **Faite le 22/12/2026** |
 | 2 | Affichage fidèle, couche « icônes » vide, carte pilote **Ascension** | **Faite le 22/12/2026** (PR 359) |
-| 3 | Trainwreck, Fault, Threshold, Shafted, Knife Edge | **Prochaine** |
-| 4 | Monument, Aftershock, Akh Canal, Coliseum, The Mog et Zenith Port (accord de Katana, fond à ajouter) | À faire |
+| 3 | Trainwreck, Fault, Threshold, Shafted, Knife Edge | **Faite le 22/12/2026** (PR 361) |
+| 4 | Monument, Aftershock, Akh Canal, Coliseum, The Mog et Zenith Port (accord de Katana, fond à ajouter) | **Prochaine** |
 | 5 | Contrôle général de toutes les cartes, puis « Zones terminées » et plan des icônes | À faire |
 | Icônes 1 | Éditeur d'icônes pour Katana | Après la session 5 |
 | Icônes suivantes | Une par carte, plateforme et version du jeu | Après l'éditeur |
@@ -29,11 +29,11 @@ Fonds : `cartes/tacforcehub/<clé>.webp`, tous en 4096 × 4096. Noms français :
 | `cracked` | Cracked | Craqué | oui | 3 : A, B1 / B2, C1 / C2 | 19 | 5 | **en ligne** |
 | `trenchlines` | Trench Lines | Lignes de tranchées | oui | 5 : A, B1 / B2, C1, D1 / D2, E | 28 | 6 | **en ligne** |
 | `ascension` | Ascension | Ascension | oui | 4 : A, B1 / B2, C1 / C2, D | 25 | 7 | **en ligne** |
-| `trainwreck` | Trainwreck | Accident de train | oui | 4 : A, B1, C1 / C2, D1 / D2 | 29 | 11 | session 3 |
-| `fault` | Fault | Faille | oui | 3 : A1, B1 / B2, C1 / C2 | 21 | 7 | session 3 |
-| `threshold` | Threshold | Seuil | oui | 3 : A, B1 / B2, C1 / C2 | 19 | 5 | session 3 |
-| `shafted` | Shafted | Contraint | oui | 3 : A, B1 / B2, C | 18 | 5 | session 3 |
-| `knifeedge` | Knife Edge | Tranchant de couteau | oui | 3 : A, B1 / B2, C1 / C2 | 16 | 2 | session 3 |
+| `trainwreck` | Trainwreck | Accident de train | oui | 4 : A, B1, C1 / C2, D1 / D2 | 29 | 11 | **en ligne** |
+| `fault` | Fault | Faille | oui | 3 : A1, B1 / B2, C1 / C2 | 21 | 7 | **en ligne** |
+| `threshold` | Threshold | Seuil | oui | 3 : A, B1 / B2, C1 / C2 | 19 | 5 | **en ligne** |
+| `shafted` | Shafted | Contraint | oui | 3 : A, B1 / B2, C | 18 | 5 | **en ligne** |
+| `knifeedge` | Knife Edge | Tranchant de couteau | oui | 3 : A, B1 / B2, C1 / C2 | 16 | 2 | **en ligne** |
 | `monument` | Monument | Monument | oui | 4 : A, B1, C1 / C2, D1 / D2 | 18 | 0 | session 4 |
 | `aftershock` | Aftershock | Réplique | oui | 4 : A, B1 / B2, C1 / C2, D1 | 18 | 0 | session 4 |
 | `akhcanal` | Akh Canal | Canal d'Akh | oui | 4 : A, B1 / B2, C1, D1 / D2 | 18 | 0 | session 4 |
@@ -42,7 +42,7 @@ Fonds : `cartes/tacforcehub/<clé>.webp`, tous en 4096 × 4096. Noms français :
 | `zenithport` | Zenith Port | Port Zénith | **non** | 4 : A1, A1 / A, B1 / B2, C1 / C2 / C3 | 21 | 0 | session 4 |
 
 - 15 cartes chez TacForce Hub, 14 fonds chez nous. Aucun fond de chez nous n'est absent chez eux.
-- Avec fond : 52 phases et 287 zones. En ligne après la session 2 : 17 phases et 94 zones. Reste : **35 phases et 193 zones** (10 cartes).
+- Avec fond : 52 phases et 287 zones. En ligne après la session 3 : 33 phases et 197 zones (9 cartes). Reste : **19 phases et 90 zones** (5 cartes), plus Zenith Port (4 phases, 21 zones).
 - Zenith Port : fond de 753 ko disponible chez eux (`/bilder/Warfare/maps/zenithport.webp`), données du 18/12/2026.
 - La carte Cyclone de la base utilise encore un ancien fond envoyé au stockage (4096 × 4096) ; l'affichage marche, rien à changer.
 
@@ -80,8 +80,8 @@ Ordre de dessin : neutral, attack, defend, objective. Épaisseur écrite dans le
 
 Tout est dans `js/app.js` (chercher ces noms avec Grep) :
 
-- `TFH_CARTES` : liste des cartes intégrées (4 aujourd'hui). **Ajouter une carte = une ligne ici et un fichier `cartes/tacforcehub/<clé>.json`.** `brFondLocal` et `brUrlCarte` trouvent alors seuls le fond WebP.
-- `brPreparerCartes` : à la première ouverture par Katana, enregistre dans la base les cartes et phases absentes. **Les phases déjà présentes (même nom) ne sont jamais réécrites** : ne pas renommer une phase en ligne, sinon elle serait créée en double. Un fichier est lu par carte : surveiller la durée avec 14 cartes.
+- `TFH_CARTES` : liste des cartes intégrées (9 aujourd'hui). **Ajouter une carte = une entrée ici, `cartes/tacforcehub/<clé>.json`, les deux fichiers d'icônes et la vignette.** `brFondLocal` et `brUrlCarte` trouvent alors seuls le fond WebP.
+- `brPreparerCartes` : à la première ouverture par Katana, enregistre dans la base les cartes et phases absentes. **Les phases déjà présentes (même nom) ne sont jamais réécrites** : ne pas renommer une phase en ligne, sinon elle serait créée en double. Un fichier est lu par carte : mesures en section 9.
 - `BRC_ZONES` (couleurs), `brcPeindre` (dessin), `brcMenu` (couches), `#br-phase-s` (**sélecteur de phase, déjà là**, réservé à l'hôte, reçu en direct par tous).
 - Ordre d'affichage actuel : fond, zones, puis dessins des joueurs **au-dessus**. Le même ordre sert à l'image enregistrée.
 - Crédit actuel : `brCreditTFH`, « Maps by TacForce Hub », avec lien. À garder : c'est la condition de leur accord sur les fonds.
@@ -146,6 +146,8 @@ Réponses du 22/12/2026 :
 
 ## 7. Décisions et reprises
 
+- 22/12/2026 (session 3) : reprise de **Trainwreck, Fault, Threshold, Shafted et Knife Edge**, données du jour, 0 écart.
+- 22/12/2026 (session 3) : vignettes légères pour la liste « Cartes et phases » (section 9).
 - 22/12/2026 : Katana dit oui à Zenith Port et garde `aurora` comme version des icônes.
 - 22/12/2026 (session 2) : reprise d'**Ascension**, données du jour, 0 écart.
 - 22/12/2026 : une seule source, leurs JSON ; aucun calage ; format des zones existant gardé ; icônes rattachées à la carte.
@@ -156,9 +158,9 @@ Réponses du 22/12/2026 :
 
 1. `node outils/tacforcehub.mjs <clé> [<clé>…]` : télécharge leurs données, vérifie la taille et l'empreinte du fond, écrit `cartes/tacforcehub/<clé>.json` et les deux fichiers d'icônes vides, puis compare point par point. Résultat attendu : **0 écart**. En cas d'« ARRÊT », ne rien forcer.
 2. Comparer phases, zones et doublons affichés avec le tableau de la section 2.
-3. Ajouter la carte à `TFH_CARTES` (`js/app.js`), avec le nom anglais du tableau.
-4. `node outils/comparer-tacforcehub.js <clé> <dossier>` (environ 10 s) : une planche PC et une planche téléphone, TacForce Hub à gauche, DFMM à droite. **Regarder les planches** et vérifier que l'écart « avec les zones » reste à environ 0,1 de l'écart « sans » (le reste vient de la photo du fond, réduite autrement par les deux sites). Montrer les planches à Katana.
-5. Adapter les nombres dans `tests/e2e/briefing.e2e.js` (étapes « Séances : quatre cartes et 17 phases », « reprise sans doublon », « Phase invalide ») : nombre de cartes, de phases (+1 dans la reprise) et de zones.
+3. Ajouter la carte à `TFH_CARTES` (`js/app.js`), avec le nom anglais du tableau. Vignette : déjà faite pour les 14 fonds ; après l'ajout d'un fond (Zenith Port), `python3 outils/vignettes-cartes.py`.
+4. `node outils/comparer-tacforcehub.js <clé> <dossier>` (environ 10 s) : une planche PC et une planche téléphone, TacForce Hub à gauche, DFMM à droite. **Regarder les planches** et vérifier que l'écart « avec les zones » reste à environ 0,1 de l'écart « sans » (le reste vient de la photo du fond, réduite autrement par les deux sites). Montrer les planches à Katana. Un nombre très élevé sur la première phase seule = photo de TacForce Hub pas encore affichée (vu sur Trainwreck, 36,48, puis 2,53 après reprise) ; l'outil attend maintenant la photo.
+5. Adapter les nombres dans `tests/e2e/briefing.e2e.js` (étapes « Séances : neuf cartes et 33 phases », « reprise sans doublon », « Phase invalide ») : nombre de cartes, de phases (+1 dans la reprise) et de zones.
 6. Essais : `node --test tests/*.test.js`, puis `node tests/e2e/briefing.e2e.js` (environ 2 min, en arrière-plan). Certains essais d'écran partagent un port : ne pas lancer ensemble `bulle-apk`, `code-email`, `discussions` et les autres sans vérifier.
 7. Changer `VERSION` dans `sw.js`, noter ici la carte et la date, puis PR et fusion. Les phases entrent dans la base quand Katana ouvre la salle de briefing.
 
@@ -167,3 +169,30 @@ Réponses du 22/12/2026 :
 **Mesures d'Ascension** : 4 phases, 25 zones dont 7 doublons, 837 points dont 15 hors du fond, 0 écart. Écart moyen de couleur sur 255, avec puis sans les zones : PC 1,52 à 1,80 puis 1,50 à 1,78 ; téléphone 2,56 à 2,60 puis 2,47 à 2,50. L'outil redonne à l'octet près les fichiers de Cyclone, Cracked et Trench Lines.
 
 **Essais, session 2** : 165 tests sur 165, salle de briefing 55 étapes sur 55. La voix réelle ne peut pas être essayée ici : seule son interface l'est, sur une imitation.
+
+## 9. Mesures de la session 3 (22/12/2026)
+
+| Carte | Phases | Zones (doublons) | Points | Écarts | PC, avec puis sans zones | Téléphone, avec puis sans |
+|---|---|---|---|---|---|---|
+| Trainwreck | 4 | 29 (11) | 737 | 0 | 2,52 à 2,62 / 2,63 à 2,66 | 3,44 à 3,57 / 3,49 à 3,53 |
+| Fault | 3 | 21 (7) | 502 | 0 | 1,53 à 1,54 / 1,53 à 1,54 | 2,28 à 2,33 / 2,23 |
+| Threshold | 3 | 19 (5) | 426 | 0 | 1,98 à 2,06 / 2,16 à 2,17 | 2,26 à 2,36 / 2,40 à 2,42 |
+| Shafted | 3 | 18 (5) | 494 | 0 | 0,78 à 0,80 / 0,76 | 1,30 à 1,32 / 1,15 |
+| Knife Edge | 3 | 16 (2) | 294 | 0 | 0,84 à 0,88 / 0,81 | 1,49 à 1,52 / 1,38 |
+
+Aucun point hors du fond. `--verifier` : 0 écart sur les 9 cartes. Les 16 phases ont été regardées sur PC et sur téléphone : identiques à l'œil. Écart « avec » moins « sans » : 0,17 au plus.
+
+**Vitesse** (téléphone imité : processeur 4 fois plus lent, réponse en 300 ms, 1,6 Mbit/s ; base imitée, 350 ms par demande) :
+
+| Écran de Katana | 4 cartes | 9 cartes |
+|---|---|---|
+| Entrée dans la salle, cartes déjà enregistrées | 1,3 s | 1,7 s |
+| Toute première entrée (enregistrement des cartes) | 3,0 s | 3,1 s |
+| Onglet « Cartes et phases », avant | 10,3 s, 1,9 Mo | 25,8 s, 5,0 Mo |
+| Onglet « Cartes et phases », avec les vignettes | | 0,9 s, 65 Ko |
+
+- La préparation n'a lieu qu'une fois par ouverture du site, chez l'administrateur seul : rien ne change pour les invités.
+- Vignettes `cartes/tacforcehub/<clé>-vignette.webp` (320 × 320, même image réduite), utilisées par `brVignette`. À garder **à côté des fonds**, pas dans un sous-dossier : `outils/version-appli.mjs` et `app-android/preparer.sh` ne l'excluraient pas de la même façon.
+- Session 4 : refaire la mesure de l'entrée avec 15 cartes.
+
+**Essais, session 3** : 165 tests sur 165, salle de briefing 55 étapes sur 55 (sélecteur de phase, dessin en direct et interface de la voix compris), les autres essais d'écran sans échec. La voix réelle reste à essayer entre deux téléphones : ici, elle est imitée.

@@ -57,7 +57,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Brancher les quatre totaux publics de l’accueil (bloc masqué, nombre de clans reconnus déjà affiché séparément) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
 | Application Android : bulles et notifications des discussions **comme Messenger** (plan en 4 étapes accepté par Katana le 22/12/2026 : bulle ronde, vrai message, rapidité, design) ; étapes 1 à 3 **avant** la publication de l'application | 2 | 2 | 4 | L | CC ou CX | À faire : étape 1 après l'audit de l'application (24/12/2026) ; textes du chapitre 13 validés le 22/12/2026 | [Plan](BULLE-ANDROID-PLAN.md) |
-| Salle de briefing : zones et phases de TacForce Hub sur toutes les cartes (demande de Katana du 22/12/2026), sessions 1 et 2 faites (affichage fidèle, Ascension) ; 10 cartes restantes, puis éditeur d'icônes | 2 | 2 | 4 | L | CC | En cours : session 3 à lancer par Katana, pas pendant un audit ; Zenith Port accepté (session 4) ; reste une réponse sur les icônes qui changent selon la phase | [Suivi](tagforce/NOTES.md) |
+| Salle de briefing : zones et phases de TacForce Hub sur toutes les cartes (demande de Katana du 22/12/2026), sessions 1 à 3 faites (9 cartes en ligne) ; 6 cartes restantes, Zenith Port compris, puis éditeur d'icônes | 2 | 2 | 4 | L | CC | En cours : session 4 à lancer par Katana, pas pendant un audit ; Zenith Port accepté (session 4) ; reste une réponse sur les icônes qui changent selon la phase | [Suivi](tagforce/NOTES.md) |
 | Guide PDF avant la prochaine saison | 2 | 2 | 4 | M | CC | À faire | Avant le 21/01/2027 |
 | Suivre le premier vrai match libre (lecture dans claude.ai, puis validation) | 1 | 3 | 3 | S | CC + K | À faire | Au premier match libre |
 | Essayer avec un vrai joueur l'effacement des données et le changement de pseudo | 1 | 3 | 3 | S | CC + K | À faire | Jamais essayés |
@@ -94,6 +94,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 22/12/2026 | Briefing, zones TacForce Hub, session 3 · Trainwreck, Fault, Threshold, Shafted et Knife Edge, liste « Cartes et phases » allégée. Sans migration. | 361 |
 | 22/12/2026 | Briefing, zones TacForce Hub, session 2 · Affichage fidèle, carte Ascension, couche d'icônes vide, crédit complété. Sans migration. | 359 |
 | 22/12/2026 | Administration, priorités 5 à 8 (fin de la liste de Katana du 17/12) · urgences et semaine sur téléphone, anomalies des classements, recherche et périodes du journal, comparaison ligne par ligne avec la capture. Sans migration. | 357 |
 | 22/12/2026 | Clans, corrections de l'audit final, session 3 · Annulation d'une invitation et alerte à l'acceptation, limites par 24 h, fonctions regroupées, essais d'écran lancés par GitHub. Migration 0088. | 355 |

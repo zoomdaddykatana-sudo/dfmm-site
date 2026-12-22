@@ -129,16 +129,16 @@ srv.listen(PORT, async () => {
     await aller(p, '#discussions');
     await etape('Discussions : carte « Salle de briefing » pour Katana', async () => { if (!(await visible(p, '#di-zone a[href="#briefing"]'))) throw new Error('carte absente'); });
     await aller(p, '#briefing');
-    await etape('Séances : quatre cartes et 17 phases automatiques, sans import ni galerie', async () => {
+    await etape('Séances : neuf cartes et 33 phases automatiques, sans import ni galerie', async () => {
       await p.waitForSelector('#br-carte');
-      contient(await zone(p), ['Ouvrir une séance', 'Aucune séance pour le moment', 'Cyclone', 'Cracked', 'Trench Lines', 'Ascension']);
+      contient(await zone(p), ['Ouvrir une séance', 'Aucune séance pour le moment', 'Cyclone', 'Cracked', 'Trench Lines', 'Ascension', 'Trainwreck', 'Fault', 'Threshold', 'Shafted', 'Knife Edge']);
       absent(await zone(p), ['Importer', 'Tracer les phases']);
       const total = await p.evaluate(() => {
         const { briefing_cartes: c, briefing_calques: k } = window.FAUSSE_BASE;
         return [c.length, ...c.map(f => k.filter(x => x.carte_id === f.id).length).sort(),
           ...['z','m','v'].map(t => k.reduce((n, x) => n + (x.donnees[t] || []).length, 0))];
       });
-      if (total.join() !== '4,3,4,5,5,94,0,0') throw Error(total.join());
+      if (total.join() !== '9,3,3,3,3,3,4,4,5,5,197,0,0') throw Error(total.join());
     });
     await etape('Cartes et phases : reprise sans doublon et conservation des tracés', async () => {
       const ancien = ETAT;
@@ -158,12 +158,15 @@ srv.listen(PORT, async () => {
       const page = essai.p;
       try {
         await aller(page, '#briefing-cartes');
-        await page.waitForSelector('.br-carte-l:nth-child(4)');
+        await page.waitForSelector('.br-carte-l:nth-child(9)');
         absent(await zone(page), ['Importer', 'Ouvrir une séance', 'Supprimer']);
+        // Vignettes légères, jamais les fonds entiers (4096 × 4096).
+        const vignettes = await page.locator('.br-apercu img').evaluateAll(async t => Promise.all(t.map(async i => { i.loading = 'eager'; await i.decode(); return i.naturalWidth; })));
+        if (vignettes.length !== 9 || vignettes.some(l => l !== 320)) throw Error('vignettes : ' + vignettes.join());
         contient(await zone(page), ['Tracer les phases', 'Zones et phases : TacForce Hub', 'Maps by TacForce Hub']);
         if (await page.getAttribute('.br-credit', 'href') !== 'https://tacforcehub.com/') throw Error('lien du crédit');
         const k = await page.evaluate(() => window.FAUSSE_BASE.briefing_calques);
-        if (k.length !== 18 || k[1].donnees.z[0].p[0][0] !== .12345 || !k.some(x => x.id === 777)) throw Error('reprise incorrecte');
+        if (k.length !== 34 || k[1].donnees.z[0].p[0][0] !== .12345 || !k.some(x => x.id === 777)) throw Error('reprise incorrecte');
         for (const width of [320, 380, 1280]) {
           await page.setViewportSize({ width, height: 820 });
           if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('débordement à ' + width);
@@ -219,10 +222,10 @@ srv.listen(PORT, async () => {
         ] }), { times: 1 });
         await aller(page, '#briefing');
         contient(await zone(page), ['Préparation incomplète pour Cyclone', 'Cracked', 'Trench Lines']);
-        if (await page.locator('#br-carte option').count() !== 4) throw Error('fond ajouté avant validation');
+        if (await page.locator('#br-carte option').count() !== 9) throw Error('fond ajouté avant validation');
         await clic(page, 'a[href="#briefing-cartes"]');
-        await page.waitForSelector('.br-carte-l:nth-child(4)');
-        if (await page.evaluate(() => window.FAUSSE_BASE.briefing_calques.length) !== 17) throw Error('reprise incomplète');
+        await page.waitForSelector('.br-carte-l:nth-child(9)');
+        if (await page.evaluate(() => window.FAUSSE_BASE.briefing_calques.length) !== 33) throw Error('reprise incomplète');
       } finally { await essai.c.close(); }
     });
     await etape('Ascension : zones TacForce Hub, sélecteur sur téléphone et ordinateur, icônes de la carte', async () => {

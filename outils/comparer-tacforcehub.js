@@ -48,6 +48,8 @@ async function comparer(b, ecran, url) {
     st.textContent = '#wfMarkers,#wfSectorBar,.floating,.wf-tip{display:none!important} body>*:not(:has(#mapStage)){visibility:hidden!important}';
     document.head.append(st);
   });
+  // Photo entièrement décodée et peinte avant la première capture (sinon la phase 1 peut sortir sans fond).
+  await eux.evaluate(async () => { await document.getElementById('mapImage').decode(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); });
   const lignes = [], mesures = [];
   for (let i = 0; i < phases.length; i++) {
     const nom = phases[i].nom.replace('TFH · ', '');
