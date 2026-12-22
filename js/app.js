@@ -8847,7 +8847,8 @@ const BR_OUTILS = [['main', BR_MAIN, 'Déplacer et zoomer'], ['stylo', BR_STYLO,
 const LK_SRC = 'https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.js';
 const LK_SRI = 'sha384-g+JnYDMRw2v8aUuqGfwPsYxX6Zm+G0OyBebeLZJV60vNdvpbiNvrywpMOVpM5j0b';
 const TFH_CARTES = { cyclone: 'Cyclone', trenchlines: 'Trench Lines', cracked: 'Cracked', ascension: 'Ascension',
-  trainwreck: 'Trainwreck', fault: 'Fault', threshold: 'Threshold', shafted: 'Shafted', knifeedge: 'Knife Edge' };
+  trainwreck: 'Trainwreck', fault: 'Fault', threshold: 'Threshold', shafted: 'Shafted', knifeedge: 'Knife Edge',
+  monument: 'Monument', aftershock: 'Aftershock', akhcanal: 'Akh Canal', coliseum: 'Coliseum', mog: 'The Mog', zenithport: 'Zenith Port' };
 const brTfh = c => Object.keys(TFH_CARTES).find(cle =>
   c.nom.toLowerCase() === ('TFH - ' + TFH_CARTES[cle]).toLowerCase() || c.fichier?.startsWith('tfh-' + cle + '-'));
 const brCreditTFH = '<a class="br-credit" href="https://tacforcehub.com/" target="_blank" rel="noopener noreferrer">Maps by TacForce Hub</a>';
