@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, zones et phases TacForce Hub, session 5 : contrôle général sans écart (source, dépôt, site, vraie base), **zones terminées**, [plan des icônes](tagforce/NOTES.md) en section 12. Aucun code.
+**À savoir pour Codex** — L'outil « Objets » du traceur sera retiré par la session « Icônes 1 » : ne pas l'étendre.
+**À faire** — Session « Icônes 1 » (éditeur), lancée par Katana après ses réponses.
+**Questions pour Katana** — Cinq, section 6 du suivi.
+
 **Fait** — 22/12/2026, Claude Code, zones et phases TacForce Hub, session 4 : Monument, Aftershock, Akh Canal, Coliseum, The Mog et Zenith Port (fond et vignette ajoutés), 15 cartes et 56 phases au total, [mesures](tagforce/NOTES.md).
 **À savoir pour Codex** — Aucune icône placée : les fichiers `cartes/icones/` restent vides jusqu'à l'éditeur de Katana.
 **À faire** — Session 5 (contrôle général, « Zones terminées », plan des icônes), lancée par Katana.

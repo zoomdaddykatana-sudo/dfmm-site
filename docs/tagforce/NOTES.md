@@ -5,15 +5,17 @@
 
 ## 1. État
 
+> **Zones terminées le 22/12/2026** (session 5) : 15 cartes, 56 phases et 308 zones, identiques à TacForce Hub dans le dépôt, sur le site et dans la vraie base. Contrôle en section 11, plan des icônes en section 12.
+
 | Session | Contenu | État |
 |---|---|---|
 | 1 | Inventaire et plan, aucune zone reprise | **Faite le 22/12/2026** |
 | 2 | Affichage fidèle, couche « icônes » vide, carte pilote **Ascension** | **Faite le 22/12/2026** (PR 359) |
 | 3 | Trainwreck, Fault, Threshold, Shafted, Knife Edge | **Faite le 22/12/2026** (PR 361) |
 | 4 | Monument, Aftershock, Akh Canal, Coliseum, The Mog et Zenith Port (fond ajouté) | **Faite le 22/12/2026** (PR 362) |
-| 5 | Contrôle général de toutes les cartes, puis « Zones terminées » et plan des icônes | **Prochaine** |
-| Icônes 1 | Éditeur d'icônes pour Katana | Après la session 5 |
-| Icônes suivantes | Une par carte, plateforme et version du jeu | Après l'éditeur |
+| 5 | Contrôle général de toutes les cartes, « Zones terminées » et plan des icônes | **Faite le 22/12/2026** |
+| Icônes 1 | Éditeur d'icônes pour Katana (section 12) | **Prochaine**, après les réponses de Katana (section 6) |
+| Icônes 2 à 5 | Types manquants et copie vers PC, puis trois contrôles après les poses de Katana (section 12) | Après l'éditeur |
 
 Les groupes sont plus gros que « 1 ou 2 cartes par session », car il n'y a **aucun calage à faire** (section 3) : un même outil convertit toutes les cartes. Trainwreck et Fault passent en premier, car elles sont dans la rotation des matchs. Si une session devient trop longue, finir la carte en cours, la publier et noter ici ce qui reste.
 
@@ -21,7 +23,7 @@ Les groupes sont plus gros que « 1 ou 2 cartes par session », car il n'y a **a
 
 ## 2. Inventaire des cartes
 
-Fonds : `cartes/tacforcehub/<clé>.webp`, tous en 4096 × 4096. Noms français : ceux du réglage `cartes_matchs_libres`. « Contraint » = Shafted est déduit par élimination.
+Fonds : `cartes/tacforcehub/<clé>.webp`, tous en 4096 × 4096. Noms français : ceux du réglage `cartes_matchs_libres` (14 cartes ; Canal d'Akh n'y est pas, retirée par Katana le 29/11/2026 car absente du salon personnalisé). « Contraint » = Shafted est déduit par élimination.
 
 | Clé | TacForce Hub | Nom français | Fond chez nous | Phases | Zones | Dont doublons | Zones chez nous |
 |---|---|---|---|---|---|---|---|
@@ -134,7 +136,7 @@ Une icône : `{ "id", "type", "x", "y", "libelle" }`, `x` et `y` de 0 à 1. **Pa
 
 ### À savoir avant les icônes
 
-Chez TacForce Hub, sur les 14 cartes dont nous avons le fond, **toutes les caisses de munitions et tous les ravitaillements de véhicules sont identiques dans toutes les phases**. En revanche les **objectifs, les bases et presque tous les véhicules changent selon la phase**, ainsi que les armes fixes de 8 cartes (Ascension, Threshold, Shafted, Cracked, Trench Lines, Trainwreck, Cyclone, Zenith Port). La règle « mêmes icônes pour toutes les phases » marche donc pour les objets fixes. Question posée à Katana en section 6.
+Chez TacForce Hub, sur les 14 cartes dont nous avons le fond, **toutes les caisses de munitions et tous les ravitaillements de véhicules sont identiques dans toutes les phases**. En revanche les **objectifs, les bases et presque tous les véhicules changent selon la phase**, ainsi que les armes fixes de 8 cartes (Ascension, Threshold, Shafted, Cracked, Trench Lines, Trainwreck, Cyclone, Zenith Port). La règle « mêmes icônes pour toutes les phases » marche donc pour les objets fixes. **Exception, Zenith Port** (vu en session 5) : même les caisses de munitions, les ravitaillements et les tyroliennes n'y sont montrés que dans certaines phases. Question posée à Katana en section 6, chiffres en section 12.
 
 ## 6. Questions pour Katana
 
@@ -142,10 +144,19 @@ Réponses du 22/12/2026 :
 
 1. **Zenith Port : oui**, ajouter leur fond de carte. Fait en session 4.
 2. **Version du jeu pour les icônes : `aurora`** (`mobile-aurora`, `pc-aurora`).
-3. **Icônes qui changent avec la phase** (objectifs, bases, véhicules, certaines armes fixes) : Katana répondra plus tard. Encore ouverte, à reposer avant la session icônes 1 (rappelé par Katana au lancement de la session 4 : « plus tard »).
+3. **Icônes qui changent avec la phase** (objectifs, bases, véhicules, certaines armes fixes) : Katana répondra plus tard. Expliquée avec un exemple et reposée à la fin de la session 5, avec les autres questions des icônes :
+
+| Question | Recommandation |
+|---|---|
+| A. Icônes qui changent selon la phase : choix 1, 2 ou 3 de la section 12 | **Choix 2** |
+| B. Icônes enregistrées dans la base ou dans des fichiers | **Base** |
+| C. Neuf types manquants : captures des icônes à fournir par Katana | Oui, avant Icônes 2 |
+| D. PC : partir d'une copie des icônes Mobile, puis corriger | Oui |
+| E. Ordre des cartes, avec Craqué en premier | Ordre de la section 12 |
 
 ## 7. Décisions et reprises
 
+- 22/12/2026 (session 5) : contrôle général sans écart, **zones terminées** ; aucune reprise nécessaire.
 - 22/12/2026 (session 4) : reprise de **Monument, Aftershock, Akh Canal, Coliseum, The Mog et Zenith Port**, données du jour, 0 écart. Fond et vignette de Zenith Port ajoutés.
 - 22/12/2026 (session 3) : reprise de **Trainwreck, Fault, Threshold, Shafted et Knife Edge**, données du jour, 0 écart.
 - 22/12/2026 (session 3) : vignettes légères pour la liste « Cartes et phases » (section 9).
@@ -223,3 +234,98 @@ Aucun point hors du fond. `--verifier` : 0 écart sur les 15 cartes. Les 23 phas
 - Ne pas comparer directement avec les secondes de la section 9 : l'outil de mesure n'était pas gardé, il a été réécrit. Comparer les deux colonnes de ce tableau.
 
 **Essais, session 4** : 165 tests sur 165, salle de briefing 55 étapes sur 55 (sélecteur de phase, dessin en direct et interface de la voix compris), les 21 autres essais d'écran sans échec. La voix réelle est imitée ici : à essayer entre deux téléphones.
+
+## 11. Contrôle général (session 5, 22/12/2026)
+
+| Contrôle | Résultat |
+|---|---|
+| `--verifier` sur les 15 cartes, données et fonds du jour | **0 écart** partout, aucune carte changée chez eux |
+| Vraie base (lecture seule) | 15 cartes, 56 phases, 308 zones ; **56 phases sur 56 identiques** au dépôt (type, nom et chaque point), aucune en trop, aucune manquante, aucun nom en double |
+| Site publié | les 15 fichiers de zones et les 30 fichiers d'icônes sont identiques au dépôt |
+| Planches PC et téléphone | les 56 phases regardées sur les deux : identiques à l'œil, aucune ne pose problème ; écart « avec » moins « sans » : 0,24 au plus, comme avant |
+| Noms, ordre des phases | identiques à leur page pour les 15 cartes |
+| Couleurs | relevées de nouveau dans un navigateur sur les 308 zones : celles de la section 3 |
+| Crédit et lien | présents dans le site publié et sur l'image enregistrée |
+| Image enregistrée | fichier ouvert et regardé pour Ascension, Cyclone et Zenith Port, PC et téléphone : 4096 × 4096, zones et crédit corrects |
+| Fichiers d'icônes | 30 sur 30 (`mobile-aurora`, `pc-aurora`), tous vides ; **aucune icône placée** |
+| Essais | @@ESSAIS@@ |
+
+- Comparaison avec la base : empreinte MD5 par phase, points arrondis à 5 décimales, calculée des deux côtés. Rien de personnel n'est lu.
+- Les 13 phases reprises en premier (Cyclone, Cracked, Trench Lines) gardent dans la base 358 anciens repères automatiques du 16/12/2026. `brcRetirerImport` les cache : rien ne s'affiche. Aucun objet posé avec l'outil « Objets » dans la base.
+- La voix est imitée dans les essais : seul un essai entre deux téléphones vérifie le vrai son.
+
+## 12. Plan des icônes (préparé en session 5, aucun code)
+
+Rappel : **Katana seul place les icônes.** Claude Code fait l'outil, n'en place aucune et ne recopie pas celles de TacForce Hub.
+
+### Les icônes qui changent selon la phase
+
+Relevé chez TacForce Hub (un emplacement = un type, une position et une orientation) : 884 emplacements sur les 15 cartes, dont 381 visibles dans toutes les phases et 503 dans certaines seulement.
+
+Exemple, **Cyclone** (5 phases, 73 emplacements) : les 14 caisses de munitions et les 4 ravitaillements ne bougent jamais. Les 2 pièces d'artillerie côtière ne sont là qu'en phase A, et chaque objectif seulement dans la sienne.
+
+| Choix | Ce que voit le joueur | Travail de Katana |
+|---|---|---|
+| 1. Tout, tout le temps | En phase A de Cyclone, il voit aussi les objectifs B1 à E2 et les bases des autres phases | Le plus simple : chaque icône posée une fois |
+| **2. Une seule liste par carte, avec phases à cocher (recommandé)** | Seulement ce qui existe dans la phase affichée | Chaque icône posée une fois ; réglage de départ « Toutes les phases », phases cochées seulement si besoin |
+| 3. Une liste séparée par phase | Comme le choix 2 | Les 14 caisses de Cyclone posées 5 fois, soit 70 poses au lieu de 14, et chaque correction à refaire 5 fois |
+
+Le choix 2 garde la décision de Katana : l'icône appartient à la carte. Le champ `phases`, facultatif, ne fait que filtrer. Il contient les **noms** des phases (« TFH · B1 / B2 »), qui ne changent jamais, et non leur ordre, modifiable dans le traceur. Sans phase affichée : toutes les icônes.
+
+### Où les enregistrer : la base (recommandé)
+
+| | Base Supabase (recommandé) | Fichiers du dépôt |
+|---|---|---|
+| Après « Enregistrer » | Visible tout de suite | Visible après publication par Claude Code |
+| Depuis le téléphone | Oui | Fichier à envoyer à chaque correction |
+| Sauvegarde | Avec la sauvegarde hebdomadaire | Dans l'historique GitHub |
+| À prévoir | Une migration (0089 si toujours libre) | Aucune |
+
+- Une table `briefing_icones` : une ligne par carte, plateforme et version, liste contrôlée par la base (types connus, positions de 0 à 1, 300 icônes au plus). Écriture par Katana seul ; lecture comme les phases d'une séance, visiteurs invités compris.
+- Une icône : `{ "id", "type", "x", "y", "r", "libelle", "phases" }`. `r` (angle) manque au format de la section 5 : à ajouter.
+- Une seule source : la salle lit la base, et les 30 fichiers vides sont retirés en même temps que leur lecture.
+- Deux appareils ouverts : refuser d'écraser une version plus récente. Table à accorder à `service_role` et à ajouter à `TABLES_SAUVEGARDE`.
+
+### L'éditeur
+
+Accès : Salle de briefing > Cartes et phases > une carte > « Icônes de la carte ».
+
+1. En haut : Plateforme, Version, phase affichée en repère, nombre d'icônes et état de l'enregistrement.
+2. Palette : toucher un type, puis toucher la carte.
+3. Toucher une icône posée : la déplacer, l'orienter, la nommer, cocher ses phases, la dupliquer ou la retirer.
+4. « Annuler », « Rétablir » et « Enregistrer ». Travail non enregistré gardé sur l'appareil en cas de coupure.
+
+- **Téléphone** : palette et réglages dans un panneau en bas, boutons de 44 pixels au moins, deux doigts pour zoomer et déplacer la carte, quatre flèches pour ajuster finement (le doigt cache l'icône).
+- **Ordinateur** : palette à gauche, réglages à droite, glisser à la souris, molette pour zoomer, flèches du clavier, Suppr, Ctrl+Z.
+
+### Types d'icônes
+
+- **Dix déjà prêts** (`BRC_OBJETS`, images découpées dans la capture de Katana) : objectif, base d'attaque, base de défense, véhicule d'assaut, bateau, ravitaillement des véhicules, caisse de munitions, artillerie côtière, canon antiaérien, mitrailleuse fixe. Plusieurs noms sont coupés (« Coastal A… », « Fixed Ma… ») : à écrire en entier.
+- Objectif : une seule image, « A ». Lettre et numéro (B1, C2…) à dessiner par le site à partir du nom.
+- **Neuf absents chez nous et présents chez TacForce Hub** : tyrolienne, ascenseur, Phalanx, véhicule léger amphibie, blindé amphibie, hélicoptère armé, hélicoptère de reconnaissance, chasseur de chars à roues, char léger GTQ-35. Images : captures du jeu par Katana. Ne pas prendre les images de TacForce Hub sans que Katana le demande.
+
+### L'outil « Objets » actuel
+
+Retiré en session Icônes 1, au moment où l'éditeur le remplace : deux outils pour la même chose se contrediraient. Rien à reprendre, puisqu'aucun objet n'y est posé (vérifié le 22/12/2026, à revérifier avant le retrait). Le traceur garde les zones et les repères des phases personnelles. `brcRetirerImport` reste.
+
+### Sessions
+
+| Session | Qui | Contenu |
+|---|---|---|
+| Icônes 1 | Claude Code | Table, éditeur sur téléphone et ordinateur avec les dix types, affichage dans la salle et sur l'image enregistrée, retrait d'« Objets », essais |
+| Essai | Katana | Craqué, Mobile : la carte en entier, puis ses remarques |
+| Icônes 2 | Claude Code | Remarques de l'essai, types manquants, « Copier Mobile vers PC », nouvelle version du jeu créée à partir de la précédente |
+| Poses | Katana | À son rythme, sans Claude Code : chaque carte est visible dès « Enregistrer » |
+| Icônes 3, 4 et 5 | Claude Code | Contrôle de cinq cartes à la fois : icônes en double, hors de la carte ou sans phase, lisibilité sur téléphone. Rien n'est déplacé sans Katana |
+
+Cela remplace l'idée d'une session par carte, plateforme et version, devenue inutile si l'enregistrement va dans la base.
+
+### Ordre des cartes
+
+Entre parenthèses : emplacements chez TacForce Hub, pour estimer le travail.
+
+1. **Rotation des matchs** : Craqué (35, carte d'essai), Ascension (93), Lignes de tranchées (58), Accident de train (86), Faille (68).
+2. **Matchs libres**, de la plus rapide à la plus longue : Seuil (30), Contraint (34), Réplique (39), Tranchant de couteau (43), Le Mog (44), Monument (54), Cyclone (73), Colisée (74), Port Zénith (99).
+3. **Canal d'Akh** (54), en dernier : absente du salon personnalisé.
+
+Pour chaque carte : Mobile d'abord, PC ensuite.
