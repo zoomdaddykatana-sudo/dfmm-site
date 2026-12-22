@@ -21,7 +21,7 @@ Huit sessions, dans cet ordre. Chacune va jusqu'au bout : code, essais, PR fusio
 
 | Session | Contenu | Travaux | Base | Chapitre 13 (validé) |
 |---|---|---|---|---|
-| 1 | Carte dès l'entrée, commandes au pouce, noms de phases lisibles, messages hors de la carte | 1, 2 | Non | — |
+| 1 | Carte dès l'entrée, commandes au pouce, noms de phases lisibles, messages hors de la carte · **faite le 22/12/2026** (PR 407) | 1, 2 | Non | — |
 | 2 | Couches, véhicules, crédits, voix, participants, pastille | 3, 4 | Non | — |
 | 3 | Dessins gardés par phase et par carte, réessai sans doublon | 6, 8 | Migration | — |
 | 4 | Plans préparés à l'avance | 7 | Migration | Texte 1 |
@@ -30,7 +30,7 @@ Huit sessions, dans cet ordre. Chacune va jusqu'au bout : code, essais, PR fusio
 | 7 | Modifier les icônes | 11 | Non | — |
 | 8 | Séances programmées, invitations par lot, contrôle général | 12, 13, 15 | Migration | Texte 3 |
 
-- Mesures de départ du travail 15 : au début de la session 1.
+- Mesures de départ du travail 15 : au début de la session 1. Faites, avec les mesures d'après : [historique](HISTORIQUE.md#briefing-refonte-1).
 - Session 1 : le changement de carte efface encore les dessins, donc avertir. La session 3 retire cet avertissement.
 - Un bouton dont la fonction n'existe pas encore (« Lever la main », « Plans », « Programmer ») n'est pas affiché.
 

@@ -1,0 +1,228 @@
+// Essai de la salle de briefing refaite (docs/REFONTE-BRIEFING.md, session 1) : place de la carte et des commandes sur sept
+// tailles d'écran, un seul panneau, messages hors de la carte, coupure du réseau, accès retiré, changement de carte annulé,
+// Échap et Retour d'Android, centre gardé à la rotation, geste interrompu, visiteur extérieur.
+// Fausse base en mémoire (faux-supabase.js + briefing-faux.js) : faux membres, aucune donnée réelle.
+// Lancer : node tests/e2e/briefing-salle.e2e.js [dossier des captures]   (Playwright et Chromium requis)
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
+const SITE = path.join(__dirname, '..', '..'), CAPTURES = path.resolve(process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), 'dfmm-salle-')));
+fs.mkdirSync(CAPTURES, { recursive: true });
+const PORT = Number(process.env.DFMM_SALLE_PORT || 8785), URL0 = 'http://localhost:' + PORT + '/';
+const base = { saisons: [{ id: 1, nom: 'Aurora', debut: '2026-11-10', fin: '2027-01-21', active: true, statut: 'en_cours' }], cagnotte_compteur: [{ id: 1, dernier: 0 }] };
+for (const t of ['parametres', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'publications', 'matchs', 'matchs_exceptions', 'match_lignes', 'captures', 'registre', 'journal', 'demandes', 'notifications', 'volsever_appels', 'parametres_historique', 'membres_prives', 'jours_match', 'salles', 'participations', 'evenements', 'contributions', 'creneaux', 'disponibilites']) base[t] = [];
+base.membres = [1, 2, 3, 4, 5, 6].map(i => ({ id: i, matricule: 99450 + i, nom_gamer: 'Faux ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' }));
+base.briefing_cartes = [{ id: 400, nom: 'TFH - Essai', fichier: 'essai.jpg', largeur: 600, hauteur: 450 }, { id: 401, nom: 'Autre carte', fichier: 'autre.jpg', largeur: 600, hauteur: 450 }];
+base.briefing_calques = [['TFH · A', 1], ['TFH · D1 / D2', 2], ['Phase A', 3]].map(([nom, ordre], i) => ({ id: 410 + i, carte_id: 400, nom, ordre, donnees: { z: [], m: [] } }));
+base.briefing_seances = [{ id: 1, titre: 'Briefing Alpha', carte_id: 400, calque_id: 410, statut: 'ouverte', dessin_invites: true, ouvert_le: '2026-12-14T15:00:00Z' }];
+base.briefing_invites = [{ seance_id: 1, membre_id: 2, role: 'parle' }, { seance_id: 1, membre_id: 3, role: 'ecoute' }];
+base.briefing_flux = [{ id: 450, seance_id: 1, membre_id: 6, type: 'trait', donnees: { o: 'stylo', c: '#E53935', e: 6, p: [[0.3, 0.3], [0.7, 0.3]] } }];
+const TYPES = { '.js': 'text/javascript', '.html': 'text/html; charset=utf-8' };
+const srv = http.createServer((q, r) => {
+  let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html';
+  if (u === '/base.js') { r.writeHead(200, { 'Content-Type': TYPES['.js'] }); r.end('window.FAUSSE_BASE = ' + JSON.stringify(base) + ';'); return; }
+  fs.readFile(/^\/(faux-supabase|discussions-faux|briefing-faux)\.js$/.test(u) ? path.join(__dirname, u) : path.join(SITE, u), (e, d) => {
+    if (e) { r.writeHead(404); r.end(); return; }
+    if (u === '/index.html') d = d.toString().replace(/<script src="js\/vendor\/supabase-[^>]*><\/script>/, ['base', 'faux-supabase', 'discussions-faux', 'briefing-faux'].map(f => '<script src="' + f + '.js"></script>').join(''));
+    r.writeHead(200, { 'Content-Type': TYPES[path.extname(u)] || 'application/octet-stream' }); r.end(d);
+  });
+});
+const TELEPHONE = { viewport: { width: 380, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, ORDINATEUR = { viewport: { width: 1280, height: 800 } };
+
+srv.listen(PORT, async () => {
+  const b = await chromium.launch(), erreurs = []; let echecs = 0;
+  const vrai = (ok, msg) => { if (!ok) throw Error(msg); };
+  const ouvrir = async (opts, moi, extra) => {
+    const c = await b.newContext({ ...opts, serviceWorkers: 'block' });
+    await c.addInitScript(([moi, extra]) => { if (moi !== 6) { localStorage.setItem('faux-membre', '1'); window.FAUX_MOI = moi; } Object.assign(window, extra); }, [moi, extra || {}]);
+    const p = await c.newPage(); p.setDefaultTimeout(5000);
+    p.on('pageerror', e => erreurs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load/.test(m.text())) erreurs.push(m.text()); });
+    await p.clock.setFixedTime(new Date('2026-12-14T15:00:00Z'));
+    await p.goto(URL0 + '#briefing'); await p.waitForSelector('#br-zone a[href="#briefing-1"]');
+    await p.click('#br-zone a[href="#briefing-1"]'); await p.waitForSelector('#br-bas .br-b'); await p.waitForTimeout(400);
+    return { c, p };
+  };
+  // Une fenêtre par essai, trois à la fois : aucun essai ne dépend d'un autre.
+  const essais = [];
+  const essai = (nom, opts, moi, fn, extra) => essais.push(async () => {
+    let c;
+    try { const o = await ouvrir(opts, moi, extra); c = o.c; await fn(o.p); console.log('OK  ' + nom); }
+    catch (e) { echecs++; console.log('ÉCHEC ' + nom + ' : ' + e.message.split('\n').slice(0, 3).join(' ')); }
+    await c?.close();
+  });
+  const boite = (p, s) => p.locator(s).first().boundingBox();
+  const msg = p => p.textContent('#br-msg');
+  const cap = (p, nom) => p.screenshot({ path: path.join(CAPTURES, nom + '.png') });
+  const taille = async (p, width, height) => { await p.setViewportSize({ width, height }); await p.waitForTimeout(350); };
+  const volet = (p, v) => p.locator('.br-direct [data-act="br-volet"][data-v="' + v + '"]:visible').first().click();
+  const flux = (p, type) => p.evaluate(t => window.FAUSSE_BASE.briefing_flux.filter(f => f.type === t).length, type);
+  const peint = p => p.evaluate(() => { const v = document.querySelector('#br-cv'), d = v.getContext('2d').getImageData(0, 0, v.width, v.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] < 90 && d[i + 2] < 90) n++; return n; });
+  const defauts = p => p.evaluate(() => {
+    const L = document.documentElement.scrollWidth > innerWidth ? ['débordement'] : [], corps = document.querySelector('#br-volet-c');
+    for (const e of document.querySelectorAll('.br-direct :is(.br-b, .br-c, select)')) {
+      const r = e.getBoundingClientRect(); if (!r.width) continue;
+      const dedans = corps.contains(e);
+      if (r.height < 44 || (r.width < 44 && !e.matches('.br-c'))) L.push('petit : ' + e.textContent + Math.round(r.width) + 'x' + Math.round(r.height));
+      if (r.left < 0 || r.right > innerWidth + 1 || (!dedans && (r.top < 0 || r.bottom > innerHeight + 1))) L.push('dehors : ' + e.textContent);
+      if (!(e.getAttribute('aria-label') || e.textContent.trim())) L.push('sans nom : ' + e.outerHTML.slice(0, 80));
+    }
+    return L;
+  });
+  const role = { 6: 'hôte', 2: 'parle', 3: 'spectateur' };
+
+  // Haut et hauteur de la carte, dès l'entrée, sans défilement.
+  for (const [moi, attendu] of [[6, { '380x800': [56, 630], '320x568': [56, 395], '800x380': [48, 275], '568x320': [48, 215], '1280x800': [56, 687], '800x1280': [56, 1110] }],
+    [2, { '380x800': [56, 630], '320x568': [56, 395], '1280x800': [56, 687] }], [3, { '380x800': [56, 680], '320x568': [56, 450], '800x380': [48, 275], '1280x800': [56, 687] }]])
+    essai('Carte dès l’entrée, commandes atteignables, chaque panneau : ' + role[moi], TELEPHONE, moi, async p => {
+      for (const [t, [haut, h]] of Object.entries(attendu)) {
+        const [w, H] = t.split('x').map(Number); await taille(p, w, H);
+        const r = await boite(p, '#br-cv'); vrai(r.y === haut && r.height >= h, t + ' : ' + JSON.stringify(r));
+        vrai(!(await defauts(p)).length, t + ' : ' + (await defauts(p)).join(' ; '));
+        await cap(p, role[moi] + '-' + t);
+        for (const v of moi === 6 ? ['phase', 'outils', 'plus'] : moi === 2 ? ['outils', 'gens', 'plus'] : ['plus']) {
+          if (!await p.locator('.br-direct [data-v="' + v + '"]:visible').count()) continue;
+          await volet(p, v); await p.waitForTimeout(150);
+          const f = await boite(p, '#br-volet'), s = await boite(p, '#br-scene');
+          vrai(!(await defauts(p)).length, t + ' ' + v + ' : ' + (await defauts(p)).join(' ; '));
+          if (H > w && w < 1024) vrai(f.height <= H * 0.42 + 1 && f.y >= s.y + s.height - 1, 'feuille sur la carte ' + t); else vrai(f.x >= s.x + s.width - 1, 'colonne sur la carte ' + t);
+          vrai(await p.locator('#br-volet:visible').count() === 1 && await p.evaluate(() => document.activeElement.id) === 'br-volet-t', 'focus du panneau ' + v);
+          await cap(p, role[moi] + '-' + t + '-' + v);
+          await p.click('[data-act="br-volet-fermer"]'); await p.waitForTimeout(100);
+          vrai(await p.evaluate(() => document.activeElement.dataset.act) === 'br-volet', 'focus non rendu ' + v);
+        }
+        await p.click('#br-plein'); await p.waitForTimeout(300);
+        const e = await boite(p, '#br-scene'); vrai(e.x === 0 && e.y === 0 && e.height === H, 'plein écran ' + t);
+        vrai(!(await defauts(p)).length, 'plein écran ' + t + ' : ' + (await defauts(p)).join(' ; '));
+        await cap(p, role[moi] + '-' + t + '-plein');
+        await p.click('.br-sortie'); await p.waitForTimeout(200);
+      }
+    });
+  essai('Phase en deux touches, noms lisibles, un trait annulé du pouce', TELEPHONE, 6, async p => {
+    await volet(p, 'phase');
+    const noms = await p.locator('[data-act="br-phase"]').evaluateAll(l => l.map(e => [...e.children].map(x => x.textContent).join('|')));
+    vrai(noms.join() === 'Sans phase,Phase A,Phase D1 / D2,Phase A', noms.join());
+    await p.click('[data-act="br-phase"]:has-text("D1 / D2")'); await p.waitForTimeout(500);
+    vrai(await p.textContent('#br-lieu') === 'Essai / Phase D1 / D2', await p.textContent('#br-lieu'));
+    vrai(await p.locator('#br-volet').isHidden(), 'feuille restée ouverte');
+    vrai(await p.evaluate(() => window.FAUSSE_BASE.briefing_seances[0].calque_id) === 411, 'phase non envoyée');
+    await p.click('#br-bas [data-o="stylo"]');
+    const r = await boite(p, '#br-cv');
+    await p.mouse.move(r.x + 80, r.y + 420); await p.mouse.down(); await p.mouse.move(r.x + 200, r.y + 440, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(300);
+    vrai(await flux(p, 'trait') === 2, 'trait non envoyé');
+    await p.click('#br-cote [data-act="br-annuler"]'); await p.waitForTimeout(300);
+    vrai(await flux(p, 'efface') === 1, 'trait non annulé');
+    // Sur une carte fournie, une phase tracée par l'administration se distingue de la phase du même nom.
+    await p.evaluate(() => { window.FAUSSE_BASE.briefing_cartes.find(c => c.id === 400).nom = 'TFH - Cyclone'; window.FAUX_STATUT('SUBSCRIBED'); }); await p.waitForTimeout(400);
+    await volet(p, 'phase');
+    vrai((await p.innerText('#br-volet-c')).split('Tracée par DFMM').length === 2, await p.innerText('#br-volet-c'));
+  });
+  essai('Changer de carte : prévenu, annulé sans rien changer, puis confirmé', ORDINATEUR, 6, async p => {
+    await p.selectOption('#br-carte-s', '401');
+    vrai((await p.textContent('#modal-b')).includes('de la carte Essai'), 'avertissement');
+    await p.click('#modal-f button:has-text("Annuler")'); await p.waitForTimeout(200);
+    vrai(await p.inputValue('#br-carte-s') === '400' && await flux(p, 'carte') === 0 && await peint(p) > 100, 'annulation');
+    await p.selectOption('#br-carte-s', '401'); await p.click('#modal-f button:has-text("Afficher")'); await p.waitForTimeout(500);
+    vrai(await p.textContent('#br-lieu') === 'Autre carte', 'carte non changée');
+  });
+  essai('Coupure du réseau : carte et dessins gardés, puis reprise', TELEPHONE, 3, async p => {
+    const avant = await peint(p); vrai(avant > 100, 'dessin absent');
+    await p.evaluate(() => { localStorage.setItem('faux-hors-ligne', '1'); window.FAUX_STATUT('CHANNEL_ERROR'); });
+    vrai((await msg(p)).includes('Direct interrompu'), await msg(p));
+    await p.evaluate(() => { window.FAUX_TOUR(); });
+    await p.waitForSelector('#br-msg :text("Connexion perdue")');
+    vrai(await peint(p) === avant && await p.textContent('#br-lieu') === 'Essai / Phase A', 'carte vidée');
+    vrai(await p.locator('#br-msg [data-act="br-reessayer"]').isVisible(), 'pas de reprise');
+    await cap(p, 'coupure');
+    await p.evaluate(() => { localStorage.removeItem('faux-hors-ligne'); window.FAUX_STATUT('SUBSCRIBED'); });
+    await p.waitForFunction(() => !document.querySelector('#br-msg').textContent);
+    vrai(await peint(p) === avant, 'dessins perdus');
+  });
+  essai('Hors ligne à l’entrée, puis « Réessayer »', TELEPHONE, 3, async p => {
+    await p.click('.br-haut a'); await p.waitForSelector('#br-zone a[href="#briefing-1"]');
+    await p.evaluate(() => localStorage.setItem('faux-hors-ligne', '1'));
+    await p.click('#br-zone a[href="#briefing-1"]');
+    await p.waitForSelector('#br-msg :text("Internet est nécessaire pour le briefing.")');
+    await cap(p, 'hors-ligne-entree');
+    await p.evaluate(() => { localStorage.removeItem('faux-hors-ligne'); });
+    await p.click('[data-act="br-reessayer"]'); await p.waitForFunction(() => document.querySelector('#br-lieu').textContent === 'Essai / Phase A');
+    vrai(await msg(p) === '', await msg(p));
+  });
+  essai('Accès retiré : tout s’efface, retour aux séances', TELEPHONE, 3, async p => {
+    await p.evaluate(async () => { window.FAUSSE_BASE.briefing_invites = []; await window.FAUX_TOUR(); }); await p.waitForTimeout(300);
+    vrai((await msg(p)).includes('Séance terminée ou accès retiré.') && await peint(p) === 0 && !await p.locator('#br-bas .br-b').count(), 'reste à l’écran');
+    await cap(p, 'acces-retire');
+    await p.click('#br-msg a'); await p.waitForTimeout(400);
+    vrai(await p.evaluate(() => location.hash) === '#briefing' && !await p.locator('.br-direct').count(), 'liste non rouverte');
+  });
+  essai('Dessin retiré pendant un itinéraire : retour à « Déplacer »', TELEPHONE, 2, async p => {
+    await volet(p, 'outils'); await p.click('#br-volet [data-o="route"]');
+    const r = await boite(p, '#br-cv'); await p.touchscreen.tap(r.x + 100, r.y + 300); await p.waitForTimeout(400); await p.touchscreen.tap(r.x + 200, r.y + 350); await p.waitForTimeout(200);
+    vrai((await p.textContent('#br-actif')).includes('2 points placés') && await p.locator('[data-act="br-route-fin"]').isVisible(), await p.textContent('#br-actif'));
+    await cap(p, 'itineraire');
+    await p.evaluate(() => { window.FAUSSE_BASE.briefing_seances[0].dessin_invites = false; window.FAUX_DIRECT({ type: 'dessin', membre_id: 6, donnees: { invites: false } }); }); await p.waitForTimeout(300);
+    vrai((await msg(p)).includes('Tu peux regarder et parler.') && await p.textContent('#br-actif') === '' && !await p.locator('[data-act="br-outil"]').count(), 'outils encore là');
+    vrai(await flux(p, 'trait') === 1, 'itinéraire envoyé');
+  });
+  essai('Retour d’Android : panneau, plein écran, puis liste', TELEPHONE, 6, async p => {
+    await p.click('#br-plein'); await volet(p, 'outils'); await p.waitForTimeout(200);
+    await p.goBack(); await p.waitForTimeout(300);
+    vrai(await p.locator('#br-volet').isHidden() && await p.locator('.br-sortie').isVisible(), 'premier retour');
+    await p.goBack(); await p.waitForTimeout(300);
+    vrai(await p.locator('#br-plein').isVisible() && await p.evaluate(() => location.hash) === '#briefing-1', 'deuxième retour');
+    // Un panneau fermé à la main ne laisse pas de retour à vide.
+    await volet(p, 'outils'); await p.click('[data-act="br-volet-fermer"]'); await p.waitForTimeout(300);
+    await p.goBack(); await p.waitForTimeout(500);
+    vrai(await p.evaluate(() => location.hash) === '#briefing' && !await p.locator('.br-direct').count(), 'troisième retour');
+  });
+  essai('Clavier : Ctrl+Z, Ctrl+Maj+Z, Échap une étape à la fois', ORDINATEUR, 6, async p => {
+    await p.click('#br-bas [data-o="stylo"]'); const r = await boite(p, '#br-cv');
+    await p.mouse.move(r.x + 300, r.y + 300); await p.mouse.down(); await p.mouse.move(r.x + 400, r.y + 320, { steps: 3 }); await p.mouse.up(); await p.waitForTimeout(300);
+    await p.keyboard.press('Control+z'); await p.waitForTimeout(300); vrai(await flux(p, 'efface') === 1, 'Ctrl+Z');
+    await p.keyboard.press('Control+Shift+Z'); await p.waitForTimeout(300); vrai(await flux(p, 'trait') === 3, 'Ctrl+Maj+Z');
+    // Masquer puis réafficher la colonne, la carte s'élargit.
+    await p.click('[data-act="br-volet-fermer"]'); await p.waitForTimeout(300);
+    vrai((await boite(p, '#br-cv')).width === 1280, 'colonne non repliée');
+    await p.click('#br-montrer'); await p.waitForTimeout(300); vrai((await boite(p, '#br-cv')).width === 968, 'colonne non rouverte');
+    await p.click('#br-plein'); await volet(p, 'outils');
+    await p.keyboard.press('Escape'); vrai(await p.locator('#br-volet').isHidden() && await p.locator('.br-sortie').isVisible(), 'premier Échap');
+    await p.keyboard.press('Escape'); vrai(await p.locator('#br-plein').isVisible(), 'deuxième Échap');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(300); vrai(await p.evaluate(() => location.hash) === '#briefing', 'troisième Échap');
+  });
+  essai('Tourner deux fois garde le point visé ; geste interrompu sans trait', TELEPHONE, 6, async p => {
+    await volet(p, 'plus'); for (let i = 0; i < 3; i++) await p.click('[data-act="br-zoom"][data-k="1.4"]'); await p.click('[data-act="br-volet-fermer"]'); await p.waitForTimeout(300);
+    let r = await boite(p, '#br-cv');
+    await p.mouse.move(r.x + 190, r.y + 300); await p.mouse.down(); await p.mouse.move(r.x + 110, r.y + 260, { steps: 4 }); await p.mouse.up();
+    await p.click('#br-bas [data-o="stylo"]');
+    const viser = async () => { const r = await boite(p, '#br-cv'), x = r.x + r.width / 2, y = r.y + r.height / 2; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 3, y); await p.mouse.up(); await p.waitForTimeout(250);
+      return p.evaluate(() => window.FAUSSE_BASE.briefing_flux.filter(f => f.type === 'trait').at(-1).donnees.p[0]); };
+    const a = await viser(); await taille(p, 800, 380); const c = await viser(); await taille(p, 380, 800); const d = await viser();
+    for (const q of [c, d]) vrai(Math.hypot(q[0] - a[0], q[1] - a[1]) < 0.01, JSON.stringify([a, c, d]));
+    const n = await flux(p, 'trait'); r = await boite(p, '#br-cv');
+    await p.mouse.move(r.x + 100, r.y + 300); await p.mouse.down(); await p.mouse.move(r.x + 160, r.y + 300);
+    await p.evaluate(() => document.querySelector('#br-cv').dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1, pointerType: 'mouse', bubbles: true }))); await p.mouse.up(); await p.waitForTimeout(250);
+    vrai(await flux(p, 'trait') === n, 'geste interrompu envoyé');
+  });
+  essai('Hôte sans carte : « Choisir une carte » mène à la liste', TELEPHONE, 6, async p => {
+    await p.click('.br-haut a'); await p.waitForSelector('#br-zone a[href="#briefing-1"]');
+    await p.evaluate(() => { window.FAUSSE_BASE.briefing_seances[0].carte_id = null; }); await p.click('#br-zone a[href="#briefing-1"]'); await p.click('#br-vide .br-b');
+    vrai(await p.evaluate(() => document.activeElement.id) === 'br-carte-s', 'liste sans focus');
+    await p.selectOption('#br-carte-s', '400'); await p.waitForTimeout(400);
+    vrai(await p.textContent('#br-lieu') !== '' && !await p.locator('#br-vide .br-b').count(), 'carte absente');
+  });
+  essai('« Fermer la séance » depuis la salle ramène à la liste', TELEPHONE, 6, async p => {
+    await volet(p, 'plus'); await p.click('[data-act="br-fermer"]'); await cap(p, 'fermer-confirmation'); await p.click('#modal-f button:has-text("Fermer la séance")'); await p.waitForTimeout(600);
+    vrai(await p.evaluate(() => location.hash) === '#briefing' && (await p.textContent('#br-zone')).includes('Rouvrir'), 'liste');
+  });
+  essai('Visiteur extérieur : en anglais, écoute seule', TELEPHONE, 3, async p => {
+    const t = await p.innerText('.br-direct');
+    for (const m of ['Listen', 'More']) vrai(t.includes(m), m + ' absent : ' + t);
+    await volet(p, 'plus'); const v = await p.innerText('#br-volet');
+    for (const m of ['Zoom in', 'Help', 'Sign out', 'Close']) vrai(v.includes(m), m + ' absent : ' + v);
+    vrai(!/Conduire|Tout effacer/.test(v), 'commandes de l’hôte'); await cap(p, 'visiteur-plus');
+  }, { FAUX_VISITEUR_BR: true });
+
+  await Promise.all([1, 2, 3].map(async () => { while (essais.length) await essais.shift()(); }));
+  await b.close(); srv.close();
+  if (erreurs.length) { echecs++; console.log('ERREURS DE LA PAGE :\n' + erreurs.join('\n')); }
+  console.log((echecs ? 'ÉCHEC : ' + echecs : 'RÉUSSI') + '. Captures : ' + CAPTURES);
+  process.exit(echecs ? 1 : 0);
+});
