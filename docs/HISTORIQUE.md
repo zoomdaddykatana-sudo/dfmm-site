@@ -830,3 +830,14 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 - Rotation : `prive.pseudos_auto.tour` numérote les rotations, `prive.pseudos_manuels` garde celle où le compte est sauté, `pseudos_auto_ordre()` donne l'ordre des prochaines relectures. Le joueur suivant prend la place : toujours 10 comptes par jour.
 - Compte déjà passé dans la rotation en cours : prochain passage sauté seulement s'il est prévu d'ici demain, sinon relu normalement. volsever muet : rien ne change. La vérification avant la publication d'un classement ne compte pas dans la rotation.
 - Tests : SQL 0091 18/18, 0063 19/19, 0034 53/53, node 165/165, écran `lot3a`.
+
+<a id="deux-dons-20261222"></a>
+## 22/12/2026 — Mon compte par activité et deux dons séparés (PR 374 et 376)
+
+Demande de Katana : Mon compte prenait trop de place et tournait autour de la LEAGUE UV ; séparer l'argent des lots et l'argent pour la communauté, dont Katana décide seul de l'utilisation. Choix de Katana parmi les options proposées :
+- **Mon compte** : rubriques par activité (Mon profil, Communauté, LEAGUE UV, Soutenir), matchs libres gardés sur une ligne qui ouvre leur page. « CAPTURE À ENVOYER » s'affiche sur la ligne quand une capture est attendue. Décisions et convocations restent en tête quand il y en a.
+- **Don à la communauté** : texte général (« l'administration décide librement de son utilisation »), noms publics sans montants, total visible dans Administration > Cagnotte seulement.
+- **Reste de la cagnotte LEAGUE UV** : promesse gardée pour Aurora (activités ou compétitions) ; à partir de la saison suivante, ajouté à la cagnotte de la saison d'après (report à coder, voir `A-FAIRE.md`).
+- Textes des chapitres 13 et 14 validés mot pour mot par Katana.
+
+Migration 0092 : colonne `contributions.pour` (`ligue` par défaut, `communaute`), contrainte « communauté = toujours hors lots », fonctions `declarer_don`, `confirmer_don`, `ajouter_don` et `cagnotte_publique`. Les dons déjà reçus restent à la LEAGUE UV. Le don à la communauté reste possible après la clôture et entre deux saisons.

@@ -586,7 +586,7 @@ function entreesRecherche() {
   aj('Joueurs de l’équipe nationale', 'Équipe nationale', 'chercher joueur joueurs pseudo equipe fiches', { hash: '#equipe-joueurs' });
   aj('Rejoindre l’équipe nationale', 'Équipe nationale', 'rejoindre criteres entrer equipe', { hash: '#equipe-rejoindre' });
   aj('Rencontres jouées', 'Équipe nationale', 'rencontres jouees resultats victoire scrim manches affiches archives equipe', { hash: '#equipe' });
-  if (!$('#nav-cagnotte').hidden) aj('Cagnotte', 'Site', 'don dons mvola lots pass deluxe argent', { hash: '#cagnotte' });
+  if (!$('#nav-cagnotte').hidden) aj('Cagnotte', 'Site', 'don dons mvola lots pass deluxe argent soutenir communaute', { hash: '#cagnotte' });
   aj('Règlement', 'Site', 'regles regle chapitres', { hash: '#reglement' });
   aj('Processus', 'Site', 'comment ca marche etapes qui fait quoi', { hash: '#processus' });
   if (!DANS_APK && PARAM.apk_annonce === true) aj('Application Android', 'Site', 'application appli apk android telecharger installer telephone compatibilite hors ligne', { hash: '#appli' });
@@ -1703,7 +1703,7 @@ function htmlMonDossier(m) {
     + (ADMIN ? '' : ligneRub('href="#compte-messages"', 'bulle', 'Messages à l’administration', '', '<span id="cm-msg-n"></span>'))
     + (DOS.dem.length ? ligneRub('href="#compte-demandes"', 'liste', 'Mes demandes', encours ? encours + ' en cours' : 'Aucune en cours') : '');
   const ligue = membre ? ligneRub('href="#classements"', 'coupe', 'Ma saison', maSaison(m)) + ligneRub('href="#compte-matchs-libres"', 'epees', 'Matchs libres', 'Déclarer, envoyer une capture', '<span id="cm-ml-n"></span>') : '';
-  const don = cagOuverte() ? ligneRub('href="#cagnotte"', 'coeur', 'Faire un don', 'Par MVola') : '';
+  const don = cagOuverte() ? ligneRub('href="#cagnotte"', 'coeur', 'Faire un don', 'Communauté ou LEAGUE UV, par MVola') : '';
   h += '<div class="cm-rubs">' + rubriqueCm('Mon profil', profil) + rubriqueCm('Communauté', commu, 'v') + rubriqueCm('LEAGUE UV', ligue, 'r') + rubriqueCm('Soutenir', don) + '</div>' + BLOC_MAJ_APPLI() + BOUTON_SORTIE;
   return h;
 }
@@ -5086,6 +5086,13 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'lo2-
 
 /* ----- Cagnotte / Don (migration 0028, note de conception du 29/11/2026) ----- */
 // Public : seulement les dons confirmés (code, nom affiché ou « Anonyme », montant) ; jamais de référence ni de numéro.
+// Deux dons séparés depuis le 22/12/2026 (migration 0092) : « ligue » (lots des gagnants) et « communaute » (soutien, utilisation
+// libre par l'administration ; en public, le nom choisi mais jamais le montant). Textes validés par Katana.
+const DONS_POUR = {
+  communaute: { nom: 'Communauté', titre: 'Soutenir la communauté', texte: 'Ce don soutient l’organisation et l’administration de DFMM Community. L’administration décide librement de son utilisation. Il ne finance pas les lots de la LEAGUE UV. Aucun remboursement.' },
+  ligue: { nom: 'LEAGUE UV', titre: 'Donner à la LEAGUE UV', texte: 'Ce don finance les lots des gagnants de la LEAGUE UV.' }
+};
+const donsCommu = () => !!CAG && Array.isArray(CAG.soutiens);   // base pas encore à jour : cagnotte LEAGUE UV seulement
 let CAG = null, CAG_ERR = '', CAG_PAGES = 1, CAG_DON = null;
 const fAr = n => fN(n) + ' Ar';
 // Ouverte seulement avec le numéro MVola de DFMM ET le titulaire du compte (migration 0029), pour éviter une erreur de destinataire.
@@ -5113,21 +5120,25 @@ function majBoutonDon() {
   const b = $('#btn-don'), n = $('#nav-cagnotte'); if (!b || !n) return;
   const ouv = cagOuverte();
   b.hidden = !ouv; n.hidden = !ouv;
-  const ferme = ouv && etatCag() === 'fermee';
-  b.textContent = ferme ? 'Cagnotte fermée' : 'Faire un don';
-  b.classList.toggle('ferme', ferme);
+  b.textContent = 'Faire un don';   // un don à la communauté est possible toute l'année
 }
 function rendreCagnotte() {
   const z = $('#cg-zone'); if (!z) return;
   if (!PRET) { z.innerHTML = '<p class="mute attente" role="status"><span>Chargement…</span></p>'; return; }
   if (!cagOuverte()) { z.innerHTML = note('La cagnotte ouvrira bientôt. Elle financera les lots de la saison.'); return; }
   if (!CAG) { z.innerHTML = CAG_ERR ? note('Cagnotte indisponible pour le moment. Réessayez plus tard.', 'r') : '<p class="mute attente" role="status"><span>Chargement…</span></p>'; if (!CAG_ERR) chargerCagnotte().then(() => { if (UI.vue === 'cagnotte' && CAG) rendreCagnotte(); }); return; }
-  if (!CAG.saison) { z.innerHTML = note('Aucune saison en cours : la cagnotte est fermée.'); return; }
+  const delai = Number(PARAM.cagnotte_delai_verification_h) || 48;
+  const ico = d => '<span>' + icoSvg(d, 18) + '</span>';
+  const choix = '<div class="cg-choix">' + Object.keys(DONS_POUR).filter(k => k === 'ligue' ? CAG.saison : donsCommu()).map(k => '<section class="cg-don cg-don-' + k + '"><h2>' + DONS_POUR[k].nom + '</h2><p>' + DONS_POUR[k].texte + '</p><button class="btn btn-xl" type="button" data-act="don-ouvrir" data-pour="' + k + '">' + DONS_POUR[k].titre + '</button></section>').join('') + '</div>'
+    + '<p class="cg-deja"><span class="mute">Déjà payé ?</span><button type="button" class="lien" data-act="don-declarer">Déclarer mon don</button></p>';
+  const soutiens = CAG.soutiens || [];
+  const merci = donsCommu() ? '<h2 class="cg-h2">Ils soutiennent la communauté</h2>' + (soutiens.length ? '<div class="cg-carte cg-liste"><table class="cg-tab" id="cg-soutiens"><tbody>' + soutiens.map(x => '<tr><td class="cg-code-l">' + esc(x.code) + '</td><td>' + (x.nom ? esc(x.nom) : '<i class="dim">Anonyme</i>') + '</td></tr>').join('') + '</tbody></table></div><p class="small mute">Merci à eux. Les montants ne sont pas publiés.</p>' : '<p class="mute">Aucun don vérifié pour le moment. Sois le premier !</p>') : '';
+  if (!CAG.saison) { z.innerHTML = note('Aucune saison en cours : la cagnotte de la LEAGUE UV est fermée.') + choix + merci; return; }
   const v = Number(PARAM.cagnotte_valeur_lot), c = L.cagnotte(CAG.total, v), et = etatCag(), fin = et === 'fermee';
   const horsLots = Number(CAG.hors_lots) || 0, nonAttr = Number(CAG.non_attribues) || 0;
   const reste = fin ? c.reste + horsLots + nonAttr * v : c.reste;
   const nbD = c.items.filter(x => x.debloque).length, cocheSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-  const tab = '<div class="cg-carte carte-coins"><p class="surtitre">SAISON ' + esc(String(CAG.saison.nom).toUpperCase()) + '</p><table class="cg-tab"><tbody>'
+  const tab = '<div class="cg-carte carte-coins"><p class="surtitre">CAGNOTTE LEAGUE UV · ' + esc(String(CAG.saison.nom).toUpperCase()) + '</p><table class="cg-tab"><tbody>'
     + '<tr class="cg-tot"><td>Total réuni</td><td>' + fAr(c.total) + '</td></tr>'
     + '<tr class="cg-reste"><td>' + (fin ? 'Rendu à la communauté' : 'Reste') + '</td><td>' + fAr(reste) + '</td></tr>'
     + (!fin && horsLots ? '<tr><td class="small">Dons faits après la clôture (rendus à la communauté)</td><td class="small">' + fAr(horsLots) + '</td></tr>' : '')
@@ -5135,39 +5146,44 @@ function rendreCagnotte() {
     + c.items.map(x => '<tr class="cg-lot' + (x.debloque ? ' ok' : '') + '"><td>' + esc(x.label) + '</td><td>' + (x.debloque ? '<span class="cg-ok">' + cocheSvg + 'Débloqué</span>' : 'Il manque ' + fAr(x.manque)) + '</td></tr>').join('')
     + '</tbody></table><p class="small mute cg-pied">1 lot = 1 Pass Deluxe (' + fAr(v) + '). Le titre est attribué à chaque lauréat ; le Pass seulement si le lot est débloqué.</p></div>';
   const liste = CAG.contributeurs || [], parPage = Number(PARAM.cagnotte_contributeurs_page) || 10, vus = liste.slice(0, parPage * CAG_PAGES);
-  const contrib = '<h2 class="cg-h2">Contributeurs</h2>'
+  const contrib = '<h2 class="cg-h2">Contributeurs LEAGUE UV</h2>'
     + (liste.length ? '<div class="cg-carte cg-liste"><table class="cg-tab" id="cg-contrib"><tbody>' + vus.map(x => '<tr><td class="cg-code-l">' + esc(x.code) + '</td><td>' + (x.nom ? esc(x.nom) : '<i class="dim">Anonyme</i>') + (x.hors_lots ? ' <span class="dim small">(communauté)</span>' : '') + '</td><td><b>' + fAr(x.montant) + '</b></td></tr>').join('') + '</tbody></table>'
       + (liste.length > vus.length ? '<button class="cg-plus" type="button" data-act="cg-plus">Voir plus</button>' : '') + '</div><p class="small mute">Le plus récent en haut. Seuls les dons vérifiés apparaissent.</p>'
       : '<p class="mute">Aucun don vérifié pour le moment. Sois le premier !</p>');
-  const delai = Number(PARAM.cagnotte_delai_verification_h) || 48;
-  const ico = d => '<span>' + icoSvg(d, 18) + '</span>';
   const info = '<div class="cg-info"><ul>'
     + '<li>' + ico('<rect x="3" y="6" width="18" height="12"/><circle cx="12" cy="12" r="2.5"/>') + '<span>Minimum : ' + fAr(PARAM.cagnotte_minimum) + ' par don, par MVola.</span></li>'
     + '<li>' + ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>') + '<span>Chaque don est vérifié sous ' + delai + ' h environ ; seuls les dons vérifiés apparaissent ici.</span></li>'
     + '<li>' + ico(ICO_CAL) + '<span>' + esc(texteCloture()) + ' Un paiement fait avant la clôture peut encore être déclaré jusqu’au samedi 12 h.</span></li>'
-    + '<li>' + ico('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>') + '<span>Aucun remboursement. Le reste (argent qui ne suffit pas à débloquer un lot, ou qui n’a pas pu être attribué) est rendu à la communauté par des activités ou des compétitions.</span></li>'
+    + '<li>' + ico('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>') + '<span>Aucun remboursement. Le reste de la cagnotte LEAGUE UV (argent qui ne suffit pas à débloquer un lot, ou qui n’a pas pu être attribué) est rendu à la communauté par des activités ou des compétitions.</span></li>'
     + '<li>' + ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>') + '<span>La LEAGUE UV est une compétition communautaire indépendante de l’éditeur du jeu.</span></li></ul></div>';
-  const cta = '<div class="cg-cta"><button class="btn btn-xl" type="button" data-act="don-ouvrir">' + (fin ? 'Cagnotte fermée' : icoSvg('<path d="M3 8h18v12H3zM3 12h18M12 8v12M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>', 20) + ' Faire un don · dès ' + fAr(PARAM.cagnotte_minimum)) + '</button>'
-    + '<p class="cg-deja"><span class="mute">Déjà payé ?</span><button type="button" class="lien" data-act="don-declarer">Déclarer mon don</button></p></div>';
   z.innerHTML = (et === 'grace' ? note('La cagnotte est clôturée depuis vendredi 23 h 59. Un paiement fait avant la clôture peut encore être déclaré jusqu’au samedi 12 h.', 'a') : '')
-    + (fin ? note('Cagnotte fermée : résultat définitif de la saison.', 'a') : '')
-    + '<div class="cg-grid"><div class="cg-col">' + cta + tab + '</div><div class="cg-col">' + contrib + info + '</div></div>';
+    + (fin ? note('Cagnotte LEAGUE UV fermée : résultat définitif de la saison.', 'a') : '')
+    + choix + '<div class="cg-grid"><div class="cg-col">' + tab + '</div><div class="cg-col">' + merci + contrib + info + '</div></div>';
 }
 ACTIONS['cg-plus'] = () => { CAG_PAGES++; rendreCagnotte(); };
 
 // Fenêtre « Faire un don » : 1. comment payer, 2. déclarer, 3. code DON-n.
-ACTIONS['don-ouvrir'] = async () => {
+ACTIONS['don-ouvrir'] = async (b, suite) => {
   if (!SB) { toast('Connexion à la base impossible pour le moment.', true); return; }
   if (!CAG) await chargerCagnotte();
-  CAG_DON = { montant: '', reference: '', numero: '', nom: '', anonyme: false, paiement: '' };
-  donEcran1();
+  const pour = (b && b.dataset && b.dataset.pour) || (!donsCommu() ? 'ligue' : CAG.saison ? '' : 'communaute');
+  CAG_DON = { pour, suite: suite === 2 ? donEcran2 : donEcran1, montant: '', reference: '', numero: '', nom: '', anonyme: false, paiement: '' };
+  if (pour) CAG_DON.suite(); else donChoix();
 };
+// « Pour qui est ton don ? » : choix obligatoire, sauf depuis un des deux boutons de la page Cagnotte.
+function donChoix() {
+  modal('Pour qui est ton don ?', '<div class="cg-choix">' + Object.keys(DONS_POUR).map(k => '<button type="button" class="cg-don cg-don-' + k + '" data-act="don-pour" data-pour="' + k + '"><b>' + DONS_POUR[k].nom + '</b><span>' + DONS_POUR[k].texte + '</span></button>').join('') + '</div>', [{ label: 'Fermer', cls: 'ghost' }], { cls: 'don' });
+}
+ACTIONS['don-pour'] = b => { if (!CAG_DON) return; CAG_DON.pour = b.dataset.pour; CAG_DON.suite(); };
+const donPour = () => DONS_POUR[CAG_DON.pour];
+const etatDon = () => CAG_DON.pour === 'communaute' ? 'ouverte' : etatCag();   // la clôture ne concerne que la LEAGUE UV
+const donRappel = () => '<p class="don-pour">Don : <b>' + donPour().nom + '</b></p>';
 // « Déjà payé ? Déclarer mon don » : directement à l'étape 2.
-ACTIONS['don-declarer'] = async () => { await ACTIONS['don-ouvrir'](); if (CAG_DON) donEcran2(); };
+ACTIONS['don-declarer'] = () => ACTIONS['don-ouvrir'](null, 2);
 const donEtape = n => '<div class="don-prog" aria-hidden="true">' + [1, 2, 3].map(i => '<span' + (i <= n ? ' class="ok"' : '') + '></span>').join('') + '</div>' + (n < 3 ? '<p class="surtitre">ÉTAPE ' + n + ' SUR 3</p>' : '');
 function donEcran1() {
-  const et = etatCag(), num = String(PARAM.cagnotte_numero_mvola || '');
-  modal('Envoie ton don par MVola', donEtape(1)
+  const et = etatDon(), num = String(PARAM.cagnotte_numero_mvola || '');
+  modal('Envoie ton don par MVola', donEtape(1) + donRappel() + '<p class="small">' + donPour().texte + '</p>'
     + (et === 'grace' ? note('La cagnotte est clôturée depuis vendredi 23 h 59. Un paiement fait <b>avant</b> la clôture peut encore être déclaré jusqu’au samedi 12 h (heure du paiement demandée).', 'a') : '')
     + (et === 'fermee' ? note('Cagnotte des lots fermée. Un don reste possible, mais il ne compte pas pour les lots : il est rendu à la communauté (activités, compétitions).', 'a') : '')
     + '<div class="don-num"><span class="small mute">Numéro MVola de DFMM</span><div class="don-num-l"><p class="cg-num" id="don-num">' + esc(num) + '</p><button type="button" class="btn-contour sm" data-act="copier" data-v="' + esc(num.replace(/\s+/g, '')) + '">Copier</button></div>'
@@ -5175,19 +5191,19 @@ function donEcran1() {
     + '<p class="small mute" style="margin:0">Minimum <b class="blanc">' + fAr(PARAM.cagnotte_minimum) + '</b> · Motif conseillé <b class="blanc">DFMM</b> (facultatif)</p></div>'
     + note('Avant de confirmer l’envoi, vérifie que MVola affiche bien ce nom. Si le nom est différent, n’envoie pas : vérifie le numéro.', 'a')
     + '<ol class="don-etapes"><li><span>1</span>Envoie l’argent depuis ton téléphone ou dans un Cash Point, quand tu veux.</li><li><span>2</span><span>Garde le SMS MVola : il contient la <b>référence</b> de la transaction.</span></li><li><span>3</span>Déclare ton don ici. L’administration le vérifie sous ' + (Number(PARAM.cagnotte_delai_verification_h) || 48) + ' h environ.</li></ol>'
-    + '<p class="small mute don-centre">Aucun remboursement. Le reste est rendu à la communauté. La LEAGUE UV est indépendante de l’éditeur du jeu.</p>',
+    + '<p class="small mute don-centre">' + (CAG_DON.pour === 'ligue' ? 'Aucun remboursement. Le reste est rendu à la communauté. La LEAGUE UV' : 'DFMM Community') + ' est indépendante de l’éditeur du jeu.</p>',
     [{ label: 'Fermer', cls: 'ghost' }, { label: 'J’ai payé, déclarer mon don', onClick: () => { donEcran2(); } }], { cls: 'don' });
 }
 function donEcran2() {
-  const et = etatCag(), d = CAG_DON;
-  modal('Déclare ton don', donEtape(2) + '<p class="small mute">Recopie les informations de ton SMS MVola.</p>'
+  const et = etatDon(), d = CAG_DON;
+  modal('Déclare ton don', donEtape(2) + donRappel() + '<p class="small mute">Recopie les informations de ton SMS MVola.</p>'
     + '<label class="lab" for="don-montant">Montant envoyé (Ar) <span class="dim">*</span></label><input type="text" inputmode="numeric" id="don-montant" value="' + esc(d.montant) + '" placeholder="' + esc(PARAM.cagnotte_minimum) + ' au minimum" autocomplete="off">'
     + '<label class="lab" for="don-ref">Référence MVola <span class="dim">*</span></label><input type="text" inputmode="numeric" id="don-ref" value="' + esc(d.reference) + '" placeholder="Suite de chiffres dans le SMS" autocomplete="off">'
     + '<label class="lab" for="don-numero">Numéro de l’expéditeur <span class="dim">(facultatif)</span></label><input type="tel" id="don-numero" value="' + esc(d.numero) + '" placeholder="Vide si payé en Cash Point" autocomplete="off">'
     + '<label class="lab" for="don-nom">Nom affiché <span class="dim">*</span></label><input type="text" id="don-nom" maxlength="40" value="' + esc(d.nom) + '"' + (d.anonyme ? ' disabled' : '') + ' placeholder="Ton nom ou ton pseudo">'
     + '<label class="coche"><input type="checkbox" id="don-anonyme"' + (d.anonyme ? ' checked' : '') + '><span>Afficher « Anonyme » à la place</span></label>'
     + (et === 'grace' ? '<label class="lab" for="don-paiement">Heure du paiement (lue sur le SMS MVola) <span class="dim">*</span></label><input type="datetime-local" id="don-paiement" value="' + esc(d.paiement) + '">' : '')
-    + '<p class="small mute">La référence et le numéro ne sont jamais publiés.</p><div id="don-err" class="err" role="alert"></div>',
+    + '<p class="small mute">La référence et le numéro ne sont jamais publiés.' + (d.pour === 'communaute' ? ' Le montant non plus.' : '') + '</p><div id="don-err" class="err" role="alert"></div>',
     [{ label: 'Retour', cls: 'ghost', onClick: () => { lireDon(); donEcran1(); } }, { label: 'Envoyer ma déclaration', onClick: envoyerDon }], { cls: 'don' });
 }
 function lireDon() {
@@ -5196,22 +5212,22 @@ function lireDon() {
 }
 async function envoyerDon() {
   lireDon();
-  const d = CAG_DON, et = etatCag(), err = m => { $('#don-err').textContent = m; };
+  const d = CAG_DON, et = etatDon(), err = m => { $('#don-err').textContent = m; };
   const montant = d.montant.replace(/[\s.  ]/g, '');
   if (!L.montantDonValide(montant, PARAM.cagnotte_minimum)) { err('Montant : un nombre entier, au moins ' + fAr(PARAM.cagnotte_minimum) + '.'); return; }
   if (!L.referenceValide(d.reference)) { err('Référence MVola : recopiez les chiffres de la référence du SMS.'); return; }
   if (!d.anonyme && !d.nom) { err('Indiquez un nom affiché, ou cochez « Anonyme ».'); return; }
   if (et === 'grace' && !d.paiement) { err('Indiquez l’heure du paiement lue sur le SMS MVola.'); return; }
-  const { data, error } = await SB.rpc('declarer_don', { p: { montant, reference: L.normReference(d.reference), numero: d.numero, nom: d.anonyme ? '' : d.nom, anonyme: d.anonyme, paiement: d.paiement } });
+  const { data, error } = await SB.rpc('declarer_don', { p: { pour: d.pour, montant, reference: L.normReference(d.reference), numero: d.numero, nom: d.anonyme ? '' : d.nom, anonyme: d.anonyme, paiement: d.paiement } });
   if (error) { err(erreurRpc(error)); return; }
   donEcran3(data || {});
 }
 function donEcran3(r) {
   const delai = Number(PARAM.cagnotte_delai_verification_h) || 48;
-  modal('Déclaration reçue', donEtape(3)
+  modal('Déclaration reçue', donEtape(3) + donRappel()
     + '<div class="don-fin"><span class="don-ok">' + icoSvg('<path d="M5 12l5 5 9-10"/>', 34) + '</span><div class="don-code-b"><span class="small mute">Ton code</span><p class="cg-code" id="don-code">' + esc(r.code || '') + '</p></div>'
     + '<p>Déclaration reçue, en attente de vérification (sous ' + delai + ' h environ). Ton code apparaîtra dans la liste des contributeurs une fois le don vérifié.</p>'
-    + (r.hors_lots ? note('Ce don arrive après la clôture : il ne compte pas pour les lots et sera rendu à la communauté.', 'a') : '')
+    + (r.hors_lots && r.pour !== 'communaute' ? note('Ce don arrive après la clôture : il ne compte pas pour les lots et sera rendu à la communauté.', 'a') : '')
     + (SESSION ? '<p class="small mute">Membre connecté : tu recevras aussi une notification dans « Mon compte » après la vérification.</p>' : '<p class="small mute">Note ton code. Le site n’envoie ni e-mail ni SMS.</p>') + '</div>',
     [{ label: 'Retour à la cagnotte', onClick: () => true }], { cls: 'don' });
 }
@@ -5231,29 +5247,32 @@ async function afficherCagnotteAdmin() {
   const [a] = await Promise.all([SB.from('contributions').select('*').order('declare_le', { ascending: true }), chargerCagnotte()]);
   if (a.error) { z.innerHTML = note('Cagnotte pas encore installée : la migration 0028 n’a pas encore été exécutée dans Supabase.', 'a'); return; }
   DONS = a.data || [];
-  const dons = sa ? DONS.filter(d => String(d.saison_id) === String(sa.id)) : DONS;
+  // Un don à la communauté, ou encore à vérifier, reste visible quelle que soit la saison.
+  const dons = sa ? DONS.filter(d => String(d.saison_id) === String(sa.id) || d.pour === 'communaute' || d.statut === 'declaree') : DONS;
   const att = dons.filter(d => d.statut === 'declaree'), traites = dons.filter(d => d.statut !== 'declaree').sort((x, y) => String(y.traite_le || y.confirme_le || '').localeCompare(String(x.traite_le || x.confirme_le || '')));
-  const v = Number(PARAM.cagnotte_valeur_lot) || 0, tot = L.totauxCagnotte(dons), c = v > 0 ? L.cagnotte(tot.lots, v) : null;
+  const v = Number(PARAM.cagnotte_valeur_lot) || 0, tot = L.totauxCagnotte(dons.filter(d => d.pour !== 'communaute' && (!sa || String(d.saison_id) === String(sa.id)))), c = v > 0 ? L.cagnotte(tot.lots, v) : null;
   const avert = !cagOuverte() ? note('La cagnotte n’est pas visible du public : saisissez le numéro MVola de DFMM et le titulaire du compte dans Paramètres > Cagnotte, puis mettez « Cagnotte ouverte » à oui.', 'a') : '';
+  const commu = dons.filter(d => d.pour === 'communaute' && d.statut === 'confirmee').reduce((n, d) => n + Number(d.montant_confirme || 0), 0);
   const recap = '<div class="panel"><h3>Récapitulatif' + (sa ? ' · ' + esc(sa.nom) : '') + '</h3>'
-    + (c ? '<div class="kpis"><div class="kpi"><b>' + fAr(c.total) + '</b><span>Total réuni</span></div><div class="kpi"><b>' + c.lots + ' / 11</b><span>Lots débloqués</span></div><div class="kpi"><b>' + fAr(c.reste) + '</b><span>Reste</span></div><div class="kpi"><b>' + fAr(tot.horsLots) + '</b><span>Hors lots (après la clôture)</span></div><div class="kpi"><b>' + att.length + '</b><span>En attente</span></div></div>' : '')
+    + (c ? '<div class="kpis"><div class="kpi"><b>' + fAr(c.total) + '</b><span>LEAGUE UV (lots)</span></div><div class="kpi"><b>' + fAr(commu) + '</b><span>Communauté (depuis le début, privé)</span></div><div class="kpi"><b>' + c.lots + ' / 11</b><span>Lots débloqués</span></div><div class="kpi"><b>' + fAr(c.reste) + '</b><span>Reste</span></div><div class="kpi"><b>' + fAr(tot.horsLots) + '</b><span>LEAGUE UV après la clôture</span></div><div class="kpi"><b>' + att.length + '</b><span>En attente</span></div></div>' : '')
     + (sa ? '<p class="small mute">Clôture calculée : ' + fDT(L.clotureCagnotte(sa)) + (sa.fin_confirmee ? '' : ' (fin de saison estimée : le public voit « date annoncée plus tard »)') + ' · déclarations encore acceptées jusqu’au ' + (CAG && CAG.fin_grace ? dateLoc(CAG.fin_grace) : '—') + ' pour un paiement fait avant la clôture ; ensuite, dons « hors lots ».</p>' : note('Aucune saison active.', 'a'))
     + '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="cg-ajouter">Ajouter un don non déclaré</button></div></div>';
-  const ligneAtt = d => '<tr><td><b>DON-' + d.numero + '</b></td><td>' + fAr(d.montant_declare) + '</td><td class="nowrap">' + esc(d.reference || '—') + '</td><td>' + esc(d.numero_expediteur || '—') + '</td><td>' + (d.anonyme ? '<span class="dim">Anonyme</span>' : esc(d.nom_affiche || '')) + '</td><td class="small">' + dateLoc(d.declare_le) + '</td><td class="small">' + (d.paiement_declare ? dateLoc(d.paiement_declare) : '—') + '</td>'
+  const ligneAtt = d => '<tr><td><b>DON-' + d.numero + '</b><div class="dim small nowrap">' + pourAdm(d) + '</div></td><td>' + fAr(d.montant_declare) + '</td><td class="nowrap">' + esc(d.reference || '—') + '</td><td>' + esc(d.numero_expediteur || '—') + '</td><td>' + (d.anonyme ? '<span class="dim">Anonyme</span>' : esc(d.nom_affiche || '')) + '</td><td class="small">' + dateLoc(d.declare_le) + '</td><td class="small">' + (d.paiement_declare ? dateLoc(d.paiement_declare) : '—') + '</td>'
     + '<td><div class="row-btns" style="margin:0"><button class="btn sm" type="button" data-act="cg-confirmer" data-id="' + d.id + '">Confirmer</button><button class="btn sm ghost" type="button" data-act="cg-refuser" data-id="' + d.id + '">Refuser</button></div></td></tr>';
   const enAtt = '<div class="panel"><h3>Dons à vérifier (' + att.length + ')</h3>'
     + (att.length ? '<p class="small mute">Du plus ancien au plus récent. Vérifiez chaque référence dans vos SMS MVola : le SMS fait foi.</p><div class="scroll"><table><thead><tr><th>Code</th><th>Montant déclaré</th><th>Référence</th><th>Numéro</th><th>Nom affiché</th><th>Déclaré le</th><th>Paiement (déclaré)</th><th></th></tr></thead><tbody>' + att.map(ligneAtt).join('') + '</tbody></table></div>' : '<p class="mute">Aucun don en attente.</p>') + '</div>';
-  const ligneT = d => '<tr><td><b>DON-' + d.numero + '</b></td><td>' + (d.anonyme ? '<span class="dim">Anonyme</span>' : esc(d.nom_affiche || '')) + '</td><td>' + (d.montant_confirme ? fAr(d.montant_confirme) : fAr(d.montant_declare)) + '</td><td>' + badgeStatut(ST_DON[d.statut]) + (d.hors_lots && d.statut === 'confirmee' ? ' ' + badge('Hors lots', 'o') : '') + (d.ajout_admin ? ' <span class="dim small">ajouté</span>' : '') + (d.motif ? '<div class="dim small">' + esc(d.motif) + '</div>' : '') + '</td><td class="small">' + (d.paiement_le ? dateLoc(d.paiement_le) : '—') + '</td>'
+  const ligneT = d => '<tr><td><b>DON-' + d.numero + '</b><div class="dim small nowrap">' + pourAdm(d) + '</div></td><td>' + (d.anonyme ? '<span class="dim">Anonyme</span>' : esc(d.nom_affiche || '')) + '</td><td>' + (d.montant_confirme ? fAr(d.montant_confirme) : fAr(d.montant_declare)) + '</td><td>' + badgeStatut(ST_DON[d.statut]) + (d.hors_lots && d.pour !== 'communaute' && d.statut === 'confirmee' ? ' ' + badge('Hors lots', 'o') : '') + (d.ajout_admin ? ' <span class="dim small">ajouté</span>' : '') + (d.motif ? '<div class="dim small">' + esc(d.motif) + '</div>' : '') + '</td><td class="small">' + (d.paiement_le ? dateLoc(d.paiement_le) : '—') + '</td>'
     + '<td>' + (d.statut === 'confirmee' ? '<button class="btn sm ghost" type="button" data-act="cg-rembourser" data-id="' + d.id + '">Rembourser</button>' : '') + '</td></tr>';
   const histo = '<div class="panel"><h3>Dons traités (' + traites.length + ')</h3>' + (traites.length ? '<div class="scroll"><table><thead><tr><th>Code</th><th>Nom affiché</th><th>Montant</th><th>Statut</th><th>Paiement (SMS)</th><th></th></tr></thead><tbody>' + traites.map(ligneT).join('') + '</tbody></table></div>' : '<p class="mute">Aucun don traité.</p>') + '</div>';
   const prive = '<div class="panel"><h3>Données privées de la cagnotte</h3><p class="small mute">Après la publication du classement final : efface les références MVola et les numéros des expéditeurs de la saison (code, nom affiché, montants et statut restent).</p><div class="row-btns"><button class="btn sm danger" type="button" data-act="cg-effacer">Effacer les données privées de la cagnotte</button></div></div>';
   z.innerHTML = avert + recap + enAtt + histo + prive;
 }
+const pourAdm = d => DONS_POUR[d.pour === 'communaute' ? 'communaute' : 'ligue'].nom;
 function donAdm(id) { return DONS.find(d => String(d.id) === String(id)); }
 async function apresDonAdm(msg) { toast(msg); await chargerCompteursAdmin(); redessinerOnglets(); afficherCagnotteAdmin(); return true; }
 ACTIONS['cg-confirmer'] = b => {
   const d = donAdm(b.dataset.id); if (!d) return;
-  modal('Confirmer DON-' + d.numero,
+  modal('Confirmer DON-' + d.numero + ' · ' + pourAdm(d),
     note('Cherchez la référence <b>' + esc(d.reference || '') + '</b> dans vos SMS MVola. Le SMS fait foi : corrigez le montant si besoin.', 'a')
     + '<label class="lab" for="cg-m">Montant reçu, lu sur le SMS (Ar) <span class="dim">*</span></label><input type="text" inputmode="numeric" id="cg-m" value="' + esc(d.montant_declare || '') + '">'
     + '<label class="lab" for="cg-h">Heure du paiement, lue sur le SMS <span class="dim">*</span></label><input type="datetime-local" id="cg-h" value="' + esc(d.paiement_declare ? L.versLocal(d.paiement_declare) : '') + '">'
@@ -5289,6 +5308,7 @@ ACTIONS['cg-rembourser'] = b => {
 };
 ACTIONS['cg-ajouter'] = () => {
   modal('Ajouter un don non déclaré', '<p class="small mute">Quelqu’un a payé sans déclarer : recopiez le SMS MVola. Le don est confirmé tout de suite.</p>'
+    + '<label class="lab" for="cg-pour">Don pour <span class="dim">*</span></label><select id="cg-pour"><option value="ligue">LEAGUE UV (lots des gagnants)</option><option value="communaute">Communauté (utilisation libre)</option></select>'
     + '<label class="lab" for="cg-m">Montant reçu (Ar) <span class="dim">*</span></label><input type="text" inputmode="numeric" id="cg-m">'
     + '<label class="lab" for="cg-r">Référence MVola <span class="dim">*</span></label><input type="text" inputmode="numeric" id="cg-r">'
     + '<label class="lab" for="cg-h">Heure du paiement <span class="dim">*</span></label><input type="datetime-local" id="cg-h">'
@@ -5298,7 +5318,7 @@ ACTIONS['cg-ajouter'] = () => {
       if (!/^\d+$/.test(m) || Number(m) <= 0) { $('#a-err').textContent = 'Montant : un nombre entier.'; return; }
       if (!L.referenceValide(r)) { $('#a-err').textContent = 'Référence MVola : chiffres seulement.'; return; }
       if (!h) { $('#a-err').textContent = 'L’heure du paiement est obligatoire.'; return; }
-      const { data, error } = await SB.rpc('ajouter_don', { p: { montant: m, reference: L.normReference(r), paiement: h, nom: v('cg-n') } });
+      const { data, error } = await SB.rpc('ajouter_don', { p: { pour: v('cg-pour'), montant: m, reference: L.normReference(r), paiement: h, nom: v('cg-n') } });
       if (error) { $('#a-err').textContent = erreurRpc(error); return; }
       return apresDonAdm((data || 'Don') + ' ajouté.');
     } }]);
