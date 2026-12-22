@@ -239,9 +239,9 @@ srv.listen(PORT, async () => {
     });
     await cap(p, '01-tableau-de-bord-telephone');
     await p.click('.adm-rub[href="#admin-r-joueurs"]'); await p.waitForTimeout(500);
-    await etape('Téléphone : rubrique Joueurs (5 onglets, compteur, autres rubriques)', async () => {
+    await etape('Téléphone : rubrique Joueurs (6 onglets, compteur, autres rubriques)', async () => {
       const l = await p.$$eval('#adm-page .adm-liste .adm-af b', a => a.map(x => x.textContent));
-      if (l.join() !== 'Inscriptions,Demandes,Membres,Disponibilités,Accès des joueurs') throw new Error(l.join());
+      if (l.join() !== 'Inscriptions,Demandes,Membres,Clans,Disponibilités,Accès des joueurs') throw new Error(l.join());
       if (!/Administration › Joueurs/.test(await p.textContent('.adm-fil'))) throw new Error('fil');
       if (!/LES AUTRES RUBRIQUES/.test(await p.textContent('#adm-page'))) throw new Error('autres rubriques');
     });

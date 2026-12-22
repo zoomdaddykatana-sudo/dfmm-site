@@ -147,7 +147,7 @@ srv.listen(PORT, async () => {
     await p.goto(URL0 + '#accueil');
     await p.waitForTimeout(1200);
     await etape('Chef de clan par lettre, pseudo, nom et matricule sur trois largeurs', async () => {
-      await p.evaluate(() => { window.FAUX_RPC = { mes_clans: () => [] }; location.hash = '#compte-clans'; });
+      await p.evaluate(() => { window.FAUX_RPC = { mes_clans: () => [] }; location.hash = '#admin-clans'; });
       await p.click('[data-act="clan"][data-action="creer"]', { timeout: 6000 });
       for (const width of [320, 380, 1280]) {
         await p.setViewportSize({ width, height: 800 });
