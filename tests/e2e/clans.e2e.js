@@ -65,7 +65,7 @@ async function essai(browser, width, role, actif) {
     assert.doesNotMatch(await p.innerText('#cherche-res'),/Annuaire des clans|Joueurs qui cherchent/);
     await p.goto('https://dfmm.test/#compte-clans');
     assert.equal(await p.locator('[data-act="fiche-clan"],[data-act="annuaire-clans"]').count(),0);
-    assert.equal(await p.evaluate(() => (window.APPELS || []).some(([n]) => ['fiche_clan','annuaire_clans','annuaire_joueurs_clan'].includes(n))),false);
+    assert.equal(await p.evaluate(() => (window.APPELS || []).some(([n]) => ['performances_clan','fiche_clan','annuaire_clans','annuaire_joueurs_clan'].includes(n))),false);
     assert.deepEqual(erreurs,[]);
     await p.close();
     console.log('OK',width,role,actif);
@@ -107,8 +107,38 @@ async function essai(browser, width, role, actif) {
         assert.equal(await p.evaluate(() => window.DECISION_TEST.p_action), role === 'chef' ? 'capitaine' : action);
       } else await p.click('#modal-f .btn');
     }
+    const perf = p.locator('[data-act="performances-clan"]');
+    const chef = ['chef','vice_chef'].includes(role);
+    const direction = chef || role === 'affilie';
+    assert.equal(await perf.count(),['admin','membre'].includes(role) ? 0 : 1);
+    if (await perf.count()) {
+      await perf.click();
+      await p.getByText('Performances LEAGUE UV',{exact:true}).filter({visible:true}).last().waitFor();
+      await p.waitForSelector('#modal:not([hidden])');
+      assert.equal(await p.getByText('Meilleur joueur du clan').count(),direction ? 1 : 0);
+      assert.equal(await p.locator('#partage-clan').count(),chef ? 1 : 0);
+      if (chef) {
+        await p.getByText(/Élim. 12/).waitFor();
+        assert.equal(await p.isChecked('#partage-clan'),false);
+        if (process.argv[2] && role==='chef') await p.screenshot({path:path.join(process.argv[2],'performances-'+width+'.jpg')});
+        await p.check('#partage-clan');
+        await p.click('#modal-f .btn:not(.ghost)');
+        await p.waitForFunction(()=>window.PARTAGE);
+      } else if (!direction) {
+        await p.getByText(/n’est pas accessible/).waitFor();
+        await p.click('#modal-f .ghost');
+        await p.evaluate(()=>{ window.PARTAGE=true; });
+        await perf.click();
+        await p.getByText('1 · Test 2').waitFor();
+        assert.doesNotMatch(await p.innerText('#modal-b'),/Meilleur joueur|Élim. 12/);
+      }
+      await largeur();
+      await p.click('#modal-f .ghost');
+    }
     await p.click('[data-act="fiche-clan"]');
     await p.getByText('Fiche à compléter').waitFor();
+    await p.getByText('Aucun match officiel pour l’instant').waitFor();
+    await p.getByText('Effectif · 5').waitFor();
     await largeur();
     if (!['chef','vice_chef'].includes(role)) {
       assert.equal(await p.getByText('Modifier', { exact: true }).count(), 0);

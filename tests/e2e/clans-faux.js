@@ -44,6 +44,13 @@
   clan.defis_ouverts = true;
   clan.gestion_defis = gestion;
   window.FAUX_RPC = {
+    performances_clan: ({p_partage}) => {
+      if (gestion && p_partage != null) window.PARTAGE = p_partage;
+      const j = { nom:'Test 2', rang:1 };
+      if (!direction && !window.PARTAGE) return null;
+      return { saison:'Aurora', ...(direction && { meilleurs:[j.nom] }),
+        ...(gestion ? { partage:!!window.PARTAGE, tableau:[{ ...j,n:3,elim:12,score:650 }] } : window.PARTAGE && { classement:[j] }) };
+    },
     mes_defis: () => defis,
     defi_clan: ({p_action:a,p}) => {
       if (a === 'ouverture') clan.defis_ouverts = p.actif;
@@ -116,7 +123,7 @@
     },
     mes_clans: () => [clan],
     gerer_clan: p => { if (p.p_action === 'demander') clan.etat = 'demande'; },
-    fiche_clan: () => ({ ...clan, blocage:clan.etat ? "Déjà affilié" : null }),
+    fiche_clan: () => ({ ...clan, effectif:5, officiels:[], blocage:clan.etat ? "Déjà affilié" : null }),
     tags_clans: () => [{ id: 72, tag: 'ABC' }],
     modifier_clan: p => {
       if (!gestion) throw new Error('Accès refusé');
