@@ -6577,7 +6577,7 @@ async function verifierMiseAJour(force) {
   const v = await lireVersionEnLigne();
   if (!v || !v.cle) return;
   if (!MAJ.version) { MAJ.version = v.cle; MAJ.date = v.date; majTexteVersion(); return; }
-  if (v.cle === MAJ.version) return;
+  if (v.cle === MAJ.version || (APK_MAJ && listePlusAncienne(v.dist, MAJ))) return;
   if (APK_MAJ) apkNouvelleVersion(v.dist);
   else if (v.cle !== MAJ.refuse) montrerBandeauMaj();
 }
@@ -6846,12 +6846,19 @@ async function manifesteEnLigne() {
   if (!d || !d.version || !d.fichiers) throw Error('liste des fichiers illisible (' + r.status + ')');
   return d;
 }
+// Dossier utilisé (maj-a, maj-b ou rien pour la copie de l'APK). Le module Filesystem rend l'adresse d'un dossier avec une
+// barre à la fin (« …/maj-a/ ») : sans en tenir compte, l'application effaçait la mise à jour tout juste installée (22/12/2026).
+const dossierMaj = chemin => (/\/(maj-[ab])\/*$/.exec(chemin || '') || [])[1] || null;
+// GitHub Pages peut rendre pendant 10 minutes une liste plus ancienne que celle de l'application : ne jamais revenir en arrière.
+const listePlusAncienne = (d, l) => !!l && Date.parse(d.date) < Date.parse(l.date);
+let MENAGE_MAJ = Promise.resolve();   // effacement des anciens dossiers, à finir avant d'en préparer un nouveau
 let MAJ_EN_COURS = null;
 function preparerMajApk(d, suivi) { return MAJ_EN_COURS || (MAJ_EN_COURS = preparerMajApk_(d, suivi).finally(() => { MAJ_EN_COURS = null; })); }
 async function preparerMajApk_(d, suivi) {
   const loc = await manifesteLocal();
   const { path: actuel } = await natif('WebView', 'getServerBasePath');
-  const cible = /\/maj-a$/.test(actuel || '') ? 'maj-b' : 'maj-a';
+  const cible = dossierMaj(actuel) === 'maj-a' ? 'maj-b' : 'maj-a';
+  await MENAGE_MAJ;
   const ecrire = (chemin, data, texte) => natif('Filesystem', 'writeFile', Object.assign({ path: cible + '/' + chemin, data, directory: 'DATA', recursive: true }, texte ? { encoding: 'utf8' } : {}));
   ecrireLS(MAJ_PRETE, null);
   await natif('Filesystem', 'rmdir', { path: cible, directory: 'DATA', recursive: true }).catch(() => {});
@@ -6879,7 +6886,7 @@ async function preparerMajApk_(d, suivi) {
   await ecrire('index.html', PAGE_DEPART, true);
   await ecrire('dfmm-site/version-appli.json', JSON.stringify(d), true);
   const { uri } = await natif('Filesystem', 'getUri', { path: cible, directory: 'DATA' });
-  const p = { version: d.version, depuis: loc ? loc.version : null, cible, chemin: decodeURIComponent(uri.replace(/^file:\/\//, '')) };
+  const p = { version: d.version, depuis: loc ? loc.version : null, cible, chemin: decodeURIComponent(uri.replace(/^file:\/\//, '')).replace(/\/+$/, '') };
   ecrireLS(MAJ_PRETE, JSON.stringify(p));
   return p;
 }
@@ -6898,9 +6905,9 @@ async function apkDemarrage() {
       if (ok) { await appliquerMajApk(p); return true; }
     }
     ecrireLS(MAJ_PRETE, null);
-    const m = /\/(maj-[ab])$/.exec(actuel || '');
+    const m = dossierMaj(actuel);
     if (m) await natif('WebView', 'persistServerBasePath');
-    ['maj-a', 'maj-b'].filter(x => !m || x !== m[1]).forEach(x => { natif('Filesystem', 'rmdir', { path: x, directory: 'DATA', recursive: true }).catch(() => {}); });
+    MENAGE_MAJ = Promise.all(['maj-a', 'maj-b'].filter(x => x !== m).map(x => natif('Filesystem', 'rmdir', { path: x, directory: 'DATA', recursive: true }).catch(() => {})));
   } catch (e) { console.warn('Mise à jour de l’application :', e); }
   return false;
 }
@@ -6921,7 +6928,7 @@ async function mettreAJourApk() {
   toast('Recherche d’une nouvelle version…');
   try {
     const [d, l] = await Promise.all([manifesteEnLigne(), manifesteLocal()]);
-    if (l && d.version === l.version) { toast('L’application est déjà à jour.'); return; }
+    if (l && (d.version === l.version || listePlusAncienne(d, l))) { toast('L’application est déjà à jour.'); return; }
     if (apkTropAncien(d)) { montrerBandeauApk(); toast('Cette mise à jour demande d’installer la nouvelle application : touchez « Télécharger ».', true); return; }
     let p = majPrete();
     if (!p || p.version !== d.version) p = await preparerMajApk(d, (n, t) => toast('Mise à jour : ' + n + ' fichiers sur ' + t + '…'));
