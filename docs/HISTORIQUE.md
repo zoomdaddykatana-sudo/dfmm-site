@@ -858,3 +858,15 @@ Constat de Katana : l'effectif de l'équipe nationale montrait l'ancien pseudo d
 - **Classements publiés** : contenu toujours figé ; seuls les pseudos affichés sont actuels (`pseudos_publies`, `pseudosActuels`), aussi dans les données embarquées de l'APK. Le nom de gamer reste celui de la publication.
 - **Statistiques** : pseudo du compte actif, anciens pseudos sous « aussi ».
 - **Volontairement inchangés** : pseudos des feuilles de match (preuve de la capture), journal et notifications déjà envoyées.
+
+<a id="alias-20261222"></a>
+## 22/12/2026 — Pseudo affiché partout, « Nom de gamer » devient « Alias » (migration 0098)
+
+Décision de Katana : « On va afficher le pseudo partout alors. Et remplacer Nom de gamer par Alias dans le site. »
+
+- **Base** : colonne `membres.alias` (nom saisi à l'inscription, rien de perdu) ; `membres.nom_gamer` devient le nom affiché, égal au pseudo du compte actif (sinon du premier compte non remplacé), tenu à jour par le déclencheur `nom_suivre_pseudo`. Toutes les fonctions qui affichaient `nom_gamer` (clans, agenda, discussions, matchs libres, briefing, équipe) suivent sans réécriture.
+- **Discussions de clan** : le nom copié à l'envoi (`nom_publie`) suit maintenant le pseudo actuel ; un compte effacé reste sans nom.
+- **Classements déjà publiés** : contenu figé en base ; à l'écran, pseudo actuel en gros et ancien nom comme alias (`pseudosActuels`). Les nouveaux classements enregistrent aussi `alias`.
+- **Recherches** : pseudo, alias ou matricule. Ancien matricule proposé à l'inscription : comparé à l'alias.
+- **Chapitre 13** : « nom de gamer » remplacé par « alias » (ce qui est demandé) ou « pseudo » (ce qui est affiché) ; rien d'autre changé.
+- **Inchangés** : journal, notifications déjà envoyées, nom tapé par un donateur, visiteurs du briefing.

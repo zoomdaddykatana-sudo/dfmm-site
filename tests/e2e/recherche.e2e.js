@@ -197,7 +197,7 @@ srv.listen(PORT, async () => {
       await p.keyboard.press('Escape');
       await p.click('#top-cherche');
       const r = await ecrire(p, 'essai etoile');
-      if (!r.includes('Faux test · DFMM-123')) throw new Error(r.join());
+      if (!r.includes('Essai_étoile · DFMM-123')) throw new Error(r.join());
       await p.click('#cherche-res button:has-text("DFMM-123")');
       if (await p.inputValue('#mat-copie') !== 'DFMM-123') throw new Error('Mauvais matricule');
     });
@@ -206,7 +206,7 @@ srv.listen(PORT, async () => {
       await p.reload(); await p.waitForTimeout(1200);
       await p.click('#top-cherche');
       const r = await ecrire(p, 'nouveau pseudo'), z = await p.innerText('#cherche-res');
-      if (!r.includes('Faux test · DFMM-123') || !/Nouveau_pseudo/.test(z) || /Essai_étoile/.test(z)) throw new Error(r.join() + ' / ' + z);
+      if (!r.includes('Nouveau_pseudo · DFMM-123') || !/alias Faux test/.test(z) || /Essai_étoile/.test(z)) throw new Error(r.join() + ' / ' + z);
     });
     await c.close();
     await etape('Aucune erreur JavaScript', async () => { if (erreurs.length) throw new Error(erreurs.join(' | ')); });

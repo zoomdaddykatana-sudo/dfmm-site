@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, pseudo affiché partout et « Nom de gamer » remplacé par « Alias » (décision de Katana, migration 0098).
+**À savoir pour Codex** — `membres.nom_gamer` = nom affiché (pseudo du compte actif, recopié par la base, ne jamais l'écrire) ; `membres.alias` = nom choisi par le joueur, montré en petit avec `aliasDiff` / `sousNoms` (`js/app.js`). Prochaine migration libre 0099.
+**À faire** — Rien.
+**Questions pour Katana** — Qui peut modifier l'alias et les informations d'un joueur.
+
 **Fait** — 22/12/2026, Claude Code, un pseudo Delta Force mis à jour l'est partout (règle de Katana, migration 0097).
 **À savoir pour Codex** — Tout écran qui affiche un pseudo lit le pseudo actuel du compte. Les classements publiés restent figés en base : `pseudosActuels` (`js/app.js`) y place les pseudos rendus par `pseudos_publies`. Prochaine migration libre 0098.
 **À faire** — Rien.

@@ -74,13 +74,13 @@ do $$ declare v jsonb; n bigint; begin
   assert not exists (select 1 from jsonb_array_elements(public.discussions_liste()->'groupes') g where g->>'cle' like 'c-99901-%');
 end $$;
 
--- Le nom de gamer change : le message garde l'ancien. Un nouvel affilié lit tout l'historique.
+-- Le nom affiché change : le message suit (règle du 22/12/2026, migration 0098). Un nouvel affilié lit tout l'historique.
 update public.membres set nom_gamer='Nouveau G4' where matricule=99904;
 insert into public.clan_joueurs(clan_id,membre_id,etat) select 99901,id,'membre' from public.membres where matricule=99905;
 do $$ declare v jsonb; begin
   perform pg_temp.qui(5);
   v := public.discussions_lire('c-99901-general');
-  assert jsonb_array_length(v->'messages') = 1 and v->'messages'->0->>'nom' = 'Essai G4', v::text;
+  assert jsonb_array_length(v->'messages') = 1 and v->'messages'->0->>'nom' = 'Nouveau G4', v::text;
   assert (select (g->>'non_lus')::int from jsonb_array_elements(public.discussions_liste()->'groupes') g where g->>'cle'='c-99901-competitions') = 0;
 end $$;
 
@@ -114,8 +114,8 @@ do $$ begin
   begin perform public.espace_clan(99901); assert false; exception when raise_exception then null; end;
   perform pg_temp.qui(2);
   assert jsonb_array_length(public.espace_clan(99901)->'dispos') = 0;
-  -- Le message reste, avec le nom de la publication.
-  assert public.discussions_lire('c-99901-general')->'messages'->0->>'nom' = 'Essai G4';
+  -- Le message reste, avec le nom actuel de son auteur.
+  assert public.discussions_lire('c-99901-general')->'messages'->0->>'nom' = 'Nouveau G4';
 end $$;
 
 -- Ménage de la nuit : les discussions de clan ne sont pas touchées.

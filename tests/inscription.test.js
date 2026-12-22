@@ -115,7 +115,7 @@ test('code Messenger : « UV- » + 6 signes lisibles', () => {
 });
 test('longueurs maximales (décision 3) : 100 caractères pour les champs courts, 2 000 pour le lien Facebook', () => {
   assert.deepEqual(verifierDonnees(Object.assign({}, BON, { nom_gamer: 'n'.repeat(100), nom_reel: 'r'.repeat(100), clan: 'c'.repeat(100) })), []);
-  assert.match(verifierDonnees(Object.assign({}, BON, { nom_gamer: 'n'.repeat(101) })).join(), /Texte trop long \(nom de gamer\) : 100 caractères/);
+  assert.match(verifierDonnees(Object.assign({}, BON, { nom_gamer: 'n'.repeat(101) })).join(), /Texte trop long \(alias\) : 100 caractères/);
   assert.match(verifierDonnees(Object.assign({}, BON, { pseudo: 'p'.repeat(101) })).join(), /Texte trop long \(pseudo\)/);
   assert.match(verifierDonnees(Object.assign({}, BON, { facebook: 'https://facebook.com/' + 'f'.repeat(2000) })).join(), /Texte trop long \(lien Facebook\) : 2000 caractères/);
 });

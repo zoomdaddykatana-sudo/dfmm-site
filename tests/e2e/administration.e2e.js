@@ -26,7 +26,7 @@ const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], com
     { id: 2, version_jeu: 'Lancement mondial mobile (avril 2025)', type: 'soc_reference', niveau: 'minimum', valeur: 'QC-SD450', unite: 'puce', classe: 'A', source: 'DF-FB-2025', statut: 'retenu', bloquant: false }],
   tel_reglages: [{ id: 'P03', categorie: 'Jouable', profil: 'fluidite', qualite: 'Bas', frequence: 'Niveau moyen', autres: 'Ombres désactivées', justification: 'Au-dessus du minimum', confiance: 'C', verifie: false }] };
 for (let i = 1; i <= 8; i++) {
-  base.membres.push({ id: i, matricule: i, nom_gamer: 'Faux ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' });
+  base.membres.push({ id: i, matricule: i, nom_gamer: 'Faux ' + i, alias: 'Surnom ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' });
   base.comptes_jeu.push({ id: 10 + i, membre_id: i, uid: '99' + i, pseudo: (i === 1 ? 'PKL¬Un' : 'Joueur' + i), statut: 'actif' });
 }
 base.membres.push({ id: 9, matricule: null, nom_gamer: 'Faux 9', statut: 'en_attente' }, { id: 10, matricule: null, nom_gamer: 'Faux 10', statut: 'precisions' });   // 2 inscriptions à vérifier
@@ -393,6 +393,7 @@ srv.listen(PORT, async () => {
     });
     await cap(p, '08-onglet-creneaux-ordinateur');
     await p.goto(URL0 + '#admin-membres'); await p.waitForTimeout(900);
+    await etape('Membres : alias en petit sous le pseudo', async () => { if (!/Alias : Surnom 2/.test(await p.innerText('#mb2-liste'))) throw new Error('alias absent'); });
     await cap(p, '09-onglet-membres-ordinateur');
     await c.close();
     await etape('Aucune erreur JavaScript', async () => { if (erreurs.length) throw new Error(erreurs.join(' | ')); });
