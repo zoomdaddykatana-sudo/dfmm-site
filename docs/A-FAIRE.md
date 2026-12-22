@@ -38,8 +38,8 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
 | **Essai en mode avion** de l'affichage immédiat hors connexion | 3 | 3 | 9 | S | K | Attend Katana | [Fiche](appdroid-dfmm.md), section 10 bis |
-| **Audit complet du site**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | À lancer par Katana le 23/12/2026 (message à copier dans le plan) | Avant le 25/12/2026. [Plan](AUDIT-PLAN.md), section 4 |
-| **Audit complet de l'application Android**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | À lancer par Katana le 24/12/2026, après l'audit du site | Avant le 25/12/2026. [Plan](AUDIT-PLAN.md), section 5 |
+| **Audit complet du site**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | À lancer par Katana après la refonte du briefing (message à copier dans le plan) | Date à refixer selon l'avancement. [Plan](AUDIT-PLAN.md), section 4 |
+| **Audit complet de l'application Android**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | À lancer par Katana après l'audit du site | Date à refixer selon l'avancement. [Plan](AUDIT-PLAN.md), section 5 |
 | Clans : chaque chef complète sa fiche (tag, logo, date de fondation), puis annonce Facebook | 3 | 2 | 6 | S | K | À faire | Corrections de la session 1 en ligne, [la fiche](CLAN-CORRECTIONS.md) |
 | Lien du site ouvert dans Facebook Lite : alerte « site non sécurisé » sans bouton pour continuer (le site est bien en HTTPS) | 3 | 2 | 6 | S | K | Attend Katana | Essai dans Chrome, puis capture de l'alerte et modèle du téléphone |
 | Publier les résultats de la rencontre contre 7G (décocher d'abord « Publier cette manche » pour la manche jouée avec un étranger, puis « Publier les résultats »), puis, si voulu, brouillon Facebook avec l'affiche | 3 | 2 | 6 | S | K | À faire | Chemin de clics : PR 308 |
@@ -64,7 +64,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Essayer avec un vrai joueur l'effacement des données et le changement de pseudo | 1 | 3 | 3 | S | CC + K | À faire | Jamais essayés |
 | Rencontres en vrai : règle pour les mineurs | 1 | 3 | 3 | S | K | Attend Katana | Avant la première rencontre en vrai |
 | Priorité Facebook 3 : vérification automatique des codes d'inscription envoyés par Messenger | 1 | 3 | 3 | L | CC | À faire | Autorisations Meta à vérifier d'abord |
-| **Refonte de la salle de briefing** (demande de Katana du 22/12/2026) : plan de ChatGPT relu et corrigé, codage en 8 sessions, après les audits | 2 | 2 | 4 | L | CC | À faire | [Plan et sessions](REFONTE-BRIEFING.md) ; 3 textes du chapitre 13 validés par Katana le 22/12/2026 (F5) |
+| **Refonte de la salle de briefing** (demande de Katana du 22/12/2026) : plan de ChatGPT relu et corrigé, codage en 8 sessions, **avant les audits** (décision de Katana du 22/12/2026) | 3 | 2 | 6 | L | CC | Session 1 à lancer par Katana | [Plan et sessions](REFONTE-BRIEFING.md) ; 3 textes du chapitre 13 validés par Katana le 22/12/2026 (F5) |
 | Briefing : ajouter les artilleries et autres icônes manquantes (Cartes et phases > « Modifier les icônes ») | 2 | 2 | 4 | S | K | À faire, à son rythme | [Plan](CARTES-OFFICIELLES-PLAN.md), section 9 |
 
 ## P3 — plus tard

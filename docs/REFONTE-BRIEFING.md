@@ -1,6 +1,6 @@
 # Refonte de la salle de briefing : plan et design
 
-Plan écrit par ChatGPT (PR 403), **relu et corrigé par Claude Code le 22/12/2026**. Aucun code avant la fin des [audits](AUDIT-PLAN.md) des 23 et 24/12.
+Plan écrit par ChatGPT (PR 403), **relu et corrigé par Claude Code le 22/12/2026**. **Ordre changé par Katana le 22/12/2026** : la refonte passe avant les deux [audits](AUDIT-PLAN.md) ; la session 1 peut commencer.
 
 ## Corrections de la relecture
 
