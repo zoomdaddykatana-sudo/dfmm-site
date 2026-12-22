@@ -71,9 +71,10 @@ async function essai(browser, width, role, actif) {
     await largeur();
     await p.keyboard.press('Control+k');
     await p.fill('#cherche-q','annuaire');
-    assert.doesNotMatch(await p.innerText('#cherche-res'),/Annuaire des clans|Joueurs qui cherchent/);
+    assert.equal(/Annuaire des clans/.test(await p.innerText('#cherche-res')),actif);
+    assert.doesNotMatch(await p.innerText('#cherche-res'),/Joueurs qui cherchent/);
     await p.goto('https://dfmm.test/#compte-clans');
-    assert.equal(await p.locator('[data-act="fiche-clan"],[data-act="annuaire-clans"]').count(),0);
+    assert.equal(await p.locator('a[href^="#clans-"]:visible').count(),0);
     assert.equal(await p.evaluate(() => (window.APPELS || []).some(([n]) => ['performances_clan','fiche_clan','annuaire_clans','annuaire_joueurs_clan'].includes(n))),false);
     assert.deepEqual(erreurs,[]);
     await p.close();
@@ -81,12 +82,12 @@ async function essai(browser, width, role, actif) {
     return;
   }
   await p.goto('https://dfmm.test/#compte-clans');
-  if (actif || role === 'admin') await p.waitForSelector('.clan-fiche');
+  if (actif || role === 'admin') await p.waitForSelector('.clan-aide');
   else await p.getByText('Les clans sont momentanément indisponibles.').waitFor();
   await largeur();
   assert.equal(await p.locator('[data-act="defis-clan"]').count(), actif || role === 'admin' ? 1 : 0);
   if (!actif && role !== 'admin') {
-    assert.equal(await p.locator('[data-act="fiche-clan"]').count(), 0);
+    assert.equal(await p.locator('#compte-zone a[href^="#clans"]').count(), 0);
     assert.equal(await p.locator('[data-act="effectif-clan"]').count(), 0);
     assert.equal(await p.locator('[data-action="demander"]').count(),0);
   } else {
@@ -165,16 +166,17 @@ async function essai(browser, width, role, actif) {
       await largeur();
       await p.click('#modal-f .ghost');
     }
-    await p.click('[data-act="fiche-clan"]');
-    await p.getByText('Fiche à compléter').waitFor();
-    await p.getByText('Effectif · 5',{ exact:true }).waitFor();
-    assert.doesNotMatch(await p.innerText('#modal-b'),/Matchs officiels|Tournois gagnés|Taux de victoire/);
-    await p.getByText('Effectif · 5').waitFor();
+    await p.goto('https://dfmm.test/#clans-71');
+    await p.waitForSelector('#cf-page');
+    await p.getByText('5 affiliés',{ exact:true }).waitFor();
+    assert.doesNotMatch(await p.innerText('#cf-page'),/Résultats officiels|Tournois gagnés|Taux de victoire/);
     await largeur();
     if (!['chef','vice_chef'].includes(role)) {
-      assert.equal(await p.getByText('Modifier', { exact: true }).count(), 0);
+      assert.equal(await p.locator('[data-act="clan-modifier"]').count(), 0);
+      assert.equal(await p.getByText('Fiche à compléter').count(), 0);
     } else {
-      await p.click('#modal-f .btn:not(.ghost)');
+      await p.getByText('Fiche à compléter').waitFor();
+      await p.click('[data-act="clan-modifier"]');
       await p.fill('#cf-tag', 'a-b¬C');
       assert.equal(await p.textContent('#cf-aide'), 'Tag déjà pris.');
       await p.fill('#cf-tag', 'ABD');
@@ -189,11 +191,11 @@ async function essai(browser, width, role, actif) {
       await p.click('#modal-f .btn:not(.ghost)');
       await p.waitForSelector('#modal', { state: 'hidden' });
       assert.deepEqual(await p.evaluate(() => window.LOGO_TEST), ['clans', 'image/webp', 256, 256]);
-      await p.click('[data-act="fiche-clan"]');
-      await p.getByText('Fondation · Mai 2021').waitFor();
+      // La fiche se relit seule après l'enregistrement.
+      await p.getByText('Mai 2021',{ exact:true }).waitFor();
       await p.getByText("Disponible le soir").waitFor();
-      await p.getByText("Recrutement fermé").waitFor();
-      await p.getByText('Guerre · Priorité 1').waitFor();
+      await p.locator('#cf-page').getByText("Recrutement fermé").waitFor();
+      assert.match(await p.innerText('.cf-mode'),/1\s*Guerre/);
       assert.equal(await p.getByText('Fiche à compléter').count(), 0);
       await largeur();
       if (process.argv[2] && width !== 320) {
@@ -202,6 +204,8 @@ async function essai(browser, width, role, actif) {
         await p.screenshot({ path: path.join(process.argv[2], 'clan-' + width + '.jpg'), quality: 80 });
       }
     }
+    await p.goto('https://dfmm.test/#compte-clans');
+    await p.waitForSelector('.clan-aide');
   }
   const action = a => p.locator('[data-act="dossier-clan"][data-action="' + a + '"]').first();
   const capture = async nom => {
@@ -213,7 +217,6 @@ async function essai(browser, width, role, actif) {
   if (role==='membre' && !actif) assert.equal(await p.locator('[data-act="nouveau-clan"]').count(),0);
   if (role==='affilie') await p.getByText('Dossier expiré').waitFor();
   if (role==='membre' && actif) {
-    await p.click('#modal-f .btn');
     await action('non').click();
     await p.waitForSelector('[data-id="74"][data-action="non"]', { state:'detached' });
     await action('oui').click();
@@ -263,7 +266,6 @@ async function essai(browser, width, role, actif) {
     assert.equal(await p.evaluate(() => window.CREATION_TEST.p_action),'annuler');
   }
   if (role==='admin') {
-    await p.click('#modal-f .btn');
     await p.goto('https://dfmm.test/#admin');
     const aFaire = p.locator('.adm-actions');
     await aFaire.locator('[data-act="examiner-clans"] .adm-n').getByText('4').waitFor();
@@ -299,12 +301,18 @@ async function essai(browser, width, role, actif) {
   if (role === 'membre' && !actif) assert.equal(await perso.count(),0);
   if (actif) assert.equal(await gestion.count(),['chef','vice_chef'].includes(role) ? 1 : 0);
   if (role === 'membre' && actif) {
-    await p.click('[data-act="fiche-clan"]');
+    await p.goto('https://dfmm.test/#clans-71');
+    await p.click('[data-act="clan-postuler"]');
+    assert.equal(await p.textContent('#modal-t'),'Postuler à Clan test');
     assert.equal(await p.isChecked('#cr-accord'),false);
     await p.check('#cr-accord');
-    await p.getByRole('button',{name:'Postuler',exact:true}).click();
+    await largeur();
+    await p.getByRole('button',{name:'Envoyer ma candidature',exact:true}).click();
     await ferme();
     assert.equal(await p.evaluate(() => window.RECRUTEMENT_TEST.p_accord),true);
+    await p.getByRole('button',{name:'Suivre ma candidature',exact:true}).waitFor();
+    assert.equal(await p.locator('[data-act="clan-postuler"]').count(),0);
+    await p.goto('https://dfmm.test/#compte-clans');
     await perso.click();
     await p.getByText('« Bienvenue dans notre équipe ! »').first().waitFor();
     await largeur();
@@ -317,27 +325,6 @@ async function essai(browser, width, role, actif) {
     assert.doesNotMatch(await p.innerText('#modal-b'),/motif|sanction|banni/i);
     await largeur();
     await p.click('#modal-f .btn');
-    await p.keyboard.press('Control+k');
-    await p.fill('#cherche-q','annuaire des clans');
-    await p.locator('#cherche-res').getByText('Annuaire des clans').click();
-    const resultats = p.locator('#an-liste article');
-    await p.fill('#an-q','equipe');
-    assert.equal(await resultats.count(),2);
-    await p.fill('#an-q','ab');
-    assert.equal(await resultats.count(),1);
-    await p.fill('#an-q','');
-    await p.selectOption('#an-province','Toliara');
-    assert.equal(await resultats.count(),2);
-    await p.selectOption('#an-mode','extraction');
-    assert.equal(await resultats.count(),0);
-    await p.selectOption('#an-mode','guerre');
-    await p.check('#an-ouvert');
-    assert.equal(await resultats.count(),1);
-    await largeur();
-    if (width===380) await capture('annuaire-f');
-    await resultats.locator('button').click();
-    await p.waitForSelector('#cr-accord');
-    await p.click('#modal-f .ghost');
     await perso.click();
     assert.ok(await p.isChecked('#cr-cherche'));
     await p.uncheck('#cr-cherche');
@@ -359,7 +346,6 @@ async function essai(browser, width, role, actif) {
     await largeur();
   }
   if (['chef','vice_chef'].includes(role)) {
-    await p.click('#modal-f .ghost');
     await gestion.click();
     assert.equal(await p.getByText('Parcours partagé').count(),1);
     await p.getByText('Parcours partagé').click();
@@ -480,13 +466,17 @@ async function essai(browser, width, role, actif) {
     }
   }
   if (actif && ['membre','chef'].includes(role)) {
-    await p.goto('https://dfmm.test/?defi=h#compte-clans');
-    await p.click('[data-act="fiche-clan"]');
+    await p.goto('https://dfmm.test/?defi=h#clans-71');
     await p.waitForSelector('[data-action="relever"]');
     if (role === 'chef') {
       await p.click('[data-action="ouverture"]');
       await p.getByText('Ouvrir aux défis',{exact:true}).waitFor();
       assert.equal(await p.locator('[data-action="relever"]').count(),0);
+      // Défi depuis la fiche d'un autre clan.
+      await p.goto('https://dfmm.test/#clans-72');
+      await p.click('.cf-action [data-action="defier"]');
+      await p.waitForSelector('#df-form');
+      await largeur();
     } else {
       await p.click('[data-action="relever"]');
       await p.fill('#df-equipe','Équipe fictive');
@@ -499,6 +489,9 @@ async function essai(browser, width, role, actif) {
       await p.getByText(/Détonation · 5v5/).waitFor();
       await largeur();
       if (process.argv[2] && width !== 320) await p.screenshot({ path:path.join(process.argv[2],'defi-' + width + '.jpg'),quality:75 });
+      await p.click('#modal-f .btn');
+      await p.goto('https://dfmm.test/?defi=h#compte-clans');
+      await p.click('[data-act="defis-clan"]');
       const relire = async () => { await p.click('#modal-f .btn'); await p.click('[data-act="defis-clan"]'); };
       await p.evaluate(() => { window.DEFIS[0].date = '2026-11-21T18:30'; });
       await relire();
@@ -548,9 +541,9 @@ async function essai(browser, width, role, actif) {
   }
   if (actif && role !== 'admin') {   // Espace privé du clan (session G)
     await p.goto('https://dfmm.test/#compte-clans');
-    await p.waitForSelector('.clan-fiche');
+    await p.waitForSelector('.clan-aide');
     const espace = p.locator('[data-act="espace-clan"]');
-    if (role === 'membre' || await espace.count() === 0) assert.ok(role === 'membre' || !(await p.innerText('.clan-fiche')).includes('Mon clan'));
+    if (role === 'membre' || await espace.count() === 0) assert.ok(role === 'membre' || await p.locator('.clan-fiche').count() === 0);
     else {
       await espace.click();
       await p.getByText('Disponible pour jouer maintenant', { exact: true }).first().waitFor();
