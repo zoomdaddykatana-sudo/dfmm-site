@@ -150,6 +150,8 @@ Session 3 — corrections des clans. Lis docs/CLAN-CORRECTIONS.md et fais la ses
 - La limite des invitations compte un même joueur invité par un même clan ; elle ne freine pas le recrutement d'autres joueurs.
 - Les tests 0053, 0071 et 0073 à 0076 passent par les fonctions actuelles ; 0086 et 0087 suivent la nouvelle signature de `clan_sortir`.
 
+**Chapitre 13** : ligne « Limites d'envoi des clans » validée mot pour mot par Katana le 22/12/2026 et ajoutée à « Durée », après « Candidatures et invitations ».
+
 ## Plus tard (version 2)
 
 Fil d'annonces, votes, championnat, classement national, palmarès, questionnaire de recrutement et restauration d'un clan. Liste complète dans [`CLAN-DFMM.md`](CLAN-DFMM.md#revue-coherence).
