@@ -72,6 +72,7 @@ end $$;
 
 do $$ declare t text; begin
   select string_agg(case when ok then 'OK    ' else 'ÉCHEC ' end || test || case when ok then '' else ' → ' || coalesce(detail, 'null') end, E'\n' order by n) into t from resultats;
-  raise exception E'FIN DU TEST 0092 : % sur %\n%', (select count(*) from resultats where ok), (select count(*) from resultats), t;
+  raise exception E'FIN DU TEST 0092 : % sur %. %\n%', (select count(*) from resultats where ok), (select count(*) from resultats),
+    case when (select bool_and(coalesce(ok, false)) from resultats) then 'Tout est bon.' else 'ÉCHEC.' end, t;
 end $$;
 rollback;
