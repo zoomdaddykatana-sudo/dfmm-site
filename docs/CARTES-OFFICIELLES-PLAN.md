@@ -1,12 +1,12 @@
 # Salle de briefing : icônes et données de l'outil de cartes officiel
 
 Demande de Katana du 22/12/2026. Source, choisie par Katana (ne pas rouvrir la question) : **Delta Force Map Tool**, https://www.playdeltaforce.com/events/mapswiki/en/index.html
-**Warfare seulement.** Operations est hors du projet. Rien n'est commencé : ce fichier est le plan.
+**Warfare seulement.** Operations est hors du projet. Session 1 faite, rien de visible sur le site pour le moment.
 
 | Session | Contenu | État |
 |---|---|---|
-| 1. Données | Outil de reprise et fichiers des 15 cartes, rien de visible | À lancer |
-| 2. Affichage | Icônes par phase, véhicules à déployer, crédit, en attaque / défense | Après la 1 et après les audits |
+| 1. Données | Outil de reprise et fichiers des 15 cartes, rien de visible | **Faite le 22/12/2026**, 0 écart (section 7) |
+| 2. Affichage | Icônes par phase, véhicules à déployer, crédit, en attaque / défense | **Prochaine**, après les audits |
 | 3. Occupation et fin | Mode occupation, ménage, contrôle général | Après la 2 |
 
 ## 1. Lancer une session (Katana)
@@ -114,4 +114,23 @@ Si Katana veut plus tard corriger ou ajouter une icône lui-même, l'éditeur de
 
 ## 7. Manques et choix notés pendant les sessions
 
-À remplir.
+### Session 1 (22/12/2026)
+
+**Résultat** : `outils/cartes-officielles.mjs`, 15 cartes, 53 images et les noms français dans `cartes/officiel/` (450 Ko en tout ; format et mise à jour : `LISEZMOI.md` du dossier). Comparaison avec le vrai site ouvert dans Chromium (`outils/comparer-cartes-officielles.js`) : 132 vues (14 cartes, Mobile et PC, chaque phase et l'occupation), 4 662 icônes, 560 véhicules, 350 zones, **0 écart**. Des erreurs mises exprès sont bien détectées. Zenith Port comparée aux données de TacForce Hub : 180 icônes sur ses 4 phases, 0 écart.
+
+**Manques (rien d'inventé)**
+- Accident de train : 7 canons antiaériens sans position.
+- Tranchant de couteau, occupation : 8 caisses de munitions placées très loin hors de la carte par la source, laissées de côté.
+- Hélicoptère Osprey (Colisée, occupation) : aucune image chez la source, `image` vaut `null`.
+- Zenith Port : TacForce Hub ne sépare pas Mobile et PC (mêmes données dans les deux), ne donne pas le nombre de véhicules et n'a pas l'occupation.
+- Colisée : la source a l'angle de ses canons, mais mal écrit ; son site et TacForce Hub les montrent droits, nous aussi.
+- Seuil, occupation Mobile : la source l'étiquette « PC » mais l'affiche en Mobile, donc gardée.
+- Cyclone, occupation : 2 bases sans image, que la source n'affiche pas. Leurs contours sont gardés.
+- Véhicules présents dans les données mais jamais affichés par la source, laissés de côté : Cyclone (scooters des mers en phases 2 et 3, canots d'assaut en occupation), Monument (phases 2 et 3), Réplique (phases 3 et 4), Lignes de tranchées et Ascension (un quad en occupation), Accident de train et Canal d'Akh (occupation Mobile). Liste complète : lancer l'outil avec `--verifier`.
+
+**Choix appliqués**
+- Objectif ou base placé à deux endroits par la source : celui de `init` est gardé (Ascension Mobile phase 1, Tranchant de couteau phase 3, Accident de train occupation PC). Une base présente dans une seule des deux listes est gardée.
+- Conditions d'apparition gardées en français (`cond`), avec le nombre de tickets propre à Mobile ou PC. À montrer avec le nom de l'icône en session 2. « Activé au début » n'est pas écrit.
+- GTQ-35 : la source lui donne parfois l'image du M1A4 ; son image habituelle est gardée partout.
+- Bases : images verte pour les attaquants et rouge pour les défenseurs, comme nos zones.
+- Noms français de la source corrigés quand ils étaient collés ou mal traduits (« CanonAAFixe », « voix » au lieu de tickets).

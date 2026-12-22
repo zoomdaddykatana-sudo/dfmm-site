@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, cartes officielles, session 1 (PR 396) : icônes, véhicules et occupation des 15 cartes dans `cartes/officiel/`, 0 écart avec l'outil officiel. Rien de visible.
+**À savoir pour Codex** — Ne pas modifier ces fichiers à la main : ils sont écrits par `outils/cartes-officielles.mjs` (format dans `cartes/officiel/LISEZMOI.md`). La couche `BRI` les lira en session 2.
+**À faire** — Session 2 (affichage), lancée par Katana après les audits.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, étude de l'outil de cartes officiel Delta Force et [plan en 3 sessions](CARTES-OFFICIELLES-PLAN.md). Aucun code.
 **À savoir pour Codex** — Ce plan remplace l'éditeur d'icônes (« Icônes 1 à 5 »). La couche `BRI` et l'outil « Objets » vont changer : ne pas les modifier.
 **À faire** — Sessions 1 à 3, lancées par Katana ; 2 et 3 jamais pendant un audit.
