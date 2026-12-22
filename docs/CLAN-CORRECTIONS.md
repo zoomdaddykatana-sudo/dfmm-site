@@ -31,7 +31,7 @@ Session 3 — corrections des clans. Lis docs/CLAN-CORRECTIONS.md et fais la ses
 | 1 | Alertes et joueurs bloqués | 1, 2, 3, 5, 7, 8, 12 | Fait (PR 351) |
 | Katana | Demander aux 4 chefs de compléter leur fiche (tag, logo, date de fondation) | | À faire |
 | Katana | Annonce Facebook | | Après les fiches (session 1 faite) |
-| 2 | Situations sans solution et confidentialité | 4, 6, 9, 10, 14 | À faire, réponses D1 à D5 attendues |
+| 2 | Situations sans solution et confidentialité | 4, 6, 9, 10, 14 | Fait (PR 352) |
 | 3 | Tests, nettoyage et documents | 11, 13, 15, 16, 17, 18 | À faire |
 
 ## Déroulé commun (pour Claude Code)
@@ -96,6 +96,30 @@ Session 3 — corrections des clans. Lis docs/CLAN-CORRECTIONS.md et fais la ses
 | **9** | Après un effacement, le message et l'enjeu d'un défi, ainsi que la défense d'un vice-chef, restent. `clan_effacement` | Selon D3. Si le chapitre 13 doit changer, montrer le texte exact à Katana d'abord. |
 | **10** | La fiche affiche toujours « Aucun match officiel » et « Tournois gagnés · 0 ». `fiche_clan`, table `clan_officiels` | Selon D4. |
 | **14** | La gestion du clan peut lever un bannissement décidé par Katana. `sortie_clan` | Selon D5. |
+
+**Réponses de Katana (22/12/2026).**
+- **D1** : un seul camp peut annuler un défi confirmé, l'autre est prévenu. Résultats différents : les deux camps essaient de s'arranger, puis peuvent faire appel à l'administration, dans une discussion temporaire que Katana peut lire.
+- **D2** : oui, un joueur suspendu peut quitter son clan, sans en rejoindre un autre pendant la suspension.
+- **D3** : non, on garde tout.
+- **D4** : bloc caché tant qu'aucun match officiel n'existe.
+- **D5** : non, Katana seul. Les chefs et vice-chefs décident seulement pour leur clan.
+
+**Fait** (22/12/2026, PR 352, migration 0087, test `0087_clans_corrections2_test.sql`). Points 4, 6 et 14 reproduits sur la base locale, puis corrigés. Point 9 : aucun changement (D3). Point 10 : `chiffresClan`, site seulement.
+- `defi_clan` : actions `annuler` et `appel`. Colonnes `fin` (`annule`, `disparu`, `sans_resultat`), `annule_a`, `litige_le`, `appel_le`, `clos_le` et `par_admin` de `clan_defis`.
+- Discussion du litige : groupe temporaire `d-<défi>` pour les chefs, vice-chefs et l'équipe libre. L'administration ne la lit qu'après un appel. Fermée à la décision, vidée après `discussions_conservation_jours`.
+- Administration : `defis_en_appel()` et `trancher_defi()`, bouton « Défis à trancher » (Mon compte > Clans) et ligne du tableau de bord.
+- `clan_defis_fermer` (interne) ferme les défis d'un clan archivé ou d'une équipe libre dont le compte est effacé.
+- `clan_bannissements.par_admin` : demande validée par Katana, ou bannissement décidé pendant son intérim.
+
+**Choix faits.**
+- L'annulation par un seul camp s'arrête à l'heure du match, sinon le perdant pourrait effacer sa défaite.
+- L'appel est possible dès la première contestation, ou `clan_appel_h` heures (24) après le match si aucun résultat n'est confirmé (camp muet, match non joué).
+- Après un appel, les deux camps peuvent encore se mettre d'accord ; Katana en est prévenu.
+- Un défi annulé, fermé ou sans résultat ne figure pas dans l'historique des amicaux.
+- Un chef suspendu ne part que s'il avait déjà proposé un successeur.
+- Les tests 0071 (nombre de réglages) et 0076 (levée par le chef) suivent les nouvelles règles.
+
+**À valider par Katana** : une phrase du chapitre 13 qui nomme la discussion du litige. Les textes actuels couvrent déjà les groupes temporaires d'un match et la confidentialité des litiges.
 
 ## Session 3 — Tests, nettoyage et documents
 
