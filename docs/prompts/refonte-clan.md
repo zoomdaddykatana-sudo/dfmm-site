@@ -7,7 +7,7 @@ Demande de Katana du 22/12/2026 : rendre les clans plus visibles, plus accessibl
 1. Priorité au joueur qui cherche un clan.
 2. Une vraie page « Clans » (annuaire) et une grande carte « Mon clan » dans Mon compte ; pas de nouvel onglet dans le menu principal.
 3. Les visiteurs voient les cartes de l'annuaire (logo, nom, recrutement) ; la fiche complète reste réservée aux inscrits connectés. Cette décision remplace C27 du [carnet](../CLAN-DFMM.md) pour les cartes seulement.
-4. Le chef choisit le logo et une couleur dans une liste ; pas de bannière en image.
+4. Le chef choisit le logo et une couleur dans une liste ; pas de bannière en image. **Précision de Katana du 22/12/2026** : les vice-chefs peuvent aussi changer le logo et la couleur.
 5. Clan incomplet affiché avec un emblème automatique (initiales), après les fiches complètes.
 6. La fiche montre le chef, les vice-chefs et le nombre d'affiliés, pas la liste des affiliés.
 7. Ambiance militaire et tactique, comme Delta Force.
