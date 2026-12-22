@@ -64,6 +64,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Essayer avec un vrai joueur l'effacement des données et le changement de pseudo | 1 | 3 | 3 | S | CC + K | À faire | Jamais essayés |
 | Rencontres en vrai : règle pour les mineurs | 1 | 3 | 3 | S | K | Attend Katana | Avant la première rencontre en vrai |
 | Priorité Facebook 3 : vérification automatique des codes d'inscription envoyés par Messenger | 1 | 3 | 3 | L | CC | À faire | Autorisations Meta à vérifier d'abord |
+| **Refonte de la salle de briefing** (demande de Katana du 22/12/2026) : plan et design par ChatGPT, puis codage par étapes, jamais pendant un audit | 2 | 2 | 4 | L | K puis CC | Attend Katana | Envoyer le [prompt](prompts/refonte-briefing.md) à ChatGPT |
 | Briefing : ajouter les artilleries et autres icônes manquantes (Cartes et phases > « Modifier les icônes ») | 2 | 2 | 4 | S | K | À faire, à son rythme | [Plan](CARTES-OFFICIELLES-PLAN.md), section 9 |
 
 ## P3 — plus tard
