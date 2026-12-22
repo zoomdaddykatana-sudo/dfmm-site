@@ -235,13 +235,13 @@ srv.listen(PORT, async () => {
       if (af.indexOf('Inscriptions à vérifier 2') !== 0 || af[af.length - 1].slice(-2) !== ' 0') throw new Error('ordre : ' + af.join(' | '));
       for (const x of ['RUBRIQUES', 'Rappels', 'Sauvegarde de la semaine']) if (t.indexOf(x) < 0) throw new Error(x + ' absent');
       if (await p.isVisible('.adm-cote')) throw new Error('menu de gauche visible sur téléphone');
-      const r = await p.$$eval('.adm-rub b', a => a.map(x => x.textContent)); if (r.join() !== 'Joueurs,Matchs,Résultats,Communication,Système') throw new Error(r.join());
+      const r = await p.$$eval('.adm-rub b', a => a.map(x => x.textContent)); if (r.join() !== 'Joueurs,Clans,Matchs,Résultats,Communication,Système') throw new Error(r.join());
     });
     await cap(p, '01-tableau-de-bord-telephone');
     await p.click('.adm-rub[href="#admin-r-joueurs"]'); await p.waitForTimeout(500);
-    await etape('Téléphone : rubrique Joueurs (6 onglets, compteur, autres rubriques)', async () => {
+    await etape('Téléphone : rubrique Joueurs (5 onglets, compteur, autres rubriques)', async () => {
       const l = await p.$$eval('#adm-page .adm-liste .adm-af b', a => a.map(x => x.textContent));
-      if (l.join() !== 'Inscriptions,Demandes,Membres,Clans,Disponibilités,Accès des joueurs') throw new Error(l.join());
+      if (l.join() !== 'Inscriptions,Demandes,Membres,Disponibilités,Accès des joueurs') throw new Error(l.join());
       if (!/Administration › Joueurs/.test(await p.textContent('.adm-fil'))) throw new Error('fil');
       if (!/LES AUTRES RUBRIQUES/.test(await p.textContent('#adm-page'))) throw new Error('autres rubriques');
     });
@@ -255,6 +255,21 @@ srv.listen(PORT, async () => {
     await cap(p, '03-onglet-membres-telephone');
     await p.click('.adm-retour'); await p.waitForTimeout(400); await p.click('.adm-retour'); await p.waitForTimeout(600);
     await etape('Téléphone : deux retours ramènent au tableau de bord', async () => { if (!/Bonjour, l’administration/.test(await p.textContent('#adm-tete'))) throw new Error(await p.textContent('#adm-tete')); });
+    await etape('Téléphone : rubrique Clans (4 onglets), réglages sortis de Paramètres', async () => {
+      await p.click('.adm-rub[href="#admin-r-clans"]'); await p.waitForTimeout(400);
+      const l = await p.$$eval('#adm-page .adm-liste .adm-af b', a => a.map(x => x.textContent));
+      if (l.join() !== 'Liste des clans,Créations de clans,Défis à trancher,Réglages des clans') throw new Error(l.join());
+      await cap(p, '02b-rubrique-clans-telephone');
+      await p.click('#adm-page .adm-af[href="#admin-clans-reglages"]'); await p.waitForTimeout(600);
+      if (!(await p.locator('[data-act="param-enregistrer"][data-k="clan_creation_min"]').count())) throw new Error('réglage absent');
+      if (await p.locator('[data-act="param-enregistrer"][data-k="attente_h"]').count()) throw new Error('réglage étranger aux clans');
+      if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('débordement');
+      await p.fill('#p-clan_creation_min', '9'); await p.click('[data-act="param-enregistrer"][data-k="clan_creation_min"]'); await p.waitForTimeout(400);
+      if (Number(await p.evaluate(() => window.FAUSSE_BASE.parametres.find(x => x.cle === 'clan_creation_min').valeur)) !== 9) throw new Error('non enregistré');
+      await cap(p, '02c-reglages-clans-telephone');
+      await p.goto(URL0 + '#admin-parametres'); await p.waitForTimeout(600);
+      if (await p.locator('[data-act="param-enregistrer"][data-k^="clan"]').count()) throw new Error('réglages des clans encore dans Paramètres');
+    });
     await p.goto(URL0 + '#admin-r-systeme'); await p.waitForTimeout(500);
     await cap(p, '04-rubrique-systeme-telephone');
     await p.goto(URL0 + '#admin-journal'); await p.waitForTimeout(900);
@@ -362,9 +377,9 @@ srv.listen(PORT, async () => {
     // ---------- Ordinateur : menu de gauche, tableau de bord avec « Cette semaine » ----------
     ({ c, p } = await fenetre(ORDINATEUR, 0, '', false));
     await p.goto(URL0 + '#admin'); await p.waitForTimeout(1500);
-    await etape('Ordinateur : menu de gauche (5 rubriques, compteurs), « Cette semaine »', async () => {
+    await etape('Ordinateur : menu de gauche (6 rubriques, compteurs), « Cette semaine »', async () => {
       if (!(await p.isVisible('.adm-cote'))) throw new Error('menu caché');
-      const g = await p.$$eval('.adm-grp-t', a => a.map(x => x.textContent)); if (g.join() !== 'JOUEURS,MATCHS,RÉSULTATS,COMMUNICATION,SYSTÈME') throw new Error(g.join());
+      const g = await p.$$eval('.adm-grp-t', a => a.map(x => x.textContent)); if (g.join() !== 'JOUEURS,CLANS,MATCHS,RÉSULTATS,COMMUNICATION,SYSTÈME') throw new Error(g.join());
       if (!/Inscriptions2/.test((await p.textContent('#adm-tabs')).replace(/\s+/g, ''))) throw new Error('compteur');
       if (await p.isVisible('.adm-rubs')) throw new Error('rubriques en double');
       const s = (await p.textContent('#adm-semaine')).replace(/\s+/g, ' ');

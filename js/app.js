@@ -429,14 +429,16 @@ function effacerBrouillonUI(b) {
 }
 
 /* ---------------- Administration ---------------- */
-const TABS_ACTIFS = ['parametres', 'inscriptions', 'demandes', 'membres', 'disponibilites', 'calendrier', 'creneaux', 'matchs', 'classements', 'lots', 'cagnotte', 'messages', 'actualites', 'litiges', 'sanctions', 'saison', 'cartes', 'acces', 'sauvegarde', 'journal', 'statistiques', 'telephones', 'clans'];
-const TABS = [['parametres', 'Paramètres'], ['acces', 'Accès des joueurs'], ['inscriptions', 'Inscriptions'], ['demandes', 'Demandes'], ['membres', 'Membres'], ['clans', 'Clans'], ['disponibilites', 'Disponibilités'], ['calendrier', 'Calendrier'], ['creneaux', 'Créneaux'], ['matchs', 'Matchs'], ['classements', 'Classements'], ['lots', 'Titres et lots'], ['cagnotte', 'Cagnotte'], ['statistiques', 'Statistiques'], ['journal', 'Journal'], ['messages', 'Messages'], ['actualites', 'Actualités'], ['litiges', 'Litiges'], ['sanctions', 'Sanctions'], ['saison', 'Saison'], ['cartes', 'Cartes disponibles'], ['telephones', 'Téléphones'], ['sauvegarde', 'Sauvegarde']];
+const TABS_ACTIFS = ['parametres', 'inscriptions', 'demandes', 'membres', 'disponibilites', 'calendrier', 'creneaux', 'matchs', 'classements', 'lots', 'cagnotte', 'messages', 'actualites', 'litiges', 'sanctions', 'saison', 'cartes', 'acces', 'sauvegarde', 'journal', 'statistiques', 'telephones', 'clans', 'clans-creations', 'clans-defis', 'clans-reglages'];
+const TABS = [['parametres', 'Paramètres'], ['acces', 'Accès des joueurs'], ['inscriptions', 'Inscriptions'], ['demandes', 'Demandes'], ['membres', 'Membres'], ['clans', 'Liste des clans'], ['clans-creations', 'Créations de clans'], ['clans-defis', 'Défis à trancher'], ['clans-reglages', 'Réglages des clans'], ['disponibilites', 'Disponibilités'], ['calendrier', 'Calendrier'], ['creneaux', 'Créneaux'], ['matchs', 'Matchs'], ['classements', 'Classements'], ['lots', 'Titres et lots'], ['cagnotte', 'Cagnotte'], ['statistiques', 'Statistiques'], ['journal', 'Journal'], ['messages', 'Messages'], ['actualites', 'Actualités'], ['litiges', 'Litiges'], ['sanctions', 'Sanctions'], ['saison', 'Saison'], ['cartes', 'Cartes disponibles'], ['telephones', 'Téléphones'], ['sauvegarde', 'Sauvegarde']];
 function compteurTab(k) {
   if (k === 'inscriptions') return ADM.nbInsc;
   if (k === 'sauvegarde') return ADM.sauvegardeEnRetard ? 1 : 0;
   if (k === 'acces') return ADM.vsAlerte ? 1 : 0;
   if (k === 'demandes') return ADM.nbDem || 0;
-  if (k === 'clans') return ['dossiers', 'defis', 'directions'].reduce((n, x) => n + Number(ADM.clans?.[x] || 0), 0);
+  if (k === 'clans') return ADM.clans?.directions || 0;
+  if (k === 'clans-creations') return ADM.clans?.dossiers || 0;
+  if (k === 'clans-defis') return ADM.clans?.defis || 0;
   if (k === 'creneaux') return ADM.nbCreneaux || 0;
   if (k === 'matchs') return ADM.nbMatchs || 0;
   if (k === 'sanctions') return ADM.nbContest || 0;
@@ -463,7 +465,7 @@ function rendreAdmin() {
   const T = TAB[UI.tab];
   if (UI.tabRendu !== UI.tab) { $('#adm-shell').innerHTML = T.shell ? T.shell() : ''; UI.tabRendu = UI.tab; if (T.apres) T.apres(); if (T.charger) T.charger(); }
   $('#adm-body').innerHTML = T.body ? T.body() : '';
-  if (UI.tab === 'parametres') chargerHistorique();
+  if (['parametres', 'clans-reglages'].includes(UI.tab)) chargerHistorique();
 }
 function rendrePageAdmin() {
   const pg = $('#adm-page'); if (!pg || pg.hidden) return;
@@ -554,6 +556,10 @@ const SYN_TAB = {
   parametres: 'reglages reglage options configuration',
   cartes: 'carte cartes indisponible bug jouable craque ascension faille',
   telephones: 'telephone telephones portable puce puces processeur soc snapdragon helio dimensity mediatek exigences minimum recommande reglages graphiques application apk compatibilite note',
+  clans: 'clan chef effectif succession interim bannissement',
+  'clans-creations': 'examiner dossier valider refus derogation creation clan',
+  'clans-defis': 'litige defi amical appel trancher clan',
+  'clans-reglages': 'parametres reglage options clan delai limite',
   sauvegarde: 'backup drive telecharger json semaine',
   journal: 'historique qui a fait quoi'
 };
@@ -572,8 +578,7 @@ const TACHES_ADM = [
   ['Écrire à un joueur', 'messages', 'message ecrire'],
   ['Sanctionner un joueur', 'sanctions', 'avertissement suspension'],
   ['Ajouter un clan', 'clans', 'creer nouveau clan chef'],
-  ['Changer le chef d’un clan', 'clans', 'nommer chef succession interim'],
-  ['Trancher un défi de clans', 'clans', 'litige defi amical appel']
+  ['Changer le chef d’un clan', 'clans', 'nommer chef succession interim']
 ];
 function entreesRecherche() {
   const E = [], co = !!SESSION, aj = (titre, chemin, mots, cible, poids) => E.push(Object.assign({ titre, chemin, mots, poids: poids || 0 }, cible));
@@ -622,12 +627,11 @@ function entreesRecherche() {
   }
   if (ADMIN) {
     aj('Cartes et phases', 'Salle de briefing', 'tfh cyclone cracked craqué trench lines lignes tranchées tracer', { hash: '#briefing-cartes' });
-    aj('Créations de clans', 'Administration › Clans', 'examiner dossier valider refus dérogation', { hash:'#admin-clans' });
     aj('Tableau de bord', 'Administration', 'admin accueil a faire rappels', { hash: '#admin' }, 2);
     ADM_GRP.forEach(g => aj(g.t, 'Administration › rubrique', g.tabs.map(libTab).join(' '), { hash: '#admin-r-' + g.k }));
     TABS.filter(t => TABS_ACTIFS.indexOf(t[0]) >= 0).forEach(([k, lib]) => aj(lib, 'Administration › ' + grpDe(k).t, ((ADM_TAB_INFO[k] || [])[1] || '') + ' ' + (SYN_TAB[k] || ''), { hash: '#admin-' + k, sous: (ADM_TAB_INFO[k] || [])[1] || '' }, 3));
     TACHES_ADM.forEach(([t, k, m]) => aj(t, 'Administration › ' + grpDe(k).t + ' › ' + libTab(k), m, { hash: '#admin-' + k }, 1));
-    PARAMS.filter(p => p.cle !== 'cartes_indisponibles_motif').forEach(p => aj(p.libelle || p.cle, 'Paramètres › ' + (p.section || ''), String(p.cle).replace(/_/g, ' ') + ' reglage parametre', p.cle === 'cartes_indisponibles' ? { hash: '#admin-cartes' } : { hash: '#admin-parametres', param: p.cle }, -2));
+    PARAMS.filter(p => p.cle !== 'cartes_indisponibles_motif').forEach(p => aj(p.libelle || p.cle, p.section === 'Clans' ? 'Clans › Réglages' : 'Paramètres › ' + (p.section || ''), String(p.cle).replace(/_/g, ' ') + ' reglage parametre', p.cle === 'cartes_indisponibles' ? { hash: '#admin-cartes' } : { hash: p.section === 'Clans' ? '#admin-clans-reglages' : '#admin-parametres', param: p.cle }, -2));
   }
   return E;
 }
@@ -753,6 +757,9 @@ function router() {
   UI.vue = vue;
   if (vue === 'admin') UI.admVue = !t ? 'bord' : t.indexOf('r-') === 0 && ADM_GRP.some(g => g.k === t.slice(2)) ? 'rub:' + t.slice(2) : 'tab';
   if (t && TAB[t] && TABS_ACTIFS.indexOf(t) >= 0 && UI.tab !== t) { UI.tab = t; UI.tabRendu = ''; }
+  const admT = vue === 'admin' ? t || '' : null;
+  if (admT !== UI.admPrec && clansAdmin()) UI.tabRendu = '';   // rubrique Clans : toujours relue à l'arrivée
+  UI.admPrec = admT;
   $$('.view').forEach(s => { s.hidden = s.dataset.view !== vue; });
   $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === vue || (vue === 'processus' && a.dataset.nav === 'reglement') || (vue === 'inscription' && a.dataset.nav === 'compte') || (vue === 'league-uv' && a.dataset.nav === 'activites') || (vue === 'evenements' && a.dataset.nav === 'agenda') || (vue === 'briefing' && a.dataset.nav === 'discussions')));
   VUES.forEach(x => document.body.classList.toggle('vue-' + x, x === vue));
@@ -1231,19 +1238,22 @@ function lireParam(p) {
 TAB.parametres = {
   body: () => {
     if (!PARAMS.length) return note('Paramètres introuvables : la migration 0001 n’a pas encore été exécutée dans Supabase.', 'r');
-    const sections = PARAMS.map(p => p.section).filter((x, i, a) => a.indexOf(x) === i);
+    const sections = PARAMS.map(p => p.section).filter((x, i, a) => x !== 'Clans' && a.indexOf(x) === i);
     return note('Chaque changement s’applique tout de suite et reste dans l’historique.') + (PARAMS.some(p => p.cle === 'cartes_indisponibles') ? '' : note('Cartes disponibles : la migration 0030 n’a pas encore été exécutée dans Supabase.', 'a'))
-      + sections.map(sec => '<section class="adm-params"><h3>' + esc(sec) + '</h3>'
-        + '<table role="presentation"><tbody>' + PARAMS.filter(p => p.section === sec && p.cle !== 'cartes_indisponibles_motif').map(p =>
-          p.cle === 'cartes_indisponibles' ? '<tr><td colspan="3">' + ligneCartes() + '</td></tr>' :
-            '<tr><td><label for="p-' + esc(p.cle) + '">' + esc(texteSysteme(p.libelle)) + '</label></td>'
-            + '<td>' + champParam(p) + '</td>'
-            + '<td><button class="btn sm" type="button" data-act="param-enregistrer" data-k="' + esc(p.cle)
-            + '" aria-label="Enregistrer — ' + esc(texteSysteme(p.libelle)) + '">Enregistrer</button></td></tr>'
-        ).join('') + '</tbody></table></section>').join('')
-      + '<div class="panel"><h3>Derniers changements</h3><div id="param-hist" class="mute small">Chargement…</div></div>';
+      + '<p class="small"><a href="#admin-clans-reglages">Les réglages des clans sont dans la rubrique Clans.</a></p>' + sections.map(sectionParams).join('') + HIST_PARAMS;
   }
 };
+const HIST_PARAMS = '<div class="panel"><h3>Derniers changements</h3><div id="param-hist" class="mute small">Chargement…</div></div>';
+const sectionParams = sec => '<section class="adm-params"><h3>' + esc(sec) + '</h3>'
+  + '<table role="presentation"><tbody>' + PARAMS.filter(p => p.section === sec && p.cle !== 'cartes_indisponibles_motif').map(p =>
+    p.cle === 'cartes_indisponibles' ? '<tr><td colspan="3">' + ligneCartes() + '</td></tr>' :
+      '<tr><td><label for="p-' + esc(p.cle) + '">' + esc(texteSysteme(p.libelle)) + '</label></td>'
+      + '<td>' + champParam(p) + '</td>'
+      + '<td><button class="btn sm" type="button" data-act="param-enregistrer" data-k="' + esc(p.cle)
+      + '" aria-label="Enregistrer — ' + esc(texteSysteme(p.libelle)) + '">Enregistrer</button></td></tr>'
+  ).join('') + '</tbody></table></section>';
+// Section « Clans » des paramètres, rangée dans la rubrique Clans (Katana, 22/12/2026).
+TAB['clans-reglages'] = { body: () => note('Chaque changement s’applique tout de suite et reste dans l’historique.') + sectionParams('Clans') + HIST_PARAMS };
 // Cartes disponibles (migration 0030) : une ligne « Cartes disponibles » dans la section Matchs, avec un bouton
 // « Ouvrir » qui déroule le tableau des cartes du jeu, une case par carte (cochée = jouable), et un motif facultatif.
 // Ces deux réglages se changent ici, jamais en texte séparé par des virgules.
@@ -1288,7 +1298,7 @@ async function enregistrerParam(cle) {
 }
 async function chargerHistorique() {
   const z = $('#param-hist'); if (!z || !SB) return;
-  const { data, error } = await SB.from('parametres_historique').select('*').order('modifie_le', { ascending: false }).limit(15);
+  const { data, error } = await (UI.tab === 'clans-reglages' ? SB.from('parametres_historique').select('*').in('cle', PARAMS.filter(p => p.section === 'Clans').map(p => p.cle)) : SB.from('parametres_historique').select('*')).order('modifie_le', { ascending: false }).limit(15);
   if (!$('#param-hist')) return;
   if (error) { z.textContent = 'Historique illisible : ' + error.message; return; }
   const lib = k => (PARAMS.find(p => p.cle === k) || {}).libelle || k;
@@ -2248,25 +2258,29 @@ async function afficherClans(z, m) {
   CL.versDossier = false; CL.disc = '';
   if (el) { el.scrollIntoView({ block:'center' }); el.focus({ preventScroll:true }); }
 }
-/* ----- Administration > Clans (22/12/2026) : outils de l'administration, sortis de « Mon compte ». Une ligne par clan, ouverte au besoin. ----- */
-const clansAdmin = () => ADMIN && UI.vue === 'admin' && UI.admVue === 'tab' && UI.tab === 'clans';
-TAB.clans = { shell: () => '<div id="adm-clans" class="clan-fiche"><p class="mute">Chargement…</p></div>', charger: () => chargerClansAdmin() };
+/* ----- Administration, rubrique Clans (22/12/2026) : liste, créations, défis à trancher, réglages. Une ligne par clan, ouverte au besoin. ----- */
+const clansAdmin = () => ADMIN && UI.vue === 'admin' && UI.admVue === 'tab' && UI.tab.startsWith('clans');
+const ongletClans = charger => ({ shell: () => '<div id="adm-clans" class="clan-fiche"><p class="mute">Chargement…</p></div>', charger });
+const panneOngletClans = (z, texte) => { z.innerHTML = note(texte, 'r') + '<button type="button" class="btn sm ghost" data-act="clans-admin-relire">Réessayer</button>'; };
+TAB.clans = ongletClans(() => chargerClansAdmin());
+TAB['clans-creations'] = ongletClans(() => examinerClans());
+TAB['clans-defis'] = ongletClans(() => trancherDefis());
 async function chargerClansAdmin() {
   const z = $('#adm-clans'), qui = persoQui();
   if (!z) return;
   const [{ data, error }, t] = await Promise.all([SB.rpc('mes_clans'), SB.rpc('clans_a_traiter')]);
   if (!z.isConnected || qui !== persoQui() || !ADMIN) return;
   if (error || !data) {
-    z.innerHTML = note('Clans indisponibles pour le moment.', 'r') + '<button type="button" class="btn sm ghost" data-act="clans-admin-relire">Réessayer</button>';
+    panneOngletClans(z, 'Clans indisponibles pour le moment.');
     return;
   }
   const att = t.data || {}, urgents = String(att.clans || '').split(', ');
   const cible = c => 'data-clan="' + esc(c.id) + '" data-nom="' + esc(c.nom) + '"';
-  const btn = (attr, txt, n) => '<button type="button" class="btn sm ghost" ' + attr + '>' + txt + (Number(n) ? ' <span class="cpt">' + Number(n) + '</span>' : '') + '</button>';
+  const btn = (attr, txt) => '<button type="button" class="btn sm ghost" ' + attr + '>' + txt + '</button>';
   const agir = (action, attr) => btn('data-act="clan" data-action="' + action + '" ' + attr, CLAN_ACTIONS[action]);
   const ouverts = new Set([...z.querySelectorAll('details[open]')].map(d => d.dataset.id));
   const focus = z.contains(document.activeElement) && document.activeElement.closest('details')?.dataset.id;
-  z.innerHTML = '<div class="row-btns">' + btn('data-act="examiner-clans"', 'Créations de clans', att.dossiers) + btn('data-act="trancher-defis"', 'Défis à trancher', att.defis) + agir('creer', 'data-clan="" data-nom=""') + '</div>'
+  z.innerHTML = '<div class="row-btns">' + agir('creer', 'data-clan="" data-nom=""') + '</div>'
     + data.map(c => '<details class="adm-clan" data-id="' + esc(c.id) + '"' + (ouverts.has(String(c.id)) ? ' open' : '') + '><summary><span><b>' + esc(c.nom) + '</b><span class="mute small">' + (c.chef ? 'Chef · ' + esc(c.chef) : 'Sans chef actif · Intérim') + '</span></span>'
       + (urgents.includes(c.nom) ? badge('À décider', 'o') : '') + ICO_CHEV + '</summary><div class="row-btns">'
       + '<a class="btn sm ghost" href="#clans-' + esc(c.id) + '">Voir la fiche</a>' + (c.gestion ? btn('data-act="recrutement-clan" ' + cible(c), 'Recrutement') : '')
@@ -2274,7 +2288,7 @@ async function chargerClansAdmin() {
     + (data.length ? '' : '<p>Aucun clan pour le moment.</p>');
   if (focus) $('details[data-id="' + focus + '"]>summary', z)?.focus({ preventScroll:true });
 }
-ACTIONS['clans-admin-relire'] = b => { b.disabled = true; chargerClansAdmin(); };
+ACTIONS['clans-admin-relire'] = b => { b.disabled = true; TAB[UI.tab].charger(); };
 // La recherche ne sort pas du navigateur. Les choix gardent le matricule pour l'envoi.
 function joueursPublies() {
   const liste = new Map();
@@ -2627,10 +2641,12 @@ async function voirDefis() {
   };
 }
 // Administration : défis pour lesquels un camp a fait appel (migration 0087).
-ACTIONS['trancher-defis'] = trancherDefis;
 async function trancherDefis() {
+  const z = $('#adm-clans');
+  if (!z) return;
   const { data, error } = await SB.rpc('defis_en_appel');
-  if (error || !data) return toast(erreurRpc(error) || 'Défis indisponibles.',true);
+  if (!z.isConnected || !ADMIN) return;
+  if (error || !data) return panneOngletClans(z, 'Défis indisponibles pour le moment.');
   let h = '<div class="clan-detail">';
   if (!data.length) h += '<p>Aucun défi à trancher.</p>';
   for (const d of data) {
@@ -2640,20 +2656,20 @@ async function trancherDefis() {
       + '<p>' + esc(jour.split('-').reverse().join('/') + ' à ' + heure) + ' · ' + esc(d.mode) + ' · ' + d.taille + 'v' + d.taille + ' · ' + esc(d.carte) + '</p>'
       + (d.equipe ? '<p><b>Équipe</b> · ' + esc(d.equipe) + '</p>' : '') + (d.enjeu ? '<p><b>Enjeu</b> · ' + esc(d.enjeu) + '</p>' : '')
       + (d.resultat == null ? '' : '<p>Déclaré par ' + esc(d.declare_a ? d.a : d.b) + ' · ' + (d.resultat === 0 ? 'Égalité' : 'Victoire de ' + esc(d.resultat > 0 ? d.a : d.b)) + '</p>')
-      + '<div class="row-btns"><a class="btn sm" href="#discussions-d-' + d.id + '" data-act="fermer-modal-lien">Discussion du litige</a>'
+      + '<div class="row-btns"><a class="btn sm" href="#discussions-d-' + d.id + '">Discussion du litige</a>'
       + btn('1','Victoire de ' + d.a) + btn('-1','Victoire de ' + d.b) + btn('0','Égalité') + btn('sans_resultat','Sans résultat') + '</div></section>';
   }
-  modal('Défis à trancher',h + '</div>',[{ label:'Fermer',cls:'ghost' }]);
-  for (const el of document.querySelectorAll('#modal-b [data-tranche]')) el.onclick = () => {
+  z.innerHTML = h + '</div>';
+  for (const el of z.querySelectorAll('[data-tranche]')) el.onclick = () => {
     const d = data.find(x => x.id === Number(el.dataset.id));
     modal('Confirmer la décision', '<p><b>' + esc(d.a) + ' contre ' + esc(d.b) + '</b></p><p>' + esc(el.textContent) + '. La décision est définitive, les deux camps sont prévenus et la discussion se ferme.</p>', [
-      { label:'Retour',cls:'ghost',onClick:trancherDefis },
+      { label:'Retour',cls:'ghost' },
       { label:'Confirmer',onClick:async () => {
         const r = await SB.rpc('trancher_defi',{ p_id:d.id,p_revision:d.revision,p_resultat:el.dataset.tranche });
         if (r.error) return toast(erreurRpc(r.error),true);
         toast('Décision enregistrée.');
         majCompteursAdmin();
-        await trancherDefis();
+        return true;
       } }
     ]);
   };
@@ -2780,11 +2796,13 @@ function htmlDossiersClan(resultat, admin) {
   return h;
 }
 async function examinerClans() {
+  const z = $('#adm-clans');
+  if (!z) return;
   const { data, error } = await SB.rpc('mes_dossiers_clan', { p_admin:true });
-  if (error || !data) return toast('Dossiers indisponibles.', true);
-  modal('Créations de clans', htmlDossiersClan(data,true) || note('Aucun dossier à examiner.'), [{ label:'Fermer' }]);
+  if (!z.isConnected || !ADMIN) return;
+  if (error || !data) return panneOngletClans(z, 'Dossiers indisponibles pour le moment.');
+  z.innerHTML = htmlDossiersClan(data,true) || '<p>Aucun dossier à examiner.</p>';
 }
-ACTIONS['examiner-clans'] = examinerClans;
 ACTIONS['dossier-clan'] = async el => {
   const { action, id, joueur } = el.dataset;
   if (action === 'remplacer') {
@@ -2816,7 +2834,6 @@ ACTIONS['dossier-clan'] = async el => {
     if (['oui','non','retirer','annuler'].includes(action)) { chargerMonDossier(); return true; }
     // Sans numéro en retour, la base a remis le dossier en collecte (migration 0086).
     if (data == null && action !== 'refuser') toast('Clan non créé : un joueur confirmé n’est plus disponible. Le dossier attend de nouvelles confirmations et son demandeur est prévenu.',true);
-    examinerClans();
     majCompteursAdmin();
     return true;
   };
@@ -2826,7 +2843,7 @@ ACTIONS['dossier-clan'] = async el => {
     [{ label:'Retour',cls:'ghost' },{ label:'Annuler ma demande',onClick:envoyer }]);
   return envoyer(el);
 };
-const majCompteursAdmin = () => chargerCompteursAdmin().then(() => { redessinerOnglets(); if (clansAdmin()) chargerClansAdmin(); });
+const majCompteursAdmin = () => chargerCompteursAdmin().then(() => { redessinerOnglets(); if (clansAdmin()) TAB[UI.tab].charger?.(); });
 function choixConstitutifs() {
   return '<div class="clan-detail"><p>Coche uniquement les véritables fondateurs.</p><div id="cc-liste"></div>'
     + '<label class="lab" for="cc-nom">Matricule ou nom de gamer</label><input id="cc-nom" type="search" maxlength="60">'
@@ -3174,7 +3191,7 @@ ACTIONS.clan = el => {
 
 function htmlMesNotifs() {
   const nonLues = DOS.notif.filter(n => !n.lu).length;
-  return DOS.notif.length ? '<ul class="taches">' + DOS.notif.map(n => '<li class="' + (n.lu ? '' : 'notif-nouv') + '"><span>' + esc(texteSysteme(n.texte)) + (ADMIN && ALERTE_CLAN_ADMIN.test(n.texte) ? ' <a class="btn sm" href="#admin-clans">Clans</a>' : (ADMIN || PARAM.clans_actifs === true) && n.texte.startsWith('Fondation à confirmer · ') ? ' <a class="btn sm" href="#compte-clans">Répondre</a>' : (ADMIN || PARAM.clans_actifs === true) && /^(Invitation (expirée|à rejoindre) · |Demande refusée par |Tu es membre de |Fin de ton affiliation · )| · (Demande de bannissement|Bannissement confirmé|Bannissement refusé)| demande à rejoindre .*Mon compte → Clans|Mon compte → Clans\.$/.test(n.texte) ? ' <a class="btn sm" href="#compte-clans">Clans</a>' : '') + '</span><span class="dim small nowrap">' + dateLoc(n.cree_le) + '</span></li>').join('') + '</ul>' + (nonLues ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="notif-lues">Tout marquer comme lu</button></div>' : '') : '<p class="mute">Aucune notification.</p>';
+  return DOS.notif.length ? '<ul class="taches">' + DOS.notif.map(n => '<li class="' + (n.lu ? '' : 'notif-nouv') + '"><span>' + esc(texteSysteme(n.texte)) + (ADMIN && ALERTE_CLAN_ADMIN.test(n.texte) ? ' <a class="btn sm" href="#admin-clans' + (/^Création/.test(n.texte) ? '-creations' : /^Défi à/.test(n.texte) ? '-defis' : '') + '">Clans</a>' : (ADMIN || PARAM.clans_actifs === true) && n.texte.startsWith('Fondation à confirmer · ') ? ' <a class="btn sm" href="#compte-clans">Répondre</a>' : (ADMIN || PARAM.clans_actifs === true) && /^(Invitation (expirée|à rejoindre) · |Demande refusée par |Tu es membre de |Fin de ton affiliation · )| · (Demande de bannissement|Bannissement confirmé|Bannissement refusé)| demande à rejoindre .*Mon compte → Clans|Mon compte → Clans\.$/.test(n.texte) ? ' <a class="btn sm" href="#compte-clans">Clans</a>' : '') + '</span><span class="dim small nowrap">' + dateLoc(n.cree_le) + '</span></li>').join('') + '</ul>' + (nonLues ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="notif-lues">Tout marquer comme lu</button></div>' : '') : '<p class="mute">Aucune notification.</p>';
 }
 async function chargerMonDossier(fond) {
   const z = $('#mon-dossier'); if (!z || !SB || !SESSION) return;
@@ -6978,7 +6995,8 @@ const ICO_ADM = {
   retour: '<path d="M15 5l-7 7 7 7"/>'
 };
 const ADM_GRP = [
-  { k: 'joueurs', t: 'Joueurs', ico: 'joueur', tabs: ['inscriptions', 'demandes', 'membres', 'clans', 'disponibilites', 'acces'] },
+  { k: 'joueurs', t: 'Joueurs', ico: 'joueur', tabs: ['inscriptions', 'demandes', 'membres', 'disponibilites', 'acces'] },
+  { k: 'clans', t: 'Clans', ico: 'bouclier', tabs: ['clans', 'clans-creations', 'clans-defis', 'clans-reglages'] },
   { k: 'matchs', t: 'Matchs', ico: 'cible', tabs: ['calendrier', 'creneaux', 'matchs', 'litiges', 'sanctions'] },
   { k: 'resultats', t: 'Résultats', ico: 'radar', tabs: ['classements', 'statistiques', 'lots', 'cagnotte'] },
   { k: 'communication', t: 'Communication', ico: 'msg', tabs: ['messages', 'actualites'] },
@@ -6988,7 +7006,10 @@ const ADM_TAB_INFO = {
   inscriptions: ['joueur', 'Dossiers à approuver, demander des précisions ou refuser'],
   demandes: ['dossier', '2e compte, compte actif, pseudo, retrait, effacement'],
   membres: ['joueur', 'Fiches, statuts, hors concours'],
-  clans: ['bouclier', 'Créations, défis à trancher, chefs, effectifs'],
+  clans: ['bouclier', 'Fiches, chefs, effectifs, recrutement, ajout d’un clan'],
+  'clans-creations': ['dossier', 'Dossiers à valider ou refuser'],
+  'clans-defis': ['cible', 'Résultats contestés, en appel devant l’administration'],
+  'clans-reglages': ['engrenage', 'Limites, délais et durées des clans'],
   disponibilites: ['calPlus', 'Sondage permanent : quand les inscrits peuvent jouer'],
   acces: ['cle', 'Lien pour un nouveau mot de passe (Messenger)'],
   calendrier: ['calPlus', 'Matchs de l’administration : carte, code de la salle, report'],
@@ -7055,8 +7076,8 @@ function tableauDeBord() {
     ['matchs', 'photo', 'Matchs à saisir ou valider', 'Captures reçues', ADM.nbMatchs],
     ['litiges', 'info', 'Litiges en cours', 'Décision sous 48 h', ADM.nbDossiers],
     ['messages', 'msg', 'Messages non lus', 'Joueurs', ADM.nbMessages],
-    ['', 'bouclier', 'Créations de clans', 'Dossiers à examiner', ADM.clans?.dossiers, 'examiner-clans'],
-    ['', 'bouclier', 'Défis de clans à trancher', 'Appel d’un camp', ADM.clans?.defis, 'trancher-defis']
+    ['clans-creations', 'bouclier', 'Créations de clans', 'Dossiers à examiner', ADM.clans?.dossiers],
+    ['clans-defis', 'bouclier', 'Défis de clans à trancher', 'Appel d’un camp', ADM.clans?.defis]
   ];
   if (ADM.clans?.directions) af.push(['clans', 'bouclier', 'Demandes de direction des clans', 'Succession ou bannissement · ' + ADM.clans.clans, ADM.clans.directions]);
   if (ADM.nbDem) af.push(['demandes', 'dossier', 'Demandes des membres', '2e compte, compte actif, pseudo, retrait, effacement', ADM.nbDem]);

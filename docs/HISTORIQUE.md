@@ -845,3 +845,5 @@ Migration 0092 : colonne `contributions.pour` (`ligue` par défaut, `communaute`
 ## 22/12/2026 — Administration > Clans
 
 Katana s'est étonné de voir encore le bloc « Administration » dans Mon compte > Mon clan (point 6 du plan de la refonte) et a accepté de le déplacer. Remplace ce point du plan. Nouvel onglet dans la rubrique Joueurs : « Créations de clans », « Défis à trancher » (avec nombres), « Ajouter un clan », puis une ligne par clan à ouvrir (fiche, gestion et effectif, changement de chef), « À décider » quand une demande de direction attend. Mêmes fonctions serveur, aucun droit changé.
+
+Le même jour, Katana demande une rubrique « Clans » à part, à côté des cinq autres, avec tous les onglets, réglages et suivis des clans. L'onglet devient quatre onglets : Liste des clans, Créations de clans, Défis à trancher (pages, plus de fenêtres) et Réglages des clans (section « Clans » retirée de Paramètres, avec son propre historique). Mêmes réglages en base.
