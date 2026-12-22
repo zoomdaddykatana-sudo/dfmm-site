@@ -4,7 +4,7 @@ Plan proposé par Claude Code et **accepté par Katana le 22/12/2026** (« Oui t
 
 ## Décisions de Katana (22/12/2026)
 
-1. **Contenu** : auteur et début du texte dans la notification, avec une case pour masquer le texte. Application Android seulement. Chapitre 13 à modifier, **textes ci-dessous à valider mot pour mot avant l'étape 2**.
+1. **Contenu** : auteur et début du texte dans la notification, avec une case pour masquer le texte. Application Android seulement. Chapitre 13 à modifier, **textes ci-dessous validés mot pour mot le 22/12/2026**.
 2. **Écran verrouillé** : « Nouveau message », sans le texte.
 3. **Image de la bulle** : celle de la discussion (maki pour Général, logo LEAGUE UV, logo du clan), pas la photo du dernier auteur.
 4. **Étapes 1 à 3 avant la publication de l'application** (`apk_annonce` reste à non) : elles changent le code natif, donc l'APK à installer.
@@ -22,9 +22,11 @@ Plan proposé par Claude Code et **accepté par Katana le 22/12/2026** (« Oui t
 | N° | Étape | Contenu | Statut |
 |---|---|---|---|
 | 1 | Apparence | Bulle ronde, image par discussion, essai du petit rond. Natif seulement, sans migration. | À faire |
-| 2 | Vrai message | Auteur, photo de profil, début du texte, derniers messages non lus ; une bulle par discussion réservée ; case « Afficher le texte des messages » (par appareil) ; version sans texte sur l'écran verrouillé. Migration, fonction `rappels`, natif, chapitre 13. | Attend la validation des textes |
+| 2 | Vrai message | Auteur, photo de profil, début du texte, derniers messages non lus ; une bulle par discussion réservée ; case « Afficher le texte des messages » (par appareil) ; version sans texte sur l'écran verrouillé. Migration, fonction `rappels`, natif, chapitre 13. | À faire après l'étape 1 (textes validés) |
 | 3 | Rapidité | Alerte dès l'envoi au lieu d'une fois par minute (la tâche reste en secours, jamais deux fois le même message) ; notification effacée quand la discussion est lue. | À faire |
 | 4 | Intérieur de la bulle | Design d'après les propositions de ChatGPT, messages affichés tout de suite (Realtime). | Attend les propositions |
+
+Ordre conseillé : étape 1 après l'audit de l'application du 24/12/2026 ([plan](AUDIT-PLAN.md)), pour ne pas modifier le même code en même temps.
 
 Règles : la fonction n'envoie un message qu'à un membre qui a encore accès à la discussion au moment de l'envoi ; texte masqué = le texte ne part pas chez Google ; un APK plus ancien doit continuer à afficher la notification actuelle. Après chaque étape : essai de 5 minutes de Katana.
 
@@ -32,9 +34,9 @@ Règles : la fonction n'envoie un message qu'à un membre qui a encore accès à
 
 **Katana fournit** : trois captures de Messenger (notification, bulle fermée, bulle ouverte) et les propositions de design de ChatGPT (étape 4).
 
-## Textes du chapitre 13 — brouillon, NON validé
+## Textes du chapitre 13 — validés mot pour mot par Katana le 22/12/2026
 
-À ajouter, sans retirer de texte existant, à la mise en ligne de l'étape 2.
+À ajouter tels quels, sans retirer de texte existant, à la mise en ligne de l'étape 2 (pas avant). Tout changement de mot demande une nouvelle validation.
 
 **« Ce qui est gardé »**, nouvelle ligne après « Rappels sur le téléphone » :
 

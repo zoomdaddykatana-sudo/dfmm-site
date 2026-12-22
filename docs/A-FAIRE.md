@@ -59,7 +59,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Brancher les quatre totaux publics de l’accueil (bloc masqué, nombre de clans reconnus déjà affiché séparément) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
 | Priorité 5 de Codex : prochains matchs sur téléphone et accès direct aux tâches urgentes du tableau de bord | 2 | 2 | 4 | M | CX | À faire | `RELAIS.md` |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
-| Application Android : bulles et notifications des discussions **comme Messenger** (plan en 4 étapes accepté par Katana le 22/12/2026 : bulle ronde, vrai message, rapidité, design) ; étapes 1 à 3 **avant** la publication de l'application | 2 | 2 | 4 | L | CC ou CX | Étape 1 à faire ; étape 2 : attend Katana (deux textes du chapitre 13) | [Plan](BULLE-ANDROID-PLAN.md) |
+| Application Android : bulles et notifications des discussions **comme Messenger** (plan en 4 étapes accepté par Katana le 22/12/2026 : bulle ronde, vrai message, rapidité, design) ; étapes 1 à 3 **avant** la publication de l'application | 2 | 2 | 4 | L | CC ou CX | À faire : étape 1 après l'audit de l'application (24/12/2026) ; textes du chapitre 13 validés le 22/12/2026 | [Plan](BULLE-ANDROID-PLAN.md) |
 | Guide PDF avant la prochaine saison | 2 | 2 | 4 | M | CC | À faire | Avant le 21/01/2027 |
 | Suivre le premier vrai match libre (lecture dans claude.ai, puis validation) | 1 | 3 | 3 | S | CC + K | À faire | Au premier match libre |
 | Essayer avec un vrai joueur l'effacement des données et le changement de pseudo | 1 | 3 | 3 | S | CC + K | À faire | Jamais essayés |
