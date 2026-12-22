@@ -831,6 +831,33 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 - Compte déjà passé dans la rotation en cours : prochain passage sauté seulement s'il est prévu d'ici demain, sinon relu normalement. volsever muet : rien ne change. La vérification avant la publication d'un classement ne compte pas dans la rotation.
 - Tests : SQL 0091 18/18, 0063 19/19, 0034 53/53, node 165/165, écran `lot3a`.
 
+<a id="briefing-refonte-1"></a>
+## 22/12/2026 — Refonte du briefing, session 1 : carte dès l'entrée, commandes au pouce (PR 407, sans migration)
+
+Demande de Katana, [plan](REFONTE-BRIEFING.md), travaux 1 et 2.
+
+- **Écran** : la salle prend tout l'écran (`.br-direct`), trois formats choisis par la taille (`brFormat` : P téléphone debout, L couché ou très bas, D ordinateur). Tout est redessiné par `brMajSalle` ; `brPoser` ne remplace un morceau que s'il change et garde le focus ; le canevas n'est jamais remplacé.
+- **Commandes** : barre du bas (phase, Déplacer, dernier outil, Outils ; Participants, Voix, micro). Un seul panneau à la fois (`BR.volet`), sous la carte sur téléphone, à droite ailleurs. Plein écran : mêmes commandes sur les bords.
+- **Phases** : liste ouverte par « Phase », un toucher applique. « TFH · A » s'affiche « Phase A » (`brNomPhase`, `brNomCarte`) ; les noms en base ne changent pas, ils servent à reconnaître les cartes fournies.
+- **Messages** : `toast` est repris par `brAnnoncer` dans la salle, sur la ligne `#br-msg` au bord bas de la carte (4 s, ou jusqu'à « Fermer » pour une erreur).
+- **Coupure** : la carte et les dessins restent affichés avec « Réessayer ». Ils ne s'effacent que si la base refuse l'accès (codes `P0001` et `42501`, `brRefus`, `brTerminer`).
+- **Retour d'Android et Échap** : panneau, puis plein écran, puis liste des séances (`brSuivreRetour`).
+- **Changer de carte** : fenêtre d'avertissement s'il y a des dessins ; la session 3 la retirera.
+- **Laissés pour la session 2** : boutons « Couches » et « Véhicules à déployer », crédits détaillés, réglages de la voix, pastille.
+
+Haut et partie visible de la carte à l'ouverture, sans défiler (en pixels), une seule lecture de la séance avant comme après :
+
+| Écran | Hôte avant | Hôte après | Spectateur avant | Spectateur après |
+|---|---|---|---|---|
+| 380 × 800 | 745, 55 visibles | 56, 633 visibles | 502, 298 visibles | 56, 683 visibles |
+| 320 × 568 | 823, 0 visible | 56, 401 visibles | 541, 27 visibles | 56, 451 visibles |
+| 800 × 380 | 591, 0 visible | 48, 276 visibles | 407, 0 visible | 48, 276 visibles |
+| 568 × 320 | 713, 0 visible | 48, 216 visibles | 422, 0 visible | 48, 216 visibles |
+| 1 280 × 800 | 609, 191 visibles | 56, 688 visibles | 419, 381 visibles | 56, 688 visibles |
+| 800 × 1 280 | 568, 712 visibles | 56, 1 113 visibles | 407, 873 visibles | 56, 1 163 visibles |
+
+Essais : `tests/e2e/briefing-salle.e2e.js` (nouveau), `briefing`, `cartes-officielles`, `icones-carte`.
+
 <a id="deux-dons-20261222"></a>
 ## 22/12/2026 — Mon compte par activité et deux dons séparés (PR 374 et 376)
 

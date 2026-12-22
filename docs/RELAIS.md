@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, [refonte du briefing](REFONTE-BRIEFING.md), session 1 (PR 407) : salle en plein écran, commandes en bas, un seul panneau à la fois, messages au bord bas de la carte.
+**À savoir pour Codex** — Tout passe par `brMajSalle` (`js/app.js`) et le bloc « La salle » du CSS. Dans la salle, `toast` écrit dans `#br-msg`. Essai : `tests/e2e/briefing-salle.e2e.js`. Prochaine migration libre 0102.
+**À faire** — Session 2 (couches, véhicules, crédits, voix), lancée par Katana.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, [plan de la refonte du briefing](REFONTE-BRIEFING.md) écrit par ChatGPT (PR 403), relu, corrigé et divisé en 8 sessions. Aucun code.
 **À savoir pour Codex** — Claude Code est le seul codeur de cette refonte : ne pas toucher aux écrans `br…`, `tq…` et `ic…`. Prochaine migration libre 0102.
 **À faire** — Session 1, lancée par Katana. Ordre changé le 22/12/2026 : la refonte passe avant les deux audits.
