@@ -33,7 +33,7 @@ const RE_SANS_INTERNET = /Failed to fetch|NetworkError|Load failed|Network reque
 function texteSysteme(texte) {
   if (typeof texte !== 'string') return texte;
   if (RE_SANS_INTERNET.test(texte)) return SANS_INTERNET;
-  return texte.replace(/seul Katana\b/g, 'seule l’administration')
+  return texte.replace(/Mon compte → Clans/g, 'Mon compte → Mon clan').replace(/seul Katana\b/g, 'seule l’administration')
     .replace(/Katana, organisateur de ce match/g, 'l’administration, organisatrice de ce match')
     .replace(/(^|[.!?]\s+)Katana\b/g, '$1L’administration')
     .replace(/\bKatana\b/g, 'l’administration');
@@ -43,7 +43,7 @@ function modal(titre, html, boutons, opts) {
   opts = opts || {}; MODE = opts.mode || '';
   const m = $('#modal'); m.dataset.mode = MODE; m.classList.toggle('large', !!opts.large); m.classList.toggle('don', opts.cls === 'don');
   $('#modal-t').textContent = titre; $('#modal-b').innerHTML = html;
-  if (UI.vue === 'clans') clanCouche();
+  if (clanPage()) clanCouche();
   const f = $('#modal-f'); f.innerHTML = '';
   (boutons || []).forEach(b => {
     const el = document.createElement('button'); el.type = 'button'; el.className = 'btn ' + (b.cls || ''); el.textContent = b.label; if (b.id) el.id = b.id;
@@ -59,7 +59,7 @@ function modal(titre, html, boutons, opts) {
 }
 // Croix ou Échap pendant la comparaison avec la capture : retour à la saisie, sans perdre les corrections.
 function croixModal() { if (ED && ED.cmp) ACTIONS['ed-cmp-fin'](); else fermerModal(); }
-function fermerModal() { if (MODE === 'editeur') editeurFerme(); if (MODE === 'performances-clan') $('#modal-b').replaceChildren(); $('#modal').hidden = true; document.body.classList.remove('modal-open'); MODE = ''; ED = null; if (UI.vue === 'clans') clanCoucheFin(); }
+function fermerModal() { if (MODE === 'editeur') editeurFerme(); if (MODE === 'performances-clan') $('#modal-b').replaceChildren(); $('#modal').hidden = true; document.body.classList.remove('modal-open'); MODE = ''; ED = null; if (clanPage()) clanCoucheFin(); }
 /* Copie dans le presse-papiers : l'API moderne, sinon l'ancienne méthode (refusée dans l'application Android, 21/12/2026). */
 async function copierTexte(t) {
   try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(t); return; } } catch (e) { /* ancienne méthode */ }
@@ -603,15 +603,15 @@ function entreesRecherche() {
   } else {
     aj('Mon compte', 'Site', 'profil moi compte', { hash: '#compte' });
     if ((ADMIN || PARAM.clans_actifs === true) && MOI && MOI.matricule && MOI.statut === 'actif') {
-      aj('Joueurs qui cherchent un clan', 'Mon compte › Clans', SYN_TAB.chercheurs, { annuaire:'joueurs' });
+      aj('Joueurs qui cherchent un clan', 'Mon compte › Mon clan', SYN_TAB.chercheurs, { annuaire:'joueurs' });
     }
-    if (ADMIN || PARAM.clans_actifs === true) aj('Effectif et rôles', 'Mon compte › Clans', SYN_TAB.effectif, { hash:'#compte-clans' });
+    if (ADMIN || PARAM.clans_actifs === true) aj('Effectif et rôles', 'Mon compte › Mon clan', SYN_TAB.effectif, { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Création de clan', 'Mon compte', 'demander dossier confirmation fondateur remplacer suivi', { hash:'#compte-clans' });
-    if (ADMIN || PARAM.clans_actifs === true) aj('Candidatures et invitations', 'Mon compte › Clans', SYN_TAB.recrutement, { hash:'#compte-clans' });
-    if (ADMIN || PARAM.clans_actifs === true) aj('Mon parcours', 'Mon compte › Clans', SYN_TAB.parcours, { hash:'#compte-clans' });
-    if (ADMIN || PARAM.clans_actifs === true) aj('Performances LEAGUE UV', 'Mon compte › Clans', 'classement interne statistiques affiliés', { hash:'#compte-clans' });
-    if (ADMIN || PARAM.clans_actifs === true) aj('Défis et amicaux', 'Mon compte › Clans', 'défi privé ouvert match amical résultats chefs vice-chefs interclans', { hash:'#compte-clans' });
-    if (ADMIN || PARAM.clans_actifs === true) aj('Espace du clan', 'Mon compte › Clans', SYN_TAB.espace, { hash:'#compte-clans' });
+    if (ADMIN || PARAM.clans_actifs === true) aj('Candidatures et invitations', 'Mon compte › Mon clan', SYN_TAB.recrutement, { hash:'#compte-clans' });
+    if (ADMIN || PARAM.clans_actifs === true) aj('Mon parcours', 'Mon compte › Mon clan', SYN_TAB.parcours, { hash:'#compte-clans' });
+    if (ADMIN || PARAM.clans_actifs === true) aj('Performances LEAGUE UV', 'Mon compte › Mon clan', 'classement interne statistiques affiliés', { hash:'#compte-clans' });
+    if (ADMIN || PARAM.clans_actifs === true) aj('Défis et amicaux', 'Mon compte › Mon clan', 'défi privé ouvert match amical résultats chefs vice-chefs interclans', { hash:'#compte-clans' });
+    if (ADMIN || PARAM.clans_actifs === true) aj('Mon espace', 'Mon compte › Mon clan', SYN_TAB.espace, { hash:'#compte-clans' });
     Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement' + (ADMIN || PARAM.clans_actifs ? ' fiche logo tag fondation effectif rôles vice-chef capitaine recrue successeur fondateur' : ''), dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil pseudo uid donnees informations mot de passe mdp changer' }[k] || '', { hash: '#compte-' + k }));
   }
   if (ADMIN) {
@@ -711,6 +711,7 @@ function router() {
   UI.agSous = '';
   if (h.indexOf('agenda-') === 0) { vue = 'agenda'; UI.agSous = h.slice(7); }
   const clAvant = UI.clanId;
+  UI.espaceAvant = UI.vue === 'compte' && UI.sousPrec === 'clans';
   UI.clanId = '';
   if (h.indexOf('clans-') === 0) { vue = 'clans'; UI.clanId = /^\d{1,15}$/.test(h.slice(6)) ? h.slice(6) : '0'; }
   const diAvant = UI.diSous;
@@ -742,7 +743,7 @@ function router() {
     else rafraichirEnFond(BR, 'liste', chargerBriefing, 'briefing', rendreBriefing, '#br-zone');
   }
   if (chg && vue === 'agenda' && UI.vue !== 'agenda') rafraichirEnFond(AG, 'pub', chargerAgenda, 'agenda', rendreAgenda, '#ag-zone');   // agenda relu à chaque arrivée, sans attente
-  if (chg) clansNaviguer(vue, clAvant);
+  if (chg) { clansNaviguer(vue, clAvant); espaceQuitter(vue); }
   UI.vue = vue;
   if (vue === 'admin') UI.admVue = !t ? 'bord' : t.indexOf('r-') === 0 && ADM_GRP.some(g => g.k === t.slice(2)) ? 'rub:' + t.slice(2) : 'tab';
   if (t && TAB[t] && TABS_ACTIFS.indexOf(t) >= 0 && UI.tab !== t) { UI.tab = t; UI.tabRendu = ''; }
@@ -1060,8 +1061,8 @@ function rendreCompte() {
     // (DFMM-6, hors concours, relié à sa connexion administrateur), sans démarches, messages ni effacement.
     const sous = SOUS_COMPTE[UI.compteSous] ? UI.compteSous : '';
     if (tete) tete.hidden = true;
-    $('#compte-wrap').className = 'wrap ' + (sous ? 'cm-moyen' : 'cm-large');
-    z.innerHTML = sous ? '<a class="cm-retour" href="#compte">‹ Mon compte</a><h1 class="cm-sous-t">' + esc(sous === 'notifs-reglages' ? SOUS_COMPTE.notifs : SOUS_COMPTE[sous]) + '</h1><div id="mon-dossier" data-sous="' + sous + '"><p class="mute attente" role="status"><span>Chargement…</span></p></div>' + (sous === 'dispos' ? '<div id="mes-dispos" class="panel" hidden></div>' : '')
+    $('#compte-wrap').className = 'wrap ' + (sous && sous !== 'clans' ? 'cm-moyen' : 'cm-large');
+    z.innerHTML = sous ? (sous === 'clans' ? teteEspace() : '<a class="cm-retour" href="#compte">‹ Mon compte</a><h1 class="cm-sous-t">' + esc(sous === 'notifs-reglages' ? SOUS_COMPTE.notifs : SOUS_COMPTE[sous]) + '</h1>') + '<div id="mon-dossier" data-sous="' + sous + '"><p class="mute attente" role="status"><span>Chargement…</span></p></div>' + (sous === 'dispos' ? '<div id="mes-dispos" class="panel" hidden></div>' : '')
       : '<div id="mon-dossier"><p class="mute attente" role="status"><span>Chargement de ton dossier…</span></p></div>';
     const md = $('#mon-dossier');
     if (!DOS) { const c = persoLire('dossier'); if (c) DOS = c.v; }
@@ -1563,7 +1564,7 @@ function historiquePseudos(c) {
 // Mon compte en cartes (refonte du 06/12/2026, maquettes validées le 30/11). Les démarches, contrôles et appels à la base
 // sont inchangés : seule la mise en page change. Sous-écrans : #compte-dispos, #compte-messages, #compte-notifs, #compte-infos.
 const ICO_CHEV = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-const SOUS_COMPTE = { clans: 'Clans', dispos: 'Mes disponibilités', messages: 'Messages avec l’administration', notifs: 'Notifications', 'notifs-reglages': 'Réglage notifications', infos: 'Mes informations' };
+const SOUS_COMPTE = { clans: 'Mon clan', dispos: 'Mes disponibilités', messages: 'Messages avec l’administration', notifs: 'Notifications', 'notifs-reglages': 'Réglage notifications', infos: 'Mes informations' };
 const ligneCm = (attr, txt, droite, badgeN) => '<a class="cm-ligne" ' + attr + '><span>' + txt + '</span><span class="cm-d">' + (droite ? '<span class="dim small">' + droite + '</span>' : '') + (badgeN ? (String(badgeN)[0] === '<' ? badgeN : '<span class="cpt">' + badgeN + '</span>') : '') + ICO_CHEV + '</span></a>';
 const boutonCm = (act, txt, droite) => '<button class="cm-ligne" type="button" data-act="' + act + '"><span>' + txt + '</span><span class="cm-d">' + (droite ? '<span class="dim small">' + droite + '</span>' : '') + ICO_CHEV + '</span></button>';
 // « Ma saison » : lue dans le classement publié (public) : matchs validés et meilleure place.
@@ -1675,8 +1676,8 @@ function htmlMonDossier(m) {
   if (!ADMIN && (m.statut === 'en_attente' || m.statut === 'precisions')) h += '<div id="cm-code-email"></div>';
   if (ADMIN) h += '<p class="mute small">Compte administrateur : les démarches (2e compte, compte actif, pseudo, retrait), les messages à l’administration et l’effacement des données ne sont pas proposés ici.</p>';
   // Colonne 1 : matchs libres, messagerie, demandes, décisions et convocations.
-  let c1 = carteCm('Mes matchs libres', '<div id="mes-matchs-libres" class="cm-corps"></div>' + (ADMIN ? '' : ligneCm('href="#compte-messages"', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg> Messagerie avec l’administration', '', '<span id="cm-msg-n"></span>')), '', 'coins');
-  if (m.matricule && !m.donnees_effacees) c1 += carteCm('Clans', ligneCm('href="#compte-clans"', 'Mon clan et les clans reconnus'));
+  let c1 = (m.matricule && !m.donnees_effacees && clansOuverts() ? '<section class="cm-carte mc-carte" id="cm-clan" aria-busy="true">' + htmlMonClan(m) + '</section>' : '')
+    + carteCm('Mes matchs libres', '<div id="mes-matchs-libres" class="cm-corps"></div>' + (ADMIN ? '' : ligneCm('href="#compte-messages"', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg> Messagerie avec l’administration', '', '<span id="cm-msg-n"></span>')), '', 'coins');
   if (DOS.dem.length) c1 += carteCm('Mes demandes', DOS.dem.map(d => '<div class="cm-ligne statique"><span>' + esc(TYPES_DEM[d.type] || d.type) + '<span class="dim small" style="display:block">' + dateLoc(d.cree_le) + (d.motif_decision ? ' · ' + esc(d.motif_decision) : '') + '</span></span>' + badgeStatut(STATUTS_DEM[d.statut]) + '</div>').join(''));
   c1 += (ADMIN ? '' : '<div id="mes-sanctions"></div><div id="mes-convocations"></div>');
   // Colonne 2 : ma saison, disponibilités, comptes de jeu.
@@ -1763,7 +1764,8 @@ ACTIONS['annuaire-joueurs'] = ouvrirAnnuaireJoueurs;
 const CLANS_PAR_LOT = 12;
 const FILTRES_VIDES = { q:'', province:'', mode:'', ouvert:false };
 const CL = { liste:null, prive:false, err:'', filtres:{ ...FILTRES_VIDES }, n:CLANS_PAR_LOT, y:0, carte:'', perime:false,
-  fiche:null, ficheErr:'', vise:'', retour:'', prom:null, focus:null };
+  fiche:null, ficheErr:'', vise:'', retour:'', prom:null, focus:null,
+  miens:null, dossier:false, disc:'', versDossier:false };   // « Mon clan » : en mémoire seulement, jamais dans la copie de l'appareil
 const clanInscrit = () => !!(SESSION && MOI && MOI.matricule && MOI.statut === 'actif');
 const clansOuverts = () => ADMIN || PARAM.clans_actifs === true;
 const clansLarge = () => matchMedia('(min-width:1080px)').matches;
@@ -1772,11 +1774,13 @@ const rechercheTag = (c, q) => sansAccent(c.tag || '').includes(q)
 const AIDE_CLANS = '<details class="clan-aide"><summary>Comment utiliser les clans ?</summary>'
     + '<p>Pour rejoindre un clan, ouvre sa fiche dans l’annuaire et choisis « Postuler ». Tu peux envoyer plusieurs candidatures. Dès que tu rejoins un clan, les autres demandes deviennent inactives.</p>'
     + '<p>Dans « Candidatures et invitations », suis tes demandes ou indique que tu cherches un clan. Ton parcours reste privé sauf si tu acceptes de le partager pour une candidature.</p>'
-    + '<p>Déjà affilié ? Ouvre « Espace du clan » pour discuter ou signaler ta disponibilité. Consulte les rôles dans l’effectif et les résultats dans « Performances LEAGUE UV ».</p>'
+    + '<p>Déjà affilié ? Dans « Mon compte », touche « Ouvrir mon clan » pour discuter ou signaler ta disponibilité. Consulte les rôles dans l’effectif et les résultats dans « Performances LEAGUE UV ».</p>'
     + '<p>Pour proposer un défi, ouvre la fiche du clan adverse. Pour organiser une rencontre avec ton clan, utilise « Compétitions et rencontres ».</p></details>';
 
 // Changement de personne : aucune donnée de la précédente ne reste, ni en mémoire ni dans la page.
 function clansOublier() {
+  Object.assign(CL, { miens:null, dossier:false, disc:'', versDossier:false });
+  if (clanPage()) $('#mon-dossier')?.replaceChildren();
   Object.assign(CL, { liste:null, prive:false, err:'', fiche:null, ficheErr:'', prom:null, n:CLANS_PAR_LOT, filtres:{ ...FILTRES_VIDES } });
   $('#clans-zone').replaceChildren();
 }
@@ -1804,17 +1808,19 @@ function clanCouche() {
   CL.focus = document.activeElement;
   history.pushState({ couche:1 }, '');
 }
+// Pages des clans et espace « Mon clan » de Mon compte.
+const clanPage = () => UI.vue === 'clans' || (UI.vue === 'compte' && UI.compteSous === 'clans');
 const clanCoucheVide = () => $('#modal').hidden && !$('#clans-zone .cla-filtres.ouvert');
 function clanCoucheFin() {
   setTimeout(() => {   // laisse passer un changement de page ou une autre fenêtre ouverte aussitôt
-    if (UI.vue !== 'clans' || !clanCoucheVide()) return;
+    if (!clanPage() || !clanCoucheVide()) return;
     if (history.state?.couche) history.back();
     if (CL.focus?.isConnected) CL.focus.focus({ preventScroll:true });
     CL.focus = null;
   }, 0);
 }
 function clansRetour() {
-  if (UI.vue !== 'clans' || history.state?.couche) return;
+  if (!clanPage() || history.state?.couche) return;
   if ($('#clans-zone .cla-filtres.ouvert')) fermerFiltres();
   if (!$('#modal').hidden) fermerModal();
 }
@@ -1881,7 +1887,7 @@ function chargerClans() {
   CL.prom = prom;
   return prom;
 }
-ACTIONS['clans-relire'] = b => { b.disabled = true; if (UI.clanId) chargerFicheClan(); else chargerClans(); };
+ACTIONS['clans-relire'] = b => { b.disabled = true; if (UI.vue === 'compte') { if (UI.compteSous) afficherClans($('#mon-dossier'), DOS.m); else afficherMonClan(DOS.m); } else if (UI.clanId) chargerFicheClan(); else chargerClans(); };
 const panneClans = t => '<div class="note" id="cla-panne" role="alert"><p>' + t + '</p><button type="button" class="btn ghost" data-act="clans-relire">Réessayer</button></div>';
 function peindreClans() {
   const z = $('#clans-zone'), avant = document.activeElement, saisie = z.contains(avant) && avant.id, titre = z.contains(avant) && avant.tagName === 'H1';
@@ -2056,7 +2062,7 @@ function peindreFicheClan() {
     + bloc('Présentation', (c.province ? ligneFiche('Province', esc(c.province)) : '') + (c.fondation ? ligneFiche('Fondation', esc(c.fondation)) : '')
       + (age == null ? '' : ligneFiche('Ancienneté DFMM', age + (age > 1 ? ' jours' : ' jour'))) + (c.description ? texteLong(c.description) : ''))
     + (c.reglement ? '<details class="panel cf-bloc"><summary>Règlement interne</summary><p>' + esc(c.reglement) + '</p></details>' : '')
-    + bloc('Liens', liens) + chiffresClan(c) + '<section class="panel cf-bloc">' + amicauxClan(c) + '</section></div></div>';
+    + bloc('Liens', liens) + chiffresClan(c) + bloc('Matchs amicaux', amicauxClan(c)) + '</div></div>';
   $$('.cf-long', z).forEach(d => { const t = $('p', d); $('button', d).hidden = t.scrollHeight <= t.clientHeight + 1; });
   if ($('#modal').hidden && (titre || surAction)) ((surAction && $('.cf-action .btn', z)) || $('h1', z)).focus({ preventScroll:true });
   if (y) window.scrollTo(0, y);
@@ -2068,75 +2074,152 @@ ACTIONS['clan-postuler'] = () => {
     [{ label:'Annuler', cls:'ghost' }, { label:'Envoyer ma candidature', onClick:el => envoyerRecrutement({ p_action:'postuler',p_clan:c.id,p_accord:$('#cr-accord').checked },el) }]);
 };
 ACTIONS['clan-modifier'] = async el => {
-  const c = CL.fiche;
   el.disabled = true;
-  const { data, error } = await SB.rpc('tags_clans');
+  const [{ data, error }, fiche] = await Promise.all([SB.rpc('tags_clans'), el.dataset.clan ? SB.rpc('fiche_clan', { p_clan:Number(el.dataset.clan) }) : { data:CL.fiche }]);
   el.disabled = false;
   if (!el.isConnected) return;
+  const c = fiche.data;
+  if (!c) return toast(erreurRpc(fiche.error) || 'Fiche indisponible.', true);
   if (error) return toast('Tags indisponibles. Réessaie.', true);
   editerFicheClan(c, data.filter(t => t.id !== c.id));
 };
 
+/* ---------------- « Mon clan » et « Mon espace » (docs/REFONTE-CLAN.md, étape 3, parties C4 et C5) ----------------
+   Tout vient de « mes_clans » (son propre rôle et le logo de son propre clan), sans nouvelle donnée ni migration.
+   Une erreur n'est jamais présentée comme une absence de clan. */
+const monClan = () => (CL.miens || []).find(c => ['chef','membre'].includes(c.etat));
+// Jamais « Vice-chef » déduit du seul droit de gestion : sans rôle précis, « Affilié ».
+const roleClan = c => ROLES_CLAN[c.role] || (c.etat === 'chef' ? 'Chef' : 'Affilié');
+const titreEspace = () => CL.miens && !monClan() ? 'Mon espace' : 'Mon clan';
+const teteEspace = () => '<a class="cm-retour cf-retour" href="#compte">‹ Mon compte</a><div class="cla-tete mc-tete"><h1 class="cm-sous-t" tabindex="-1">' + titreEspace() + '</h1>'
+  + (clansOuverts() ? '<a href="#clans">Voir les clans</a>' : '') + '</div>';
+const mcLigne = (attr, txt, droite = '') => (/^href=/.test(attr) ? '<a' : '<button type="button"') + ' class="cm-ligne mc-ligne" ' + attr + '><span>' + txt + '</span><span class="cm-d">' + droite + ICO_CHEV + '</span>' + (/^href=/.test(attr) ? '</a>' : '</button>');
+// Dossier de création encore ouvert, ou confirmation attendue : jamais présenté comme une affiliation.
+const dossierEnCours = r => (r?.dossiers || []).some(d => ['collecte','examen'].includes(d.etat) || (d.etat === 'valide' && d.demandeur !== r.moi));
+
+// Carte de Mon compte. La dernière réponse reste en mémoire pour un affichage immédiat.
+function htmlMonClan(m, panne) {
+  const c = monClan(), lien = '<a class="mc-second" href="#clans">Voir les clans</a>';
+  let corps;
+  if (c) corps = '<div class="mc-id">' + grandLogoClan(c) + '<p><b>' + esc(c.nom) + '</b><span>' + roleClan(c) + '</span></p></div><div class="mc-actions"><a class="btn" href="#compte-clans">Ouvrir mon clan</a>' + lien + '</div>';
+  else if (CL.miens) corps = '<p>Tu n’as pas encore de clan.</p><div class="mc-actions">' + (m.statut === 'actif' ? '<a class="btn" href="#clans">Trouver un clan</a>' : lien)
+    + '<a class="mc-second" href="#compte-clans">Mon espace</a>' + (CL.dossier ? '<a class="mc-second" href="#compte-clans" data-act="clan-dossier">Suivre ma demande</a>' : '') + '</div>';
+  else if (panne) corps = '<p role="alert">Clan indisponible pour le moment.</p><div class="mc-actions"><button type="button" class="btn ghost" data-act="clans-relire">Réessayer</button>' + lien + '</div>';
+  else corps = '<p class="mute" role="status">Chargement…</p>';
+  return '<h2 class="mc-titre">Mon clan</h2><div class="mc-corps">' + corps + '</div>';
+}
+async function afficherMonClan(m) {
+  const z = $('#cm-clan'), qui = persoQui();
+  if (!z) return;
+  const { data, error } = await SB.rpc('mes_clans');
+  if (!z.isConnected || qui !== persoQui()) return;
+  let dossier = false;
+  if (data && !data.some(c => ['chef','membre'].includes(c.etat)) && m.statut === 'actif') {
+    const r = await SB.rpc('mes_dossiers_clan');
+    if (!z.isConnected || qui !== persoQui()) return;
+    dossier = dossierEnCours(r.data);
+  }
+  const avant = z.peint || htmlMonClan(m);
+  if (data && !error) Object.assign(CL, { miens:data, dossier });
+  const h = htmlMonClan(m, true);
+  if (avant !== h) z.innerHTML = h;   // identique : rien à redessiner, le focus reste
+  z.peint = h;
+  z.removeAttribute('aria-busy');
+}
+ACTIONS['clan-dossier'] = () => { CL.versDossier = true; location.hash = '#compte-clans'; };
+// Avant un changement de page : rien de l'espace ne reste dans la page, et une discussion ouverte d'ici sait où revenir.
+function espaceQuitter(vue) {
+  const espace = vue === 'compte' && UI.compteSous === 'clans';
+  if (UI.espaceAvant && !espace) $('#mon-dossier')?.replaceChildren();
+  if (vue === 'discussions' && UI.espaceAvant && /^[cd]-/.test(UI.diSous)) CL.disc = UI.diSous;
+  else if (!espace && !(vue === 'discussions' && CL.disc === UI.diSous)) CL.disc = '';
+  if (!espace) CL.versDossier = false;
+}
+
 async function afficherClans(z, m) {
-  if (!ADMIN && PARAM.clans_actifs !== true) {
+  if (!clansOuverts()) {
     z.innerHTML = note('Les clans sont momentanément indisponibles.');
     return;
   }
+  const qui = persoQui(), ici = () => z.isConnected && qui === persoQui();
   const { data, error } = await SB.rpc('mes_clans');
-  if (!z.isConnected) return;
-  if (error) { z.innerHTML = note('Impossible de charger les clans. Réessaie plus tard.', 'r'); return; }
-  const bouton = (action,c = {}) => '<button class="btn sm ghost" data-act="clan" data-action="' + action
-    + '" data-clan="' + esc(c.id) + '" data-nom="' + esc(c.nom) + '">' + CLAN_ACTIONS[action] + '</button>';
-  const chef = data.find(c => c.etat === 'chef' && c.gestion);
-  let h = '';
-  if (chef) {
-    const cible = ' data-clan="' + esc(chef.id) + '" data-nom="' + esc(chef.nom) + '"';
-    h += '<section class="panel clan-fiche"><h2>' + esc(chef.nom) + ' · Accès rapides</h2><div class="clan-rapide">'
-      + '<button class="btn sm" data-act="recrutement-clan"' + cible + '>Candidatures</button>'
-      + '<a class="btn sm ghost" href="#discussions-c-' + esc(chef.id) + '-general">Publier dans « Général »</a>'
-      + '<button class="btn sm ghost" data-act="defis-clan">Défis et événements</button>'
-      + '<button class="btn sm ghost" data-act="effectif-clan"' + cible + '>Effectif</button></div></section>';
+  if (!ici()) return;
+  if (error || !data) {
+    z.innerHTML = '<div class="clans-wrap">' + panneClans(RE_SANS_INTERNET.test(error?.message || '') || navigator.onLine === false ? 'Tu es hors connexion.' : 'Impossible de charger ton clan.') + '</div>';
+    return;
   }
-  h += AIDE_CLANS;
-  if (m.matricule && m.statut === 'actif') {
-    const r = await SB.rpc('mes_dossiers_clan');
-    if (!z.isConnected) return;
-    if (r.data) h += '<div class="row-btns"><button class="btn sm" data-act="recrutement-clan">Candidatures et invitations</button><button class="btn sm ghost" data-act="parcours-clan">Mon parcours</button>'
-      + (chef ? '' : '<button class="btn sm ghost" data-act="defis-clan">Défis et amicaux</button>') + '</div>';
-    if (r.data) h += '<div class="row-btns"><a class="btn sm ghost" href="#clans">Voir les clans</a>'
-      + '<button class="btn sm ghost" data-act="annuaire-joueurs">Joueurs qui cherchent un clan</button></div>' + htmlDossiersClan(r.data,false);
-    else h += note(erreurRpc(r.error) || 'Recrutement indisponible.');
-    if (ADMIN) h += '<button class="btn sm ghost" data-act="examiner-clans">Créations de clans</button> <button class="btn sm ghost" data-act="trancher-defis">Défis à trancher</button>';
-  }
-  if (ADMIN) h += '<div class="row-btns">' + bouton('creer') + '</div>';
-  if (!data.length) h += note('Aucun clan disponible pour le moment.');
-  // Les autres clans sont sur la page « Clans ». Ici : le sien, ceux qu'on gère, et les délais avant de postuler.
-  const miens = data.filter(c => ADMIN || c.etat || c.gestion), autres = data.filter(c => !miens.includes(c));
-  if (m.matricule && m.statut === 'actif') for (const t of new Set(autres.map(c => c.restriction).filter(Boolean))) {
-    const vises = autres.filter(c => c.restriction === t);
-    h += '<p class="small">' + (vises.length === autres.length && vises.length > 1 ? '' : esc(vises.map(c => c.nom).join(', ')) + ' · ') + esc(t) + '</p>';
-  }
-  for (const c of miens.sort((a,b) => Number(!!b.etat) - Number(!!a.etat))) {
-    const statut = { chef: 'Tu diriges ce clan', membre: 'Mon clan', banni: 'Accès interdit' }[c.etat];
-    h += '<section class="panel clan-fiche"><h2>' + esc(c.nom) + '</h2><p>' + (c.chef ? 'Chef · ' + esc(c.chef) : 'Sans chef actif · Intérim') + '</p>';
-    const actif = m.matricule && m.statut === 'actif';
-    if (actif) {
-      h += '<a class="btn sm ghost" href="#clans-' + esc(c.id) + '">Voir la fiche</a> ';
-      if (c.gestion && c !== chef) h += '<button class="btn sm" data-act="recrutement-clan" data-clan="' + c.id + '" data-nom="' + esc(c.nom) + '">Recrutement</button> ';
-      if (c !== chef && (ADMIN || ['chef','membre'].includes(c.etat))) h += '<button class="btn sm ghost" data-act="effectif-clan" data-clan="'
-        + esc(c.id) + '" data-nom="' + esc(c.nom) + '">' + (ADMIN ? 'Administration et effectif' : 'Effectif et rôles') + '</button> ';
-      if (['chef','membre'].includes(c.etat)) h += '<button class="btn sm ghost" data-act="performances-clan" data-clan="' + esc(c.id) + '">Performances LEAGUE UV</button> ';
-      if (['chef','membre'].includes(c.etat)) h += '<button class="btn sm" data-act="espace-clan" data-clan="' + esc(c.id) + '">Espace du clan</button> ';
+  CL.miens = data;
+  const actif = !!m.matricule && m.statut === 'actif', mien = monClan();
+  const [dos, espace, fiche] = await Promise.all([actif ? SB.rpc('mes_dossiers_clan') : {},
+    actif && mien ? SB.rpc('espace_clan', { p_clan:mien.id }) : {}, actif && mien ? SB.rpc('fiche_clan', { p_clan:mien.id }) : {}]);
+  if (!ici() || !$('.mc-tete')) return;
+  $('.mc-tete h1').textContent = titreEspace();
+  const cible = c => 'data-clan="' + esc(c.id) + '" data-nom="' + esc(c.nom) + '"';
+  const bloc = (titre, corps, attr = '') => corps ? '<section class="panel mc-bloc clan-fiche"' + attr + '>' + (titre ? '<h2>' + titre + '</h2>' : '') + corps + '</section>' : '';
+  const suspendu = data.some(c => c.suspendu), dossiers = dos.data ? htmlDossiersClan(dos.data,false) : '';
+  const indispo = actif && !dos.data ? note(suspendu ? 'Pendant ta suspension, les candidatures, les créations de clan, les défis et ton parcours ne sont pas accessibles.' : erreurRpc(dos.error) || 'Recrutement indisponible.') : '';
+  const defis = dos.data ? mcLigne('data-act="defis-clan"', 'Défis et amicaux') : '';
+  const joueurs = dos.data ? mcLigne('data-act="annuaire-joueurs"', 'Joueurs qui cherchent un clan') : '';
+  const parcours = dos.data ? mcLigne('data-act="parcours-clan"', 'Mon parcours') : '';
+  const recrutement = titre => dos.data ? mcLigne('data-act="recrutement-clan"', titre) : '';
+
+  // Autres clans : candidature en attente, accès interdit, délais avant de postuler.
+  let suivi = '';
+  for (const c of data.filter(c => c !== mien && ['demande','banni'].includes(c.etat)))
+    suivi += (actif ? mcLigne('href="#clans-' + esc(c.id) + '"', esc(c.nom), badge(c.etat === 'banni' ? 'Accès interdit' : 'Candidature en attente', c.etat === 'banni' ? 'r' : 'o'))
+      : '<p>' + esc(c.nom) + ' · ' + (c.etat === 'banni' ? 'Accès interdit' : 'Candidature en attente') + '</p>');
+  if (actif) {
+    const autres = data.filter(c => c !== mien);
+    for (const t of new Set(autres.map(c => c.restriction).filter(Boolean))) {
+      const vises = autres.filter(c => c.restriction === t);
+      suivi += '<p class="small">' + (vises.length === autres.length && vises.length > 1 ? '' : esc(vises.map(c => c.nom).join(', ')) + ' · ') + esc(t) + '</p>';
     }
-    if (statut) h += badge(statut, c.etat === 'banni' ? 'r' : c.etat === 'demande' ? 'o' : 'g');
-    if (actif && c.restriction) h += '<p class="small">' + esc(c.restriction) + '</p>';
-    if (actif && c.periode && c.suspendu && c.depart) h += '<p class="small">Pendant ta suspension, tu peux quitter ce clan, mais pas en rejoindre un autre.</p>';
-    if (actif && c.periode) h += c.depart ? '<div class="row-btns">' + boutonSortie(c.id,c.periode,c.nom,'depart',c.etat === 'chef') + '</div>'
-      : '<p class="small">' + (c.suspendu ? 'Tu pourras partir après ta suspension, une fois un successeur proposé.' : 'Avant de partir, propose un successeur disponible dans l’effectif.') + '</p>';
-    if (ADMIN) h += '<div class="row-btns">' + bouton('nommer',c) + '</div>';
-    h += '</section>';
   }
+
+  let h = '';
+  if (mien) {
+    const f = fiche.data, gestion = actif && mien.gestion;
+    // Première rangée : identité et gestion. Ensuite la vie privée du clan, puis le reste.
+    h += '<div class="mc-haut"><section class="panel mc-bloc mc-id clc-' + couleurClan(f || {}) + '">' + grandLogoClan(mien) + '<div><h2>' + esc(mien.nom) + '</h2><p class="mute">' + roleClan(mien) + (mien.chef ? '' : ' · Sans chef actif, intérim en cours') + '</p>'
+      + (actif ? '<a class="cla-lien" href="#clans-' + esc(mien.id) + '">Voir la fiche</a>' : '') + '</div></section>'
+      + (gestion ? bloc('Gestion', mcLigne('data-act="clan-modifier" ' + cible(mien), 'Modifier la fiche')
+        + mcLigne('data-act="recrutement-clan" ' + cible(mien), 'Candidatures et invitations')
+        + mcLigne('data-act="recrutement-clan" data-inviter="1" ' + cible(mien), 'Inviter un joueur') + defis
+        + mcLigne('href="#discussions-c-' + esc(mien.id) + '-general"', 'Publier dans « Général »'), ' id="mc-gestion"') : '') + '</div>';
+    h += '<div class="mc-g" id="mc-espace">' + (espace.data ? htmlEspaceClan(espace.data) : actif ? panneClans('Discussions et disponibilités indisponibles.') : '') + '</div><div class="mc-d">';
+    if (actif) h += bloc('Vie du clan', mcLigne('data-act="effectif-clan" ' + cible(mien), 'Effectif et rôles')
+        + mcLigne('data-act="performances-clan" ' + cible(mien), 'Performances LEAGUE UV') + (gestion ? '' : defis))
+      + (f ? bloc('Matchs amicaux', amicauxClan(f,true), ' id="mc-amicaux"') : fiche.error ? bloc('Matchs amicaux', '<p class="mute">Historique indisponible pour le moment.</p>') : '');
+    h += indispo + bloc('Mes outils', parcours + recrutement('Mes candidatures et invitations') + joueurs + suivi) + (dossiers ? '<div id="mc-dossiers">' + dossiers + '</div>' : '') + AIDE_CLANS;
+    if (actif && mien.periode) h += bloc('', (mien.suspendu && mien.depart ? '<p class="small">Pendant ta suspension, tu peux quitter ce clan, mais pas en rejoindre un autre.</p>' : '')
+      + (mien.depart ? boutonSortie(mien.id,mien.periode,mien.nom,'depart',mien.etat === 'chef')
+        : '<p class="small">' + (mien.suspendu ? 'Tu pourras partir après ta suspension, une fois un successeur proposé.' : 'Avant de partir, propose un successeur disponible dans l’effectif.') + '</p>'), ' id="mc-depart"');
+    h += '</div>';
+  } else {
+    h += '<div class="mc-g">' + bloc('Rejoindre un clan', '<a class="btn" href="#clans">' + (actif ? 'Trouver un clan' : 'Voir les clans') + '</a>' + recrutement('Candidatures et invitations') + suivi) + indispo + '</div><div class="mc-d">'
+      + (dossiers ? '<div id="mc-dossiers"><h2>Créer un clan</h2>' + dossiers + '</div>' : '') + bloc('Mes outils', parcours + joueurs + defis) + AIDE_CLANS + '</div>';
+  }
+  h = '<div class="clans-wrap mc-page' + (mien ? '' : ' mc-sans') + '">' + h + '</div>';
+
+  if (ADMIN) {
+    const bouton = (action,c = {}) => '<button type="button" class="btn sm ghost" data-act="clan" data-action="' + action + '" ' + (c.id ? cible(c) : 'data-clan="" data-nom=""') + '>' + CLAN_ACTIONS[action] + '</button>';
+    h += '<section class="clans-wrap panel mc-admin clan-fiche"><h2>Administration</h2><div class="row-btns">'
+      + (actif ? '<button type="button" class="btn sm ghost" data-act="examiner-clans">Créations de clans</button><button type="button" class="btn sm ghost" data-act="trancher-defis">Défis à trancher</button>' : '') + bouton('creer') + '</div>'
+      + data.map(c => '<div class="clan-joueur"><h3>' + esc(c.nom) + '</h3><p>' + (c.chef ? 'Chef · ' + esc(c.chef) : 'Sans chef actif · Intérim') + '</p><div class="row-btns">'
+        + (actif ? '<a class="btn sm ghost" href="#clans-' + esc(c.id) + '">Voir la fiche</a>'
+          + (c.gestion && c !== mien ? '<button type="button" class="btn sm" data-act="recrutement-clan" ' + cible(c) + '>Recrutement</button>' : '')
+          + '<button type="button" class="btn sm ghost" data-act="effectif-clan" ' + cible(c) + '>Administration et effectif</button>' : '') + bouton('nommer',c) + '</div></div>').join('')
+      + (data.length ? '' : '<p>Aucun clan disponible pour le moment.</p>') + '</section>';
+  }
+  // Page relue après une action : le bouton touché garde le focus.
+  const touche = z.contains(document.activeElement) && document.activeElement.dataset;
   z.innerHTML = h;
+  let el = null;
+  if (CL.versDossier) { el = $('#mc-dossiers'); el?.setAttribute('tabindex','-1'); }
+  else if (CL.disc) el = $('#mc-espace [href="#discussions-' + CL.disc + '"]');
+  else if (touche?.act) $('[data-act="' + touche.act + '"]' + (touche.action ? '[data-action="' + touche.action + '"]' : ''), z)?.focus({ preventScroll:true });
+  CL.versDossier = false; CL.disc = '';
+  if (el) { el.scrollIntoView({ block:'center' }); el.focus({ preventScroll:true }); }
 }
 // La recherche ne sort pas du navigateur. Les choix gardent le matricule pour l'envoi.
 function joueursPublies() {
@@ -2330,6 +2413,7 @@ ACTIONS['recrutement-clan'] = async el => {
     return;
   }
   const champ = $('#cr-nom'), liste = $('#cr-liste'), inviter = $('#cr-inviter');
+  if (el.dataset.inviter) champ.focus();
   champ.oninput = async () => {
     inviter.disabled = true;
     liste.textContent = '';
@@ -2359,46 +2443,38 @@ const CHAMPS_CLAN = { conditions_recrutement: 'Conditions de recrutement', devis
 // Mêmes limites que la base (migration 0072).
 const LONGUEUR_CLAN = { conditions_recrutement: 1000, devise: 120, province: 60, description: 1000, reglement: 5000 };
 
-// Espace privé du clan (session G, migration 0080) : ses trois discussions et « Disponible pour jouer maintenant ».
-ACTIONS['espace-clan'] = async el => {
-  const { data, error } = await SB.rpc('espace_clan', { p_clan: Number(el.dataset.clan) });
-  if (error || !data) return toast(error ? erreurRpc(error) : 'Espace indisponible.', true);
-  voirEspaceClan(data);
-};
-function voirEspaceClan(e) {
+// Espace privé du clan (migration 0080), dans la page « Mon clan » : ses discussions et « Disponible pour jouer maintenant ».
+function htmlEspaceClan(e) {
   const fin = iso => { const l = isoLoc(iso); return l ? l.slice(11, 16) : ''; };
-  let h = '<div class="clan-detail"><p class="mute">Réservé aux affiliés du clan. L’administration n’a pas accès à ces discussions sur le site. Elles figurent seulement dans sa sauvegarde.</p><h3>Discussions</h3>';
-  h += '<div class="row-btns">' + e.groupes.map(g => '<button class="btn sm ghost" data-act="espace-disc" data-cle="' + esc(g.cle) + '">' + esc(g.titre)
-    + (g.non_lus > 0 ? ' · ' + g.non_lus + (g.non_lus > 1 ? ' nouveaux' : ' nouveau') : '') + '</button>').join('') + '</div>';
-  h += '<h3>Disponible pour jouer maintenant</h3><p class="small mute">Ton clan voit que tu es prêt à jouer pendant ' + e.minutes + ' minutes, puis l’affichage s’arrête tout seul.</p>';
-  if (e.agir) h += '<div class="row-btns"><button class="btn sm' + (e.moi ? ' ghost' : '') + '" data-act="clan-dispo" data-v="' + (e.moi ? '0' : '1') + '">'
-    + (e.moi ? 'Je ne suis plus disponible' : 'Disponible pour jouer maintenant') + '</button></div>' + (e.moi ? '<p class="small">Tu es disponible jusqu’à ' + fin(e.moi) + '.</p>' : '');
-  h += e.dispos.length ? e.dispos.map(d => '<div class="clan-joueur"><b>' + esc(d.moi ? 'Toi' : d.nom) + '</b> <span class="mute small">' + esc(matTxt(d.matricule)) + ' · jusqu’à ' + fin(d.jusqu_a) + '</span></div>').join('')
-    : '<p class="mute small">Personne n’est disponible pour le moment.</p>';
-  modal((e.tag ? e.tag + ' · ' : '') + e.nom, h + '</div>', [{ label: 'Fermer', cls: 'ghost' }]);
+  return '<section class="panel mc-bloc"><h2>Discussions</h2><p class="small mute">Réservé aux affiliés du clan. L’administration n’a pas accès à ces discussions sur le site. Elles figurent seulement dans sa sauvegarde.</p>'
+    + e.groupes.map(g => mcLigne('href="#discussions-' + esc(g.cle) + '"', esc(g.titre), g.non_lus > 0 ? '<span class="cpt">' + g.non_lus + (g.non_lus > 1 ? ' nouveaux' : ' nouveau') + '</span>' : '')).join('') + '</section>'
+    + '<section class="panel mc-bloc"><h2>Disponible pour jouer maintenant</h2><p class="small mute">Ton clan voit que tu es prêt à jouer pendant ' + Number(e.minutes) + ' minutes, puis l’affichage s’arrête tout seul.</p>'
+    + (e.agir ? '<button type="button" class="btn' + (e.moi ? ' ghost' : '') + '" data-act="clan-dispo" data-v="' + (e.moi ? '0' : '1') + '">'
+      + (e.moi ? 'Je ne suis plus disponible' : 'Disponible pour jouer maintenant') + '</button>' + (e.moi ? '<p>Tu es disponible jusqu’à ' + fin(e.moi) + '.</p>' : '') : '')
+    + (e.dispos.length ? e.dispos.map(d => '<div class="clan-joueur"><b>' + esc(d.moi ? 'Toi' : d.nom) + '</b> <span class="mute small">' + esc(matTxt(d.matricule)) + ' · jusqu’à ' + fin(d.jusqu_a) + '</span></div>').join('')
+      : '<p class="mute small">Personne n’est disponible pour le moment.</p>') + '</section>';
 }
-ACTIONS['espace-disc'] = el => { fermerModal(); location.hash = '#discussions-' + el.dataset.cle; };
 ACTIONS['clan-dispo'] = async el => {
   el.disabled = true;
   const { data, error } = await SB.rpc('clan_disponible', { p_actif: el.dataset.v === '1' });
   if (error || !data) { el.disabled = false; return toast(error ? erreurRpc(error) : 'Action impossible.', true); }
   toast(el.dataset.v === '1' ? 'Ton clan voit que tu es disponible.' : 'Tu n’apparais plus comme disponible.');
-  voirEspaceClan(data);
+  if (!el.isConnected) return;
+  $('#mc-espace').innerHTML = htmlEspaceClan(data);
+  $('[data-act="clan-dispo"]')?.focus({ preventScroll:true });
 };
 const resultatDefi = r => r === 0 ? 'Égalité' : r > 0 ? 'Victoire' : 'Défaite';
-function amicauxClan(c) {
-  let h = '<h2>Matchs amicaux</h2><div class="row-btns">';
-  const bouton = (a, texte) => '<button class="btn sm ghost" data-act="fiche-defi" data-action="' + a + '" data-actif="' + (a === 'ouverture' ? !c.defis_ouverts : !c.amicaux_publics) + '" data-clan="' + c.id + '">' + texte + '</button>';
-  if (c.defis_ouverts && !c.gestion_defis) h += bouton('relever','Relever le défi');
-  if (c.gestion_defis) {
-    h += bouton('ouverture', c.defis_ouverts ? 'Fermer les défis' : 'Ouvrir aux défis')
-      + bouton('historique', c.amicaux_publics ? 'Rendre l’historique privé' : 'Publier l’historique');
-  }
-  h += '</div><p class="small mute">' + (c.defis_ouverts ? 'Ouvert aux défis' : 'Défis ouverts désactivés')
-    + (c.amicaux ? (c.amicaux_publics ? ' · Historique public pour les inscrits' : ' · Historique privé du clan') : '') + '</p>';
-  if (c.amicaux) h += c.amicaux.map(x => '<p>' + esc(x.date.split('-').reverse().join('/')) + ' · '
-    + esc(x.adversaire) + ' · <b>' + resultatDefi(x.resultat) + '</b></p>').join('') || '<p>Aucun résultat confirmé.</p>';
-  return h;
+// Sur la fiche : seulement ce que le clan rend public. « interne » : espace du clan, avec l'historique privé et les réglages.
+function amicauxClan(c, interne) {
+  const bouton = (a, texte) => '<button type="button" class="btn sm ghost" data-act="fiche-defi" data-action="' + a + '" data-actif="' + (a === 'ouverture' ? !c.defis_ouverts : !c.amicaux_publics) + '" data-clan="' + esc(c.id) + '">' + texte + '</button>';
+  const boutons = interne ? (c.gestion_defis ? bouton('ouverture', c.defis_ouverts ? 'Fermer les défis' : 'Ouvrir aux défis')
+    + bouton('historique', c.amicaux_publics ? 'Rendre l’historique privé' : 'Publier l’historique') : '')
+    : c.defis_ouverts && !c.gestion_defis ? bouton('relever','Relever le défi') : '';
+  const liste = interne || c.amicaux_publics ? c.amicaux : null;
+  return (boutons ? '<div class="row-btns">' + boutons + '</div>' : '') + '<p class="small mute">' + (c.defis_ouverts ? 'Ouvert aux défis' : 'Défis ouverts désactivés')
+    + (liste ? (c.amicaux_publics ? ' · Historique public pour les inscrits' : ' · Historique privé du clan') : '') + '</p>'
+    + (liste ? liste.map(x => '<p>' + esc(x.date.split('-').reverse().join('/')) + ' · '
+      + esc(x.adversaire) + ' · <b>' + resultatDefi(x.resultat) + '</b></p>').join('') || '<p>Aucun résultat confirmé.</p>' : '');
 }
 ACTIONS['fiche-defi'] = async el => {
   const a = el.dataset.action, clan = Number(el.dataset.clan);
@@ -2408,7 +2484,7 @@ ACTIONS['fiche-defi'] = async el => {
   const { error } = await SB.rpc('defi_clan',{ p_action:a, p:{ clan, actif } });
   el.disabled = false;
   if (error) return toast(erreurRpc(error),true);
-  chargerFicheClan();
+  if (UI.compteSous === 'clans') chargerMonDossier(); else chargerFicheClan();
 };
 async function envoyerDefi(a,p,el) {
   el.disabled = true;
@@ -3090,7 +3166,7 @@ function peindreDossier(z) {
   if (sous === 'messages') { z.innerHTML = ADMIN ? note('Compte administrateur : pas de messagerie avec toi-même.') : '<div id="mes-messages" class="panel"></div>'; afficherMesMessages(); return; }
   if (sous === 'dispos') { z.innerHTML = ''; z.hidden = true; return; }
   z.innerHTML = htmlMonDossier(m);
-  afficherClansProfils(z);
+  afficherClansProfils(z); afficherMonClan(m);
   afficherMesSanctions(); afficherMesConvocations(); afficherMesMatchsLibres(); majCarteCompte(); afficherCodeEmail();
 }
 // Pastilles de la page Mon compte : messages de Katana non lus, état des disponibilités, suspension en cours.
@@ -8929,6 +9005,8 @@ function diFiltrer() {
   $('#di-total').textContent = q ? n + ' résultat' + (n === 1 ? '' : 's') : '';
   if ($('#di-vide')) $('#di-vide').hidden = !!q;
 }
+// Discussion ouverte depuis l'espace du clan : le lien du haut y ramène.
+const retourDisc = () => CL.disc && CL.disc === UI.diSous ? '<a class="cm-retour" href="#compte-clans">‹ ' + titreEspace() + '</a>' : '<a class="cm-retour" href="#discussions">‹ Discussions</a>';
 function rendreDiscFil(z, cle) {
   if (DI.cle !== cle) {
     diArreter(); DI.cle = cle;
@@ -8938,11 +9016,11 @@ function rendreDiscFil(z, cle) {
     DI.recharge = DI.fil ? cle : '';
   }
   if (!DI.fil) {
-    z.innerHTML = '<a class="cm-retour" href="#discussions">‹ Discussions</a><p class="mute attente" role="status"><span>Chargement des messages…</span></p>';
+    z.innerHTML = retourDisc() + '<p class="mute attente" role="status"><span>Chargement des messages…</span></p>';
     if (!DI.prom) DI.prom = SB.rpc('discussions_lire', { p_cle: cle }).then(({ data, error }) => {
       DI.prom = null;
       if (DI.cle !== cle) return;
-      if (error || !data) { z.innerHTML = '<a class="cm-retour" href="#discussions">‹ Discussions</a>' + note(esc(error ? erreurRpc(error) : 'Discussion introuvable.'), 'r'); return; }
+      if (error || !data) { z.innerHTML = retourDisc() + note(esc(error ? erreurRpc(error) : 'Discussion introuvable.'), 'r'); return; }
       DI.fil = data; DI.dernier = diDernier(data); diGarder(cle, data);
       if (UI.vue === 'discussions' && UI.diSous === cle) rendreDiscFil(z, cle);
     });
@@ -8951,7 +9029,7 @@ function rendreDiscFil(z, cle) {
   const F = DI.fil, brouillon = $('#di-texte') ? $('#di-texte').value : '';
   const recherche = $('#di-recherche')?.value || '', reponse = $('#di-reponse')?.dataset.id;
   const type = F.categorie === 'temporaire' ? 'agenda' : cle;
-  let h = '<a class="cm-retour" href="#discussions">‹ Discussions</a>'
+  let h = retourDisc()
     + '<div class="di-entete di-' + esc(type) + '"><span class="di-embleme">' + (type === 'general' ? '<img src="icons/logo-entete.webp" alt="">' : diIcone(type)) + '</span><div class="eq-tete"><div class="eq-ligne"><h1 class="eq-h1" style="margin:0">' + esc(F.titre) + '</h1>'
     + (F.categorie === 'temporaire' ? eqTag(F.ferme ? 'Fermé' : 'Temporaire', 'r') : F.categorie === 'reserve' ? eqTag('Réservé', 'g') : '') + '</div>'
     + '<p class="mute" style="margin:2px 0 0">' + esc(texteSysteme(F.sous_titre || '')) + '</p></div>'

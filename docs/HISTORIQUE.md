@@ -815,3 +815,10 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 - Migration 0090 : colonne `couleur` (acier par défaut, huit valeurs contrôlées par `couleur_clan`), modifiable avec la fiche par le chef et les vice-chefs ; `responsables` dans `fiche_clan` (nom de gamer et rôle, comptes actifs seulement) ; `role` et `logo` de son propre clan dans `mes_clans`. Vérifié sur la vraie base : fonctions identiques à la base locale, quatre champs publics, fiche refusée aux visiteurs.
 - Chapitre 13, phrase validée mot pour mot par Katana : « Sur la fiche d'un clan, les inscrits dont le compte est validé voient le nom de gamer du chef et des vice-chefs et le nombre d'affiliés, mais pas la liste des affiliés. »
 - Un chef suspendu reste affiché, pour ne pas révéler sa suspension. Un clan sans logo ni tag doit les ajouter avant de changer de couleur (règle existante de `modifier_clan`).
+
+### Refonte des clans, étape 3 (22/12/2026, PR 371)
+
+- Sans migration ni texte du chapitre 13 : `mes_clans`, `espace_clan`, `fiche_clan` et `mes_dossiers_clan` suffisent.
+- Carte « Mon clan » dans Mon compte ; `#compte-clans` devient « Mon clan » (affilié) ou « Mon espace » (sans clan) ; « Gestion » pour le chef et les vice-chefs, « Publier dans « Général » » compris. L'historique privé des amicaux et ses réglages quittent la fiche.
+- Les données de l'espace restent en mémoire et sont effacées de la page dès qu'on la quitte. Compte suspendu : espace lisible, sans fiche, amicaux ni dossiers.
+- Essais : `tests/e2e/clans.e2e.js` accepte `PARTIE=roles` ou `espace` et `CAS=chef,suspendu…` pour lancer une partie seule.

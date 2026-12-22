@@ -154,9 +154,10 @@ srv.listen(PORT, async () => {
         const clan = { id: 1, nom: 'Escouade test', chef: 'Chef fictif', etat:'chef', gestion:true, periode:1, depart:true };
         window.FAUX_RPC = { mes_clans: () => [clan], mes_dossiers_clan: () => ({ dossiers:[] }), sortie_clan: () => null };
       });
+      await p.click('#cm-clan [data-act="clans-relire"]');   // la carte a été lue avant l'arrivée du faux clan
       await p.click('a[href="#compte-clans"]');
-      await p.waitForSelector('.clan-rapide [data-act="recrutement-clan"]');
-      await p.waitForSelector('.clan-rapide [data-act="effectif-clan"]');
+      await p.waitForSelector('#mc-gestion [data-act="recrutement-clan"]');
+      await p.waitForSelector('.mc-page [data-act="effectif-clan"]');
       for (const width of [320,380,1280]) {
         await p.setViewportSize({ width, height: 1100 });
         if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('Débordement à ' + width);

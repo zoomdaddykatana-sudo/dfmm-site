@@ -45,6 +45,7 @@
       .concat(dispo ? [{ nom:'Test', matricule:99711, jusqu_a:dispo, moi:true }] : []) });
   const defis = window.DEFIS = [];
   const appels = [{ id:5,revision:4,a:'Clan test',b:'Équipe test',mode:'Guerre',taille:4,carte:'Carte test',enjeu:'Honneur',date:'2026-11-21T18:30',resultat:1,declare_a:true }];
+  if (moi !== 10) Object.assign(clan,{ role, logo:'71/logo.webp' });   // migration 0090
   clan.defis_ouverts = true;
   clan.gestion_defis = gestion;
   const annuaire = () => window.FAUX_CLANS || [
@@ -145,7 +146,8 @@
     },
     mes_clans: () => [clan],
     fiche_clan: ({ p_clan }) => {
-      if (p_clan === 71 && !window.FAUX_CLANS) return { ...clan, affilie:!!clan.etat, effectif:5, officiels:[],
+      if (p_clan === 71 && !window.FAUX_CLANS) return { ...clan, affilie:!!clan.etat, effectif:5,
+        amicaux:clan.etat || clan.amicaux_publics ? [{ date:'2026-11-20', adversaire:'Rival interne', resultat:1 }] : null, officiels:[],
         blocage:clan.etat ? 'Tu as déjà un clan ou une création en cours.' : suivi.demandes.some(d => d.id === 16 && d.statut === 'attente') ? 'Candidature déjà envoyée.' : null };
       const c = annuaire().find(x => x.id === p_clan);
       return c ? { liens:[], officiels:[], effectif:1, ...c, defier:gestion, affilie:false, gestion:false,

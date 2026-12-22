@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, refonte des clans, étape 3 en ligne (PR 371, sans migration) : carte « Mon clan » dans Mon compte, espace « Mon clan » ou « Mon espace », panneau « Gestion ».
+**À savoir pour Codex** — Styles `.mc-` (`index.html`), écrans `htmlMonClan` et `afficherClans` (`js/app.js`). La fiche ne montre que l'historique public des amicaux : l'historique privé et les réglages restent dans l'espace. Ne pas retoucher ces écrans avant la fin de l'étape 4.
+**À faire** — Étape 4 (contrôles généraux), avant les audits. Prochaine migration libre 0091.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, refonte des clans, étape 2 en ligne (PR 369, migration 0090) : « Encadrement » sur la fiche, couleur du clan, candidature.
 **À savoir pour Codex** — Couleurs dans `COULEURS_CLAN` (`js/app.js`), `.clc-` (`index.html`) et `couleur_clan` (base) : garder les trois identiques. Jamais sur un bouton, un texte ou une carte de l'annuaire. Ne pas retoucher ces écrans avant la fin de l'étape 4.
 **À faire** — Étape 3 (carte et espace « Mon clan »), avant les audits. Prochaine migration libre 0091.
