@@ -19,8 +19,9 @@
     etat:'collecte', minimum:8, echeance:'2026-12-06T12:00:00Z', fiche:clan };
   const demandes = role === 'admin' ? [{ ...dossier, exception:true, joueurs:inscrits.slice(0,7).map(j => ({ ...j, reponse:'oui' })) },
     { ...dossier, id:75, etat:'examen', joueurs:inscrits.slice(0,8).map(j => ({ ...j, reponse:'oui' })) },
-    { ...dossier, id:77, etat:'examen', joueurs:inscrits.slice(0,8).map(j => ({ ...j, reponse:'oui' })) }] : [];
-  const dossiers = role === 'affilie' ? [{ ...dossier, demandeur:1, etat:'expire', joueurs:[] }] : role === 'membre' ? [{ ...dossier, fondateur:true }, { ...dossier, id:75, etat:'valide' }] : [];
+    { ...dossier, id:77, etat:'examen', joueurs:inscrits.slice(0,8).map(j => ({ ...j, reponse:'oui' })) },
+    { ...dossier, id:79, etat:'examen', joueurs:inscrits.slice(0,8).map(j => ({ ...j, reponse:'oui' })) }] : [];
+  const dossiers = role === 'affilie' ? [{ ...dossier, demandeur:1, etat:'expire', joueurs:[] }] : role === 'membre' ? [{ ...dossier, fondateur:true }, { ...dossier, id:75, etat:'valide' }, { ...dossier, id:78, etat:'examen', reponse:'oui' }] : [];
   const exemple = { clan:'Clan test', clan_id:71, type:'candidature', nom:'Essai 3', matricule:99403,
     statut:'attente', cree_le:'2026-11-21T13:00:00Z', expire_le:'2026-12-05T13:00:00Z' };
   const invitation = { ...exemple, type:'invitation', message:'Bienvenue dans notre équipe !' };
@@ -92,6 +93,7 @@
     mes_dossiers_clan: p => ({ moi:1, libre:role==='membre', dossiers:p.p_admin ? demandes : dossiers }),
     inviter_recherche_clan: p => window.FAUX_RPC.chercher_creation_clan(p),
     chercher_creation_clan: p => inscrits.filter(j => j.nom.includes(p.p_texte) || String(j.matricule) === p.p_texte),
+    clans_a_traiter: () => role === 'admin' ? { dossiers:demandes.length, directions:1, clans:'Clan test' } : null,
     creation_clan: p => {
       window.CREATION_TEST = p;
       if (p.p_action === 'preparer') return 76;
@@ -99,19 +101,21 @@
         const joueurs = p.p_data.joueurs.map((j,i) => ({ ...inscrits.find(x => x.id===j.id), ...j,
           reponse:i===1 ? 'non' : i===2 ? 'attente' : 'oui' }));
         Object.assign(joueurs[0], { nom:'Test', matricule:99711 });
-        dossiers.push({ ...dossier, ...p.p_data.fiche, id:76, demandeur:1, chef:'Test', joueurs });
+        dossiers.push({ ...dossier, ...p.p_data.fiche, id:76, demandeur:1, chef:'Test', joueurs, fiche:{ ...clan, retour:'retrait' } });
       } else if (p.p_action === 'remplacer') {
         const j = p.p_data.joueurs[0];
         Object.assign(dossiers[0].joueurs.find(x => x.id===p.p_data.ancien), j, { reponse:'attente' });
       } else {
-        const liste = ['oui','non'].includes(p.p_action) ? dossiers : demandes;
+        const liste = ['oui','non','retirer','annuler'].includes(p.p_action) ? dossiers : demandes;
         liste.splice(liste.findIndex(d => d.id===p.p_id),1);
+        if (p.p_id === 79) return null;   // joueur confirmé devenu indisponible
       }
       return p.p_id;
     },
     effectif_clan: () => effectif,
     direction_clan: p => {
       window.DECISION_TEST = p;
+      if (p.p_action === 'defense') Object.assign(demande,{ reponse:p.p_action, argument:p.p_texte });
       if (p.p_action === 'capitaine') joueurs.find(j => j.id === p.p_joueur).role = p.p_action;
     },
     mon_parcours: () => [

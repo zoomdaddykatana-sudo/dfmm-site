@@ -28,9 +28,9 @@ Session 3 — corrections des clans. Lis docs/CLAN-CORRECTIONS.md et fais la ses
 
 | Session | Sujet | Points | État |
 |---|---|---|---|
-| 1 | Alertes et joueurs bloqués | 1, 2, 3, 5, 7, 8, 12 | À faire |
+| 1 | Alertes et joueurs bloqués | 1, 2, 3, 5, 7, 8, 12 | Fait (PR 351) |
 | Katana | Demander aux 4 chefs de compléter leur fiche (tag, logo, date de fondation) | | À faire |
-| Katana | Annonce Facebook | | Après la session 1 et les fiches |
+| Katana | Annonce Facebook | | Après les fiches (session 1 faite) |
 | 2 | Situations sans solution et confidentialité | 4, 6, 9, 10, 14 | À faire, réponses D1 à D5 attendues |
 | 3 | Tests, nettoyage et documents | 11, 13, 15, 16, 17, 18 | À faire |
 
@@ -62,6 +62,18 @@ Session 3 — corrections des clans. Lis docs/CLAN-CORRECTIONS.md et fais la ses
 **Attention** : aucun motif, aucune défense et aucun commentaire dans une notification. Pas de double notification si la même action est répétée. Tester aussi un joueur qui se retire pendant que Katana valide (deux connexions).
 
 **Message final à Katana** : dire que l'annonce Facebook est possible dès que les chefs ont complété leur fiche, et proposer un brouillon sans le publier.
+
+**Fait** (22/12/2026, PR 351, migration 0086, test `0086_clans_corrections1_test.sql`). Les sept points reproduits sur la base locale, puis corrigés.
+- Actions `retirer` et `annuler` de `creation_clan`, état `annule` et colonne `retour` (`retrait`, `indisponible`) de `clan_dossiers`.
+- `clans_a_traiter()` (Katana seul) donne les nombres du tableau de bord ; `clan_avertir_admin`, `clan_sans_chef` et `clan_dossier_a_decider` sont internes.
+- `creation_clan('valider' ou 'exception')` renvoie NULL quand il manque des joueurs disponibles : rien n'est créé et le dossier repart en collecte.
+
+**Choix faits.**
+- Un joueur retiré passe à « Refusé » : il ne peut pas reconfirmer seul, ce qui évite les alertes en boucle. Le demandeur le remplace.
+- Une nouvelle alerte part si un dossier repassé en collecte redevient prêt. Un clan existant signalé à 7 ne l'est pas de nouveau à 8.
+- L'effacement du compte du demandeur annule son dossier et libère les joueurs.
+- Si le dernier affilié est le chef et qu'il part, Katana apprend que le clan est archivé.
+- Le test 0077 compte maintenant 9 joueurs dans son dossier, car il faut 8 joueurs disponibles.
 
 ## Session 2 — Situations sans solution et confidentialité
 
