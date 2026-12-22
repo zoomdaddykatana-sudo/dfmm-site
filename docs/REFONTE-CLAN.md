@@ -207,6 +207,8 @@ De gauche à droite, un inscrit parcourt cinq clans, un joueur libre consulte un
 
 ## H. Quatre étapes de codage
 
+**Suivi.** 22/12/2026 : Katana fait passer la refonte avant les audits. Étape 1 en ligne (PR 367, migration 0089, texte du chapitre 13 sur les cartes validé). `fiche_clan` renvoie déjà `affilie`. Étapes 2 à 4 à faire.
+
 **Avant publication.** Commencer le codage après les deux audits. Faire valider mot pour mot par le responsable du site les changements du chapitre 13 sur les cartes publiques et les responsables visibles aux inscrits avant toute mise en ligne concernée. Ne pas réécrire les autres textes validés.
 
 1. **Trouver un clan et ouvrir sa fiche.** Construire les deux pages, l’entrée accueil, la recherche, les cartes et le retour. Préparer une migration distincte pour une lecture publique strictement limitée à l’identifiant technique, au nom, au logo et au recrutement. L’identifiant n’est pas une donnée privée : il figure déjà dans l’adresse publique des logos. Pour le retour après connexion, garder l’identifiant de la carte touchée et ouvrir #clans-identifiant. Si le clan n’est plus disponible, rouvrir l’annuaire. Ne jamais envoyer les champs privés pour ensuite les cacher à l’écran. Conserver annuaire_clans pour les inscrits et appliquer F aux deux lectures. Tester le lien direct visiteur et l’absence de requête privée.

@@ -802,3 +802,10 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 ### « Ouvrir en bulle » (21/12/2026)
 
 - Bouton « Bulle » en haut d'une discussion (APK seulement), module natif `DfmmBulle` (`BullePlugin.java`) : bulle ouverte tout de suite si Android le permet, sinon notification avec l'icône de bulle à toucher une fois, ou bouton « Autoriser les bulles ». Sans migration ; `version-minimale.txt` non relevé. Détail : [fiche](appdroid-dfmm.md), section 14.
+
+### Refonte des clans, étape 1 (22/12/2026, PR 367)
+
+- Décision de Katana : la refonte passe avant les audits, qui contrôleront aussi les nouveaux écrans des clans.
+- Migration 0089 : `ordre_clans` (fiches complètes d'abord, rotation chaque jour, même ordre pour tous), `clans_publics` (visiteurs : identifiant, nom, logo, recrutement), `annuaire_clans` dans le même ordre, `affilie` dans `fiche_clan`. Vérifié sur la vraie base : quatre champs publics, annuaire et fiche refusés aux visiteurs.
+- Chapitre 13, texte validé mot pour mot par Katana : « Les visiteurs voient le nombre de clans représentés sur l'accueil, la page « Clans » avec seulement le nom, le logo et l'état du recrutement de chaque clan, et le logo du clan à côté du pseudo dans les classements publics. Ils ne peuvent pas ouvrir la fiche complète d'un clan. »
+- Compte suspendu ou pas encore validé : mêmes cartes qu'un visiteur. « Résultats officiels » absent tant que le clan n'a joué aucun match officiel.

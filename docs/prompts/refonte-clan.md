@@ -16,7 +16,7 @@ Demande de Katana du 22/12/2026 : rendre les clans plus visibles, plus accessibl
 
 - Migration : couleur du clan, lecture publique limitée aux cartes, chef et vice-chefs dans `fiche_clan`.
 - Chapitre 13 : cartes visibles par les visiteurs, chef et vice-chefs visibles par tous les inscrits. Textes à faire valider mot pour mot par Katana **avant** la mise en ligne.
-- Commencer après les deux audits des 23 et 24/12/2026.
+- ~~Commencer après les deux audits~~ Ordre changé par Katana le 22/12/2026 : la refonte passe avant.
 
 ## Texte pour ChatGPT
 
