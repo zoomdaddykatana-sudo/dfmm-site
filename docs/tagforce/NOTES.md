@@ -71,7 +71,7 @@ Ordre de dessin : neutral, attack, defend, objective. Épaisseur écrite dans le
 
 ### Particularités à garder telles quelles
 
-- **Zones en double** : 48 zones sont écrites deux fois ou plus dans la même phase. Elles se superposent, donc la couleur est plus foncée. Ne pas les retirer.
+- **Zones en double** : 48 zones sont des copies exactes d’une autre zone de la même phase. Elles se superposent, donc la couleur est plus foncée. Ne pas les retirer.
 - **Ascension** : 15 points dépassent le bord du fond (jusqu'à -173 px). La base accepte de -0,1 à 1,1 : garder les points.
 - **Boutons des phases** : ils affichent « Sector » puis la première lettre du premier objectif (A, B, C…). Sur Zenith Port, deux boutons s'appellent donc « A ».
 - Seuls les objectifs ont un nom (A, B1…). Les autres zones n'en ont pas : ne pas en inventer.
