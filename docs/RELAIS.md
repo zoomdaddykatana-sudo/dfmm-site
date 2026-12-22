@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, zones et phases TacForce Hub, session 2 : affichage fidèle des phases `src: 'tfh'`, carte Ascension, couche « Icônes de la carte » vide, [méthode](tagforce/NOTES.md).
+**À savoir pour Codex** — Couleurs des phases TacForce Hub dans `TFH_ZONES` : ne pas les changer. Crédit sur deux lignes (`.br-credit-z`) à garder visible.
+**À faire** — Session 3 (cinq cartes), lancée par Katana.
+**Questions pour Katana** — Section 6 du suivi.
+
 **Fait** — 22/12/2026, Claude Code, administration, priorités 5 à 8 (PR 357), la liste des huit priorités du 17/12 est terminée. Aucune règle ni contrôle modifié, sans migration.
 **À savoir pour Codex** — Tableau de bord : `urgencesAdmin` (code de la salle du jour, échéance des litiges, sauvegarde), `ADM.matchs` et `ADM.dossiers`, « Cette semaine » visible aussi sur téléphone. Classements : `htmlControleCl`, aperçu recalculé à la fermeture de l'éditeur (`editeurFerme`). Journal : tout l'historique lu par pages de 1000, `#j-per`, `#j-du`, `#j-au`. Éditeur : `#ed-cmp`, actions `ed-cmp-…` (`ed-comparer` est déjà pris par les deux lectures d'un match libre) ; « Conforme » n'est pas enregistré. Un seul essai : `ESSAI='Journal' node tests/e2e/administration.e2e.js`.
 **À faire** — Essai de Katana sur son téléphone avec un vrai match.

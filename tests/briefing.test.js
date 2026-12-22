@@ -44,3 +44,45 @@ test('« briefing-voix » garde « Verify JWT » activé (joueur connecté)', ()
 test('la salle est dans la recherche rapide', () => {
   assert.match(app, /aj\('Salle de briefing', 'Discussions'/);
 });
+
+const cartesTfh = [...app.match(/const TFH_CARTES = \{([^}]+)\}/)[1].matchAll(/(\w+):/g)].map(m => m[1]);
+const lireJson = f => JSON.parse(fs.readFileSync(path.join(racine, 'cartes', f), 'utf8'));
+
+test('cartes TacForce Hub : fond, zones et phases présents, jamais d’icône dans une phase', () => {
+  assert.ok(cartesTfh.includes('ascension'));
+  for (const cle of cartesTfh) {
+    assert.ok(fs.existsSync(path.join(racine, 'cartes/tacforcehub', cle + '.webp')), cle);
+    lireJson('tacforcehub/' + cle + '.json').forEach((p, i) => {
+      assert.equal(p.carte, cle); assert.equal(p.ordre, i + 1); assert.match(p.nom, /^TFH · /);
+      assert.equal(p.donnees.src, 'tfh'); assert.deepEqual(p.donnees.m, []);
+      for (const z of p.donnees.z) {
+        assert.ok(['verte', 'rouge', 'grise', 'objectif'].includes(z.t));
+        assert.equal(!!z.n, z.t === 'objectif');
+        assert.ok(z.p.length >= 3 && z.p.flat().every(c => c >= -.1 && c <= 1.1), cle + ' ' + p.nom);
+      }
+    });
+  }
+});
+
+test('icônes : une liste par carte, plateforme et version, jamais rattachée à une phase', () => {
+  for (const cle of cartesTfh) for (const plateforme of ['mobile', 'pc']) {
+    const d = lireJson('icones/' + cle + '/' + plateforme + '-aurora.json');
+    assert.deepEqual([d.carte, d.plateforme, d.version], [cle, plateforme, 'aurora']);
+    for (const i of d.icones) assert.deepEqual(Object.keys(i).filter(k => !['id', 'type', 'x', 'y', 'libelle'].includes(k)), []);
+  }
+});
+
+test('outil TacForce Hub : ordre et doublons gardés, type inconnu refusé, écart détecté', async () => {
+  const { convertir, ecarts } = await import('../outils/tacforcehub.mjs');
+  const p = [[0, 0], [4096, 0], [-100, 2048.5]];
+  const source = { width: 4096, height: 4096, sectors: [{ zones: [{ kind: 'attack', points: p }, { kind: 'attack', points: p },
+    { kind: 'objective', points: p, label: 'A' }, { kind: 'neutral', points: p }], markers: [{ type: 'ammo' }], vehicles: [] }] };
+  const phases = convertir('essai', source);
+  assert.deepEqual(phases[0].donnees.z.map(z => z.t + z.n), ['verte', 'verte', 'objectifA', 'grise']);
+  assert.deepEqual(phases[0].donnees.m, []);
+  assert.deepEqual(ecarts(phases, source), []);
+  phases[0].donnees.z[1].p[0][0] += .001;
+  assert.deepEqual(ecarts(phases, source), ['phase 1, zone 2, point 1']);
+  source.sectors[0].zones[0].kind = 'autre';
+  assert.throws(() => convertir('essai', source), /type de zone inconnu/);
+});

@@ -8846,10 +8846,12 @@ const BR_OUTILS = [['main', BR_MAIN, 'Déplacer et zoomer'], ['stylo', BR_STYLO,
   ['rectangle', brPicto('M2 5h20v14H2Z'), 'Rectangle : glisse d’un coin au coin opposé'], ['icone', BR_POINT, 'Icône'], ['texte', brPicto('M4 8V4h16v4M12 4v16M8 20h8'), 'Texte'], ['gomme', BR_GOMME, 'Gomme : touche un dessin']];
 const LK_SRC = 'https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.js';
 const LK_SRI = 'sha384-g+JnYDMRw2v8aUuqGfwPsYxX6Zm+G0OyBebeLZJV60vNdvpbiNvrywpMOVpM5j0b';
-const TFH_CARTES = { cyclone: 'Cyclone', trenchlines: 'Trench Lines', cracked: 'Cracked' };
+const TFH_CARTES = { cyclone: 'Cyclone', trenchlines: 'Trench Lines', cracked: 'Cracked', ascension: 'Ascension' };
 const brTfh = c => Object.keys(TFH_CARTES).find(cle =>
   c.nom.toLowerCase() === ('TFH - ' + TFH_CARTES[cle]).toLowerCase() || c.fichier?.startsWith('tfh-' + cle + '-'));
 const brCreditTFH = '<a class="br-credit" href="https://tacforcehub.com/" target="_blank" rel="noopener noreferrer">Maps by TacForce Hub</a>';
+// Zones et phases reprises de TacForce Hub : crédit ajouté à celui des fonds, qui reste obligatoire.
+const brCreditZones = brCreditTFH.replace('class="br-credit"', 'class="br-credit br-credit-z"').replace('Maps by', 'Zones et phases : TacForce Hub<br>Maps by');
 const brCreditCarte = c => (c?.nom?.startsWith('TFH - ') || c?.fichier?.startsWith('tfh-')) ? brCreditTFH : '';
 // Références locales compatibles avec le champ fichier (.jpg) de la salle.
 const brFondLocal = f => Object.keys(TFH_CARTES).find(cle => f === 'tfh-' + cle + '-local.jpg');
@@ -8915,7 +8917,7 @@ function rendreBriefing() {
     z.innerHTML = h + '<div class="br-cartes">' + cartes.map(c =>
       '<a class="br-carte-l" href="#briefing-t' + c.id + '"><span class="br-apercu"><img decoding="async" loading="lazy" src="' + esc(brUrlCarte(c.fichier)) + '" alt=""></span>'
       + '<span><b>' + esc(c.nom.replace(/^TFH - /, '')) + '</b><small>Tracer les phases</small></span>'
-      + '<span aria-hidden="true">›</span></a>').join('') + '</div>' + brCreditTFH;
+      + '<span aria-hidden="true">›</span></a>').join('') + '</div>' + brCreditZones;
     return;
   }
   if (!L0.ouvert) h += note('Salle fermée aux invités (réglage « Salle de briefing ouverte aux invités » à non) : toi seul peux entrer.', 'a');
@@ -8937,7 +8939,7 @@ function rendreBriefing() {
       + '</div></div>';
   }).join('') : '<p class="mute">Aucune séance pour le moment.</p>')
     + '<p class="mute small">Fermer une séance efface ses dessins ; ses invités sont gardés si tu la rouvres. Une séance oubliée se ferme seule après <span data-param="briefing_duree_h">' + esc(String(PARAM.briefing_duree_h == null ? 12 : PARAM.briefing_duree_h)) + '</span> heures ; une séance fermée est supprimée 30 jours après.</p>';
-  z.innerHTML = h + brCreditTFH;
+  z.innerHTML = h + brCreditZones;
 }
 ACTIONS['br-creer'] = async b => {
   const t = v('br-titre'); if (!t) { toast('Donne un titre à la séance.', true); return; }
@@ -9536,7 +9538,8 @@ function brPeindre() {
   x.setTransform(dpr * k, 0, 0, dpr * k, dpr * BR.v.tx, dpr * BR.v.ty);
   x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
   x.drawImage(im, 0, 0);
-  if (BR.s && BR.s.calque) brcPeindre(x, BR.s.calque.donnees, im.naturalWidth, im.naturalHeight, k, true);
+  if (BR.s && BR.s.calque) brcPeindre(x, BR.s.calque.donnees, im.naturalWidth, im.naturalHeight, k, true, brAjuste());
+  briPeindre(x, im.naturalWidth, im.naturalHeight, k);
   [...BR.traits.keys()].sort((a, b) => a - b).forEach(id => brTracer(x, BR.traits.get(id).d, im.naturalWidth, im.naturalHeight, k));
   if (BR.enCours) brTracer(x, BR.enCours, im.naturalWidth, im.naturalHeight, k);
   if (BR.route) { brTracer(x, BR.route, im.naturalWidth, im.naturalHeight, k); BR.route.p.forEach(q => { x.beginPath(); x.arc(q[0] * im.naturalWidth, q[1] * im.naturalHeight, 5 / k, 0, 7); x.fillStyle = BR.route.c; x.fill(); }); }
@@ -9620,17 +9623,18 @@ async function brExporter() {
   const im = BR.img; if (!im) { toast('Aucune carte affichée.', true); return; }
   const phase = BR.s?.calque;
   try {
-    const cles = new Set((phase?.donnees.m || []).map(brcObjet).filter(Boolean));
+    const cles = new Set([...(phase?.donnees.m || []), ...briVisibles()].map(brcObjet).filter(Boolean));
     await Promise.all([...cles].map(cle => brcImage(cle).decode()));
   } catch { toast('Impossible de charger les objets de la carte.', true); return; }
   if (BR.img !== im || BR.s?.calque !== phase) return;
   const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
   const x = cv.getContext('2d'), k = Math.max(0.35, Math.min(2, im.naturalWidth / 1400));
   x.drawImage(im, 0, 0);
-  if (BR.s && BR.s.calque) brcPeindre(x, BR.s.calque.donnees, im.naturalWidth, im.naturalHeight, 1 / k, true);
+  if (BR.s && BR.s.calque) brcPeindre(x, BR.s.calque.donnees, im.naturalWidth, im.naturalHeight, 1 / k, true, brAjuste());
+  briPeindre(x, im.naturalWidth, im.naturalHeight, 1 / k);
   [...BR.traits.keys()].sort((a, b) => a - b).forEach(id => brTracer(x, BR.traits.get(id).d, im.naturalWidth, im.naturalHeight, 1 / k));
   if (brCreditCarte(BR.s?.carte) || BR.s?.calque?.donnees.src === 'tfh') {
-    const credit = 'Maps by TacForce Hub · https://tacforcehub.com/';
+    const credit = (BR.s?.calque?.donnees.src === 'tfh' ? 'Zones et phases : TacForce Hub · ' : '') + 'Maps by TacForce Hub · https://tacforcehub.com/';
     x.font = 'bold ' + Math.round(18 * k) + 'px system-ui';
     x.fillStyle = '#151918'; x.fillRect(0, cv.height - 34 * k, x.measureText(credit).width + 20 * k, 34 * k);
     x.fillStyle = '#fff'; x.fillText(credit, 10 * k, cv.height - 10 * k);
@@ -9647,6 +9651,10 @@ async function brExporter() {
 // donnees = { z: [{ t: 'verte'|'rouge'|'grise'|'objectif', n, p: [[x, y], …] }], m: [{ t, c, n, x, y }] } (fractions de la carte).
 const BRC_ZONES = { verte: ['Zone verte', '#35D66F', 'rgba(53,214,111,.16)'], rouge: ['Zone rouge', '#E53935', 'rgba(229,57,53,.16)'],
   grise: ['Zone grise (les deux camps)', '#C9CED6', 'rgba(201,206,214,.10)'], objectif: ['Zone d’objectif', '#FFFFFF', 'rgba(255,255,255,.20)'] };
+// Phases TacForce Hub (src « tfh ») : couleurs, épaisseurs et ordre de dessin de leur page Warfare, sans ombre.
+// Les types restent dans leur ordre : neutre, attaque, défense, objectif. [trait, fond, épaisseur, ordre]
+const TFH_ZONES = { grise: ['rgba(237,234,224,.55)', null, .4, 0], verte: ['#5FC27E', 'rgba(95,194,126,.1)', .4, 1],
+  rouge: ['#E0503C', 'rgba(224,80,60,.1)', .4, 2], objectif: ['rgba(237,234,224,.6)', 'rgba(237,234,224,.16)', .2, 3] };
 const BRC_VEHICULES = { auto_assaut: 'Assault Vehicle', bateau: 'Assault Boat' };
 const BRC_REPERES = Object.assign({ lettre: 'Lettre (A, D1…)' }, BR_ICONES, { ravitaillement: 'Ravitaillement',
   station: 'Ravitaillement des véhicules', tourelle: 'Mitrailleuse fixe', antiaerien: 'Canon antiaérien', artillerie: 'Artillerie côtière' });
@@ -9682,7 +9690,7 @@ function brcRetirerImport(carte, phase) {
 }
 // Affichage personnel, indépendant de la phase choisie par l’hôte.
 const BRC_COUCHES = { zones: 'Zones', contours: 'Frontières', objectif: 'Objectifs', attaque: 'Attaque', defense: 'Défense',
-  vehicule: 'Véhicules', ravitaillement: 'Ravitaillements', autres: 'Autres repères' };
+  vehicule: 'Véhicules', ravitaillement: 'Ravitaillements', autres: 'Autres repères', icones: 'Icônes de la carte' };
 const brcMasques = new Set();
 function brcType(m) {
   if (m.t !== 'tfh') return m.t;
@@ -9700,24 +9708,65 @@ function brcCouche(m) {
 function brcVisible(m) {
   return !brcMasques.has(Array.isArray(m.p) ? (m.t === 'objectif' ? 'objectif' : 'zones') : brcCouche(m));
 }
+// ----- Icônes de la carte : rattachées à la CARTE, jamais à la phase (docs/tagforce/NOTES.md, section 5) -----
+// Une liste par carte, plateforme et version du jeu : cartes/icones/<clé>/<plateforme>-<version>.json. Choix propre à chaque écran.
+const BRI_PLATEFORMES = { mobile: 'Mobile', pc: 'PC' }, BRI_VERSIONS = { aurora: 'Aurora' };
+const BRI = { plateforme: 'mobile', version: 'aurora', fichier: '', liste: [], etat: '' };
+function briLire(d, cle) {
+  if (d.carte !== cle || d.plateforme !== BRI.plateforme || d.version !== BRI.version || !Array.isArray(d.icones) || d.icones.length > 300) throw Error();
+  return d.icones.map(({ type, x, y, libelle = '' }) => {
+    if (typeof type !== 'string' || !Object.hasOwn(BRC_OBJETS, type) || ![x, y].every(c => Number.isFinite(c) && c >= 0 && c <= 1) || typeof libelle !== 'string') throw Error();
+    return { t: 'tfh', i: 'pose_' + type, c: '#FFFFFF', n: libelle, x, y };
+  });
+}
+async function briCharger() {
+  const carte = BR.s?.carte, cle = carte && brTfh(carte);
+  const fichier = cle ? 'cartes/icones/' + cle + '/' + BRI.plateforme + '-' + BRI.version + '.json' : '';
+  if (fichier === BRI.fichier) return;
+  Object.assign(BRI, { fichier, liste: [], etat: 'Chargement…' });
+  if (!fichier) return;
+  let liste = null;
+  try { const r = await fetch(fichier); if (r.ok) liste = briLire(await r.json(), cle); } catch { /* signalé dans le menu */ }
+  if (BRI.fichier !== fichier) return; // Carte, plateforme ou version changée entre-temps.
+  if (liste) Object.assign(BRI, { liste, etat: liste.length ? '' : 'Aucune icône pour le moment.' });
+  else Object.assign(BRI, { fichier: '', etat: 'Icônes indisponibles.' }); // Nouvel essai à la prochaine synchronisation.
+  const etat = $('#bri-etat'); if (etat) etat.textContent = BRI.etat;
+  brDessiner();
+}
+function briMenu() {
+  const choix = (id, nom, liste, actuel) => '<label for="' + id + '">' + nom + '<select id="' + id + '">'
+    + Object.entries(liste).map(([k, t]) => '<option value="' + k + '"' + (k === actuel ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>';
+  return '<div class="bri">' + choix('bri-plateforme', 'Plateforme', BRI_PLATEFORMES, BRI.plateforme) + choix('bri-version', 'Version', BRI_VERSIONS, BRI.version)
+    + '<small id="bri-etat" role="status">' + BRI.etat + '</small></div>';
+}
+const briVisibles = () => BR.s?.carte && !brcMasques.has('icones') ? BRI.liste : [];
+function briPeindre(x, W, H, k) {
+  const taille = Math.max(13, Math.min(24, W * k / 45));
+  for (const m of briVisibles()) brcRepere(x, m, m.x * W, m.y * H, k, taille);
+}
 function brcMenu() {
-  const menu = $('#br-couches'), phase = BR.s?.calque;
-  $('#br-source').innerHTML = phase?.donnees.src === 'tfh' ? brCreditTFH : brCreditCarte(BR.s?.carte);
-  menu.hidden = !phase;
-  if (!phase) { menu.open = false; menu.replaceChildren(); return; }
-  const d = phase.donnees;
-  if (menu.dataset.phase !== String(phase.id)) menu.open = false;
-  menu.dataset.phase = phase.id;
-  const lignes = Object.entries(BRC_COUCHES).map(([t, nom]) => {
+  briCharger();
+  const menu = $('#br-couches'), phase = BR.s?.calque, integree = !!(BR.s?.carte && brTfh(BR.s.carte));
+  $('#br-source').innerHTML = phase?.donnees.src === 'tfh' ? brCreditZones : brCreditCarte(BR.s?.carte);
+  menu.hidden = !phase && !integree;
+  if (menu.hidden) { menu.open = false; menu.replaceChildren(); return; }
+  const d = phase?.donnees || {}, cle = phase ? String(phase.id) : 'carte';
+  if (menu.dataset.phase !== cle) menu.open = false;
+  menu.dataset.phase = cle;
+  const lignes = Object.entries(BRC_COUCHES).filter(([t]) => t === 'icones' ? integree : phase).map(([t, nom]) => {
     const actifs = !brcMasques.has(t);
     const parc = t === 'attaque' || t === 'defense' ? (d.v || []).filter(v => v.s === t) : [];
     const liste = parc.map(v => esc(v.n) + (v.cd == null ? '' : ' · ' + v.cd + ' s')).join('<br>');
     return '<label><input type="checkbox" value="' + t + '"' + (actifs ? ' checked' : '') + '>' + nom + '</label>'
       + (liste ? '<div class="small" data-parc="' + t + '"' + (actifs && !brcMasques.has('vehicule') ? '' : ' hidden') + '>' + liste + '</div>' : '');
   });
-  menu.innerHTML = '<summary>Couches · ' + esc(phase.nom) + '</summary><div><small>Sur mon écran · Touche un repère en mode déplacement pour lire son nom.</small>' + lignes.join('')
+  menu.innerHTML = '<summary>Couches' + (phase ? ' · ' + esc(phase.nom) : '') + '</summary><div><small>Sur mon écran · Touche un repère en mode déplacement pour lire son nom.</small>' + lignes.join('') + (integree ? briMenu() : '')
     + '<button class="btn sm ghost" type="button" data-act="br-couches">' + (brcMasques.size ? 'Tout afficher' : 'Tout masquer') + '</button></div>';
   menu.onchange = e => {
+    if (e.target.id === 'bri-plateforme' || e.target.id === 'bri-version') {
+      BRI[e.target.id.slice(4)] = e.target.value;
+      briCharger(); $('#bri-etat').textContent = BRI.etat; brDessiner(); return;
+    }
     const t = e.target.value;
     if (e.target.checked) brcMasques.delete(t); else brcMasques.add(t);
     menu.querySelectorAll('[data-parc]').forEach(el => { el.hidden = brcMasques.has(el.dataset.parc) || brcMasques.has('vehicule'); });
@@ -9731,12 +9780,11 @@ ACTIONS['br-couches'] = () => {
   $('#br-couches button').focus();
 };
 function brcInspecter(p) {
-  const d = BR.s?.calque?.donnees;
-  if (!d || !BR.img) return;
+  const d = BR.s?.calque?.donnees || {}, icones = briVisibles();
+  if (!BR.img) return;
   const c = brCarteDe(p);
   let cible, distance = 20;
-  for (const m of d.m || []) {
-    if (!brcVisible(m)) continue;
+  for (const m of [...(d.m || []).filter(brcVisible), ...icones]) {
     const r = Math.hypot((m.x - c[0]) * BR.img.naturalWidth, (m.y - c[1]) * BR.img.naturalHeight) * BR.v.s;
     if (r <= distance) { cible = m; distance = r; }
   }
@@ -9767,15 +9815,29 @@ function brcContour(points, W, H) {
   brcContours.set(points, { W, H, trace });
   return trace;
 }
-function brcPeindre(x, d, W, H, k, salle = false) {
+// ajuste = zoom de la carte entière : chez TacForce Hub, l'épaisseur vaut 0,4 pixel à ce zoom et grossit avec lui.
+function brcPeindre(x, d, W, H, k, salle, ajuste) {
   if (!d) return;
-  const Z = (d.z || []).slice().sort((a, b) => (a.t === 'objectif') - (b.t === 'objectif'));
+  const tfh = d.src === 'tfh', rang = z => tfh ? (TFH_ZONES[z.t] || TFH_ZONES.grise)[3] : Number(z.t === 'objectif');
+  const Z = (d.z || []).slice().sort((a, b) => rang(a) - rang(b));
   Z.forEach(z => {
     if (!z.p || z.p.length < 3) return;
     const remplir = !salle || brcVisible(z);
     const contour = !salle || (z.t === 'objectif' ? remplir : !brcMasques.has('contours'));
     if (!remplir && !contour) return;
     const trace = brcContour(z.p, W, H);
+    if (tfh) {
+      const [trait, fond, epaisseur] = TFH_ZONES[z.t] || TFH_ZONES.grise;
+      x.save();
+      if (remplir && fond) { x.fillStyle = fond; x.fill(trace); }
+      if (contour) {
+        x.strokeStyle = trait; x.lineWidth = epaisseur / ajuste; x.lineJoin = 'round';
+        if (z.t === 'grise') x.setLineDash([6 / ajuste, 5 / ajuste]);
+        x.stroke(trace);
+      }
+      x.restore();
+      return;
+    }
     const st = BRC_ZONES[z.t] || BRC_ZONES.grise;
     if (remplir) { x.save(); x.fillStyle = st[2]; x.fill(trace); x.restore(); }
     if (!contour) return;
@@ -9954,7 +10016,7 @@ function tqReglerObjet() {
 }
 function tqBarre() {
   const z = $('#tq-barre'); if (!z) return;
-  $('#tq-source').innerHTML = TQ.extra.src === 'tfh' ? brCreditTFH : brCreditCarte(TQ.carte);
+  $('#tq-source').innerHTML = TQ.extra.src === 'tfh' ? brCreditZones : brCreditCarte(TQ.carte);
   const integree = brTfh(TQ.carte) && TQ.calques.some(k => k.id === TQ.id && k.nom.startsWith('TFH · '));
   const opts = TQ.calques.map(k => '<option value="' + k.id + '"' + (k.id === TQ.id ? ' selected' : '') + '>' + esc(k.nom) + '</option>').join('')
     + '<option value=""' + (TQ.id === null ? ' selected' : '') + '>+ Nouvelle phase</option>';
@@ -10204,7 +10266,7 @@ function tqPeindre() {
   x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
   x.drawImage(im, 0, 0);
   if (TQ.ref) { x.save(); x.globalAlpha = TQ.refOp; x.drawImage(TQ.ref.img, TQ.ref.x, TQ.ref.y, TQ.ref.img.naturalWidth * TQ.ref.s, TQ.ref.img.naturalHeight * TQ.ref.s); x.restore(); }
-  brcPeindre(x, { z: TQ.z, m: TQ.m }, W, H, k);
+  brcPeindre(x, { z: TQ.z, m: TQ.m, src: TQ.extra.src }, W, H, k, false, Math.min(cv.clientWidth / W, cv.clientHeight / H) || 1);
   if (TQ.outil === 'objet' && TQ.choix) {
     x.save(); x.beginPath(); x.arc(TQ.choix.x * W, TQ.choix.y * H, 18 / k, 0, 2 * Math.PI);
     x.strokeStyle = '#fff'; x.lineWidth = 1.5 / k; x.stroke(); x.restore();

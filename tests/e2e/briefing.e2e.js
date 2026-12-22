@@ -129,16 +129,16 @@ srv.listen(PORT, async () => {
     await aller(p, '#discussions');
     await etape('Discussions : carte « Salle de briefing » pour Katana', async () => { if (!(await visible(p, '#di-zone a[href="#briefing"]'))) throw new Error('carte absente'); });
     await aller(p, '#briefing');
-    await etape('Séances : trois cartes et 13 phases automatiques, sans import ni galerie', async () => {
+    await etape('Séances : quatre cartes et 17 phases automatiques, sans import ni galerie', async () => {
       await p.waitForSelector('#br-carte');
-      contient(await zone(p), ['Ouvrir une séance', 'Aucune séance pour le moment', 'Cyclone', 'Cracked', 'Trench Lines']);
+      contient(await zone(p), ['Ouvrir une séance', 'Aucune séance pour le moment', 'Cyclone', 'Cracked', 'Trench Lines', 'Ascension']);
       absent(await zone(p), ['Importer', 'Tracer les phases']);
       const total = await p.evaluate(() => {
         const { briefing_cartes: c, briefing_calques: k } = window.FAUSSE_BASE;
         return [c.length, ...c.map(f => k.filter(x => x.carte_id === f.id).length).sort(),
           ...['z','m','v'].map(t => k.reduce((n, x) => n + (x.donnees[t] || []).length, 0))];
       });
-      if (total.join() !== '3,3,5,5,69,0,0') throw Error(total.join());
+      if (total.join() !== '4,3,4,5,5,94,0,0') throw Error(total.join());
     });
     await etape('Cartes et phases : reprise sans doublon et conservation des tracés', async () => {
       const ancien = ETAT;
@@ -158,11 +158,12 @@ srv.listen(PORT, async () => {
       const page = essai.p;
       try {
         await aller(page, '#briefing-cartes');
-        await page.waitForSelector('.br-carte-l:nth-child(3)');
+        await page.waitForSelector('.br-carte-l:nth-child(4)');
         absent(await zone(page), ['Importer', 'Ouvrir une séance', 'Supprimer']);
-        contient(await zone(page), ['Tracer les phases', 'Maps by TacForce Hub']);
+        contient(await zone(page), ['Tracer les phases', 'Zones et phases : TacForce Hub', 'Maps by TacForce Hub']);
+        if (await page.getAttribute('.br-credit', 'href') !== 'https://tacforcehub.com/') throw Error('lien du crédit');
         const k = await page.evaluate(() => window.FAUSSE_BASE.briefing_calques);
-        if (k.length !== 14 || k[1].donnees.z[0].p[0][0] !== .12345 || !k.some(x => x.id === 777)) throw Error('reprise incorrecte');
+        if (k.length !== 18 || k[1].donnees.z[0].p[0][0] !== .12345 || !k.some(x => x.id === 777)) throw Error('reprise incorrecte');
         for (const width of [320, 380, 1280]) {
           await page.setViewportSize({ width, height: 820 });
           if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('débordement à ' + width);
@@ -218,11 +219,68 @@ srv.listen(PORT, async () => {
         ] }), { times: 1 });
         await aller(page, '#briefing');
         contient(await zone(page), ['Préparation incomplète pour Cyclone', 'Cracked', 'Trench Lines']);
-        if (await page.locator('#br-carte option').count() !== 3) throw Error('fond ajouté avant validation');
+        if (await page.locator('#br-carte option').count() !== 4) throw Error('fond ajouté avant validation');
         await clic(page, 'a[href="#briefing-cartes"]');
-        await page.waitForSelector('.br-carte-l:nth-child(3)');
-        if (await page.evaluate(() => window.FAUSSE_BASE.briefing_calques.length) !== 13) throw Error('reprise incomplète');
+        await page.waitForSelector('.br-carte-l:nth-child(4)');
+        if (await page.evaluate(() => window.FAUSSE_BASE.briefing_calques.length) !== 17) throw Error('reprise incomplète');
       } finally { await essai.c.close(); }
+    });
+    await etape('Ascension : zones TacForce Hub, sélecteur sur téléphone et ordinateur, icônes de la carte', async () => {
+      const ancien = ETAT;
+      ETAT = await p.evaluate(() => {
+        const { briefing_cartes, briefing_calques } = window.FAUSSE_BASE, c = briefing_cartes.find(c => c.nom === 'TFH - Ascension');
+        const k = briefing_calques.find(k => k.carte_id === c.id && k.nom === 'TFH · A');
+        return { briefing_cartes, briefing_calques, briefing_invites: [], briefing_flux: [], briefing_seances: [{ id: 1, titre: 'Essai Ascension',
+          carte_id: c.id, calque_id: k.id, statut: 'ouverte', dessin_invites: true, ouvert_le: '2026-12-14T15:00:00Z' }] };
+      });
+      // t : demi-côté du carré lu (le centre d’une icône peut être transparent).
+      const lire = (page, x, y, t = 0) => page.evaluate(([x, y, t]) => {
+        const cv = document.getElementById('br-cv'), s = Math.min(cv.width, cv.height), q = [(cv.width - s) / 2 + x * s, (cv.height - s) / 2 + y * s];
+        return [...cv.getContext('2d').getImageData(Math.round(q[0]) - t, Math.round(q[1]) - t, 2 * t + 1, 2 * t + 1).data];
+      }, [x, y, t]);
+      try {
+        for (const [nom, opts] of [['telephone', TELEPHONE], ['ordinateur', ORDINATEUR]]) {
+          const essai = await fenetre(opts, 'admin', 6), page = essai.p, demandes = [];
+          page.on('request', r => { if (r.url().includes('/cartes/icones/')) demandes.push(r.url().split('/cartes/icones/')[1]); });
+          // Liste inventée, pour l'essai seulement : les fichiers du site restent vides.
+          await page.route('**/cartes/icones/ascension/pc-aurora.json', r => r.fulfill({ json: { carte: 'ascension', plateforme: 'pc', version: 'aurora',
+            icones: [{ id: 'essai', type: 'ravitaillement', x: .8, y: .15, libelle: 'Essai' }] } }));
+          try {
+            await aller(page, '#briefing-1');
+            await page.waitForFunction(() => window.FAUX_SEANCE_LUE?.calque); await page.waitForTimeout(700);
+            const phases = await page.locator('#br-phase-s option').allTextContents();
+            if (phases.join() !== 'Aucune,TFH · A,TFH · B1 / B2,TFH · C1 / C2,TFH · D') throw Error(phases.join());
+            contient(await page.innerText('#br-source'), ['Zones et phases : TacForce Hub', 'Maps by TacForce Hub']);
+            if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('débordement ' + nom);
+            // Trois copies vertes superposées à 10 % : fond nettement vert, comme chez TacForce Hub.
+            const zone = [.12, .3], teinte = v => v[1] - v[0];
+            const choisir = async t => { await page.selectOption('#br-phase-s', { label: t }); await page.waitForFunction(t => (window.FAUX_SEANCE_LUE.calque?.nom || 'Aucune') === t, t); await page.waitForTimeout(400); };
+            const phaseA = await lire(page, ...zone);
+            const libelle = await page.locator('label[for="br-phase-s"]').boundingBox(), liste = await page.locator('#br-phase-s').boundingBox();
+            if (Math.abs(libelle.y + libelle.height / 2 - liste.y - liste.height / 2) > 6) throw Error('« Phase » séparé de sa liste');
+            await page.$eval('#br-scene', e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(200);
+            await cap(page, 'ascension-' + nom);
+            await choisir('Aucune');
+            const vide = await lire(page, ...zone);
+            if (teinte(phaseA) < teinte(vide) + 20) throw Error('zone verte absente : ' + phaseA + ' / ' + vide);
+            contient(await page.innerText('#br-source'), ['Maps by']); absent(await page.innerText('#br-source'), ['Zones et phases']);
+            // Icônes : même liste avec ou sans phase, choisie par plateforme et version.
+            const ico = [.8, .15, 8], sansIcone = await lire(page, ...ico);
+            await clic(page, '#br-couches summary');
+            contient(await page.innerText('#br-couches'), ['Icônes de la carte', 'Aucune icône pour le moment.', 'Plateforme', 'Version']);
+            await page.selectOption('#bri-plateforme', 'pc'); await page.waitForTimeout(500);
+            const avecIcone = await lire(page, ...ico);
+            if (avecIcone.join() === sansIcone.join()) throw Error('couche des icônes non dessinée');
+            await clic(page, '#br-couches summary');
+            for (const t of ['TFH · A', 'TFH · D']) { await choisir(t); if ((await lire(page, ...ico)).join() !== avecIcone.join()) throw Error('icône différente en ' + t); }
+            await clic(page, '#br-couches summary');
+            await page.uncheck('#br-couches input[value="icones"]'); await page.waitForTimeout(200);
+            if ((await lire(page, ...ico)).join() !== sansIcone.join()) throw Error('icône non masquée');
+            await cap(page, 'ascension-couches-' + nom);
+            if ([...new Set(demandes)].join() !== 'ascension/mobile-aurora.json,ascension/pc-aurora.json') throw Error(demandes.join());
+          } finally { await essai.c.close(); }
+        }
+      } finally { ETAT = ancien; }
     });
     // Ancien fond personnel avec le cadrage 600 × 450 des tests de dessin.
     await p.evaluate(() => window.FAUSSE_BASE.briefing_cartes.unshift({ id: 400, nom: 'TFH - Essai', fichier: 'essai.jpg', largeur: 600, hauteur: 450 }));
