@@ -205,7 +205,7 @@ async function essai(browser, width, role, n) {
     await p.evaluate(() => { location.hash = '#clans-999'; });
     await p.locator('#clans-zone h1').getByText('Fiche indisponible').waitFor();
     await p.evaluate(() => { localStorage.setItem('faux-hors-ligne', '1'); Object.defineProperty(navigator, 'onLine', { value:false, configurable:true });
-      window.FAUX_RPC.fiche_clan = () => { throw new Error('Failed to fetch'); }; location.hash = '#clans-71'; });
+      /* appareil sans copie : message de panne */ Object.keys(localStorage).filter(k => k.includes('|l|')).forEach(k => localStorage.removeItem(k)); window.FAUX_RPC.fiche_clan = () => { throw new Error('Failed to fetch'); }; location.hash = '#clans-71'; });
     await p.locator('#cla-panne').getByText('Tu es hors connexion.').waitFor(); await largeur();
   }
   // Recherche rapide, pour tous.
@@ -358,7 +358,7 @@ async function lent(browser, width) {
     assert.ok(!(await p.evaluate(() => document.documentElement.outerHTML)).includes(PRIVE), ou + ' : reste privé');
   }
   // Coupure : les cartes déjà lues restent, avec « Réessayer ».
-  await p.evaluate(() => { localStorage.setItem('faux-hors-ligne', '1'); window.FAUX_RPC.clans_publics = () => { throw new Error('Failed to fetch'); }; location.hash = '#accueil'; });
+  await p.evaluate(() => { localStorage.setItem('faux-hors-ligne', '1'); Object.keys(localStorage).filter(k => k.includes('|l|')).forEach(k => localStorage.removeItem(k)); window.FAUX_RPC.clans_publics = () => { throw new Error('Failed to fetch'); }; location.hash = '#accueil'; });
   await p.evaluate(() => { location.hash = '#clans'; });
   await p.locator('#cla-panne').getByText('Tu es hors connexion.').waitFor(); assert.equal(await p.locator('.cla-carte').count(), 5); await largeur();
   assert.deepEqual(erreurs, []);

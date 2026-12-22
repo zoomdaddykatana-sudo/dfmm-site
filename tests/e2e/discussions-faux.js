@@ -60,6 +60,8 @@
           dernier: d ? { nom: nom(d.membre_id), texte: d.texte.slice(0, 90), le: d.le } : null });
       }) };
     },
+    // Migration 0093 : même réponse, sans marquer comme lu.
+    discussions_copie: p => { const k = moi() + ':' + p.p_cle, avant = lus()[k], r = window.FAUX_RPC.discussions_lire(p); if (avant === undefined) delete lus()[k]; else lus()[k] = avant; return r; },
     discussions_lire: p => {
       const g = groupes().find(x => x.cle === p.p_cle); exiger(g, 'Discussion introuvable ou réservée.');
       let m = msgs(p.p_cle);

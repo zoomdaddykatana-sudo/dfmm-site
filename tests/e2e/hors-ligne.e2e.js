@@ -17,13 +17,13 @@ for (const f of fs.readdirSync(dm).sort()) {
   for (const m of sql.matchAll(/^\s*\('([a-z0-9_]+)',\s*'((?:[^']|'')*)',\s*'(entier|decimal|heure|jour|booleen|texte)',\s*'((?:[^']|'')*)',\s*'([^']*)',\s*(\d+)\)/gm)) PARAMS[m[1]] = { cle: m[1], valeur: JSON.parse(m[2]), type: m[3], libelle: m[4].replace(/''/g, "'"), section: m[5], ordre: +m[6] };
   for (const m of sql.matchAll(/delete from public\.parametres where cle = '([a-z0-9_]+)'/g)) delete PARAMS[m[1]];
 }
-PARAMS.inscriptions_ouvertes.valeur = true; PARAMS.version_test.valeur = false;
+PARAMS.clans_actifs.valeur = true; PARAMS.inscriptions_ouvertes.valeur = true; PARAMS.version_test.valeur = false;
 PARAMS.salle_ouverture_min.valeur = 17;   // valeur de la base, différente du texte écrit dans la page (15)
 const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], comptes_jeu: [], comptes_periodes: [], pseudos_historique: [],
   saisons: [{ id: 1, nom: 'Aurora', debut: '2026-11-10', fin: '2027-01-21', active: true, statut: 'en_cours' }], sanctions: [], dossiers: [], convocations: [], messages_litige: [], lots: [], actualites: [], messages: [],
   publications: [{ id: 1, saison_id: 1, type: 'provisoire', numero: 1, publie_le: '2026-12-06T13:00:00Z', coupure: '2026-12-05T13:00:00Z', contenu: { nb_matchs: 3, categories: [], recours_jusqu: '2026-12-09T13:00:00Z' } }], matchs: [], matchs_exceptions: [], match_lignes: [], captures: [], registre: [], journal: [], demandes: [], notifications: [], volsever_appels: [], parametres_historique: [], membres_prives: [],
   jours_match: [{ id: 1, jour: '2026-12-16', debut: '2026-12-16T13:00:00Z', carte: 'Craqué', statut: 'prevu' }],
-  salles: [], participations: [], evenements: [], contributions: [], cagnotte_compteur: [{ id: 1, dernier: 0 }], creneaux: [], disponibilites: [],
+  salles: [{ id: 1, jour_id: 1, code: 'CODE-SALLE-ESSAI', mot_de_passe: 'MDP-SALLE-ESSAI' }], participations: [], evenements: [], contributions: [], cagnotte_compteur: [{ id: 1, dernier: 0 }], creneaux: [], disponibilites: [],
   equipe_joueurs: [], equipe_compositions: [], equipe_propositions: [], equipe_commandants: [], equipe_demandes: [],
   equipe_matchs: [{ id: 1, type: 'match', adversaire: 'Adversaire A', format: 'Best of 3', debut: '2026-12-20T19:00:00Z', statut: 'prevu', composition_le: null, notes: null, manches: [] }],
   agenda_evenements: [
@@ -98,7 +98,7 @@ srv.listen(PORT, async () => {
       const z = await texte(p, '#ag-zone');
       vrai(z.includes('Fête de fin d’année DFMM') && z.includes('Mini-tournoi 2 contre 2'), 'agenda : ' + z.slice(0, 120));
       vrai(!z.includes('impossible'), 'message d’erreur affiché');
-      vrai(z.includes('une fois connecté à Internet') && !z.includes('inscription approuvée'), 'message des matchs de la ligue');
+      vrai(!z.includes('une fois connecté à Internet') && !z.includes('inscription approuvée'), 'matchs de la ligue non repris de la copie');
     });
     await etape('Hors connexion : classements affichés depuis la copie', async () => {
       await aller(p, '#classements');
@@ -164,6 +164,7 @@ srv.listen(PORT, async () => {
     const ev = base.agenda_evenements[3];
     fs.writeFileSync(path.join(WWW, 'donnees-embarquees.json'), JSON.stringify({ t: Date.parse('2026-12-12T07:00:00Z'), parametres: base.parametres,
       classements: { pubs: base.publications, saisons: base.saisons },
+      equipe: { maintenant: '2026-12-13T07:00:00Z', moi: { connecte: false }, joueurs: [{ id: 1, pseudo: 'FauxJoueur1', categories: ['Medic'], ancien: false }], invites: [], matchs: base.equipe_matchs },
       agenda: { pub: { admin: false, peut_participer: false, maintenant: '2026-12-13T07:00:00Z', evenements: [Object.assign({}, ev, { inscrits: 1, moi_inscrit: true, equipes: [] })] }, eq: null } }));
     const c4 = await b.newContext(Object.assign({ userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile DFMMAndroid' }, TELEPHONE));
     await c4.addInitScript(() => { localStorage.setItem('faux-hors-ligne', '1'); });
@@ -178,6 +179,8 @@ srv.listen(PORT, async () => {
       const r = await p4.evaluate(() => JSON.parse(localStorage.getItem('dfmm-copie|agenda')).v.pub.evenements[0]);
       vrai(r.adresse === null && r.moi_inscrit === false, 'adresse ou inscription gardée');
       await cap(p4, 'hors-ligne-apk-premier-lancement');
+      await aller(p4, '#equipe');
+      vrai((await texte(p4, '#eq-zone')).includes('Adversaire A'), 'équipe absente');
     });
     await c4.close();
 
@@ -242,6 +245,93 @@ srv.listen(PORT, async () => {
       vrai(!(await clesPerso()).length, 'copies gardées : ' + (await clesPerso()).join(','));
     });
     await c3.close();
+
+    // Demande de Katana du 22/12/2026 : tout est lisible hors connexion, même les pages jamais ouvertes.
+    const c5 = await b.newContext(TELEPHONE);
+    await c5.addInitScript(() => { if (location.protocol !== 'http:') return; localStorage.setItem('faux-membre', '1'); window.FAUX_ROLE = 'membre'; window.FAUX_MOI = 2; });
+    // Clans de la fausse base et logo servi par un faux espace de stockage (coupé avec Internet).
+    await c5.addInitScript(() => {
+      window.FAUX_IMAGES = true;
+      const c = { id: 71, nom: 'Clan Essai', logo: 'essai.png', recrutement_ouvert: true };
+      const clans = { clans_publics: () => [c], annuaire_clans: () => [Object.assign({ province: 'Analamanga' }, c)],
+        fiche_clan: () => Object.assign({ devise: 'Devise lue sans Internet' }, c), mes_clans: () => [], logos_clans: () => ({}), nombre_clans_reconnus: () => 1 }, tout = Object.assign({}, clans);
+      // equipe-faux.js repart d'un objet neuf : les clans sont toujours remis.
+      Object.defineProperty(window, 'FAUX_RPC', { get: () => tout, set: v => { Object.assign(tout, v, clans); } });
+    });
+    let coupe = false;
+    await c5.route('**/storage/v1/object/public/**', x => coupe ? x.abort() : x.fulfill({ contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(SITE, 'icons/badge-96.png')) }));
+    const p5 = await c5.newPage();
+    await p5.clock.setFixedTime(new Date('2026-12-13T07:00:00Z'));
+    p5.on('pageerror', e => erreurs.push('page : ' + e.message));
+    const cles5 = () => p5.evaluate(() => Object.keys(localStorage).filter(k => /^dfmm-(copie|perso)\|/.test(k)));
+    await etape('Accueil seul ouvert en ligne : les autres pages sont préparées en arrière-plan', async () => {
+      await aller(p5, '#accueil');
+      await p5.waitForTimeout(6500);
+      const k = await cles5();
+      for (const x of ['dfmm-copie|l|equipe_publique', 'dfmm-copie|agenda', 'dfmm-perso|dossier', 'dfmm-perso|discussions', 'dfmm-perso|l|liste_joueurs', 'dfmm-perso|l|messages', 'dfmm-perso|l|sanctions'])
+        vrai(k.includes(x), x + ' absent : ' + k.join(', '));
+      const tout = await p5.evaluate(() => JSON.stringify(localStorage));
+      vrai(!tout.includes('CODE-SALLE-ESSAI') && !tout.includes('MDP-SALLE-ESSAI'), 'code de la salle gardé');
+      vrai(await p5.evaluate(() => (window.APPELS || []).some(a => a[0] === 'discussions_copie') && !(window.APPELS || []).some(a => a[0] === 'discussions_lire')), 'discussions marquées comme lues');
+    });
+    await etape('Hors connexion, pages jamais ouvertes : équipe, événements, joueurs, discussion, messages', async () => {
+      await p5.evaluate(() => { localStorage.setItem('faux-hors-ligne', '1'); });
+      await aller(p5, '#equipe');
+      vrai((await texte(p5, '#eq-zone')).includes('Adversaire A'), 'équipe : ' + (await texte(p5, '#eq-zone')).slice(0, 100));
+      vrai(await p5.isVisible('#hors-ligne'), 'bandeau absent');
+      await cap(p5, 'hors-ligne-equipe');
+      coupe = true;
+      await aller(p5, '#clans');
+      vrai((await texte(p5, '#clans-zone')).includes('Clan Essai'), 'clans absents : ' + (await texte(p5, '#clans-zone')).slice(0, 100));
+      await aller(p5, '#clans-71');
+      vrai((await texte(p5, '#clans-zone')).includes('Clan Essai') && !(await texte(p5, '#clans-zone')).includes('indisponible'), 'fiche du clan absente');
+      await cap(p5, 'hors-ligne-clan');
+      vrai(await p5.evaluate(async () => { const c = await caches.open('dfmm-images'); return (await c.keys()).some(x => x.url.endsWith('essai.png')); }), 'logo non gardé');
+      vrai(await p5.evaluate(() => [...document.querySelectorAll('#clans-zone .clan-logo img')].some(i => i.src.startsWith('blob:') && i.naturalWidth > 0)), 'logo non affiché');
+      await aller(p5, '#evenements');
+      const ev5 = await texte(p5, '#ev-zone');
+      vrai(!/quand vous serez connecté|impossible|Chargement/.test(ev5), 'événements : ' + ev5.slice(0, 120));
+      await aller(p5, '#discussions-joueurs');
+      vrai((await texte(p5, '#di-zone')).includes('Faux 3'), 'liste des joueurs absente');
+      await aller(p5, '#discussions-general');
+      vrai((await texte(p5, '#di-zone')).includes('Message d’essai à relire sans Internet'), 'message absent');
+      await aller(p5, '#compte-messages');
+      vrai((await texte(p5, '#mon-dossier')).includes('Messages avec l’administration'), 'messages absents');
+    });
+    await etape('Connexion expirée hors connexion : équipe affichée tout de suite', async () => {
+      await p5.evaluate(() => { localStorage.setItem('faux-session-expiree', '1'); localStorage.setItem('sb-ijpbplzbjohfrqwnvrqv-auth-token', JSON.stringify({ refresh_token: 'faux', user: { id: 'admin-faux', email: 'membre@test.invalid', app_metadata: {} } })); });
+      await aller(p5, '#equipe');
+      vrai((await texte(p5, '#eq-zone')).includes('Adversaire A'), 'équipe absente');
+    });
+    await etape('Retour d’Internet sur l’équipe : page relue, bandeau retiré', async () => {
+      await p5.evaluate(() => { localStorage.removeItem('faux-hors-ligne'); localStorage.removeItem('faux-session-expiree'); window.dispatchEvent(new Event('online')); });
+      await p5.waitForTimeout(900);
+      vrai(await p5.isHidden('#hors-ligne'), 'bandeau resté');
+      vrai((await texte(p5, '#eq-zone')).includes('Adversaire A'), 'équipe absente');
+    });
+    await etape('« Se déconnecter » efface aussi ces copies ; les copies publiques restent', async () => {
+      await aller(p5, '#compte');
+      await p5.click('[data-act="deconnexion"]');
+      await p5.waitForTimeout(300);
+      const k = await cles5();
+      vrai(!k.some(x => x.indexOf('dfmm-perso|') === 0) && k.includes('dfmm-copie|l|equipe_publique'), k.join(', '));
+    });
+    await c5.close();
+
+    // Application (décision de Katana du 22/12/2026) : le membre reste connecté et ses copies sont gardées même case décochée ; la case sert aux identifiants.
+    const c6 = await b.newContext(Object.assign({ userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile DFMMAndroid' }, TELEPHONE));
+    await c6.addInitScript(() => { if (location.protocol !== 'http:') return; localStorage.setItem('dfmm-souvenir', 'non'); window.FAUX_ROLE = 'membre'; window.FAUX_MOI = 2; });
+    const p6 = await c6.newPage();
+    p6.on('pageerror', e => erreurs.push('page : ' + e.message));
+    await etape('Application : Mon compte copié même si « Se souvenir de moi » est décoché, case toujours là', async () => {
+      await p6.goto(URL0 + '#accueil'); await p6.evaluate(() => localStorage.setItem('faux-membre', '1'));
+      await aller(p6, '#compte-notifs');
+      vrai(await p6.evaluate(() => !!localStorage.getItem('dfmm-perso|dossier')), 'copie absente');
+      await p6.evaluate(() => localStorage.setItem('faux-visiteur', '1'));
+      await aller(p6, '#compte');
+      vrai(await p6.isVisible('#c-souvenir') && !(await p6.isChecked('#c-souvenir')), 'case absente ou cochée');
+    });
+    await c6.close();
   } catch (e) { echecs++; console.log('ERREUR ' + e.message); }
   const vraies = erreurs.filter(e => !/Failed to load resource/.test(e));
   if (vraies.length) { echecs++; console.log('Erreurs de la page :\n' + vraies.join('\n')); }

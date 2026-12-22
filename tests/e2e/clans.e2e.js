@@ -709,8 +709,8 @@ async function retrouver(browser, width, cas) {
     else assert.equal(await texte('#cm-clan'), 'Mon clan ' + (cas === 'dossier' ? 'Suivre ma demande de création' : 'Tu n’as pas encore de clan'));
     assert.deepEqual(await p.locator('#cm-clan a').evaluateAll(l => l.map(x => [x.textContent, x.offsetHeight]).filter(x => x[1] < 44)), []);
     await largeur(); await photo('carte');
-    // Mémoire du téléphone : jamais le clan dans la copie locale.
-    assert.ok(!(await p.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).includes('Clan test'));
+    // Mémoire du téléphone (demande de Katana du 22/12/2026 : tout lisible hors connexion) : le clan seulement dans la copie du membre, effacée à la déconnexion.
+    assert.deepEqual(await p.evaluate(() => [...Object.entries(localStorage), ...Object.entries(sessionStorage)].filter(([k, x]) => x.includes('Clan test') && !/^dfmm-(perso\||copie\|l\|)/.test(k)).map(x => x[0])), []);
     await p.click(cas === 'dossier' ? '[data-act="clan-dossier"]' : '#cm-clan a[href="#compte-clans"]');
     await hash('#compte-clans');
   }
