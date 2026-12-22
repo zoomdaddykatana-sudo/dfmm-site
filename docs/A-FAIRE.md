@@ -95,7 +95,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
-| 22/12/2026 | Clans, corrections de l'audit final, session 1 · Alertes à Katana, retrait et annulation d'une création, 8 joueurs disponibles exigés, défis passés, durées en jours. Migration 0086. | @@ |
+| 22/12/2026 | Clans, corrections de l'audit final, session 1 · Alertes à Katana, retrait et annulation d'une création, 8 joueurs disponibles exigés, défis passés, durées en jours. Migration 0086. | 351 |
 | 22/12/2026 | [Clans, lancement A à J](CLAN-PLAN.md) · Chapitre 13 validé, accès du chef, effacement et ouverture aux inscrits. Migration 0085. | 347 |
 | 22/12/2026 | Clans, contrôle 3 de F à I par Claude Code · matchs des affiliés sans date d'arrivée, relais du chef et garde-fous des défis. Migration 0084. | 346 |
 | 22/12/2026 | Clans, session I · Performances privées et fiche chiffrée. Migration 0083. | 344 |

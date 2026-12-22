@@ -28,7 +28,7 @@ Session 3 — corrections des clans. Lis docs/CLAN-CORRECTIONS.md et fais la ses
 
 | Session | Sujet | Points | État |
 |---|---|---|---|
-| 1 | Alertes et joueurs bloqués | 1, 2, 3, 5, 7, 8, 12 | Fait (PR @@) |
+| 1 | Alertes et joueurs bloqués | 1, 2, 3, 5, 7, 8, 12 | Fait (PR 351) |
 | Katana | Demander aux 4 chefs de compléter leur fiche (tag, logo, date de fondation) | | À faire |
 | Katana | Annonce Facebook | | Après les fiches (session 1 faite) |
 | 2 | Situations sans solution et confidentialité | 4, 6, 9, 10, 14 | À faire, réponses D1 à D5 attendues |
@@ -63,7 +63,7 @@ Session 3 — corrections des clans. Lis docs/CLAN-CORRECTIONS.md et fais la ses
 
 **Message final à Katana** : dire que l'annonce Facebook est possible dès que les chefs ont complété leur fiche, et proposer un brouillon sans le publier.
 
-**Fait** (22/12/2026, PR @@, migration 0086, test `0086_clans_corrections1_test.sql`). Les sept points reproduits sur la base locale, puis corrigés.
+**Fait** (22/12/2026, PR 351, migration 0086, test `0086_clans_corrections1_test.sql`). Les sept points reproduits sur la base locale, puis corrigés.
 - Actions `retirer` et `annuler` de `creation_clan`, état `annule` et colonne `retour` (`retrait`, `indisponible`) de `clan_dossiers`.
 - `clans_a_traiter()` (Katana seul) donne les nombres du tableau de bord ; `clan_avertir_admin`, `clan_sans_chef` et `clan_dossier_a_decider` sont internes.
 - `creation_clan('valider' ou 'exception')` renvoie NULL quand il manque des joueurs disponibles : rien n'est créé et le dossier repart en collecte.
