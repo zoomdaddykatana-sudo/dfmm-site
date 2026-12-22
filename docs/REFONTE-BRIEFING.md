@@ -22,7 +22,7 @@ Huit sessions, dans cet ordre. Chacune va jusqu'au bout : code, essais, PR fusio
 | Session | Contenu | Travaux | Base | Chapitre 13 (validé) |
 |---|---|---|---|---|
 | 1 | Carte dès l'entrée, commandes au pouce, noms de phases lisibles, messages hors de la carte · **faite le 22/12/2026** (PR 407) | 1, 2 | Non | — |
-| 2 | Couches, véhicules, crédits, voix, participants, pastille | 3, 4 | Non | — |
+| 2 | Couches, véhicules, crédits, voix, participants, pastille · **faite le 22/12/2026** (PR 408) | 3, 4 | Non | — |
 | 3 | Dessins gardés par phase et par carte, réessai sans doublon | 6, 8 | Migration | — |
 | 4 | Plans préparés à l'avance | 7 | Migration | Texte 1 |
 | 5 | Droits de la voix en direct, main levée | 5, 14 | Migration, `briefing-voix` | Texte 2 |

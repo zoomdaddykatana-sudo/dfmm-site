@@ -831,6 +831,21 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 - Compte déjà passé dans la rotation en cours : prochain passage sauté seulement s'il est prévu d'ici demain, sinon relu normalement. volsever muet : rien ne change. La vérification avant la publication d'un classement ne compte pas dans la rotation.
 - Tests : SQL 0091 18/18, 0063 19/19, 0034 53/53, node 165/165, écran `lot3a`.
 
+<a id="briefing-refonte-2"></a>
+## 22/12/2026 — Refonte du briefing, session 2 : couches, véhicules, crédits, voix, participants, pastille (PR 408, sans migration)
+
+Demande de Katana, [plan](REFONTE-BRIEFING.md), travaux 3 et 4. Session faite pendant l'absence de Katana, choix pris selon les recommandations.
+
+- **Couches** : bouton au bord de la carte (`#br-cote`), panneau `brVoletCouches`. Chacun règle son propre écran. « Réessayer » si les icônes n'ont pas pu être lues.
+- **Véhicules à déployer** : dans « Plus », panneau `brVoletVehicules`, par camp ; « Nombre inconnu » si l'outil officiel ne le donne pas.
+- **Crédits** : « Delta Force » et « Maps by TacForce Hub » toujours visibles sur la carte (`brCreditsScene`), détail dans « Sources », ligne écrite dans l'image enregistrée (`brSources`).
+- **Participants** (`brGens`) : « Dans la voix », « Pas dans la voix », « Invités à la séance » ; « Parle maintenant » s'écrit sans déplacer les lignes.
+- **Voix** (`brVoletVoix`) : plus de fenêtre. Micro et « Quitter la voix » en tête, qualité (12, 16, 32 kb/s) appliquée en un appui, compteur dessous. Un message clair et « Réessayer » pour un micro bloqué, une voix indisponible ou coupée ; la carte reste utilisable.
+- **Pastille** : « Revenir au briefing », micro et « Quitter », zones de toucher de 44 px.
+- **Défauts corrigés** : rejoindre la voix d'une autre séance quand une voix était déjà ouverte ne faisait rien ; une connexion en cours continuait après la sortie de la salle ; un invité passé de « parle » à « écoute » gardait son micro ouvert.
+- **Laissés pour la session 5** : main levée, contrôle des droits quand seule la pastille reste affichée.
+- **Essais** : `briefing`, `briefing-salle`, `cartes-officielles`, `icones-carte` et tests Node, avec une fausse voix. La vraie voix reste à essayer par Katana sur téléphone.
+
 <a id="briefing-refonte-1"></a>
 ## 22/12/2026 — Refonte du briefing, session 1 : carte dès l'entrée, commandes au pouce (PR 407, sans migration)
 
