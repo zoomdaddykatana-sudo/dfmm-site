@@ -8,7 +8,7 @@
 | Session | Contenu | État |
 |---|---|---|
 | 1 | Inventaire et plan, aucune zone reprise | **Faite le 22/12/2026** |
-| 2 | Affichage fidèle, couche « icônes » vide, carte pilote **Ascension** | **Faite le 22/12/2026** |
+| 2 | Affichage fidèle, couche « icônes » vide, carte pilote **Ascension** | **Faite le 22/12/2026** (PR 359) |
 | 3 | Trainwreck, Fault, Threshold, Shafted, Knife Edge | **Prochaine** |
 | 4 | Monument, Aftershock, Akh Canal, Coliseum, The Mog (et Zenith Port si Katana dit oui) | À faire |
 | 5 | Contrôle général de toutes les cartes, puis « Zones terminées » et plan des icônes | À faire |
