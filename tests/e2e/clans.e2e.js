@@ -76,6 +76,19 @@ async function essai(browser, width, role, actif) {
     await p.fill('#cherche-q','annuaire');
     assert.equal(/Annuaire des clans/.test(await p.innerText('#cherche-res')),actif);
     assert.doesNotMatch(await p.innerText('#cherche-res'),/Joueurs qui cherchent/);
+    // Annuaire du visiteur : identifiant, nom, logo et recrutement, rien d'autre ; clans fermés, aucune carte.
+    await p.goto('https://dfmm.test/#clans');
+    if (actif) {
+      await p.waitForSelector('#cla-cartes .cla-carte');
+      assert.deepEqual(await p.locator('.cla-carte').evaluateAll(l => l.map(x => [x.tagName, x.dataset.carte, x.querySelector('.cla-texte').innerText.replace(/\s+/g,' ').trim(), !!x.querySelector('.clan-logo')])),
+        [['BUTTON','71','Clan test Recrutement ouvert',true],['BUTTON','72','Équipe test Recrutement fermé',true],['BUTTON','73','Autre équipe Recrutement ouvert',true]]);
+      assert.deepEqual(await p.evaluate(() => [...new Set(window.FAUX_RPC.clans_publics().flatMap(c => Object.keys(c)))].sort()),['id','logo','nom','recrutement_ouvert']);
+      assert.doesNotMatch(await p.evaluate(() => document.querySelector('#clans-zone').outerHTML),/Toliara|Mahajanga|A-B|Chef fictif|Vice fictif/);
+    } else {
+      await p.getByText('Les clans sont momentanément indisponibles.').waitFor();
+      assert.equal(await p.locator('.cla-carte').count(),0);
+    }
+    await largeur();
     await p.goto('https://dfmm.test/#compte-clans');
     assert.equal(await p.locator('a[href^="#clans-"]:visible').count(),0);
     assert.equal(await p.evaluate(() => (window.APPELS || []).some(([n]) => ['performances_clan','fiche_clan','annuaire_clans','annuaire_joueurs_clan'].includes(n))),false);
