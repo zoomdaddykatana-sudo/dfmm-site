@@ -9,7 +9,7 @@ insert into public.admins(user_id) values ('00000000-0000-4000-8000-000000005301
 do $$
 begin
   assert not has_function_privilege('anon','public.fiche_clan(bigint)','EXECUTE');
-  assert (select count(*)=11 from public.parametres where section='Clans');
+  assert (select count(*)=12 from public.parametres where section='Clans');
   assert (select file_size_limit=204800 and public from storage.buckets where id='clans');
   assert public.cle_tag_clan('¬')='¬';
   assert public.cle_tag_clan('A-B¬')='ab';

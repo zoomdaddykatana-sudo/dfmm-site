@@ -8,10 +8,10 @@
     ({ periode:100+i, id: i+1, nom: 'Test ' + (i+1), matricule: 99731+i, role: r, fondateur: r === 'affilie' }));
   const moi = joueurs.find(j => j.role === role)?.id || 10;
   if (moi !== 10 && role !== 'chef') clan.etat = 'membre';
-  if (clan.etat) Object.assign(clan,{ periode:99+moi, depart:role!=='chef' });
+  if (clan.etat) Object.assign(clan,{ periode:99+moi, depart:role!=='chef', suspendu:role==='capitaine' });
   const demande = { id: 7, auteur: 1, demandeur: 'Test 1', cible: 2, sujet: 'bannissement', motif: 'Motif fictif' };
   const effectif = { joueurs, moi, relai: 'chef', pouvoir: role === 'chef', essai: 'Deux semaines',
-    bans: gestion ? [{ id:90,nom:'Essai 12',echeance:'2026-12-08T11:00:00Z' }] : null,
+    bans: gestion ? [{ id:90,nom:'Essai 12',echeance:'2026-12-08T11:00:00Z',levable:true },{ id:91,nom:'Essai 13',echeance:null,par_admin:true,levable:false }] : null,
     sorties: gestion ? [{ nom:'Essai 12',type:'bannissement',fin:'2026-11-08T11:00:00Z',motif:'Motif fictif' }] : null,
     demandes: ['admin','vice_chef'].includes(role) ? [demande] : [] };
   const inscrits = Array.from({ length:12 }, (_,i) => ({ id: i+2, nom:'Essai '+(i+2), matricule:99402+i }));
@@ -42,6 +42,7 @@
     dispos:[{ nom:'Test 4', matricule:99734, jusqu_a:'2026-11-22T09:20:00Z', moi:false }]
       .concat(dispo ? [{ nom:'Test', matricule:99711, jusqu_a:dispo, moi:true }] : []) });
   const defis = window.DEFIS = [];
+  const appels = [{ id:5,revision:4,a:'Clan test',b:'Équipe test',mode:'Guerre',taille:4,carte:'Carte test',enjeu:'Honneur',date:'2026-11-21T18:30',resultat:1,declare_a:true }];
   clan.defis_ouverts = true;
   clan.gestion_defis = gestion;
   window.FAUX_RPC = {
@@ -63,7 +64,12 @@
       if (a === 'confirmer') Object.assign(defis[0],{ accord_b:true });
       if (a === 'declarer') Object.assign(defis[0],{ resultat:-p.resultat,declare_a:false });
       if (a === 'valider') defis[0].termine = true;
+      if (a === 'annuler') Object.assign(defis[0],{ termine:true,fin:'annule',annule_a:false });
+      if (a === 'contester') Object.assign(defis[0],{ resultat:null,declare_a:null,litige:true,appel_possible:true });
+      if (a === 'appel') Object.assign(defis[0],{ appel:true,appel_possible:false });
     },
+    defis_en_appel: () => role === 'admin' ? appels : null,
+    trancher_defi: p => { window.TRANCHE_TEST = p; appels.length = 0; },
     espace_clan: () => { if (!clan.etat) throw new Error('Espace réservé aux affiliés du clan.'); return espace(); },
     clan_disponible: p => { dispo = p.p_actif ? '2026-11-22T09:30:00Z' : null; return espace(); },
     discussions_liste: () => ({ admin:false, ouvertes:true, groupes:[{ cle:'general', titre:'Général DFMM', categorie:'tous', sous_titre:'Toute la communauté' }]
@@ -93,7 +99,7 @@
     mes_dossiers_clan: p => ({ moi:1, libre:role==='membre', dossiers:p.p_admin ? demandes : dossiers }),
     inviter_recherche_clan: p => window.FAUX_RPC.chercher_creation_clan(p),
     chercher_creation_clan: p => inscrits.filter(j => j.nom.includes(p.p_texte) || String(j.matricule) === p.p_texte),
-    clans_a_traiter: () => role === 'admin' ? { dossiers:demandes.length, directions:1, clans:'Clan test' } : null,
+    clans_a_traiter: () => role === 'admin' ? { dossiers:demandes.length, directions:1, defis:appels.length, clans:'Clan test' } : null,
     creation_clan: p => {
       window.CREATION_TEST = p;
       if (p.p_action === 'preparer') return 76;

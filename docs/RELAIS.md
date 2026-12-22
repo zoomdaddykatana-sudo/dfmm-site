@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, corrections des clans, session 2 (PR 352), migration 0087 : points 4, 6, 10 et 14 ; point 9 sans changement (réponse D3 de Katana).
+**À savoir pour Codex** — Nouvelle discussion temporaire `d-<défi>` (litige) ; `mes_defis` renvoie `fin`, `litige`, `appel` et `appel_possible` ; « Défis à trancher » réservé à l'administration ; un bannissement `par_admin` n'affiche pas « Lever » au clan.
+**À faire** — Session 3, lancée par Katana. Prochaine migration libre 0088.
+**Questions pour Katana** — Une phrase du chapitre 13 sur la discussion du litige.
+
 **Fait** — 22/12/2026, Claude Code, corrections des clans, session 1 (PR 351), migration 0086 : points 1, 2, 3, 5, 7, 8 et 12.
 **À savoir pour Codex** — `creation_clan` accepte `retirer` et `annuler`, et renvoie NULL si la validation manque de joueurs disponibles ; `clans_a_traiter` alimente « À faire maintenant » ; une ligne du tableau de bord peut porter une action (`ligneAdm`, dernier paramètre).
 **À faire** — Session 2, lancée par Katana. Prochaine migration libre 0087.

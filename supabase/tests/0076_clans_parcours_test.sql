@@ -206,7 +206,10 @@ begin
   perform pg_temp.j(2);
   assert public.effectif_clan(99602)->'sorties'='null'::jsonb;
   perform pg_temp.refus(b,'lever');
+  -- Depuis 0087 (D5) : l'administration seule lève un bannissement qu'elle a décidé.
   perform pg_temp.j(6);
+  perform pg_temp.refus(b,'lever');
+  perform pg_temp.j(1);
   perform public.sortie_clan(99602,b,'lever');
   assert (select count(*)=1 from public.sanctions where membre_id=ids[19]);
   perform pg_temp.j(5);
