@@ -59,7 +59,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Brancher les quatre totaux publics de l’accueil (bloc masqué, nombre de clans reconnus déjà affiché séparément) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
 | Application Android : bulles et notifications des discussions **comme Messenger** (plan en 4 étapes accepté par Katana le 22/12/2026 : apparence et sonnerie, vrai message, rapidité, design) ; étapes 1 à 3 **avant** la publication de l'application | 2 | 2 | 4 | L | CC ou CX | Étape 1 : bulle carrée gardée, sonnerie prête dans le code ; petit rond laissé, pastille rouge codée (0094) ; sonnerie validée ; pastille et sonnerie essayées avec succès ; étape 3 codée (0095, instantané et vibreur), attend l'essai de Katana ; reste l'étape 2 ; textes du chapitre 13 validés le 22/12/2026 | [Plan](BULLE-ANDROID-PLAN.md) |
-| Salle de briefing : **icônes, véhicules et mode occupation de l'outil de cartes officiel** (demande de Katana du 22/12/2026, Warfare seulement) ; remplace l'éditeur d'icônes ; trois sessions sans pause | 2 | 2 | 4 | L | CC | À lancer par Katana : session 1 possible tout de suite, sessions 2 et 3 après les audits | [Plan](CARTES-OFFICIELLES-PLAN.md) |
+| Salle de briefing : **icônes, véhicules et mode occupation de l'outil de cartes officiel** (demande de Katana du 22/12/2026, Warfare seulement) ; remplace l'éditeur d'icônes ; trois sessions sans pause | 2 | 2 | 4 | L | CC | En cours : session 1 faite (données) ; session 2 (affichage) à lancer par Katana après les audits, puis la 3 | [Plan](CARTES-OFFICIELLES-PLAN.md) |
 | Guide PDF avant la prochaine saison | 2 | 2 | 4 | M | CC | À faire | Avant le 21/01/2027 |
 | Suivre le premier vrai match libre (lecture dans claude.ai, puis validation) | 1 | 3 | 3 | S | CC + K | À faire | Au premier match libre |
 | Essayer avec un vrai joueur l'effacement des données et le changement de pseudo | 1 | 3 | 3 | S | CC + K | À faire | Jamais essayés |
@@ -96,6 +96,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 22/12/2026 | Cartes officielles, session 1 · Données des 15 cartes (icônes, véhicules, occupation), 0 écart avec l'outil officiel. Rien de visible. | PRNUM |
 | 22/12/2026 | Briefing, zones TacForce Hub, session 5 · Contrôle général : 15 cartes et 56 phases sans écart, dans la vraie base aussi, zones terminées et plan des icônes. Notes seulement. | 363 |
 | 22/12/2026 | Alias stable : 1 ticket pour le changer soi-même, puis demande à l'administration ; alias ressemblants refusés ; règles expliquées aux joueurs. Migrations 0099 et 0100. | 392, 393 |
 | 22/12/2026 | Règle : un pseudo mis à jour l'est partout (équipe nationale, rencontres, classements publiés, statistiques). Migration 0097. | — |
