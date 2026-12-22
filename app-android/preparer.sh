@@ -111,6 +111,18 @@ fi
 #    le vérifie même sans Firebase). DfmmMessagingService remplace le service Firebase du module de Capacitor ;
 #    BulleActivity est la fenêtre d'une bulle (réglages exigés par Android : allowEmbedded, resizeableActivity, documentLaunchMode).
 cp ../icons/badge-96.png "$RES/drawable/ic_stat_dfmm.png"
+# Sonnerie des messages (22/12/2026), facultative : un seul fichier son-message.ogg, .mp3 ou .wav dans app-android/.
+#    Son empreinte donne le nom du canal (DfmmMessagingService.canal) : remplacer le fichier suffit pour changer de sonnerie.
+SONS=()
+for ext in ogg mp3 wav; do if [ -f "son-message.$ext" ]; then SONS+=("son-message.$ext"); fi; done
+if [ "${#SONS[@]}" -gt 1 ]; then echo "Une seule sonnerie possible : ${SONS[*]}" >&2; exit 1; fi
+if [ "${#SONS[@]}" -eq 1 ]; then
+  mkdir -p "$RES/raw"
+  cp "${SONS[0]}" "$RES/raw/son_message.${SONS[0]##*.}"
+  printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="dfmm_son_version" translatable="false">s%s</string>\n</resources>\n' \
+    "$(sha256sum "${SONS[0]}" | cut -c1-8)" > "$RES/values/dfmm_son.xml"
+  echo "Sonnerie des messages : ${SONS[0]}"
+fi
 # Session 9 : TelephonePlugin (module « DfmmTelephone », lecture du téléphone pour l'outil de compatibilité), enregistré par
 #    notre MainActivity, qui remplace celle du modèle de Capacitor.
 JAVA=android/app/src/main/java/mg/dfmm/community
