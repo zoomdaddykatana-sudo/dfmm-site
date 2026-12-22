@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, briefing : choix « Plateforme : Mobile / PC » retiré (demande de Katana), Mobile seulement.
+**À savoir pour Codex** — Ne plus proposer PC nulle part sur le site.
+**À faire** — Rien.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, cartes officielles, session 1 (PR 396) : icônes, véhicules et occupation des 15 cartes dans `cartes/officiel/`, 0 écart avec l'outil officiel. Rien de visible.
 **À savoir pour Codex** — Ne pas modifier ces fichiers à la main : ils sont écrits par `outils/cartes-officielles.mjs` (format dans `cartes/officiel/LISEZMOI.md`). La couche `BRI` les lira en session 2.
 **À faire** — Session 2 (affichage), lancée par Katana après les audits.

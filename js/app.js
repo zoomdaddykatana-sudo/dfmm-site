@@ -10594,11 +10594,11 @@ function brcVisible(m) {
   return !brcMasques.has(Array.isArray(m.p) ? (m.t === 'objectif' ? 'objectif' : 'zones') : brcCouche(m));
 }
 // ----- Icônes de la carte : rattachées à la CARTE, jamais à la phase (docs/tagforce/NOTES.md, section 5) -----
-// Une liste par carte, plateforme et version du jeu : cartes/icones/<clé>/<plateforme>-<version>.json. Choix propre à chaque écran.
-const BRI_PLATEFORMES = { mobile: 'Mobile', pc: 'PC' }, BRI_VERSIONS = { aurora: 'Aurora' };
-const BRI = { plateforme: 'mobile', version: 'aurora', fichier: '', liste: [], etat: '' };
+// Mobile seulement (décision de Katana, 22/12/2026). Une liste par carte et version du jeu : cartes/icones/<clé>/mobile-<version>.json.
+const BRI_VERSIONS = { aurora: 'Aurora' };
+const BRI = { version: 'aurora', fichier: '', liste: [], etat: '' };
 function briLire(d, cle) {
-  if (d.carte !== cle || d.plateforme !== BRI.plateforme || d.version !== BRI.version || !Array.isArray(d.icones) || d.icones.length > 300) throw Error();
+  if (d.carte !== cle || d.plateforme !== 'mobile' || d.version !== BRI.version || !Array.isArray(d.icones) || d.icones.length > 300) throw Error();
   return d.icones.map(({ type, x, y, libelle = '' }) => {
     if (typeof type !== 'string' || !Object.hasOwn(BRC_OBJETS, type) || ![x, y].every(c => Number.isFinite(c) && c >= 0 && c <= 1) || typeof libelle !== 'string') throw Error();
     return { t: 'tfh', i: 'pose_' + type, c: '#FFFFFF', n: libelle, x, y };
@@ -10606,13 +10606,13 @@ function briLire(d, cle) {
 }
 async function briCharger() {
   const carte = BR.s?.carte, cle = carte && brTfh(carte);
-  const fichier = cle ? 'cartes/icones/' + cle + '/' + BRI.plateforme + '-' + BRI.version + '.json' : '';
+  const fichier = cle ? 'cartes/icones/' + cle + '/mobile-' + BRI.version + '.json' : '';
   if (fichier === BRI.fichier) return;
   Object.assign(BRI, { fichier, liste: [], etat: 'Chargement…' });
   if (!fichier) return;
   let liste = null;
   try { const r = await fetch(fichier); if (r.ok) liste = briLire(await r.json(), cle); } catch { /* signalé dans le menu */ }
-  if (BRI.fichier !== fichier) return; // Carte, plateforme ou version changée entre-temps.
+  if (BRI.fichier !== fichier) return; // Carte ou version changée entre-temps.
   if (liste) Object.assign(BRI, { liste, etat: liste.length ? '' : 'Aucune icône pour le moment.' });
   else Object.assign(BRI, { fichier: '', etat: 'Icônes indisponibles.' }); // Nouvel essai à la prochaine synchronisation.
   const etat = $('#bri-etat'); if (etat) etat.textContent = BRI.etat;
@@ -10621,7 +10621,7 @@ async function briCharger() {
 function briMenu() {
   const choix = (id, nom, liste, actuel) => '<label for="' + id + '">' + nom + '<select id="' + id + '">'
     + Object.entries(liste).map(([k, t]) => '<option value="' + k + '"' + (k === actuel ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>';
-  return '<div class="bri">' + choix('bri-plateforme', 'Plateforme', BRI_PLATEFORMES, BRI.plateforme) + choix('bri-version', 'Version', BRI_VERSIONS, BRI.version)
+  return '<div class="bri">' + choix('bri-version', 'Version', BRI_VERSIONS, BRI.version)
     + '<small id="bri-etat" role="status">' + BRI.etat + '</small></div>';
 }
 const briVisibles = () => BR.s?.carte && !brcMasques.has('icones') ? BRI.liste : [];
@@ -10648,8 +10648,8 @@ function brcMenu() {
   menu.innerHTML = '<summary>Couches' + (phase ? ' · ' + esc(phase.nom) : '') + '</summary><div><small>Sur mon écran · Touche un repère en mode déplacement pour lire son nom.</small>' + lignes.join('') + (integree ? briMenu() : '')
     + '<button class="btn sm ghost" type="button" data-act="br-couches">' + (brcMasques.size ? 'Tout afficher' : 'Tout masquer') + '</button></div>';
   menu.onchange = e => {
-    if (e.target.id === 'bri-plateforme' || e.target.id === 'bri-version') {
-      BRI[e.target.id.slice(4)] = e.target.value;
+    if (e.target.id === 'bri-version') {
+      BRI.version = e.target.value;
       briCharger(); $('#bri-etat').textContent = BRI.etat; brDessiner(); return;
     }
     const t = e.target.value;

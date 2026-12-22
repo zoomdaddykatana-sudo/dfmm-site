@@ -103,7 +103,7 @@ Tout est dans `js/app.js` (chercher ces noms avec Grep) :
 ### Couche « icônes de la carte » (session 2, vide)
 
 - `BRI`, `briCharger`, `briPeindre`, `briMenu` dans `js/app.js`. Lit `cartes/icones/<clé>/<plateforme>-<version>.json` de la carte affichée ; changer de phase ne relit rien et ne change rien.
-- Choix « Plateforme » (Mobile par défaut, PC) et « Version » (Aurora) dans le menu « Couches », propres à chaque écran, avec la case « Icônes de la carte ». Le menu apparaît donc aussi sans phase sur ces cartes.
+- **Mobile seulement depuis le 22/12/2026** (décision de Katana : choix « Plateforme » et fichiers PC retirés). Choix « Version » (Aurora) dans le menu « Couches », propres à chaque écran, avec la case « Icônes de la carte ». Le menu apparaît donc aussi sans phase sur ces cartes.
 - Types acceptés : les dix clés de `BRC_OBJETS`. Un fichier mal formé affiche « Icônes indisponibles. » sans bloquer la salle.
 - **Aucune icône placée.** L'essai d'écran en invente une dans la page d'essai seulement.
 - Nouvelle version du jeu : l'ajouter à `BRI_VERSIONS` et créer les fichiers de toutes les cartes.
@@ -125,7 +125,7 @@ Tout est dans `js/app.js` (chercher ces noms avec Grep) :
 
 ### Icônes : une liste par carte, sans phase
 
-`cartes/icones/<clé>/<plateforme>-<version>.json`, plateforme `mobile` ou `pc` :
+`cartes/icones/<clé>/<plateforme>-<version>.json`, plateforme `mobile` seulement :
 
 ```json
 { "carte": "ascension", "plateforme": "mobile", "version": "VERSION", "icones": [] }
