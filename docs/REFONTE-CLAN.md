@@ -207,7 +207,7 @@ De gauche à droite, un inscrit parcourt cinq clans, un joueur libre consulte un
 
 ## H. Quatre étapes de codage
 
-**Suivi.** 22/12/2026 : Katana fait passer la refonte avant les audits. Étape 1 en ligne (PR 367, migration 0089, texte du chapitre 13 sur les cartes validé). `fiche_clan` renvoie déjà `affilie`. Étapes 2 à 4 à faire.
+**Suivi.** 22/12/2026 : Katana fait passer la refonte avant les audits. Étape 1 en ligne (PR 367, migration 0089, texte du chapitre 13 sur les cartes validé). `fiche_clan` renvoie déjà `affilie`. Étape 2 en ligne (PR 369, migration 0090, texte du chapitre 13 sur les responsables validé) : `fiche_clan` renvoie `responsables` et `couleur`, `mes_clans` renvoie `role` et `logo` (son propre clan seulement). L'historique privé des amicaux reste affiché aux affiliés sur la fiche : l'étape 3 le déplace dans l'espace interne. Étapes 3 et 4 à faire.
 
 **Avant publication.** Commencer le codage après les deux audits. Faire valider mot pour mot par le responsable du site les changements du chapitre 13 sur les cartes publiques et les responsables visibles aux inscrits avant toute mise en ligne concernée. Ne pas réécrire les autres textes validés.
 
