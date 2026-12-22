@@ -13,7 +13,7 @@ const SOURCE = 'https://tacforcehub.com/';
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..', 'cartes');
 const TAILLE = 4096;
 const TYPES = { attack: 'verte', defend: 'rouge', neutral: 'grise', objective: 'objectif' };
-const PLATEFORMES = ['mobile', 'pc'], VERSION_JEU = 'aurora';
+const PLATEFORMES = ['mobile'], VERSION_JEU = 'aurora';
 
 const fichierZones = cle => join(RACINE, 'tacforcehub', cle + '.json');
 // Arrondi à 5 décimales sur la valeur exacte ; pile à mi-chemin, vers le chiffre pair (comme la première reprise, 16/12/2026).

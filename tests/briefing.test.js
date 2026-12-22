@@ -65,10 +65,10 @@ test('cartes TacForce Hub : fond, zones et phases présents, jamais d’icône d
   }
 });
 
-test('icônes : une liste par carte, plateforme et version, jamais rattachée à une phase', () => {
-  for (const cle of cartesTfh) for (const plateforme of ['mobile', 'pc']) {
-    const d = lireJson('icones/' + cle + '/' + plateforme + '-aurora.json');
-    assert.deepEqual([d.carte, d.plateforme, d.version], [cle, plateforme, 'aurora']);
+test('icônes : Mobile seulement, une liste par carte et version, jamais rattachée à une phase', () => {
+  for (const cle of cartesTfh) {
+    const d = lireJson('icones/' + cle + '/mobile-aurora.json');
+    assert.deepEqual([d.carte, d.plateforme, d.version], [cle, 'mobile', 'aurora']);
     for (const i of d.icones) assert.deepEqual(Object.keys(i).filter(k => !['id', 'type', 'x', 'y', 'libelle'].includes(k)), []);
   }
 });

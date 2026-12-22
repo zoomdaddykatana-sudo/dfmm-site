@@ -33,6 +33,7 @@ Fais la session 1 de docs/CARTES-OFFICIELLES-PLAN.md, du début à la fin. Je te
 | Donnée absente de la source, présente chez TacForce Hub | La prendre chez TacForce Hub et l'écrire dans le fichier (`source: "tfh"`) |
 | Absente des deux | Ne rien inventer, la noter en section 7 |
 | Différence entre PC et Mobile | Vraie différence du jeu : ne jamais compléter Mobile avec PC |
+| Affichage sur le site (décision de Katana, 22/12/2026) | **Mobile seulement** : aucun choix PC ni donnée PC montrée, sessions 2 et 3 comprises. Les données PC restent dans `cartes/officiel/`, non lues |
 | Donnée cachée par la source (son site ne l'affiche pas) | Ne pas la montrer, la noter |
 | Deux valeurs contraires dans la source | Garder celle de la liste `init`, qui dessine la carte à l'ouverture |
 | Icône sans position | La laisser de côté, la noter |
@@ -84,7 +85,7 @@ Fais la session 1 de docs/CARTES-OFFICIELLES-PLAN.md, du début à la fin. Je te
 
 ### Session 2 — Affichage en attaque / défense
 
-1. La couche `BRI` (`briCharger`, `briLire`, `briPeindre`, `briMenu` dans `js/app.js`) lit `cartes/officiel/<clé>.json` au lieu des 30 fichiers vides. Filtrer par la phase affichée (`BR.s.calque`, rang de la phase TFH) ; sans phase : icônes présentes dans toutes les phases.
+1. La couche `BRI` (`briCharger`, `briLire`, `briPeindre`, `briMenu` dans `js/app.js`) lit `cartes/officiel/<clé>.json` (partie `mobile` seulement) au lieu des 15 fichiers vides. Filtrer par la phase affichée (`BR.s.calque`, rang de la phase TFH) ; sans phase : icônes présentes dans toutes les phases.
 2. Une case par famille : objectifs et bases, véhicules, ravitaillement, munitions, armes fixes, déplacements (tyrolienne, ascenseur). Départ sur téléphone : objectifs, bases, véhicules et armes fixes cochés, le reste au choix, pour garder la carte lisible.
 3. Toucher une icône affiche son nom. Panneau « Véhicules à déployer » par camp : image, nom, nombre, délai.
 4. Même rendu sur l'image enregistrée, pour les invités et les visiteurs, et hors connexion dans l'application (données embarquées, vérifier `app-android/preparer.sh` et `outils/version-appli.mjs`).
@@ -96,7 +97,7 @@ Fais la session 1 de docs/CARTES-OFFICIELLES-PLAN.md, du début à la fin. Je te
 ### Session 3 — Occupation, ménage et contrôle
 
 1. Mode occupation : une phase « Occupation » en plus par carte, sauf Zenith Port (absente des deux sources), ajoutée toute seule par `brPreparerCartes`, avec les zones et les icônes de l'occupation. Aucune phase existante n'est touchée. Le choix passe par le sélecteur actuel, donc déjà reçu en direct par tous.
-2. Ménage : retirer l'outil « Objets » (vérifier d'abord dans la base qu'aucun objet n'y est posé, sinon le garder), les 30 fichiers vides de `cartes/icones/` et leur écriture dans `outils/tacforcehub.mjs`. Garder `brcRetirerImport`.
+2. Ménage : retirer l'outil « Objets » (vérifier d'abord dans la base qu'aucun objet n'y est posé, sinon le garder), les 15 fichiers vides de `cartes/icones/` et leur écriture dans `outils/tacforcehub.mjs`. Garder `brcRetirerImport`.
 3. Contrôle général : `--verifier` des deux outils, toutes les phases sur téléphone et ordinateur, invités et visiteurs, image enregistrée, tous les essais.
 4. Mettre à jour les notes, clore la ligne du registre, écrire à Katana comment mettre à jour les données après une nouvelle version du jeu (une commande, puis une PR).
 

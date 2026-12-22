@@ -246,7 +246,7 @@ srv.listen(PORT, async () => {
           const essai = await fenetre(opts, 'admin', 6), page = essai.p, demandes = [];
           page.on('request', r => { if (r.url().includes('/cartes/icones/')) demandes.push(r.url().split('/cartes/icones/')[1]); });
           // Liste inventée, pour l'essai seulement : les fichiers du site restent vides.
-          await page.route('**/cartes/icones/ascension/pc-aurora.json', r => r.fulfill({ json: { carte: 'ascension', plateforme: 'pc', version: 'aurora',
+          await page.route('**/cartes/icones/ascension/mobile-aurora.json', r => r.fulfill({ json: { carte: 'ascension', plateforme: 'mobile', version: 'aurora',
             icones: [{ id: 'essai', type: 'ravitaillement', x: .8, y: .15, libelle: 'Essai' }] } }));
           try {
             await aller(page, '#briefing-1');
@@ -267,12 +267,13 @@ srv.listen(PORT, async () => {
             const vide = await lire(page, ...zone);
             if (teinte(phaseA) < teinte(vide) + 20) throw Error('zone verte absente : ' + phaseA + ' / ' + vide);
             contient(await page.innerText('#br-source'), ['Maps by']); absent(await page.innerText('#br-source'), ['Zones et phases']);
-            // Icônes : même liste avec ou sans phase, choisie par plateforme et version.
-            const ico = [.8, .15, 8], sansIcone = await lire(page, ...ico);
+            // Icônes : même liste avec ou sans phase, Mobile seulement, sans choix de plateforme.
+            const ico = [.8, .15, 8], avecIcone = await lire(page, ...ico);
             await clic(page, '#br-couches summary');
-            contient(await page.innerText('#br-couches'), ['Icônes de la carte', 'Aucune icône pour le moment.', 'Plateforme', 'Version']);
-            await page.selectOption('#bri-plateforme', 'pc'); await page.waitForTimeout(500);
-            const avecIcone = await lire(page, ...ico);
+            contient(await page.innerText('#br-couches'), ['Icônes de la carte', 'Version']); absent(await page.innerText('#br-couches'), ['Plateforme', 'PC']);
+            await page.uncheck('#br-couches input[value="icones"]'); await page.waitForTimeout(200);
+            const sansIcone = await lire(page, ...ico);
+            await page.check('#br-couches input[value="icones"]'); await page.waitForTimeout(200);
             if (avecIcone.join() === sansIcone.join()) throw Error('couche des icônes non dessinée');
             await clic(page, '#br-couches summary');
             for (const t of ['TFH · A', 'TFH · D']) { await choisir(t); if ((await lire(page, ...ico)).join() !== avecIcone.join()) throw Error('icône différente en ' + t); }
@@ -280,7 +281,7 @@ srv.listen(PORT, async () => {
             await page.uncheck('#br-couches input[value="icones"]'); await page.waitForTimeout(200);
             if ((await lire(page, ...ico)).join() !== sansIcone.join()) throw Error('icône non masquée');
             await cap(page, 'ascension-couches-' + nom);
-            if ([...new Set(demandes)].join() !== 'ascension/mobile-aurora.json,ascension/pc-aurora.json') throw Error(demandes.join());
+            if ([...new Set(demandes)].join() !== 'ascension/mobile-aurora.json') throw Error(demandes.join());
           } finally { await essai.c.close(); }
         }
       } finally { ETAT = ancien; }
