@@ -824,7 +824,7 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 - Essais : `tests/e2e/clans.e2e.js` accepte `PARTIE=roles` ou `espace` et `CAS=chef,suspendu…` pour lancer une partie seule.
 
 <a id="deux-dons-20261222"></a>
-## 22/12/2026 — Mon compte par activité et deux dons séparés (PR 374 et 375)
+## 22/12/2026 — Mon compte par activité et deux dons séparés (PR 374 et 376)
 
 Demande de Katana : Mon compte prenait trop de place et tournait autour de la LEAGUE UV ; séparer l'argent des lots et l'argent pour la communauté, dont Katana décide seul de l'utilisation. Choix de Katana parmi les options proposées :
 - **Mon compte** : rubriques par activité (Mon profil, Communauté, LEAGUE UV, Soutenir), matchs libres gardés sur une ligne qui ouvre leur page. « CAPTURE À ENVOYER » s'affiche sur la ligne quand une capture est attendue. Décisions et convocations restent en tête quand il y en a.
