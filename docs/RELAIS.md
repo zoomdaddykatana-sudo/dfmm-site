@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, audit final des clans (80/100, aucun problème critique) et fiche des corrections en trois sessions.
+**À savoir pour Codex** — Ne pas toucher aux clans sans lire [la fiche](CLAN-CORRECTIONS.md). Les clans restent ouverts.
+**À faire** — Session 1 avant l'annonce Facebook, lancée par Katana.
+**Questions pour Katana** — D1 à D5, posées au début de la session 2.
+
 **Fait** — 22/12/2026, Claude Code, [plan des deux audits](AUDIT-PLAN.md) demandés par Katana (site le 23/12, application Android le 24/12), aucun code.
 **À savoir pour Codex** — Les deux audits corrigent aussi `js/app.js` et `index.html` : du 23 au 24/12, éviter de fusionner une PR sur ces fichiers, ou le signaler ici avant.
 **À faire** — Lancement de chaque audit par Katana. Prochaine migration libre 0086.

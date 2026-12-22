@@ -4,6 +4,7 @@
 
 - 22/12/2026 — **[Bulle Android comme Messenger, plan en 4 étapes](docs/BULLE-ANDROID-PLAN.md)** accepté par Katana : auteur et début du texte (case pour masquer), rien sur l'écran verrouillé, image de la discussion, étapes 1 à 3 avant la publication de l'application ; deux textes du chapitre 13 à valider.
 - 22/12/2026 — **[Deux audits complets avant le 25/12](docs/AUDIT-PLAN.md)** (demande de Katana) : site le 23/12, application Android le 24/12, une session chacun, sans arrêt ; autorisations et limites en section 2 du plan.
+- 22/12/2026 — **[Clans, corrections de l'audit final](docs/CLAN-CORRECTIONS.md)** : trois sessions à lancer par Katana, la session 1 avant l'annonce Facebook.
 - 22/12/2026 — **[Clans, lancement A à J](docs/CLAN-PLAN.md)** (PR 347) terminé après les trois contrôles et la validation mot pour mot des six blocs par Katana. `clans_actifs` à oui, ancien écran retiré, [détail](docs/HISTORIQUE.md).
 - 21/12/2026 — **« Ouvrir en bulle »** (idée de Katana) : bouton « Bulle » en haut d'une discussion, APK seulement (module natif `DfmmBulle`) ; essai de Katana avec le prochain APK signé ([fiche](docs/appdroid-dfmm.md), section 14).
 - 21/12/2026 — **Essai des bulles, partie 1** : notification « Général DFMM » reçue dans l'APK 1.0.604 ; bulle à essayer (toucher l'icône de bulle de la notification, Android ne la montre jamais seul la 1re fois) ; **une alerte à chaque nouveau message des discussions** (migration 0078, demande de Katana) ; idée « Ouvrir en bulle » notée au registre.
