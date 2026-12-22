@@ -109,7 +109,8 @@ const TAGS_DISCUSSION = ['discussions', 'disc_general', 'disc_league'];
 function messageFcm(jeton, message, ttl) {
   const c = JSON.parse(contenu(message));
   if (TAGS_DISCUSSION.includes(c.tag)) return { message: { token: jeton,
-    data: { type: 'discussion', titre: c.titre, texte: c.texte, url: c.url, tag: c.tag },
+    data: { type: 'discussion', titre: c.titre, texte: c.texte, url: c.url, tag: c.tag,
+      ...(Number.isInteger(message.nombre) ? { nombre: String(message.nombre) } : {}) },   // pastille rouge de la bulle (0094)
     android: { priority: 'high', ttl: ttl + 's', collapse_key: c.tag } } };
   return { message: { token: jeton, notification: { title: c.titre, body: c.texte }, data: { url: c.url, tag: c.tag },
     android: { priority: 'high', ttl: ttl + 's', collapse_key: c.tag,

@@ -18,6 +18,7 @@ public class BulleActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // Le module des notifications reste attaché à la fenêtre principale si elle est ouverte.
         Bridge principal = PushNotificationsPlugin.staticBridge;
+        registerPlugin(BullePlugin.class);   // 22/12/2026 : pastille rouge retirée quand la discussion est lue dans la bulle
         Secours.verifierAuDemarrage(this);
         super.onCreate(savedInstanceState);
         Secours.installer(getBridge());

@@ -9136,7 +9136,7 @@ async function chargerDiscussions() {
     if (c && c.v.liste) { DI.liste = c.v.liste; DI.err = ''; diCopieFils(); horsConnexion('discussions', c.t); return; }
     DI.liste = null; DI.err = 'Lecture des discussions impossible' + (error ? ' : ' + erreurRpc(error) : '.'); return;
   }
-  DI.liste = data; DI.err = ''; diSauver(); connexionRetrouvee('discussions');
+  DI.liste = data; DI.err = ''; diSauver(); connexionRetrouvee('discussions'); bulleListe();
 }
 // Copie des discussions sur l'appareil (session 5 de l'application) : liste et 50 derniers messages de chaque discussion ouverte.
 function diSauver() {
@@ -9422,7 +9422,7 @@ function rendreDiscFil(z, cle) {
       DI.prom = null;
       if (DI.cle !== cle) return;
       if (error || !data) { z.innerHTML = retourDisc() + note(esc(error ? erreurRpc(error) : 'Discussion introuvable.'), 'r'); return; }
-      DI.fil = data; DI.dernier = diDernier(data); diGarder(cle, data);
+      DI.fil = data; DI.dernier = diDernier(data); diGarder(cle, data); bulleLue(cle);
       if (UI.vue === 'discussions' && UI.diSous === cle) rendreDiscFil(z, cle);
     });
     return;
@@ -9468,6 +9468,25 @@ function rendreDiscFil(z, cle) {
    « DfmmBulle », app-android/natif/BullePlugin.java), jamais dans la bulle elle-même. La discussion s'ouvre tout de suite
    en bulle si Android le permet ; sinon la notification de la discussion arrive avec son icône de bulle à toucher. */
 const bulleDispo = () => DANS_APK && !MODE_BULLE && !!(window.Capacitor && window.Capacitor.nativePromise) && (window.Capacitor.PluginHeaders || []).some(h => h && h.name === 'DfmmBulle');
+// Pastille rouge de la bulle (22/12/2026) : la discussion est lue, l'application baisse le nombre ou l'enlève (module « lue »,
+// absent des APK plus anciens). Les groupes réservés partagent une seule bulle ; les clans n'en ont pas.
+const bulleReste = (tag, reste) => {
+  if (!DANS_APK || !(window.Capacitor && window.Capacitor.nativePromise)) return;
+  const h = (window.Capacitor.PluginHeaders || []).find(x => x && x.name === 'DfmmBulle');
+  if (h && (h.methods || []).some(m => m.name === 'lue')) window.Capacitor.nativePromise('DfmmBulle', 'lue', { tag, reste }).catch(() => {});
+};
+const diNonLusReserves = () => ((DI.liste && DI.liste.groupes) || []).reduce((n, g) => n + (['tous', 'clan'].includes(g.categorie) || g.ferme ? 0 : g.non_lus || 0), 0);
+function bulleLue(cle) {
+  const g = ((DI.liste && DI.liste.groupes) || []).find(x => x.cle === cle);
+  if (g) g.non_lus = 0;
+  if (cle === 'general' || cle === 'league') bulleReste('disc_' + cle, 0);
+  else if (g && g.categorie !== 'clan') bulleReste('discussions', diNonLusReserves());
+}
+function bulleListe() {   // liste relue : discussions peut-être lues sur un autre appareil
+  for (const g of DI.liste.groupes || []) if (g.cle === 'general' || g.cle === 'league') bulleReste('disc_' + g.cle, g.non_lus || 0);
+  bulleReste('discussions', diNonLusReserves());
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && DI.minuterie) diRelire(); });
 const BULLE_TEXTES = {
   icone: 'Android demande ton accord une première fois : ouvre la notification « {t} » (glisse du haut de l’écran) et touche sa petite icône de bulle, en bas à droite. Ensuite, « Bulle » l’ouvre directement.',
   refusees: 'Les bulles sont coupées pour l’application. Touche « Autoriser les bulles », choisis « Toutes les conversations peuvent s’afficher en bulle », puis reviens ici.',
@@ -9501,6 +9520,7 @@ function diGarder(cle, fil) {
 async function diRelireTout(cle) {
   const { data, error } = await SB.rpc('discussions_lire', { p_cle: cle });
   if (error || !data || DI.cle !== cle || UI.vue !== 'discussions' || UI.diSous !== cle) return;
+  bulleLue(cle);
   const z = $('#di-zone');
   if (saisieDans(z)) { diRelire(); return; }   // message en cours d'écriture : seulement les nouveaux messages
   DI.fil = data; DI.dernier = diDernier(data); diGarder(cle, data);
@@ -9512,6 +9532,7 @@ async function diRelire() {
   const cle = DI.cle;
   const { data, error } = await SB.rpc('discussions_lire', { p_cle: cle, p_apres: DI.dernier });
   if (error || !data || DI.cle !== cle || !DI.fil) return;
+  bulleLue(cle);
   const accesModifie = DI.fil.ecrire !== data.ecrire || DI.fil.ferme !== data.ferme;
   DI.fil.ecrire = data.ecrire; DI.fil.ferme = data.ferme;
   if (accesModifie && UI.vue === 'discussions' && UI.diSous === cle) rendreDiscFil($('#di-zone'), cle);

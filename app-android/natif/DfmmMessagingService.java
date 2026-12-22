@@ -11,6 +11,7 @@ package mg.dfmm.community;
 import android.Manifest;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
@@ -18,8 +19,13 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.AudioAttributes;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
+import android.service.notification.StatusBarNotification;
 import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
@@ -73,7 +79,77 @@ public class DfmmMessagingService extends MessagingService {
         String url = val(d, "url", "./#discussions");
         String page = url.matches("\\./#[a-z0-9-]+") ? url.substring(3) : "discussions";
         String texte = val(d, "texte", "De nouveaux messages vous attendent.");
-        notifier(ctx, "disc-" + tag, titre(tag), page, tag, texte, false);
+        int nombre = 1;   // au moins le message annoncé
+        try { nombre = Math.max(1, Integer.parseInt(val(d, "nombre", "1"))); } catch (NumberFormatException e) { /* 1 */ }
+        notifier(ctx, "disc-" + tag, titre(tag), page, tag, texte, false, nombre, false);
+    }
+
+    // Discussion lue (js/app.js, bulleLue) : la pastille rouge baisse ou disparaît. Sans bulle affichée, la notification
+    // d'une discussion entièrement lue est retirée. Ne fait jamais monter le nombre.
+    static void lue(Context ctx, String tag, int reste) {
+        NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        String raccourci = "disc-" + tag;
+        for (StatusBarNotification sbn : nm.getActiveNotifications()) {
+            if (!raccourci.equals(sbn.getTag()) || sbn.getId() != 1) continue;
+            Bundle x = sbn.getNotification().extras;
+            if (reste >= x.getInt("dfmm_nombre", 0)) return;
+            boolean enBulle = Build.VERSION.SDK_INT >= 29 && (sbn.getNotification().flags & Notification.FLAG_BUBBLE) != 0;
+            String page = x.getString("dfmm_page", "discussions");
+            if (reste > 0 || enBulle) {
+                notifier(ctx, raccourci, titre(tag), page, tag, x.getString("dfmm_texte", "Discussion"), false, reste, true);
+            } else {
+                nm.cancel(raccourci, 1);
+                publierRaccourci(ctx, raccourci, titre(tag), page, tag, icone(ctx, 0));
+            }
+            return;
+        }
+    }
+
+    // Maki DFMM (icône adaptative, 256 px au plus pour rester léger), avec la pastille rouge s'il y a des messages non lus.
+    // Android découpe l'image selon la forme du téléphone : la pastille tient dans le plus petit cercle garanti visible.
+    static IconCompat icone(Context ctx, int nombre) {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inScaled = false;
+        o.inSampleSize = 2;
+        Bitmap maki = BitmapFactory.decodeResource(ctx.getResources(), R.mipmap.ic_launcher_foreground, o);
+        if (maki == null) return IconCompat.createWithResource(ctx, R.mipmap.ic_launcher);
+        if (nombre <= 0) return IconCompat.createWithAdaptiveBitmap(maki);
+        Bitmap image = maki.copy(Bitmap.Config.ARGB_8888, true);
+        Canvas c = new Canvas(image);
+        float u = image.getWidth() / 108f, cx = 71 * u, cy = 37 * u;   // icône adaptative : 108 unités, 72 visibles au centre
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(0xFFFFFFFF);
+        c.drawCircle(cx, cy, 11.5f * u, p);
+        p.setColor(0xFFE53935);
+        c.drawCircle(cx, cy, 10.4f * u, p);
+        p.setColor(0xFFFFFFFF);
+        p.setTypeface(Typeface.DEFAULT_BOLD);
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTextSize((nombre > 9 ? 11.5f : 15) * u);
+        c.drawText(nombre > 9 ? "9+" : String.valueOf(nombre), cx, cy - (p.ascent() + p.descent()) / 2, p);
+        return IconCompat.createWithAdaptiveBitmap(image);
+    }
+
+    // Toucher la notification : l'application, sur la page annoncée (même chemin que les autres notifications :
+    // le module de Capacitor lit « google.message_id » et transmet « url » au site).
+    private static Intent intentOuvrir(Context ctx, String raccourci, String page, String tag) {
+        return new Intent(ctx, MainActivity.class).setAction(Intent.ACTION_VIEW)
+            .putExtra("google.message_id", raccourci).putExtra("url", "./#" + page).putExtra("tag", tag)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+    }
+
+    private static Person dfmm(IconCompat icone) {
+        return new Person.Builder().setName("DFMM Community").setKey("dfmm").setIcon(icone).setImportant(true).build();
+    }
+
+    // Raccourci de conversation (obligatoire pour les bulles depuis Android 11) ; Android prend son image pour la bulle.
+    private static void publierRaccourci(Context ctx, String raccourci, String titre, String page, String tag, IconCompat icone) {
+        ShortcutInfoCompat sc = new ShortcutInfoCompat.Builder(ctx, raccourci)
+            .setShortLabel(titre).setLongLived(true).setIcon(icone).setPerson(dfmm(icone))
+            .setCategories(Collections.singleton("android.shortcut.conversation"))
+            .setIntent(intentOuvrir(ctx, raccourci, page, tag).setFlags(0)).build();
+        ShortcutManagerCompat.pushDynamicShortcut(ctx, sc);
     }
 
     // Raccourci de conversation d'une discussion ouverte depuis son menu (« Ouvrir en bulle », BullePlugin, 21/12/2026) :
@@ -129,33 +205,15 @@ public class DfmmMessagingService extends MessagingService {
     // s'ouvre tout de suite, sans son ni notification dans le volet ; Android l'accepte seulement si les bulles sont
     // permises pour cette conversation (sinon la notification reste, avec son icône de bulle à toucher).
     // Renvoie faux si l'autorisation des notifications manque (Android 13 et plus).
-    static boolean notifier(Context ctx, String raccourci, String titre, String page, String tag, String texte, boolean auto) {
+    // « nombre » : messages non lus (pastille rouge) ; « discret » : simple mise à jour, sans son ni nouvelle alerte.
+    static boolean notifier(Context ctx, String raccourci, String titre, String page, String tag, String texte, boolean auto, int nombre, boolean discret) {
         creerCanal(ctx);
-        String url = "./#" + page;
-
-        // Icône de la bulle : le maki DFMM (icône adaptative, 256 px pour rester léger).
-        BitmapFactory.Options o = new BitmapFactory.Options();
-        o.inScaled = false;
-        o.inSampleSize = 2;
-        Bitmap maki = BitmapFactory.decodeResource(ctx.getResources(), R.mipmap.ic_launcher_foreground, o);
-        IconCompat icone = maki != null ? IconCompat.createWithAdaptiveBitmap(maki) : IconCompat.createWithResource(ctx, R.mipmap.ic_launcher);
-        Person dfmm = new Person.Builder().setName("DFMM Community").setKey("dfmm").setIcon(icone).setImportant(true).build();
+        IconCompat icone = icone(ctx, nombre);
+        Person dfmm = dfmm(icone);
         Person moi = new Person.Builder().setName("Vous").setKey("moi").build();
-
-        // Toucher la notification : l'application, sur la page annoncée (même chemin que les autres notifications :
-        // le module de Capacitor lit « google.message_id » et transmet « url » au site).
-        Intent ouvrir = new Intent(ctx, MainActivity.class).setAction(Intent.ACTION_VIEW)
-            .putExtra("google.message_id", raccourci).putExtra("url", url).putExtra("tag", tag)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        PendingIntent piOuvrir = PendingIntent.getActivity(ctx, (raccourci + ":ouvrir").hashCode(), ouvrir,
+        PendingIntent piOuvrir = PendingIntent.getActivity(ctx, (raccourci + ":ouvrir").hashCode(), intentOuvrir(ctx, raccourci, page, tag),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-
-        // Raccourci de conversation (obligatoire pour les bulles depuis Android 11).
-        ShortcutInfoCompat sc = new ShortcutInfoCompat.Builder(ctx, raccourci)
-            .setShortLabel(titre).setLongLived(true).setIcon(icone).setPerson(dfmm)
-            .setCategories(Collections.singleton("android.shortcut.conversation"))
-            .setIntent(new Intent(ouvrir).setFlags(0)).build();
-        ShortcutManagerCompat.pushDynamicShortcut(ctx, sc);
+        publierRaccourci(ctx, raccourci, titre, page, tag, icone);
 
         // Bulle : petite fenêtre BulleActivity, qui ouvre la discussion du site en mode « bulle ».
         Intent bulle = new Intent(ctx, BulleActivity.class).setAction(Intent.ACTION_VIEW)
@@ -163,7 +221,7 @@ public class DfmmMessagingService extends MessagingService {
         PendingIntent piBulle = PendingIntent.getActivity(ctx, (raccourci + ":bulle").hashCode(), bulle,
             PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0));
         NotificationCompat.BubbleMetadata meta = new NotificationCompat.BubbleMetadata.Builder(piBulle, icone)
-            .setDesiredHeight(640).setAutoExpandBubble(auto).setSuppressNotification(auto).build();
+            .setDesiredHeight(640).setAutoExpandBubble(auto).setSuppressNotification(auto || (discret && nombre == 0)).build();
 
         NotificationCompat.MessagingStyle style = new NotificationCompat.MessagingStyle(moi)
             .setConversationTitle(titre).setGroupConversation(false)
@@ -174,7 +232,13 @@ public class DfmmMessagingService extends MessagingService {
             .setShortcutId(raccourci).setLocusId(new LocusIdCompat(raccourci)).addPerson(dfmm)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE).setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true).setContentIntent(piOuvrir).setBubbleMetadata(meta);
-        if (auto) b.setSilent(true);
+        if (nombre > 0) b.setNumber(nombre);
+        Bundle x = new Bundle();   // relus par « lue »
+        x.putInt("dfmm_nombre", nombre);
+        x.putString("dfmm_page", page);
+        x.putString("dfmm_texte", texte);
+        b.addExtras(x);
+        if (auto || discret) b.setSilent(true);
 
         // Android 13 et plus : rien sans l'autorisation des notifications (demandée par « Recevoir les rappels »).
         if (Build.VERSION.SDK_INT >= 33
