@@ -167,7 +167,8 @@ async function essai(browser, width, role, actif) {
     }
     await p.click('[data-act="fiche-clan"]');
     await p.getByText('Fiche à compléter').waitFor();
-    await p.getByText('Aucun match officiel pour l’instant').waitFor();
+    await p.getByText('Effectif · 5',{ exact:true }).waitFor();
+    assert.doesNotMatch(await p.innerText('#modal-b'),/Matchs officiels|Tournois gagnés|Taux de victoire/);
     await p.getByText('Effectif · 5').waitFor();
     await largeur();
     if (!['chef','vice_chef'].includes(role)) {
@@ -395,7 +396,11 @@ async function essai(browser, width, role, actif) {
       assert.equal(await sortie('depart').count(),0);
       for (const a of ['lever','exclusion','bannissement']) {
         await p.click('[data-act="effectif-clan"]');
-        if (a==='lever') await p.getByText(/Bannissements en cours/).click();
+        if (a==='lever') {
+          await p.getByText(/Bannissements en cours/).click();
+          await p.getByText('Décision de l’administration · Elle seule peut la lever').waitFor();
+          assert.equal(await sortie('lever').count(),1);
+        }
         if (a==='exclusion') {
           await p.getByText(/Historique des sorties/).click();
           await largeur();
@@ -428,7 +433,20 @@ async function essai(browser, width, role, actif) {
       await p.click('#modal-f .btn:not(.ghost)');
       await ferme();
       assert.equal(await p.evaluate(()=>window.DECISION_TEST.p_texte),'0');
+      await p.click('[data-act="trancher-defis"]');
+      await p.getByText('Déclaré par Clan test · Victoire de Clan test').waitFor();
+      assert.equal(await p.locator('#modal-b a[href="#discussions-d-5"]').count(),1);
+      await largeur();
+      if (process.argv[2]) await p.screenshot({ path:path.join(process.argv[2],'trancher-' + width + '.jpg'),quality:75 });
+      await p.click('[data-tranche="sans_resultat"]');
+      await p.getByText('Sans résultat. La décision est définitive',{ exact:false }).waitFor();
+      await largeur();
+      await p.click('#modal-f .btn:not(.ghost)');
+      await p.getByText('Aucun défi à trancher.').waitFor();
+      assert.deepEqual(await p.evaluate(()=>window.TRANCHE_TEST),{ p_id:5,p_revision:4,p_resultat:'sans_resultat' });
+      await p.click('#modal-f .btn');
     } else if (role!=='membre') {
+      assert.equal(await p.getByText('Pendant ta suspension, tu peux quitter ce clan',{ exact:false }).count(),role==='capitaine' ? 1 : 0);
       await sortie('depart').click();
       assert.deepEqual((await p.locator('#cs-motif option').allTextContents()).slice(1),[
         'Manque de disponibilité','Manque d’activité du clan','Mauvaise ambiance','Problème avec la direction',
@@ -480,7 +498,14 @@ async function essai(browser, width, role, actif) {
       await p.click('[data-defi="confirmer"]');
       await p.getByText('Le résultat se déclare après le début du match.').waitFor();
       assert.equal(await p.locator('[data-defi="declarer"]').count(),0);
-      await p.evaluate(() => { window.DEFIS[0].date = '2026-11-21T18:30'; });
+      // Un camp seul annule un défi confirmé (0087), avant le match.
+      await p.click('[data-defi="annuler"]');
+      await p.getByText('L’autre camp sera prévenu.',{ exact:false }).waitFor();
+      await largeur();
+      await p.click('#modal-f .btn:not(.ghost)');
+      await p.getByText('Défi annulé par Équipe libre').waitFor();
+      assert.equal(await p.locator('[data-defi]').count(),0);
+      await p.evaluate(() => { Object.assign(window.DEFIS[0],{ termine:false,fin:null,date:'2026-11-21T18:30' }); });
       await relire();
       await p.click('[data-defi="declarer"][data-r="-1"]');
       await p.getByText(/À confirmer/).waitFor();
@@ -488,6 +513,21 @@ async function essai(browser, width, role, actif) {
       await p.evaluate(() => { window.DEFIS[0].declare_a = true; });
       await relire();
       await p.getByText('Défaite',{exact:true}).waitFor();
+      // Résultats différents : discussion du litige, puis appel à l'administration.
+      assert.equal(await p.locator('[data-defi="appel"]').count(),0);
+      await p.click('[data-defi="contester"]');
+      await p.getByText('Résultats différents.',{ exact:false }).waitFor();
+      assert.equal(await p.locator('#modal-b a[href="#discussions-d-1"]').count(),1);
+      await largeur();
+      if (process.argv[2]) await p.screenshot({ path:path.join(process.argv[2],'litige-' + width + '.jpg'),quality:75 });
+      await p.click('[data-defi="appel"]');
+      await p.getByText('Elle pourra lire toute la discussion',{ exact:false }).waitFor();
+      await largeur();
+      await p.click('#modal-f .btn:not(.ghost)');
+      await p.getByText('L’administration est prévenue',{ exact:false }).waitFor();
+      assert.equal(await p.locator('[data-defi="appel"]').count(),0);
+      await p.evaluate(() => { Object.assign(window.DEFIS[0],{ resultat:1,declare_a:true }); });
+      await relire();
       await p.click('[data-defi="valider"]');
       await p.getByText(/Résultat confirmé/).waitFor();
       await largeur();

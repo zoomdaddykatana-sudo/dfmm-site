@@ -1800,7 +1800,7 @@ async function afficherClans(z, m) {
     if (r.data) h += '<div class="row-btns"><button class="btn sm ghost" data-act="annuaire-clans">Annuaire des clans</button>'
       + '<button class="btn sm ghost" data-act="annuaire-joueurs">Joueurs qui cherchent un clan</button></div>' + htmlDossiersClan(r.data,false);
     else h += note(erreurRpc(r.error) || 'Recrutement indisponible.');
-    if (ADMIN) h += '<button class="btn sm ghost" data-act="examiner-clans">Créations de clans</button>';
+    if (ADMIN) h += '<button class="btn sm ghost" data-act="examiner-clans">Créations de clans</button> <button class="btn sm ghost" data-act="trancher-defis">Défis à trancher</button>';
   }
   if (ADMIN) h += '<div class="row-btns">' + bouton('creer') + '</div>';
   if (!data.length) h += note('Aucun clan disponible pour le moment.');
@@ -1818,8 +1818,9 @@ async function afficherClans(z, m) {
     }
     if (statut) h += badge(statut, c.etat === 'banni' ? 'r' : c.etat === 'demande' ? 'o' : 'g');
     if (actif && c.restriction) h += '<p class="small">' + esc(c.restriction) + '</p>';
+    if (actif && c.periode && c.suspendu && c.depart) h += '<p class="small">Pendant ta suspension, tu peux quitter ce clan, mais pas en rejoindre un autre.</p>';
     if (actif && c.periode) h += c.depart ? '<div class="row-btns">' + boutonSortie(c.id,c.periode,c.nom,'depart',c.etat === 'chef') + '</div>'
-      : '<p class="small">Avant de partir, propose un successeur disponible dans l’effectif.</p>';
+      : '<p class="small">' + (c.suspendu ? 'Tu pourras partir après ta suspension, une fois un successeur proposé.' : 'Avant de partir, propose un successeur disponible dans l’effectif.') + '</p>';
     if (ADMIN) h += '<div class="row-btns">' + bouton('nommer',c) + '</div>';
     h += '</section>';
   }
@@ -2140,22 +2141,29 @@ async function voirDefis() {
       + '<p>' + esc(d.mode) + ' · ' + d.taille + 'v' + d.taille + ' · ' + esc(d.carte) + '</p>';
     for (const [k,t] of [['equipe','Équipe'],['enjeu','Enjeu'],['message','Message']]) if (d[k]) h += '<p><b>' + t + '</b> · ' + esc(d[k]) + '</p>';
     let actions = '';
-    if (!d.accord_a || !d.accord_b) {
+    if (d.litige) actions += '<a class="btn sm" href="#discussions-d-' + d.id + '" data-act="fermer-modal-lien">Discussion du litige</a>';
+    if (d.fin) h += '<p><b>' + (d.fin === 'annule' ? 'Défi annulé par ' + esc(d.annule_a ? d.a : d.b)
+      : d.fin === 'disparu' ? 'Défi fermé · Un camp n’existe plus sur le site' : 'Sans résultat · Décision de l’administration') + '</b></p>';
+    else if (!d.accord_a || !d.accord_b) {
       h += '<p>Accord attendu · ' + esc([!d.accord_a && d.a,!d.accord_b && d.b].filter(Boolean).join(' et ')) + '</p>';
       if (d.date <= isoLoc(new Date().toISOString()).slice(0,16)) h += note('La date est passée. Propose une nouvelle date avec « Faire une contre-proposition ».');
       else if (d.signer && !(d.camp_a ? d.accord_a : d.accord_b)) actions += btn('confirmer','Confirmer les conditions');
       actions += btn('modifier','Faire une contre-proposition') + btn('refuser','Refuser ou retirer');
     } else if (d.resultat == null) {
       h += '<p>Match confirmé</p>';
-      if (d.date > isoLoc(new Date().toISOString()).slice(0,16)) h += '<p class="small mute">Le résultat se déclare après le début du match.</p>';
-      else if (d.signer) {
-        h += '<p>Déclare le résultat de ton camp</p>';
+      if (d.date > isoLoc(new Date().toISOString()).slice(0,16)) {
+        h += '<p class="small mute">Le résultat se déclare après le début du match.</p>';
+        if (d.signer) actions += btn('annuler','Annuler ce défi');
+      } else if (d.signer) {
+        h += '<p>' + (d.litige ? 'Résultats différents. Expliquez-vous dans la discussion du litige, puis déclarez le résultat de nouveau.' : 'Déclare le résultat de ton camp') + '</p>';
         for (const r of [1,0,-1]) actions += btn('declarer',resultatDefi(r),r);
       }
     } else {
-      h += '<p><b>' + resultatDefi(d.camp_a ? d.resultat : -d.resultat) + '</b> de ton camp · ' + (d.termine ? 'Résultat confirmé' : 'À confirmer') + '</p>';
-      if (!d.termine && d.signer && d.declare_a !== d.camp_a) actions += btn('valider','Confirmer le résultat') + btn('contester','Demander une correction');
+      h += '<p><b>' + resultatDefi(d.camp_a ? d.resultat : -d.resultat) + '</b> de ton camp · ' + (d.par_admin ? 'Décision de l’administration' : d.termine ? 'Résultat confirmé' : 'À confirmer') + '</p>';
+      if (!d.termine && d.signer && d.declare_a !== d.camp_a) actions += btn('valider','Confirmer le résultat') + btn('contester','Contester le résultat');
     }
+    if (d.appel && !d.termine) h += '<p class="small mute">L’administration est prévenue et lit la discussion du litige. Vous pouvez encore vous mettre d’accord.</p>';
+    else if (d.appel_possible && d.signer) actions += btn('appel','Faire appel à l’administration');
     h += '<div class="row-btns">' + actions + '</div></section>';
   }
   modal('Défis et amicaux',h + '</div>',[{ label:'Fermer',cls:'ghost' }]);
@@ -2165,7 +2173,43 @@ async function voirDefis() {
     const p = { id:d.id,revision:d.revision,resultat:el.dataset.r };
     if (a === 'refuser') return modal('Retirer ce défi ?', '<p>Les deux camps ne verront plus ce défi.</p>',
       [{ label:'Retour',cls:'ghost',onClick:voirDefis },{ label:'Retirer',onClick:b => envoyerDefi(a,p,b) }]);
+    const question = { annuler:['Annuler ce défi ?','L’autre camp sera prévenu. Pour rejouer, il faudra proposer un nouveau défi.','Annuler le défi'],
+      appel:['Faire appel à l’administration ?','Elle pourra lire toute la discussion du litige, y compris les messages déjà écrits, puis décider du résultat.','Faire appel'] }[a];
+    if (question) return modal(question[0], '<p>' + question[1] + '</p>',
+      [{ label:'Retour',cls:'ghost',onClick:voirDefis },{ label:question[2],onClick:b => envoyerDefi(a,p,b) }]);
     return envoyerDefi(a,p,el);
+  };
+}
+// Administration : défis pour lesquels un camp a fait appel (migration 0087).
+ACTIONS['trancher-defis'] = trancherDefis;
+async function trancherDefis() {
+  const { data, error } = await SB.rpc('defis_en_appel');
+  if (error || !data) return toast(erreurRpc(error) || 'Défis indisponibles.',true);
+  let h = '<div class="clan-detail">';
+  if (!data.length) h += '<p>Aucun défi à trancher.</p>';
+  for (const d of data) {
+    const [jour,heure] = d.date.split('T');
+    const btn = (r,t) => '<button class="btn sm ghost" data-tranche="' + r + '" data-id="' + d.id + '">' + esc(t) + '</button>';
+    h += '<section class="panel clan-fiche"><h3>' + esc(d.a) + ' contre ' + esc(d.b) + '</h3>'
+      + '<p>' + esc(jour.split('-').reverse().join('/') + ' à ' + heure) + ' · ' + esc(d.mode) + ' · ' + d.taille + 'v' + d.taille + ' · ' + esc(d.carte) + '</p>'
+      + (d.equipe ? '<p><b>Équipe</b> · ' + esc(d.equipe) + '</p>' : '') + (d.enjeu ? '<p><b>Enjeu</b> · ' + esc(d.enjeu) + '</p>' : '')
+      + (d.resultat == null ? '' : '<p>Déclaré par ' + esc(d.declare_a ? d.a : d.b) + ' · ' + (d.resultat === 0 ? 'Égalité' : 'Victoire de ' + esc(d.resultat > 0 ? d.a : d.b)) + '</p>')
+      + '<div class="row-btns"><a class="btn sm" href="#discussions-d-' + d.id + '" data-act="fermer-modal-lien">Discussion du litige</a>'
+      + btn('1','Victoire de ' + d.a) + btn('-1','Victoire de ' + d.b) + btn('0','Égalité') + btn('sans_resultat','Sans résultat') + '</div></section>';
+  }
+  modal('Défis à trancher',h + '</div>',[{ label:'Fermer',cls:'ghost' }]);
+  for (const el of document.querySelectorAll('#modal-b [data-tranche]')) el.onclick = () => {
+    const d = data.find(x => x.id === Number(el.dataset.id));
+    modal('Confirmer la décision', '<p><b>' + esc(d.a) + ' contre ' + esc(d.b) + '</b></p><p>' + esc(el.textContent) + '. La décision est définitive, les deux camps sont prévenus et la discussion se ferme.</p>', [
+      { label:'Retour',cls:'ghost',onClick:trancherDefis },
+      { label:'Confirmer',onClick:async () => {
+        const r = await SB.rpc('trancher_defi',{ p_id:d.id,p_revision:d.revision,p_resultat:el.dataset.tranche });
+        if (r.error) return toast(erreurRpc(r.error),true);
+        toast('Décision enregistrée.');
+        majCompteursAdmin();
+        await trancherDefis();
+      } }
+    ]);
   };
 }
 
@@ -2175,10 +2219,10 @@ function chiffresClan(c) {
   const age = c.cree_le ? Math.max(0, Math.floor((Date.now()-Date.parse(c.cree_le))/86400000)) : null;
   let h = '<h3>Chiffres du clan</h3><p>Effectif · ' + c.effectif + '</p><p>Ancienneté DFMM · '
     + (age == null ? 'Date de validation inconnue' : age + (age > 1 ? ' jours' : ' jour')) + '</p>'
-    + '<h3>Matchs officiels DFMM · ' + matchs.length + '</h3>';
-  if (!matchs.length) h += '<p>Aucun match officiel pour l’instant</p>';
-  h += '<p>Taux de victoire · ' + (matchs.length ? Math.round(100*gagnes.length/matchs.length) + ' %' : '—')
-    + '</p><p>Tournois gagnés · ' + gagnes.filter(m => m.finale).length + '</p>';
+;
+  if (!matchs.length) return h;   // bloc caché tant qu'aucun match officiel n'existe (Katana, 22/12/2026)
+  h += '<h3>Matchs officiels DFMM · ' + matchs.length + '</h3><p>Taux de victoire · ' + Math.round(100*gagnes.length/matchs.length)
+    + ' %</p><p>Tournois gagnés · ' + gagnes.filter(m => m.finale).length + '</p>';
   for (const m of matchs) h += '<p>' + esc(m.jour.split('-').reverse().join('/')) + ' · ' + esc(m.adversaire)
     + ' · <b>' + resultatDefi(m.resultat) + '</b>' + (m.finale ? ' · Finale' : '') + '</p>';
   return h;
@@ -2587,7 +2631,8 @@ function historiqueClan(e,id) {
   if (e.bans?.length) h += '<details><summary>Bannissements en cours · ' + e.bans.length + '</summary>'
     + e.bans.map(b => '<div class="clan-joueur"><b>' + esc(b.nom) + '</b><p>'
       + (b.echeance ? 'Fin · ' + dateLoc(b.echeance) : 'Jusqu’à la levée') + '</p>'
-      + boutonSortie(id,b.id,b.nom,'lever') + '</div>').join('') + '</details>';
+      + (b.par_admin ? '<p class="small mute">Décision de l’administration' + (b.levable ? '' : ' · Elle seule peut la lever') + '</p>' : '')
+      + (b.levable ? boutonSortie(id,b.id,b.nom,'lever') : '') + '</div>').join('') + '</details>';
   if (e.sorties?.length) h += '<details><summary>Historique des sorties · ' + e.sorties.length + '</summary>'
     + e.sorties.map(s => '<div class="clan-joueur"><b>' + esc(s.nom) + '</b> · '
       + ({ depart:'Départ',exclusion:'Exclusion',bannissement:'Bannissement',ancien:'Ancienne affiliation' }[s.type])
@@ -6439,7 +6484,8 @@ function tableauDeBord() {
     ['matchs', 'photo', 'Matchs à saisir ou valider', 'Captures reçues', ADM.nbMatchs],
     ['litiges', 'info', 'Litiges en cours', 'Décision sous 48 h', ADM.nbDossiers],
     ['messages', 'msg', 'Messages non lus', 'Joueurs', ADM.nbMessages],
-    ['', 'bouclier', 'Créations de clans', 'Dossiers à examiner', ADM.clans?.dossiers, 'examiner-clans']
+    ['', 'bouclier', 'Créations de clans', 'Dossiers à examiner', ADM.clans?.dossiers, 'examiner-clans'],
+    ['', 'bouclier', 'Défis de clans à trancher', 'Appel d’un camp', ADM.clans?.defis, 'trancher-defis']
   ];
   if (ADM.clans?.directions) af.push(['#compte-clans', 'bouclier', 'Demandes de direction des clans', 'Succession ou bannissement · ' + ADM.clans.clans, ADM.clans.directions]);
   if (ADM.nbDem) af.push(['demandes', 'dossier', 'Demandes des membres', '2e compte, compte actif, pseudo, retrait, effacement', ADM.nbDem]);
