@@ -602,3 +602,12 @@ test('statistiques des joueurs : un non-inscrit inscrit plus tard retrouve ses a
   assert.ok(par['P:joueur亗'], 'pseudo exact seulement (majuscules comprises)');
   assert.equal(par['P:Joueur亗'], undefined); assert.equal(par['P:Ancien'], undefined);
 });
+
+test('statistiques des joueurs : pseudo actuel du compte actif, même changé depuis le dernier match (règle du 22/12/2026)', () => {
+  const cx = { membres: { 'DFMM-30': { nom_gamer: 'Toto' } }, comptes: {
+    '1': { matricule: 'DFMM-30', statut: 'actif', pseudo: 'Toto3', pseudos: [{ pseudo: 'Toto2' }] },
+    '2': { matricule: 'DFMM-30', statut: 'en_pause', pseudo: 'TotoBis', pseudos: [] } } };
+  const t = L.statsJoueurs(MATCHS_ST, cx).find(x => x.cle === 'M:DFMM-30');
+  assert.equal(t.pseudo, 'Toto3'); assert.deepEqual(t.pseudos, ['Toto', 'Toto2']);
+  assert.equal(t.matchs, 2); assert.equal(t.total.elim, 30);
+});

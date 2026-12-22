@@ -24,7 +24,7 @@ async function lire(chemin, corps) {
   return r.json();
 }
 
-const [parametres, pubs, saisons, agenda, equipe, puces, exigences, reglages, victoire, clans, cagnotte] = await Promise.all([
+const [parametres, pubs, saisons, agenda, equipe, puces, exigences, reglages, victoire, clans, cagnotte, pseudos] = await Promise.all([
   lire('parametres?select=*&order=section.asc,ordre.asc'),
   lire('publications?select=*&order=publie_le.desc'),
   lire('saisons?select=*&active=eq.true'),
@@ -37,8 +37,11 @@ const [parametres, pubs, saisons, agenda, equipe, puces, exigences, reglages, vi
   // Toutes les pages publiques (22/12/2026).
   lire('rpc/equipe_derniere_victoire', {}).catch(() => null),
   lire('rpc/clans_publics', {}).catch(() => null),
-  lire('rpc/cagnotte_publique', {}).catch(() => null)
+  lire('rpc/cagnotte_publique', {}).catch(() => null),
+  lire('rpc/pseudos_publies', {}).catch(() => null)
 ]);
+// Pseudos actuels dans les classements publiés (migration 0097), comme pseudosActuels de js/app.js.
+(pubs || []).forEach(p => ((p.contenu && p.contenu.categories) || []).forEach(c => (c.lignes || []).forEach(l => { if (pseudos && pseudos[l.mat]) l.pseudos = pseudos[l.mat]; })));
 if (!Array.isArray(parametres) || !parametres.length) throw Error('Aucun réglage lu');
 const donnees = {
   t: Date.now(),

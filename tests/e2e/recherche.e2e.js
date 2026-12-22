@@ -201,6 +201,13 @@ srv.listen(PORT, async () => {
       await p.click('#cherche-res button:has-text("DFMM-123")');
       if (await p.inputValue('#mat-copie') !== 'DFMM-123') throw new Error('Mauvais matricule');
     });
+    await etape('Pseudo changé depuis la publication : le classement publié montre le nouveau (migration 0097)', async () => {
+      await p.addInitScript(() => { window.FAUX_RPC = { pseudos_publies: () => ({ 'DFMM-123': ['Nouveau_pseudo'] }) }; });
+      await p.reload(); await p.waitForTimeout(1200);
+      await p.click('#top-cherche');
+      const r = await ecrire(p, 'nouveau pseudo'), z = await p.innerText('#cherche-res');
+      if (!r.includes('Faux test · DFMM-123') || !/Nouveau_pseudo/.test(z) || /Essai_étoile/.test(z)) throw new Error(r.join() + ' / ' + z);
+    });
     await c.close();
     await etape('Aucune erreur JavaScript', async () => { if (erreurs.length) throw new Error(erreurs.join(' | ')); });
   } catch (e) { echecs++; console.log('ARRÊT : ' + e.message); }

@@ -822,6 +822,11 @@ var L = (function () {
         });
       });
     });
+    // Inscrit : pseudo actuel de son compte actif, même s'il a changé depuis son dernier match (règle du 22/12/2026).
+    Object.keys((ctx && ctx.comptes) || {}).forEach(function (id) {
+      var c = ctx.comptes[id], j = c && c.matricule ? parCle['M:' + c.matricule] : null;
+      if (j && c.statut === 'actif' && c.pseudo) j.pseudo = c.pseudo;
+    });
     return liste;
   }
   // Valeur d'un joueur pour une statistique : moyenne par match (mode « moyenne ») ou total ; null si jamais lue.

@@ -4729,12 +4729,18 @@ function pubDepuisLigne(r) {
   const c = r.contenu || {};
   return Object.assign({}, c, { id: r.id, saison_id: r.saison_id, type: r.type === 'final' ? 'Final' : 'Provisoire', numero: r.numero, publie_le: isoLoc(r.publie_le), publie_le_iso: r.publie_le, coupure: isoLoc(r.coupure) });
 }
+// Règle de Katana du 22/12/2026 (migration 0097) : le classement publié reste figé, mais il montre les pseudos actuels.
+function pseudosActuels(pubs, actuels) {
+  if (actuels) (pubs || []).forEach(p => ((p.contenu && p.contenu.categories) || []).forEach(c => (c.lignes || []).forEach(l => { if (actuels[l.mat]) l.pseudos = actuels[l.mat]; })));
+  return pubs;
+}
 async function chargerPublic() {
   if (!SB) return;
   const copie = copieLire('classements');
-  const [a, b] = await Promise.all([
+  const [a, b, ps] = await Promise.all([
     avecDelai(SB.from('publications').select('*').order('publie_le', { ascending: false }), copie),
-    avecDelai(SB.from('saisons').select('*').eq('active', true), copie)
+    avecDelai(SB.from('saisons').select('*').eq('active', true), copie),
+    avecDelai(SB.rpc('pseudos_publies'), copie)
   ]);
   let pubs = a.data, saisons = b.data;
   if (a.error || b.error) {
@@ -4742,7 +4748,7 @@ async function chargerPublic() {
     const c = copieLire('classements');
     if (!c || PUBS.length) { if (PUBS.length) horsConnexion('classements'); return; }
     pubs = c.v.pubs; saisons = c.v.saisons; horsConnexion('classements');
-  } else { copieGarder('classements', { pubs: pubs || [], saisons: saisons || [] }); connexionRetrouvee('classements'); }
+  } else { pseudosActuels(pubs, !ps.error && ps.data); copieGarder('classements', { pubs: pubs || [], saisons: saisons || [] }); connexionRetrouvee('classements'); }
   PUBS = (pubs || []).map(pubDepuisLigne);
   const s = (saisons || [])[0] || null;
   PUB = { saison: s ? saisonJS(s) : null, pub: (s && PUBS.find(p => String(p.saison_id) === String(s.id))) || PUBS[0] || null };
@@ -7701,7 +7707,7 @@ function afficherStats() {
   z.innerHTML = '<p class="mute small">' + esc(resume) + '</p><div class="scroll"><table class="st-tab"><thead><tr><th class="r">#</th>' + th('joueur', 'Joueur') + th('matchs', 'Matchs', 'r')
     + L.STATS.map(x => th(x.k, x.court, 'r')).join('') + '</tr></thead><tbody>'
     + l.map((j, i) => '<tr><td class="num dim">' + (i + 1) + '</td><td><div class="st-j">' + esc(nomJ(j)) + (j.hc ? ' <span class="badge o">HC</span>' : '') + '</div><div class="dim small">' + (j.inscrit ? esc(j.mat) + ' · inscrit' + (j.avant ? ' · ' + j.avant + ' match(s) joué(s) avant l’inscription' : '') : 'non inscrit') + '</div>'
-      + (j.pseudos.length > 1 ? '<div class="dim small">aussi : ' + esc(j.pseudos.filter(p => p !== j.pseudo).join(', ')) + '</div>' : '') + '</td><td class="num">' + j.matchs + '</td>'
+      + (j.pseudos.some(p => p !== j.pseudo) ? '<div class="dim small">aussi : ' + esc(j.pseudos.filter(p => p !== j.pseudo).join(', ')) + '</div>' : '') + '</td><td class="num">' + j.matchs + '</td>'
       + L.STATS.map(x => '<td class="num' + (top[x.k][j.cle] ? ' st-top' : '') + '">' + fStat(L.valeurStat(j, x.k, ST.mode)) + '</td>').join('') + '</tr>').join('')
     + '</tbody></table></div>' + (base.length < 4 ? '<p class="dim small">Peu de joueurs : les meilleurs ' + ST.pct + ' % ne veulent pas dire grand-chose pour le moment.</p>' : '');
 }
