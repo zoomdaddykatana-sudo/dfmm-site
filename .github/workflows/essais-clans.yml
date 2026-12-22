@@ -33,4 +33,4 @@ jobs:
       - name: Essais à ${{ matrix.largeur }} px
         env:
           LARGEURS: ${{ matrix.largeur }}
-        run: node tests/e2e/clans.e2e.js
+        run: node tests/e2e/clans.e2e.js && node tests/e2e/clans-page.e2e.js

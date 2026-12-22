@@ -45,6 +45,11 @@
   const appels = [{ id:5,revision:4,a:'Clan test',b:'Équipe test',mode:'Guerre',taille:4,carte:'Carte test',enjeu:'Honneur',date:'2026-11-21T18:30',resultat:1,declare_a:true }];
   clan.defis_ouverts = true;
   clan.gestion_defis = gestion;
+  const annuaire = () => window.FAUX_CLANS || [
+    { id:71, nom:'Clan test', tag:'A-B', province:'Toliara', modes:{ guerre:'1' }, recrutement_ouvert:true, logo:'71/logo.webp' },
+    { id:72, nom:'Équipe test', tag:'CD', province:'Toliara', modes:{ guerre:'1' }, recrutement_ouvert:false },
+    { id:73, nom:'Autre équipe', tag:'EF', province:'Mahajanga', modes:{ extraction:'1' }, recrutement_ouvert:true }
+  ];
   window.FAUX_RPC = {
     performances_clan: ({p_partage}) => {
       if (gestion && p_partage != null) window.PARTAGE = p_partage;
@@ -75,11 +80,9 @@
     discussions_liste: () => ({ admin:false, ouvertes:true, groupes:[{ cle:'general', titre:'Général DFMM', categorie:'tous', sous_titre:'Toute la communauté' }]
       .concat(clan.etat ? groupes : [], gestion ? [{ cle:'interclans', titre:'Chefs et vice-chefs', categorie:'clan', sous_titre:'Tous les clans reconnus' }] : []) }),
     logos_clans: p => ({ 'DFMM-99711':p.p_profils ? { logo:'71/logo.webp', nom:clan.nom } : '71/logo.webp' }),
-    annuaire_clans: () => [
-      { id:71, nom:'Clan test', tag:'A-B', province:'Toliara', modes:{ guerre:'1' }, recrutement_ouvert:true, logo:'71/logo.webp' },
-      { id:72, nom:'Équipe test', tag:'CD', province:'Toliara', modes:{ guerre:'1' }, recrutement_ouvert:false },
-      { id:73, nom:'Autre équipe', tag:'EF', province:'Mahajanga', modes:{ extraction:'1' }, recrutement_ouvert:true }
-    ],
+    // Migration 0089 : le visiteur reçoit quatre champs, dans le même ordre que l'annuaire des inscrits.
+    clans_publics: () => annuaire().map(({ id,nom,logo,recrutement_ouvert }) => ({ id,nom,logo:logo || null,recrutement_ouvert })),
+    annuaire_clans: () => annuaire(),
     annuaire_joueurs_clan: () => preference.cherche ? [{ nom:'Test', matricule:99711 }] : [],
     recherche_clan: p => {
       if (p.p_cherche !== undefined) preference.cherche = p.p_cherche;
@@ -136,7 +139,13 @@
       else joueurs.splice(joueurs.findIndex(j=>j.periode===p.p_id),1);
     },
     mes_clans: () => [clan],
-    fiche_clan: () => ({ ...clan, effectif:5, officiels:[], blocage:clan.etat ? "Déjà affilié" : null }),
+    fiche_clan: ({ p_clan }) => {
+      if (p_clan === 71 && !window.FAUX_CLANS) return { ...clan, affilie:!!clan.etat, effectif:5, officiels:[],
+        blocage:clan.etat ? 'Tu as déjà un clan ou une création en cours.' : suivi.demandes.some(d => d.id === 16 && d.statut === 'attente') ? 'Candidature déjà envoyée.' : null };
+      const c = annuaire().find(x => x.id === p_clan);
+      return c ? { liens:[], officiels:[], effectif:1, ...c, defier:gestion, affilie:false, gestion:false,
+        blocage:clan.etat ? 'Tu as déjà un clan ou une création en cours.' : null } : null;
+    },
     tags_clans: () => [{ id: 72, tag: 'ABC' }],
     modifier_clan: p => {
       if (!gestion) throw new Error('Accès refusé');

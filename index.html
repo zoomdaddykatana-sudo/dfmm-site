@@ -1834,9 +1834,6 @@ body.bulle{padding-bottom:0}
 @keyframes entree{from{opacity:.45;transform:translateY(5px)}}
 @keyframes pulsation{to{opacity:.55}}
 .clan-mini{display:inline-block;vertical-align:middle;object-fit:contain;margin-right:5px;border-radius:5px}
-.an-filtres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:8px;margin-bottom:12px}
-.an-filtres select{display:block;width:100%}
-#an-liste{margin-top:14px}
 .clan-rapide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px}
 .clan-rapide .btn{min-height:44px;white-space:normal;text-align:center}
 .clan-aide{margin:14px 0;font-size:14px;overflow-wrap:anywhere}
@@ -1865,6 +1862,118 @@ body.bulle{padding-bottom:0}
 .clan-detail input,.clan-detail select,.clan-detail textarea{max-width:100%}
 .clan-identite{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line2);font-size:1.2rem}
 .clan-identite img{border-radius:16px}
+/* Page « Clans » et fiche (docs/REFONTE-CLAN.md, étape 1) */
+.hm-clans{text-align:center;padding-block:6px}
+.hm-clans a{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:16px;font-weight:700}
+.clans-band{padding:16px 12px}
+.clans-wrap{max-width:1104px;font-size:15px;line-height:22px;overflow-wrap:anywhere}
+.clans-wrap h1{font-size:26px!important;line-height:32px;margin:0;letter-spacing:0}
+.clans-wrap h1:focus{outline:none}
+.clans-wrap h2{font-size:18px!important;line-height:24px;margin:0 0 8px;letter-spacing:0}
+.clans-wrap .btn{min-height:48px;font-size:16px;line-height:22px;border-radius:10px;white-space:normal;text-align:center}
+.clans-wrap :is(a,button,summary):focus-visible{outline:2px solid #fff;outline-offset:3px}
+.cla-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cla-tete{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.cla-tete a,.cla-lien{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:underline;font:inherit;background:none;border:0;padding:0;cursor:pointer}
+.cla-outils{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px;margin-bottom:12px}
+.cla-outils .btn{padding:7px 6px}
+.cla-q{position:relative;display:block}
+.cla-q svg{position:absolute;left:12px;top:14px;color:#C5CBD6;pointer-events:none}
+.cla-outils :is(input[type=search],select){width:100%;height:48px;font-size:16px;background:#1E2129;border:1px solid #737B8A;border-radius:10px;color:#fff}
+.cla-q input[type=search]{padding-left:40px}
+.cla-filtres{display:none;grid-column:1/-1;gap:8px;padding:12px;background:#16181E;border:1px solid #2A2D36;border-radius:12px}
+.cla-filtres.ouvert{display:grid}
+.cla-filtres label>span{display:block;font-size:14px;line-height:20px;color:#C5CBD6;margin-bottom:4px}
+.cla-filtres .coche{align-items:center;min-height:44px;margin:0}
+.cla-filtres-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cla-compte{display:flex;align-items:center;gap:16px;margin-bottom:8px;color:#C5CBD6}
+.cla-compte p{margin:0}
+.cla-compte .cla-lien{display:none}
+.cla-cartes{display:grid;gap:12px}
+.cla-carte{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:104px;padding:12px;background:#16181E;border:1px solid #2A2D36;border-radius:12px;color:#fff;font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:background-color .12s}
+.cla-vide{cursor:default}
+@media(hover:hover){.cla-carte:not(.cla-vide):hover{background:#1E2129}}
+.cla-carte .chev{flex:none;width:16px;height:16px;color:#C5CBD6}
+.clan-logo{flex:none;display:block;width:56px;height:56px}
+.clan-logo img{width:100%;height:100%;object-fit:contain;background:#0B0C10;border-radius:10px;border:1px solid #737B8A;outline:1px solid #2A2D36}
+.clan-embleme{display:block;width:100%;height:100%}
+.clan-embleme text{font-family:"DM Sans",system-ui,sans-serif}
+.cla-texte{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.cla-nom{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;max-width:100%}
+.cla-nom b{min-width:0;max-width:100%;font-size:17px;line-height:22px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow-wrap:anywhere}
+.cla-tag{color:#C5CBD6;font-size:14px;line-height:20px}
+.cla-nom .cla-tag,.cla-detail{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cla-detail{color:#C5CBD6;font-size:14px;line-height:20px}
+.cla-recrut{padding:2px 8px;border-radius:6px;background:#C5CBD6;color:#0B0C10;font-size:14px;line-height:20px;font-weight:700;overflow-wrap:normal}
+.cla-recrut.oui{background:#35D66F}
+.cla-rien{grid-column:1/-1}
+#cla-suite{margin-top:12px;text-align:center}
+.cf-retour{display:inline-flex;align-items:center;min-height:44px;margin:0}
+.cf-page{display:grid;gap:12px}
+.cf-gauche,.cf-droite{display:grid;gap:12px;min-width:0;align-content:start}
+.clans-wrap .panel{margin:0;padding:12px;background:#16181E;border:1px solid #2A2D36;border-radius:12px}
+.cf-identite{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.clans-wrap .cf-identite{padding:16px;background:radial-gradient(ellipse at 50% 50%,#16181E 45%,#12141A)}
+.cf-courbes{position:absolute;inset:0;width:100%;height:100%;z-index:-1;fill:none;stroke:#C5CFDD;stroke-opacity:.16;pointer-events:none}
+.cf-courbes path{vector-effect:non-scaling-stroke}
+.cf-identite .clan-logo{width:80px;height:80px;margin-bottom:4px}
+.cf-identite h1{font-size:24px!important;line-height:30px;max-width:100%}
+.cf-identite p,.cf-bloc p{margin:0}
+.cf-statut{color:#C5CBD6;font-size:14px;line-height:20px}
+.cf-bloc p+p{margin-top:6px}
+.cf-bloc p{white-space:pre-line}
+.cf-bloc .row-btns{flex-wrap:wrap;gap:8px}
+.cf-bloc .row-btns:empty{display:none}
+.cf-bloc a{display:inline-block;padding-block:11px;max-width:100%}
+.cf-bloc a.btn{display:inline-flex}
+.cf-mode b{display:inline-block;min-width:20px}
+.cf-ligne{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;border-top:1px solid #2A2D36}
+h2+.cf-ligne{border-top:0}
+.cf-ligne span{color:#C5CBD6;flex:none}
+.cf-ligne b{text-align:right;min-width:0}
+.cf-ligne+.cf-long,.cf-ligne+p{margin-top:8px}
+.cf-long:not(.ouvert) p{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4}
+.cf-bloc summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-size:18px;font-weight:700}
+.cf-bloc summary::after{content:"+";margin-left:auto;font-size:22px}
+.cf-bloc[open] summary::after{content:"−"}
+.cf-action .btn{width:100%}
+@media(max-width:767px){
+  body:has(.cf-avec-action){padding-bottom:calc(137px + env(safe-area-inset-bottom,0px))}   /* menu du bas + barre d'action */
+  .cf-action{position:fixed;z-index:39;left:0;right:0;bottom:calc(68px + env(safe-area-inset-bottom,0px));padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));background:#16181E;border-top:1px solid #2A2D36}
+}
+@media(min-width:360px){
+  .clans-band{padding-inline:16px}
+  .cla-outils{grid-template-columns:minmax(0,1fr) 108px}
+  .cla-carte{min-height:112px}
+  .cla-carte .clan-logo{width:72px;height:72px}
+  .cf-identite .clan-logo{width:96px;height:96px}
+  .clans-wrap .panel{padding:16px}
+}
+@media(min-width:360px) and (max-width:767px){.cf-action{padding-inline:16px}}
+@media(min-width:768px){
+  .clans-band{padding-inline:24px}
+  .cla-cartes{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .cla-carte{min-height:120px;padding:16px}
+  .cf-page{grid-template-columns:300px minmax(0,1fr);gap:16px}
+  .cf-gauche,.cf-droite{gap:16px}
+  .cf-identite .clan-logo{width:112px;height:112px}
+}
+@media(min-width:768px) and (min-height:760px){.cf-gauche{position:sticky;top:88px;align-self:start}}
+@media(min-width:1080px){
+  .cla-tete h1{font-size:32px!important;line-height:38px}
+  .cla-outils{display:flex;gap:12px;align-items:flex-end}
+  .cla-q{flex:0 1 420px}
+  .cla-outils #cla-bouton,.cla-filtres-b{display:none}
+  .cla-filtres,.cla-filtres.ouvert{display:flex;flex:1;align-items:flex-end;gap:12px;padding:0;border:0;background:none}
+  .cla-filtres label:nth-child(1){width:220px}.cla-filtres label:nth-child(2){width:200px}
+  .cla-compte .cla-lien{display:inline-flex}
+  .cla-cartes{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cf-page{grid-template-columns:344px minmax(0,1fr)}
+  .clans-wrap .panel{padding:20px}
+}
+@media(prefers-reduced-motion:reduce){.cla-carte{transition:none}}
+body.vue-clans #modal-t{min-width:0;overflow-wrap:anywhere}
+body.vue-clans .modal-x{flex:none}
 /* Administration – Accès des joueurs */
 .adm-acces{display:grid;gap:12px;align-items:start;grid-template-columns:minmax(0,1fr)}
 .adm-acces .panel{margin:0;min-width:0;overflow-wrap:anywhere}
@@ -2142,7 +2251,7 @@ body.bulle{padding-bottom:0}
       <dl>
         <div><dt>Membres inscrits</dt><dd data-total="membres"></dd></div>
         <div><dt>Matchs organisés</dt><dd data-total="matchs"></dd></div>
-        <div><dt>Clans représentés</dt><dd data-total="clans"></dd></div>
+        <div><dt><a href="#clans" data-si="clans_actifs" hidden>Clans représentés</a><span data-sinon="clans_actifs">Clans représentés</span></dt><dd data-total="clans"></dd></div>
         <div><dt>Saisons disputées</dt><dd data-total="saisons"></dd></div>
       </dl>
     </div>
@@ -2188,6 +2297,11 @@ body.bulle{padding-bottom:0}
       </div>
       <p class="mute small">Gratuite · moins de 10 Mo · pas sur Google Play : téléchargement depuis ce site uniquement.</p>
     </div>
+  </div>
+
+  <!-- Refonte des clans, étape 1 : visible par tous, même si le compteur manque -->
+  <div class="band hm-clans" data-si="clans_actifs" hidden>
+    <a href="#clans">Voir les clans <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
   </div>
 
   <div class="band hm-invitation">
@@ -2663,7 +2777,7 @@ body.bulle{padding-bottom:0}
             <li><b>L’administration seule</b> : la liste complète des inscrits d’un événement de l’agenda.</li>
             <li><b>Les participants d’une séance de briefing</b> : les noms de gamer des invités, la carte et les dessins, et la voix des invités qui parlent.</li>
             <li><b>Les services techniques</b> (déjà cités) : volsever reçoit seulement l’UID, pour lire le pseudo, y compris pour les joueurs de l’équipe nationale qui ne sont pas inscrits sur le site.</li>
-            <li><b>Les visiteurs</b> voient le nombre de clans représentés sur l’accueil et le logo du clan à côté du pseudo dans les classements publics.</li>
+            <li><b>Les visiteurs</b> voient le nombre de clans représentés sur l’accueil, la page « Clans » avec seulement le nom, le logo et l’état du recrutement de chaque clan, et le logo du clan à côté du pseudo dans les classements publics. Ils ne peuvent pas ouvrir la fiche complète d’un clan.</li>
             <li><b>Les inscrits connectés</b> voient les fiches et l’annuaire des clans, le clan indiqué sur les profils des joueurs, les résultats officiels des clans et les résultats des matchs amicaux que chaque clan choisit de montrer. Ils voient aussi votre nom de gamer et votre matricule si vous indiquez que vous cherchez un clan.</li>
             <li><b>Vous</b> pouvez consulter votre parcours dans les clans, vos candidatures et vos invitations. Votre parcours est privé. Si vous donnez votre accord lors d’une candidature, le chef et les vice-chefs du clan concerné peuvent voir vos anciens clans, vos dates d’arrivée et de départ et votre dernier rôle dans chacun de ces clans, seulement pendant l’examen de votre candidature. Les motifs de départ ne sont pas partagés.</li>
             <li><b>Les affiliés du clan</b> voient l’effectif, les rôles, les fondateurs, les joueurs disponibles pour jouer, les résultats des matchs amicaux et les discussions « Général » et « Compétitions et rencontres ». Si le classement interne est partagé, ils voient seulement les noms et les rangs des joueurs classés.</li>
@@ -2900,6 +3014,13 @@ body.bulle{padding-bottom:0}
 <section class="view" data-view="agenda" hidden>
   <div class="band">
     <div class="wrap eq-wrap" id="ag-zone"></div>
+  </div>
+</section>
+
+<!-- ============ CLANS (refonte, étape 1, migration 0089) ============ -->
+<section class="view" data-view="clans" hidden>
+  <div class="band clans-band">
+    <div class="wrap clans-wrap" id="clans-zone"></div>
   </div>
 </section>
 
