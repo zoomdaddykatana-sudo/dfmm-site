@@ -148,6 +148,8 @@ Deno.serve(async (req) => {
       const uid = String(corps.lire_uid).replace(/\s/g, '');
       if (!uidValide(uid)) return reponse({ erreur: 'UID invalide : il ne contient que des chiffres (de 5 à 25).' }, 400);
       const r = await appelerVolsever(sb, uid, null);
+      // Règle du 22/12/2026 (migration 0097) : joueur inscrit = le compte du site prend tout de suite ce pseudo.
+      if (r.resultat === 'trouve') await sb.rpc('pseudo_lu_volsever', { p_uid: uid, p_pseudo: r.pseudo });
       return reponse({ resultat: r.resultat, pseudo: r.pseudo });
     }
     if (corps.mettre_a_jour) {

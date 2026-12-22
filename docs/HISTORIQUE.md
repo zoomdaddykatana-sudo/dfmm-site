@@ -847,3 +847,14 @@ Migration 0092 : colonne `contributions.pour` (`ligue` par défaut, `communaute`
 Katana s'est étonné de voir encore le bloc « Administration » dans Mon compte > Mon clan (point 6 du plan de la refonte) et a accepté de le déplacer. Remplace ce point du plan. Nouvel onglet dans la rubrique Joueurs : « Créations de clans », « Défis à trancher » (avec nombres), « Ajouter un clan », puis une ligne par clan à ouvrir (fiche, gestion et effectif, changement de chef), « À décider » quand une demande de direction attend. Mêmes fonctions serveur, aucun droit changé.
 
 Le même jour, Katana demande une rubrique « Clans » à part, à côté des cinq autres, avec tous les onglets, réglages et suivis des clans. L'onglet devient quatre onglets : Liste des clans, Créations de clans, Défis à trancher (pages, plus de fenêtres) et Réglages des clans (section « Clans » retirée de Paramètres, avec son propre historique). Mêmes réglages en base.
+
+<a id="pseudos-partout-20261222"></a>
+## 22/12/2026 — Un pseudo mis à jour l'est partout (migration 0097)
+
+Constat de Katana : l'effectif de l'équipe nationale montrait l'ancien pseudo d'un joueur, alors que son compte était déjà à jour. La fiche de l'équipe avait sa propre copie, relue seulement par « Mettre à jour les pseudos » ou avant un match. Règle de Katana : chaque pseudo mis à jour (rotation de 10 comptes par jour ou autre) est actualisé partout où le site affiche des pseudos Delta Force.
+
+- **Équipe nationale** : la fiche suit le compte du même UID (déclencheurs `equipe_suivre_compte`, `equipe_suivre_fiche`, `equipe_suivre_membre`) ; un pseudo lu pour l'équipe met aussi le compte à jour (`pseudo_lu_volsever`). Une inscription pas encore approuvée ne change jamais une fiche. Un joueur non inscrit reste relu par l'équipe seulement.
+- **Rencontres jouées** : pseudo actuel de la fiche ; la ligne en base garde celui de la capture.
+- **Classements publiés** : contenu toujours figé ; seuls les pseudos affichés sont actuels (`pseudos_publies`, `pseudosActuels`), aussi dans les données embarquées de l'APK. Le nom de gamer reste celui de la publication.
+- **Statistiques** : pseudo du compte actif, anciens pseudos sous « aussi ».
+- **Volontairement inchangés** : pseudos des feuilles de match (preuve de la capture), journal et notifications déjà envoyées.

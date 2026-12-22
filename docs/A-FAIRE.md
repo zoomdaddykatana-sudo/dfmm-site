@@ -90,12 +90,14 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Stockage Supabase : déplacer les captures avant que le quota de 1 Go soit plein (environ 9 Mo utilisés le 19/12/2026) | 1 | 2 | 2 | M | CC | À faire | Revérifier chaque mois |
 | Dépôt de preuve à l'OMDA (règlement, textes, logo) | 1 | 1 | 1 | S | K | À faire | [Fiche](PROPRIETE-DFMM.md) |
 | Retrouver les originaux des cinq visuels de l'accueil et les ranger dans le Drive | 1 | 1 | 1 | S | K | À faire | [Fiche](ACCUEIL-DFMM.md) |
+| Choisir, endroit par endroit, entre nom de gamer et pseudo Delta Force ; permettre de modifier les informations d'un joueur (aucun bouton pour le nom de gamer aujourd'hui) | 2 | 2 | 4 | M | CC + K | Attend Katana | Discussion annoncée par Katana le 22/12/2026 |
 | Administration en cartes à l'intérieur des onglets | 1 | 1 | 1 | M | CX | Attend Katana | Seulement si Katana le veut |
 
 ## Fait récemment (30 jours)
 
 | Date | Tâche | PR |
 |---|---|---|
+| 22/12/2026 | Règle : un pseudo mis à jour l'est partout (équipe nationale, rencontres, classements publiés, statistiques). Migration 0097. | — |
 | 22/12/2026 | Hors connexion : tous les onglets affichés tout de suite (21 s avant), contenu téléchargé dès l'ouverture. Sans migration. | 384 |
 | 22/12/2026 | Tout lisible hors connexion, même les pages jamais ouvertes ; dans l'application, le membre reste toujours connecté. Migration 0093. | 381 |
 | 22/12/2026 | Administration, rubrique « Clans » : liste, créations, défis à trancher et réglages réunis, sortis de « Mon compte » et de Paramètres. Sans migration. | 378, 379 |
