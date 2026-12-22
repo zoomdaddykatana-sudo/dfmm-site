@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, bulles Android : bulle carrée et logo gardés (décision de Katana), code de la sonnerie des messages prêt (sans migration).
+**À savoir pour Codex** — Sonnerie = `app-android/son-message.ogg` (ou `.mp3`, `.wav`) ; canal Android nommé d'après l'empreinte du fichier (`DfmmMessagingService.canal`). Sans fichier, rien ne change.
+**À faire** — Déposer le fichier son, puis construire l'APK signé.
+**Questions pour Katana** — Petit rond de la bulle : voir [plan](BULLE-ANDROID-PLAN.md).
+
 **Fait** — 22/12/2026, Claude Code, hors connexion : affichage immédiat (sans migration), fiche `docs/appdroid-dfmm.md`, section 10 bis.
 **À savoir pour Codex** — `RESEAU`, `reponseOuRien`, `avecDelai` (`js/app.js`) : une lecture directe `SB.from` ou `SB.rpc` attendue avant d'afficher une page doit passer par `avecDelai`, sinon la bibliothèque la fait patienter 7 à 30 secondes sans Internet.
 **À faire** — Essai de Katana en mode avion.

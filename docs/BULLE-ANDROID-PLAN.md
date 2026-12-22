@@ -1,6 +1,6 @@
 # Bulle de discussion Android « comme Messenger » — plan
 
-Plan proposé par Claude Code et **accepté par Katana le 22/12/2026** (« Oui tout »). But : une bulle ronde, qui montre le vrai message et arrive vite. Une session = une étape. Existant : [fiche de l'application](appdroid-dfmm.md), section 14. La bulle du site et les messages privés restent dans [bulle-discussion.md](bulle-discussion.md).
+Plan proposé par Claude Code et **accepté par Katana le 22/12/2026** (« Oui tout »). But : une bulle qui montre le vrai message et arrive vite. Une session = une étape. Existant : [fiche de l'application](appdroid-dfmm.md), section 14. La bulle du site et les messages privés restent dans [bulle-discussion.md](bulle-discussion.md).
 
 ## Décisions de Katana (22/12/2026)
 
@@ -8,6 +8,13 @@ Plan proposé par Claude Code et **accepté par Katana le 22/12/2026** (« Oui t
 2. **Écran verrouillé** : « Nouveau message », sans le texte.
 3. **Image de la bulle** : celle de la discussion (maki pour Général, logo LEAGUE UV, logo du clan), pas la photo du dernier auteur.
 4. **Étapes 1 à 3 avant la publication de l'application** (`apk_annonce` reste à non) : elles changent le code natif, donc l'APK à installer.
+
+5. **Apparence, décision plus récente** (22/12/2026, après essai) : la bulle **reste carrée** avec le **logo actuel** (maki) ; remplace la bulle ronde et l'image par discussion (point 3). Reste à enlever le petit rond, si possible.
+6. **Sonnerie des messages** : petite note personnalisée, **générée par Katana**. Fichier à déposer : `app-android/son-message.ogg` (ou `.mp3`, `.wav`), un seul ; code prêt. Nouvelle sonnerie = nouveau canal Android : le choix « importance » du joueur est gardé, mais il peut devoir toucher une fois de plus l'icône de bulle.
+
+## Petit rond : vérifié le 22/12/2026
+
+C'est la marque de l'application, posée par Android sur toute bulle de discussion ; aucun réglage public ne l'enlève. Deux contournements, **choix de Katana attendu** : (a) icône générale de l'application transparente (celle de l'écran d'accueil resterait le maki, mais l'icône serait vide dans les Paramètres et à l'installation ; résultat selon la marque, à essayer) ; (b) bulle dessinée par l'application, comme les anciennes de Messenger (forme libre, mais autorisation « Superposition aux autres applications » et session dédiée).
 
 ## Constat (code du 22/12/2026)
 
@@ -21,7 +28,7 @@ Plan proposé par Claude Code et **accepté par Katana le 22/12/2026** (« Oui t
 
 | N° | Étape | Contenu | Statut |
 |---|---|---|---|
-| 1 | Apparence | Bulle ronde, image par discussion, essai du petit rond. Natif seulement, sans migration. | À faire |
+| 1 | Apparence et son | Bulle carrée et logo gardés ; petit rond ; sonnerie. Natif seulement, sans migration. | Code de la sonnerie prêt ; attend le fichier son et le choix sur le petit rond |
 | 2 | Vrai message | Auteur, photo de profil, début du texte, derniers messages non lus ; une bulle par discussion réservée ; case « Afficher le texte des messages » (par appareil) ; version sans texte sur l'écran verrouillé. Migration, fonction `rappels`, natif, chapitre 13. | À faire après l'étape 1 (textes validés) |
 | 3 | Rapidité | Alerte dès l'envoi au lieu d'une fois par minute (la tâche reste en secours, jamais deux fois le même message) ; notification effacée quand la discussion est lue. | À faire |
 | 4 | Intérieur de la bulle | Design d'après les propositions de ChatGPT, messages affichés tout de suite (Realtime). | Attend les propositions |

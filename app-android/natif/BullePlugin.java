@@ -52,7 +52,7 @@ public class BullePlugin extends Plugin {
         NotificationManager nm = ctx.getSystemService(NotificationManager.class);
         if (nm == null || !NotificationManagerCompat.from(ctx).areNotificationsEnabled()) { repondre(call, "notifications"); return; }
         DfmmMessagingService.creerCanal(ctx);
-        NotificationChannel canal = nm.getNotificationChannel(DfmmMessagingService.CANAL);
+        NotificationChannel canal = nm.getNotificationChannel(DfmmMessagingService.canal(ctx));
         if (canal != null && canal.getImportance() == NotificationManager.IMPORTANCE_NONE) { repondre(call, "notifications"); return; }
         if (Build.VERSION.SDK_INT >= 31 && (!nm.areBubblesEnabled() || nm.getBubblePreference() == NotificationManager.BUBBLE_PREFERENCE_NONE)) {
             repondre(call, "refusees"); return;

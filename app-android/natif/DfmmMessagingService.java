@@ -17,6 +17,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
 import android.util.Log;
@@ -83,17 +84,45 @@ public class DfmmMessagingService extends MessagingService {
         return "disc-g-" + cle;
     }
 
+    // Sonnerie des messages (demande de Katana du 22/12/2026) : app-android/son-message.(ogg|mp3|wav), copiée par
+    // preparer.sh dans res/raw avec son empreinte (dfmm_son_version). Sans fichier : son normal du téléphone.
+    static int ressource(Context ctx, String nom, String type) {
+        return ctx.getResources().getIdentifier(nom, type, ctx.getPackageName());
+    }
+
+    // Android fige le son d'un canal à sa création : chaque sonnerie a donc son propre canal.
+    static String canal(Context ctx) {
+        int version = ressource(ctx, "dfmm_son_version", "string");
+        return version == 0 || ressource(ctx, "son_message", "raw") == 0 ? CANAL : CANAL + "-" + ctx.getString(version);
+    }
+
     static void creerCanal(Context ctx) {
         // Canal « Discussions » (bulles autorisées), à côté du canal « dfmm » des autres notifications.
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager nm = ctx.getSystemService(NotificationManager.class);
-            if (nm != null && nm.getNotificationChannel(CANAL) == null) {
-                NotificationChannel c = new NotificationChannel(CANAL, "Discussions", NotificationManager.IMPORTANCE_HIGH);
+            String id = canal(ctx);
+            if (nm != null && nm.getNotificationChannel(id) == null) {
+                // Ancienne sonnerie : son canal est remplacé, en gardant l'importance choisie par le joueur (même coupée).
+                int importance = NotificationManager.IMPORTANCE_HIGH;
+                for (NotificationChannel ancien : nm.getNotificationChannels()) {
+                    if (!ancien.getId().equals(CANAL) && !ancien.getId().startsWith(CANAL + "-")) continue;
+                    importance = ancien.getImportance();
+                    nm.deleteNotificationChannel(ancien.getId());
+                }
+                NotificationChannel c = new NotificationChannel(id, "Discussions", importance);
                 c.setDescription("Nouveaux messages des discussions, en bulle sur Android 11 et plus");
+                if (!id.equals(CANAL)) {
+                    c.setSound(son(ctx), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+                }
                 if (Build.VERSION.SDK_INT >= 29) c.setAllowBubbles(true);
                 nm.createNotificationChannel(c);
             }
         }
+    }
+
+    static Uri son(Context ctx) {
+        return Uri.parse("android.resource://" + ctx.getPackageName() + "/raw/son_message");
     }
 
     // Notification de conversation avec sa bulle. « auto » (« Ouvrir en bulle », application à l'écran) : la bulle
@@ -139,7 +168,7 @@ public class DfmmMessagingService extends MessagingService {
         NotificationCompat.MessagingStyle style = new NotificationCompat.MessagingStyle(moi)
             .setConversationTitle(titre).setGroupConversation(false)
             .addMessage(texte, System.currentTimeMillis(), dfmm);
-        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CANAL)
+        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, canal(ctx))
             .setSmallIcon(R.drawable.ic_stat_dfmm).setColor(0xFFE53935)
             .setContentTitle(titre).setContentText(texte).setStyle(style)
             .setShortcutId(raccourci).setLocusId(new LocusIdCompat(raccourci)).addPerson(dfmm)
