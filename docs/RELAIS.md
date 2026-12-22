@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, page « Modifier les icônes » des cartes du briefing (demande de Katana, migration 0101).
+**À savoir pour Codex** — Même scène que le traceur, avec `TQ.ic` en plus (fonctions `ic…`, `js/app.js`). Les fichiers de `cartes/officiel/` ne changent pas : corrections dans `briefing_icones`, posées par `briCorriger`. Prochaine migration libre 0102.
+**À faire** — Katana ajoute les artilleries manquantes.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, cartes officielles, session 3 (PR 399) : phase « Occupation » sur 14 cartes, outil « Objets » et `cartes/icones/` retirés. **Projet terminé.**
 **À savoir pour Codex** — Phase intégrée = `brIntegree` (« TFH · … » ou « Occupation ») : ne pas la renommer. `brcNettoyer` ajoute la source « officiel » à la lecture ; la base ne l'accepte pas. Mise à jour des données : plan, section 8.
 **À faire** — Katana ouvre une fois la salle de briefing : les phases « Occupation » s'enregistrent seules.

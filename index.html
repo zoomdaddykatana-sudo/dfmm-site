@@ -913,6 +913,17 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
 .br-cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px;margin-bottom:12px}
 .br-carte-l{display:flex;align-items:center;gap:14px;padding:8px 16px 8px 8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit}
 .br-carte-l:is(:hover,:focus-visible){border-color:#E53935}
+.br-carte-b{display:flex;flex-direction:column;gap:6px}
+#ic-panneau{padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+#ic-panneau h2{margin:0;font-size:16px}
+#ic-panneau select,#ic-panneau input[type=text]{width:100%}
+.ic-choix{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;max-height:320px;overflow:auto;overscroll-behavior:contain}
+.ic-choix button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:74px;padding:6px 4px;background:#222e34;border:1px solid #39474e;border-radius:8px;color:#edf4f6;font:600 11px/1.2 system-ui;cursor:pointer;overflow-wrap:anywhere}
+.ic-choix button.on{border-color:#E53935;box-shadow:inset 0 -3px #E53935}
+.ic-choix img{width:34px;height:34px;object-fit:contain}
+.ic-fleches button{width:44px;height:44px;padding:0;justify-content:center}
+.ic-phases label{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;cursor:pointer}
+.ic-phases input{width:18px;height:18px;margin:0;accent-color:#E53935}
 .br-apercu{flex:none;width:clamp(68px,20vw,94px);aspect-ratio:1;overflow:hidden;border-radius:7px;background:#000}
 .br-apercu img{width:100%;height:100%;object-fit:cover;transform:scale(1.45);filter:brightness(1.7)}
 .br-carte-l b{display:block;overflow-wrap:anywhere}
@@ -1004,7 +1015,7 @@ label[for=br-inv-q]{display:block;font-weight:600;margin:14px 0 6px}
 #br-couches label{display:flex;align-items:center;gap:9px;min-height:38px;cursor:pointer}
 #br-couches input{width:18px;height:18px;margin:0;accent-color:#E53935}
 #br-couches [data-parc]{padding-left:27px;color:#c4cfd3}
-#br-couches button{width:100%;margin-top:5px}
+#br-couches :is(button,a.btn){width:100%;margin-top:5px}
 #br-vehicules h3.attaque{color:#5FC27E}
 #br-vehicules h3.defense{color:#F0705E}
 #br-vehicules ul{list-style:none;margin:0;padding:0}

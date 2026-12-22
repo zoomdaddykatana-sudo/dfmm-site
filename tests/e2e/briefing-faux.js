@@ -48,7 +48,7 @@
       const vues = F.filter(f => f.type === 'vue');
       const c = T('briefing_cartes').find(x => x.id === s.carte_id);
       return window.FAUX_SEANCE_LUE = { id: s.id, titre: s.titre, statut: s.statut, role: r, moi: moi(), dessin_invites: s.dessin_invites !== false, depuis: dep,
-        carte: c ? { id: c.id, nom: c.nom, fichier: c.fichier, largeur: c.largeur, hauteur: c.hauteur } : null,
+        carte: c ? { id: c.id, nom: c.nom, fichier: c.fichier, largeur: c.largeur, hauteur: c.hauteur, icones: (T('briefing_icones').find(i => i.carte_id === c.id) || {}).donnees || null } : null,
         cartes: r === 'hote' ? T('briefing_cartes').map(x => ({ id: x.id, nom: x.nom })) : null,
         invites: T('briefing_invites').filter(i => i.seance_id === s.id).map(i => ({ membre_id: i.membre_id, nom: nom(i.membre_id), role: i.role })),
         traits: F.filter(f => f.type === 'trait' && f.id > dep && !effaces.has(f.id)).map(f => ({ id: f.id, membre_id: f.membre_id, d: f.donnees })),
@@ -94,6 +94,15 @@
       const k = T('briefing_calques').find(x => x.id === p.p_id && x.carte_id === p.p_carte); exiger(k, 'Phase introuvable.');
       Object.assign(k, { nom: p.p_nom.trim(), ordre: p.p_ordre, donnees }); return k.id;
     },
+    briefing_icones: p => { exiger(adm(), 'Réservé à l\'administrateur.'); const i = T('briefing_icones').find(x => x.carte_id === p.p_carte);
+      return i ? JSON.parse(JSON.stringify({ version: i.version, donnees: i.donnees })) : { version: 0, donnees: { a: [], r: [] } }; },
+    briefing_icones_enregistrer: p => { exiger(adm(), 'Réservé à l\'administrateur.'); let i = T('briefing_icones').find(x => x.carte_id === p.p_carte);
+      exiger((i ? i.version : 0) === p.p_version, 'Les icônes de cette carte ont changé sur un autre appareil. Rouvre la page avant d\'enregistrer.');
+      exiger(p.p_donnees.a.every(x => /^[a-z0-9_]{1,40}$/.test(x.t) && x.x >= 0 && x.x <= 1 && x.y >= 0 && x.y <= 1 && x.r >= 0 && x.r <= 360 && x.p.length), 'Icône refusée, mal formée.');
+      if (!i) T('briefing_icones').push(i = { carte_id: p.p_carte, version: 0 });
+      i.version++; i.donnees = JSON.parse(JSON.stringify(p.p_donnees));
+      T('briefing_seances').filter(s => s.carte_id === p.p_carte && s.statut === 'ouverte').forEach(s => window.FAUX_DIRECT({ seance_id: s.id, type: 'calque', donnees: { calque_id: s.calque_id } }));
+      return i.version; },
     briefing_calque_supprimer: p => { exiger(adm(), 'Réservé à l\'administrateur.'); exiger(T('briefing_calques').some(k => k.id === p.p_id), 'Phase introuvable.');
       DB.briefing_calques = T('briefing_calques').filter(k => k.id !== p.p_id); T('briefing_seances').forEach(s => { if (s.calque_id === p.p_id) s.calque_id = null; }); return null; },
     briefing_creer: p => { exiger(adm(), 'Réservé à l\'administrateur.'); const s = { id: T('briefing_seances').length + 1, titre: p.p_titre, carte_id: p.p_carte, statut: 'ouverte', dessin_invites: true, ouvert_le: iso(), ferme_le: null }; T('briefing_seances').push(s); return s.id; },

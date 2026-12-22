@@ -111,7 +111,7 @@ L'éditeur d'icônes et les sessions « Icônes 1 à 5 » de `docs/tagforce/NOTE
 - **B (base), D (copie Mobile vers PC) et E (ordre des cartes)** : sans objet, car rien n'est posé à la main et la source sépare déjà PC et Mobile.
 - **C, neuf types manquants** : images de l'outil officiel.
 
-Si Katana veut plus tard corriger ou ajouter une icône lui-même, l'éditeur de la section 12 reste un projet possible, à part.
+Corriger ou ajouter une icône : éditeur fait le 22/12/2026, section 9.
 
 ## 7. Manques et choix notés pendant les sessions
 
@@ -184,3 +184,18 @@ Le jeu a une nouvelle version. Mets à jour les cartes officielles en suivant la
 2. `node outils/cartes-officielles.mjs` (une seule commande réécrit icônes, véhicules et occupation), `node outils/comparer-cartes-officielles.js` (attendu : 0 écart), tests, `VERSION` de `sw.js`, PR.
 3. **Zones** : celles déjà enregistrées dans la base (phases « TFH · » et « Occupation ») ne sont jamais réécrites par le site. Si elles changent, mettre à jour ces lignes de `briefing_calques` à part, après avoir vérifié que Katana ne les a pas retouchées.
 4. Nouvelle carte : fond, vignette et phases d'abord (`docs/tagforce/NOTES.md`, section 4).
+5. Corrections de Katana (section 9) : gardées. Une icône officielle qu'il avait retirée réapparaît si la source change sa position : regarder les cartes corrigées avec lui, pour enlever les doublons.
+
+## 9. Corrections de Katana (22/12/2026, migration 0101)
+
+Constat de Katana : des artilleries du jeu manquent dans l'outil officiel. Vérifié le jour même avec `--verifier` : nos 15 cartes sont identiques à la source, donc le manque vient d'elle.
+
+- **Page** `#briefing-i<n° de carte>` : Salle de briefing > Cartes et phases > « Modifier les icônes », ou « Couches » dans la salle (hôte). Katana seul.
+- **Icônes proposées** : les 39 types de `noms.json` et les 16 images de véhicules (`v_<clé>` dans la base).
+- **Actions** : ajouter, déplacer (glisser ou flèches), orienter, choisir les phases, noter, retirer, annuler, rétablir, revenir aux icônes officielles. Une nouvelle icône est visible dans la phase affichée seulement ; cocher les autres au besoin.
+- **Base** : `briefing_icones`, une ligne par carte, seulement les différences avec le fichier (`a` ajoutées, `r` officielles retirées ; phase 0 = occupation). Une icône officielle modifiée = retirée + ajoutée. Mélange fait par `briCorriger` (`js/app.js`).
+- **Protections** : numéro de version (deux appareils ne s'écrasent pas), travail non enregistré gardé sur l'appareil, 300 icônes ajoutées au plus par carte.
+- **Direct** : après « Enregistrer », les séances ouvertes sur la carte se mettent à jour seules.
+- **Crédit** : « Cartes et données : Delta Force, complétées par DFMM » sur une carte corrigée.
+- **Non compris** : zones (traceur des phases) et panneau « Véhicules à déployer » (toujours celui de la source).
+- **Essais** : `supabase/tests/0101_briefing_icones_test.sql`, `tests/e2e/icones-carte.e2e.js`.

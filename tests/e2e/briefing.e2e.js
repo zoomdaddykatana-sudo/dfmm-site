@@ -158,7 +158,7 @@ srv.listen(PORT, async () => {
       const page = essai.p;
       try {
         await aller(page, '#briefing-cartes');
-        await page.waitForSelector('.br-carte-l:nth-child(15)');
+        await page.waitForSelector('.br-carte-b:nth-child(15) .br-carte-l');
         absent(await zone(page), ['Importer', 'Ouvrir une séance', 'Supprimer']);
         // Vignettes légères, jamais les fonds entiers (4096 × 4096).
         const vignettes = await page.locator('.br-apercu img').evaluateAll(async t => Promise.all(t.map(async i => { i.loading = 'eager'; await i.decode(); return i.naturalWidth; })));
@@ -210,7 +210,7 @@ srv.listen(PORT, async () => {
         contient(await zone(page), ['Préparation incomplète pour Cyclone', 'Cracked', 'Trench Lines']);
         if (await page.locator('#br-carte option').count() !== 15) throw Error('fond ajouté avant validation');
         await clic(page, 'a[href="#briefing-cartes"]');
-        await page.waitForSelector('.br-carte-l:nth-child(15)');
+        await page.waitForSelector('.br-carte-b:nth-child(15) .br-carte-l');
         if (await page.evaluate(() => window.FAUSSE_BASE.briefing_calques.length) !== 70) throw Error('reprise incomplète');
       } finally { await essai.c.close(); }
     });
