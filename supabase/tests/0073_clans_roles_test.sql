@@ -15,6 +15,8 @@ select set_config('test.ids',array_agg(id order by matricule)::text,true) from p
 create function pg_temp.joueur(i int) returns text language sql as $$
   select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-00000000730'||i,true)
 $$;
+create function pg_temp.periode(j bigint) returns bigint language sql security definer as $$
+  select id from public.clan_parcours where joueur=j and fin is null $$;
 set local role authenticated;
 do $$
 declare c bigint:=current_setting('test.c')::bigint; j bigint[]:=current_setting('test.ids')::bigint[];
@@ -53,7 +55,7 @@ begin
   assert public.effectif_clan(c) @> '{"joueurs":[{"role":"recrue"}]}';
   perform public.direction_clan(c,'fin_essai');
   assert not public.effectif_clan(c) @> '{"joueurs":[{"role":"recrue"}]}';
-  begin perform public.gerer_clan('bannir',c,j[3],'test'); assert false; exception when raise_exception then null; end;
+  begin perform public.sortie_clan(c,pg_temp.periode(j[3]),'bannissement','test',null,1); assert false; exception when raise_exception then null; end;
   perform public.direction_clan(c,'bannissement',j[3],'test');
   d:=public.effectif_clan(c)#>>'{demandes,0,id}';
   perform pg_temp.joueur(4);
@@ -78,7 +80,7 @@ declare c bigint:=current_setting('test.c')::bigint; j bigint[]:=current_setting
 begin
   perform pg_temp.joueur(2);
   assert public.effectif_clan(c) is null;
-  begin perform public.gerer_clan('bannir',c,j[5],'test'); assert false; exception when raise_exception then null; end;
+  begin perform public.sortie_clan(c,pg_temp.periode(j[5]),'bannissement','test',null,1); assert false; exception when raise_exception then null; end;
   perform pg_temp.joueur(4);
   perform public.direction_clan(c,'capitaine',j[5]);
   perform public.direction_clan(c,'affilie',j[5]);

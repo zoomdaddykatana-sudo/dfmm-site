@@ -3,7 +3,7 @@ Delta Force Mobile Madagascar · DFMM Community · Katana
 
 ## Reprendre le projet Clan DFMM
 
-**Revue de cohérence du 21/12/2026.** Le carnet a été relu en entier et comparé au site. Les décisions sont reportées dans les sections concernées et résumées dans la [revue de cohérence](#revue-coherence) ; R1 à R7 tranchées. **Prochaine étape — codage, selon le [plan de codage](CLAN-PLAN.md) (sessions A à J).** Les votes D7–D8 et la succession détaillée D13 sont reportés à la version 2.
+**Revue de cohérence du 21/12/2026.** Le carnet a été relu en entier et comparé au site. Les décisions sont reportées dans les sections concernées et résumées dans la [revue de cohérence](#revue-coherence) ; R1 à R7 tranchées. **Codage terminé** : clans en ligne depuis le 22/12/2026 ([plan, sessions A à J](CLAN-PLAN.md)), puis [trois sessions de corrections](CLAN-CORRECTIONS.md). Les votes D7–D8 et la succession détaillée D13 sont reportés à la version 2.
 
 **[Section H](#section-h) clôturée.** **[Section I](#section-i) renseignée.** Question 100 reportée. **[Section J](#section-j) renseignée.** **[Section K](#section-k) clôturée.** **[Section L](#section-l) clôturée.** Revoir la question 130 lors de la conception du championnat et la question 132 avec les chefs de clan. **[Section M](#section-m) renseignée.** Questions 135 à 142 reportées.
 
@@ -815,7 +815,7 @@ Katana a confié ces choix à Claude Code (« je te fais confiance »), en s’a
 - **R6 — Données personnelles.** Discussions de clan gardées comme les discussions permanentes actuelles : jusqu’à suppression par l’auteur ; à l’effacement d’un compte, ses messages restent sans nom (H16–H17 inchangés sinon). Les textes du chapitre 13 seront préparés par Claude Code et **validés mot pour mot par Katana avant la mise en ligne** (cette validation ne se délègue pas).
 - **R7 — Termes.** « Ligue UFL » = LEAGUE UV (150). « Ligue Free » retiré : les rencontres organisées par DFMM en mode Guerre commencent à 8v8.
 
-**Prochaine étape** — Découper le lancement en sessions de codage (fiche du clan et rôles, création avec confirmations, candidatures et invitations, départs et exclusions, discussions, défis), puis faire valider les textes du chapitre 13.
+**Fait** — Lancement codé en sessions A à J et textes du chapitre 13 validés par Katana (22/12/2026). La suite est dans « Reporté à une version 2 ».
 
 ### Garde-fous techniques proposés (sans changer les règles)
 

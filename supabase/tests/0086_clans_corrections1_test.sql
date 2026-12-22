@@ -48,8 +48,7 @@ do $$ begin
   assert not has_function_privilege('authenticated','public.clan_avertir_admin(text,bigint)','execute');
   assert not has_function_privilege('authenticated','public.clan_sans_chef(bigint,bigint)','execute');
   assert not has_function_privilege('authenticated','public.clan_dossier_a_decider(bigint)','execute');
-  assert not has_function_privilege('authenticated','public.creation_clan_74(text,bigint,jsonb)','execute');
-  assert not has_function_privilege('authenticated','public.clan_sortir(bigint,bigint,text,text,text,integer,boolean,bigint)','execute');
+  assert not has_function_privilege('authenticated','public.clan_sortir(bigint,bigint,text,text,text,integer,bigint)','execute');
   assert not has_function_privilege('anon','public.clans_a_traiter()','execute');
   assert not has_table_privilege('authenticated','public.clan_dossiers','update');
   assert not has_table_privilege('authenticated','public.clan_dossier_joueurs','update');

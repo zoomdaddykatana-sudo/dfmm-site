@@ -29,13 +29,18 @@ begin
   assert false,'Action acceptée à tort '||a;
 exception when raise_exception then null;
 end $$;
+create function pg_temp.dem(c bigint,j bigint default null) returns bigint language sql security definer as $$
+  select id from public.clan_candidatures where clan_id=c and type='candidature' and statut='attente'
+    and joueur=coalesce(j,(select id from public.membres where user_id=auth.uid())) $$;
 select pg_temp.j(6);
 do $$ begin
   assert public.mon_parcours()='[]'::jsonb;
   assert not has_function_privilege('anon','public.mon_parcours()','execute');
-  assert not has_function_privilege('authenticated','public.clan_sortir(bigint,bigint,text,text,text,integer,boolean,bigint)','execute');
+  assert not has_function_privilege('authenticated','public.clan_sortir(bigint,bigint,text,text,text,integer,bigint)','execute');
 end $$;
 update public.parametres set valeur='true' where cle='clans_actifs';
+-- Ce test réinvite le même joueur en boucle : la limite de 0088 a son propre test.
+update public.parametres set valeur='50' where cle='clan_invitations_par_jour';
 update public.parametres set valeur='2' where cle='clan_delai_depart_h';
 update public.parametres set valeur='4' where cle='clan_delai_exclusion_h';
 set local role authenticated;
@@ -104,7 +109,7 @@ begin
   perform pg_temp.j(2);
   r:=public.recrutement_clan(99602)#>'{demandes,0,parcours,0}';
   assert r->>'role'='capitaine' and r-array['clan','role','depuis','fin']='{}'::jsonb;
-  perform public.gerer_clan('accepter',99602,ids[6]);
+  perform public.repondre_clan('accepter',99602,pg_temp.dem(99602,ids[6]));
   assert public.recrutement_clan(99602)#>'{demandes,0,parcours}'='null'::jsonb;
   assert public.effectif_clan(99602) @> '{"joueurs":[{"role":"affilie","fondateur":true}]}';
   perform public.direction_clan(99602,'capitaine',ids[6]);
@@ -215,21 +220,21 @@ begin
   perform pg_temp.j(5);
   perform public.repondre_clan('postuler',99602);
   perform pg_temp.j(6);
-  perform public.gerer_clan('accepter',99602,ids[5]);
+  perform public.repondre_clan('accepter',99602,pg_temp.dem(99602,ids[5]));
   assert exists(select from public.clan_joueurs where membre_id=ids[5] and role='affilie');
   begin perform public.direction_clan(99602,'valider',null,'14',d); assert false; exception when raise_exception then null; end;
   -- Un nouveau membre suit toujours l'essai du clan.
   perform pg_temp.j(21);
   perform public.repondre_clan('postuler',99602);
   perform pg_temp.j(6);
-  perform public.gerer_clan('accepter',99602,ids[21]);
+  perform public.repondre_clan('accepter',99602,pg_temp.dem(99602,ids[21]));
   assert exists(select from public.clan_joueurs where membre_id=ids[21] and role='recrue');
   p:=pg_temp.per(21);
   perform public.sortie_clan(99602,p,'bannissement','Secret',null,30);
   perform pg_temp.j(21);
   perform public.repondre_clan('postuler',99603);
   perform pg_temp.j(3);
-  perform public.gerer_clan('accepter',99603,ids[21]);
+  perform public.repondre_clan('accepter',99603,pg_temp.dem(99603,ids[21]));
   assert exists(select from public.clan_joueurs where membre_id=ids[21] and clan_id=99603);
 end $$;
 rollback;

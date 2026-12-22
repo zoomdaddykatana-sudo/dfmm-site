@@ -32,7 +32,7 @@ Session 3 — corrections des clans. Lis docs/CLAN-CORRECTIONS.md et fais la ses
 | Katana | Demander aux 4 chefs de compléter leur fiche (tag, logo, date de fondation) | | À faire |
 | Katana | Annonce Facebook | | Après les fiches (session 1 faite) |
 | 2 | Situations sans solution et confidentialité | 4, 6, 9, 10, 14 | Fait (PR 352) |
-| 3 | Tests, nettoyage et documents | 11, 13, 15, 16, 17, 18 | À faire |
+| 3 | Tests, nettoyage et documents | 11, 13, 15, 16, 17, 18 | Fait (PR 355) |
 
 ## Déroulé commun (pour Claude Code)
 
@@ -133,6 +133,22 @@ Session 3 — corrections des clans. Lis docs/CLAN-CORRECTIONS.md et fais la ses
 | **18** | Tailles de fichiers fausses dans `CLAUDE.md`, « Prochaine étape — codage » encore dans `CLAN-DFMM.md`. | Documents à jour. |
 
 **À vérifier aussi** : la fonction `normaliser_reference` (cagnotte, hors clans) diffère entre le dépôt et la vraie base. Trouver pourquoi avant de proposer un changement.
+
+**Fait** (22/12/2026, PR 355, migration 0088, test `0088_clans_corrections3_test.sql`).
+- **11** : `mise-a-jour-apk.e2e.js` prend le numéro dans `version-minimale.txt`. La cause de « APK trop ancien » : l'essai demandait au moins la version 9, plus petite que tout numéro récent ; il demande maintenant le numéro installé plus un. `disponibilites.e2e.js` attend 22 onglets (Téléphones ajouté le 20/12). Workflow « Essais des clans » à 320, 380 et 1 280 px.
+- **13** : action `annuler` de `repondre_clan`, bouton « Annuler l'invitation ». À l'acceptation, le chef et les vice-chefs sont prévenus (`clan_recruteurs`).
+- **15** : réglages `clan_defis_par_jour` (10), `clan_confirmations_par_jour` (40) et `clan_invitations_par_jour` (3). Table `clan_envois` (joueur, type, nombre, date), effacée après 24 h par `expirer_clans` et `clan_compter`.
+- **16** : `modifier_clan`, `creation_clan`, `gerer_clan` et `repondre_clan` en une seule fonction chacune. Les actions de l'ancien écran n'étaient plus appelées par le site : elles répondent « Actualise la page pour cette action. »
+- **17** : index `clan_parcours_clan` et `clan_demandes_en_cours`. Les autres clés sont déjà couvertes par un index, sur une table vide ou jamais cherchées seules.
+- **18** : tailles des fichiers et `CLAN-DFMM.md` à jour.
+- **`normaliser_reference`** : aucun changement à faire. Le connecteur Supabase a transformé `\u200B` et les codes voisins en vrais caractères invisibles (déjà noté dans l'[audit](AUDIT-2026-12.md), écart 3). Le même texte d'essai donne le même résultat dans les deux bases.
+
+**Choix faits.**
+- Une invitation annulée n'envoie pas de nouvelle alerte : celle déjà reçue ajoute « Invitation annulée par le clan ».
+- Une contre-proposition compte comme une proposition de défi. Accepter, refuser ou retirer reste toujours possible.
+- Le premier dossier de création passe toujours, même si la limite est réglée plus bas que sa taille.
+- La limite des invitations compte un même joueur invité par un même clan ; elle ne freine pas le recrutement d'autres joueurs.
+- Les tests 0053, 0071 et 0073 à 0076 passent par les fonctions actuelles ; 0086 et 0087 suivent la nouvelle signature de `clan_sortir`.
 
 ## Plus tard (version 2)
 
