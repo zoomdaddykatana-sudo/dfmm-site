@@ -48,17 +48,22 @@ public class PastilleTest {
     static final String INFO = "JSON.stringify([location.href, document.visibilityState, window.vus||0, (window.Capacitor&&Capacitor.PluginHeaders||[]).map(h=>h.name+':'+(h.methods||[]).map(m=>m.name).join('/')).filter(x=>/Bulle/.test(x))])";
     static final String LUE = "Capacitor.nativePromise('DfmmBulle','lue',{tag:'disc_general',reste:0}).then(()=>console.log('lue ok'),e=>console.log('lue erreur '+JSON.stringify(e)));1";
 
-    void copier(String nom) throws Exception { sh("su 0 cp -r /data/system_ce/0/shortcut_service/bitmaps /data/local/tmp/b-" + nom); sh("su 0 chmod -R 777 /data/local/tmp/b-" + nom); }
-    void annuler() throws Exception { ctx.getSystemService(NotificationManager.class).cancel("disc-disc_general", 1); Thread.sleep(400); }
-
     @Test public void pastille() throws Exception {
+        String[] xy = InstrumentationRegistry.getArguments().getString("xy", "60,500").split(",");
+        String tap = "input tap " + xy[0] + " " + xy[1];
         sh("input keyevent HOME");
-        message("2"); etat("1-deux"); copier("1");
-        message("3"); etat("2-trois"); copier("2");
-        message("3"); etat("3-trois-bis");
-        annuler(); message("4"); etat("4-repost-quatre"); copier("4");
-        annuler(); DfmmMessagingService.notifier(ctx, "disc-disc_general", "Général DFMM", "discussions-general", "disc_general", "Nouveau message", false, 0, true); etat("5-repost-zero");
-        Log.i("PASTILLE", "raccourcis " + androidx.core.content.pm.ShortcutManagerCompat.getDynamicShortcuts(ctx).size());
-        message("6"); etat("6-six"); copier("6");
+        message("2"); etat("1-deux");
+        message("3"); etat("2-trois");
+        DfmmMessagingService.lue(ctx, "disc_general", 1); etat("3-reste-un");
+        // Premier toucher : Android 15 montre d'abord son explication ; le deuxième ouvre la bulle.
+        sh(tap); Thread.sleep(9000);
+        if (!Ecran.bulleOuverte()) { sh("input tap 900 2000"); Thread.sleep(1500); sh(tap); Thread.sleep(6000); }
+        etat("4-ouverte"); js("info", INFO); js("lue", LUE); etat("5-lue-ouverte");
+        sh("input keyevent BACK"); Thread.sleep(500); if (Ecran.bulleOuverte()) sh("input keyevent BACK");
+        etat("6-refermee");
+        message("1"); etat("7-nouveau");
+        sh("input swipe " + xy[0] + " " + xy[1] + " 950 1300 800"); etat("8-deplacee");
+        message("2"); etat("9-deux-meme-place");
+        DfmmMessagingService.lue(ctx, "disc_general", 0); etat("a-lue-ailleurs");
     }
 }
