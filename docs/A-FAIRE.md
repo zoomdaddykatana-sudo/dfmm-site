@@ -52,7 +52,6 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
 | Clans : corrections de l'audit final, session 3 (tests, nettoyage, documents) | 2 | 2 | 4 | M | CC | À faire | À lancer par Katana, [la fiche](CLAN-CORRECTIONS.md) |
-| Clans : phrase du chapitre 13 sur la discussion d'un litige de défi | 2 | 2 | 4 | S | K | Attend Katana | Texte proposé à la fin de la session 2, [la fiche](CLAN-CORRECTIONS.md) |
 | Mettre à jour les textes des notifications (écrits fin novembre, quand elles ne servaient qu'à la LEAGUE UV) : essai en « DFMM Community — essai », revoir les titres des autres sujets (rappels de match, discussions, Mon compte) selon le nom officiel | 2 | 2 | 4 | S | CC | À faire (demande de Katana du 21/12/2026) | Fonction `rappels_matchs_dus` (dernière version : migration 0025), sujets de 0054 et 0057 ; une migration |
 | Renouveler la connexion Facebook de Make (dernier renouvellement le 21/12/2026) | 1 | 3 | 3 | S | K | À faire | Vers le 15/02/2027 (environ 60 jours) |
 | Code à 6 chiffres dans l'e-mail « Mot de passe oublié » (en plus du bouton), à taper dans le site ou l'application sans changer d'appli : script Gmail à recoller par Katana (Deploy > Manage deployments > Edit > New version) | 1 | 2 | 2 | S | CC + K | À faire (proposé le 20/12/2026) | — |
