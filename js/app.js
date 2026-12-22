@@ -1026,6 +1026,8 @@ async function majSession(session, hors = false) {
   SESSION = session || null; SESSION_HORS = !!(SESSION && hors);
   if (SESSION) persoEffacer(SESSION.user.id);
   if (avant !== SESSION?.user?.id) { DOS = null; AG.pub = null; AG.prom = null; clansOublier(); }   // autre personne : pas de copie de la précédente
+  // Fenêtre de la personne précédente, ouverte ou refermée : vidée aussi. Saisie d'un match en cours : laissée à l'écran.
+  if (avant && avant !== SESSION?.user?.id && MODE !== 'editeur') { fermerModal(); for (const x of ['t','b','f']) $('#modal-' + x).replaceChildren(); }
   if (estVisiteur() && avant !== SESSION.user.id) location.hash = '#briefing';
   MOI = null;
   logosPublics = {};
@@ -1983,7 +1985,11 @@ function lierClans() {
   z.addEventListener('change', e => { if (clansLarge() && e.target.closest('.cla-filtres')) lireFiltres(); });
   z.addEventListener('click', e => { if (e.target.closest('a.cla-carte')) CL.y = window.scrollY; });
   // Logo illisible : emblème dans le même cadre (l'évènement « error » ne remonte pas, d'où la capture).
-  document.addEventListener('error', e => { if (e.target.matches?.('.clan-logo img')) e.target.outerHTML = emblemeClan(e.target.dataset.nom); }, true);
+  // Petit logo à côté d'un nom : retiré, ou remplacé par le nom du clan comme pour un clan sans logo.
+  document.addEventListener('error', e => {
+    if (e.target.matches?.('.clan-logo img')) e.target.outerHTML = emblemeClan(e.target.dataset.nom);
+    else if (e.target.matches?.('.clan-mini')) { const nom = e.target.closest('[data-profil-clan] [title]')?.title; e.target.replaceWith(nom ? nom + ' · ' : ''); }
+  }, true);
 }
 ACTIONS['clan-invite'] = b => inviterConnexion(b.dataset.carte);
 function inviterConnexion(id) {
@@ -2681,8 +2687,7 @@ function htmlDossiersClan(resultat, admin) {
     const bouton = (action, texte, joueur = '', secondaire = false) =>
       '<button class="btn sm' + (secondaire ? ' ghost' : '') + '" data-act="dossier-clan" data-action="' + action
       + '" data-id="' + d.id + '" data-joueur="' + joueur + '">' + texte + '</button>';
-    h += '<section class="panel clan-detail"><div class="clan-identite"><img width="48" height="48" alt="" src="'
-      + esc(SB.storage.from('clans').getPublicUrl(d.logo).data.publicUrl) + '"><div><b>[' + esc(d.tag) + '] ' + esc(d.nom)
+    h += '<section class="panel clan-detail"><div class="clan-identite">' + grandLogoClan(d) + '<div><b>[' + esc(d.tag) + '] ' + esc(d.nom)
       + '</b><p>Chef · ' + esc(d.chef) + '</p></div></div>';
     if (!admin && d.demandeur !== moi && d.reponse === 'oui') {
       h += '<p>Tu as confirmé ta participation. Tu rejoindras le clan à sa validation par Katana.</p>'

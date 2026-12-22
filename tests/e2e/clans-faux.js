@@ -6,8 +6,9 @@
   const role = window.FAUX_ROLE;
   clan.responsables = [{ nom:'Chef fictif', role:'chef' }, { nom:'Vice fictif', role:'vice_chef' }];   // migration 0090
   clan.couleur = 'acier';
+  const extreme = window.FAUX_MIEN;   // étape 4 : clan du joueur avec les textes et logos les plus difficiles
   const joueurs = ['chef','vice_chef','capitaine','affilie','recrue'].map((r,i) =>
-    ({ periode:100+i, id: i+1, nom: 'Test ' + (i+1), matricule: 99731+i, role: r, fondateur: r === 'affilie' }));
+    ({ periode:100+i, id: i+1, nom: extreme?.joueur || 'Test ' + (i+1), matricule: 99731+i, role: r, fondateur: r === 'affilie' }));
   const moi = joueurs.find(j => j.role === role)?.id || 10;
   if (moi !== 10 && role !== 'chef') clan.etat = 'membre';
   if (clan.etat) Object.assign(clan,{ periode:99+moi, depart:role!=='chef', suspendu:role==='capitaine' });
@@ -40,7 +41,7 @@
     .filter(([k]) => k !== 'dirigeants' || direction).map(([k,t]) => ({ cle:'c-71-'+k, titre:t, categorie:'clan', non_lus:k === 'general' ? 2 : 0,
       sous_titre:'A-B · Clan test · fictif', ferme:false, ecrire:true }));
   let dispo = null;
-  const espace = () => ({ clan:71, nom:'Clan test', tag:'A-B', role, minutes:30, agir:true, moi:dispo, groupes,
+  const espace = () => ({ clan:71, nom:clan.nom, tag:clan.tag || 'A-B', role, minutes:30, agir:true, moi:dispo, groupes,
     dispos:[{ nom:'Test 4', matricule:99734, jusqu_a:'2026-11-22T09:20:00Z', moi:false }]
       .concat(dispo ? [{ nom:'Test', matricule:99711, jusqu_a:dispo, moi:true }] : []) });
   const defis = window.DEFIS = [];
@@ -48,6 +49,7 @@
   if (moi !== 10) Object.assign(clan,{ role, logo:'71/logo.webp' });   // migration 0090
   clan.defis_ouverts = true;
   clan.gestion_defis = gestion;
+  Object.assign(clan, extreme);
   const annuaire = () => window.FAUX_CLANS || [
     { id:71, nom:'Clan test', tag:'A-B', province:'Toliara', modes:{ guerre:'1' }, recrutement_ouvert:true, logo:'71/logo.webp' },
     { id:72, nom:'Équipe test', tag:'CD', province:'Toliara', modes:{ guerre:'1' }, recrutement_ouvert:false },
@@ -146,8 +148,8 @@
     },
     mes_clans: () => [clan],
     fiche_clan: ({ p_clan }) => {
-      if (p_clan === 71 && !window.FAUX_CLANS) return { ...clan, affilie:!!clan.etat, effectif:5,
-        amicaux:clan.etat || clan.amicaux_publics ? [{ date:'2026-11-20', adversaire:'Rival interne', resultat:1 }] : null, officiels:[],
+      if (p_clan === 71 && (extreme || !window.FAUX_CLANS)) return { ...clan, affilie:!!clan.etat, effectif:5,
+        amicaux:clan.etat || clan.amicaux_publics ? [{ date:'2026-11-20', adversaire:'Rival interne', resultat:1 }].concat(extreme?.matchs || []) : null, officiels:extreme?.officiels || [],
         blocage:clan.etat ? 'Tu as déjà un clan ou une création en cours.' : suivi.demandes.some(d => d.id === 16 && d.statut === 'attente') ? 'Candidature déjà envoyée.' : null };
       const c = annuaire().find(x => x.id === p_clan);
       return c ? { liens:[], officiels:[], effectif:1, ...c, defier:gestion, affilie:false, gestion:false,
