@@ -51,8 +51,8 @@ const ORDINATEUR = { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 
 
 srv.listen(PORT, async () => {
   const b = await chromium.launch();
-  const erreurs = []; let echecs = 0, n = 0;
-  const etape = async (nom, fn) => { n++; try { await fn(); console.log('OK  ' + nom); } catch (e) { echecs++; console.log('ÉCHEC ' + nom + ' : ' + e.message.split('\n')[0]); } };
+  const erreurs = [], SEUL = process.env.ESSAI && new RegExp(process.env.ESSAI); let echecs = 0, n = 0;
+  const etape = async (nom, fn) => { if (SEUL && !SEUL.test(nom)) return; n++; try { await fn(); console.log('OK  ' + nom); } catch (e) { echecs++; console.log('ÉCHEC ' + nom + ' : ' + e.message.split('\n')[0]); } };
   // Fenêtre où un membre est connecté : `moi` = identifiant du membre relié à la connexion ; `prep` modifie la fausse base.
   async function fenetre(opts, moi, prep, membre = true) {
     const c = await b.newContext(Object.assign({ acceptDownloads: true }, opts));
@@ -68,7 +68,7 @@ srv.listen(PORT, async () => {
     await c.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.top{position:static!important}'; document.head.appendChild(st); }));
     const p = await c.newPage();
     await p.clock.setFixedTime(new Date('2026-12-06T07:00:00Z'));   // dimanche 06/12/2026, 10 h à Madagascar
-    p.on('pageerror', e => erreurs.push('page : ' + e.message)); p.on('console', m => { if (m.type() === 'error') erreurs.push('console : ' + m.text()); });
+    p.on('pageerror', e => erreurs.push('page : ' + (process.env.ESSAI ? String(e.stack).replace(/\n/g, ' ⏎ ') : e.message))); p.on('console', m => { if (m.type() === 'error') erreurs.push('console : ' + m.text()); });
     return { c, p };
   }
   const sansCloture = async (p, sel) => { const t = (await p.textContent(sel)) || ''; if (/cl[ôo]tur/i.test(t)) throw new Error('le mot « clôture » apparaît : ' + t.slice(0, 200)); };
@@ -138,6 +138,90 @@ srv.listen(PORT, async () => {
       await verifier('');
       await p.click('.ma-bilan button');
       await verifier('M-13,M-12,M-112');
+      await c.close();
+    });
+    // ---------- Priorités 5 à 8 (22/12/2026) : accès direct, classements, journal, comparaison avec la capture ----------
+    const lignes = `n => Array.from({ length: n }, (_, i) => ({ id: 5000 + i, match_id: 41, faction: i % 2 ? 'GTI' : 'HAAVK', pseudo: 'Joueur' + (i + 1),
+      compte_id: null, membre_id: null, resolution: 'non_inscrit', score: 1000 + i, elim: 10 + i, morts: 5, assist: 3, med: 0, ing: 0, obj: 100, tac: 20 }))`;
+    const MATCH41 = `x.matchs = [{ id: 41, saison_id: 1, statut: 'brouillon', type: 'katana', demarrage: true, carte: 'Faille', debut_annonce: '2026-12-05T13:00:00Z', fin: '2026-12-05T13:40:00Z' }];
+      x.match_lignes = (${lignes})(4); x.captures = [1, 2].map(i => ({ id: 60 + i, match_id: 41, chemin: '41/' + i + '.jpg', statut: 'recue', envoyee_le: '2026-12-05T14:0' + i + ':00Z', partie: null }));`;
+    await etape('Tableau de bord : urgences en tête, semaine sur téléphone, accès direct au dossier et au match', async () => {
+      const { c, p } = await fenetre(TELEPHONE, 0, MATCH41 + `
+        x.dossiers = [{ id: 7, match_id: 41, statut: 'ouvert', ouvert_le: '2026-12-05T14:00:00Z' }];
+        x.jours_match.push({ id: 899, jour: '2026-12-06', debut: '2026-12-06T12:00:00Z', carte: 'Ascension', statut: 'prevu', motif: null });`, false);
+      await p.goto(URL0 + '#admin'); await p.waitForSelector('.adm-actions .adm-af:has-text("Code de la salle à saisir")');
+      const af = await p.$$eval('.adm-actions .adm-af-t', a => a.map(x => x.textContent));
+      if (!/^Code de la salle à saisir.*15 h/.test(af[0]) || !/^Litiges en cours.*M-41 · reste 30 h/.test(af[1]) || !/Sauvegarde/.test(af[af.length - 1])) throw new Error(af.join(' | '));
+      if (!(await p.isVisible('#adm-semaine .adm-sem'))) throw new Error('semaine cachée sur téléphone');
+      if ((await p.getAttribute('#adm-semaine .adm-sem', 'href')) !== '#admin-calendrier' || !(await p.isVisible('#adm-semaine .urgent'))) throw new Error('lien ou urgence de la semaine');
+      for (const width of [320, 380]) { await p.setViewportSize({ width, height: 800 }); if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('débordement à ' + width); }
+      await cap(p, '12-urgences-telephone');
+      await p.click('.adm-af:has-text("Litiges en cours")'); await p.waitForSelector('#modal:not([hidden])');
+      if (!/M-41/.test(await p.textContent('#modal-b'))) throw new Error('dossier');
+      await p.keyboard.press('Escape');
+      await p.click('.adm-af:has-text("Matchs à saisir")'); await p.waitForSelector('#modal:not([hidden]) #ed-table');
+      if (!/Match M-41/.test(await p.textContent('#modal-t'))) throw new Error('match');
+      await c.close();
+    });
+    await etape('Comparaison : ligne par ligne, capture conservée, zoom, valeur corrigée, fin', async () => {
+      for (const [nom, opts] of [['telephone', TELEPHONE], ['ordinateur', ORDINATEUR]]) {
+        const { c, p } = await fenetre(opts, 0, MATCH41, false);
+        await p.goto(URL0 + '#admin-matchs'); await p.click('[data-act="m-ouvrir"]');
+        await p.click('#ed-cmp-btn'); await p.waitForFunction(() => document.querySelector('#ed-cmp-img').src.startsWith('data:'));
+        const vis = () => p.$$eval('#ed-table tr[data-i]', a => a.filter(x => x.offsetParent !== null).map(x => x.dataset.i).join());
+        if (await vis() !== '0' || await p.isVisible('.ed-filtre')) throw new Error(nom + ' lignes : ' + await vis());
+        if (await p.locator('[data-act="ed-cmp-cap"]').count() !== 2) throw new Error('choix de la capture');
+        await p.evaluate(() => { const k = document.createElement('canvas'); k.width = 1600; k.height = 720; const g = k.getContext('2d'); g.fillStyle = '#123'; g.fillRect(0, 0, 1600, 720); g.fillStyle = '#fff'; g.font = '30px sans-serif';
+          for (let i = 0; i < 16; i++) g.fillText((i + 1) + '   Joueur' + (i + 1) + '   ' + (1000 + i) + '   ' + (10 + i) + '   5   3', 40, 60 + i * 42); document.querySelector('#ed-cmp-img').src = k.toDataURL(); });
+        await p.waitForFunction(() => document.querySelector('#ed-cmp-img').naturalWidth === 1600);
+        await p.click('[data-act="ed-cmp-plus"]');
+        await p.evaluate(() => { document.querySelector('#ed-cmp-vue').scrollTo(120, 90); });
+        const pos = () => p.$eval('#ed-cmp-vue', e => [e.scrollLeft, e.scrollTop].join());
+        const avant = await pos();
+        const place = await p.evaluate(() => [document.querySelector('#ed-cmp-vue').getBoundingClientRect().top, document.querySelector('#ed-cmp-ok').getBoundingClientRect().bottom, innerHeight]);
+        if (place[0] < 0 || place[1] > place[2]) throw new Error(nom + ' : capture et chiffres pas ensemble à l’écran : ' + place);
+        await p.click('#ed-cmp-ok');
+        if (await vis() !== '1' || await pos() !== avant || avant === '0,0') throw new Error(nom + ' position ' + avant + ' → ' + await pos());
+        const large = await p.$eval('#modal-b', e => e.scrollWidth > e.clientWidth && [...e.querySelectorAll('*')].filter(x => x.getBoundingClientRect().right > e.getBoundingClientRect().right + 1 && !x.closest('#ed-cmp-vue')).map(x => x.id || x.className || x.tagName).slice(0, 6).join()); if (large !== false) throw new Error(nom + ' débordement : ' + large);
+        await p.screenshot({ path: path.join(CAPTURES, '13-comparaison-' + nom + '.png') });
+        await p.click('[data-act="ed-cmp-prec"]'); await p.fill('#ed-table tr.cmp-on [data-f="elim"]', '99');
+        if (!/0 conforme sur 4/.test(await p.textContent('#ed-cmp-t'))) throw new Error('ligne corrigée encore conforme');
+        await p.keyboard.press('Escape');   // quitte la comparaison, pas le match
+        if (!(await p.isVisible('#ed-filtre')) || await p.inputValue('#ed-table tr[data-i="0"] [data-f="elim"]') !== '99') throw new Error('Échap a fermé le match');
+        await p.click('#ed-cmp-btn');
+        for (let i = 0; i < 4; i++) await p.click('#ed-cmp-ok');
+        if (await vis() !== '0,1,2,3' || !(await p.isVisible('.ed-filtre')) || !/4 sur 4/.test(await p.textContent('#ed-cmp-btn'))) throw new Error('fin : ' + await vis());
+        if (await p.inputValue('#ed-table tr[data-i="0"] [data-f="elim"]') !== '99') throw new Error('valeur perdue');
+        await c.close();
+      }
+    });
+    await etape('Classements : anomalies en tête, match ouvert en un appui, aperçu recalculé à la fermeture', async () => {
+      const { c, p } = await fenetre(TELEPHONE, 0, MATCH41 + `x.matchs[0].statut = 'valide'; x.matchs.push({ id: 42, saison_id: 1, statut: 'brouillon', type: 'katana', carte: 'Faille', fin: '2026-12-04T13:40:00Z' });`, false);
+      await p.goto(URL0 + '#admin-classements'); await p.waitForTimeout(500);
+      await p.fill('#cl-date', '2026-12-06'); await p.dispatchEvent('#cl-date', 'change'); await p.click('[data-act="cl-calculer"]'); await p.waitForSelector('.cl-ctl');
+      const t = await p.textContent('.cl-ctl');
+      if (!/^Publication bloquée : \d+ points? à corriger/.test(t) || !/M-41 est validé mais/.test(t) || !/À vérifier/.test(t)) throw new Error(t.slice(0, 400));
+      if (await p.isVisible('.cl-ctl details li') || !(await p.isDisabled('[data-act="cl-publier"]'))) throw new Error('contrôles réussis dépliés ou publication possible');
+      for (const width of [320, 380]) { await p.setViewportSize({ width, height: 800 }); if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('débordement à ' + width); }
+      await cap(p, '14-classements-anomalies');
+      await p.click('.cl-ouvrir button:has-text("Ouvrir M-41")'); await p.waitForSelector('#modal:not([hidden]) #ed-table');
+      await p.evaluate(() => { window.FAUSSE_BASE.matchs[0].statut = 'annule'; });
+      await p.keyboard.press('Escape'); await p.waitForFunction(() => { const z = document.querySelector('.cl-ctl'); return z && !/M-41/.test(z.textContent); });
+      await c.close();
+    });
+    await etape('Journal : recherche dans tout l’historique, périodes, dates au choix, suite de la liste', async () => {
+      const { c, p } = await fenetre(TELEPHONE, 0, `for (let i = 0; i < 250; i++) x.journal.push({ id: 1000 + i, date: new Date(Date.UTC(2026, 10, 1) + i * 3600000).toISOString(), type: 'Réglage', objet: null, decision: 'Ancienne action ' + i, motif: null, auteur: null });`, false);
+      await p.goto(URL0 + '#admin-journal'); await p.waitForSelector('.adm-jl');
+      const total = () => p.textContent('.adm-j-total'), nb = () => p.locator('.adm-jl').count();
+      if (await nb() !== 100 || !/^254 actions · 100 affichées/.test(await total())) throw new Error(await total());
+      await p.click('[data-act="jrn-plus"]'); if (await nb() !== 200) throw new Error('suite : ' + await nb());
+      await p.fill('#j-rech', 'action 249'); if (!/^1 action sur 254/.test(await total())) throw new Error('recherche : ' + await total());
+      await p.fill('#j-rech', ''); await p.selectOption('#j-per', '6'); if (!/^3 actions/.test(await total())) throw new Error('7 jours : ' + await total());
+      await p.selectOption('#j-per', 'dates'); await p.fill('#j-du', '2026-11-29'); await p.fill('#j-au', '2026-11-29'); await p.dispatchEvent('#j-au', 'change');
+      if (!/^1 action/.test(await total())) throw new Error('dates : ' + await total());
+      for (const width of [320, 380]) { await p.setViewportSize({ width, height: 800 }); if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('débordement à ' + width); }
+      await cap(p, '15-journal-periode');
+      await p.click('#j-raz'); if (!/^254/.test(await total()) || await p.isVisible('#j-dates')) throw new Error('réinitialisation');
       await c.close();
     });
     // ---------- Téléphone : tableau de bord, rubrique, onglet ----------

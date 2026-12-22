@@ -22,7 +22,7 @@ const lienPageDfmm = (txt, cls) => '<a href="' + PAGE_DFMM + '" target="_blank" 
 
 /* ---------------- Données ---------------- */
 let ADMIN = false, PRET = false, PUB = null, ED = null, MODE = '';
-const UI = { vue: 'accueil', admVue: 'bord', tab: 'parametres', tabRendu: '', grp: 'MOST', evF: 'tout', evOuvert: null, archive: '', clOuvert: {}, clTop10: {}, clSaison: '', clType: 'Provisoire', lotSaison: '', matchSaison: '', jRech: '', jMax: 100 };
+const UI = { vue: 'accueil', admVue: 'bord', tab: 'parametres', tabRendu: '', grp: 'MOST', evF: 'tout', evOuvert: null, archive: '', clOuvert: {}, clTop10: {}, clSaison: '', clType: 'Provisoire', lotSaison: '', matchSaison: '', jMax: 100 };
 
 /* ---------------- Interface générale ---------------- */
 let toastT = 0;
@@ -56,7 +56,9 @@ function modal(titre, html, boutons, opts) {
   });
   m.hidden = false; document.body.classList.add('modal-open'); $('#modal-b').scrollTop = 0;
 }
-function fermerModal() { if (MODE === 'performances-clan') $('#modal-b').replaceChildren(); $('#modal').hidden = true; document.body.classList.remove('modal-open'); MODE = ''; ED = null; }
+// Croix ou Échap pendant la comparaison avec la capture : retour à la saisie, sans perdre les corrections.
+function croixModal() { if (ED && ED.cmp) ACTIONS['ed-cmp-fin'](); else fermerModal(); }
+function fermerModal() { if (MODE === 'editeur') editeurFerme(); if (MODE === 'performances-clan') $('#modal-b').replaceChildren(); $('#modal').hidden = true; document.body.classList.remove('modal-open'); MODE = ''; ED = null; }
 /* Copie dans le presse-papiers : l'API moderne, sinon l'ancienne méthode (refusée dans l'application Android, 21/12/2026). */
 async function copierTexte(t) {
   try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(t); return; } } catch (e) { /* ancienne méthode */ }
@@ -497,7 +499,7 @@ function extraireJSON(t) { const a = String(t).indexOf('{'), b = String(t).lastI
 function csv(rows, cols) { const q = x => { x = x == null ? '' : typeof x === 'object' ? JSON.stringify(x) : String(x); return /[;"\n\r]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }; return '﻿' + [cols.join(';')].concat(rows.map(r => cols.map(c => q(r[c])).join(';'))).join('\r\n'); }
 /* ---------------- Actions ---------------- */
 const ACTIONS = {
-  'fermer-modal': () => fermerModal(),
+  'fermer-modal': () => croixModal(),
   
   
   
@@ -773,14 +775,13 @@ function lierEvenements() {
     if (t.id === 'don-anonyme') { const n = $('#don-nom'); if (n) n.disabled = t.checked; return; }
     if (MODE === 'editeur' && ED && t.closest('#modal-b')) { surSaisieEditeur(e); return; }
     if (t.id === 'cl-arch' && e.type === 'change') { UI.archive = t.value; rendreClassementsPublic(); return; }
-    if (t.id === 'j-rech') { UI.jRech = t.value; UI.jMax = 100; $('#adm-body').innerHTML = TAB.journal.body(); return; }
     if (e.type !== 'change') return;
     if (t.id === 'ma-s') { UI.matchSaison = t.value; rendreAdmin(); }
   };
   document.addEventListener('input', saisie);
   document.addEventListener('change', saisie);
   document.addEventListener('submit', e => { if (e.target.id === 'f-connexion') seConnecter(e); else if (e.target.id === 'f-inscription') soumettreInscription(e); else if (e.target.id === 'f-mdp') changerMdp(e); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) fermerModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) croixModal(); });
 }
 /* ---------------- Supabase (lot socle) ---------------- */
 const CFG = window.DFMM_CONFIG || null;
@@ -1322,7 +1323,7 @@ ACTIONS['fiche-lien-mdp'] = async b => {
 };
 
 /* ---------------- Lot 2A : inscription, membres, sauvegarde ---------------- */
-const ADM = { nbInsc: 0, derniereSauvegarde: null, sauvegardeEnRetard: false };
+const ADM = { matchs: [], dossiers: [], nbInsc: 0, derniereSauvegarde: null, sauvegardeEnRetard: false };
 let INS = { cands: [], anciens: [] }, MB = [];
 const STATUTS_MB = { en_attente: 'En attente', precisions: 'Précisions demandées', actif: 'Actif', refuse: 'Refusée', retire: 'Retiré', exclu: 'Exclu' };
 const matTxt = n => n ? 'DFMM-' + n : '—';
@@ -1333,9 +1334,9 @@ async function chargerCompteursAdmin() {
     SB.from('journal').select('date').eq('type', 'Sauvegarde').order('date', { ascending: false }).limit(1),
     SB.from('demandes').select('id', { count: 'exact', head: true }).eq('statut', 'en_attente'),
     SB.from('volsever_appels').select('id', { count: 'exact', head: true }).neq('resultat', 'quota').gte('cree_le', new Date(Date.now() - 86400000).toISOString()),
-    SB.from('matchs').select('id', { count: 'exact', head: true }).in('statut', ['brouillon', 'attente']),
+    SB.from('matchs').select('id', { count: 'exact' }).in('statut', ['brouillon', 'attente']).order('id'),
     SB.from('sanctions').select('id', { count: 'exact', head: true }).not('conteste_le', 'is', null).is('decision_recours', null).eq('statut', 'active'),
-    SB.from('dossiers').select('id', { count: 'exact', head: true }).eq('statut', 'ouvert'),
+    SB.from('dossiers').select('id, match_id, matchs(fin)', { count: 'exact' }).eq('statut', 'ouvert'),
     SB.from('messages').select('id', { count: 'exact', head: true }).eq('de_katana', false).is('lu_le', null),
     SB.from('creneaux').select('id', { count: 'exact', head: true }).is('vu_le', null),
     SB.from('contributions').select('id', { count: 'exact', head: true }).eq('statut', 'declaree'),
@@ -1349,6 +1350,9 @@ async function chargerCompteursAdmin() {
   ADM.nbMessages = (ms && ms.count) || 0;
   ADM.nbDossiers = (li && li.count) || 0;
   ADM.nbMatchs = mt.count || 0;
+  // Accès direct depuis le tableau de bord (priorité 5) : le seul match ou le seul dossier s'ouvre en un appui.
+  ADM.matchs = (mt.data || []).map(x => x.id);
+  ADM.dossiers = (li && li.data) || [];
   ADM.nbContest = (ct && ct.count) || 0;
   ADM.nbInsc = a.count || 0;
   ADM.nbDem = c.count || 0;
@@ -3652,7 +3656,7 @@ ACTIONS['ed-motif-auto'] = () => {
   if (!m) { toast('Tous les critères sont remplis : aucun motif à proposer.'); return; }
   z.value = m; z.focus(); toast('Motif proposé : relisez-le, puis choisissez Refuser, Mettre en attente ou Annuler.');
 };
-function redessinerLignes() { const t = $('#ed-table'); if (t) t.innerHTML = tableLignes(ED.lock); majControles(); }
+function redessinerLignes() { const t = $('#ed-table'); if (t) t.innerHTML = tableLignes(ED.lock); majComparaison(); majControles(); }
 function surSaisieEditeur(e) {
   const el = e.target, tr = el.closest('tr[data-i]');
   if (ED.lock) return;
@@ -3673,6 +3677,7 @@ function surSaisieEditeur(e) {
       if (e.type === 'change' && l[f] === nv) return;
       l[f] = nv;
     }
+    if (f !== 'lien' && l.vu) { l.vu = false; majComparaison(); }   // valeur changée : à comparer de nouveau
     tr.dataset.fac = l.faction || ''; tr.dataset.v = ligneAVerifier(l) ? '1' : '';
     ED.modifie = true; majControles(); return;
   }
@@ -3775,6 +3780,65 @@ ACTIONS['ed-aller'] = b => {
   const champ = s.querySelector('input:not([disabled]):not([type=file]),select:not([disabled]),textarea:not([readonly])');
   if (champ && b.closest('.ed-suiv')) setTimeout(() => champ.focus({ preventScroll: true }), 350);
 };
+// Comparaison d'un joueur avec la capture (priorité 8 de l'administration) : la capture agrandie reste affichée au même
+// endroit pendant que les lignes défilent une par une. « Conforme » est un simple repère, gardé tant que le match est ouvert.
+const capsAComparer = () => ED.caps.filter(capValable);
+const dansFiltre = l => { const f = UI.edFiltre || 'tous'; return f === 'tous' || (f === 'verif' ? ligneAVerifier(l) : l.faction === f); };
+function majComparaison() {
+  const b = $('#ed-cmp-btn'), z = $('#ed-cmp'); if (!b || !ED) return;
+  const n = ED.lignes.length, vus = ED.lignes.filter(l => l.vu).length;
+  if (ED.cmp && (!n || !capsAComparer().length)) ED.cmp = null;
+  const on = !!ED.cmp;
+  b.hidden = on || !n || !capsAComparer().length;
+  b.textContent = 'Comparer avec la capture' + (vus ? ' · ' + vus + ' sur ' + n : '');
+  z.hidden = !on; $('#ed-cmp-ok').hidden = !on; $('#ed-e4').classList.toggle('cmp', on);
+  if (on) ED.cmp.i = Math.min(ED.cmp.i, n - 1);
+  document.querySelectorAll('#ed-table tr[data-i]').forEach(tr => { const i = +tr.dataset.i; tr.classList.toggle('cmp-on', on && i === ED.cmp.i); tr.dataset.vu = ED.lignes[i] && ED.lignes[i].vu ? '1' : ''; });
+  if (on) $('#ed-cmp-t').innerHTML = '<b>Ligne ' + (ED.cmp.i + 1) + ' sur ' + n + '</b>' + (ED.lignes[ED.cmp.i].vu ? ' · conforme' : '') + '<br><span class="small mute">' + vus + ' conforme' + (vus > 1 ? 's' : '') + ' sur ' + n + '</span>';
+}
+async function montrerCaptureCmp(k) {
+  const c = capsAComparer()[k], img = $('#ed-cmp-img'); if (!c || !img) return;
+  ED.cmp.k = k;
+  document.querySelectorAll('#ed-cmp [data-act="ed-cmp-cap"]').forEach(x => { const on = +x.dataset.k === k; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+  const { data } = await SB.storage.from('captures').createSignedUrl(c.chemin, 600);
+  if (!img.isConnected || !ED || !ED.cmp || ED.cmp.k !== k) return;
+  if (data && data.signedUrl) img.src = data.signedUrl; else toast('Capture illisible pour le moment.', true);
+}
+function zoomCmp(z) {
+  const vue = $('#ed-cmp-vue'), img = $('#ed-cmp-img'), avant = ED.cmp.z; z = Math.max(1, Math.min(5, z));
+  const x = (vue.scrollLeft + vue.clientWidth / 2) / avant, y = (vue.scrollTop + vue.clientHeight / 2) / avant;
+  ED.cmp.z = z; img.style.width = (z * 100) + '%'; $('#ed-cmp-z').textContent = Math.round(z * 100) + ' %';
+  if (avant !== z) { vue.scrollLeft = x * z - vue.clientWidth / 2; vue.scrollTop = y * z - vue.clientHeight / 2; }
+}
+function allerCmp(sens) {
+  for (let i = ED.cmp.i + sens; i >= 0 && i < ED.lignes.length; i += sens) if (dansFiltre(ED.lignes[i])) { ED.cmp.i = i; majComparaison(); return true; }
+  return false;
+}
+ACTIONS['ed-cmp-ouvrir'] = () => {
+  const caps = capsAComparer(), L1 = ED.lignes; if (!caps.length || !L1.length) return;
+  const debut = [l => dansFiltre(l) && !l.vu, dansFiltre, () => true].map(f => L1.findIndex(f)).find(i => i >= 0);
+  const z = matchMedia('(max-width:699px)').matches ? 2 : 1;
+  ED.cmp = { i: debut, k: 0, z };
+  const petit = (act, t, nom) => '<button type="button" class="btn sm ghost" data-act="' + act + '" aria-label="' + nom + '">' + t + '</button>';
+  $('#ed-cmp').innerHTML = '<div class="ed-cmp-o">' + (caps.length > 1 ? caps.map((c, k) => '<button type="button" class="chip-f" data-act="ed-cmp-cap" data-k="' + k + '">Capture ' + (k + 1) + (PARTIES[c.partie] ? ' · ' + esc(PARTIES[c.partie]) : '') + '</button>').join('') : '')
+    + '<span class="ed-cmp-zoom">' + petit('ed-cmp-moins', '−', 'Réduire la capture') + '<span id="ed-cmp-z" class="small"></span>' + petit('ed-cmp-plus', '+', 'Agrandir la capture') + '</span>' + petit('ed-cmp-fin', 'Terminer', 'Terminer la comparaison') + '</div>'
+    + '<div id="ed-cmp-vue" tabindex="0" role="group" aria-label="Capture du match, à faire glisser"><img id="ed-cmp-img" alt="Capture du match"></div>'
+    + '<div class="ed-cmp-n">' + petit('ed-cmp-prec', '‹', 'Ligne précédente') + '<p id="ed-cmp-t" role="status"></p>' + petit('ed-cmp-suiv', '›', 'Ligne suivante') + '</div>';
+  majComparaison(); zoomCmp(z); montrerCaptureCmp(0);
+  $('#ed-cmp').scrollIntoView({ block: 'start' });
+};
+ACTIONS['ed-cmp-fin'] = () => { ED.cmp = null; majComparaison(); $('#ed-cmp').innerHTML = ''; $('#ed-e4').scrollIntoView({ block: 'start' }); };
+ACTIONS['ed-cmp-cap'] = b => montrerCaptureCmp(+b.dataset.k);
+ACTIONS['ed-cmp-moins'] = () => zoomCmp(ED.cmp.z - 0.5);
+ACTIONS['ed-cmp-plus'] = () => zoomCmp(ED.cmp.z + 0.5);
+ACTIONS['ed-cmp-prec'] = () => { allerCmp(-1); };
+ACTIONS['ed-cmp-suiv'] = () => { allerCmp(1); };
+ACTIONS['ed-cmp-ok'] = () => {
+  ED.lignes[ED.cmp.i].vu = true;
+  const n = ED.lignes.length, reste = l => dansFiltre(l) && !l.vu;
+  for (let k = 1; k < n; k++) { const i = (ED.cmp.i + k) % n; if (reste(ED.lignes[i])) { ED.cmp.i = i; majComparaison(); return; } }
+  ACTIONS['ed-cmp-fin'](); toast('Comparaison terminée : ' + ED.lignes.filter(l => l.vu).length + ' ligne(s) conforme(s) sur ' + n + '.');
+};
 ACTIONS['ed-filtre'] = b => {
   UI.edFiltre = b.dataset.f; const t = $('#ed-table'); if (!t) return;
   t.className = 'lignes-t f-' + UI.edFiltre;
@@ -3804,8 +3868,9 @@ function editeurHtmlSB() {
     + htmlLecturesLibre() + suivantEtape(4) + '</section>';
   h += '<section class="ed-etape" id="ed-e4"><h3 class="ed-h">' + (ED.lock ? 'Participants' : '4. Joueurs HAAVK et GTI : vérifier chaque ligne avec la capture') + '</h3>'
     + '<div class="ed-filtre" id="ed-filtre" role="group" aria-label="Afficher les lignes">' + [['tous', 'Toutes'], ['HAAVK', 'HAAVK'], ['GTI', 'GTI'], ['verif', 'À vérifier']].map(f => '<button type="button" class="chip-f' + ((UI.edFiltre || 'tous') === f[0] ? ' on' : '') + '" data-act="ed-filtre" data-f="' + f[0] + '" aria-pressed="' + ((UI.edFiltre || 'tous') === f[0]) + '">' + f[1] + ' <b data-n="' + f[0] + '">0</b></button>').join('') + '</div>'
-    + '<div class="scroll"><table class="lignes-t f-' + (UI.edFiltre || 'tous') + '" id="ed-table">' + tableLignes(ED.lock) + '</table></div>';
-  if (!ED.lock) h += '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="ed-ajout-ligne">Ajouter une ligne</button><button class="btn sm ghost" type="button" data-act="ed-vider">Effacer toutes les lignes</button></div>';
+    + '<button type="button" class="btn sm ghost" id="ed-cmp-btn" data-act="ed-cmp-ouvrir" aria-controls="ed-cmp" hidden>Comparer avec la capture</button><div id="ed-cmp" hidden></div>'
+    + '<div class="scroll"><table class="lignes-t f-' + (UI.edFiltre || 'tous') + '" id="ed-table">' + tableLignes(ED.lock) + '</table></div><button type="button" class="btn" id="ed-cmp-ok" data-act="ed-cmp-ok" hidden>Conforme, ligne suivante</button>';
+  if (!ED.lock) h += '<div class="row-btns ed-lignes-btns"><button class="btn sm ghost" type="button" data-act="ed-ajout-ligne">Ajouter une ligne</button><button class="btn sm ghost" type="button" data-act="ed-vider">Effacer toutes les lignes</button></div>';
   h += suivantEtape(5) + '</section>';
   if (ED.reg.length) h += '<h3 style="margin-top:16px">Registre</h3><ul class="taches">' + ED.reg.map(r => '<li><span>' + esc(TYPES_REG[r.type] || r.type) + (r.detail ? ' : ' + esc(r.detail) : '') + '</span><span class="dim small nowrap">' + dateLoc(r.date) + '</span></li>').join('') + '</ul>';
   // Critères et motif tout en bas de la fenêtre (demande de Katana du 22/11/2026 : le cadre collé cachait le tableau).
@@ -3816,6 +3881,7 @@ function editeurHtmlSB() {
 }
 async function afficherCaptures() {
   const z = $('#ed-thumbs'); if (!z || !ED) return;
+  majComparaison();
   if (!ED.caps.length) { z.innerHTML = '<p class="mute small">Aucune capture pour l’instant.</p>'; return; }
   const ST_C = { recue: 'reçue', retenue: 'retenue', refusee: 'refusée', ecartee: 'écartée', annulee: 'annulée' };
   const lim = Number(PARAM.delai_capture_min);
@@ -3915,7 +3981,7 @@ async function deciderMatchSB(decision) {
   const { error } = await SB.rpc('decider_match', { p_match: ED.dbid, p_decision: decision, p_motif: motif || null });
   if (error) { if (err) err.textContent = erreurRpc(error); return false; }
   toast({ valider: 'Match validé.', attente: 'Match mis en attente.', refuser: 'Match refusé (gardé avec le motif).', annuler: 'Match annulé.', brouillon: 'Match repassé en brouillon.' }[decision]);
-  chargerCompteursAdmin();
+  chargerCompteursAdmin().then(redessinerOnglets);
   const id = ED.dbid; ED.modifie = false; await ouvrirMatch(id);
   return false;
 }
@@ -4011,12 +4077,13 @@ function majCoupureTxt() {
 function controleClassement(P, agg, cl) {
   const items = [], inclus = CX.matchsList.filter(m => L.matchDansClassement(m, P.s, { coupure: P.coupure, limiteDecisions: P.lim }));
   const pb = inclus.filter(m => L.controlesMatch(m, CX, P.s, P.R).bloquants.length);
-  items.push([!pb.length, pb.length ? 'Matchs validés qui ne passent plus les contrôles : ' + pb.map(m => m.id).join(', ') + '. Repassez-les en brouillon pour corriger.' : 'Les ' + inclus.length + ' match(s) inclus passent les contrôles du cahier.']);
+  pb.forEach(m => items.push([false, m.id + ' est validé mais ne passe plus les contrôles : ' + L.controlesMatch(m, CX, P.s, P.R).bloquants.join(' ') + ' Repassez-le en brouillon pour corriger.', [m]]));
+  if (!pb.length) items.push([true, 'Les ' + inclus.length + ' match(s) inclus passent les contrôles du cahier.']);
   items.push([agg.nbMatchs > 0, agg.nbMatchs ? agg.nbMatchs + ' match(s) compté(s).' : 'Aucun match validé à compter : rien à publier.']);
   const attente = CX.matchsList.filter(m => (m.statut === 'Brouillon' || m.statut === 'En attente') && L.validDT(m.fin) && m.fin < (P.coupure || '9'));
-  if (attente.length) items.push([null, attente.length + ' match(s) en brouillon ou en attente, terminés avant la coupure, ne comptent pas : ' + attente.map(m => m.id).join(', ') + '.']);
+  if (attente.length) items.push([null, attente.length + ' match(s) en brouillon ou en attente, terminés avant la coupure, ne comptent pas : ' + attente.map(m => m.id).join(', ') + '.', attente]);
   const aid = inclus.reduce((n, m) => n + m.lignes.filter(l => l.res === 'à identifier').length, 0);
-  if (aid) items.push([null, aid + ' ligne(s) « à identifier » dans les matchs comptés : elles ne comptent pas tant qu’elles ne sont pas identifiées.']);
+  if (aid) items.push([null, aid + ' ligne(s) « à identifier » dans les matchs comptés : elles ne comptent pas tant qu’elles ne sont pas identifiées.', inclus.filter(m => m.lignes.some(l => l.res === 'à identifier'))]);
   const actifs = {}; CX.comptesList.filter(c => c.statut === 'actif').forEach(c => { actifs[c.matricule] = (actifs[c.matricule] || 0) + 1; });
   const multi = Object.keys(actifs).filter(k => actifs[k] > 1);
   items.push([!multi.length, multi.length ? 'Plusieurs comptes actifs : ' + multi.join(', ') + '.' : 'Un seul compte actif par matricule.']);
@@ -4060,6 +4127,10 @@ function etatPseudosCl(P, cl) {
   return [true, 'Pseudos des ' + mats.length + ' joueur(s) en tête vérifiés chez volsever' + (ch.length ? ' ; changés : ' + ch.map(m => m + ' ' + r[m].avant + ' → ' + r[m].apres).join(', ') + '.' : ', aucun changement.')];
 }
 const RAISON_VS = { introuvable: 'UID introuvable', quota: 'limite d’appels atteinte', delai: 'pas de réponse à temps', erreur: 'volsever indisponible' };
+// Un match ouvert depuis le contrôle a pu changer : l'aperçu est recalculé dès que l'éditeur se ferme, jamais publié tel quel.
+function editeurFerme() {
+  if (CLC && UI.vue === 'admin' && UI.admVue === 'tab' && UI.tab === 'classements') { CLC = null; calculerClassement(); }
+}
 async function verifierPseudosCl(b) {
   if (!CLC) { toast('Calculez d’abord le classement.', true); return; }
   const { P, cl } = CLC, cle = cleVP(P);
@@ -4082,6 +4153,19 @@ async function verifierPseudosCl(b) {
   toast(n ? n + ' pseudo(s) mis à jour : l’aperçu est recalculé.' : 'Vérification terminée.');
   await calculerClassement();
 }
+// Anomalies en évidence (priorité 6 de l'administration) : bilan en tête, ce qui bloque, ce qui reste à vérifier avec un
+// bouton vers chaque match concerné, puis les contrôles réussis repliés. Les contrôles eux-mêmes ne changent pas.
+function htmlControleCl(ctl) {
+  const nb = (n, un, des) => n + ' ' + (n > 1 ? des : un);
+  const blocs = ctl.filter(x => x[0] === false), averif = ctl.filter(x => x[0] === null), bons = ctl.filter(x => x[0] === true);
+  const liste = (l, c) => '<ul>' + l.map(([, t, matchs]) => '<li class="' + c + '">' + esc(t)
+    + (matchs ? '<div class="cl-ouvrir">' + matchs.map(m => '<button class="btn sm ghost" type="button" data-act="m-ouvrir" data-id="' + m.dbid + '">Ouvrir ' + esc(m.id) + '</button>').join('') + '</div>' : '') + '</li>').join('') + '</ul>';
+  return '<div class="chk cl-ctl"><p class="cl-bilan ' + (blocs.length ? 'b' : averif.length ? 'w' : 'o') + '" role="status"><b>'
+    + (blocs.length ? 'Publication bloquée : ' + nb(blocs.length, 'point à corriger', 'points à corriger') : averif.length ? 'Publication possible, mais ' + nb(averif.length, 'point à vérifier', 'points à vérifier') : 'Aucune anomalie') + '</b>'
+    + (blocs.length && averif.length ? '<span>et ' + nb(averif.length, 'point à vérifier', 'points à vérifier') + '</span>' : '') + '</p>'
+    + (blocs.length ? '<h4>À corriger</h4>' + liste(blocs, 'b') : '') + (averif.length ? '<h4>À vérifier</h4>' + liste(averif, 'w') : '')
+    + (bons.length ? '<details><summary>' + nb(bons.length, 'contrôle réussi', 'contrôles réussis') + '</summary>' + liste(bons, 'o') + '</details>' : '') + '</div>';
+}
 async function calculerClassement() {
   const z = $('#cl-res'), R = reglesSite();
   if (!R) { z.innerHTML = note('Réglages de la ligue non chargés.', 'r'); return; }
@@ -4096,7 +4180,7 @@ async function calculerClassement() {
   const numero = PUBS.filter(p => String(p.saison_id) === String(P.s.id) && p.type === 'Provisoire').length + 1;
   let h = '<div class="kpis">' + [[agg.nbMatchs, 'matchs comptés'], [cl.pop.length + (cl.hc && cl.hc.length ? ' + ' + cl.hc.length + ' HC' : ''), 'joueurs classés' + (cl.hc && cl.hc.length ? ' + hors concours' : '')], [cl.seuil, 'seuil BEST (matchs)'], [fN(cl.q1, 2), 'Q1 du score moyen']].map(([a, b]) => '<div class="kpi"><b>' + a + '</b><span>' + b + '</span></div>').join('') + '</div>';
   h += '<p class="mute">Aperçu du classement ' + (P.type === 'Final' ? 'final' : 'provisoire n° ' + numero) + ' de ' + esc(P.s.nom) + '.</p>';
-  h += '<div class="panel"><h3>Contrôle avant publication</h3><ul class="chk">' + ctl.map(([ok, t]) => '<li class="' + (ok === true ? 'o' : ok === null ? 'w' : 'b') + '">' + esc(t) + '</li>').join('') + '</ul>'
+  h += '<div class="panel"><h3>Contrôle avant publication</h3>' + htmlControleCl(ctl)
     + '<h3 style="margin-top:12px">Vérifications manuelles</h3><label class="coche"><input type="checkbox" id="cl-v1"><span>Les captures des matchs comptés ont été vérifiées.</span></label><label class="coche"><input type="checkbox" id="cl-v2"><span>Les réclamations en cours ont été traitées ou n’affectent pas ce classement.</span></label><label class="coche"><input type="checkbox" id="cl-v3"><span>La publication ne contient aucune donnée personnelle (seulement noms de gamer, pseudos, matricules et statistiques).</span></label>'
     + '<div class="row-btns">' + (matsEnTete(cl).length ? '<button class="btn ghost" type="button" data-act="cl-pseudos">Vérifier les pseudos (volsever)</button>' : '') + '<button class="btn" type="button" data-act="cl-publier"' + (ctl.some(([ok]) => ok === false) ? ' disabled' : '') + '>Publier ce classement</button><button class="btn ghost" type="button" data-act="cl-facebook">Texte pour Facebook</button></div></div>';
   const apercu = { type: P.type, seuil: cl.seuil, q1: cl.q1 };
@@ -4132,7 +4216,8 @@ async function publierClassementSB(b) {
   if (!coche('cl-v1') || !coche('cl-v2') || !coche('cl-v3')) { toast('Cochez les trois vérifications manuelles avant de publier.', true); return; }
   const v = await empreinteSite();
   if (VERSION_SITE && v && v !== VERSION_SITE) { toast('Une nouvelle version du site est en ligne depuis l’ouverture de cette page : rechargez la page, puis refaites l’aperçu avant de publier.', true); return; }
-  if (!confirm('Publier ce classement ? Une fois publié, il ne peut plus être modifié ni supprimé.')) return;
+  const averif = ctl.filter(([ok]) => ok === null).length;
+  if (!confirm((averif ? averif + ' point(s) « À vérifier » restent signalés.\n\n' : '') + 'Publier ce classement ? Une fois publié, il ne peut plus être modifié ni supprimé.')) return;
   b.disabled = true;
   const { error } = await SB.from('publications').insert({ saison_id: P.s.id, type: P.type === 'Final' ? 'final' : 'provisoire', coupure: locISO(P.coupure), contenu: contenuClassement(P, agg, cl) });
   b.disabled = false;
@@ -5829,7 +5914,7 @@ ACTIONS['cal-salle'] = async b => {
   const id = b.dataset.id;
   const { error } = await SB.rpc('noter_salle', { p: { jour_id: Number(id), code: v('cal-code-' + id), mot_de_passe: v('cal-mdp-' + id) } });
   if (error) { toast(erreurRpc(error), true); return; }
-  toast('Code de la salle enregistré : les membres actifs non suspendus le voient dans « Prochains événements ».'); afficherCalendrierAdmin();
+  toast('Code de la salle enregistré : les membres actifs non suspendus le voient dans « Prochains événements ».'); ADM_SEM_T = 0; afficherCalendrierAdmin();
 };
 ACTIONS['cal-decider'] = async b => {
   const d = b.dataset.d;
@@ -5838,7 +5923,7 @@ ACTIONS['cal-decider'] = async b => {
   if (q[d]) { motif = prompt(q[d]); if (motif === null) return; }
   const { error } = await SB.rpc('decider_jour', { p_jour: Number(b.dataset.id), p_decision: d, p_motif: motif || null });
   if (error) { toast(erreurRpc(error), true); return; }
-  toast({ reporter: 'Match reporté : la date suivante garde sa carte.', annuler: 'Date annulée : la rotation continue au match suivant.', retablir: 'Date rétablie.' }[d]); afficherCalendrierAdmin();
+  toast({ reporter: 'Match reporté : la date suivante garde sa carte.', annuler: 'Date annulée : la rotation continue au match suivant.', retablir: 'Date rétablie.' }[d]); ADM_SEM_T = 0; afficherCalendrierAdmin();
 };
 ACTIONS['cal-saisir'] = b => { const j = CAL.find(x => String(x.id) === b.dataset.id); if (j) ouvrirMatch('', j); };
 function lireEvenementForm(pre) {
@@ -6478,6 +6563,25 @@ function ligneAdm(href, ico, titre, sous, n, toujours, act) {
   return '<a class="adm-af" href="' + href + '"' + (act ? ' data-act="' + act + '"' : '') + '><span class="adm-ic">' + icoAdm(ico) + '</span><span class="adm-af-t"><b>' + esc(titre) + '</b><span>' + esc(sous) + '</span></span>'
     + (toujours || !z ? '<span class="adm-n' + (z ? ' zero' : '') + '">' + Number(n || 0) + '</span>' : '') + ICO_CHEV + '</a>';
 }
+// Du plus urgent au moins urgent (priorité 5 de l'administration) : salle du match du jour sans code, puis dossiers dont
+// l'échéance approche. Un seul match ou un seul dossier en attente : la ligne l'ouvre directement.
+function urgencesAdmin(af) {
+  const ligne = k => af.find(x => x[0] === k), R = reglesSite();
+  const lim = ADM.dossiers.map(d => echeanceDossier(d, R)).filter(x => x != null).sort((a, b) => a - b)[0];
+  const li = ligne('litiges'), mt = ligne('matchs');
+  if (ADM.dossiers.length === 1) { li[3] = 'M-' + ADM.dossiers[0].match_id; li[5] = 'adm-dossier'; }
+  if (lim != null) {
+    const min = Math.ceil((lim - Date.now()) / 60000);
+    li[3] = (li[5] ? li[3] + ' · ' : 'Le plus urgent : ') + (min <= 0 ? 'délai dépassé' : 'reste ' + (min >= 60 ? Math.floor(min / 60) + ' h' : min + ' min'));
+    af.splice(af.indexOf(li), 1); af.unshift(li);
+  }
+  if (ADM.matchs.length === 1) { mt[3] = 'Ouvrir M-' + ADM.matchs[0]; mt[5] = 'adm-match'; }
+  const salles = (ADM_SEM && ADM_SEM.d && ADM_SEM.d.jours || []).filter(sansCodeDuJour);
+  if (salles.length) af.unshift(['calendrier', 'cle', 'Code de la salle à saisir', 'Match d’aujourd’hui à ' + heureLoc(isoLoc(salles[0].debut)), salles.length]);
+}
+const sansCodeDuJour = j => j.statut === 'prevu' && !j.code && isoLoc(j.debut).slice(0, 10) === now().slice(0, 10);
+ACTIONS['adm-match'] = () => ouvrirMatch(ADM.matchs[0]);
+ACTIONS['adm-dossier'] = () => ouvrirDossier(ADM.dossiers[0].id);
 function tableauDeBord() {
   const af = [
     ['inscriptions', 'joueur', 'Inscriptions à vérifier', 'Code Messenger, capture, origine', ADM.nbInsc],
@@ -6492,16 +6596,18 @@ function tableauDeBord() {
   if (ADM.clans?.directions) af.push(['#compte-clans', 'bouclier', 'Demandes de direction des clans', 'Succession ou bannissement · ' + ADM.clans.clans, ADM.clans.directions]);
   if (ADM.nbDem) af.push(['demandes', 'dossier', 'Demandes des membres', '2e compte, compte actif, pseudo, retrait, effacement', ADM.nbDem]);
   if (ADM.nbContest) af.push(['sanctions', 'bouclier', 'Sanctions contestées', 'Décision sur la contestation', ADM.nbContest]);
+  if (ADM.sauvegardeEnRetard) af.push(['sauvegarde', 'disquette', 'Sauvegarde de la semaine à faire', ADM.derniereSauvegarde ? 'Dernière le ' + jourTxt(ADM.derniereSauvegarde) : 'Aucune sauvegarde enregistrée', 1]);
+  urgencesAdmin(af);
   af.sort((a, b) => (b[4] ? 1 : 0) - (a[4] ? 1 : 0));   // ce qui attend une action d’abord, l’ordre d’urgence ensuite
   const rien = af.every(x => !x[4]);
   let h = '<div class="adm-bord"><div class="adm-bord-g">' + htmlAlertesAdmin();
-  const liste = lignes => '<div class="adm-liste">' + lignes.map(x => ligneAdm(x[5] ? '#admin' : x[0][0] === '#' ? x[0] : '#admin-' + x[0], x[1], x[2], x[3], x[4], true, x[5])).join('') + '</div>';
+  const liste = lignes => '<div class="adm-liste">' + lignes.map(x => ligneAdm(!x[0] ? '#admin' : x[0][0] === '#' ? x[0] : '#admin-' + x[0], x[1], x[2], x[3], x[4], true, x[5])).join('') + '</div>';
   h += '<section class="adm-actions"><h2 class="adm-titre-sec">À FAIRE MAINTENANT</h2>'
     + (rien ? '<p class="adm-rien">Rien n’attend ton action pour le moment.</p>' : liste(af.filter(x => x[4]))) + '</section>';
+  h += '<section class="cm-carte" id="adm-semaine-c"><header><h2>Cette semaine</h2><a class="cm-lien" href="#admin-calendrier">Calendrier</a></header><div id="adm-semaine">' + htmlSemaineAdmin() + '</div></section>';
   const aJour = af.filter(x => !x[4]);
   if (aJour.length) h += '<section class="adm-a-jour"><h2 class="adm-titre-sec">À JOUR</h2>' + liste(aJour) + '</section>';
   h += '<h2 class="adm-titre-sec adm-tel">RUBRIQUES</h2><div class="adm-rubs">' + ADM_GRP.map(g => { const n = totalGrp(g); return '<a class="adm-rub" href="#admin-r-' + g.k + '">' + icoAdm(g.ico, 26) + '<b>' + esc(g.t) + '</b><small>' + g.tabs.length + ' onglets</small>' + (n ? '<span class="cpt">' + n + '</span>' : '') + '</a>'; }).join('') + '</div>';
-  h += '<section class="cm-carte adm-pc" id="adm-semaine-c"><header><h2>Cette semaine</h2><a class="cm-lien" href="#admin-calendrier">Calendrier</a></header><div id="adm-semaine">' + htmlSemaineAdmin() + '</div></section>';
   h += '</div><div class="adm-bord-d">';
   const sv = ADM.derniereSauvegarde, nInd = PARAMS.length ? cartesIndispo().length : 0;
   const rap = [
@@ -6539,7 +6645,7 @@ function htmlAlertesAdmin() {
     + '<div class="adm-alertes-fin"><span>Marquer toutes les alertes comme vues</span>'
     + '<button class="btn sm" type="button" data-act="alertes-vues">J’ai vu</button></div></section>';
 }
-// « Cette semaine » (ordinateur) : matchs de Katana et matchs libres des 7 prochains jours, lus par la même fonction que la page Événements.
+// « Cette semaine » (téléphone et ordinateur) : matchs de Katana et matchs libres des 7 prochains jours, lus par la même fonction que la page Événements.
 let ADM_SEM = null, ADM_SEM_T = 0;
 function htmlSemaineAdmin() {
   if (!ADM_SEM) return '<p class="cm-corps mute small attente" role="status"><span>Chargement…</span></p>';
@@ -6547,17 +6653,17 @@ function htmlSemaineAdmin() {
   const d = ADM_SEM.d, maint = new Date(d.maintenant || Date.now()).getTime(), fin = maint + 7 * 86400000;
   const dans = iso => { const t = new Date(iso).getTime(); return t >= maint - 3 * 3600000 && t <= fin; };
   const it = [];
-  (d.jours || []).filter(j => dans(j.debut)).forEach(j => it.push({ t: j.debut, h: '<b>Match de l’administration · ' + esc(heureLoc(isoLoc(j.debut)).replace(/ h 00$/, ' h')) + '</b><span class="small mute">' + (j.statut === 'annule' ? 'Annulé' : 'Carte ' + esc(j.carte || 'à confirmer') + (j.statut === 'reporte' ? ' · reporté' : !j.code ? ' · code de la salle à saisir' : '')) + '</span>' }));
-  (d.libres || []).filter(c => dans(c.debut)).forEach(c => it.push({ t: c.debut, h: '<b>Match libre · ' + esc(heureLoc(isoLoc(c.debut))) + '</b><span class="small mute">Organisé par ' + esc(c.organisateur ? matTxt(c.organisateur.matricule) + ' ' + c.organisateur.nom_gamer : '—') + ' · carte prévue ' + esc(c.carte_prevue || '—') + '</span>' }));
+  (d.jours || []).filter(j => dans(j.debut)).forEach(j => it.push({ t: j.debut, lien: 'calendrier', h: '<b>Match de l’administration · ' + esc(heureLoc(isoLoc(j.debut)).replace(/ h 00$/, ' h')) + '</b><span class="small mute">' + (j.statut === 'annule' ? 'Annulé' : 'Carte ' + esc(j.carte || 'à confirmer') + (j.statut === 'reporte' ? ' · reporté' : '')) + '</span>' + (j.statut === 'prevu' && !j.code ? '<strong' + (sansCodeDuJour(j) ? ' class="urgent"' : '') + '>Code de la salle à saisir</strong>' : '') }));
+  (d.libres || []).filter(c => dans(c.debut)).forEach(c => it.push({ t: c.debut, lien: 'creneaux', h: '<b>Match libre · ' + esc(heureLoc(isoLoc(c.debut))) + '</b><span class="small mute">Organisé par ' + esc(c.organisateur ? matTxt(c.organisateur.matricule) + ' ' + c.organisateur.nom_gamer : '—') + ' · carte prévue ' + esc(c.carte_prevue || '—') + '</span>' }));
   if (!it.length) return '<p class="cm-corps mute small">Aucun match dans les 7 prochains jours.</p>';
-  return it.sort((a, b) => String(a.t).localeCompare(String(b.t))).map(x => '<div class="adm-sem">' + blocDate(x.t) + '<span class="adm-af-t">' + x.h + '</span></div>').join('');
+  return it.sort((a, b) => String(a.t).localeCompare(String(b.t))).map(x => '<a class="adm-sem" href="#admin-' + x.lien + '">' + blocDate(x.t) + '<span class="adm-af-t">' + x.h + '</span>' + ICO_CHEV + '</a>').join('');
 }
 async function chargerSemaineAdmin() {
   if (!SB || Date.now() - ADM_SEM_T < 60000) return;
   ADM_SEM_T = Date.now();
   const { data, error } = await SB.rpc('prochains_evenements');
   ADM_SEM = error ? { err: 'Calendrier illisible pour le moment.' } : { d: data || {} };
-  const z = $('#adm-semaine'); if (z) z.innerHTML = htmlSemaineAdmin();
+  if (UI.vue === 'admin' && UI.admVue === 'bord') rendrePageAdmin();   // « À faire maintenant » dépend aussi du calendrier
 }
 
 function pageRubrique(k) {
@@ -6742,8 +6848,16 @@ ACTIONS['tel-pu-modifier'] = b => modifierPuce(b.dataset.id);
 // Onglet « Journal » (rubrique Système) : lecture seule de la table journal, la plus récente d’abord.
 let JRN = null;
 TAB.journal = {
-  shell: () => '<p class="mute small">Les actions les plus récentes apparaissent en premier. Rien ne s’efface.</p><div class="grid-f"><div><label class="lab" for="j-type">Type d’action</label><select id="j-type"><option value="">Toutes les actions</option></select></div><div><label class="lab" for="j-rech">Rechercher</label><input type="search" id="j-rech" placeholder="Matricule, match, motif…"></div></div><section class="cm-carte adm-jrn" id="j-liste" aria-label="Actions du journal"><p class="cm-corps mute attente" role="status"><span>Chargement…</span></p></section>',
-  apres: () => { $('#j-type').addEventListener('change', afficherJournal); $('#j-rech').addEventListener('input', afficherJournal); },
+  shell: () => '<p class="mute small">Les actions les plus récentes apparaissent en premier. Rien ne s’efface.</p><div class="grid-f"><div><label class="lab" for="j-type">Type d’action</label><select id="j-type"><option value="">Toutes les actions</option></select></div><div><label class="lab" for="j-rech">Rechercher</label><input type="search" id="j-rech" placeholder="Matricule, match, motif…"></div>'
+    + '<div><label class="lab" for="j-per">Période</label><select id="j-per"><option value="">Tout l’historique</option><option value="0">Aujourd’hui</option><option value="6">7 derniers jours</option><option value="29">30 derniers jours</option><option value="dates">Dates au choix</option></select></div>'
+    + '<div class="j-dates" id="j-dates" hidden><div><label class="lab" for="j-du">Du</label><input type="date" id="j-du"></div><div><label class="lab" for="j-au">Au</label><input type="date" id="j-au"></div></div></div>'
+    + '<button class="btn sm ghost" type="button" id="j-raz" hidden>Réinitialiser</button><section class="cm-carte adm-jrn" id="j-liste" aria-label="Actions du journal"><p class="cm-corps mute attente" role="status"><span>Chargement…</span></p></section>',
+  apres: () => {
+    const filtrer = () => { UI.jMax = 100; $('#j-dates').hidden = v('j-per') !== 'dates'; afficherJournal(); };
+    ['j-type', 'j-per', 'j-du', 'j-au'].forEach(id => $('#' + id).addEventListener('change', filtrer));
+    $('#j-rech').addEventListener('input', filtrer);
+    $('#j-raz').addEventListener('click', () => { ['j-type', 'j-rech', 'j-per', 'j-du', 'j-au'].forEach(id => { $('#' + id).value = ''; }); filtrer(); $('#j-rech').focus(); });
+  },
   charger: () => chargerJournal(),
   body: () => ''
 };
@@ -6843,12 +6957,19 @@ ACTIONS['st-effacer'] = () => {
   afficherStats();
 };
 ACTIONS['st-calculer'] = () => chargerStats();
+// Tout l'historique est lu (par pages de 1000, limite de Supabase) : la recherche ne se limite plus aux dernières lignes.
 async function chargerJournal() {
   if (!SB) return;
-  const { data, error } = await SB.from('journal').select('id,date,type,objet,decision,motif,auteur').order('date', { ascending: false }).limit(UI.jMax);
+  const lus = new Map(); let error = null;
+  for (let de = 0; ; de += 1000) {
+    const r = await SB.from('journal').select('id,date,type,objet,decision,motif,auteur').order('date', { ascending: false }).order('id', { ascending: false }).range(de, de + 999);
+    if (r.error) { error = r.error; break; }
+    r.data.forEach(x => lus.set(x.id, x));
+    if (r.data.length < 1000) break;
+  }
   if (!$('#j-liste')) return;
   if (error) { $('#j-liste').innerHTML = '<p class="cm-corps">' + note('Journal illisible : ' + esc(error.message), 'r') + '</p>'; return; }
-  JRN = (data || []).map(x => ({ ...x, type: texteSysteme(x.type), decision: texteSysteme(x.decision) })).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  JRN = [...lus.values()].map(x => ({ ...x, jour: isoLoc(x.date).slice(0, 10), type: texteSysteme(x.type), decision: texteSysteme(x.decision) }));
   const types = JRN.map(x => x.type).filter((x, i, a) => x && a.indexOf(x) === i).sort();
   const sel = $('#j-type'), cur = sel.value;
   sel.innerHTML = '<option value="">Toutes les actions</option>' + types.map(t => '<option' + (t === cur ? ' selected' : '') + '>' + esc(t) + '</option>').join('');
@@ -6858,18 +6979,24 @@ function afficherJournal() {
   const z = $('#j-liste'); if (!z || !JRN) return;
   const ty = $('#j-type').value, q = v('j-rech'), trouve = RECH.filtreTexte(q);
   const moi = SESSION && SESSION.user ? SESSION.user.id : '';
-  const l = JRN.filter(x => (!ty || x.type === ty) && (!q || trouve([x.type, x.objet, x.decision, x.motif].join(' '))));
-  z.innerHTML = '<div class="adm-j-total small" role="status">' + l.length + (l.length === 1 ? ' action affichée' : ' actions affichées') + '</div>'
-    + (l.length ? l.map(x => '<article class="adm-jl">'
+  const per = v('j-per'), auj = now().slice(0, 10);
+  let du = '', au = '';
+  if (per === 'dates') { du = v('j-du'); au = v('j-au'); if (du && au && du > au) [du, au] = [au, du]; }
+  else if (per) { const d = new Date(auj + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - Number(per)); du = d.toISOString().slice(0, 10); au = auj; }
+  const filtre = !!(ty || q || per); $('#j-raz').hidden = !filtre;
+  const l = JRN.filter(x => (!ty || x.type === ty) && (!du || x.jour >= du) && (!au || x.jour <= au) && (!q || trouve([x.type, x.objet, x.decision, x.motif].join(' '))));
+  const vus = l.slice(0, UI.jMax);
+  z.innerHTML = '<div class="adm-j-total small" role="status">' + l.length + (l.length === 1 ? ' action' : ' actions') + (filtre ? ' sur ' + JRN.length : '') + (vus.length < l.length ? ' · ' + vus.length + ' affichées' : '') + '</div>'
+    + (l.length ? vus.map(x => '<article class="adm-jl">'
       + '<div class="adm-j-meta small"><strong>' + esc(x.type) + '</strong><span class="mute">' + esc(jourTxt(x.date)) + '</span></div>'
       + '<div class="adm-j-detail"><b>' + esc(x.decision) + '</b>'
       + (x.objet ? ' <span class="adm-j-objet small">' + esc(x.objet) + '</span>' : '')
       + (x.motif ? '<div class="adm-j-motif small"><b>Motif</b> ' + esc(x.motif) + '</div>' : '') + '</div>'
       + '<span class="adm-j-auteur small mute">' + (!x.auteur ? 'Site (automatique)' : x.auteur === moi ? 'L’administration' : 'Membre') + '</span></article>').join('')
-      : '<p class="cm-corps mute">' + (ty || q ? 'Aucune action ne correspond. Modifie la recherche ou le type d’action.' : 'Aucune action enregistrée.') + '</p>')
-    + (JRN.length >= UI.jMax ? '<div class="cm-corps"><button class="btn sm ghost" type="button" data-act="jrn-plus">Voir plus</button></div>' : '');
+      : '<p class="cm-corps mute">' + (filtre ? 'Aucune action ne correspond. Modifie la recherche, le type d’action ou la période.' : 'Aucune action enregistrée.') + '</p>')
+    + (l.length > vus.length ? '<div class="cm-corps"><button class="btn sm ghost" type="button" data-act="jrn-plus">Voir plus</button></div>' : '');
 }
-ACTIONS['jrn-plus'] = () => { UI.jMax += 100; chargerJournal(); };
+ACTIONS['jrn-plus'] = () => { UI.jMax += 100; afficherJournal(); };
 
 /* ---------------- Équipe nationale (migration 0034, décisions de Katana du 12/12/2026) ----------------
    Écran visible par tous (#equipe). Sous-écrans : #equipe-joueurs, #equipe-joueur-<id>, #equipe-match-<id>,
