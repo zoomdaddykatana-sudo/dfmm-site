@@ -865,7 +865,7 @@ srv.listen(8765, async () => {
       const ordre = await q.evaluate(() => { const a = document.querySelector('.cg-tab').getBoundingClientRect(), b = document.getElementById('cg-contrib').getBoundingClientRect(); return b.top > a.bottom; });
       if (!ordre) throw new Error('contributeurs pas sous le tableau');
       await q.screenshot({ path: path.join(ICI, 'cagnotte-telephone.png'), fullPage: true });
-      await q.click('#cg-zone [data-act="don-ouvrir"]');   // sur téléphone, le bouton de l'en-tête est caché sur la page Cagnotte (refonte du 06/12/2026)
+      await q.click('#cg-zone [data-act="don-ouvrir"][data-pour="ligue"]');   // sur téléphone, le bouton de l'en-tête est caché sur la page Cagnotte (refonte du 06/12/2026)
       await q.waitForTimeout(300);
       if (!/000000/.test(await q.textContent('#don-num')) || !/DFMM/.test(await q.textContent('#modal-b'))) throw new Error('écran 1');
       if ((await q.textContent('#don-titulaire')) !== 'Titulaire Test' || !/vérifie que MVola affiche bien ce nom/.test(await q.textContent('#modal-b'))) throw new Error('titulaire du compte');
@@ -913,12 +913,35 @@ srv.listen(8765, async () => {
       if (!/DON-14Anonyme35000Ar/.test((await q.textContent('#cg-contrib')).replace(/\s+/g, ''))) throw new Error('liste ' + await q.textContent('#cg-contrib'));
       await c.close();
     });
+    await etape('don à la communauté : choix, déclaration, confirmation, nom public sans montant, lots inchangés', async () => {
+      const { c, q } = await cagnotte({ visiteur: false, ouverte: true, hash: '#cagnotte', fin: '2026-11-18', viewport: { width: 360, height: 780 } });
+      await q.click('[data-act="don-declarer"]'); await q.waitForTimeout(200);
+      await q.click('#modal-b [data-pour="communaute"]'); await q.waitForTimeout(200);
+      if (!/Communauté/.test(await q.textContent('.don-pour')) || await q.$('#don-paiement')) throw new Error('écran 2');
+      await q.fill('#don-montant', '71234'); await q.fill('#don-ref', '9928000777'); await q.fill('#don-nom', 'Soutien Test');
+      await q.click('#modal-f button:has-text("Envoyer")'); await q.waitForTimeout(300);
+      if (/après la clôture/.test(await q.textContent('#modal-b'))) throw new Error('message de clôture affiché');
+      await q.click('#modal-f button:has-text("Retour à la cagnotte")');
+      await q.goto('http://localhost:8765/#admin-cagnotte'); await q.waitForTimeout(700);
+      await q.click('tr:has-text("DON-14") [data-act="cg-confirmer"]'); await q.waitForTimeout(200);
+      if (!/Communauté/.test(await q.textContent('#modal-t'))) throw new Error('destination non rappelée');
+      await q.fill('#cg-h', '2026-11-21T11:55'); await q.click('#modal-f button:has-text("Confirmer le don")'); await q.waitForTimeout(500);
+      if (!/71234ArCommunauté/.test((await q.textContent('#cg-adm')).replace(/\s+/g, ''))) throw new Error('total privé');
+      await q.goto('http://localhost:8765/#cagnotte'); await q.waitForTimeout(600);
+      const t = (await q.textContent('#cg-zone')).replace(/\s+/g, '');
+      if (!/DON-14SoutienTest/.test(t) || /71234/.test(t) || t.indexOf('Totalréuni45500Ar') < 0) throw new Error(t.slice(0, 600));
+      if (await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('défilement horizontal');
+      await q.screenshot({ path: path.join(ICI, 'deux-dons-telephone.png'), fullPage: true });
+      await q.click('#cg-zone [data-act="don-declarer"]'); await q.waitForTimeout(300);
+      await q.screenshot({ path: path.join(ICI, 'deux-dons-choix.png') });
+      await c.close();
+    });
     await etape('cagnotte : après la clôture et le délai de grâce, « Cagnotte fermée », « Rendu à la communauté »', async () => {
       const { c, q } = await cagnotte({ visiteur: true, ouverte: true, hash: '#cagnotte', fin: '2026-11-18' });
-      if ((await q.textContent('#btn-don')) !== 'Cagnotte fermée') throw new Error('bouton ' + await q.textContent('#btn-don'));
+      if ((await q.textContent('#btn-don')) !== 'Faire un don') throw new Error('bouton ' + await q.textContent('#btn-don'));
       const t = (await q.textContent('#cg-zone')).replace(/\s+/g, '');
       if (t.indexOf('Renduàlacommunauté10500Ar') < 0 || /Reste10500/.test(t)) throw new Error(t.slice(0, 300));
-      await q.click('#btn-don'); await q.waitForTimeout(200);
+      await q.click('#btn-don'); await q.click('#modal-b [data-pour="ligue"]'); await q.waitForTimeout(200);
       if (!/rendu à la communauté/.test(await q.textContent('#modal-b'))) throw new Error('fenêtre');
       await c.close();
     });

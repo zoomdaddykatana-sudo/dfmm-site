@@ -822,3 +822,14 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 - Carte « Mon clan » dans Mon compte ; `#compte-clans` devient « Mon clan » (affilié) ou « Mon espace » (sans clan) ; « Gestion » pour le chef et les vice-chefs, « Publier dans « Général » » compris. L'historique privé des amicaux et ses réglages quittent la fiche.
 - Les données de l'espace restent en mémoire et sont effacées de la page dès qu'on la quitte. Compte suspendu : espace lisible, sans fiche, amicaux ni dossiers.
 - Essais : `tests/e2e/clans.e2e.js` accepte `PARTIE=roles` ou `espace` et `CAS=chef,suspendu…` pour lancer une partie seule.
+
+<a id="deux-dons-20261222"></a>
+## 22/12/2026 — Mon compte par activité et deux dons séparés (PR 374 et 375)
+
+Demande de Katana : Mon compte prenait trop de place et tournait autour de la LEAGUE UV ; séparer l'argent des lots et l'argent pour la communauté, dont Katana décide seul de l'utilisation. Choix de Katana parmi les options proposées :
+- **Mon compte** : rubriques par activité (Mon profil, Communauté, LEAGUE UV, Soutenir), matchs libres gardés sur une ligne qui ouvre leur page. « CAPTURE À ENVOYER » s'affiche sur la ligne quand une capture est attendue. Décisions et convocations restent en tête quand il y en a.
+- **Don à la communauté** : texte général (« l'administration décide librement de son utilisation »), noms publics sans montants, total visible dans Administration > Cagnotte seulement.
+- **Reste de la cagnotte LEAGUE UV** : promesse gardée pour Aurora (activités ou compétitions) ; à partir de la saison suivante, ajouté à la cagnotte de la saison d'après (report à coder, voir `A-FAIRE.md`).
+- Textes des chapitres 13 et 14 validés mot pour mot par Katana.
+
+Migration 0091 : colonne `contributions.pour` (`ligue` par défaut, `communaute`), contrainte « communauté = toujours hors lots », fonctions `declarer_don`, `confirmer_don`, `ajouter_don` et `cagnotte_publique`. Les dons déjà reçus restent à la LEAGUE UV. Le don à la communauté reste possible après la clôture et entre deux saisons.

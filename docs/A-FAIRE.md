@@ -51,6 +51,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
+| Reste de la cagnotte LEAGUE UV ajouté à la saison d'après (décision du 22/12/2026, déjà au règlement) : calcul du report et textes de la page Cagnotte, qui disent encore « rendu à la communauté » (vrai pour Aurora seulement) | 1 | 3 | 3 | S | CC | À faire, avec le passage de saison | Textes au début de la saison qui suit Aurora, report avant sa fin |
 | Mettre à jour les textes des notifications (écrits fin novembre, quand elles ne servaient qu'à la LEAGUE UV) : essai en « DFMM Community — essai », revoir les titres des autres sujets (rappels de match, discussions, Mon compte) selon le nom officiel | 2 | 2 | 4 | S | CC | À faire (demande de Katana du 21/12/2026) | Fonction `rappels_matchs_dus` (dernière version : migration 0025), sujets de 0054 et 0057 ; une migration |
 | Renouveler la connexion Facebook de Make (dernier renouvellement le 21/12/2026) | 1 | 3 | 3 | S | K | À faire | Vers le 15/02/2027 (environ 60 jours) |
 | Code à 6 chiffres dans l'e-mail « Mot de passe oublié » (en plus du bouton), à taper dans le site ou l'application sans changer d'appli : script Gmail à recoller par Katana (Deploy > Manage deployments > Edit > New version) | 1 | 2 | 2 | S | CC + K | À faire (proposé le 20/12/2026) | — |
@@ -94,6 +95,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 22/12/2026 | Deux dons séparés : LEAGUE UV (lots) et communauté (utilisation libre par l'administration, noms publics sans montants). Migration 0091. | 375 |
 | 22/12/2026 | Mon compte rangé par activité (Mon profil, Communauté, LEAGUE UV, Soutenir), une ligne par sujet ; les matchs libres ont leur page `#compte-matchs-libres`. Sans migration. | 374 |
 | 22/12/2026 | [Refonte des clans](REFONTE-CLAN.md), étape 4 et dernière · Contrôles à 320, 380 et 1 280 px, fenêtre vidée à la déconnexion, titres longs, menu Android, logos illisibles. Sans migration. | 372 |
 | 22/12/2026 | [Refonte des clans](REFONTE-CLAN.md), étape 3 · Carte « Mon clan » dans Mon compte, espace « Mon clan » ou « Mon espace », panneau « Gestion », historique privé des amicaux réservé à l'espace du clan. Sans migration. | 371 |

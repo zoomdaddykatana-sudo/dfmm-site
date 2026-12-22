@@ -228,11 +228,12 @@
       dernier_envoi: '2026-11-21T07:00:05Z', dernier_bilan: { envoyes: 2, echecs: 0, oublies: 0, messages: 1 }, envoyes_7j: 3 }),
     // ---------- Cagnotte (migration 0028) ----------
     cagnotte_publique: () => {
-      const sa = (DB.saisons || []).find(x => x.active); if (!sa) return { saison: null };
+      const sa = (DB.saisons || []).find(x => x.active); const soutiens = (DB.contributions || []).filter(c => c.pour === 'communaute' && c.statut === 'confirmee').map(c => ({ code: 'DON-' + c.numero, nom: c.anonyme ? null : c.nom_affiche }));
+      if (!sa) return { saison: null, soutiens };
       const clot = L.clotureCagnotte(sa), sam = L.addDays(clot.slice(0, 10), 1);
       const gh = (DB.parametres.find(x => x.cle === 'cagnotte_grace_heure') || {}).valeur || '12:00';
-      const cs = (DB.contributions || []).filter(c => c.saison_id === sa.id && c.statut === 'confirmee');
-      return { saison: { id: sa.id, nom: sa.nom, fin: sa.fin, fin_confirmee: !!sa.fin_confirmee },
+      const cs = (DB.contributions || []).filter(c => c.saison_id === sa.id && c.pour !== 'communaute' && c.statut === 'confirmee');
+      return { soutiens, saison: { id: sa.id, nom: sa.nom, fin: sa.fin, fin_confirmee: !!sa.fin_confirmee },
         fin_lots: new Date(sam + 'T00:00:00+03:00').toISOString(), fin_grace: new Date(sam + 'T' + gh + ':00+03:00').toISOString(),
         total: cs.filter(c => !c.hors_lots).reduce((a, c) => a + c.montant_confirme, 0), hors_lots: cs.filter(c => c.hors_lots).reduce((a, c) => a + c.montant_confirme, 0), non_attribues: 0,
         contributeurs: cs.slice().sort((a, b) => String(b.confirme_le).localeCompare(String(a.confirme_le)) || b.numero - a.numero)
@@ -244,8 +245,8 @@
       if ((DB.contributions = DB.contributions || []).some(c => c.reference === p.reference)) throw new Error('Cette référence MVola a déjà été déclarée.');
       const n = (DB.cagnotte_compteur[0].dernier += 1);
       DB.contributions.push({ id: ++seq, numero: n, saison_id: sa.id, montant_declare: Number(p.montant), reference: p.reference, numero_expediteur: p.numero || null,
-        nom_affiche: p.anonyme ? null : p.nom, anonyme: !!p.anonyme, paiement_declare: null, declare_le: iso(), statut: 'declaree', hors_lots: false, ajout_admin: false });
-      return { code: 'DON-' + n, hors_lots: false };
+        nom_affiche: p.anonyme ? null : p.nom, anonyme: !!p.anonyme, paiement_declare: null, declare_le: iso(), statut: 'declaree', pour: p.pour || 'ligue', hors_lots: p.pour === 'communaute', ajout_admin: false });
+      return { code: 'DON-' + n, hors_lots: p.pour === 'communaute', pour: p.pour || 'ligue' };
     },
     confirmer_don: p => { const c = DB.contributions.find(x => x.id === p.p_id); if (c.statut !== 'declaree') throw new Error('Ce don n’est plus en attente.');
       Object.assign(c, { statut: 'confirmee', montant_confirme: p.p_montant, paiement_le: new Date(p.p_paiement + ':00+03:00').toISOString(), confirme_le: iso(), traite_le: iso() }); return null; },
@@ -253,7 +254,7 @@
     rembourser_don: p => { const c = DB.contributions.find(x => x.id === p.p_id); Object.assign(c, { statut: 'remboursee', motif: p.p_motif, traite_le: iso() }); return null; },
     ajouter_don: q => { const p = q.p, sa = DB.saisons.find(x => x.active), n = (DB.cagnotte_compteur[0].dernier += 1);
       DB.contributions.push({ id: ++seq, numero: n, saison_id: sa.id, montant_confirme: Number(p.montant), reference: p.reference, nom_affiche: p.nom || null, anonyme: !p.nom,
-        paiement_le: new Date(p.paiement + ':00+03:00').toISOString(), declare_le: iso(), confirme_le: iso(), traite_le: iso(), statut: 'confirmee', hors_lots: false, ajout_admin: true });
+        paiement_le: new Date(p.paiement + ':00+03:00').toISOString(), declare_le: iso(), confirme_le: iso(), traite_le: iso(), statut: 'confirmee', pour: p.pour || 'ligue', hors_lots: p.pour === 'communaute', ajout_admin: true });
       return 'DON-' + n; },
     effacer_donnees_cagnotte: () => { throw new Error('À faire après la publication du classement final de la saison.'); },
     synchroniser_lots_cagnotte: p => {
