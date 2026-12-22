@@ -1,0 +1,45 @@
+# Bulle de discussion Android « comme Messenger » — plan
+
+Plan proposé par Claude Code et **accepté par Katana le 22/12/2026** (« Oui tout »). But : une bulle ronde, qui montre le vrai message et arrive vite. Une session = une étape. Existant : [fiche de l'application](appdroid-dfmm.md), section 14. La bulle du site et les messages privés restent dans [bulle-discussion.md](bulle-discussion.md).
+
+## Décisions de Katana (22/12/2026)
+
+1. **Contenu** : auteur et début du texte dans la notification, avec une case pour masquer le texte. Application Android seulement. Chapitre 13 à modifier, **textes ci-dessous à valider mot pour mot avant l'étape 2**.
+2. **Écran verrouillé** : « Nouveau message », sans le texte.
+3. **Image de la bulle** : celle de la discussion (maki pour Général, logo LEAGUE UV, logo du clan), pas la photo du dernier auteur.
+4. **Étapes 1 à 3 avant la publication de l'application** (`apk_annonce` reste à non) : elles changent le code natif, donc l'APK à installer.
+
+## Constat (code du 22/12/2026)
+
+- Bulle carrée : icône adaptative (`createWithAdaptiveBitmap`), sans doute découpée selon la forme d'icônes du téléphone. À confirmer par un essai.
+- Petit rond en bas à droite : très probablement l'icône de l'application ajoutée par Android ; peut-être impossible à retirer. Ne rien promettre.
+- Texte fixe, écrit par `rappels_dus()` (0078) ; seul le dernier message non lu de chaque sujet part (`distinct on (id, sujet)`), au passage de la tâche de chaque minute.
+- Toutes les discussions réservées, clans compris, partagent le sujet `discussions` : une seule notification, une seule bulle, qui ouvre la liste.
+- Dans la bulle, la discussion est relue toutes les 8 secondes (`setInterval(diRelire, 8000)`).
+
+## Étapes
+
+| N° | Étape | Contenu | Statut |
+|---|---|---|---|
+| 1 | Apparence | Bulle ronde, image par discussion, essai du petit rond. Natif seulement, sans migration. | À faire |
+| 2 | Vrai message | Auteur, photo de profil, début du texte, derniers messages non lus ; une bulle par discussion réservée ; case « Afficher le texte des messages » (par appareil) ; version sans texte sur l'écran verrouillé. Migration, fonction `rappels`, natif, chapitre 13. | Attend la validation des textes |
+| 3 | Rapidité | Alerte dès l'envoi au lieu d'une fois par minute (la tâche reste en secours, jamais deux fois le même message) ; notification effacée quand la discussion est lue. | À faire |
+| 4 | Intérieur de la bulle | Design d'après les propositions de ChatGPT, messages affichés tout de suite (Realtime). | Attend les propositions |
+
+Règles : la fonction n'envoie un message qu'à un membre qui a encore accès à la discussion au moment de l'envoi ; texte masqué = le texte ne part pas chez Google ; un APK plus ancien doit continuer à afficher la notification actuelle. Après chaque étape : essai de 5 minutes de Katana.
+
+**Plus tard** : répondre depuis la notification, « En train d'écrire… », messages privés.
+
+**Katana fournit** : trois captures de Messenger (notification, bulle fermée, bulle ouverte) et les propositions de design de ChatGPT (étape 4).
+
+## Textes du chapitre 13 — brouillon, NON validé
+
+À ajouter, sans retirer de texte existant, à la mise en ligne de l'étape 2.
+
+**« Ce qui est gardé »**, nouvelle ligne après « Rappels sur le téléphone » :
+
+> **Notifications des discussions dans l’application Android** : si vous les activez, elles affichent le nom de gamer de l’auteur, sa photo de profil et le début de son message. Sur l’écran verrouillé, seul « Nouveau message » apparaît. Vous pouvez masquer le texte des messages dans « Réglage notifications ».
+
+**« Qui peut les voir »**, nouvelle ligne après « Les services techniques » :
+
+> **Google** transmet les notifications de l’application Android. Le nom de l’auteur et le début du message passent donc par son service. Si vous masquez le texte des messages, il n’est pas envoyé à Google pour vos notifications. Un message supprimé dans une discussion peut rester visible dans une notification déjà reçue.
