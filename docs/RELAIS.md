@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, refonte des clans, étape 4 en ligne (PR 372, sans migration) : contrôles généraux et corrections. Refonte terminée.
+**À savoir pour Codex** — `majSession` ferme et vide `#modal` quand la personne change (sauf la saisie d'un match). `.modal` réserve la zone du menu Android. Essais : `clans-page.e2e.js` avec `PARTIE=pages`, `extremes` ou `lent`. Les écrans des clans sont de nouveau libres après les audits.
+**À faire** — Audit du site, puis audit de l'application ([plan](AUDIT-PLAN.md)). Prochaine migration libre 0091.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, refonte des clans, étape 3 en ligne (PR 371, sans migration) : carte « Mon clan » dans Mon compte, espace « Mon clan » ou « Mon espace », panneau « Gestion ».
 **À savoir pour Codex** — Styles `.mc-` (`index.html`), écrans `htmlMonClan` et `afficherClans` (`js/app.js`). La fiche ne montre que l'historique public des amicaux : l'historique privé et les réglages restent dans l'espace. Ne pas retoucher ces écrans avant la fin de l'étape 4.
 **À faire** — Étape 4 (contrôles généraux), avant les audits. Prochaine migration libre 0091.
