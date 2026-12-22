@@ -14,6 +14,13 @@ Plan proposé par Claude Code et **accepté par Katana le 22/12/2026** (« Oui t
 
 7. **Pastille rouge** (22/12/2026, demande de Katana) : nombre de messages non lus en haut à droite de la bulle (« 9+ » au-delà de 9).
 
+## Pastille qui s'efface et messages supprimés (22/12/2026, constats de Katana)
+
+- **Pastille bloquée** : reproduite sur Android 13 et 15 simulés (GitHub Actions, essai temporaire de la PR). Android ne dessine l'image d'une bulle qu'à sa création : une mise à jour de la notification ou du raccourci ne la change pas.
+- **Correction** : quand le nombre change, la bulle est retirée puis remise au même endroit (`notifier`, sans son pour une lecture). Bulle ouverte : attendu jusqu'à sa fermeture (`LUES`, `Ecran.cachee`), sinon elle se fermerait pendant la lecture.
+- **Message supprimé ailleurs** (migration 0096) : chaque discussion compte ses suppressions (`retraits`) ; si le nombre a changé, `diSynchroRetraits` retire les messages disparus, sans perdre le message en cours d'écriture.
+- **Essai** : ouvrir la bulle, lire, refermer : la pastille disparaît environ une seconde après ; supprimer un message sur le site : il disparaît de l'application ouverte en 8 secondes au plus.
+
 ## Messages instantanés et vibreur (22/12/2026, étape 3)
 
 - Constat de Katana (APK 1.0.664) : sonnerie et pastille marchent, mais 30 secondes à 1 minute de délai (la base regardait une fois par minute).
