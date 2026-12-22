@@ -19,7 +19,7 @@ Le texte plus bas est déjà corrigé. En cas de doute, cette liste l'emporte.
 
 Huit sessions, dans cet ordre. Chacune va jusqu'au bout : code, essais, PR fusionnée, vérification en ligne, notes. Les numéros de travaux renvoient à la partie I.
 
-| Session | Contenu | Travaux | Base | Attend Katana |
+| Session | Contenu | Travaux | Base | Chapitre 13 (validé) |
 |---|---|---|---|---|
 | 1 | Carte dès l'entrée, commandes au pouce, noms de phases lisibles, messages hors de la carte | 1, 2 | Non | — |
 | 2 | Couches, véhicules, crédits, voix, participants, pastille | 3, 4 | Non | — |
@@ -293,7 +293,7 @@ L’historique projette 12,79 Mo par personne à dix en Économique sur 30 min, 
 
 ### F5. Chapitre 13 à faire valider mot pour mot
 
-Trois textes à faire valider mot pour mot par Katana, chacun **avant** la mise en ligne de sa session. Le règlement dit déjà que les dessins sont gardés pendant la séance et effacés à la fermeture, et que la voix n’est jamais enregistrée : rien à ajouter pour les dessins par phase ni pour la vérification des droits de la voix. Une file d’envoi gardée en mémoire et perdue à la sortie n’est pas une donnée conservée.
+Trois textes **validés mot pour mot par Katana le 22/12/2026**, à mettre en ligne tels quels, chacun avec sa session, pas avant. Le règlement dit déjà que les dessins sont gardés pendant la séance et effacés à la fermeture, et que la voix n’est jamais enregistrée : rien à ajouter pour les dessins par phase ni pour la vérification des droits de la voix. Une file d’envoi gardée en mémoire et perdue à la sortie n’est pas une donnée conservée.
 
 **Texte 1** (session 4, « Combien de temps », ligne Salle de briefing, à la suite) :
 
