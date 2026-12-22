@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         api: [33, 35]
-        code: [ancien, nouveau]
+        code: [nouveau]
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -58,6 +58,10 @@ jobs:
           adb shell am instrument -w -e xy "${XY:-85,560}" -e class mg.dfmm.community.PastilleTest "$P" | tail -20
           adb logcat -d -s PASTILLE:* DFMM:* Capacitor/Console:* AndroidRuntime:E | tail -80
           sudo apt-get install -y -qq imagemagick >/dev/null 2>&1 || true
-          mkdir -p im; for f in $(adb shell ls /data/local/tmp | tr -d '\r' | grep '^p-'); do adb pull -q /data/local/tmp/$f im/$f >/dev/null; done; ls -l im
+          for n in 1 2 4 6; do echo "BITMAPS $n"; adb shell "find /data/local/tmp/b-$n -type f -exec md5sum {} +" | tail -8; done
+          adb logcat -d | grep -E "Shortcut|Bubble" | tail -60
+          adb shell dumpsys activity service SystemUIService 2>/dev/null | grep -iA25 "BubbleData state" | head -50
+          mkdir -p im; adb pull /data/local/tmp/b-6 bm >/dev/null 2>&1; k=0; for f in $(find bm -type f); do k=$((k+1)); convert $f -resize 300x im/z$k.png || true; done
+          for f in $(adb shell ls /data/local/tmp | tr -d '\r' | grep '^p-'); do adb pull -q /data/local/tmp/$f im/$f >/dev/null; done; ls -l im
           montage im/*.png -label '%t' -resize 300x -tile 5x -geometry +6+6 planche.jpg && convert planche.jpg -quality 60 planche.jpg
           echo "IMAGE-DEBUT"; base64 -w 3000 planche.jpg; echo "IMAGE-FIN"
