@@ -3,6 +3,8 @@
 À relire **en entier** au début de chaque session de ce projet, à mettre à jour à la fin.
 « TagForce » dans les demandes de Katana désigne **TacForce Hub** : https://tacforcehub.com/ (page des cartes : https://tacforcehub.com/warfare.html). Accord de reprise réglé, confirmé par Katana le 22/12/2026 : ne pas le revérifier.
 
+> **Suite changée par Katana le 22/12/2026** : les icônes viennent de l'outil officiel, déjà placées. Voir le [plan](../CARTES-OFFICIELLES-PLAN.md). Les sessions « Icônes 1 à 5 », les questions de la section 6 et la section 12 ci-dessous ne sont plus à suivre.
+
 ## 1. État
 
 > **Zones terminées le 22/12/2026** (session 5) : 15 cartes, 56 phases et 308 zones, identiques à TacForce Hub dans le dépôt, sur le site et dans la vraie base. Contrôle en section 11, plan des icônes en section 12.
@@ -150,11 +152,11 @@ Réponses du 22/12/2026 :
 |---|---|
 | A. Icônes qui changent selon la phase : choix 1, 2 ou 3 de la section 12 | **Choix 2** |
 | B. Icônes enregistrées dans la base ou dans des fichiers | **Base** |
-| C. Neuf types manquants | Katana propose l'outil de cartes officiel : **ouvert** |
+| C. Neuf types manquants | Outil de cartes officiel, voir le plan |
 | D. PC : partir d'une copie des icônes Mobile, puis corriger | Oui |
 | E. Ordre des cartes, avec Craqué en premier | Ordre de la section 12 |
 
-Question C : Katana veut prendre les images dans l'[outil de cartes officiel](https://www.playdeltaforce.com/events/mapswiki/en/index.html). Vérifié le 22/12/2026 : les neuf types y sont. Mais ses conditions, lues le 16/12/2026, interdisent d'en copier les icônes sans accord écrit, et l'éditeur n'a répondu ni oui ni non. **Aucune image copiée**, réponse de Katana attendue. Ne bloque pas Icônes 1, qui utilise les dix types déjà prêts.
+Question C, **close par Katana le 22/12/2026** : données et images viennent de l'[outil de cartes officiel](https://www.playdeltaforce.com/events/mapswiki/en/index.html), selon le [plan](../CARTES-OFFICIELLES-PLAN.md).
 
 ## 7. Décisions et reprises
 
