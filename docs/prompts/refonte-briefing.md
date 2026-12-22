@@ -4,12 +4,14 @@ Demande de Katana du 22/12/2026 : améliorer la salle de briefing et tout ce qu'
 
 - Captures de l'état actuel, avec de faux membres : `docs/refonte-briefing/avant/`.
 - Défauts de la partie 3 : constatés le 22/12/2026 dans le code et sur ces captures, pas signalés par Katana.
+- **Précisions de Katana (22/12/2026)** : ChatGPT planifie seulement, Claude Code est le seul codeur ; la refonte couvre **toute** la salle, traçage des phases et icônes compris ; **Claude Code divise le travail en sessions** pour économiser son utilisation, et chaque session ne s'arrête qu'à la fin de sa mission (code, essais, PR fusionnée, vérification en ligne, notes).
+- Après la relecture du plan : Claude Code y ajoute le découpage en sessions, avec le message à copier pour lancer chacune.
 - Codage : jamais en même temps qu'un [audit](../AUDIT-PLAN.md). Prochaine migration libre au 22/12/2026 : 0102.
 
 ## Texte pour ChatGPT
 
 ````text
-Tu es designer d'interface et architecte logiciel. Prépare le plan d'amélioration de la « Salle de briefing » de mon site et de tout ce qu'elle contient. Un développeur (Claude Code) codera ensuite ton plan : il doit être précis et directement codable. N'écris pas le code du site. Tu écris le plan dans un fichier du dépôt GitHub (partie 9), pas dans la conversation. Réponds en français simple, je suis débutant.
+Tu es designer d'interface et architecte logiciel. Prépare le plan d'amélioration de la « Salle de briefing » de mon site et de tout ce qu'elle contient. Tu es seulement le planificateur : Claude Code est le seul codeur, et c'est lui qui divisera le travail en sessions. Ton plan doit être précis et directement codable. N'écris aucun code du site. L'amélioration couvre l'intégralité de la salle : séances, invités, carte, dessin, voix, couches, véhicules, visiteurs, « Cartes et phases », « Tracer les phases » et « Modifier les icônes ». Tu écris le plan dans un fichier du dépôt GitHub (partie 9), pas dans la conversation. Réponds en français simple, je suis débutant.
 
 0. LIS D'ABORD, PROPOSE ENSUITE
 Adresses :
@@ -82,7 +84,8 @@ DFMM Community (Delta Force Mobile Madagascar) est le site d'une communauté de 
 2) Mener un briefing d'une main sur téléphone : changer de phase, dessiner et parler en une ou deux touches.
 3) Préparer une stratégie avant la séance et la retrouver après.
 4) Fiabilité avec un mauvais réseau et faible consommation de données.
-5) Préparer les cartes plus vite, surtout sur ordinateur.
+5) Tracer les phases et placer les icônes plus vite, sur téléphone comme sur ordinateur.
+Cet ordre fixe les priorités, pas le périmètre : le traçage et les icônes doivent être aussi détaillés que la salle.
 
 5. MES DÉCISIONS (ne les change pas)
 - Je suis le seul hôte et le seul à préparer les cartes, les phases et les icônes. Entrée sur invitation seulement.
@@ -115,7 +118,7 @@ E. Les états : chargement, sans carte, connexion perdue, envoi raté, micro ref
 F. Les plans préparés à l'avance et les dessins par phase : fonctionnement, données à garder, durée, droits, effet sur la place utilisée.
 G. Un tableau de toutes les améliorations : problème réglé, utilité de 1 à 3, effort petit, moyen ou grand, risque. Écarte celles qui ne valent pas l'effort et dis pourquoi.
 H. Les maquettes : salle de l'hôte et d'un spectateur sur téléphone portrait, plein écran paysage, salle sur ordinateur.
-I. Le découpage en étapes de codage, la plus utile d'abord. Chaque étape tient dans une session, se met en ligne seule et ne casse rien. Pour chacune : contenu, fonctions et tables touchées, essais à réussir, ce que je dois vérifier sur mon téléphone.
+I. La liste des travaux, le plus utile d'abord, sans les diviser en sessions : Claude Code s'en charge. Pour chaque travail : contenu, fonctions et tables touchées, travaux à finir avant lui, essais à réussir, ce que je dois vérifier sur mon téléphone.
 J. Une partie « Plus tard » pour les idées hors sujet.
 
 9. OÙ ÉCRIRE LE PLAN
