@@ -43,6 +43,6 @@ begin
   assert not has_function_privilege('anon','public.discussions_copie(text)','execute'), 'ouverte aux visiteurs';
   assert has_function_privilege('authenticated','public.discussions_copie(text)','execute'), 'fermée aux membres';
 
-  raise exception 'FIN DU TEST : migration 0093, tout est bon. Rien n''a été gardé (message rouge voulu).';
+  raise exception 'FIN DU TEST : migration 0093. Tout est bon. Rien n''a été gardé (message rouge voulu).';
 end $$;
 rollback;
