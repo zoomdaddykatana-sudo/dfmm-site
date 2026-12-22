@@ -119,6 +119,7 @@ const MESSAGE_UID_INCONNU = 'Cet UID n’existe pas dans Delta Force. Vérifiez-
 const MESSAGE_TROP_D_INSCRIPTIONS = 'Trop d’inscriptions en ce moment. Réessayez dans une heure. Si le problème continue, écrivez à Katana sur Messenger.';
 const MESSAGE_TROP_MEME_CONNEXION = 'Trop d’inscriptions depuis cette connexion internet en une heure. Réessayez dans une heure, ou depuis une autre connexion (Wi-Fi ou données mobiles). Si le problème continue, écrivez à Katana sur Messenger.';
 // Un seul message pour tous les doublons (e-mail, lien Facebook, UID) : on ne peut pas savoir lequel est déjà inscrit.
+const MESSAGE_ALIAS = 'Cet alias n’est pas disponible : il est déjà pris ou ressemble trop à celui d’un autre membre. Revenez à la première étape pour en choisir un autre.';
 const MESSAGE_DOUBLON = 'Une inscription existe déjà avec cet e-mail, ce lien Facebook ou cet UID. Si c’est une erreur, écrivez à Katana sur Messenger.';
 const MESSAGE_QUOTA_VOLSEVER = 'Les vérifications d’UID du jour sont épuisées. Réessayez demain. Si c’est urgent, écrivez à Katana sur Messenger.';
 const MESSAGE_PLUS_TARD = 'Inscription impossible pour le moment. Réessayez plus tard. Si le problème continue, écrivez à Katana sur Messenger.';
@@ -311,6 +312,10 @@ Deno.serve(async (req) => {
       { p_empreintes: [...new Set([empTapee, empEmail])], p_emp_fb: empFb, p_email_simple: emailSimple, p_uid: uid });
     if (ed) { console.error('inscription : doublons', ed.message); return reponse({ erreur: MESSAGE_PLUS_TARD }, 500); }
     if (doublon) return reponse({ erreur: MESSAGE_DOUBLON }, 409);
+    // Alias déjà pris ou ressemblant (migration 0099).
+    const { data: aliasLibre, error: eal } = await sb.rpc('alias_disponible', { p_alias: String(d.nom_gamer).trim() });
+    if (eal) { console.error('inscription : alias', eal.message); return reponse({ erreur: MESSAGE_PLUS_TARD }, 500); }
+    if (aliasLibre !== true) return reponse({ erreur: MESSAGE_ALIAS }, 409);
 
     // 3 quater. UID et pseudo chez volsever (en dernier : chaque appel compte dans la limite de 24 heures)
     const pseudoTape = String(d.pseudo).trim();

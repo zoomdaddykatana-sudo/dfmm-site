@@ -755,7 +755,13 @@ srv.listen(8765, async () => {
       if (!/À compléter/.test(await p.textContent('#i-err')) || (await p.getAttribute('#f-inscription', 'data-page')) !== '1') throw new Error('étape 1 incomplète acceptée');
       for (const [k, x] of [['nom_gamer', 'Faux'], ['email', 'faux@test.invalid'], ['date_naissance', '2000-01-01'], ['facebook', 'https://facebook.com/faux']]) await p.fill('#i-' + k, x);
       await p.check('input[name="i-genre"][value="Homme"]'); await p.fill('#i-mdp', 'secret123'); await p.fill('#i-mdp2', 'secret123');
-      await p.click('#i-suite'); await p.waitForTimeout(150);
+      // Alias déjà pris ou ressemblant (migration 0099) : refusé dès l'étape 1 ; sans réponse de la base, on continue.
+      if (!/même si tu changes de pseudo dans le jeu/.test(await p.textContent('.fld[data-k="nom_gamer"] .aide'))) throw new Error('explication de l’alias absente');
+      await p.evaluate(() => { window.FAUX_RPC = Object.assign(window.FAUX_RPC || {}, { alias_disponible: x => x.p_alias !== 'Faux' }); });
+      await p.click('#i-suite'); await p.waitForTimeout(250);
+      if (!/n’est pas disponible/.test(await p.textContent('#i-err')) || (await p.getAttribute('#f-inscription', 'data-page')) !== '1') throw new Error('alias pris accepté');
+      await p.evaluate(() => { window.FAUX_RPC.alias_disponible = () => true; });
+      await p.click('#i-suite'); await p.waitForTimeout(250);
       for (const [k, x] of [['pseudo', 'Faux'], ['uid', '99123456']]) await p.fill('#i-' + k, x);
       await p.click('#i-suite'); await p.waitForTimeout(150);
       if (!/capture/.test(await p.textContent('#i-err'))) throw new Error('capture non demandée');

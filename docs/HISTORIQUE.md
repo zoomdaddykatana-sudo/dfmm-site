@@ -859,6 +859,18 @@ Constat de Katana : l'effectif de l'équipe nationale montrait l'ancien pseudo d
 - **Statistiques** : pseudo du compte actif, anciens pseudos sous « aussi ».
 - **Volontairement inchangés** : pseudos des feuilles de match (preuve de la capture), journal et notifications déjà envoyées.
 
+<a id="alias-stable-20261222"></a>
+## 22/12/2026 — Alias stable (migration 0099)
+
+Décision de Katana : l'alias permet à tout le monde de reconnaître quelqu'un, il ne doit donc pas changer librement, et Katana ne corrige pas les alias des autres. Six points acceptés, plus le refus des ressemblances (règles laissées à Claude Code).
+
+- **Demande** : Mon compte > Mes informations > « Proposer un nouvel alias » (`demander_alias`), une seule en cours ; décision dans Administration > Demandes (`decider_demande`, type `alias`), avec avertissement si l'alias demandé est le pseudo actuel ou ressemble au vrai nom complet (sans bloquer).
+- **Trace** : `alias_anciens`, rempli par déclencheur, lu par l'administration seule (fiche du membre et demande) ; effacé avec les données du membre. Le matricule ne change jamais.
+- **Pas disponible** (`alias_ressemble`, `alias_pris`) : même nom sans tenir compte des majuscules, accents, espaces, symboles, polices décorées et lettres jumelles ; chiffres à la place de lettres, lettres doublées, chiffres ajoutés au début ou à la fin ; une lettre de différence à partir de 5 lettres, deux à partir de 9 ; un alias d'au moins 4 lettres qui est un mot entier de l'autre ; pseudo de jeu d'un autre membre. Un alias court (moins de 5 lettres) n'est comparé que sous sa forme simplifiée.
+- **Ne bloquent pas** : inscriptions refusées, données effacées. Les alias déjà en place ne sont pas remis en cause.
+- **Inscription** : explication validée par Katana sous le champ, alias vérifié dès l'étape 1 (`alias_disponible`, répond seulement oui ou non) puis par la fonction `inscription`.
+- **Notification** envoyée aux membres actifs dont l'alias était leur pseudo de jeu, actuel ou ancien.
+
 <a id="alias-20261222"></a>
 ## 22/12/2026 — Pseudo affiché partout, « Nom de gamer » devient « Alias » (migration 0098)
 
