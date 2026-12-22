@@ -1,5 +1,7 @@
 -- Tous les profils et fichiers sont fictifs, la transaction est annulée.
 begin;
+-- Rejouer la situation antérieure au lancement dans cette transaction seulement.
+update public.parametres set valeur='false' where cle='clans_actifs';
 insert into auth.users(id,email) select md5('fictif74-'||i)::uuid,'creation'||i||'@test.invalid' from generate_series(1,24) i;
 insert into public.membres(user_id,matricule,nom_gamer,statut)
 select md5('fictif74-'||i)::uuid,99400+i,'Essai '||i,'actif' from generate_series(1,24) i;

@@ -1,5 +1,7 @@
 -- Base imitée uniquement. Les numéros de membre sont résolus par matricule.
 begin;
+-- Rejouer la situation antérieure au lancement dans cette transaction seulement.
+update public.parametres set valeur='false' where cle='clans_actifs';
 insert into auth.users(id,email) select ('00000000-0000-4000-8000-0000000075'||lpad(i::text,2,'0'))::uuid,
   'clan75-'||i||'@test.invalid' from generate_series(1,16) i;
 insert into public.membres(user_id,matricule,nom_gamer,statut)
