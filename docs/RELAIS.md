@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, notification des discussions dès l'envoi (migration 0095) et vibreur dans l'application Android.
+**À savoir pour Codex** — Événement `dfmmMessage` (`js/app.js`) : la discussion affichée est relue tout de suite. Son et vibreur d'Android sont figés à la création du canal : tout changement demande un nouveau nom (`DfmmMessagingService.canal`). Prochaine migration libre 0096.
+**À faire** — Essai de Katana avec le nouvel APK signé ([plan](BULLE-ANDROID-PLAN.md)).
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, pastille rouge avec le nombre de messages non lus sur la bulle Android (migration 0094) ; petit rond d'Android laissé (décision de Katana).
 **À savoir pour Codex** — `bulleLue` et `bulleListe` (`js/app.js`) baissent le nombre : toute nouvelle lecture d'une discussion affichée doit appeler `bulleLue`. Prochaine migration libre 0095.
 **À faire** — Essai de Katana ([plan](BULLE-ANDROID-PLAN.md)), sonnerie comprise (`app-android/son-message.ogg`, validée le 22/12/2026).

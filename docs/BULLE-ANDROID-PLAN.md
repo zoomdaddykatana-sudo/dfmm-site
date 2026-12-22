@@ -14,7 +14,16 @@ Plan proposé par Claude Code et **accepté par Katana le 22/12/2026** (« Oui t
 
 7. **Pastille rouge** (22/12/2026, demande de Katana) : nombre de messages non lus en haut à droite de la bulle (« 9+ » au-delà de 9).
 
-## Pastille rouge (22/12/2026, codée, à essayer sur téléphone)
+## Messages instantanés et vibreur (22/12/2026, étape 3)
+
+- Constat de Katana (APK 1.0.664) : sonnerie et pastille marchent, mais 30 secondes à 1 minute de délai (la base regardait une fois par minute).
+- **Migration 0095** : le déclencheur `disc_reveil` appelle la fonction `rappels` dès l'enregistrement du message ; une erreur ne bloque jamais l'envoi ; la tâche de chaque minute reste en secours, jamais de double (`rappels_prendre`).
+- Message Firebase sans `collapse_key` : Google freine les messages « remplaçables » (20 d'affilée, puis un toutes les 3 minutes).
+- Discussion à l'écran (application ou bulle ouverte) : ni notification ni son, elle est relue tout de suite (`Ecran.java`, champ `groupe`, événement `dfmmMessage`). Sur le site ouvert : notification sans son (`sw.js`).
+- **Vibreur** : deux vibrations courtes ; réglage figé par Android à la création du canal, d'où un nouveau canal (« -v »).
+- **Essai** : application fermée, message reçu en quelques secondes avec son et vibreur ; bulle ouverte sur la discussion, le message apparaît sans sonner.
+
+## Pastille rouge (22/12/2026, essai réussi de Katana, APK 1.0.664)
 
 - Dessinée dans l'image de la bulle (`DfmmMessagingService.icone`) ; Android prend celle du raccourci de conversation, mise à jour en même temps. Nombre calculé par la base (`disc_non_lus`, migration 0094, même calcul que la liste des discussions), envoyé par `rappels` (`nombre`) ; jamais le contenu.
 - Discussion lue dans la bulle ou l'application : `bulleLue` (`js/app.js`) appelle le module `DfmmBulle`, `lue { tag, reste }` ; sans bulle affichée, la notification lue est retirée (partie de l'étape 3).
@@ -38,9 +47,9 @@ C'est la marque de l'application, posée par Android sur toute bulle de discussi
 
 | N° | Étape | Contenu | Statut |
 |---|---|---|---|
-| 1 | Apparence et son | Bulle carrée et logo gardés ; petit rond ; sonnerie. Natif seulement, sans migration. | Code de la sonnerie prêt ; pastille rouge et sonnerie à essayer sur téléphone |
+| 1 | Apparence et son | Bulle carrée et logo gardés ; petit rond ; sonnerie. Natif seulement, sans migration. | Code de la sonnerie prêt ; pastille rouge et sonnerie essayées avec succès le 22/12/2026 |
 | 2 | Vrai message | Auteur, photo de profil, début du texte, derniers messages non lus ; une bulle par discussion réservée ; case « Afficher le texte des messages » (par appareil) ; version sans texte sur l'écran verrouillé. Migration, fonction `rappels`, natif, chapitre 13. | À faire après l'étape 1 (textes validés) |
-| 3 | Rapidité | Alerte dès l'envoi au lieu d'une fois par minute (la tâche reste en secours, jamais deux fois le même message) ; notification effacée quand la discussion est lue. | À faire |
+| 3 | Rapidité | Alerte dès l'envoi au lieu d'une fois par minute (la tâche reste en secours, jamais deux fois le même message) ; notification effacée quand la discussion est lue. | Codé le 22/12/2026 (migration 0095), à essayer |
 | 4 | Intérieur de la bulle | Design d'après les propositions de ChatGPT, messages affichés tout de suite (Realtime). | Attend les propositions |
 
 Ordre conseillé : étape 1 après l'audit de l'application du 24/12/2026 ([plan](AUDIT-PLAN.md)), pour ne pas modifier le même code en même temps.

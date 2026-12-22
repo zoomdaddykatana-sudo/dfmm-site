@@ -136,6 +136,9 @@ srv.listen(PORT, async () => {
       const avant = (await lues()).length;
       await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(300);
       if ((await lues()).length <= avant) throw new Error('pas de relecture au retour');
+      const avant2 = (await lues()).length;
+      await p.evaluate(() => window.dispatchEvent(new Event('dfmmMessage'))); await p.waitForTimeout(300);
+      if ((await lues()).length <= avant2) throw new Error('pas de relecture au message annoncé');
       if ((await lues()).some(x => !['disc_general', 'disc_league', 'discussions'].includes(x.tag) || !(x.reste >= 0))) throw new Error(JSON.stringify(await lues()));
     });
     await c.close();

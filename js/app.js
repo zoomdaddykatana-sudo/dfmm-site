@@ -9487,6 +9487,9 @@ function bulleListe() {   // liste relue : discussions peut-être lues sur un au
   bulleReste('discussions', diNonLusReserves());
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && DI.minuterie) diRelire(); });
+// Nouveau message annoncé alors que la discussion est à l'écran : relue tout de suite (application : DfmmMessagingService ; site : sw.js).
+window.addEventListener('dfmmMessage', () => { if (DI.minuterie) diRelire(); });
+if ('serviceWorker' in navigator && navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'dfmm-message' && DI.minuterie) diRelire(); });
 const BULLE_TEXTES = {
   icone: 'Android demande ton accord une première fois : ouvre la notification « {t} » (glisse du haut de l’écran) et touche sa petite icône de bulle, en bas à droite. Ensuite, « Bulle » l’ouvre directement.',
   refusees: 'Les bulles sont coupées pour l’application. Touche « Autoriser les bulles », choisis « Toutes les conversations peuvent s’afficher en bulle », puis reviens ici.',

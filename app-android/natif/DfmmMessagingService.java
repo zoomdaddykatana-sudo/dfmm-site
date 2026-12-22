@@ -52,6 +52,9 @@ public class DfmmMessagingService extends MessagingService {
             super.onMessageReceived(message);
             return;
         }
+        // Discussion déjà à l'écran (application ou bulle ouverte) : relue tout de suite, sans notification ni son.
+        String groupe = d.get("groupe");
+        if (groupe != null && Ecran.relireSiAffichee("discussions-" + groupe)) return;
         try {
             afficher(this, d);
         } catch (Exception e) {
@@ -166,10 +169,11 @@ public class DfmmMessagingService extends MessagingService {
         return ctx.getResources().getIdentifier(nom, type, ctx.getPackageName());
     }
 
-    // Android fige le son d'un canal à sa création : chaque sonnerie a donc son propre canal.
+    // Android fige le son et le vibreur d'un canal à sa création : chaque sonnerie a donc son propre canal.
+    // « -v » : vibreur (demande de Katana du 22/12/2026).
     static String canal(Context ctx) {
         int version = ressource(ctx, "dfmm_son_version", "string");
-        return version == 0 || ressource(ctx, "son_message", "raw") == 0 ? CANAL : CANAL + "-" + ctx.getString(version);
+        return version == 0 || ressource(ctx, "son_message", "raw") == 0 ? CANAL + "-v" : CANAL + "-" + ctx.getString(version) + "-v";
     }
 
     static void creerCanal(Context ctx) {
@@ -187,7 +191,9 @@ public class DfmmMessagingService extends MessagingService {
                 }
                 NotificationChannel c = new NotificationChannel(id, "Discussions", importance);
                 c.setDescription("Nouveaux messages des discussions, en bulle sur Android 11 et plus");
-                if (!id.equals(CANAL)) {
+                c.enableVibration(true);
+                c.setVibrationPattern(new long[] { 0, 250, 150, 250 });
+                if (ressource(ctx, "son_message", "raw") != 0) {
                     c.setSound(son(ctx), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
                 }

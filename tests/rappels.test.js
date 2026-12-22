@@ -202,6 +202,8 @@ test('Firebase : message de discussion en données seules (bulle fabriquée par 
     assert.equal(A.messageFcm('j', Object.assign({}, msg, { tag }), 60).message.data.url, './#' + page);
   // Nombre de messages non lus (migration 0094) : texte, comme Firebase l'exige.
   assert.equal(A.messageFcm('j', Object.assign({}, msg, { nombre: 3 }), 60).message.data.nombre, '3');
+  assert.equal(A.messageFcm('j', Object.assign({}, msg, { groupe: 'general' }), 60).message.data.groupe, 'general');
+  assert.equal(m.android.collapse_key, undefined);
   // Les autres sujets gardent la notification affichée par Android.
   assert.ok(A.messageFcm('j', Object.assign({}, msg, { tag: 'agenda' }), 60).message.notification);
 });
