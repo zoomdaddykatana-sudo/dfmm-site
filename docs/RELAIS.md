@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, zones et phases TacForce Hub, session 4 : Monument, Aftershock, Akh Canal, Coliseum, The Mog et Zenith Port (fond et vignette ajoutés), 15 cartes et 56 phases au total, [mesures](tagforce/NOTES.md).
+**À savoir pour Codex** — Aucune icône placée : les fichiers `cartes/icones/` restent vides jusqu'à l'éditeur de Katana.
+**À faire** — Session 5 (contrôle général, « Zones terminées », plan des icônes), lancée par Katana.
+**Questions pour Katana** — Icônes qui changent selon la phase, avant l'éditeur d'icônes.
+
 **Fait** — 22/12/2026, Claude Code, zones et phases TacForce Hub, session 3 : Trainwreck, Fault, Threshold, Shafted et Knife Edge, vignettes légères dans « Cartes et phases », [mesures](tagforce/NOTES.md).
 **À savoir pour Codex** — Nouveau fond = relancer `python3 outils/vignettes-cartes.py` (fonction `brVignette`). Ne pas remettre les fonds entiers dans la liste.
 **À faire** — Session 4 (cinq cartes et Zenith Port), lancée par Katana.
