@@ -78,7 +78,7 @@ srv.listen(PORT, async () => {
     await p.goto(URL0 + '#briefing-' + id);
     // Un visiteur extérieur arrive toujours sur la liste de ses séances.
     if (role === 'visiteur') await p.waitForSelector('#br-zone :text("Guest access")').then(() => p.click('#br-zone a[href="#briefing-' + id + '"]'));
-    await p.waitForFunction(() => window.FAUX_SEANCE_LUE && document.querySelector('#br-couches:not([hidden])'));
+    await p.waitForFunction(() => window.FAUX_SEANCE_LUE && document.querySelector('#br-cote [data-v="couches"]'));
     return { c, p };
   }
   // n : rang de la phase, 0 sans phase, 'occ' pour l'occupation.
@@ -114,6 +114,9 @@ srv.listen(PORT, async () => {
     }, [id, calque]);
     await p.waitForFunction(c => window.FAUX_SEANCE_LUE && (window.FAUX_SEANCE_LUE.calque?.id ?? null) === c, calque);
   };
+  // Ouvrir un panneau (bouton direct ou « Plus »), puis le refermer.
+  const volet = async (p, v) => { const b = p.locator('.br-direct [data-act="br-volet"][data-v="' + v + '"]:visible'); if (!await b.count()) await p.click('#br-plus'); await b.first().click(); await p.waitForSelector('#br-volet[data-v="' + v + '"]'); };
+  const fermerVolet = p => p.click('[data-act="br-volet-fermer"]');
   const TOUTES = Object.keys(noms.familles), DEPART = ['objectifs', 'vehicules', 'armes'], images = { telephone: [], ordinateur: [] };
   async function carte(cle, id, appareil) {
     const d = lire('officiel/' + cle + '.json'), tel = appareil === 'telephone';
@@ -127,16 +130,19 @@ srv.listen(PORT, async () => {
           total += await verifier(p, attendues(d, n, familles), cle + ' phase ' + n);
           await verifierZones(p, n === 'occ' ? O.zones : zones[n - 1], cle + ' phase ' + n);
           const V = n === 'occ' ? O.vehicules : d.mobile.attaque.vehicules.filter(v => v.phase === n);
-          const lus = await p.locator('#br-vehicules li').evaluateAll(l => l.map(e => e.textContent).sort());
-          const att = V.map(v => noms.vehicules[v.type].nom + [v.nombre && 'Nombre : ' + v.nombre, v.delai && 'Délai : ' + v.delai + ' s'].filter(Boolean).join(' · ')).sort();
+          await volet(p, 'vehicules');
+          const lus = await p.locator('#br-volet-c li').evaluateAll(l => l.map(e => e.textContent).sort());
+          const att = V.map(v => noms.vehicules[v.type].nom + [v.nombre ? 'Nombre : ' + v.nombre : 'Nombre inconnu', v.delai && 'Délai : ' + v.delai + ' s'].filter(Boolean).join(' · ')).sort();
           if (lus.join() !== att.join()) throw Error(cle + ' phase ' + n + ', véhicules : ' + lus);
-          if (await p.isVisible('#br-vehicules') !== V.length > 0) throw Error('panneau des véhicules, phase ' + n);
+          if ((await p.innerText('#br-volet-c')).includes('Aucun véhicule indiqué pour cette phase.') !== !V.length) throw Error('panneau des véhicules, phase ' + n);
           if (n === 'occ') {
-            const titres = await p.locator('#br-vehicules h3').evaluateAll(l => l.map(e => e.textContent)), tenus = [...new Set(V.map(v => v.objectif).filter(Boolean))].sort();
+            const titres = await p.locator('#br-volet-c h3').evaluateAll(l => l.map(e => e.textContent)), tenus = [...new Set(V.map(v => v.objectif).filter(Boolean))].sort();
             if (V.length && titres.join() !== ['Attaquants', 'Défenseurs', ...tenus.map(o => 'Objectif ' + o + ' tenu')].join()) throw Error('titres : ' + titres);
-            const credit = await p.innerText('#br-source');
+            await fermerVolet(p); await volet(p, 'sources');
+            const credit = await p.innerText('#br-volet-c');
             if (!credit.includes('Cartes et données : Delta Force') || !credit.includes('Maps by TacForce Hub') || credit.includes('Zones et phases')) throw Error('crédit occupation : ' + credit);
           }
+          await fermerVolet(p);
           const capture = async () => images[appareil].push([cle + ' ' + n, (await p.locator('#br-scene').screenshot({ type: 'jpeg', quality: 80 })).toString('base64')]);
           await capture();
         }
@@ -144,8 +150,10 @@ srv.listen(PORT, async () => {
         await verifier(p, attendues(d, 0, familles), cle + ' sans phase');
         await phase(p, id, id * 100 + 99);
         await verifier(p, attendues(d, 0, familles), cle + ' phase personnelle');
-        const credit = await p.innerText('#br-source');
-        if (credit.includes('Cartes et données : Delta Force') !== (d.source === 'officiel') || !credit.includes('Maps by TacForce Hub')) throw Error('crédit : ' + credit);
+        const liens = await p.innerText('#br-source');
+        if (!liens.includes('Delta Force') || !liens.includes('Maps by TacForce Hub')) throw Error('crédit de la carte : ' + liens);
+        await volet(p, 'sources'); const credit = await p.innerText('#br-volet-c'); await fermerVolet(p);
+        if (credit.includes('Cartes et données : Delta Force') !== (d.source === 'officiel') || credit.includes('Données de cette carte : TacForce Hub') === (d.source === 'officiel') || !credit.includes('Maps by TacForce Hub')) throw Error('crédit : ' + credit);
         if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('débordement');
         return total + ' icônes';
       } finally { await c.close(); }
@@ -175,12 +183,10 @@ srv.listen(PORT, async () => {
       await dl.saveAs(path.join(CAPTURES, 'image-occupation.jpg'));
       const e = await p.evaluate(() => window.EXPORT);
       if (e.n !== att.length || !e.texte.includes('Cartes et données : Delta Force') || e.texte.includes('Zones et phases')) throw Error(e.n + ' / ' + att.length + ' ' + e.texte);
-      await p.click('#br-vehicules summary');
-      await p.locator('#br-scene').screenshot({ path: path.join(CAPTURES, 'occupation-vehicules.png') });
-      await p.click('#br-vehicules summary');
-      await p.click('#br-couches summary'); await p.uncheck('#br-couches input[value="bri-munitions"]');
+      await volet(p, 'vehicules'); await p.screenshot({ path: path.join(CAPTURES, 'occupation-vehicules.png') });
+      await volet(p, 'couches'); await p.uncheck('[data-couche="bri-munitions"]');
       await verifier(p, attendues(d, 'occ', TOUTES.filter(f => f !== 'munitions')), 'munitions masquées');
-      await p.click('#br-couches summary');
+      await fermerVolet(p);
       await p.click('#br-bas [data-act="br-outil"][data-o="main"]');
       const b = d.mobile.occupation.icones.find(i => i.type === 'objectif_c'), r = await p.locator('#br-cv').boundingBox(), t = Math.min(r.width, r.height);
       await p.mouse.click(r.x + (r.width - t) / 2 + b.x * t, r.y + (r.height - t) / 2 + b.y * t);
@@ -198,11 +204,12 @@ srv.listen(PORT, async () => {
     let panne = true;
     const { c, p } = await ouvrir(TELEPHONE, 'membre', 1, p => p.route('**/cartes/officiel/noms.json', r => panne ? r.abort() : r.continue()));
     try {
-      await p.waitForFunction(() => document.querySelector('#br-couches').textContent.includes('Icônes indisponibles'));
-      panne = false;
+      await volet(p, 'couches'); await p.waitForSelector('#br-volet-c :text("Icônes indisponibles")');
+      panne = false; await p.click('[data-act="br-icones-reessayer"]');
+      await verifier(p, attendues(lire('officiel/' + cles[0] + '.json'), 1, DEPART), 'réessayer');
       await phase(p, 1, 102);
       await verifier(p, attendues(lire('officiel/' + cles[0] + '.json'), 2, DEPART), 'reprise');
-      if ((await p.textContent('#br-couches')).includes('indisponibles')) throw Error('pas de reprise');
+      if ((await p.textContent('#br-volet-c')).includes('indisponibles')) throw Error('pas de reprise');
     } finally { await c.close(); }
   });
 

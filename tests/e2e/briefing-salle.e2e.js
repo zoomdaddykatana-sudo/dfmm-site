@@ -1,6 +1,6 @@
 // Essai de la salle de briefing refaite (docs/REFONTE-BRIEFING.md, session 1) : place de la carte et des commandes sur sept
 // tailles d'écran, un seul panneau, messages hors de la carte, coupure du réseau, accès retiré, changement de carte annulé,
-// Échap et Retour d'Android, centre gardé à la rotation, geste interrompu, visiteur extérieur.
+// couches, véhicules, sources, participants, voix et pastille (session 2), Échap et Retour d'Android, centre gardé à la rotation, geste interrompu, visiteur extérieur.
 // Fausse base en mémoire (faux-supabase.js + briefing-faux.js) : faux membres, aucune donnée réelle.
 // Lancer : node tests/e2e/briefing-salle.e2e.js [dossier des captures]   (Playwright et Chromium requis)
 const { chromium } = require('playwright');
@@ -13,7 +13,8 @@ for (const t of ['parametres', 'periodes', 'comptes_jeu', 'comptes_periodes', 'p
 base.membres = [1, 2, 3, 4, 5, 6].map(i => ({ id: i, matricule: 99450 + i, nom_gamer: 'Faux ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' }));
 base.briefing_cartes = [{ id: 400, nom: 'TFH - Essai', fichier: 'essai.jpg', largeur: 600, hauteur: 450 }, { id: 401, nom: 'Autre carte', fichier: 'autre.jpg', largeur: 600, hauteur: 450 }];
 base.briefing_calques = [['TFH · A', 1], ['TFH · D1 / D2', 2], ['Phase A', 3]].map(([nom, ordre], i) => ({ id: 410 + i, carte_id: 400, nom, ordre, donnees: { z: [], m: [] } }));
-base.briefing_seances = [{ id: 1, titre: 'Briefing Alpha', carte_id: 400, calque_id: 410, statut: 'ouverte', dessin_invites: true, ouvert_le: '2026-12-14T15:00:00Z' }];
+base.briefing_seances = [{ id: 1, titre: 'Briefing Alpha', carte_id: 400, calque_id: 410, statut: 'ouverte', dessin_invites: true, ouvert_le: '2026-12-14T15:00:00Z' },
+  { id: 2, titre: 'Briefing Bravo', carte_id: 401, calque_id: null, statut: 'ouverte', dessin_invites: true, ouvert_le: '2026-12-14T14:00:00Z' }];
 base.briefing_invites = [{ seance_id: 1, membre_id: 2, role: 'parle' }, { seance_id: 1, membre_id: 3, role: 'ecoute' }];
 base.briefing_flux = [{ id: 450, seance_id: 1, membre_id: 6, type: 'trait', donnees: { o: 'stylo', c: '#E53935', e: 6, p: [[0.3, 0.3], [0.7, 0.3]] } }];
 const TYPES = { '.js': 'text/javascript', '.html': 'text/html; charset=utf-8' };
@@ -78,7 +79,7 @@ srv.listen(PORT, async () => {
         const r = await boite(p, '#br-cv'); vrai(r.y === haut && r.height >= h, t + ' : ' + JSON.stringify(r));
         vrai(!(await defauts(p)).length, t + ' : ' + (await defauts(p)).join(' ; '));
         await cap(p, role[moi] + '-' + t);
-        for (const v of moi === 6 ? ['phase', 'outils', 'plus'] : moi === 2 ? ['outils', 'gens', 'plus'] : ['plus']) {
+        for (const v of moi === 6 ? ['phase', 'outils', 'plus', 'couches', 'voix'] : moi === 2 ? ['outils', 'gens', 'plus', 'couches'] : ['plus', 'couches']) {
           if (!await p.locator('.br-direct [data-v="' + v + '"]:visible').count()) continue;
           await volet(p, v); await p.waitForTimeout(150);
           const f = await boite(p, '#br-volet'), s = await boite(p, '#br-scene');
@@ -218,6 +219,112 @@ srv.listen(PORT, async () => {
     await volet(p, 'plus'); const v = await p.innerText('#br-volet');
     for (const m of ['Zoom in', 'Help', 'Sign out', 'Close']) vrai(v.includes(m), m + ' absent : ' + v);
     vrai(!/Conduire|Tout effacer/.test(v), 'commandes de l’hôte'); await cap(p, 'visiteur-plus');
+  }, { FAUX_VISITEUR_BR: true });
+
+  // ----- Session 2 : couches, véhicules, sources, voix, participants, pastille -----
+  // Laissez-passer imité : FAUX_VOIX_REPONSE peut le remplacer (refus) ou FAUX_VOIX_ATTENTE le retenir.
+  const voixPrete = p => p.evaluate(() => { window.FAUX_INVOKE = async (n, o) => {
+    if (window.FAUX_VOIX_ATTENTE) await window.FAUX_VOIX_ATTENTE;
+    if (window.FAUX_VOIX_REPONSE) return window.FAUX_VOIX_REPONSE;
+    const id = !localStorage.getItem('faux-membre') ? 'hote' : window.FAUX_VISITEUR_BR ? 'v9' : 'm' + window.FAUX_MOI, r = id === 'hote' ? 'hote' : id === 'm2' ? 'parle' : 'ecoute';
+    return { data: { url: 'wss://essai.livekit.cloud', jeton: id + '|x', role: r, parle: r !== 'ecoute' }, error: null };
+  }; });
+  const etatVoix = p => p.evaluate(() => ({ connecte: !!window.FAUX_VOIX.connecte, micro: !!window.FAUX_VOIX.micro }));
+  const rejoindre = async p => { await voixPrete(p); await p.click('#br-bas [data-act="br-voix"]'); await p.waitForTimeout(300); };
+  const parPlus = async (p, v) => { await p.locator('.br-direct [data-v="plus"]:visible').first().click(); await p.click('#br-volet-c [data-v="' + v + '"]'); await p.waitForSelector('#br-volet[data-v="' + v + '"]'); };
+  for (const moi of [6, 3]) essai('Couches, véhicules, sources, voix et participants sur chaque écran : ' + role[moi], TELEPHONE, moi, async p => {
+    await p.evaluate(() => { const d = window.FAUSSE_BASE; d.briefing_cartes[0].nom = 'TFH - Cyclone'; d.briefing_calques[0].donnees = { src: 'tfh', z: [{ t: 'verte', p: [[.1, .1], [.4, .1], [.4, .4]] }], m: [] }; window.FAUX_STATUT('SUBSCRIBED'); });
+    await rejoindre(p); await p.waitForTimeout(300);
+    for (const t of ['380x800', '320x568', '800x380', '568x320', '1280x800']) {
+      const [w, H] = t.split('x').map(Number); await taille(p, w, H);
+      const liens = await p.locator('#br-source a').evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(); return [e.textContent, r.height >= 44, Math.round(r.top)]; }));
+      vrai(liens.length === 2 && liens.every(l => l[1]) && liens[0][2] === liens[1][2], 'crédits ' + t + ' : ' + JSON.stringify(liens));
+      for (const v of ['couches', 'vehicules', 'sources', 'voix', 'gens']) {
+        if (v === 'couches') await volet(p, v); else if (v !== 'gens' || w < 1024) await parPlus(p, v); else continue;
+        await p.waitForTimeout(100);
+        const d = await defauts(p); vrai(!d.length, t + ' ' + v + ' : ' + d.join(' ; '));
+        vrai(await p.$eval('#br-volet-c', e => e.scrollWidth <= e.clientWidth), 'panneau trop large ' + t + ' ' + v);
+        vrai(await p.locator('.br-cases label').evaluateAll(l => l.every(e => e.offsetHeight >= 44)), 'case trop petite ' + t);
+        await cap(p, 's2-' + role[moi] + '-' + t + '-' + v);
+        await p.click('[data-act="br-volet-fermer"]'); await p.waitForTimeout(100);
+      }
+      await p.click('#br-plein'); await p.waitForTimeout(250);
+      vrai(await p.locator('#br-source a:visible').count() === 2 && await p.locator('#br-cote [data-v="couches"]').isVisible(), 'plein écran ' + t);
+      vrai(!(await defauts(p)).length, 'plein écran ' + t); await cap(p, 's2-' + role[moi] + '-' + t + '-plein');
+      await p.click('.br-sortie'); await p.waitForTimeout(150);
+    }
+  });
+  essai('Couches : sur mon écran seulement, au clavier, focus gardé', ORDINATEUR, 3, async p => {
+    await p.evaluate(() => { window.FAUSSE_BASE.briefing_calques[0].donnees = { z: [{ t: 'rouge', p: [[.1, .5], [.9, .5], [.9, .9], [.1, .9]] }], m: [] }; window.FAUX_STATUT('SUBSCRIBED'); }); await p.waitForTimeout(400);
+    const n = await p.evaluate(() => [window.FAUSSE_BASE.briefing_flux.length, window.APPELS.length]);
+    const centre = () => p.evaluate(() => { const v = document.querySelector('#br-cv'); return [...v.getContext('2d').getImageData(v.width / 2, v.height * .7, 1, 1).data].join(); });
+    const avant = await centre(); await volet(p, 'couches');
+    await p.focus('[data-couche="zones"]'); await p.keyboard.press('Space'); await p.waitForTimeout(200);
+    vrai(await p.evaluate(() => document.activeElement.dataset.couche) === 'zones', 'focus perdu');
+    vrai(await centre() !== avant, 'zone encore visible'); vrai(await p.innerText('[data-act="br-couches"]') === 'Tout afficher', 'bouton');
+    await p.click('[data-act="br-couches"]'); await p.waitForTimeout(200); vrai(await centre() === avant, 'zone absente');
+    vrai((await p.evaluate(() => [window.FAUSSE_BASE.briefing_flux.length, window.APPELS.length])).join() === n.join(), 'choix envoyé aux autres');
+    await p.keyboard.press('Escape'); vrai(await p.evaluate(() => document.activeElement.dataset.v) === 'couches', 'focus non rendu');
+  });
+  essai('Participants : voix et invitation séparées, parole sans déplacer les lignes', ORDINATEUR, 6, async p => {
+    const lire = () => p.innerText('#br-volet-c');
+    let t = await lire(); vrai(t.includes('Invités à la séance · 3') && t.includes('Rejoins la voix pour voir qui y est.') && !t.includes('Dans la voix'), t);
+    await rejoindre(p); t = await lire(); vrai(t.includes('Dans la voix · 2') && t.includes('Pas dans la voix · 1'), t);
+    await p.evaluate(() => { const r = window.FAUX_VOIX; r.events.ActiveSpeakersChanged([{ identity: 'm2' }]); });
+    const ordre = () => p.locator('.br-p').evaluateAll(l => l.map(e => e.dataset.voix).join());
+    vrai(await ordre() === 'hote,m2,m3' && (await p.innerText('.br-p[data-voix="m2"]')).includes('Parle maintenant'), await lire());
+    await cap(p, 's2-participants'); await p.click('#br-volet-c [data-act="br-invites"]'); vrai(await p.locator('#modal').isVisible(), 'invités');
+  });
+  essai('Micro refusé : message avec « Réessayer », écoute gardée', TELEPHONE, 6, async p => {
+    await p.evaluate(() => { window.FAUX_MICRO_REFUS = 'NotAllowedError'; }); await rejoindre(p);
+    vrai((await msg(p)).includes('Micro bloqué. Autorise-le dans les réglages') && (await etatVoix(p)).connecte && !(await etatVoix(p)).micro, await msg(p));
+    vrai(!(await defauts(p)).length, (await defauts(p)).join()); await cap(p, 's2-micro-bloque');
+    await p.evaluate(() => { window.FAUX_MICRO_REFUS = ''; }); await p.click('[data-act="br-micro-reessayer"]'); await p.waitForTimeout(200);
+    vrai((await etatVoix(p)).micro && await msg(p) === '', 'micro ' + await msg(p));
+  });
+  essai('Voix coupée ou indisponible : « Rejoindre », « Réessayer », carte gardée', TELEPHONE, 2, async p => {
+    await rejoindre(p); vrai(!(await etatVoix(p)).micro, 'micro ouvert seul');
+    await p.evaluate(() => { window.FAUX_VOIX.connecte = false; window.FAUX_VOIX.events.Disconnected(); }); await p.waitForTimeout(200);
+    vrai((await msg(p)).includes('La voix s’est coupée.') && await peint(p) > 100, await msg(p));
+    await p.evaluate(() => { window.FAUX_VOIX_REPONSE = { data: null, error: { message: 'x', context: { status: 503, json: async () => ({ erreur: 'secrets LiveKit' }) } } }; });
+    await p.click('[data-act="br-voix-reessayer"]'); await p.waitForTimeout(300);
+    vrai((await msg(p)).includes('Voix indisponible') && !(await msg(p)).includes('LiveKit'), await msg(p)); await cap(p, 's2-voix-indisponible');
+    await p.click('[data-act="br-msg-fermer"]'); vrai(await msg(p) === '', 'message resté');
+    await p.evaluate(() => { window.FAUX_VOIX_REPONSE = null; }); await p.click('#br-bas [data-act="br-voix"]'); await p.waitForTimeout(300); vrai((await etatVoix(p)).connecte, 'pas de reprise');
+    // Passé en écoute pendant l'appel : micro coupé.
+    await p.click('#br-bas [data-act="br-micro"]'); await p.waitForTimeout(200); vrai((await etatVoix(p)).micro, 'micro');
+    await p.evaluate(() => { window.FAUSSE_BASE.briefing_invites[0].role = 'ecoute'; window.FAUX_STATUT('SUBSCRIBED'); }); await p.waitForTimeout(500);
+    vrai(!(await etatVoix(p)).micro && !await p.locator('[data-act="br-micro"]').count(), 'micro resté ouvert en écoute');
+  });
+  essai('Pastille : revenir, micro, quitter ; une seule voix en changeant de séance', TELEPHONE, 6, async p => {
+    await rejoindre(p); await p.evaluate(() => { location.hash = '#accueil'; }); await p.waitForSelector('#br-pastille:visible');
+    for (const w of [320, 380]) {
+      await taille(p, w, 700);
+      const d = await p.evaluate(() => { const b = document.querySelector('#br-pastille').getBoundingClientRect(), nav = document.querySelector('.nav').getBoundingClientRect();
+        return [b.left >= 0 && b.right <= innerWidth, !nav.height || b.bottom <= nav.top, [...document.querySelectorAll('#br-pastille :is(a, button)')].every(e => e.offsetHeight >= 44 && e.offsetWidth >= 44)]; });
+      vrai(d.every(Boolean), 'pastille ' + w + ' : ' + d); await cap(p, 's2-pastille-' + w);
+    }
+    await p.focus('#br-pastille [data-act="br-micro"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+    vrai(!(await etatVoix(p)).micro && await p.evaluate(() => document.activeElement.getAttribute('aria-label')) === 'Ouvrir le micro', 'micro ou focus');
+    await p.evaluate(() => { location.hash = '#briefing-2'; }); await p.waitForSelector('#br-lieu:has-text("Autre carte")');
+    vrai(await p.locator('#br-pastille').isVisible(), 'pastille de l’autre séance');
+    await p.click('#br-bas [data-act="br-voix"]'); await p.waitForTimeout(400);
+    const a = await p.evaluate(() => window.FAUX_VOIX.appels.filter(x => /connect/.test(x)).map(x => x.split(':')[0]).join());
+    vrai(a === 'connect,disconnect,connect' && (await etatVoix(p)).connecte && !await p.locator('#br-pastille').isVisible(), a);
+    await p.evaluate(() => { location.hash = '#accueil'; }); await p.click('#br-pastille [data-act="br-voix-quitter"]'); await p.waitForTimeout(200);
+    vrai(!(await etatVoix(p)).connecte && !await p.locator('#br-pastille').isVisible(), 'voix gardée');
+  });
+  essai('Accès retiré pendant la connexion : la voix ne s’ouvre pas', TELEPHONE, 3, async p => {
+    await p.evaluate(() => { window.FAUX_VOIX_ATTENTE = new Promise(r => { window.LACHER = r; }); }); await rejoindre(p);
+    await p.evaluate(async () => { window.FAUSSE_BASE.briefing_invites = []; await window.FAUX_TOUR(); }); await p.waitForTimeout(200);
+    await p.evaluate(() => window.LACHER()); await p.waitForTimeout(400);
+    vrai(!(await etatVoix(p)).connecte && (await msg(p)).includes('Séance terminée'), await msg(p));
+  });
+  essai('Visiteur extérieur : couches et voix en anglais, voix quittée en sortant', TELEPHONE, 3, async p => {
+    await volet(p, 'couches'); let t = await p.innerText('#br-volet'); vrai(/Layers/.test(t) && !/Couches|Masquer/.test(t), t); await cap(p, 's2-visiteur-couches');
+    await rejoindre(p); await parPlus(p, 'gens'); t = await p.innerText('#br-volet'); vrai(t.includes('Visitor (you)') && t.includes('In the voice call'), t);
+    await parPlus(p, 'voix'); t = await p.innerText('#br-volet'); vrai(t.includes('Estimated audio') && !/Durée|Qualité/.test(t), t);
+    await p.click('[data-act="br-volet-fermer"]'); await p.waitForTimeout(200); await p.click('.br-haut a'); await p.waitForTimeout(400); vrai(!(await etatVoix(p)).connecte, 'voix gardée hors de la salle');
   }, { FAUX_VISITEUR_BR: true });
 
   await Promise.all([1, 2, 3].map(async () => { while (essais.length) await essais.shift()(); }));

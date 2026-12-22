@@ -162,6 +162,7 @@
         get isMicrophoneEnabled() { return V.micro; },
         getTrackPublication: source => source === 'microphone' && piste ? { track: piste } : undefined,
         setMicrophoneEnabled: async (on, capture, profil) => {
+          if (on && window.FAUX_MICRO_REFUS) throw Object.assign(new Error('Permission denied'), { name: window.FAUX_MICRO_REFUS });
           if (on && !piste) {
             V.octets = 250000;
             piste = {

@@ -249,7 +249,8 @@ srv.listen(PORT, async () => {
             await volet(page, 'phase');
             const phases = await page.locator('[data-act="br-phase"] span').allTextContents();
             if (phases.join() !== 'Sans phase,Phase A,Phase B1 / B2,Phase C1 / C2,Phase D,Occupation') throw Error(phases.join());
-            contient(await page.innerText('#br-source'), ['Cartes et données : Delta Force', 'Zones et phases : TacForce Hub', 'Maps by TacForce Hub']);
+            contient(await page.innerText('#br-source'), ['Delta Force', 'Maps by TacForce Hub']);
+            await volet(page, 'sources'); contient(await page.innerText('#br-volet-c'), ['Cartes et données : Delta Force', 'Zones et phases : TacForce Hub', 'Maps by TacForce Hub']); await clic(page, '[data-act="br-volet-fermer"]');
             if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('débordement ' + nom);
             // Trois copies vertes superposées à 10 % : fond nettement vert, comme chez TacForce Hub.
             const zone = [.12, .3], teinte = v => v[1] - v[0];
@@ -259,20 +260,21 @@ srv.listen(PORT, async () => {
             await choisir('Sans phase');
             const vide = await lire(page, ...zone);
             if (teinte(phaseA) < teinte(vide) + 20) throw Error('zone verte absente : ' + phaseA + ' / ' + vide);
-            contient(await page.innerText('#br-source'), ['Maps by']); absent(await page.innerText('#br-source'), ['Zones et phases']);
+            contient(await page.innerText('#br-source'), ['Maps by']);
+            await volet(page, 'sources'); absent(await page.innerText('#br-volet-c'), ['Zones et phases']); await clic(page, '[data-act="br-volet-fermer"]');
             // Icônes : celles de toutes les phases restent sans phase, l'autre seulement en phase A. Mobile seulement.
             const ico = [.8, .15, 8], seule = [.8, .85, 8], avecIcone = await lire(page, ...ico), sansSeule = await lire(page, ...seule);
-            if (await visible(page, '#br-vehicules')) throw Error('véhicules sans phase');
-            await clic(page, '#br-couches summary');
-            const menu = await page.innerText('#br-couches');
+            await volet(page, 'vehicules'); contient(await page.innerText('#br-volet-c'), ['Aucun véhicule indiqué pour cette phase']); await clic(page, '[data-act="br-volet-fermer"]');
+            await volet(page, 'couches');
+            const menu = await page.innerText('#br-volet-c');
             contient(menu, ['Objectifs et bases', 'Véhicules', 'Armes fixes', 'Ravitaillement', 'Munitions', 'Déplacements']); absent(menu, ['Plateforme', 'PC', 'Version', 'Attaque', 'Autres repères']);
-            const coches = await page.locator('#br-couches input:checked').evaluateAll(l => l.map(i => i.value));
+            const coches = await page.locator('#br-volet-c [data-couche]:checked').evaluateAll(l => l.map(i => i.dataset.couche));
             if (coches.join() !== (nom === 'telephone' ? 'bri-objectifs,bri-vehicules,bri-armes' : 'bri-objectifs,bri-vehicules,bri-armes,bri-ravitaillement,bri-munitions,bri-deplacements')) throw Error('départ : ' + coches);
-            await page.uncheck('#br-couches input[value="bri-armes"]'); await page.waitForTimeout(200);
+            await page.uncheck('#br-volet-c [data-couche="bri-armes"]'); await page.waitForTimeout(200);
             const sansIcone = await lire(page, ...ico);
-            await page.check('#br-couches input[value="bri-armes"]'); await page.waitForTimeout(200);
+            await page.check('#br-volet-c [data-couche="bri-armes"]'); await page.waitForTimeout(200);
             if (avecIcone.join() === sansIcone.join()) throw Error('icône non dessinée');
-            await clic(page, '#br-couches summary');
+            await clic(page, '[data-act="br-volet-fermer"]');
             await choisir('Phase A');
             if ((await lire(page, ...ico)).join() !== avecIcone.join()) throw Error('icône commune absente en phase A');
             if ((await lire(page, ...seule)).join() === sansSeule.join()) throw Error('icône de la phase A absente');
@@ -280,13 +282,13 @@ srv.listen(PORT, async () => {
             const R = await scene(page), cote = Math.min(R.w, R.h);
             await page.mouse.click(R.x + (R.w - cote) / 2 + .8 * cote, R.y + (R.h - cote) / 2 + .85 * cote);
             contient(await toastTxt(page), ['Artillerie côtière', 'Essai de condition']);
-            await clic(page, '#br-vehicules summary');
-            contient(await page.innerText('#br-vehicules'), ['Attaquants', 'Quad', 'Nombre : 3', 'Délai : 15 s', 'Défenseurs', 'Aucun véhicule']);
-            await clic(page, '#br-vehicules summary');
+            await volet(page, 'vehicules');
+            contient(await page.innerText('#br-volet-c'), ['Attaquants', 'Quad', 'Nombre : 3', 'Délai : 15 s', 'Défenseurs', 'Aucun véhicule']);
+            await clic(page, '[data-act="br-volet-fermer"]');
             await choisir('Phase D');
             if ((await lire(page, ...seule)).join() !== sansSeule.join()) throw Error('icône de la phase A montrée en phase D');
-            await clic(page, '#br-couches summary');
-            await page.uncheck('#br-couches input[value="bri-armes"]'); await page.waitForTimeout(200);
+            await volet(page, 'couches');
+            await page.uncheck('#br-volet-c [data-couche="bri-armes"]'); await page.waitForTimeout(200);
             if ((await lire(page, ...ico)).join() !== sansIcone.join()) throw Error('icône non masquée');
             await cap(page, 'ascension-couches-' + nom);
             if (demandes.sort().join() !== 'ascension.json,noms.json') throw Error(demandes.join());
@@ -438,7 +440,7 @@ srv.listen(PORT, async () => {
         throw new Error('capture mono ou traitement du micro incorrect');
       if (voix.audioPreset.maxBitrate !== 12000 || voix.forceStereo !== false || !voix.dtx || !voix.red)
         throw new Error('réglages de publication vocale incorrects');
-      if (!(await p.$eval('.br-p[title^="Parle"]', e => e.classList.contains('la')))) throw new Error('Faux 2 pas montré dans la voix');
+      if (!(await p.$eval('.br-p[data-voix="m2"]', e => e.classList.contains('la')))) throw new Error('Faux 2 pas montré dans la voix');
       await p.evaluate(() => {
         const { events, options } = window.FAUX_VOIX;
         if (!options.publishDefaults.stopMicTrackOnMute) throw new Error('capture maintenue après coupure');
@@ -454,6 +456,7 @@ srv.listen(PORT, async () => {
         events.ActiveSpeakersChanged(voix.slice().reverse());
         if (document.querySelectorAll('.br-direct .br-p.parle').length !== 2 || !bouton.isConnected)
           throw new Error('voix simultanées ou bouton remplacé');
+        if (!document.querySelector('.br-p[data-voix="m2"]').textContent.includes('Parle maintenant')) throw new Error('parole non écrite');
         events.ActiveSpeakersChanged([]);
         if (document.querySelector('.br-direct .br-p.parle') || !window.FAUX_VOIX.micro ||
             document.querySelectorAll('#br-audio audio').length !== 10) throw new Error('flux interrompu ou dupliqué');
@@ -461,17 +464,14 @@ srv.listen(PORT, async () => {
         if (document.querySelector('#br-audio audio')) throw new Error('sortie audio restante');
       });
       await cap(p, 'briefing-4-voix-katana');
-      await volet(p, 'voix'); await clic(p, '[data-act="br-mode"]');
-      if (await p.inputValue('[name="br-mode"]:checked') !== '12') throw new Error('défaut économique');
-      contient(await p.textContent('#br-stats'), ['Bonne', '1,30 Mo', 'Envoyé 300 ko', 'Reçu 1,00 Mo']);
+      await volet(p, 'voix');
+      if (await p.getAttribute('[data-act=\"br-mode\"][aria-pressed=\"true\"]', 'data-debit') !== '12') throw new Error('défaut économique');
+      contient(await p.textContent('#br-stats'), ['Bonne', 'Audio estimé1,30 Mo', 'Envoi300 ko', 'Réception1,00 Mo']);
       await cap(p, 'compteur-ordinateur');
       await p.evaluate(() => { window.FAUX_VOIX.octets += 100000; });
       await p.waitForFunction(() => document.querySelector('#br-total').textContent === '1,40 Mo', null, { timeout: 3500 });
       await p.evaluate(() => { window.FAUX_VOIX.octets = 50000; });
       await p.waitForFunction(() => document.querySelector('#br-total').textContent === '1,50 Mo', null, { timeout: 3500 });
-      await p.check('[name="br-mode"][value="16"]');
-      await bouton(p, 'Annuler');
-      if (await p.evaluate(() => window.FAUX_VOIX.debit) !== 12000) throw new Error('annulation ignorée');
       await clic(p, '[data-act="br-volet-fermer"]');
       for (const width of [320, 380]) {
         await p.setViewportSize({ width, height: 800 });
@@ -487,7 +487,7 @@ srv.listen(PORT, async () => {
       await p.setViewportSize(ORDINATEUR.viewport);
       await hash(p, '#accueil');
       if (!(await visible(p, '#br-pastille'))) throw new Error('pastille absente');
-      contient(await p.textContent('#br-pastille'), ['Briefing en cours', 'Briefing contre 7G']);
+      contient(await p.textContent('#br-pastille'), ['Revenir au briefing', 'Briefing contre 7G', 'Quitter']);
       if (await p.evaluate(() => window.FAUX_NB_CANAUX()) !== 0) throw new Error('direct non arrêté hors de la salle');
       await cap(p, 'briefing-5-pastille');
       await clic(p, '#br-pastille a'); await p.waitForTimeout(500);
@@ -588,11 +588,10 @@ srv.listen(PORT, async () => {
     });
     await etape('Réglage du micro avant l’appel sur téléphone', async () => {
       await p.setViewportSize({ width: 320, height: 800 });
-      await volet(p, 'voix'); await clic(p, '[data-act="br-mode"]');
-      if (await p.$eval('#modal-b', el => el.scrollWidth > el.clientWidth)) throw new Error('débordement du réglage');
+      await volet(p, 'voix');
+      if (await p.$eval('#br-volet-c', el => el.scrollWidth > el.clientWidth)) throw new Error('débordement du réglage');
             await cap(p, 'modes-telephone');
-      await p.check('[name="br-mode"][value="16"]');
-      await bouton(p, 'Appliquer');
+      await clic(p, '[data-act="br-mode"][data-debit="16"]');
       await p.setViewportSize(TELEPHONE.viewport);
     });
     await etape('Voix de Faux 2 : micro coupé à l’arrivée, l’ouvrir', async () => {
@@ -603,39 +602,35 @@ srv.listen(PORT, async () => {
       await clic(p, 'button[data-act="br-micro"]');
       if (!(await p.evaluate(() => window.FAUX_VOIX.micro))) throw new Error('micro pas ouvert');
       if (await p.evaluate(() => window.FAUX_VOIX.debit) !== 16000) throw new Error('standard ignoré');
-      await volet(p, 'voix'); await clic(p, '[data-act="br-mode"]');
+      await volet(p, 'voix');
       await p.setViewportSize({ width: 320, height: 800 });
-      if (await p.$eval('#modal-b', el => el.scrollWidth > el.clientWidth)) throw new Error('débordement du compteur');
+      if (await p.$eval('#br-volet-c', el => el.scrollWidth > el.clientWidth)) throw new Error('débordement du compteur');
       await cap(p, 'compteur-telephone');
       await p.setViewportSize(TELEPHONE.viewport);
-      await p.check('[name="br-mode"][value="32"]');
-      await bouton(p, 'Appliquer');
+      await clic(p, '[data-act="br-mode"][data-debit="32"]');
       if (!await p.evaluate(() => window.FAUX_VOIX.micro && window.FAUX_VOIX.debit === 32000 && window.FAUX_VOIX.connecte))
         throw new Error('changement en cours de voix');
-      await volet(p, 'voix'); await clic(p, '[data-act="br-mode"]');
-      await p.check('[name="br-mode"][value="12"]');
+      await volet(p, 'voix');
       await p.evaluate(() => { window.FAUX_VOIX.refus = true; });
-      await bouton(p, 'Appliquer');
-      if (!await visible(p, '#modal') || !await p.evaluate(() => window.FAUX_VOIX.debit === 32000 && window.FAUX_VOIX.micro))
+      await clic(p, '[data-act="br-mode"][data-debit="12"]');
+      contient(await toastTxt(p), ['Changement impossible']);
+      if (await p.getAttribute('[data-act="br-mode"][data-debit="32"]', 'aria-pressed') !== 'true' || !await p.evaluate(() => window.FAUX_VOIX.debit === 32000 && window.FAUX_VOIX.micro))
         throw new Error('échec de publication non signalé');
       await p.evaluate(() => { window.FAUX_VOIX.refus = false; });
-      await bouton(p, 'Annuler');
-      await p.tap('[aria-label="Couper le micro"]', { timeout: 5000 });
+      await p.tap('#br-bas [aria-label="Couper le micro"]', { timeout: 5000 });
       await p.waitForSelector('[aria-label="Ouvrir le micro"]', { timeout: 5000 });
       if (await p.evaluate(() => window.FAUX_VOIX.micro)) throw new Error('micro invité toujours ouvert');
     });
     await etape('Changer à micro coupé, rouvrir puis retrouver le choix après rechargement', async () => {
-      await volet(p, 'voix'); await clic(p, '[data-act="br-mode"]');
-      if (await p.inputValue('[name="br-mode"]:checked') !== '32') throw new Error('choix perdu après un échec');
-      await p.check('[name="br-mode"][value="16"]');
-      await bouton(p, 'Appliquer');
+      await volet(p, 'voix');
+      if (await p.getAttribute('[data-act=\"br-mode\"][aria-pressed=\"true\"]', 'data-debit') !== '32') throw new Error('choix perdu après un échec');
+      await clic(p, '[data-act="br-mode"][data-debit="16"]');
       if (await p.evaluate(() => window.FAUX_VOIX.micro)) throw new Error('réouverture involontaire');
       await clic(p, '[data-act="br-micro"]');
       if (await p.evaluate(() => window.FAUX_VOIX.debit) !== 16000) throw new Error('débit après coupure');
       await p.reload(); await p.waitForSelector('#br-bas [data-act="br-voix"]', { timeout: 5000 });
-      await volet(p, 'voix'); await clic(p, '[data-act="br-mode"]');
-      if (await p.inputValue('[name="br-mode"]:checked') !== '16') throw new Error('choix oublié');
-      await bouton(p, 'Annuler');
+      await volet(p, 'voix');
+      if (await p.getAttribute('[data-act=\"br-mode\"][aria-pressed=\"true\"]', 'data-debit') !== '16') throw new Error('choix oublié');
     });
     await fermer(c, p);
 
@@ -649,7 +644,7 @@ srv.listen(PORT, async () => {
     });
     await etape('Voix pas encore configurée : message clair', async () => {
       await clic(p, 'button[data-act="br-voix"]'); await p.waitForTimeout(500);
-      contient(await toastTxt(p), ['La voix n’est pas encore configurée']);
+      contient(await toastTxt(p), ['Voix indisponible', 'Réessayer']); absent(await toastTxt(p), ['LiveKit']);
       contient(await zone(p), ['Écouter la voix']);
       await cap(p, 'briefing-8-spectateur');
     });
@@ -665,16 +660,16 @@ srv.listen(PORT, async () => {
         getRTCStatsReport: async () => { throw new Error('Statistiques absentes'); }
       }));
       await p.clock.setFixedTime(new Date('2026-12-14T15:05:12Z'));
-      await volet(p, 'voix'); await clic(p, '[data-act="br-mode"]');
+      await volet(p, 'voix');
       contient(await p.textContent('#br-stats'), ['00:05:12', 'Mesure indisponible']);
-      if (await p.$('[name="br-mode"]')) throw new Error('réglage du micro proposé en écoute');
-      await bouton(p, 'Fermer');
+      if (await p.$('[data-act="br-mode"]')) throw new Error('réglage du micro proposé en écoute');
       await volet(p, 'voix'); await clic(p, '[data-act="br-voix-quitter"]');
       await clic(p, '[data-act="br-voix"]');
-      await volet(p, 'voix'); await clic(p, '[data-act="br-mode"]');
-      contient(await p.textContent('#br-stats'), ['00:00:00', 'En attente de données audio']);
+      await volet(p, 'voix');
+      contient(await p.textContent('#br-stats'), ['00:00:00', 'En attente']);
       await p.evaluate(() => window.FAUX_VOIX.events.Disconnected());
-      if (await visible(p, '#modal')) throw new Error('compteur visible après déconnexion');
+      if (await p.$('#br-stats')) throw new Error('compteur visible après déconnexion');
+      contient(await toastTxt(p), ['La voix s’est coupée', 'Rejoindre']);
     });
     await fermer(c, p);
 
@@ -795,7 +790,7 @@ srv.listen(PORT, async () => {
     await hash(p, '#briefing-1'); await p.waitForTimeout(700);
     await etape('Couches locales : ravitaillement interactif et véhicules par camp', async () => {
       await phase(p, 'Phase C');
-      await p.waitForSelector('#br-couches summary:has-text("Phase C")');
+      await p.waitForSelector('#br-lieu:has-text("Phase C")');
       await clic(p, '[data-act="br-recadrer"]');
       await outil(p, 'main');
       const R = await scene(p), x = R.x + R.w / 2, y = R.y + R.h / 2;
@@ -806,17 +801,15 @@ srv.listen(PORT, async () => {
       contient(await toastTxt(p), ['Danger', 'Canon']);
       const couleur = await pixel(p, canon, y);
       const avant = await pixel(p, x, y);
-      await clic(p, '#br-couches summary');
-      contient(await p.innerText('#br-couches'), ['Bus · 40 s']);
-      await clic(p, '#br-couches input[value="contours"]');
-      if (!await p.isChecked('#br-couches input[value="zones"]')) throw Error('zones masquées avec les frontières');
-      await clic(p, '#br-couches input[value="attaque"]');
-      absent(await p.innerText('#br-couches'), ['Bus']);
-      await clic(p, '#br-couches input[value="ravitaillement"]');
+      await volet(p, 'vehicules'); contient(await p.innerText('#br-volet-c'), ['Bus', 'Délai : 40 s']);
+      await volet(p, 'couches');
+      await clic(p, '#br-volet-c [data-couche="contours"]');
+      if (!await p.isChecked('#br-volet-c [data-couche="zones"]')) throw Error('zones masquées avec les frontières');
+      await clic(p, '#br-volet-c [data-couche="ravitaillement"]');
       if (avant.join() === (await pixel(p, x, y)).join()) throw Error('repère encore visible');
-      await clic(p, '#br-couches input[value="autres"]');
+      await clic(p, '#br-volet-c [data-couche="autres"]');
       if (couleur.join() === (await pixel(p, canon, y)).join()) throw Error('danger encore visible');
-      await clic(p, '#br-couches button');
+      await clic(p, '#br-volet-c [data-act="br-couches"]');
       if (avant.join() !== (await pixel(p, x, y)).join()) throw Error('repère absent');
       await cap(p, 'couches-bureau');
     });
@@ -843,16 +836,16 @@ srv.listen(PORT, async () => {
       if (k !== 'Phase A') throw new Error('phase reçue : ' + k);
       if (await p.locator('[data-v="phase"], [data-act="br-phase"]').count()) throw new Error('le spectateur ne choisit pas la phase');
       await cap(p, 'briefing-11-phase-spectateur');
-      await clic(p, '#br-couches summary');
+      await volet(p, 'couches');
       for (const width of [320, 380, 1280]) {
         await p.setViewportSize({ width, height: 800 });
         if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('débordement ' + width);
         if (width === 380) await cap(p, 'couches-mobile');
       }
       await p.setViewportSize(TELEPHONE.viewport);
-      await clic(p, '#br-couches button');
-      if (await p.locator('#br-couches input:checked').count()) throw Error('couches encore actives');
-      await clic(p, '#br-couches summary');
+      await clic(p, '#br-volet-c [data-act="br-couches"]');
+      if (await p.locator('#br-volet-c [data-couche]:checked').count()) throw Error('couches encore actives');
+      await clic(p, '[data-act="br-volet-fermer"]');
     });
     await etape('Direct stable : 40 contrôles dont 10 lectures complètes', async () => {
       const stats = await p.evaluate(async () => {

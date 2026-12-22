@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, [refonte du briefing](REFONTE-BRIEFING.md), session 2 (PR 408) : couches, véhicules, crédits, participants, voix et pastille.
+**À savoir pour Codex** — Nouveaux panneaux `couches` et `vehicules` dans `BR_CONTENU` (`js/app.js`) ; les `<details>` et la fenêtre de la voix n'existent plus. Crédits affichés par `brCreditsScene`, toujours visibles. Prochaine migration libre 0102.
+**À faire** — Session 3 (dessins gardés par phase, avec migration), lancée par Katana.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, [refonte du briefing](REFONTE-BRIEFING.md), session 1 (PR 407) : salle en plein écran, commandes en bas, un seul panneau à la fois, messages au bord bas de la carte.
 **À savoir pour Codex** — Tout passe par `brMajSalle` (`js/app.js`) et le bloc « La salle » du CSS. Dans la salle, `toast` écrit dans `#br-msg`. Essai : `tests/e2e/briefing-salle.e2e.js`. Prochaine migration libre 0102.
 **À faire** — Session 2 (couches, véhicules, crédits, voix), lancée par Katana.

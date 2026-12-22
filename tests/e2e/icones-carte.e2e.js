@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => {
     let d = f === 'base.js' ? 'window.FAUSSE_BASE = ' + JSON.stringify(base) + ';' : fs.readFileSync(path.join(FAUX.includes(f) ? __dirname : SITE, path.normalize('/' + f)));
     if (f === 'index.html') d = d.toString().replace(/<script src="js\/vendor\/supabase-[^>]*><\/script>/, ['base.js', ...FAUX].map(s => '<script src="' + s + '"></script>').join(''));
     // Fonctions internes rendues visibles à l'essai seulement.
-    if (f === 'js/app.js') d = d.toString().replace('// ----- Voix (LiveKit) -----', () => 'Object.assign(window, { TQ, BR, BRI, brcMasques, briVisibles, icListe, icEcran, icHist, icChange, icBarre });\n');
+    if (f === 'js/app.js') d = d.toString().replace('// ----- Voix (LiveKit) -----', () => 'Object.assign(window, { TQ, BR, brSources, BRI, brcMasques, briVisibles, icListe, icEcran, icHist, icChange, icBarre });\n');
     r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(d);
   } catch { r.writeHead(404); r.end(); }
 });
@@ -94,14 +94,14 @@ srv.listen(PORT, async () => {
       await p.waitForFunction(() => BR.s && BR.img && BRI.lu && briVisibles().length);
       const v = await p.evaluate(() => { brcMasques.clear(); return briVisibles().map(i => [i.type, i.x, i.y, i.cond]); });
       vrai(v.length === depart, v.length + ' / ' + depart); vrai(v.some(i => i[0] === 'artillerie' && i[3] === 'Côte nord'), 'ajout absent'); vrai(!v.some(i => i[1] === o.x && i[2] === o.y), 'retirée visible');
-      vrai((await p.innerText('#br-source')).includes('complétées par DFMM'), 'crédit');
+      vrai(await p.evaluate(() => brSources().some(l => l[1].includes('complétées par DFMM'))), 'crédit');
       await p.evaluate(() => { BR.s.calque = BR.s.calques.map(k => ({ ...k, donnees: {} })).find(k => k.nom === 'Occupation'); });
       vrai(await p.evaluate(() => briVisibles().some(i => i.cond === 'Côte nord')), 'absente de l’occupation');
     });
     await c.close();
   }
   await etape('Séance ouverte : correction reçue en direct par un invité, sans lien pour modifier', async () => {
-    const { c, p } = await ouvrir(TEL, true, '#briefing-1', '#br-couches:not([hidden])');
+    const { c, p } = await ouvrir(TEL, true, '#briefing-1', '#br-cote [data-v="couches"]');
     await p.waitForFunction(() => BRI.lu); const n = await p.evaluate(() => briVisibles().length);
     await p.evaluate(() => { FAUSSE_BASE.briefing_icones.push({ carte_id: 1, version: 1, donnees: { a: [{ t: 'artillerie', x: .5, y: .5, r: 0, n: '', p: [1] }, { t: 'inconnu', x: .5, y: .5, r: 0, n: '', p: [1] }], r: [] } });
       window.FAUX_DIRECT({ seance_id: 1, type: 'calque', donnees: { calque_id: 101 } }); });
