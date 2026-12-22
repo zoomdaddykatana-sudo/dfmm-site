@@ -1,13 +1,13 @@
 # Salle de briefing : icônes et données de l'outil de cartes officiel
 
 Demande de Katana du 22/12/2026. Source, choisie par Katana (ne pas rouvrir la question) : **Delta Force Map Tool**, https://www.playdeltaforce.com/events/mapswiki/en/index.html
-**Warfare seulement.** Operations est hors du projet. Session 1 faite, rien de visible sur le site pour le moment.
+**Warfare seulement.** Operations est hors du projet. Sessions 1 et 2 faites : icônes et véhicules visibles en salle de briefing.
 
 | Session | Contenu | État |
 |---|---|---|
 | 1. Données | Outil de reprise et fichiers des 15 cartes, rien de visible | **Faite le 22/12/2026**, 0 écart (section 7) |
-| 2. Affichage | Icônes par phase, véhicules à déployer, crédit, en attaque / défense | **Prochaine**, après les audits |
-| 3. Occupation et fin | Mode occupation, ménage, contrôle général | Après la 2 |
+| 2. Affichage | Icônes par phase, véhicules à déployer, crédit, en attaque / défense | **Faite le 22/12/2026** (PR 398, section 7), avant les audits, à la demande de Katana |
+| 3. Occupation et fin | Mode occupation, ménage, contrôle général | **Prochaine**, jamais pendant un audit |
 
 ## 1. Lancer une session (Katana)
 
@@ -135,3 +135,18 @@ Si Katana veut plus tard corriger ou ajouter une icône lui-même, l'éditeur de
 - GTQ-35 : la source lui donne parfois l'image du M1A4 ; son image habituelle est gardée partout.
 - Bases : images verte pour les attaquants et rouge pour les défenseurs, comme nos zones.
 - Noms français de la source corrigés quand ils étaient collés ou mal traduits (« CanonAAFixe », « voix » au lieu de tickets).
+
+### Session 2 (22/12/2026)
+
+**Résultat** : la couche `BRI` (`js/app.js`) lit `cartes/officiel/<clé>.json` (partie `mobile`, attaque / défense) et `noms.json`. Six cases dans « Couches », nom et condition d'une icône au toucher, panneau « Véhicules à déployer », crédit « Cartes et données : Delta Force », même rendu sur l'image enregistrée. Essai `tests/e2e/cartes-officielles.e2e.js` : 15 cartes, 56 phases, téléphone (invité) et ordinateur (hôte), chaque icône réellement dessinée comparée au fichier (image, position, angle), **0 écart** ; planches de contrôle regardées. Avec `DFMM_SITE=https://zoomdaddykatana-sudo.github.io/dfmm-site/`, le même essai contrôle les fichiers publiés.
+
+**Vitesse** (téléphone imité, 4 Mb/s, 4 passages) : fond affiché en 5,9 s au lieu de 5,8 s, icônes 0,3 s après, 63 Ko de plus sur 2,3 Mo.
+
+**Choix appliqués**
+- Départ réduit sur téléphone (objectifs, bases, véhicules, armes fixes) ; tout est coché sur ordinateur et tablette. Le choix revient au départ quand la carte change, comme avant.
+- Phase reconnue par son rang parmi les phases « TFH · » : une phase personnelle de Katana ne décale rien et montre, comme « Aucune », les icônes présentes dans toutes les phases, sans véhicules à déployer (ils changent à chaque phase). **Session 3** : ne pas faire commencer le nom de la phase « Occupation » par « TFH · ».
+- Le choix « Version » (Aurora) est retiré : la source n'en a pas. Les anciennes cases (Attaque, Défense…) ne s'affichent que si la phase contient d'anciens repères.
+- Zenith Port garde le seul crédit TacForce Hub, d'où viennent ses données.
+- Osprey (Colisée) : ligne sans image, la source n'en a pas.
+- Une ligne de véhicule répétée par la source (Accident de train, quads) est gardée telle quelle.
+- Application Android : fichiers et images compris dans l'APK et dans sa mise à jour, sans changement d'outil. Le briefing lui-même demande toujours Internet (salle, fonds et voix).

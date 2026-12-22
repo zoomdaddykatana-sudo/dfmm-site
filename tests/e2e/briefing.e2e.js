@@ -244,16 +244,17 @@ srv.listen(PORT, async () => {
       try {
         for (const [nom, opts] of [['telephone', TELEPHONE], ['ordinateur', ORDINATEUR]]) {
           const essai = await fenetre(opts, 'admin', 6), page = essai.p, demandes = [];
-          page.on('request', r => { if (r.url().includes('/cartes/icones/')) demandes.push(r.url().split('/cartes/icones/')[1]); });
-          // Liste inventée, pour l'essai seulement : les fichiers du site restent vides.
-          await page.route('**/cartes/icones/ascension/mobile-aurora.json', r => r.fulfill({ json: { carte: 'ascension', plateforme: 'mobile', version: 'aurora',
-            icones: [{ id: 'essai', type: 'ravitaillement', x: .8, y: .15, libelle: 'Essai' }] } }));
+          page.on('request', r => { const f = r.url().split('/cartes/officiel/')[1]; if (f?.endsWith('.json')) demandes.push(f); });
+          // Deux icônes inventées, pour l'essai seulement : une dans toutes les phases, une en phase 1 seule.
+          await page.route('**/cartes/officiel/ascension.json', r => r.fulfill({ json: { carte: 'ascension', source: 'officiel', phases: 4, mobile: { attaque: {
+            icones: [{ type: 'antiaerien', x: .8, y: .15, phases: [1, 2, 3, 4] }, { type: 'artillerie', x: .8, y: .85, r: 90, cond: 'Essai de condition', phases: [1] }],
+            vehicules: [{ phase: 1, camp: 'attaque', type: 'quad', nombre: 3, delai: 15 }] } } } }));
           try {
             await aller(page, '#briefing-1');
             await page.waitForFunction(() => window.FAUX_SEANCE_LUE?.calque); await page.waitForTimeout(700);
             const phases = await page.locator('#br-phase-s option').allTextContents();
             if (phases.join() !== 'Aucune,TFH · A,TFH · B1 / B2,TFH · C1 / C2,TFH · D') throw Error(phases.join());
-            contient(await page.innerText('#br-source'), ['Zones et phases : TacForce Hub', 'Maps by TacForce Hub']);
+            contient(await page.innerText('#br-source'), ['Cartes et données : Delta Force', 'Zones et phases : TacForce Hub', 'Maps by TacForce Hub']);
             if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('débordement ' + nom);
             // Trois copies vertes superposées à 10 % : fond nettement vert, comme chez TacForce Hub.
             const zone = [.12, .3], teinte = v => v[1] - v[0];
@@ -267,21 +268,36 @@ srv.listen(PORT, async () => {
             const vide = await lire(page, ...zone);
             if (teinte(phaseA) < teinte(vide) + 20) throw Error('zone verte absente : ' + phaseA + ' / ' + vide);
             contient(await page.innerText('#br-source'), ['Maps by']); absent(await page.innerText('#br-source'), ['Zones et phases']);
-            // Icônes : même liste avec ou sans phase, Mobile seulement, sans choix de plateforme.
-            const ico = [.8, .15, 8], avecIcone = await lire(page, ...ico);
+            // Icônes : celles de toutes les phases restent sans phase, l'autre seulement en phase A. Mobile seulement.
+            const ico = [.8, .15, 8], seule = [.8, .85, 8], avecIcone = await lire(page, ...ico), sansSeule = await lire(page, ...seule);
+            if (await visible(page, '#br-vehicules')) throw Error('véhicules sans phase');
             await clic(page, '#br-couches summary');
-            contient(await page.innerText('#br-couches'), ['Icônes de la carte', 'Version']); absent(await page.innerText('#br-couches'), ['Plateforme', 'PC']);
-            await page.uncheck('#br-couches input[value="icones"]'); await page.waitForTimeout(200);
+            const menu = await page.innerText('#br-couches');
+            contient(menu, ['Objectifs et bases', 'Véhicules', 'Armes fixes', 'Ravitaillement', 'Munitions', 'Déplacements']); absent(menu, ['Plateforme', 'PC', 'Version', 'Attaque', 'Autres repères']);
+            const coches = await page.locator('#br-couches input:checked').evaluateAll(l => l.map(i => i.value));
+            if (coches.join() !== (nom === 'telephone' ? 'bri-objectifs,bri-vehicules,bri-armes' : 'bri-objectifs,bri-vehicules,bri-armes,bri-ravitaillement,bri-munitions,bri-deplacements')) throw Error('départ : ' + coches);
+            await page.uncheck('#br-couches input[value="bri-armes"]'); await page.waitForTimeout(200);
             const sansIcone = await lire(page, ...ico);
-            await page.check('#br-couches input[value="icones"]'); await page.waitForTimeout(200);
-            if (avecIcone.join() === sansIcone.join()) throw Error('couche des icônes non dessinée');
+            await page.check('#br-couches input[value="bri-armes"]'); await page.waitForTimeout(200);
+            if (avecIcone.join() === sansIcone.join()) throw Error('icône non dessinée');
             await clic(page, '#br-couches summary');
-            for (const t of ['TFH · A', 'TFH · D']) { await choisir(t); if ((await lire(page, ...ico)).join() !== avecIcone.join()) throw Error('icône différente en ' + t); }
+            await choisir('TFH · A');
+            if ((await lire(page, ...ico)).join() !== avecIcone.join()) throw Error('icône commune absente en phase A');
+            if ((await lire(page, ...seule)).join() === sansSeule.join()) throw Error('icône de la phase A absente');
+            await clic(page, '[data-act="br-outil"][data-o="main"]').catch(() => {});
+            const R = await scene(page), cote = Math.min(R.w, R.h);
+            await page.mouse.click(R.x + (R.w - cote) / 2 + .8 * cote, R.y + (R.h - cote) / 2 + .85 * cote);
+            contient(await toastTxt(page), ['Artillerie côtière', 'Essai de condition']);
+            await clic(page, '#br-vehicules summary');
+            contient(await page.innerText('#br-vehicules'), ['Attaquants', 'Quad', 'Nombre : 3', 'Délai : 15 s', 'Défenseurs', 'Aucun véhicule']);
+            await clic(page, '#br-vehicules summary');
+            await choisir('TFH · D');
+            if ((await lire(page, ...seule)).join() !== sansSeule.join()) throw Error('icône de la phase A montrée en phase D');
             await clic(page, '#br-couches summary');
-            await page.uncheck('#br-couches input[value="icones"]'); await page.waitForTimeout(200);
+            await page.uncheck('#br-couches input[value="bri-armes"]'); await page.waitForTimeout(200);
             if ((await lire(page, ...ico)).join() !== sansIcone.join()) throw Error('icône non masquée');
             await cap(page, 'ascension-couches-' + nom);
-            if ([...new Set(demandes)].join() !== 'ascension/mobile-aurora.json') throw Error(demandes.join());
+            if (demandes.sort().join() !== 'ascension.json,noms.json') throw Error(demandes.join());
           } finally { await essai.c.close(); }
         }
       } finally { ETAT = ancien; }

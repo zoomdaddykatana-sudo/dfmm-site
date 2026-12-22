@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, cartes officielles, session 2 (PR 398) : icônes par phase, panneau « Véhicules à déployer » et crédit Delta Force dans la salle de briefing.
+**À savoir pour Codex** — Masques des familles : `bri-<famille>` dans `brcMasques`, départ par `brcMasquesDepart()`. Essai : `tests/e2e/cartes-officielles.e2e.js`. L'outil « Objets » et `cartes/icones/` partent en session 3 : ne pas les étendre.
+**À faire** — Session 3 (occupation et ménage), lancée par Katana, jamais pendant un audit.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, briefing : choix « Plateforme : Mobile / PC » retiré (demande de Katana), Mobile seulement.
 **À savoir pour Codex** — Ne plus proposer PC nulle part sur le site.
 **À faire** — Rien.
