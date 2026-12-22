@@ -104,7 +104,13 @@ Fais la session 1 de docs/CARTES-OFFICIELLES-PLAN.md, du début à la fin. Je te
 
 ## 6. Ce que ce plan remplace
 
-L'éditeur d'icônes et les sessions « Icônes 1 à 5 » de `docs/tagforce/NOTES.md`, section 12 : les icônes arrivent déjà placées, Katana n'a plus rien à poser. Ses cinq questions (section 6 de ces notes) sont donc closes.
+L'éditeur d'icônes et les sessions « Icônes 1 à 5 » de `docs/tagforce/NOTES.md`, section 12 : les icônes arrivent déjà placées, Katana n'a plus rien à poser. Ses réponses du même soir (section 6 de ces notes) s'appliquent ainsi :
+
+- **A, une liste par carte avec phases : gardée**, remplie automatiquement.
+- **B (base), D (copie Mobile vers PC) et E (ordre des cartes)** : sans objet, car rien n'est posé à la main et la source sépare déjà PC et Mobile.
+- **C, neuf types manquants** : images de l'outil officiel.
+
+Si Katana veut plus tard corriger ou ajouter une icône lui-même, l'éditeur de la section 12 reste un projet possible, à part.
 
 ## 7. Manques et choix notés pendant les sessions
 
