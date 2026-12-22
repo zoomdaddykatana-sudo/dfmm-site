@@ -1834,8 +1834,6 @@ body.bulle{padding-bottom:0}
 @keyframes entree{from{opacity:.45;transform:translateY(5px)}}
 @keyframes pulsation{to{opacity:.55}}
 .clan-mini{display:inline-block;vertical-align:middle;object-fit:contain;margin-right:5px;border-radius:5px}
-.clan-rapide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px}
-.clan-rapide .btn{min-height:44px;white-space:normal;text-align:center}
 .clan-aide{margin:14px 0;font-size:14px;overflow-wrap:anywhere}
 .clan-aide summary{font-weight:700;cursor:pointer}
 .clan-fiche{overflow-wrap:anywhere;margin-top:16px}
@@ -1993,6 +1991,54 @@ h2+.cf-ligne{border-top:0}
   .clans-wrap .panel{padding:20px}
 }
 @media(prefers-reduced-motion:reduce){.cla-carte{transition:none}}
+/* « Mon clan » dans Mon compte et espace du clan (refonte, étape 3) */
+.mc-carte{container-type:inline-size;padding:16px;background:#16181E;border-color:#2A2D36;border-radius:12px}
+.mc-titre{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:18px!important;line-height:24px;letter-spacing:0}
+.mc-titre::before{content:"";flex:none;width:4px;height:18px;background:#E53935;transform:skewX(-14deg)}
+.mc-corps{display:grid;gap:16px;overflow-wrap:anywhere}
+.mc-corps>p{margin:0}
+.mc-id{display:flex;align-items:center;gap:12px}
+.mc-id>:last-child{flex:1;min-width:0;margin:0}
+.mc-corps .mc-id b,.mc-corps .mc-id span:not(.clan-logo){display:block}
+.mc-corps .mc-id b{font-size:18px;line-height:24px}
+.mc-corps .mc-id p span{color:#C5CBD6;font-size:14px;line-height:20px}
+.mc-actions{display:grid;gap:8px}
+.mc-actions .btn{min-height:48px;font-size:16px;border-radius:10px;white-space:normal;text-align:center}
+.mc-second{display:flex;align-items:center;justify-content:center;min-height:44px;color:#fff;text-decoration:underline}
+.mc-carte :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:3px}
+.mc-tete .cm-sous-t{font-size:26px!important;line-height:32px;margin:0}
+.mc-tete h1:focus,#mc-dossiers:focus{outline:none}
+.mc-page,.mc-haut,.mc-g,.mc-d{display:grid;gap:12px;min-width:0;align-content:start}
+.mc-haut:empty,.mc-g:empty,.mc-d:empty{display:none}
+.mc-page .note,.mc-page .clan-aide{margin:0}
+.mc-page .clan-aide summary{display:flex;align-items:center;min-height:44px}
+.mc-page .mc-bloc h2{margin:0 0 8px;font-size:18px!important}
+.mc-page .mc-id h2{margin:0}
+.mc-bloc p{margin:0 0 8px}
+.mc-bloc>:last-child{margin-bottom:0}
+.mc-bloc>.btn{width:100%}
+.mc-bloc>.btn+p,.mc-bloc>.mc-ligne+p{margin-top:8px}
+.mc-bloc .row-btns{margin-bottom:8px}
+.mc-id .cla-lien{margin:0}
+.mc-ligne{min-height:48px;padding:10px 0;border-top-color:#2A2D36;font-family:inherit;line-height:22px;overflow-wrap:anywhere}
+.mc-ligne>span:first-child{min-width:0}
+.mc-bloc>h2+.mc-ligne{border-top:0}
+#mc-dossiers{display:grid;gap:12px;min-width:0}
+#mc-dossiers>h2{margin:0}
+.clans-wrap .clan-fiche .btn.clan-danger{color:#fff}
+.mc-admin{margin-top:16px!important}
+.mc-admin h3{margin:0 0 6px;font-size:16px}
+@container (min-width:560px){.mc-corps:has(.mc-actions){grid-template-columns:minmax(0,1fr) 208px;align-items:center}}
+@media(min-width:360px){.mc-carte .clan-logo{width:64px;height:64px}}
+@media(min-width:768px){
+  .mc-page{grid-template-columns:minmax(0,5fr) minmax(0,3fr);grid-template-rows:auto 1fr;gap:16px}
+  .mc-haut,.mc-g,.mc-d{gap:16px}
+  .mc-g{grid-column:1;grid-row:1/3}
+  .mc-haut{grid-column:2;grid-row:1}
+  .mc-d{grid-column:2;grid-row:2}
+  .mc-sans .mc-d{grid-row:1/3}
+}
+@media(min-width:1080px){.mc-carte{padding:20px}.mc-carte .clan-logo{width:72px;height:72px}}
 body.vue-clans #modal-t{min-width:0;overflow-wrap:anywhere}
 body.vue-clans .modal-x{flex:none}
 /* Administration – Accès des joueurs */
