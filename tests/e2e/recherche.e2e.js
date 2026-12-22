@@ -167,7 +167,7 @@ srv.listen(PORT, async () => {
 
     ({ c, p } = await fenetre(TELEPHONE, 'membre'));
     await p.addInitScript(() => localStorage.setItem('faux-membre', '1'));
-    await p.goto(URL0 + '#compte');
+    await p.goto(URL0 + '#compte-matchs-libres');
     await etape('Match libre côté membre : pseudo publié, nom visible et choix explicite', async () => {
       await p.click('#mes-matchs-libres details[data-brouillon="match-libre"] summary', { timeout: 6000 });
       for (const [texte, mat] of [['etoile', '123'], ['faux 4', '4']]) {

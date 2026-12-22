@@ -612,7 +612,7 @@ function entreesRecherche() {
     if (ADMIN || PARAM.clans_actifs === true) aj('Performances LEAGUE UV', 'Mon compte › Mon clan', 'classement interne statistiques affiliés', { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Défis et amicaux', 'Mon compte › Mon clan', 'défi privé ouvert match amical résultats chefs vice-chefs interclans', { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Mon espace', 'Mon compte › Mon clan', SYN_TAB.espace, { hash:'#compte-clans' });
-    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement' + (ADMIN || PARAM.clans_actifs ? ' fiche logo tag fondation effectif rôles vice-chef capitaine recrue successeur fondateur' : ''), dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil pseudo uid donnees informations mot de passe mdp changer' }[k] || '', { hash: '#compte-' + k }));
+    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement' + (ADMIN || PARAM.clans_actifs ? ' fiche logo tag fondation effectif rôles vice-chef capitaine recrue successeur fondateur' : ''), comptes: 'pseudo uid deuxieme compte actif changer', demandes: 'suivi demarche attente', 'matchs-libres': 'declarer organiser match capture envoyer league', dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil donnees informations mot de passe mdp changer retrait quitter effacement' }[k] || '', { hash: '#compte-' + k }));
   }
   if (ADMIN) {
     aj('Cartes et phases', 'Salle de briefing', 'tfh cyclone cracked craqué trench lines lignes tranchées tracer', { hash: '#briefing-cartes' });
@@ -1068,7 +1068,7 @@ function rendreCompte() {
       : '<div id="mon-dossier"><p class="mute attente" role="status"><span>Chargement de ton dossier…</span></p></div>';
     const md = $('#mon-dossier');
     if (!DOS) { const c = persoLire('dossier'); if (c) DOS = c.v; }
-    if (DOS && (sous === '' || sous === 'infos' || sous === 'notifs')) peindreDossier(md);   // copie affichée tout de suite
+    if (DOS && (['', 'infos', 'notifs', 'comptes', 'demandes', 'matchs-libres'].includes(sous))) peindreDossier(md);   // copie affichée tout de suite
     chargerMonDossier(true); if (sous === 'dispos') afficherMesDispos();
     return;
   }
@@ -1564,21 +1564,36 @@ function historiquePseudos(c) {
   return anciens.length ? anciens.map(h => esc(h.pseudo) + ' (jusqu’au ' + fDc(L.versLocal(h.fin)) + ')').join(', ') : '—';
 }
 // Mon compte en cartes (refonte du 06/12/2026, maquettes validées le 30/11). Les démarches, contrôles et appels à la base
-// sont inchangés : seule la mise en page change. Sous-écrans : #compte-dispos, #compte-messages, #compte-notifs, #compte-infos.
+// sont inchangés : seule la mise en page change. Depuis le 22/12/2026 (demande de Katana), la page est rangée par activité
+// (Mon profil, Communauté, LEAGUE UV, Soutenir), une ligne par sujet ; chaque ligne ouvre son sous-écran (SOUS_COMPTE).
 const ICO_CHEV = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-const SOUS_COMPTE = { clans: 'Mon clan', dispos: 'Mes disponibilités', messages: 'Messages avec l’administration', notifs: 'Notifications', 'notifs-reglages': 'Réglage notifications', infos: 'Mes informations' };
-const ligneCm = (attr, txt, droite, badgeN) => '<a class="cm-ligne" ' + attr + '><span>' + txt + '</span><span class="cm-d">' + (droite ? '<span class="dim small">' + droite + '</span>' : '') + (badgeN ? (String(badgeN)[0] === '<' ? badgeN : '<span class="cpt">' + badgeN + '</span>') : '') + ICO_CHEV + '</span></a>';
+const SOUS_COMPTE = { comptes: 'Mes comptes de jeu', demandes: 'Mes demandes', 'matchs-libres': 'Matchs libres', clans: 'Mon clan', dispos: 'Mes disponibilités', messages: 'Messages avec l’administration', notifs: 'Notifications', 'notifs-reglages': 'Réglage notifications', infos: 'Mes informations' };
 const boutonCm = (act, txt, droite) => '<button class="cm-ligne" type="button" data-act="' + act + '"><span>' + txt + '</span><span class="cm-d">' + (droite ? '<span class="dim small">' + droite + '</span>' : '') + ICO_CHEV + '</span></button>';
-// « Ma saison » : lue dans le classement publié (public) : matchs validés et meilleure place.
+// « Ma saison » : lue dans le classement publié (public) : matchs validés et meilleure place, en une ligne.
 function maSaison(m) {
   const p = PUB && PUB.pub, mat = matTxt(m.matricule);
-  if (!p || !p.categories) return '<div class="cm-corps"><p class="mute small" style="margin:0">Aucun classement publié pour le moment. Ta saison apparaîtra ici au premier classement provisoire.</p></div>';
+  if (!p || !p.categories) return 'Aucun classement publié pour le moment';
   let n = 0, best = null;
   p.categories.forEach(c => { const cat = L.CATS.find(x => x.key === c.key); (c.lignes || []).forEach(l => { if (l.mat !== mat) return; n = Math.max(n, Number(l.n) || 0); if (!l.hc && l.rang && (!best || l.rang < best.rang)) best = { rang: l.rang, egal: l.egal, titre: cat ? cat.label : c.key }; }); });
-  const hc = m.hors_concours === true;
-  return '<div class="cm-stats"><div><b>' + n + '</b><span>matchs validés</span></div><div><b class="vert">' + (hc ? 'HC' : best ? best.rang + (best.rang === 1 ? 'er' : 'e') + (best.egal ? '=' : '') : '—') + '</b>' + (best && !hc ? '<span class="blanc">en ' + esc(best.titre) + '</span>' : '') + '<span>' + (hc ? 'hors concours' : 'ma meilleure place') + '</span></div></div>'
-    + '<p class="cm-pied-c">' + esc(p.type === 'Final' ? 'Classement final' : 'Classement provisoire du ' + fD(p.publie_le) + ' · deviendra définitif au classement final') + '</p>';
+  return n + (n > 1 ? ' matchs validés' : ' match validé') + (m.hors_concours === true ? ' · hors concours' : best ? ' · ' + best.rang + (best.rang === 1 ? 'er' : 'e') + (best.egal ? '=' : '') + ' en ' + esc(best.titre) : '')
+    + '<br>' + (p.type === 'Final' ? 'Classement final' : 'Classement provisoire du ' + fD(p.publie_le));
 }
+// Rubriques de Mon compte (22/12/2026) : une activité par rubrique, une ligne par sujet.
+const ICO_RUB = {
+  manette: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4M15.5 11.5h.01M18 14h.01"/>',
+  fiche: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  bouclier: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  grille: '<path d="M3 4h18v16H3zM3 9h18M3 14h18M9 4v16M15 4v16"/>',
+  bulle: '<path d="M4 5h16v11H9l-5 4z"/>',
+  liste: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  coupe: '<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3c0 3 1.5 5 4 5M17 6h4c0 3-1.5 5-4 5M12 15v5M8 20h8"/>',
+  epees: '<path d="M4 4l11 11M20 4L9 15M13 17l4-4M7 13l4 4M15 15l5 5M9 15l-5 5"/>',
+  coeur: '<path d="M12 20C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 12 19 15 12 20z"/>'
+};
+const ligneRub = (attr, icone, titre, sous, droite) => { const t = /^href=/.test(attr) ? 'a' : 'button';
+  return '<' + t + (t === 'button' ? ' type="button"' : '') + ' class="cm-ligne" ' + attr + '><span>' + (ICO_RUB[icone] ? '<svg class="cm-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO_RUB[icone] + '</svg>' : icone)
+    + '<span class="cm-l"><b>' + titre + '</b>' + (sous ? '<span>' + sous + '</span>' : '') + '</span></span><span class="cm-d">' + (droite || '') + ICO_CHEV + '</span></' + t + '>'; };
+const rubriqueCm = (titre, lignes, cls) => lignes ? '<section class="cm-rub' + (cls ? ' cm-rub-' + cls : '') + '"><h2>' + titre + '</h2><div class="cm-carte">' + lignes + '</div></section>' : '';
 function carteCm(titre, corps, droite, cls) { return '<section class="cm-carte' + (cls ? ' ' + cls : '') + '"><header><h2>' + titre + '</h2>' + (droite || '') + '</header>' + corps + '</section>'; }
 const PHOTOS = new Map(Object.entries({
   "d-wolf": "D-Wolf",
@@ -1677,14 +1692,24 @@ function htmlMonDossier(m) {
   if (codeM && (m.statut === 'en_attente' || m.statut === 'precisions')) h += blocCodeMessenger(codeM);
   if (!ADMIN && (m.statut === 'en_attente' || m.statut === 'precisions')) h += '<div id="cm-code-email"></div>';
   if (ADMIN) h += '<p class="mute small">Compte administrateur : les démarches (2e compte, compte actif, pseudo, retrait), les messages à l’administration et l’effacement des données ne sont pas proposés ici.</p>';
-  // Colonne 1 : matchs libres, messagerie, demandes, décisions et convocations.
-  let c1 = (m.matricule && !m.donnees_effacees && clansOuverts() ? '<section class="cm-carte mc-carte" id="cm-clan" aria-busy="true">' + htmlMonClan(m) + '</section>' : '')
-    + carteCm('Mes matchs libres', '<div id="mes-matchs-libres" class="cm-corps"></div>' + (ADMIN ? '' : ligneCm('href="#compte-messages"', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg> Messagerie avec l’administration', '', '<span id="cm-msg-n"></span>')), '', 'coins');
-  if (DOS.dem.length) c1 += carteCm('Mes demandes', DOS.dem.map(d => '<div class="cm-ligne statique"><span>' + esc(TYPES_DEM[d.type] || d.type) + '<span class="dim small" style="display:block">' + dateLoc(d.cree_le) + (d.motif_decision ? ' · ' + esc(d.motif_decision) : '') + '</span></span>' + badgeStatut(STATUTS_DEM[d.statut]) + '</div>').join(''));
-  c1 += (ADMIN ? '' : '<div id="mes-sanctions"></div><div id="mes-convocations"></div>');
-  // Colonne 2 : ma saison, disponibilités, comptes de jeu.
-  let c2 = m.statut === 'actif' || m.matricule ? carteCm('Ma saison', maSaison(m), '<a href="#classements" class="cm-lien">Classements</a>') : '';
-  c2 += m.statut === 'actif' ? '<a class="cm-carte cm-dispo" href="#compte-dispos" id="cm-dispo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 14h18M9 4v16M15 4v16"/></svg><span><b>Mes disponibilités</b><span class="small mute">Quand tu peux jouer · modifiable à tout moment</span><span id="cm-dispo-etat"></span></span>' + ICO_CHEV + '</a>' : '';
+  const actif = m.statut === 'actif', membre = actif || !!m.matricule;
+  const encours = DOS.dem.filter(d => d.statut === 'en_attente' || d.statut === 'precisions').length;
+  // Décisions et convocations : en tête, visibles seulement s'il y en a (délai de contestation de 48 h).
+  h += ADMIN ? '' : '<div class="cm-alertes"><div id="mes-sanctions"></div><div id="mes-convocations"></div></div>';
+  const profil = (cpts.length ? ligneRub('href="#compte-comptes"', 'manette', 'Mes comptes de jeu', cpts.filter(x => x.statut !== 'remplace').map(x => esc(x.pseudo)).join(' · ')) : '')
+    + ligneRub('href="#compte-infos"', 'fiche', 'Mes informations', 'Dossier, mot de passe, données');
+  const commu = (m.matricule && !m.donnees_effacees && clansOuverts() ? '<div id="cm-clan" aria-busy="true">' + htmlMonClan(m) + '</div>' : '')
+    + (actif ? ligneRub('href="#compte-dispos" id="cm-dispo"', 'grille', 'Mes disponibilités', 'Quand tu peux jouer', '<span id="cm-dispo-etat"></span>') : '')
+    + (ADMIN ? '' : ligneRub('href="#compte-messages"', 'bulle', 'Messages à l’administration', '', '<span id="cm-msg-n"></span>'))
+    + (DOS.dem.length ? ligneRub('href="#compte-demandes"', 'liste', 'Mes demandes', encours ? encours + ' en cours' : 'Aucune en cours') : '');
+  const ligue = membre ? ligneRub('href="#classements"', 'coupe', 'Ma saison', maSaison(m)) + ligneRub('href="#compte-matchs-libres"', 'epees', 'Matchs libres', 'Déclarer, envoyer une capture', '<span id="cm-ml-n"></span>') : '';
+  const don = cagOuverte() ? ligneRub('href="#cagnotte"', 'coeur', 'Faire un don', 'Par MVola') : '';
+  h += '<div class="cm-rubs">' + rubriqueCm('Mon profil', profil) + rubriqueCm('Communauté', commu, 'v') + rubriqueCm('LEAGUE UV', ligue, 'r') + rubriqueCm('Soutenir', don) + '</div>' + BLOC_MAJ_APPLI() + BOUTON_SORTIE;
+  return h;
+}
+// Sous-écran « Mes comptes de jeu » : comptes, pseudo, 2e compte, UID visible ou non.
+function htmlMesComptes(m) {
+  const cpts = m.comptes_jeu || [];
   let comptes = cpts.map(x => '<div class="cm-ligne statique"><span class="cm-cpt"><span class="cm-av"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><span><b>' + esc(x.pseudo) + '</b><span class="dim small" style="display:block">UID ' + esc(x.uid) + (historiquePseudos(x) !== '—' ? ' · anciens pseudos : ' + historiquePseudos(x) : '') + '</span></span></span>' + badge((STATUTS_CPT[x.statut] || x.statut).toUpperCase(), x.statut === 'actif' ? 'g plein' : 'o') + '</div>').join('');
   if (m.statut === 'actif' && !ADMIN) {
     const encours = t => DOS.dem.some(d => d.type === t && (d.statut === 'en_attente' || d.statut === 'precisions'));
@@ -1698,10 +1723,11 @@ function htmlMonDossier(m) {
       + (attente ? '<p class="cm-pied-c">Prochain changement de compte actif possible le ' + fDT(L.versLocal(prochain.toISOString())) + '.</p>' : '');
   }
   if (m.statut === 'actif' && m.matricule && !m.donnees_effacees) comptes += '<div class="cm-ligne statique"><label class="coche"><input type="checkbox" id="cm-uid-public"' + (m.uid_public ? ' checked' : '') + '><span>Afficher mon UID aux membres<span class="dim small" style="display:block">Dans la <a href="#discussions-joueurs">liste des joueurs</a>, visible seulement par les membres inscrits connectés.</span></span></label></div>';
-  if (cpts.length) c2 += carteCm('Mes comptes de jeu', comptes);
-  h += '<div class="cm-grille"><div class="cm-col">' + c1 + '</div><div class="cm-col">' + c2
-    + '<nav class="cm-liens"><a href="#compte-infos">Mes informations</a>' + (m.statut === 'actif' && !ADMIN ? '<button type="button" class="lien" data-act="moi-retrait">Demander mon retrait</button>' : '') + '</nav></div></div>' + BLOC_MAJ_APPLI() + BOUTON_SORTIE;
-  return h;
+  return cpts.length ? '<section class="cm-carte">' + comptes + '</section>' : note('Aucun compte de jeu enregistré.');
+}
+// Sous-écran « Mes demandes » : suivi des démarches envoyées à l'administration.
+function htmlMesDemandes() {
+  return DOS.dem.length ? '<section class="cm-carte">' + DOS.dem.map(d => '<div class="cm-ligne statique"><span>' + esc(TYPES_DEM[d.type] || d.type) + '<span class="dim small" style="display:block">' + dateLoc(d.cree_le) + (d.motif_decision ? ' · ' + esc(d.motif_decision) : '') + '</span></span>' + badgeStatut(STATUTS_DEM[d.statut]) + '</div>').join('') + '</section>' : note('Aucune demande pour le moment.');
 }
 // Bouton « Se déconnecter » bien visible, tout en bas de Mon compte (demande de Katana du 13/12/2026).
 // Bloc « Application » (15/12/2026) : bouton « Mettre à jour l’application » juste au-dessus de « Se déconnecter ».
@@ -1713,6 +1739,7 @@ function htmlMesInfos(m) {
   let h = carteCm('Mon dossier', '<div class="cm-corps"><dl class="kv"><dt>Nom de gamer</dt><dd>' + esc(m.nom_gamer) + '</dd><dt>Matricule</dt><dd>' + matTxt(m.matricule) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_MB[m.statut] || m.statut) + '</dd>' + (m.hors_concours === true ? '<dt>Classement</dt><dd>Hors concours : « HC » à la place du rang, ni titre ni lot.</dd>' : '') + '<dt>Connexion</dt><dd>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</dd></dl></div>');
   h += '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + ''
     + '<button class="btn ghost" type="button" data-act="moi-mdp">Changer mon mot de passe</button>'
+    + (m.statut === 'actif' && !ADMIN ? '<button class="btn ghost" type="button" data-act="moi-retrait">Demander mon retrait</button>' : '')
     + (!ADMIN && !m.donnees_effacees && !DOS.dem.some(d => d.type === 'effacement' && (d.statut === 'en_attente' || d.statut === 'precisions')) ? '<button class="btn ghost" type="button" data-act="moi-effacement">Demander l’effacement de mes données</button>' : '') + '</div>'
     + '<p class="small"><a href="#reglement" data-act="voir-donnees">Données personnelles</a> : ce qui est gardé, pourquoi, qui peut le voir, combien de temps.</p>' + BOUTON_SORTIE;
   return h;
@@ -2103,16 +2130,14 @@ const mcLigne = (attr, txt, droite = '') => (/^href=/.test(attr) ? '<a' : '<butt
 // Dossier de création encore ouvert, ou confirmation attendue : jamais présenté comme une affiliation.
 const dossierEnCours = r => (r?.dossiers || []).some(d => ['collecte','examen'].includes(d.etat) || (d.etat === 'valide' && d.demandeur !== r.moi));
 
-// Carte de Mon compte. La dernière réponse reste en mémoire pour un affichage immédiat.
+// Ligne de Mon compte. La dernière réponse reste en mémoire pour un affichage immédiat.
 function htmlMonClan(m, panne) {
-  const c = monClan(), lien = '<a class="mc-second" href="#clans">Voir les clans</a>';
-  let corps;
-  if (c) corps = '<div class="mc-id">' + grandLogoClan(c) + '<p><b>' + esc(c.nom) + '</b><span>' + roleClan(c) + '</span></p></div><div class="mc-actions"><a class="btn" href="#compte-clans">Ouvrir mon clan</a>' + lien + '</div>';
-  else if (CL.miens) corps = '<p>Tu n’as pas encore de clan.</p><div class="mc-actions">' + (m.statut === 'actif' ? '<a class="btn" href="#clans">Trouver un clan</a>' : lien)
-    + '<a class="mc-second" href="#compte-clans">Mon espace</a>' + (CL.dossier ? '<a class="mc-second" href="#compte-clans" data-act="clan-dossier">Suivre ma demande</a>' : '') + '</div>';
-  else if (panne) corps = '<p role="alert">Clan indisponible pour le moment.</p><div class="mc-actions"><button type="button" class="btn ghost" data-act="clans-relire">Réessayer</button>' + lien + '</div>';
-  else corps = '<p class="mute" role="status">Chargement…</p>';
-  return '<h2 class="mc-titre">Mon clan</h2><div class="mc-corps">' + corps + '</div>';
+  const c = monClan();
+  if (c) return ligneRub('href="#compte-clans"', grandLogoClan(c), 'Mon clan', esc(c.nom) + ' · ' + roleClan(c));
+  if (CL.miens) return CL.dossier ? ligneRub('href="#compte-clans" data-act="clan-dossier"', 'bouclier', 'Mon clan', 'Suivre ma demande de création')
+    : ligneRub('href="#compte-clans"', 'bouclier', 'Mon clan', 'Tu n’as pas encore de clan');
+  if (panne) return ligneRub('data-act="clans-relire"', 'bouclier', 'Mon clan', 'Clan indisponible pour le moment. Touche pour réessayer.');
+  return ligneRub('href="#compte-clans"', 'bouclier', 'Mon clan', 'Chargement…');
 }
 async function afficherMonClan(m) {
   const z = $('#cm-clan'), qui = persoQui();
@@ -3158,6 +3183,9 @@ function peindreDossier(z) {
   const sous = z.dataset.sous || '';
   if (sous === 'clans') { afficherClans(z, m); return; }
   if (sous === 'infos') { z.innerHTML = htmlMesInfos(m); return; }
+  if (sous === 'comptes') { z.innerHTML = htmlMesComptes(m); return; }
+  if (sous === 'demandes') { z.innerHTML = htmlMesDemandes(); return; }
+  if (sous === 'matchs-libres') { z.innerHTML = '<div id="mes-matchs-libres"><p class="mute attente" role="status"><span>Chargement…</span></p></div>'; afficherMesMatchsLibres(); return; }
   if (sous === 'notifs' || sous === 'notifs-reglages') {
     const reglages = sous === 'notifs-reglages';
     z.innerHTML = '<nav class="notif-onglets" aria-label="Notifications">'
@@ -3172,12 +3200,17 @@ function peindreDossier(z) {
   if (sous === 'dispos') { z.innerHTML = ''; z.hidden = true; return; }
   z.innerHTML = htmlMonDossier(m);
   afficherClansProfils(z); afficherMonClan(m);
-  afficherMesSanctions(); afficherMesConvocations(); afficherMesMatchsLibres(); majCarteCompte(); afficherCodeEmail();
+  afficherMesSanctions(); afficherMesConvocations(); majCarteCompte(); afficherCodeEmail();
 }
 // Pastilles de la page Mon compte : messages de Katana non lus, état des disponibilités, suspension en cours.
 async function majCarteCompte() {
   const e = $('#cm-dispo-etat');
   if (e) { const d = await lireMesDispos(false); if (!d || d.etat === 'non_membre' || d.etat === 'non_actif') { const c = $('#cm-dispo'); if (c) c.hidden = true; } else { const s2 = $('#cm-susp'); if (s2 && d.etat === 'suspendu') s2.hidden = false; e.innerHTML = d.etat === 'suspendu' ? badge('INDISPONIBLE', 'o') : d.etat === 'vide' ? badge('À REMPLIR', 'r') : dispoAnciens(d.ligne) ? badge('À REFAIRE', 'r') : badge('À JOUR', 'g'); } }
+  const ml = $('#cm-ml-n');
+  if (ml && SB) SB.rpc('liste_matchs_libres', {}).then(({ data }) => {   // capture attendue : à voir sans ouvrir la page (délai court)
+    const l = data || [], capture = l.some(x => x.peut_envoyer && !(x.mes_captures || []).length), n = l.filter(x => (x.moi_organisateur || x.moi_haavk || x.moi_gti) && new Date(x.debut) > new Date() && ['annonce', 'retenu'].includes(x.statut)).length;
+    ml.innerHTML = capture ? badge('CAPTURE À ENVOYER', 'r') : n ? '<span class="small">' + n + ' à venir</span>' : '';
+  });
   const mn = $('#cm-msg-n');
   if (mn && SB && !ADMIN) { const r = await SB.from('messages').select('id', { count: 'exact', head: true }).eq('de_katana', true).is('lu_le', null); const n = (r && r.count) || 0; mn.outerHTML = n ? '<span class="cpt">' + n + '</span>' : ''; }
 }
@@ -5578,9 +5611,9 @@ ACTIONS['regl-index'] = () => { UI.chap = ''; majRegl(); window.scrollTo(0, 0); 
 async function afficherMesMatchsLibres() {
   const z = $('#mes-matchs-libres'); if (!z || !SB || !DOS || !DOS.m) return;
   const { data, error } = await SB.rpc('liste_matchs_libres', {});
-  if (error) { z.innerHTML = ''; return; }
+  if (error) { z.innerHTML = note('Matchs libres indisponibles pour le moment : ' + esc(texteSysteme(error.message)), 'r'); return; }
   const ouverts = PARAM.matchs_libres_ouverts === true, actif = DOS.m.statut === 'actif';
-  let h = '<h3 style="margin-top:12px">Matchs libres</h3>';
+  let h = '';
   if (!ouverts) h += note('Les matchs libres ouvriront au lancement de la ligue. En attendant, seuls les matchs de l’administration comptent.');
   const l = data || [];
   h += l.length ? l.map(c => {
@@ -5980,7 +6013,7 @@ function htmlEvenements(d) {
   h += '</div><aside class="ev-cote">';
   if ((d.rotation || []).length) h += '<div class="panel ev-rot"><p class="surtitre">ROTATION DES MATCHS DE KATANA</p><div class="ev-cartes">' + d.rotation.map(x => '<div class="ev-cm' + (carteIndispo(x) ? ' indispo' : '') + '"><span class="ev-cm-img">' + (carteIndispo(x) ? '<span class="badge r">' + icoSvg(ICO_CADENAS, 11) + ' INDISPONIBLE</span>' : '') + '</span><span>' + esc(x) + '</span></div>').join('') + '</div>'
     + '<p class="small mute">En boucle : ' + d.rotation.map(x => esc(x) + (carteIndispo(x) ? ' (indisponible pour le moment)' : '')).join(' → ') + '. ' + esc(calendrierTxt().replace(/^l/, 'L')) + '. Une carte indisponible est sautée.</p></div>';
-  if (d.peut_participer) h += '<div class="ev-orga"><span class="ic-vert">' + icoSvg(ICO_CAL, 28) + '</span><h3>Tu veux organiser un match ?</h3><p class="mute">Déclare un match libre au moins 2 h avant, depuis Mon compte. L’administration est avertie ; le match apparaît ici, avec les responsables de chaque faction.</p><a class="btn-contour" href="#compte">Déclarer un match libre</a></div>';
+  if (d.peut_participer) h += '<div class="ev-orga"><span class="ic-vert">' + icoSvg(ICO_CAL, 28) + '</span><h3>Tu veux organiser un match ?</h3><p class="mute">Déclare un match libre au moins 2 h avant, depuis Mon compte, rubrique LEAGUE UV. L’administration est avertie ; le match apparaît ici, avec les responsables de chaque faction.</p><a class="btn-contour" href="#compte-matchs-libres">Déclarer un match libre</a></div>';
   h += '<div class="panel" id="ev-rappels">' + (RAP.html || '<p class="mute attente" role="status"><span>Chargement…</span></p>') + '</div></aside></div>';
   return h;
 }
