@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, corrections des clans, session 1 (PR @@), migration 0086 : points 1, 2, 3, 5, 7, 8 et 12.
+**À savoir pour Codex** — `creation_clan` accepte `retirer` et `annuler`, et renvoie NULL si la validation manque de joueurs disponibles ; `clans_a_traiter` alimente « À faire maintenant » ; une ligne du tableau de bord peut porter une action (`ligneAdm`, dernier paramètre).
+**À faire** — Session 2, lancée par Katana. Prochaine migration libre 0087.
+**Questions pour Katana** — D1 à D5, posées au début de la session 2.
+
 **Fait** — 22/12/2026, Claude Code, audit final des clans (80/100, aucun problème critique) et fiche des corrections en trois sessions.
 **À savoir pour Codex** — Ne pas toucher aux clans sans lire [la fiche](CLAN-CORRECTIONS.md). Les clans restent ouverts.
 **À faire** — Session 1 avant l'annonce Facebook, lancée par Katana.

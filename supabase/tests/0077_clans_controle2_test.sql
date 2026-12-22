@@ -1,10 +1,10 @@
 -- Base locale exclusivement. Identités fictives, tout est annulé.
 begin;
-insert into auth.users(id,email) select md5('fictif77-'||i)::uuid,'controle2-'||i||'@test.invalid' from generate_series(1,20) i;
+insert into auth.users(id,email) select md5('fictif77-'||i)::uuid,'controle2-'||i||'@test.invalid' from generate_series(1,21) i;
 insert into public.membres(user_id,matricule,nom_gamer,statut)
-select md5('fictif77-'||i)::uuid,99770+i,'Essai C2 '||i,'actif' from generate_series(1,20) i;
+select md5('fictif77-'||i)::uuid,99770+i,'Essai C2 '||i,'actif' from generate_series(1,21) i;
 insert into public.admins(user_id) values(md5('fictif77-1')::uuid);
-select set_config('test.ids',array_agg(id order by matricule)::text,true) from public.membres where matricule between 99771 and 99790;
+select set_config('test.ids',array_agg(id order by matricule)::text,true) from public.membres where matricule between 99771 and 99791;
 create function pg_temp.j(i int) returns bigint language plpgsql as $$
 begin
   perform set_config('request.jwt.claim.sub',md5('fictif77-'||i)::uuid::text,true);
@@ -49,6 +49,7 @@ do $$ begin
 end $$;
 
 -- Création : un joueur confirmé devenu indisponible ne bloque plus la validation.
+-- Depuis 0086, il faut encore 8 joueurs disponibles : le dossier en compte 9 (moins de 8 : test 0086).
 set local role authenticated;
 select set_config('test.dossier',public.creation_clan('preparer')::text,true) from pg_temp.j(5);
 reset role;
@@ -59,10 +60,10 @@ declare ids bigint[]:=current_setting('test.ids')::bigint[]; d bigint:=current_s
 begin
   perform pg_temp.j(5);
   perform public.creation_clan('deposer',d,jsonb_build_object('existant',false,
-    'joueurs',(select jsonb_agg(jsonb_build_object('id',ids[i],'fondateur',i=12)) from generate_series(5,12) i),
+    'joueurs',(select jsonb_agg(jsonb_build_object('id',ids[i],'fondateur',i=12)) from generate_series(5,13) i),
     'fiche',jsonb_build_object('nom','Essai création C2','tag','EC2','logo',d||'/logo.webp','liens','[]'::jsonb,
       'modes','{"guerre":"1","extraction":"2","detonation":"3"}'::jsonb)));
-  for i in 6..12 loop perform pg_temp.j(i); perform public.creation_clan('oui',d); end loop;
+  for i in 6..13 loop perform pg_temp.j(i); perform public.creation_clan('oui',d); end loop;
 end $$;
 reset role;
 update public.membres set statut='en_attente' where matricule=99782;
@@ -72,7 +73,7 @@ declare ids bigint[]:=current_setting('test.ids')::bigint[]; d bigint:=current_s
 begin
   perform pg_temp.j(1);
   perform public.creation_clan('valider',d);
-  assert (select count(*) from jsonb_array_elements(public.effectif_clan(d)->'joueurs'))=7;
+  assert (select count(*) from jsonb_array_elements(public.effectif_clan(d)->'joueurs'))=8;
 end $$;
 reset role;
 do $$
@@ -95,22 +96,22 @@ reset role;
 
 -- Le futur chef indisponible bloque toujours la validation.
 set local role authenticated;
-select set_config('test.dossier2',public.creation_clan('preparer')::text,true) from pg_temp.j(13);
+select set_config('test.dossier2',public.creation_clan('preparer')::text,true) from pg_temp.j(14);
 reset role;
 insert into storage.objects(bucket_id,name) values('clans',current_setting('test.dossier2')||'/logo.webp');
 set local role authenticated;
 do $$
 declare ids bigint[]:=current_setting('test.ids')::bigint[]; d bigint:=current_setting('test.dossier2')::bigint;
 begin
-  perform pg_temp.j(13);
+  perform pg_temp.j(14);
   perform public.creation_clan('deposer',d,jsonb_build_object('existant',false,
-    'joueurs',(select jsonb_agg(jsonb_build_object('id',ids[i],'fondateur',false)) from generate_series(13,20) i),
+    'joueurs',(select jsonb_agg(jsonb_build_object('id',ids[i],'fondateur',false)) from generate_series(14,21) i),
     'fiche',jsonb_build_object('nom','Essai création C2 bis','tag','EC2B','logo',d||'/logo.webp','liens','[]'::jsonb,
       'modes','{"guerre":"1","extraction":"2","detonation":"3"}'::jsonb)));
-  for i in 14..20 loop perform pg_temp.j(i); perform public.creation_clan('oui',d); end loop;
+  for i in 15..21 loop perform pg_temp.j(i); perform public.creation_clan('oui',d); end loop;
 end $$;
 reset role;
-update public.membres set statut='en_attente' where matricule=99783;
+update public.membres set statut='en_attente' where matricule=99784;
 set local role authenticated;
 do $$
 declare d bigint:=current_setting('test.dossier2')::bigint;
@@ -122,7 +123,7 @@ end $$;
 reset role;
 rollback;
 do $$ begin
-  assert not exists(select from public.membres where matricule between 99771 and 99790);
+  assert not exists(select from public.membres where matricule between 99771 and 99791);
   assert not exists(select from public.clans where id in (99791,99792));
   raise notice 'FIN DU TEST · Tout est bon';
 end $$;

@@ -128,6 +128,13 @@ async function essai(browser, width, role, actif) {
         await p.click('#modal-f .btn:not(.ghost)');
         await p.waitForSelector('#modal', { state: 'hidden' });
         assert.equal(await p.evaluate(() => window.DECISION_TEST.p_action), role === 'chef' ? 'capitaine' : action);
+        if (role === 'vice_chef') {
+          await equipe.click();
+          await p.getByText('La décision de Katana est encore attendue.',{ exact:false }).filter({ visible:true }).last().waitFor();
+          assert.equal(await p.locator('[data-act="direction-clan"][data-action="depart"]').count(),0);
+          await largeur();
+          await p.click('#modal-f .btn');
+        }
       } else await p.click('#modal-f .btn');
     }
     const perf = p.locator('[data-act="performances-clan"]');
@@ -210,6 +217,16 @@ async function essai(browser, width, role, actif) {
     await p.waitForSelector('[data-id="74"][data-action="non"]', { state:'detached' });
     await action('oui').click();
     await action('oui').waitFor({ state:'detached' });
+    // Joueur déjà confirmé : retrait après une question, sans effet si on revient en arrière.
+    await p.getByText('Tu as confirmé ta participation.',{ exact:false }).waitFor();
+    await action('retirer').click();
+    await p.click('#modal-f .ghost');
+    assert.equal(await p.evaluate(() => window.CREATION_TEST.p_action),'oui');
+    await action('retirer').click();
+    await largeur();
+    await p.click('#modal-f .btn:not(.ghost)');
+    await action('retirer').waitFor({ state:'detached' });
+    assert.equal(await p.evaluate(() => window.CREATION_TEST.p_action),'retirer');
     await p.click('[data-act="nouveau-clan"]');
     await p.fill('#cf-nom','Clan fictif');
     await p.fill('#cf-tag','CF');
@@ -237,10 +254,21 @@ async function essai(browser, width, role, actif) {
     await p.getByText('DFMM-99409',{exact:false}).first().waitFor();
     await p.getByText('6 / 8 confirmations').waitFor();
     await largeur();
+    await p.getByText('Un joueur s’est retiré.',{ exact:false }).waitFor();
+    await action('annuler').click();
+    await largeur();
+    await p.click('#modal-f .btn:not(.ghost)');
+    await action('annuler').waitFor({ state:'detached' });
+    assert.equal(await p.evaluate(() => window.CREATION_TEST.p_action),'annuler');
   }
   if (role==='admin') {
     await p.click('#modal-f .btn');
     await p.goto('https://dfmm.test/#admin');
+    const aFaire = p.locator('.adm-actions');
+    await aFaire.locator('[data-act="examiner-clans"] .adm-n').getByText('4').waitFor();
+    assert.match(await aFaire.locator('a[href="#compte-clans"]').innerText(),/Clan test[\s\S]*1/);
+    await largeur();
+    if (process.argv[2] && width !== 320) await capture('a-faire-' + width);
     await p.click('.adm-bord [data-act="examiner-clans"]');
     await action('exception').waitFor();
     await largeur();
@@ -255,8 +283,13 @@ async function essai(browser, width, role, actif) {
     await p.locator('#motif-clan-75').waitFor({ state:'detached' });
     assert.equal(await p.evaluate(() => window.CREATION_TEST.p_data.motif),'Motif fictif');
     await action('valider').click();
-    await p.getByText('Aucun dossier à examiner.').waitFor();
+    await p.waitForSelector('[data-id="77"]',{ state:'detached' });
     assert.equal(await p.evaluate(() => window.CREATION_TEST.p_action),'valider');
+    await action('valider').click();
+    await p.getByText(/Clan non créé/).waitFor();
+    await p.getByText('Aucun dossier à examiner.').waitFor();
+    await p.click('#modal-f .btn');
+    await p.locator('.adm-a-jour [data-act="examiner-clans"]').waitFor();
   }
   const perso = p.locator('[data-act="recrutement-clan"]:not([data-clan])');
   const gestion = p.locator('[data-act="recrutement-clan"][data-clan]');
@@ -436,10 +469,17 @@ async function essai(browser, width, role, actif) {
       await p.getByText(/Détonation · 5v5/).waitFor();
       await largeur();
       if (process.argv[2] && width !== 320) await p.screenshot({ path:path.join(process.argv[2],'defi-' + width + '.jpg'),quality:75 });
+      const relire = async () => { await p.click('#modal-f .btn'); await p.click('[data-act="defis-clan"]'); };
+      await p.evaluate(() => { window.DEFIS[0].date = '2026-11-21T18:30'; });
+      await relire();
+      await p.getByText('La date est passée.',{ exact:false }).waitFor();
+      assert.equal(await p.locator('[data-defi="confirmer"]').count(),0);
+      await largeur();
+      await p.evaluate(() => { window.DEFIS[0].date = '2027-01-10T18:30'; });
+      await relire();
       await p.click('[data-defi="confirmer"]');
       await p.getByText('Le résultat se déclare après le début du match.').waitFor();
       assert.equal(await p.locator('[data-defi="declarer"]').count(),0);
-      const relire = async () => { await p.click('#modal-f .btn'); await p.click('[data-act="defis-clan"]'); };
       await p.evaluate(() => { window.DEFIS[0].date = '2026-11-21T18:30'; });
       await relire();
       await p.click('[data-defi="declarer"][data-r="-1"]');

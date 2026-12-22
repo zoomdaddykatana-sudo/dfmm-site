@@ -1328,7 +1328,7 @@ const STATUTS_MB = { en_attente: 'En attente', precisions: 'Précisions demandé
 const matTxt = n => n ? 'DFMM-' + n : '—';
 async function chargerCompteursAdmin() {
   if (!SB) return;
-  const [a, b, c, vs, mt, ct, li, ms, cn, dn, al] = await Promise.all([
+  const [a, b, c, vs, mt, ct, li, ms, cn, dn, al, cl] = await Promise.all([
     SB.from('membres').select('id', { count: 'exact', head: true }).in('statut', ['en_attente', 'precisions']),
     SB.from('journal').select('date').eq('type', 'Sauvegarde').order('date', { ascending: false }).limit(1),
     SB.from('demandes').select('id', { count: 'exact', head: true }).eq('statut', 'en_attente'),
@@ -1339,8 +1339,10 @@ async function chargerCompteursAdmin() {
     SB.from('messages').select('id', { count: 'exact', head: true }).eq('de_katana', false).is('lu_le', null),
     SB.from('creneaux').select('id', { count: 'exact', head: true }).is('vu_le', null),
     SB.from('contributions').select('id', { count: 'exact', head: true }).eq('statut', 'declaree'),
-    SB.from('alertes').select('type, nombre, cree_le, dernier_le').is('vue_le', null).order('dernier_le', { ascending: false })
+    SB.from('alertes').select('type, nombre, cree_le, dernier_le').is('vue_le', null).order('dernier_le', { ascending: false }),
+    SB.rpc('clans_a_traiter')
   ]);
+  ADM.clans = (cl && cl.data) || {};   // avant la migration 0086 : fonction absente, compteurs à 0
   ADM.alertes = (al && !al.error && al.data) || [];   // avant la migration 0039 : table absente, aucune alerte
   ADM.nbDons = (dn && !dn.error && dn.count) || 0;   // avant la migration 0028 : table absente, compteur à 0
   ADM.nbCreneaux = (cn && cn.count) || 0;
@@ -2140,7 +2142,8 @@ async function voirDefis() {
     let actions = '';
     if (!d.accord_a || !d.accord_b) {
       h += '<p>Accord attendu · ' + esc([!d.accord_a && d.a,!d.accord_b && d.b].filter(Boolean).join(' et ')) + '</p>';
-      if (d.signer && !(d.camp_a ? d.accord_a : d.accord_b)) actions += btn('confirmer','Confirmer les conditions');
+      if (d.date <= isoLoc(new Date().toISOString()).slice(0,16)) h += note('La date est passée. Propose une nouvelle date avec « Faire une contre-proposition ».');
+      else if (d.signer && !(d.camp_a ? d.accord_a : d.accord_b)) actions += btn('confirmer','Confirmer les conditions');
       actions += btn('modifier','Faire une contre-proposition') + btn('refuser','Refuser ou retirer');
     } else if (d.resultat == null) {
       h += '<p>Match confirmé</p>';
@@ -2266,6 +2269,8 @@ async function logoClan(fichier) {
 // Session C. Les réponses des autres joueurs restent réservées au demandeur et à Katana.
 const ETATS_CREATION = { collecte: 'Confirmations en cours', examen: 'Transmis à Katana',
   valide: 'Clan reconnu', refuse: 'Demande refusée', expire: 'Dossier expiré' };
+const RETOURS_CREATION = { retrait: 'Un joueur s’est retiré. Il manque des confirmations.',
+  indisponible: 'Un joueur confirmé n’est plus disponible. Le clan n’a pas été créé.' };
 function htmlDossiersClan(resultat, admin) {
   const { dossiers, libre, moi } = resultat;
   let h = !admin && libre ? '<button class="btn" data-act="nouveau-clan">Demander la création d’un clan</button>' : '';
@@ -2277,7 +2282,10 @@ function htmlDossiersClan(resultat, admin) {
     h += '<section class="panel clan-detail"><div class="clan-identite"><img width="48" height="48" alt="" src="'
       + esc(SB.storage.from('clans').getPublicUrl(d.logo).data.publicUrl) + '"><div><b>[' + esc(d.tag) + '] ' + esc(d.nom)
       + '</b><p>Chef · ' + esc(d.chef) + '</p></div></div>';
-    if (!admin && d.demandeur !== moi) {
+    if (!admin && d.demandeur !== moi && d.reponse === 'oui') {
+      h += '<p>Tu as confirmé ta participation. Tu rejoindras le clan à sa validation par Katana.</p>'
+        + '<div class="row-btns">' + bouton('retirer','Me retirer','',true) + '</div>';
+    } else if (!admin && d.demandeur !== moi) {
       h += '<p>Confirme ta participation' + (d.fondateur ? ' comme fondateur' : '') + '. '
         + (d.etat === 'valide' ? 'Tu rejoindras le clan immédiatement.' : 'Tu rejoindras le clan à sa validation.') + '</p>'
         + (!libre ? note('Tu dois être libre de tout engagement pour confirmer.') : '')
@@ -2287,7 +2295,9 @@ function htmlDossiersClan(resultat, admin) {
       h += '<p>' + badge(ETATS_CREATION[d.etat], d.etat === 'valide' ? 'g' : 'o') + '</p>'
         + '<p><b>' + total + ' / ' + d.minimum + ' confirmations</b> · ' + d.joueurs.length + ' déclarés</p>'
         + (d.etat === 'collecte' ? '<p>Échéance · ' + dateLoc(d.echeance) + '</p>' : '')
-        + (d.fiche.motif ? note(esc(d.fiche.motif), 'r') : '');
+        + (d.fiche.motif ? note(esc(d.fiche.motif), 'r') : '')
+        + (d.etat === 'collecte' && RETOURS_CREATION[d.fiche.retour] ? note(RETOURS_CREATION[d.fiche.retour]
+          + (admin ? '' : ' Remplace les joueurs qui n’ont pas confirmé, ou attends leur réponse avant l’échéance.')) : '');
       if (ouvert) {
         h += '<progress aria-label="Confirmations" max="' + d.minimum + '" value="' + Math.min(total,d.minimum) + '"></progress>';
         for (const j of d.joueurs) {
@@ -2295,6 +2305,7 @@ function htmlDossiersClan(resultat, admin) {
             + (j.fondateur ? ' · Fondateur' : '') + '</span><span class="small">' + ({ oui:'Confirmé', non:'Refusé', attente:'En attente' })[j.reponse]
             + (!admin && j.reponse !== 'oui' ? ' ' + bouton('remplacer','Remplacer',j.id,true) : '') + '</span></div>';
         }
+        if (!admin) h += '<div class="row-btns">' + bouton('annuler','Annuler ma demande','',true) + '</div>';
         if (admin) {
           const f = d.fiche;
           h += '<details><summary>Fiche proposée</summary><p>Fondation · ' + esc(f.fondation || 'Date de validation') + '</p>';
@@ -2341,13 +2352,25 @@ ACTIONS['dossier-clan'] = async el => {
     champ.reportValidity();
     return;
   }
-  el.disabled = true;
-  const { error } = await SB.rpc('creation_clan', { p_action:action, p_id:+id, p_data:{ motif } });
-  el.disabled = false;
-  if (error) return toast(erreurRpc(error),true);
-  if (['oui','non'].includes(action)) chargerMonDossier();
-  else examinerClans();
+  const envoyer = async b => {
+    b.disabled = true;
+    const { data, error } = await SB.rpc('creation_clan', { p_action:action, p_id:+id, p_data:{ motif } });
+    b.disabled = false;
+    if (error) { toast(erreurRpc(error),true); return false; }
+    if (['oui','non','retirer','annuler'].includes(action)) { chargerMonDossier(); return true; }
+    // Sans numéro en retour, la base a remis le dossier en collecte (migration 0086).
+    if (data == null && action !== 'refuser') toast('Clan non créé : un joueur confirmé n’est plus disponible. Le dossier attend de nouvelles confirmations et son demandeur est prévenu.',true);
+    examinerClans();
+    majCompteursAdmin();
+    return true;
+  };
+  if (action === 'retirer') return modal('Te retirer de cette création ?', '<p>Tu seras libre de rejoindre un autre clan. Tu ne pourras plus confirmer toi-même cette création.</p>',
+    [{ label:'Retour',cls:'ghost' },{ label:'Me retirer',onClick:envoyer }]);
+  if (action === 'annuler') return modal('Annuler ta demande ?', '<p>Le dossier sera fermé. Tous les joueurs seront prévenus et redeviendront libres.</p>',
+    [{ label:'Retour',cls:'ghost' },{ label:'Annuler ma demande',onClick:envoyer }]);
+  return envoyer(el);
 };
+const majCompteursAdmin = () => chargerCompteursAdmin().then(redessinerOnglets);
 function choixConstitutifs() {
   return '<div class="clan-detail"><p>Coche uniquement les véritables fondateurs.</p><div id="cc-liste"></div>'
     + '<label class="lab" for="cc-nom">Matricule ou nom de gamer</label><input id="cc-nom" type="search" maxlength="60">'
@@ -2596,6 +2619,7 @@ ACTIONS['effectif-clan'] = async el => {
       + (d.motif ? '<p>' + esc(d.motif) + '</p>' : '');
     if (ban && (ADMIN || d.cible === e.moi)) h += d.reponse
       ? '<p>Réponse · ' + DECISIONS_CLAN[d.reponse] + '</p><p>' + esc(d.argument || '') + '</p>'
+        + (ADMIN ? '' : '<p>Ta réponse est transmise. La décision de Katana est encore attendue. Tu gardes ton rôle jusque-là.</p>')
       : '<p>Sans réponse pour le moment. Seule la décision de Katana prend effet.</p>';
     h += '<div class="row-btns">';
     if (ban && d.cible === e.moi && !d.reponse) h += ['depart','contester','defense'].map(a => bouton(a,j,d)).join('');
@@ -2641,7 +2665,7 @@ ACTIONS['direction-clan'] = b => {
       .map(([r,t]) => '<option value="' + r + '">' + t + '</option>').join('') + '</select>';
   if (action === 'fin_essai') corps += '<p>Toutes les recrues deviendront de simples affiliés.</p>';
   if (action === 'fondateur') corps += '<p>Ce titre définitif ne donne aucun pouvoir.</p>';
-  if (action === 'depart') corps += '<p>Katana prendra la décision finale.</p>';
+  if (action === 'depart') corps += '<p>Ton départ n’est pas immédiat. Tu restes vice-chef tant que Katana n’a pas décidé.</p>';
   const champ = { essai: 'Durée et modalités de l’essai', bannissement: 'Motif et preuves éventuelles, visibles par le vice-chef et Katana',
     defense: 'Ta défense pour Katana', contester: 'Commentaire pour Katana (facultatif)' }[action];
   if (champ) corps += '<label class="lab" for="cl-texte">' + champ + '</label><textarea id="cl-texte" maxlength="'
@@ -2655,7 +2679,8 @@ ACTIONS['direction-clan'] = b => {
         p_joueur: j?.id || null, p_demande: d?.id || null, p_texte: validerBan ? v('cs-jours') : champ ? v('cl-texte') : null });
       if (error) { err.textContent = erreurRpc(error); return; }
       chargerMonDossier();
-      if (err.isConnected) { toast('Modification enregistrée.'); return true; }
+      if (ADMIN) majCompteursAdmin();
+      if (err.isConnected) { toast(['depart','contester','defense'].includes(action) ? 'Réponse transmise. La décision de Katana est encore attendue.' : 'Modification enregistrée.'); return true; }
     } }
   ]);
 };
@@ -2684,7 +2709,7 @@ ACTIONS.clan = el => {
 
 function htmlMesNotifs() {
   const nonLues = DOS.notif.filter(n => !n.lu).length;
-  return DOS.notif.length ? '<ul class="taches">' + DOS.notif.map(n => '<li class="' + (n.lu ? '' : 'notif-nouv') + '"><span>' + esc(texteSysteme(n.texte)) + ((ADMIN || PARAM.clans_actifs === true) && n.texte.startsWith('Fondation à confirmer · ') ? ' <a class="btn sm" href="#compte-clans">Répondre</a>' : (ADMIN || PARAM.clans_actifs === true) && /^(Invitation (expirée|à rejoindre) · |Demande refusée par |Tu es membre de |Fin de ton affiliation · )| · (Demande de bannissement|Bannissement confirmé|Bannissement refusé)| demande à rejoindre .*Mon compte → Clans/.test(n.texte) ? ' <a class="btn sm" href="#compte-clans">Clans</a>' : '') + '</span><span class="dim small nowrap">' + dateLoc(n.cree_le) + '</span></li>').join('') + '</ul>' + (nonLues ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="notif-lues">Tout marquer comme lu</button></div>' : '') : '<p class="mute">Aucune notification.</p>';
+  return DOS.notif.length ? '<ul class="taches">' + DOS.notif.map(n => '<li class="' + (n.lu ? '' : 'notif-nouv') + '"><span>' + esc(texteSysteme(n.texte)) + ((ADMIN || PARAM.clans_actifs === true) && n.texte.startsWith('Fondation à confirmer · ') ? ' <a class="btn sm" href="#compte-clans">Répondre</a>' : (ADMIN || PARAM.clans_actifs === true) && /^(Invitation (expirée|à rejoindre) · |Demande refusée par |Tu es membre de |Fin de ton affiliation · )| · (Demande de bannissement|Bannissement confirmé|Bannissement refusé)| demande à rejoindre .*Mon compte → Clans|Mon compte → Clans\.$/.test(n.texte) ? ' <a class="btn sm" href="#compte-clans">Clans</a>' : '') + '</span><span class="dim small nowrap">' + dateLoc(n.cree_le) + '</span></li>').join('') + '</ul>' + (nonLues ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="notif-lues">Tout marquer comme lu</button></div>' : '') : '<p class="mute">Aucune notification.</p>';
 }
 async function chargerMonDossier(fond) {
   const z = $('#mon-dossier'); if (!z || !SB || !SESSION) return;
@@ -6401,9 +6426,9 @@ function teteAdmin(vue) {
     + '<p class="adm-fil"><a href="#admin">Administration</a> › ' + (vue === 'tab' ? '<a href="#admin-r-' + g.k + '">' + esc(g.t) + '</a> › <span>' + esc(titre) + '</span>' : '<span>' + esc(g.t) + '</span>') + '</p>';
 }
 
-function ligneAdm(href, ico, titre, sous, n, toujours) {
+function ligneAdm(href, ico, titre, sous, n, toujours, act) {
   const z = !Number(n);
-  return '<a class="adm-af" href="' + href + '"><span class="adm-ic">' + icoAdm(ico) + '</span><span class="adm-af-t"><b>' + esc(titre) + '</b><span>' + esc(sous) + '</span></span>'
+  return '<a class="adm-af" href="' + href + '"' + (act ? ' data-act="' + act + '"' : '') + '><span class="adm-ic">' + icoAdm(ico) + '</span><span class="adm-af-t"><b>' + esc(titre) + '</b><span>' + esc(sous) + '</span></span>'
     + (toujours || !z ? '<span class="adm-n' + (z ? ' zero' : '') + '">' + Number(n || 0) + '</span>' : '') + ICO_CHEV + '</a>';
 }
 function tableauDeBord() {
@@ -6413,15 +6438,16 @@ function tableauDeBord() {
     ['creneaux', 'calPlus', 'Nouveaux matchs libres', 'Déclarés, pas encore regardés', ADM.nbCreneaux],
     ['matchs', 'photo', 'Matchs à saisir ou valider', 'Captures reçues', ADM.nbMatchs],
     ['litiges', 'info', 'Litiges en cours', 'Décision sous 48 h', ADM.nbDossiers],
-    ['messages', 'msg', 'Messages non lus', 'Joueurs', ADM.nbMessages]
+    ['messages', 'msg', 'Messages non lus', 'Joueurs', ADM.nbMessages],
+    ['', 'bouclier', 'Créations de clans', 'Dossiers à examiner', ADM.clans?.dossiers, 'examiner-clans']
   ];
+  if (ADM.clans?.directions) af.push(['#compte-clans', 'bouclier', 'Demandes de direction des clans', 'Succession ou bannissement · ' + ADM.clans.clans, ADM.clans.directions]);
   if (ADM.nbDem) af.push(['demandes', 'dossier', 'Demandes des membres', '2e compte, compte actif, pseudo, retrait, effacement', ADM.nbDem]);
   if (ADM.nbContest) af.push(['sanctions', 'bouclier', 'Sanctions contestées', 'Décision sur la contestation', ADM.nbContest]);
   af.sort((a, b) => (b[4] ? 1 : 0) - (a[4] ? 1 : 0));   // ce qui attend une action d’abord, l’ordre d’urgence ensuite
   const rien = af.every(x => !x[4]);
   let h = '<div class="adm-bord"><div class="adm-bord-g">' + htmlAlertesAdmin();
-  h += '<button class="btn sm" data-act="examiner-clans">Créations de clans</button>';
-  const liste = lignes => '<div class="adm-liste">' + lignes.map(x => ligneAdm('#admin-' + x[0], x[1], x[2], x[3], x[4], true)).join('') + '</div>';
+  const liste = lignes => '<div class="adm-liste">' + lignes.map(x => ligneAdm(x[5] ? '#admin' : x[0][0] === '#' ? x[0] : '#admin-' + x[0], x[1], x[2], x[3], x[4], true, x[5])).join('') + '</div>';
   h += '<section class="adm-actions"><h2 class="adm-titre-sec">À FAIRE MAINTENANT</h2>'
     + (rien ? '<p class="adm-rien">Rien n’attend ton action pour le moment.</p>' : liste(af.filter(x => x[4]))) + '</section>';
   const aJour = af.filter(x => !x[4]);
