@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, [plan des deux audits](AUDIT-PLAN.md) demandés par Katana (site le 23/12, application Android le 24/12), aucun code.
+**À savoir pour Codex** — Les deux audits corrigent aussi `js/app.js` et `index.html` : du 23 au 24/12, éviter de fusionner une PR sur ces fichiers, ou le signaler ici avant.
+**À faire** — Lancement de chaque audit par Katana. Prochaine migration libre 0086.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Codex, session J, PR 347, migration 0085, lancement des clans et six blocs validés mot pour mot par Katana.
 **À savoir pour Claude Code** — Le chef retrouve quatre accès rapides dans Mon compte → Clans et le compteur public des clans reconnus s’efface quand les quatre totaux sont disponibles.
 **À faire** — Reporter le lancement au journal de liaison et conserver le fil d’annonces, l’agenda privé et le questionnaire pour la suite.
