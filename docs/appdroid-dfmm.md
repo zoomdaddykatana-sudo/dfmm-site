@@ -202,6 +202,15 @@ Réponses de Katana (session 1, 20/12/2026) :
 - **Connexion** : dans l'application, le membre reste connecté et ses copies sont gardées, case « Se souvenir de moi » cochée ou non ; la case garde l'e-mail et laisse le téléphone proposer le mot de passe (jamais gardé par le site). Sur le site, la case décide comme avant. Remplace la règle de la section 10 pour l'application, et la ligne « Hors connexion » de `docs/REFONTE-CLAN.md`.
 - Essai : `node tests/e2e/hors-ligne.e2e.js` (24 étapes).
 
+### Affichage immédiat (22/12/2026, retour d'essai de Katana)
+
+- **Panne reproduite** avec la vraie bibliothèque Supabase, en mode avion : 21 secondes avant tout affichage. À l'ouverture, `majSession` enchaînait trois lectures (fiche, notifications, messages) que la bibliothèque relance chacune pendant 7 secondes (1 + 2 + 4). Une connexion expirée ajoutait jusqu'à 30 secondes. La fausse base des essais répondait tout de suite par une erreur et cachait ces attentes.
+- **Équipe en rouge** : non reproduite avec le code de la PR 381. C'est ce qui s'affiche quand le téléphone n'a encore aucune copie de l'équipe (version d'avant la PR 381, ou première ouverture de la nouvelle version sans Internet). Le message rouge est remplacé par « Disponible quand vous serez connecté. ».
+- **État du réseau** (`RESEAU`, `js/app.js`) : `attente`, `ok`, `panne` ou `muet`, renseigné par chaque échange (`echangeSuivi`) et chaque lecture (`suivre`). Au premier échec, ou après une seconde sans réponse à l'ouverture, les copies s'affichent sans attendre ; `navigator.onLine` n'est plus nécessaire. Sans réseau, le membre garde ses copies, connexion valable ou expirée (`SESSION_HORS`).
+- **Retour d'Internet** : dès qu'une réponse arrive, la connexion est reprise, puis la page affichée est relue sans écran « Chargement… ». Un réseau seulement lent ne montre pas le bandeau.
+- **Préparation** : une demi-seconde après l'ouverture (au lieu de 4), par petits groupes ; tout est relu à chaque ouverture, sauf les copies de moins de 2 minutes ; une lecture ratée n'arrête plus les autres, et la préparation reprend (5 fois au plus, toutes les 20 secondes). Remplace les délais ci-dessus.
+- Essai : `node tests/e2e/hors-ligne-immediat.e2e.js` (199 étapes : 22 ou 23 onglets, avion ou réseau muet, connexion valable ou expirée, administrateur, Internet lent puis coupé) ; `SEUL=<mot>` ne lance que les cas dont le nom contient ce mot.
+
 ## 11. Clé et versions (session 6, 20/12/2026)
 
 - **Construction signée** : `.github/workflows/apk.yml`, lancée à la main seulement (GitHub > Actions > « APK DFMM (version signée) » > Run workflow, branche main). Signature par `apksigner` avec la clé définitive (secrets `APK_CLE` en base64 et `APK_CLE_MOT_DE_PASSE`, alias `dfmm`, format PKCS12), jamais dans le dépôt. L'empreinte SHA-256 du certificat s'affiche dans le journal de la construction.
