@@ -56,7 +56,7 @@ function modal(titre, html, boutons, opts) {
   });
   m.hidden = false; document.body.classList.add('modal-open'); $('#modal-b').scrollTop = 0;
 }
-function fermerModal() { $('#modal').hidden = true; document.body.classList.remove('modal-open'); MODE = ''; ED = null; }
+function fermerModal() { if (MODE === 'performances-clan') $('#modal-b').replaceChildren(); $('#modal').hidden = true; document.body.classList.remove('modal-open'); MODE = ''; ED = null; }
 /* Copie dans le presse-papiers : l'API moderne, sinon l'ancienne méthode (refusée dans l'application Android, 21/12/2026). */
 async function copierTexte(t) {
   try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(t); return; } } catch (e) { /* ancienne méthode */ }
@@ -588,6 +588,7 @@ function entreesRecherche() {
     if (ADMIN || PARAM.clans_actifs === true) aj('Création de clan', 'Mon compte', 'demander dossier confirmation fondateur remplacer suivi', { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Candidatures et invitations', 'Mon compte › Clans', SYN_TAB.recrutement, { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Mon parcours', 'Mon compte › Clans', SYN_TAB.parcours, { hash:'#compte-clans' });
+    if (ADMIN || PARAM.clans_actifs === true) aj('Performances LEAGUE UV', 'Mon compte › Clans', 'classement interne statistiques affiliés', { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Défis et amicaux', 'Mon compte › Clans', 'défi privé ouvert match amical résultats chefs vice-chefs interclans', { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Espace du clan', 'Mon compte › Clans', 'discussion discussions clan dirigeants général compétitions rencontres disponible jouer maintenant', { hash:'#compte-clans' });
     Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement' + (ADMIN || PARAM.clans_actifs ? ' fiche logo tag fondation effectif rôles vice-chef capitaine recrue successeur fondateur' : ''), dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil pseudo uid donnees informations mot de passe mdp changer' }[k] || '', { hash: '#compte-' + k }));
@@ -1781,6 +1782,7 @@ async function afficherClans(z, m) {
       if (c.gestion) h += '<button class="btn sm" data-act="recrutement-clan" data-clan="' + c.id + '" data-nom="' + esc(c.nom) + '">Recrutement</button> ';
       if (ADMIN || ['chef','membre'].includes(c.etat)) h += '<button class="btn sm ghost" data-act="effectif-clan" data-clan="'
         + esc(c.id) + '" data-nom="' + esc(c.nom) + '">' + (ADMIN ? 'Administration et effectif' : 'Effectif et rôles') + '</button> ';
+      if (['chef','membre'].includes(c.etat)) h += '<button class="btn sm ghost" data-act="performances-clan" data-clan="' + esc(c.id) + '">Performances LEAGUE UV</button> ';
       if (['chef','membre'].includes(c.etat)) h += '<button class="btn sm" data-act="espace-clan" data-clan="' + esc(c.id) + '">Espace du clan</button> ';
     }
     if (statut) h += badge(statut, c.etat === 'banni' ? 'r' : c.etat === 'demande' ? 'o' : 'g');
@@ -2143,6 +2145,49 @@ async function voirDefis() {
   };
 }
 
+function chiffresClan(c) {
+  const matchs = c.officiels || [];
+  const gagnes = matchs.filter(m => m.resultat > 0);
+  const age = c.cree_le ? Math.max(0, Math.floor((Date.now()-Date.parse(c.cree_le))/86400000)) : null;
+  let h = '<h3>Chiffres du clan</h3><p>Effectif · ' + c.effectif + '</p><p>Ancienneté DFMM · '
+    + (age == null ? 'Date de validation inconnue' : age + (age > 1 ? ' jours' : ' jour')) + '</p>'
+    + '<h3>Matchs officiels DFMM · ' + matchs.length + '</h3>';
+  if (!matchs.length) h += '<p>Aucun match officiel pour l’instant</p>';
+  h += '<p>Taux de victoire · ' + (matchs.length ? Math.round(100*gagnes.length/matchs.length) + ' %' : '—')
+    + '</p><p>Tournois gagnés · ' + gagnes.filter(m => m.finale).length + '</p>';
+  for (const m of matchs) h += '<p>' + esc(m.jour.split('-').reverse().join('/')) + ' · ' + esc(m.adversaire)
+    + ' · <b>' + resultatDefi(m.resultat) + '</b>' + (m.finale ? ' · Finale' : '') + '</p>';
+  return h;
+}
+
+ACTIONS['performances-clan'] = el => performancesClan(Number(el.dataset.clan));
+async function performancesClan(id, partage = null) {
+  const { data:d, error } = await SB.rpc('performances_clan', { p_clan:id, p_partage:partage });
+  if (error) return toast(erreurRpc(error),true);
+  const boutons = [{ label:'Fermer', cls:'ghost' }];
+  if (!d) return modal('Performances LEAGUE UV', note('Le classement interne n’est pas accessible.'), boutons);
+  let h = '<div class="clan-detail"><h3>' + esc(d.saison || 'Aucune saison active') + '</h3>'
+    + '<p class="small mute">MOST Eliminator · Éliminations, puis matchs joués et score. Seuls les matchs joués pour ce clan comptent.</p>';
+  if (d.meilleurs) h += '<p><b>Meilleur joueur du clan</b> · ' + (esc(d.meilleurs.join(', ')) || 'Aucun joueur classé') + '</p>';
+  if (d.tableau) {
+    h += '<label class="coche"><input id="partage-clan" type="checkbox"' + (d.partage ? ' checked' : '')
+      + '><span>Montrer le classement interne aux affiliés</span></label><p class="small mute">Seuls les rangs et les noms seront partagés.</p>';
+    boutons.push({ label:'Enregistrer', onClick:() => performancesClan(id,$('#partage-clan').checked) });
+  }
+  if (d.classement || d.tableau) {
+    h += '<h3>Classement interne</h3>';
+    for (const j of d.tableau || d.classement) {
+      h += '<section class="panel clan-fiche"><b>' + (j.rang || '—') + ' · ' + esc(j.nom) + '</b>'
+        + (j.ancien ? ' · Ancien affilié' : '');
+      if (d.tableau) h += '<p>Matchs · ' + (j.n || 0) + '</p>' + (j.n ? '<p class="small">'
+        + L.STATS.map(s => s.court + ' ' + (j[s.k] || 0)).join(' · ') + '</p>' : '');
+      h += '</section>';
+    }
+    if (!d.tableau && !d.classement.length) h += '<p>Aucun joueur classé</p>';
+  }
+  modal('Performances LEAGUE UV', h + '</div>', boutons, { mode:'performances-clan' });
+}
+
 function voirFicheClan(c) {
   let h = '<div class="clan-detail">';
   if (!c.tag || !c.logo || !c.fondation) h += note('Fiche à compléter');
@@ -2158,7 +2203,7 @@ function voirFicheClan(c) {
   h += '<p>' + (c.recrutement_ouvert ? 'Recrutement ouvert' : 'Recrutement fermé') + '</p>';
   for (const l of c.liens) if (/^https:\/\//.test(l)) h += '<p><a target="_blank" rel="noopener noreferrer" href="' + esc(l) + '">' + esc(l) + '</a></p>';
   const boutons = [{ label: 'Fermer', cls: 'ghost' }];
-  h += amicauxClan(c);
+  h += chiffresClan(c) + amicauxClan(c);
   if (!c.gestion && c.recrutement_ouvert && !c.blocage) {
     h += '<label class="lab"><input type="checkbox" id="cr-accord"> J’autorise les responsables de ce clan à voir mes anciens clans, dates et rôles pendant cette candidature.</label>'
       + '<p class="mute small">Facultatif. Expiration après ' + PARAM.clan_candidature_jours + ' jours. Limite de ' + PARAM.clan_candidatures_par_jour + ' candidatures en 24 h.</p>';
@@ -3107,7 +3152,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'clan_dispos', 'clan_defis', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
+const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'clan_dispos', 'clan_defis', 'clan_officiels', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
 TAB.sauvegarde = {
   shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
     + '<div id="sv-derniere" role="status"></div>'

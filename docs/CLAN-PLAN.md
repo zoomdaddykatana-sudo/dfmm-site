@@ -40,7 +40,7 @@ Décision de Katana du 21/12/2026 : Claude Code vérifie le travail **après la 
 | F | Annuaires et logo dans les classements | 0079 | Fait (PR n° 334) |
 | G | Espace privé : trois discussions et « Disponible maintenant » | 0080 | Fait (PR n° 338) |
 | H | Défis et matchs amicaux | 0082 | Fait (PR n° 342) |
-| I | Tableau des performances et fiche chiffrée | 0083 si besoin | À faire |
+| I | Tableau des performances et fiche chiffrée | 0083 si besoin | En cours |
 | **Contrôle 3** | Vérification de F à I par Claude Code, avant J | — | À faire |
 | J | Lancement : chapitre 13, notifications, accès rapides, activation | 0084 si besoin | À faire |
 
