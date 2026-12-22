@@ -62,7 +62,7 @@ do $$ begin
   assert not has_function_privilege('authenticated','public.clan_defis_fermer(bigint,bigint)','execute');
   assert not has_function_privilege('authenticated','public.clan_defi_appel(public.clan_defis)','execute');
   assert not has_function_privilege('authenticated','public.clan_archive_defis()','execute');
-  assert not has_function_privilege('authenticated','public.clan_sortir(bigint,bigint,text,text,text,integer,boolean,bigint)','execute');
+  assert not has_function_privilege('authenticated','public.clan_sortir(bigint,bigint,text,text,text,integer,bigint)','execute');
   assert not has_function_privilege('authenticated','public.disc_groupes(bigint,boolean)','execute');
   assert not has_function_privilege('anon','public.trancher_defi(bigint,int,text)','execute');
   assert not has_function_privilege('anon','public.defis_en_appel()','execute');

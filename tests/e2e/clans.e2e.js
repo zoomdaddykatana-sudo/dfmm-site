@@ -375,6 +375,17 @@ async function essai(browser, width, role, actif) {
     await ferme();
     await gestion.click();
     await p.getByText('« Une place est libre dans notre équipe. »').waitFor();
+    // Correction 3 : le clan annule son invitation, elle passe dans l'historique sans autre bouton.
+    assert.equal(await decision('annuler').count(),1);
+    await largeur();
+    if (width===380 && role==='chef') await capture('invitation-annuler');
+    await decision('annuler').click();
+    await ferme();
+    assert.deepEqual(await p.evaluate(() => [window.RECRUTEMENT_TEST.p_action,window.RECRUTEMENT_TEST.p_id,window.RECRUTEMENT_TEST.p_clan]),['annuler',17,71]);
+    await gestion.click();
+    assert.equal(await decision('annuler').count(),0);
+    await p.locator('.clan-recrutement > details summary').last().click();
+    await p.getByText('Annulée par le clan').waitFor();
     await decision('accepter').click();
     await ferme();
     await gestion.click();

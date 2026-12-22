@@ -9,11 +9,14 @@ insert into public.admins(user_id) values ('00000000-0000-4000-8000-000000005301
 do $$
 begin
   assert not has_function_privilege('anon','public.fiche_clan(bigint)','EXECUTE');
-  assert (select count(*)=12 from public.parametres where section='Clans');
+  assert (select count(*)=15 from public.parametres where section='Clans');
   assert (select file_size_limit=204800 and public from storage.buckets where id='clans');
   assert public.cle_tag_clan('¬')='¬';
   assert public.cle_tag_clan('A-B¬')='ab';
 end $$;
+create function pg_temp.dem(c bigint,j bigint default null) returns bigint language sql security definer as $$
+  select id from public.clan_candidatures where clan_id=c and type='candidature' and statut='attente'
+    and joueur=coalesce(j,(select id from public.membres where user_id=auth.uid())) $$;
 set local role authenticated;
 do $$
 declare c bigint;
@@ -56,7 +59,7 @@ begin
   assert public.fiche_clan(c)->>'gestion'='false';
   assert not exists(select from public.clan_historique);
   begin perform public.modifier_clan(c,f); assert false; exception when raise_exception then null; end;
-  perform public.gerer_clan('demander',c);
+  perform public.repondre_clan('postuler',c);
 end $$;
 reset role;
 do $$
@@ -67,7 +70,7 @@ begin
   assert (select count(*)=3 from public.clan_historique where clan_id=c);
   assert (select count(*)=1 from public.notifications where texte like '%modification du clan%');
   perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000005302',true);
-  perform public.gerer_clan('accepter',c,j);
+  perform public.repondre_clan('accepter',c,pg_temp.dem(c,j));
   assert (select role='affilie' and depuis is not null from public.clan_joueurs where membre_id=j);
   update public.clan_joueurs set role='vice_chef' where membre_id=j;
   perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000005303',true);

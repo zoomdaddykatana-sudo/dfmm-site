@@ -1,0 +1,36 @@
+# Essais d'écran des clans sur chaque PR qui touche le site (fausse base, aucun échange avec Supabase, aucun secret).
+# Une largeur par tâche : 320, 380 et 1 280 px. À la main : Actions > « Essais des clans » > Run workflow.
+name: Essais des clans
+on:
+  pull_request:
+    paths: ['index.html', 'config.js', 'sw.js', 'js/**', 'icons/**', 'fonts/**', 'supabase/migrations/**',
+      'tests/e2e/clans*', 'tests/e2e/faux-supabase.js', '.github/workflows/essais-clans.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: essais-clans-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  clans:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        largeur: ['320', '380', '1280']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Navigateur
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Essais à ${{ matrix.largeur }} px
+        env:
+          LARGEURS: ${{ matrix.largeur }}
+        run: node tests/e2e/clans.e2e.js

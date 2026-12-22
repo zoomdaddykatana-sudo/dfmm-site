@@ -96,8 +96,10 @@ const FAUX_CAPACITOR = () => {
   localStorage.setItem('faux-membre', '1');
   localStorage.setItem('sb-faux-auth-token', JSON.stringify({ user: { id: 'admin-faux', email: 'joueur@test.invalid' } }));
 };
+// APK installé : juste le minimum exigé par le dépôt (un numéro écrit en dur devenait « trop ancien » à chaque relèvement).
+const APK_NUMERO = parseInt(fs.readFileSync(path.join(SITE, 'app-android/version-minimale.txt'), 'utf8'), 10);
 const TELEPHONE = { viewport: { width: 380, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
-  userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile DFMMAndroid/5' };
+  userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile DFMMAndroid/' + APK_NUMERO };
 
 srv.listen(PORT, async () => {
   const b = await chromium.launch();
@@ -159,7 +161,7 @@ srv.listen(PORT, async () => {
       if (ETAT.telecharges.length) throw Error('téléchargement inutile');
     });
     await etape('APK trop ancien pour la version en ligne : lien de la nouvelle application', async () => {
-      const m = manifeste(EN_LIGNE); m.version = 'essai-apk-min'; m.apk_min = 9;
+      const m = manifeste(EN_LIGNE); m.version = 'essai-apk-min'; m.apk_min = APK_NUMERO + 1;
       fs.writeFileSync(path.join(EN_LIGNE, 'version-appli.json'), JSON.stringify(m));
       await verifier();
       await p.waitForSelector('#maj a[href$="DFMM-Community.apk"]');

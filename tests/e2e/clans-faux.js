@@ -92,7 +92,7 @@
       else if (p.p_action === 'postuler') suivi.demandes.unshift({ ...exemple,id:16 });
       else if (p.p_action === 'inviter') suivi.demandes.push({ ...invitation,id:17,message:p.p_message });
       else {
-        suivi.demandes.find(d => d.id === p.p_id).statut = { accepter:'acceptee', refuser:'refusee', retirer:'retiree' }[p.p_action];
+        suivi.demandes.find(d => d.id === p.p_id).statut = { accepter:'acceptee', refuser:'refusee', retirer:'retiree', annuler:'retiree' }[p.p_action];
         if (p.p_action === 'accepter' && !gestion) suivi.demandes.forEach(d => { if (d.statut === 'attente') d.statut = 'inactive'; });
       }
     },

@@ -29,23 +29,28 @@ begin
   assert false,'Action acceptée à tort '||a;
 exception when raise_exception then null;
 end $$;
+create function pg_temp.dem(c bigint,j bigint default null) returns bigint language sql security definer as $$
+  select id from public.clan_candidatures where clan_id=c and type='candidature' and statut='attente'
+    and joueur=coalesce(j,(select id from public.membres where user_id=auth.uid())) $$;
 set local role authenticated;
 do $$
 begin
   assert not has_function_privilege('anon','public.recrutement_clan(bigint)','execute');
   assert not has_function_privilege('authenticated','public.expirer_clans()','execute');
-  assert not has_function_privilege('authenticated','public.gerer_clan_73(text,bigint,bigint,text,text,integer)','execute');
   perform pg_temp.j(9);
   perform pg_temp.interdit('postuler',99502);
-  perform public.gerer_clan('demander',99502);
-  assert public.mes_clans() @> '[{"etat":"demande"}]';
   assert not exists(select from public.clan_candidatures);
   perform pg_temp.j(1);
   assert public.recrutement_clan()->'demandes'='[]'::jsonb;
 end $$;
 reset role;
-update public.clan_candidatures set cree_le=now()-interval '2 days' where statut='attente';
 update public.parametres set valeur='true' where cle='clans_actifs';
+do $$ begin
+  perform pg_temp.j(9);
+  perform public.repondre_clan('postuler',99502);
+  assert public.mes_clans() @> '[{"etat":"demande"}]';
+end $$;
+update public.clan_candidatures set cree_le=now()-interval '2 days' where statut='attente';
 update public.parametres set valeur='2' where cle='clan_candidatures_par_jour';
 update public.parametres set valeur='3' where cle='clan_candidature_jours';
 update public.parametres set valeur='4' where cle='clan_invitation_jours';
@@ -80,7 +85,7 @@ begin
   perform pg_temp.interdit('postuler',99503);
   perform public.repondre_clan('postuler',99502,p_accord=>true);
   perform pg_temp.interdit('postuler',99502);
-  perform public.gerer_clan('demander',99504);
+  perform public.repondre_clan('postuler',99504);
   perform pg_temp.interdit('postuler',99505);
   perform public.repondre_clan('preference',p_accord=>true);
   perform pg_temp.j(5);
@@ -92,7 +97,7 @@ begin
   perform pg_temp.interdit('inviter',99502,ids[9]);
   perform pg_temp.j(4);
   assert public.recrutement_clan(99504)#>'{demandes,0,parcours}'='null'::jsonb;
-  perform public.gerer_clan('refuser',99504,ids[9]);
+  perform public.repondre_clan('refuser',99504,pg_temp.dem(99504,ids[9]));
   perform pg_temp.j(9);
   perform pg_temp.interdit('postuler',99504);
   perform public.repondre_clan('preference',p_accord=>false);
@@ -119,7 +124,7 @@ begin
   update public.clan_candidatures set cree_le=now()-interval '25 hours' where statut='refusee';
   perform pg_temp.j(9);
   perform public.repondre_clan('postuler',99504);
-  perform public.gerer_clan('annuler',99504);
+  perform public.repondre_clan('retirer',99504,pg_temp.dem(99504));
   assert exists(select from public.clan_candidatures where statut='retiree');
   update public.parametres set valeur='6' where cle='clan_candidatures_par_jour';
   perform public.repondre_clan('postuler',99504);
@@ -138,13 +143,14 @@ begin
   perform public.repondre_clan('accepter',99503,d);
   assert exists(select from public.clan_joueurs where membre_id=ids[9] and role='recrue' and fondateur);
   assert not exists(select from public.clan_candidatures where statut='attente');
-  assert (select count(*)=3 from public.notifications where texte like '%Ce joueur appartient déjà à un autre clan');
+  -- Depuis 0088, le vice-chef est prévenu lui aussi de la première candidature.
+  assert (select count(*)=4 from public.notifications where texte like '%Ce joueur appartient déjà à un autre clan');
   perform pg_temp.j(5);
   perform pg_temp.interdit('accepter',99502,null,(select id from public.clan_candidatures where statut='inactive' order by id desc limit 1));
   perform pg_temp.j(13);
   perform public.repondre_clan('postuler',99502);
   perform pg_temp.j(5);
-  perform public.gerer_clan('accepter',99502,ids[13]);
+  perform public.repondre_clan('accepter',99502,pg_temp.dem(99502,ids[13]));
   assert exists(select from public.clan_joueurs where membre_id=ids[13] and role='affilie');
   perform pg_temp.j(14);
   perform public.repondre_clan('postuler',99502);
@@ -168,11 +174,11 @@ begin
   perform pg_temp.j(16);
   perform public.repondre_clan('postuler',99504);
   perform pg_temp.j(4);
-  perform public.gerer_clan('refuser',99504,ids[16]);
+  perform public.repondre_clan('refuser',99504,pg_temp.dem(99504,ids[16]));
   perform pg_temp.j(16);
   perform public.repondre_clan('postuler',99504);
   perform pg_temp.j(4);
-  perform public.gerer_clan('accepter',99504,ids[16]);
+  perform public.repondre_clan('accepter',99504,pg_temp.dem(99504,ids[16]));
   assert exists(select from public.clan_candidatures where joueur=ids[16] and type='invitation' and statut='inactive');
   assert exists(select from public.notifications where membre_id=ids[16] and texte like 'Invitation à rejoindre%Ce joueur appartient déjà à un autre clan');
   raise exception 'FIN DU TEST · Tout est bon';

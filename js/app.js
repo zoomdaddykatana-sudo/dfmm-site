@@ -1928,7 +1928,7 @@ function ligneRecrutement(d, gestion) {
   const attente = d.statut === 'attente' && (!d.expire_le || minutes > 0);
   const reste = minutes > 1440 ? Math.ceil(minutes/1440) + ' j' : minutes > 60 ? Math.ceil(minutes/60) + ' h' : minutes + ' min';
   let h = '<article class="clan-joueur"><b>' + (gestion ? esc(d.nom) + ' · DFMM-' + d.matricule : esc(d.clan))
-    + '</b><p>' + (attente ? badge('En attente','o') : ETATS_RECRUTEMENT[d.statut === 'attente' ? 'expiree' : d.statut]) + '</p>'
+    + '</b><p>' + (attente ? badge('En attente','o') : invitation && d.statut === 'retiree' ? 'Annulée par le clan' : ETATS_RECRUTEMENT[d.statut === 'attente' ? 'expiree' : d.statut]) + '</p>'
     + (d.message ? '<p>« ' + esc(d.message) + ' »</p>' : '')
     + '<p class="small mute">' + (d.cree_le ? 'Envoi · ' + dateLoc(d.cree_le) : 'Date d’envoi inconnue')
     + (d.decide_le ? '<br>Fin · ' + dateLoc(d.decide_le) : d.expire_le ? '<br>Échéance · ' + dateLoc(d.expire_le)
@@ -1936,10 +1936,11 @@ function ligneRecrutement(d, gestion) {
   if (gestion && d.parcours) h += '<details><summary>Parcours partagé</summary>'
     + (d.parcours.map(p => '<p>' + esc(p.clan) + ' · ' + ROLES_CLAN[p.role] + '<br>'
       + (p.depuis ? dateLoc(p.depuis) + ' → ' : 'Fin · ') + dateLoc(p.fin) + '</p>').join('') || '<p>Aucun ancien clan connu.</p>') + '</details>';
-  if (attente && !(gestion && invitation)) {
+  if (attente) {
     const bouton = (a,t) => '<button class="btn sm' + (a === 'accepter' ? '' : ' ghost')
       + '" data-act="decision-recrutement" data-action="' + a + '" data-id="' + d.id + '" data-clan="' + d.clan_id + '">' + t + '</button>';
-    h += '<div class="row-btns">' + (gestion || invitation ? bouton('accepter','Accepter') + bouton('refuser','Refuser')
+    h += '<div class="row-btns">' + (gestion && invitation ? bouton('annuler','Annuler l’invitation')
+      : gestion || invitation ? bouton('accepter','Accepter') + bouton('refuser','Refuser')
       : bouton('retirer','Retirer')) + '</div>';
   }
   return h + '</article>';
@@ -1951,7 +1952,8 @@ async function envoyerRecrutement(p, el) {
   el.disabled = false;
   if (!el.isConnected || $('#modal').hidden) return;
   if (error) { toast(erreurRpc(error),true); return false; }
-  toast(p.p_action === 'inviter' ? 'Invitation envoyée.' : p.p_action === 'postuler' ? 'Candidature envoyée.' : 'Modification enregistrée.');
+  toast(p.p_action === 'inviter' ? 'Invitation envoyée.' : p.p_action === 'postuler' ? 'Candidature envoyée.'
+    : p.p_action === 'annuler' ? 'Invitation annulée.' : 'Modification enregistrée.');
   if (UI.compteSous === 'clans') chargerMonDossier();
   return true;
 }
@@ -3234,7 +3236,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'clan_dispos', 'clan_defis', 'clan_officiels', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
+const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'clan_dispos', 'clan_defis', 'clan_envois', 'clan_officiels', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
 TAB.sauvegarde = {
   shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
     + '<div id="sv-derniere" role="status"></div>'

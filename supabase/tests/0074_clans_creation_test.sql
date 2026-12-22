@@ -124,7 +124,7 @@ begin
   perform public.creation_clan('oui',d);
   perform pg_temp.interdit('oui',(public.mes_dossiers_clan()#>>'{dossiers,0,id}')::bigint);
   begin
-    perform public.gerer_clan('demander',(public.mes_clans()#>>'{0,id}')::bigint);
+    perform public.repondre_clan('postuler',(public.mes_clans()#>>'{0,id}')::bigint);
     assert false;
   exception when raise_exception then null; end;
   perform pg_temp.j(24);

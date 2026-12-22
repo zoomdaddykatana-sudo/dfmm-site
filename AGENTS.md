@@ -23,8 +23,8 @@ Tu ne touches pas, sans accord écrit de Katana :
 ## 3. Le projet en bref
 
 - **DFMM Community** (Delta Force Mobile Madagascar) : site et application installable ; la **LEAGUE UV** en est une activité. Dépôt : `zoomdaddykatana-sudo/dfmm-site` (public). Site : https://zoomdaddykatana-sudo.github.io/dfmm-site/ (GitHub Pages, publié depuis `main`, en ligne 1 à 2 minutes après une fusion).
-- Technique : `index.html` (HTML + CSS), `js/app.js` (tout le JavaScript, sans outil de construction, environ 505 Ko), `js/regles.js`, `js/recherche.js`, `sw.js` (service worker), base Supabase.
-- **Fichiers énormes** : ne jamais les lire en entier ; chercher avec Grep, lire par morceaux. `docs/HISTORIQUE.md` (environ 150 Ko) aussi : chercher le nom de la partie, lire le passage.
+- Technique : `index.html` (HTML + CSS), `js/app.js` (tout le JavaScript, sans outil de construction, environ 900 Ko), `js/regles.js`, `js/recherche.js`, `sw.js` (service worker), base Supabase.
+- **Fichiers énormes** : ne jamais les lire en entier ; chercher avec Grep, lire par morceaux. `docs/HISTORIQUE.md` (environ 250 Ko) aussi : chercher le nom de la partie, lire le passage.
 - Lire d'abord `CLAUDE.md` (version courte, état au jour) puis, pour la partie sur laquelle tu travailles, le passage correspondant dans `docs/HISTORIQUE.md`.
 
 ## 4. Identité visuelle et écritures (obligatoires)
