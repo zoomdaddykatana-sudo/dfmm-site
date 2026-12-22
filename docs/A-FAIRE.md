@@ -2,7 +2,7 @@
 
 Registre unique des tâches, problèmes, projets et envies de Katana. **Partagé par Claude Code et Codex** : le dépôt est notre seul lieu commun, puisque Codex ne lit pas le Drive. Il n'y a donc **pas de copie sur le Drive** : une seule liste, jamais deux versions qui se contredisent.
 
-Dernier classement : 20/12/2026, par Claude Code.
+Dernier classement : 22/12/2026, par Claude Code.
 
 ## Consigne (Claude Code et Codex)
 
@@ -37,6 +37,8 @@ Dernier classement : 20/12/2026, par Claude Code.
 
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
+| **Audit complet du site**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | À lancer par Katana le 23/12/2026 (message à copier dans le plan) | Avant le 25/12/2026. [Plan](AUDIT-PLAN.md), section 4 |
+| **Audit complet de l'application Android**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | À lancer par Katana le 24/12/2026, après l'audit du site | Avant le 25/12/2026. [Plan](AUDIT-PLAN.md), section 5 |
 | Lien du site ouvert dans Facebook Lite : alerte « site non sécurisé » sans bouton pour continuer (le site est bien en HTTPS) | 3 | 2 | 6 | S | K | Attend Katana | Essai dans Chrome, puis capture de l'alerte et modèle du téléphone |
 | Publier les résultats de la rencontre contre 7G (décocher d'abord « Publier cette manche » pour la manche jouée avec un étranger, puis « Publier les résultats »), puis, si voulu, brouillon Facebook avec l'affiche | 3 | 2 | 6 | S | K | À faire | Chemin de clics : PR 308 |
 | Préparer la fin de la saison Aurora (passage de saison, classements de fin) | 2 | 3 | 6 | M | CC | À faire | Le 21/01/2027 (date non confirmée) |
