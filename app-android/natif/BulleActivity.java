@@ -37,4 +37,10 @@ public class BulleActivity extends BridgeActivity {
         if (getBridge() != null && PushNotificationsPlugin.staticBridge == getBridge()) PushNotificationsPlugin.staticBridge = null;
         super.onDestroy();
     }
+
+    @Override
+    public void onResume() { super.onResume(); Ecran.visible(this); }
+
+    @Override
+    public void onPause() { Ecran.cachee(this); super.onPause(); }
 }

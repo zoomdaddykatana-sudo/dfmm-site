@@ -4,7 +4,7 @@
    jamais les échanges avec Supabase ni les données.
    « no-cache » (13/12/2026) : le navigateur redemande toujours au site si le fichier a changé
    (sinon GitHub Pages laisse resservir l'ancienne copie pendant 10 minutes, même après réactualisation). */
-const VERSION = 'dfmm-bulle-pastille-1';
+const VERSION = 'dfmm-messages-instantanes-1';
 const IMAGES = 'dfmm-images';   // affiches et logos gardés par js/app.js pour la lecture hors connexion
 const FICHIERS = ['./', './index.html', './league-uv.html', './rejoindre-dfmm.html', './matchs-tournois.html', './mentions-legales.html', './guides.css', './config.js', './js/vendor/supabase-2.117.3.js', './fonts/dm-sans-latin.woff2', './js/regles.js', './js/recherche.js', './js/app.js', './manifest.webmanifest',
   './icons/icone-192.png', './icons/raccourci-192.png', './icons/badge-96.png',
@@ -34,9 +34,14 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { texte: e.data ? e.data.text() : '' }; }
   const titre = d.titre || 'DFMM Community';
-  e.waitUntil(self.registration.showNotification(titre, {
-    body: d.texte || '', tag: d.tag || 'league-uv', renotify: true, lang: 'fr',
-    icon: './icons/icone-192.png', badge: './icons/badge-96.png', data: { url: d.url || './#evenements' }
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => {
+    // Message de discussion alors que le site est à l'écran : relu tout de suite, notification sans son.
+    const vus = /^disc/.test(d.tag || '') ? l.filter(c => c.visibilityState === 'visible') : [];
+    vus.forEach(c => c.postMessage({ type: 'dfmm-message' }));
+    return self.registration.showNotification(titre, {
+      body: d.texte || '', tag: d.tag || 'league-uv', renotify: !vus.length, silent: !!vus.length, lang: 'fr',
+      icon: './icons/icone-192.png', badge: './icons/badge-96.png', data: { url: d.url || './#evenements' }
+    });
   }));
 });
 self.addEventListener('notificationclick', e => {
