@@ -4,6 +4,8 @@
   const clan = { id: 71, nom: 'Clan test', chef: 'Chef fictif', etat: gestion ? (window.FAUX_ROLE === 'chef' ? 'chef' : 'membre') : null,
     gestion, modes: { guerre: 'non_pratique', extraction: 'non_pratique', detonation: 'non_pratique' }, liens: [], recrutement_ouvert: true };
   const role = window.FAUX_ROLE;
+  clan.responsables = [{ nom:'Chef fictif', role:'chef' }, { nom:'Vice fictif', role:'vice_chef' }];   // migration 0090
+  clan.couleur = 'acier';
   const joueurs = ['chef','vice_chef','capitaine','affilie','recrue'].map((r,i) =>
     ({ periode:100+i, id: i+1, nom: 'Test ' + (i+1), matricule: 99731+i, role: r, fondateur: r === 'affilie' }));
   const moi = joueurs.find(j => j.role === role)?.id || 10;
@@ -89,8 +91,11 @@
       return preference;
     },
     recrutement_clan: () => suivi,
-    repondre_clan: p => {
+    repondre_clan: async p => {
       window.RECRUTEMENT_TEST = p;
+      window.RECRUTEMENT_ENVOIS = (window.RECRUTEMENT_ENVOIS || 0) + 1;
+      if (window.RECRUTEMENT_ATTENTE) await window.RECRUTEMENT_ATTENTE;
+      if (window.RECRUTEMENT_REFUS) throw new Error(window.RECRUTEMENT_REFUS);
       if (p.p_action === 'preference') suivi.refus = p.p_accord;
       else if (p.p_action === 'postuler') suivi.demandes.unshift({ ...exemple,id:16 });
       else if (p.p_action === 'inviter') suivi.demandes.push({ ...invitation,id:17,message:p.p_message });
@@ -149,6 +154,7 @@
     tags_clans: () => [{ id: 72, tag: 'ABC' }],
     modifier_clan: p => {
       if (!gestion) throw new Error('Accès refusé');
+      window.FICHE_TEST = p.p_fiche;
       Object.assign(clan, p.p_fiche);
     }
   };

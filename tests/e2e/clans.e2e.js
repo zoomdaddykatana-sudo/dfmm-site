@@ -169,6 +169,8 @@ async function essai(browser, width, role, actif) {
     await p.goto('https://dfmm.test/#clans-71');
     await p.waitForSelector('#cf-page');
     await p.getByText('5 affiliés',{ exact:true }).waitFor();
+    assert.equal(await p.innerText('.cf-encadrement').then(t => t.replace(/\s+/g,' ')),'Encadrement Chef Chef fictif Vice-chef Vice fictif');
+    assert.doesNotMatch(await p.innerText('#cf-page'),/Test [1-5]/);   // jamais la liste des affiliés
     assert.doesNotMatch(await p.innerText('#cf-page'),/Résultats officiels|Tournois gagnés|Taux de victoire/);
     await largeur();
     if (!['chef','vice_chef'].includes(role)) {
@@ -181,6 +183,13 @@ async function essai(browser, width, role, actif) {
       assert.equal(await p.textContent('#cf-aide'), 'Tag déjà pris.');
       await p.fill('#cf-tag', 'ABD');
       assert.match(await p.textContent('#cf-aide'), /proches.*ABC/);
+      // Couleur : huit choix de 48 px, aperçu immédiat, envoyée avec la fiche.
+      assert.equal(await p.locator('.cf-choix label').count(), 8);
+      assert.ok(await p.locator('.cf-choix label').evaluateAll(l => l.every(x => x.getBoundingClientRect().height >= 48)));
+      assert.equal(await p.isChecked('[name="cf-couleur"][value="acier"]'), true);
+      await p.locator('.cf-choix label', { hasText:'Violet' }).click();
+      assert.equal(await p.getAttribute('#cf-apercu', 'class'), 'clc-violet');
+      if (process.argv[2] && role === 'vice_chef') { fs.mkdirSync(process.argv[2], { recursive:true }); await p.locator('.cf-choix').scrollIntoViewIfNeeded(); await p.screenshot({ path:path.join(process.argv[2], 'couleur-' + width + '.png') }); }
       await p.fill('#cf-fondation', 'Mai 2021');
       await p.fill('#cf-devise', 'Ensemble sur le terrain');
       await p.fill("#cf-conditions_recrutement","Disponible le soir");
@@ -193,6 +202,9 @@ async function essai(browser, width, role, actif) {
       assert.deepEqual(await p.evaluate(() => window.LOGO_TEST), ['clans', 'image/webp', 256, 256]);
       // La fiche se relit seule après l'enregistrement.
       await p.getByText('Mai 2021',{ exact:true }).waitFor();
+      assert.equal(await p.evaluate(() => window.FICHE_TEST.couleur), 'violet');
+      assert.equal(await p.locator('.cf-identite.clc-violet').count(), 1);
+      assert.equal(await p.locator('.cf-courbes').evaluate(x => getComputedStyle(x).stroke), 'rgb(194, 167, 255)');
       await p.getByText("Disponible le soir").waitFor();
       await p.locator('#cf-page').getByText("Recrutement fermé").waitFor();
       assert.match(await p.innerText('.cf-mode'),/1\s*Guerre/);
@@ -232,6 +244,7 @@ async function essai(browser, width, role, actif) {
     await action('retirer').waitFor({ state:'detached' });
     assert.equal(await p.evaluate(() => window.CREATION_TEST.p_action),'retirer');
     await p.click('[data-act="nouveau-clan"]');
+    assert.equal(await p.locator('.cf-choix').count(),0);   // la couleur se choisit une fois le clan reconnu
     await p.fill('#cf-nom','Clan fictif');
     await p.fill('#cf-tag','CF');
     await p.setInputFiles('#cf-logo',path.join(SITE,'icons/icone-512.png'));
@@ -305,11 +318,36 @@ async function essai(browser, width, role, actif) {
     await p.click('[data-act="clan-postuler"]');
     assert.equal(await p.textContent('#modal-t'),'Postuler à Clan test');
     assert.equal(await p.isChecked('#cr-accord'),false);
+    const envoi = () => p.getByRole('button',{name:'Envoyer ma candidature',exact:true});
+    // Refus de la base (compte suspendu entre-temps) : la fenêtre et le choix restent, l'erreur s'affiche.
     await p.check('#cr-accord');
     await largeur();
-    await p.getByRole('button',{name:'Envoyer ma candidature',exact:true}).click();
-    await ferme();
-    assert.equal(await p.evaluate(() => window.RECRUTEMENT_TEST.p_accord),true);
+    await p.evaluate(() => { window.RECRUTEMENT_REFUS = 'Compte indisponible.'; });
+    await envoi().click();
+    await p.locator('#toast.err').getByText('Compte indisponible.').waitFor();
+    assert.equal(await p.isChecked('#cr-accord'),true);
+    // Double touche : un seul envoi. Case cochée, puis décochée après retrait et expiration.
+    for (const accord of [true,false]) {
+      if (!accord) await p.click('[data-act="clan-postuler"]');
+      if (accord !== await p.isChecked('#cr-accord')) await p.click('#cr-accord');
+      await p.evaluate(() => { window.RECRUTEMENT_REFUS = ''; window.RECRUTEMENT_ENVOIS = 0; window.RECRUTEMENT_ATTENTE = new Promise(ok => { window.LIBERER = ok; }); });
+      await envoi().evaluate(b => { b.click(); b.click(); });
+      assert.equal(await envoi().isDisabled(),true);
+      assert.equal(await p.evaluate(() => window.RECRUTEMENT_ENVOIS),1);
+      // Fenêtre fermée pendant l'envoi : la fiche se met quand même à jour.
+      if (!accord) { await p.click('#modal-f .ghost'); await ferme(); }
+      await p.evaluate(() => { window.LIBERER(); window.RECRUTEMENT_ATTENTE = null; });
+      await ferme();
+      await p.getByRole('button',{name:'Suivre ma candidature',exact:true}).waitFor();
+      assert.equal(await p.evaluate(() => window.RECRUTEMENT_TEST.p_accord),accord);
+      if (accord) {   // candidature expirée : « Postuler » revient
+        await p.evaluate(() => { window.FAUX_RPC.recrutement_clan().demandes.shift(); });
+        await p.evaluate(() => { location.hash = '#clans'; });
+        await p.waitForSelector('#cla-cartes');
+        await p.evaluate(() => { location.hash = '#clans-71'; });
+        await p.waitForSelector('[data-act="clan-postuler"]');
+      }
+    }
     await p.getByRole('button',{name:'Suivre ma candidature',exact:true}).waitFor();
     assert.equal(await p.locator('[data-act="clan-postuler"]').count(),0);
     await p.goto('https://dfmm.test/#compte-clans');
@@ -468,11 +506,11 @@ async function essai(browser, width, role, actif) {
   }
   if (actif && ['membre','chef'].includes(role)) {
     await p.goto('https://dfmm.test/?defi=h#clans-71');
-    await p.waitForSelector('[data-action="relever"]');
+    if (role === 'membre') await p.waitForSelector('[data-action="relever"]');
     if (role === 'chef') {
       await p.click('[data-action="ouverture"]');
       await p.getByText('Ouvrir aux défis',{exact:true}).waitFor();
-      assert.equal(await p.locator('[data-action="relever"]').count(),0);
+      assert.equal(await p.locator('[data-action="relever"]').count(),0);   // jamais contre son propre clan
       // Défi depuis la fiche d'un autre clan.
       await p.goto('https://dfmm.test/#clans-72');
       await p.click('.cf-action [data-action="defier"]');

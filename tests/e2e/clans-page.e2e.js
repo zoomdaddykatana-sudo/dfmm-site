@@ -15,7 +15,8 @@ function clans(n) {
   return Array.from({ length:n }, (_, i) => ({ id:71 + i, nom:noms[i] || 'Équipe ' + (i + 1), logo:logos[i] ? logos[i] + '.webp' : null,
     tag:i === 2 ? '么'.repeat(4) + '¬'.repeat(4) + 'W'.repeat(16) : i % 2 ? null : 'T¬' + i, province:i % 3 ? 'Toliara' : 'Antananarivo',
     modes:{ guerre:i % 2 ? '2' : '1', extraction:i % 2 ? '1' : 'non_pratique' }, recrutement_ouvert:i % 4 !== 3,
-    devise:PRIVE, conditions_recrutement:(PRIVE + ' ligne\n').repeat(12), description:PRIVE, reglement:(PRIVE + ' ').repeat(384), fondation:'2021',
+    responsables:i === 1 ? [] : [{ nom:i === 2 ? 'N'.repeat(100) : 'Chef ' + PRIVE, role:'chef' }].concat(i ? { nom:'Vice A', role:'vice_chef' } : [], i ? { nom:'Vice B', role:'vice_chef' } : []),
+    couleur:i ? 'cyan' : 'valeur-inconnue', devise:PRIVE, conditions_recrutement:(PRIVE + ' ligne\n').repeat(12), description:PRIVE, reglement:(PRIVE + ' ').repeat(384), fondation:'2021',
     liens:['https://exemple.invalid/' + 'a'.repeat(80), 'javascript:alert(1)'], defis_ouverts:true, cree_le:'2026-11-20T09:00:00Z',
     officiels:i ? [] : [{ jour:'2026-11-20', adversaire:'Clan Bravo', resultat:1, finale:true }, { jour:'2026-11-19', adversaire:'Clan Bravo', resultat:-1 }] }));
 }
@@ -93,7 +94,7 @@ async function essai(browser, width, role, n) {
       const publics = await p.evaluate(() => window.RECUS.filter(x => x[0] === 'clans_publics').flatMap(x => JSON.parse(x[1]).data));
       assert.ok(publics.every(c => Object.keys(c).sort().join() === 'id,logo,nom,recrutement_ouvert'));
     };
-    assert.equal(await p.locator('#cla-q, .cla-tag, .cla-detail, #clans-zone .clan-aide').count(), 0);
+    assert.equal(await p.locator('#cla-q, .cla-tag, .cla-detail, #clans-zone .clan-aide, #clans-zone [class*="clc-"], .cf-encadrement').count(), 0);
     await prive();
     if (n) {
       await cartes.first().click();
@@ -160,10 +161,17 @@ async function essai(browser, width, role, n) {
     await compte(n + ' clans');
     await p.waitForFunction(() => !history.state?.couche);   // retour d'historique terminé avant de changer de page
     // Fiches : la première avec résultats, la troisième avec un nom et un règlement très longs.
-    for (const i of [71, 73]) {
+    for (const i of [72, 71, 73]) {
       await p.evaluate(x => { location.hash = '#clans-' + x; }, i);
       await p.waitForFunction(x => document.querySelector('#cf-page .clan-logo') && location.hash === '#clans-' + x, i);
       await largeur();
+      const cadre = await p.innerText('.cf-encadrement');
+      if (i === 72) assert.match(cadre, /Sans chef actif\s*$/);
+      assert.equal(await p.locator('.cf-encadrement .cf-ligne').count(), { 71:1, 72:0, 73:3 }[i]);
+      assert.equal(await p.locator('.cf-identite').getAttribute('class'), 'panel cf-identite clc-' + (i === 71 ? 'acier' : 'cyan'));
+      // Encadrement : après les conditions sur téléphone, sous l'identité à gauche sur ordinateur.
+      assert.ok(await p.evaluate(large => { const y = s => document.querySelector(s).getBoundingClientRect(), e = y('.cf-encadrement'), c = y('.cf-conditions');
+        return large ? e.right < c.left && e.top > y('.cf-identite').bottom : e.top > c.bottom; }, width >= 768), 'place de l’encadrement');
       assert.equal(await p.locator('#cf-page h2').getByText('Résultats officiels').count(), i === 71 ? 1 : 0);
       if (i === 71) assert.match(await p.innerText('.cf-droite'), /Taux de victoire\s*50 %/);
       assert.equal(await p.locator('#cf-page a[href^="javascript"]').count(), 0);

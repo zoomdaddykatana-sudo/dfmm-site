@@ -1826,6 +1826,10 @@ function clansReprendre() {
   return true;
 }
 
+// Couleur du clan (migration 0090) : mêmes valeurs que « couleur_clan » dans la base, codes dans index.html (« .clc- »).
+// Accent de la fiche seulement : jamais sur un bouton ni un texte, jamais sur les cartes de l'annuaire.
+const COULEURS_CLAN = { acier:'Acier', glace:'Glace', cyan:'Cyan', ocean:'Océan', indigo:'Indigo', violet:'Violet', turquoise:'Turquoise', sauge:'Sauge' };
+const couleurClan = c => COULEURS_CLAN[c.couleur] ? c.couleur : 'acier';
 // Emblème automatique : bouclier et initiales du nom, jamais un tag.
 function initialesClan(nom) {
   const mots = String(nom || '').normalize('NFC').match(/[\p{L}\p{N}]+/gu) || [];
@@ -1835,7 +1839,7 @@ function initialesClan(nom) {
 function emblemeClan(nom) {
   const i = initialesClan(nom);
   return '<svg class="clan-embleme" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 58 12V36L49 49 32 60 15 49 6 36V12Z" fill="#16181E" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'
-    + '<path d="' + (i ? 'M37 51 50 40M41 53 52 44' : 'M22 37 40 22M25 43 43 28') + '" stroke="#C5CFDD" stroke-width="2.5"/>'
+    + '<path d="' + (i ? 'M37 51 50 40M41 53 52 44' : 'M22 37 40 22M25 43 43 28') + '" class="clan-trait" stroke-width="2.5"/>'
     + (i ? '<text x="32" y="28" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="22" font-weight="700">' + esc(i) + '</text>' : '') + '</svg>';
 }
 const grandLogoClan = c => '<span class="clan-logo">' + (c.logo ? '<img alt="" width="112" height="112" loading="lazy" decoding="async" data-nom="' + esc(c.nom)
@@ -1973,7 +1977,7 @@ function lierClans() {
   z.addEventListener('change', e => { if (clansLarge() && e.target.closest('.cla-filtres')) lireFiltres(); });
   z.addEventListener('click', e => { if (e.target.closest('a.cla-carte')) CL.y = window.scrollY; });
   // Logo illisible : emblème dans le même cadre (l'évènement « error » ne remonte pas, d'où la capture).
-  z.addEventListener('error', e => { if (e.target.matches?.('.clan-logo img')) e.target.outerHTML = emblemeClan(e.target.dataset.nom); }, true);
+  document.addEventListener('error', e => { if (e.target.matches?.('.clan-logo img')) e.target.outerHTML = emblemeClan(e.target.dataset.nom); }, true);
 }
 ACTIONS['clan-invite'] = b => inviterConnexion(b.dataset.carte);
 function inviterConnexion(id) {
@@ -2031,7 +2035,8 @@ ACTIONS['clan-suite'] = b => {
 };
 function peindreFicheClan() {
   const c = CL.fiche, z = $('#clans-zone'), y = window.scrollY, titre = document.activeElement?.tagName === 'H1' || !z.contains(document.activeElement);
-  const action = actionFicheClan(c), bloc = (t, corps) => corps ? '<section class="panel cf-bloc"><h2>' + t + '</h2>' + corps + '</section>' : '';
+  const surAction = !!document.activeElement?.closest('.cf-action');
+  const action = actionFicheClan(c), bloc = (t, corps, cls = '') => corps ? '<section class="panel cf-bloc ' + cls + '"><h2>' + t + '</h2>' + corps + '</section>' : '';
   const courbes = '<svg class="cf-courbes" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60Q50 55 62 0M0 80Q70 72 84 0M0 100Q92 90 106 0M300 60Q250 55 238 0M300 80Q230 72 216 0M300 140Q250 145 238 200M300 120Q230 128 216 200M0 140Q50 145 62 200M0 120Q70 128 84 200"/></svg>';
   const statut = !c.affilie && !c.defier && !c.gestion && c.blocage ? '<p class="cf-statut">' + esc(c.blocage) + '</p>' : '';
   const age = c.cree_le ? Math.max(0, Math.floor((Date.now() - Date.parse(c.cree_le)) / 86400000)) : null;
@@ -2039,18 +2044,21 @@ function peindreFicheClan() {
   const modes = Object.keys(MODES_CLAN).filter(rang).sort((a,b) => rang(a) - rang(b))
     .map(k => rang(k) === 9 ? '<p class="mute">' + MODES_CLAN[k] + ' · Non pratiqué</p>' : '<p class="cf-mode"><b aria-label="Priorité ' + rang(k) + '">' + rang(k) + '</b> ' + MODES_CLAN[k] + '</p>').join('');
   const liens = (c.liens || []).filter(l => /^https:\/\//.test(l)).map(l => '<p><a target="_blank" rel="noopener noreferrer" href="' + esc(l) + '">' + esc(l) + '</a></p>').join('');
-  z.innerHTML = RETOUR_CLANS + '<div id="cf-page" class="cf-page' + (action ? ' cf-avec-action' : '') + '"><div class="cf-gauche"><section class="panel cf-identite">' + courbes
+  // Seuls le chef et les vice-chefs arrivent de la base. Sans cette réponse, le bloc est absent.
+  const resp = c.responsables, nomsDe = r => (resp || []).filter(x => x.role === r).map(x => ligneFiche(ROLES_CLAN[r], esc(x.nom))).join('');
+  const encadrement = resp ? (nomsDe('chef') || '<p>Sans chef actif</p>') + nomsDe('vice_chef') : '';
+  z.innerHTML = RETOUR_CLANS + '<div id="cf-page" class="cf-page' + (action ? ' cf-avec-action' : '') + '"><div class="cf-gauche"><section class="panel cf-identite clc-' + couleurClan(c) + '">' + courbes
     + grandLogoClan(c) + '<h1 tabindex="-1">' + esc(c.nom) + '</h1>' + (c.tag ? '<p class="cla-tag">' + esc(c.tag) + '</p>' : '') + badgeRecrutement(c)
     + '<p>' + Number(c.effectif) + (c.effectif > 1 ? ' affiliés' : ' affilié') + '</p>' + (c.devise ? '<p class="cf-devise">' + esc(c.devise) + '</p>' : '') + statut
     + (c.gestion ? (!c.tag || !c.logo || !c.fondation ? '<p class="cf-statut">Fiche à compléter</p>' : '') + '<button type="button" class="cla-lien" data-act="clan-modifier">Modifier la fiche</button>' : '')
-    + '</section>' + (action ? '<div class="cf-action">' + action + '</div>' : '') + '</div><div class="cf-droite">'
-    + bloc('Modes de jeu', modes) + bloc('Conditions de recrutement', c.conditions_recrutement ? texteLong(c.conditions_recrutement) : '')
+    + '</section>' + (action ? '<div class="cf-action">' + action + '</div>' : '') + bloc('Encadrement', encadrement, 'cf-encadrement') + '</div><div class="cf-droite">'
+    + bloc('Modes de jeu', modes, 'cf-modes') + bloc('Conditions de recrutement', c.conditions_recrutement ? texteLong(c.conditions_recrutement) : '', 'cf-conditions')
     + bloc('Présentation', (c.province ? ligneFiche('Province', esc(c.province)) : '') + (c.fondation ? ligneFiche('Fondation', esc(c.fondation)) : '')
       + (age == null ? '' : ligneFiche('Ancienneté DFMM', age + (age > 1 ? ' jours' : ' jour'))) + (c.description ? texteLong(c.description) : ''))
     + (c.reglement ? '<details class="panel cf-bloc"><summary>Règlement interne</summary><p>' + esc(c.reglement) + '</p></details>' : '')
     + bloc('Liens', liens) + chiffresClan(c) + '<section class="panel cf-bloc">' + amicauxClan(c) + '</section></div></div>';
   $$('.cf-long', z).forEach(d => { const t = $('p', d); $('button', d).hidden = t.scrollHeight <= t.clientHeight + 1; });
-  if (titre && $('#modal').hidden) $('h1', z).focus({ preventScroll:true });
+  if ($('#modal').hidden && (titre || surAction)) ((surAction && $('.cf-action .btn', z)) || $('h1', z)).focus({ preventScroll:true });
   if (y) window.scrollTo(0, y);
 }
 ACTIONS['clan-postuler'] = () => {
@@ -2254,13 +2262,18 @@ async function envoyerRecrutement(p, el) {
   el.disabled = true;
   const { error } = await SB.rpc('repondre_clan', p);
   el.disabled = false;
-  if (!el.isConnected || $('#modal').hidden) return;
-  if (error) { toast(erreurRpc(error),true); return false; }
+  // Fenêtre fermée pendant l'envoi : la réponse est quand même annoncée et l'écran relu.
+  const ouverte = el.isConnected && !$('#modal').hidden;
+  if (error) {
+    toast(erreurRpc(error),true);
+    if (UI.vue === 'clans' && !RE_SANS_INTERNET.test(error.message || '')) { CL.perime = true; chargerFicheClan(); }
+    return false;
+  }
   toast(p.p_action === 'inviter' ? 'Invitation envoyée.' : p.p_action === 'postuler' ? 'Candidature envoyée.'
     : p.p_action === 'annuler' ? 'Invitation annulée.' : 'Modification enregistrée.');
   if (UI.compteSous === 'clans') chargerMonDossier();
   if (UI.vue === 'clans') { CL.perime = true; chargerFicheClan(); }
-  return true;
+  return ouverte;
 }
 ACTIONS['decision-recrutement'] = async el => {
   const p = { p_action:el.dataset.action, p_id:Number(el.dataset.id), p_clan:Number(el.dataset.clan) };
@@ -2269,8 +2282,10 @@ ACTIONS['decision-recrutement'] = async el => {
 
 ACTIONS['recrutement-clan'] = async el => {
   const id = Number(el.dataset.clan) || null;
+  el.disabled = true;
   const [{ data, error }, choix] = await Promise.all([SB.rpc('recrutement_clan',{ p_clan:id }),
     id ? null : SB.rpc('recherche_clan')]);
+  el.disabled = false;
   if (!el.isConnected) return;
   if (error || !data) return toast(erreurRpc(error) || 'Recrutement indisponible.',true);
   let h = '<div class="clan-detail clan-recrutement">';
@@ -2374,7 +2389,7 @@ const resultatDefi = r => r === 0 ? 'Égalité' : r > 0 ? 'Victoire' : 'Défaite
 function amicauxClan(c) {
   let h = '<h2>Matchs amicaux</h2><div class="row-btns">';
   const bouton = (a, texte) => '<button class="btn sm ghost" data-act="fiche-defi" data-action="' + a + '" data-actif="' + (a === 'ouverture' ? !c.defis_ouverts : !c.amicaux_publics) + '" data-clan="' + c.id + '">' + texte + '</button>';
-  if (c.defis_ouverts) h += bouton('relever','Relever le défi');
+  if (c.defis_ouverts && !c.gestion_defis) h += bouton('relever','Relever le défi');
   if (c.gestion_defis) {
     h += bouton('ouverture', c.defis_ouverts ? 'Fermer les défis' : 'Ouvrir aux défis')
       + bouton('historique', c.amicaux_publics ? 'Rendre l’historique privé' : 'Publier l’historique');
@@ -2734,10 +2749,13 @@ function editerFicheClan(c, tags) {
   const champ = (k, titre, attrs = '', long = false) => '<label class="lab" for="cf-' + k + '">' + titre + '</label>'
     + (long ? '<textarea id="cf-' + k + '" ' + attrs + '>' + esc(k === 'liens' ? c.liens.join('\n') : c[k]) + '</textarea>'
       : '<input type="text" id="cf-' + k + '" value="' + esc(c[k]) + '" ' + attrs + '>');
-  let h = '<div class="clan-detail">' + champ('nom', 'Nom du clan', 'required maxlength="60"')
+  let h = '<div class="clan-detail cf-form"><h3>Identité</h3>' + champ('nom', 'Nom du clan', 'required maxlength="60"')
     + champ('tag', 'Tag sans espaces', 'required maxlength="24" pattern="\\S+"')
     + '<p class="small mute">Tags pris · ' + (tags.map(t => esc(t.tag)).join(', ') || 'Aucun') + '</p><p id="cf-aide" role="status"></p>'
     + '<label class="lab" for="cf-logo">Logo public · carré centré</label><input id="cf-logo" type="file" accept="image/*"' + (c.logo ? '' : ' required') + '>'
+    + (c.creation ? '' : '<fieldset class="cf-couleurs"><legend class="lab">Couleur du clan</legend><div id="cf-apercu" class="clc-' + couleurClan(c) + '">' + grandLogoClan(c) + '</div><div class="cf-choix">'
+      + Object.entries(COULEURS_CLAN).map(([k, t]) => '<label class="clc-' + k + '"><input type="radio" name="cf-couleur" value="' + k + '"' + (k === couleurClan(c) ? ' checked' : '') + '><i aria-hidden="true"></i><span>' + t + '</span></label>').join('')
+      + '</div></fieldset>')
     + champ('fondation', 'Fondation · année, mois ou date', 'maxlength="60"' + (c.creation || c.cree_le ? ' placeholder="Sinon, date de validation DFMM"' : ' required'))
     + '<h3>Modes de jeu</h3>';
   for (const [k, titre] of Object.entries(MODES_CLAN)) {
@@ -2756,6 +2774,7 @@ function editerFicheClan(c, tags) {
     selectionClan(c.joueurs,PARAM.clan_creation_max_declares);
   } else modal('Modifier la fiche', h, [{ label: 'Annuler', cls: 'ghost' },
     { label: 'Enregistrer', onClick: el => enregistrerFicheClan(c, el) }]);
+  $$('[name="cf-couleur"]').forEach(r => { r.onchange = () => { $('#cf-apercu').className = 'clc-' + r.value; }; });
   const tag = $('#cf-tag');
   tag.oninput = () => {
     const cle = cleTagClan(tag.value.trim());
@@ -2772,6 +2791,7 @@ async function enregistrerFicheClan(c, el) {
   const f = { logo: c.logo, modes: {}, recrutement_ouvert: $('#cf-ouvert').checked, liens: lire('liens').split(/\s+/).filter(Boolean) };
   for (const k of ['nom','tag','fondation',...Object.keys(CHAMPS_CLAN)]) f[k] = lire(k);
   for (const k of Object.keys(MODES_CLAN)) f.modes[k] = lire(k);
+  if (!c.creation) f.couleur = radio('cf-couleur');
   const fichier = $('#cf-logo').files[0], err = $('#cf-erreur');
   err.textContent = '';
   try {
