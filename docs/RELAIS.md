@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, étude de l'outil de cartes officiel Delta Force et [plan en 3 sessions](CARTES-OFFICIELLES-PLAN.md). Aucun code.
+**À savoir pour Codex** — Ce plan remplace l'éditeur d'icônes (« Icônes 1 à 5 »). La couche `BRI` et l'outil « Objets » vont changer : ne pas les modifier.
+**À faire** — Sessions 1 à 3, lancées par Katana ; 2 et 3 jamais pendant un audit.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, zones et phases TacForce Hub, session 5 : contrôle général sans écart (source, dépôt, site, vraie base), **zones terminées**, [plan des icônes](tagforce/NOTES.md) en section 12. Aucun code.
 **À savoir pour Codex** — L'outil « Objets » du traceur sera retiré par la session « Icônes 1 » : ne pas l'étendre.
 **À faire** — Session « Icônes 1 » (éditeur), lancée par Katana après ses réponses.

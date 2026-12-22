@@ -3,6 +3,8 @@
 À relire **en entier** au début de chaque session de ce projet, à mettre à jour à la fin.
 « TagForce » dans les demandes de Katana désigne **TacForce Hub** : https://tacforcehub.com/ (page des cartes : https://tacforcehub.com/warfare.html). Accord de reprise réglé, confirmé par Katana le 22/12/2026 : ne pas le revérifier.
 
+> **Suite changée par Katana le 22/12/2026** : les icônes viennent de l'outil officiel, déjà placées. Voir le [plan](../CARTES-OFFICIELLES-PLAN.md). Les sessions « Icônes 1 à 5 », les questions de la section 6 et la section 12 ci-dessous ne sont plus à suivre.
+
 ## 1. État
 
 > **Zones terminées le 22/12/2026** (session 5) : 15 cartes, 56 phases et 308 zones, identiques à TacForce Hub dans le dépôt, sur le site et dans la vraie base. Contrôle en section 11, plan des icônes en section 12.

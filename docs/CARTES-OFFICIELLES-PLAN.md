@@ -1,0 +1,111 @@
+# Salle de briefing : icônes et données de l'outil de cartes officiel
+
+Demande de Katana du 22/12/2026. Source, choisie par Katana (ne pas rouvrir la question) : **Delta Force Map Tool**, https://www.playdeltaforce.com/events/mapswiki/en/index.html
+**Warfare seulement.** Operations est hors du projet. Rien n'est commencé : ce fichier est le plan.
+
+| Session | Contenu | État |
+|---|---|---|
+| 1. Données | Outil de reprise et fichiers des 15 cartes, rien de visible | À lancer |
+| 2. Affichage | Icônes par phase, véhicules à déployer, crédit, en attaque / défense | Après la 1 et après les audits |
+| 3. Occupation et fin | Mode occupation, ménage, contrôle général | Après la 2 |
+
+## 1. Lancer une session (Katana)
+
+Une **nouvelle session** par étape, dépôt `dfmm-site`, environnement « dfmm-site », mode « **Auto** ». Copier ce message en changeant seulement le numéro :
+
+```
+Fais la session 1 de docs/CARTES-OFFICIELLES-PLAN.md, du début à la fin. Je te donne toutes les autorisations de la section 2. Aucune pause et aucune question avant la fin : si un choix se présente, applique la section 2, note-le et continue. Fusionne, vérifie en ligne, puis fais-moi le bilan en français simple.
+```
+
+- **Session 1** : possible tout de suite, même pendant un audit (elle ne touche ni `js/app.js` ni `index.html`).
+- **Sessions 2 et 3** : jamais en même temps qu'un audit ([plan](AUDIT-PLAN.md)), car elles modifient `js/app.js`.
+- Session coupée (limite d'utilisation) : écrire dans la même session « Reprends où tu en es ».
+
+## 2. Autorisations et règles pour ne jamais s'arrêter
+
+**Autorisé sans demander** : lire et télécharger les données et images de la source et de TacForce Hub, modifier le site, les outils et les tests, créer les branches et PR, les fusionner quand les tests réussissent, vérifier le site publié. Aucune migration n'est prévue ; si elle devient indispensable, elle suit la règle habituelle (test d'abord).
+
+**Choix déjà tranchés, à appliquer sans poser de question :**
+
+| Cas | Règle |
+|---|---|
+| Donnée présente dans la source | La reprendre telle quelle |
+| Donnée absente de la source, présente chez TacForce Hub | La prendre chez TacForce Hub et l'écrire dans le fichier (`source: "tfh"`) |
+| Absente des deux | Ne rien inventer, la noter en section 7 |
+| Différence entre PC et Mobile | Vraie différence du jeu : ne jamais compléter Mobile avec PC |
+| Donnée cachée par la source (son site ne l'affiche pas) | Ne pas la montrer, la noter |
+| Deux valeurs contraires dans la source | Garder celle de la liste `init`, qui dessine la carte à l'ouverture |
+| Icône sans position | La laisser de côté, la noter |
+| Blocage après trois essais différents | Noter « Non fait » avec la raison, continuer la suite |
+
+**À ne pas faire** : reprendre Operations ; modifier, renommer ou supprimer une phase enregistrée dans la base ; toucher aux dessins des joueurs ; changer un réglage de `parametres` ou un texte validé.
+
+**Pour économiser** : ne pas refaire l'étude de la section 3 ; ne pas lire `js/app.js` en entier (noms à chercher en section 5) ; un seul outil pour toutes les cartes ; un seul passage complet des essais, à la fin ; pas de sous-agents ; planches de contrôle regroupées (une image pour plusieurs cartes).
+
+## 3. Ce qui est déjà vérifié (22/12/2026)
+
+- **Les zones sont déjà les bonnes.** Les 287 zones TacForce Hub en ligne sur 14 cartes existent toutes dans la source, au même point (moins de 1,5 pixel sur 4096), en PC comme en Mobile. **Aucune zone à refaire.**
+- **Les fonds sont les mêmes** sur les 14 cartes : aucun calage, aucun fond à télécharger.
+- La source n'a pas **Zenith Port** : zones, phases, icônes et véhicules de TacForce Hub (173 icônes posées sur ses 4 phases, avec les mêmes noms d'images).
+- **Faille n'a que 3 phases** (A1, B1 / B2, C1 / C2), sur les deux sites. Une 4e (D1 / D2) dort dans les données de la source, qui ne l'affiche pas. Elle sort du fond de carte (tout D2 est en dehors), n'a presque aucune icône (2 bases et 3 bases, 2 objectifs) et TacForce Hub ne l'a pas. Rien à compléter : la garder cachée. Si Katana la voit dans le jeu, il envoie une capture.
+- **Colisée 2** : carte d'essai cachée par la source, mêmes zones que Colisée. À ignorer.
+- Icônes communes : toutes celles de TacForce Hub sont dans la source, sauf 5 ravitaillements de véhicules de Lignes de tranchées (PC seulement, absents en Mobile : voulu) et 2 petites différences de position (un véhicule de Réplique, une base du Canal d'Akh).
+- **Accident de train** : 7 canons antiaériens sans position. Rien de plus chez TacForce Hub.
+- **Tranchant de couteau**, phase 3 : C1 et C2 sont inversés entre deux listes de la source. `init` et TacForce Hub disent C1 à droite (x = 1913), C2 à gauche (x = 1603) : garder cela.
+- **Cyclone**, phase 2 : la source dit « B », TacForce Hub « B1 ». Le nom de notre phase ne change pas.
+- 38 images d'icônes utiles, 69 Ko en tout ; 16 images de véhicules (environ 30 Ko pièce, à réduire).
+
+## 4. Comment la source décrit ses cartes
+
+- Données : `<base>/js/lib/map_<code>.js`, base `https://www.playdeltaforce.com/events/mapswiki`. Fichiers JavaScript : les lire dans un bac à sable (`node:vm`, `window` vide), jamais dans le site.
+- Codes : `pc` ascension · `ljd` threshold · `gc` shafted · `jq` cracked · `qhz` trenchlines · `df` knifeedge · `dg` trainwreck · `hdz` cyclone · `jzt` monument · `dc` fault · `yz` aftershock · `wmsyh` akhcanal · `dsc` coliseum · `mgjcq` mog.
+- `window.<code>.info` : `width`, `height`, `centerX`, `centerY`, `rotate`, `sector` (**nombre de phases affichées** : ignorer ce qui dépasse).
+- `window.<code>_mobile` et `_pc` : attaque / défense, `init[phase].typeList`, `mapArticle[phase]`, `deploy[phase]`. Avec `_s` à la fin : occupation, une seule liste, sans phase. `init` et `mapArticle` se répètent : retirer les doublons.
+- Position de 0 à 1 sur notre fond, avec a = width / 128 et b = height / 128 :
+  - `rotate` faux : X = (128 − (centerX − x) / a) / 256 ; Y = (128 + (centerY + y) / b) / 256
+  - `rotate` 90 : X = (128 − (centerY + y) / b) / 256 ; Y = (128 − (centerX − x) / a) / 256
+- Contour (`border`) : textes « X=…,Y=…,Z=… », même calcul. Noms : `据点` objectif, `进攻方基地` base d'attaque, `防守方基地` base de défense, `区域` zone de la phase (`g_qy…`, sans icône).
+- Traductions françaises : `js/lib/i18n-dict.js`, `I18N_DICT.fr` (corriger les noms collés, comme « CanonAAFixe »).
+- Images : `<base>/img/dzc_i/<icône>.png`, véhicules compris (`deploy_…`).
+- **Piège** : un fichier absent répond « 200 » avec une page HTML de 27 645 octets. Vérifier `content-type`.
+- `rotate` d'une icône : angle à ajouter à celui de la carte, voir `warInit` dans leur `js/main.js`.
+
+## 5. Les sessions
+
+### Session 1 — Données (aucun changement visible)
+
+1. Écrire `outils/cartes-officielles.mjs` : les 14 cartes de la source, plus Zenith Port depuis TacForce Hub. Option `--verifier`, sans rien écrire, comme `outils/tacforcehub.mjs`.
+2. Produire `cartes/officiel/<clé>.json`, un fichier par carte, avec Mobile et PC, attaque / défense et occupation. **Chaque icône écrite une seule fois**, avec la liste de ses phases (numéros d'ordre) : c'est le choix 2 de l'ancien plan des icônes, sans aucun travail pour Katana. Contenu : `type`, `x`, `y`, `r`, `phases` ; véhicules à déployer : camp, nom, nombre, délai ; zones pour l'occupation seulement.
+3. Produire les images dans `cartes/officiel/icones/` (WebP, véhicules réduits) et la table des noms français.
+4. Test `tests/cartes-officielles.test.js` : 15 cartes, positions de 0 à 1, types tous avec image et nom, phases existantes, limites de poids.
+5. Contrôle : comparer les positions avec celles du vrai site ouvert dans un navigateur (`enterWarMap()`, `changeWarMap(code, 'mobile')`, puis cocher toutes les icônes). **Attendu : 0 écart.**
+
+**Finie quand** : fichiers fusionnés, 0 écart, manques notés en section 7.
+
+### Session 2 — Affichage en attaque / défense
+
+1. La couche `BRI` (`briCharger`, `briLire`, `briPeindre`, `briMenu` dans `js/app.js`) lit `cartes/officiel/<clé>.json` au lieu des 30 fichiers vides. Filtrer par la phase affichée (`BR.s.calque`, rang de la phase TFH) ; sans phase : icônes présentes dans toutes les phases.
+2. Une case par famille : objectifs et bases, véhicules, ravitaillement, munitions, armes fixes, déplacements (tyrolienne, ascenseur). Départ sur téléphone : objectifs, bases, véhicules et armes fixes cochés, le reste au choix, pour garder la carte lisible.
+3. Toucher une icône affiche son nom. Panneau « Véhicules à déployer » par camp : image, nom, nombre, délai.
+4. Même rendu sur l'image enregistrée, pour les invités et les visiteurs, et hors connexion dans l'application (données embarquées, vérifier `app-android/preparer.sh` et `outils/version-appli.mjs`).
+5. Crédit en bas : « Cartes et données : Delta Force », avec le lien vers l'outil officiel. Le crédit TacForce Hub reste, car zones et fonds ont été repris chez eux.
+6. Essais : `tests/briefing.test.js`, `tests/e2e/briefing.e2e.js`, planches téléphone et ordinateur des 15 cartes regardées, vitesse d'ouverture comparée à avant.
+
+**Finie quand** : les 15 cartes sont en ligne avec leurs icônes et contrôlées sur le site publié.
+
+### Session 3 — Occupation, ménage et contrôle
+
+1. Mode occupation : une phase « Occupation » en plus par carte, sauf Zenith Port (absente des deux sources), ajoutée toute seule par `brPreparerCartes`, avec les zones et les icônes de l'occupation. Aucune phase existante n'est touchée. Le choix passe par le sélecteur actuel, donc déjà reçu en direct par tous.
+2. Ménage : retirer l'outil « Objets » (vérifier d'abord dans la base qu'aucun objet n'y est posé, sinon le garder), les 30 fichiers vides de `cartes/icones/` et leur écriture dans `outils/tacforcehub.mjs`. Garder `brcRetirerImport`.
+3. Contrôle général : `--verifier` des deux outils, toutes les phases sur téléphone et ordinateur, invités et visiteurs, image enregistrée, tous les essais.
+4. Mettre à jour les notes, clore la ligne du registre, écrire à Katana comment mettre à jour les données après une nouvelle version du jeu (une commande, puis une PR).
+
+**Finie quand** : contrôle général sans écart et notes à jour.
+
+## 6. Ce que ce plan remplace
+
+L'éditeur d'icônes et les sessions « Icônes 1 à 5 » de `docs/tagforce/NOTES.md`, section 12 : les icônes arrivent déjà placées, Katana n'a plus rien à poser. Ses cinq questions (section 6 de ces notes) sont donc closes.
+
+## 7. Manques et choix notés pendant les sessions
+
+À remplir.
