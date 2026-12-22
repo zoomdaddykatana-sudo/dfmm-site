@@ -322,15 +322,19 @@ srv.listen(PORT, async () => {
     const DEM_PREP = "x.demandes = [{ id: 501, membre_id: 2, type: 'pseudo', statut: 'en_attente', details: { compte_id: 12, uid: '992', pseudo_declare: 'Nouveau2', pseudo_volsever: null, raison: 'Changement en jeu' }, cree_le: '2026-12-04T08:00:00Z' },"
       + " { id: 502, membre_id: 3, type: 'compte2', statut: 'precisions', motif_decision: 'Capture floue', details: { pseudo: 'Second3', uid: '99300', activer: false, motif: 'Nouveau téléphone' }, cree_le: '2026-12-03T08:00:00Z' },"
       + " { id: 503, membre_id: 4, type: 'effacement', statut: 'en_attente', details: {}, cree_le: '2026-12-05T08:00:00Z' },"
-      + " { id: 504, membre_id: 5, type: 'retrait', statut: 'refusee', motif_decision: 'Essai', details: {}, cree_le: '2026-12-01T08:00:00Z', decide_le: '2026-12-02T08:00:00Z' }];";
+      + " { id: 504, membre_id: 5, type: 'retrait', statut: 'refusee', motif_decision: 'Essai', details: {}, cree_le: '2026-12-01T08:00:00Z', decide_le: '2026-12-02T08:00:00Z' },"
+      + " { id: 505, membre_id: 6, type: 'alias', statut: 'en_attente', details: { alias: 'Tilmokar', ancien: 'x' }, cree_le: '2026-12-06T08:00:00Z' }];"
+      + " x.alias_anciens = [{ id: 1, membre_id: 6, alias: 'Vieil Alias', fin: '2026-12-01T08:00:00Z' }];";
     for (const [nom, opts] of [['téléphone', TELEPHONE], ['ordinateur', ORDINATEUR]]) {
       ({ c, p } = await fenetre(opts, 0, DEM_PREP, false));
       await p.goto(URL0 + '#admin-demandes'); await p.waitForTimeout(1200);
       await etape('Demandes (' + nom + ') : compteur, cartes en sections, décision séparée', async () => {
-        if (!/3 demandes en cours, dont 1 en attente de précisions/.test(await p.textContent('.dem-compte'))) throw new Error(await p.textContent('.dem-compte'));
+        if (!/4 demandes en cours, dont 1 en attente de précisions/.test(await p.textContent('.dem-compte'))) throw new Error(await p.textContent('.dem-compte'));
         const t = await p.$$eval('.dem-dossier h2', a => a.map(x => x.textContent));
-        if (t.length !== 3 || t.indexOf('Changement de pseudo') < 0 || t.indexOf('Effacement des données') < 0) throw new Error(t.join(' | '));
-        if (await p.$$eval('.dem-dossier .ins-decision [role="radiogroup"]', a => a.length) !== 3) throw new Error('groupes de décision');
+        if (t.length !== 4 || t.indexOf('Changement d’alias') < 0 || t.indexOf('Changement de pseudo') < 0 || t.indexOf('Effacement des données') < 0) throw new Error(t.join(' | '));
+        if (await p.$$eval('.dem-dossier .ins-decision [role="radiogroup"]', a => a.length) !== 4) throw new Error('groupes de décision');
+        const al = await p.$$eval('.dem-dossier', a => a.map(x => x.textContent).find(x => /Changement d’alias/.test(x)));
+        if (!/Nouvel alias demandéTilmokar/.test(al) || !/Vieil Alias \(jusqu’au/.test(al) || /Même nom que son pseudo/.test(al)) throw new Error('alias ' + al);
         if (!(await p.$('#dp-501')) || !(await p.$('#ef-503')) || !(await p.$('[data-act="dem-effacer"][data-id="503"]'))) throw new Error('champs conservés');
         const larg = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (larg > 0) throw new Error('débordement ' + larg + ' px');
         const h = await p.$eval('[data-act="dem-decider"][data-id="501"]', e => e.getBoundingClientRect().height); if (h < 44) throw new Error('bouton ' + h + ' px');

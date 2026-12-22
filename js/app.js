@@ -290,10 +290,13 @@ function rendreClassementsPublic() {
 }
 
 /* ---------------- Formulaire d’inscription ---------------- */
+// Alias stable (décisions de Katana du 22/12/2026, migration 0099) : texte validé par Katana, ne pas le changer sans lui.
+const AIDE_ALIAS = 'Le nom sous lequel la communauté te connaît, même si tu changes de pseudo dans le jeu. Ne mets ni ton pseudo de jeu actuel, ni ton vrai nom complet.';
+const ALIAS_PRIS = 'Cet alias n’est pas disponible : il est déjà pris ou ressemble trop à celui d’un autre membre. Choisis-en un autre.';
 const DEM = {
   inscription: { lab: 'Inscription', sous: 'Rejoindre DFMM Community', intro: 'Toutes les informations sont obligatoires. Tu pourras rejoindre un clan après validation de ton inscription. Préparez aussi une capture de votre profil de jeu montrant votre pseudo et votre UID. Votre UID et votre adresse e-mail sont vérifiés automatiquement ; après l’envoi, vous recevrez un code à envoyer à la page DFMM sur Messenger depuis le compte Facebook indiqué.', rappel: 'Joignez à votre message une capture de votre profil de jeu montrant clairement votre pseudo et votre UID.', champs: [
     { k: 'nom_reel', lab: 'Nom et prénom (réels)', t: 'text', req: 1, court: 'Nom et prénom' },
-    { k: 'nom_gamer', lab: 'Alias dans la communauté', t: 'text', req: 1, court: 'Alias' },
+    { k: 'nom_gamer', lab: 'Alias dans la communauté', t: 'text', req: 1, aide: () => AIDE_ALIAS, court: 'Alias' },
     { k: 'email', lab: 'E-mail', t: 'email', req: 1, court: 'E-mail' },
     { k: 'date_naissance', lab: 'Date de naissance', t: 'date', req: 1, court: 'Date de naissance' },
     { k: 'genre', lab: 'Genre', t: 'radio', opts: ['Homme', 'Femme', 'Préfère ne pas le dire'], req: 1, court: 'Genre' },
@@ -1704,7 +1707,20 @@ ACTIONS['cl-top10'] = b => { const k = b.dataset.k; UI.clTop10[k] = !UI.clTop10[
 ACTIONS['cl-archives'] = () => { const a = $('#cl-archives'); a.hidden = !a.hidden; if (!a.hidden) $('#cl-arch').focus(); };
 ACTIONS['voir-mdp'] = b => { const i = $('#' + (b.dataset.champ || 'c-mdp')); if (!i) return; i.type = i.type === 'password' ? 'text' : 'password'; b.setAttribute('aria-label', i.type === 'password' ? 'Afficher le mot de passe' : 'Cacher le mot de passe'); };
 ACTIONS['ins-page'] = b => insAller(Number(b.dataset.p));
-ACTIONS['ins-suite'] = () => { const f = $('#f-inscription'), n = Number(f.dataset.page || 1), m = insVerifierPage(n); if (m) { $('#i-err').textContent = m; return; } insAller(n + 1); };
+ACTIONS['ins-suite'] = async () => {
+  const f = $('#f-inscription'), n = Number(f.dataset.page || 1), m = insVerifierPage(n), b = $('#i-suite');
+  if (m) { $('#i-err').textContent = m; return; }
+  if (n === 1) {   // alias déjà pris ou ressemblant : dit tout de suite ; sans réponse, la fonction « inscription » revérifie à l'envoi
+    if (b.disabled) return;
+    b.disabled = true;
+    let libre = null;
+    try { libre = (await Promise.race([SB.rpc('alias_disponible', { p_alias: v('i-nom_gamer') }), new Promise(ok => setTimeout(ok, 6000, {}))])).data; } catch (x) { /* revérifié à l'envoi */ }
+    b.disabled = false;
+    if (!f.isConnected || f.dataset.page !== '1') return;
+    if (libre === false) { $('#i-err').textContent = ALIAS_PRIS; $('#i-nom_gamer').focus(); return; }
+  }
+  insAller(n + 1);
+};
 ACTIONS['ins-retour'] = () => { const n = Number($('#f-inscription').dataset.page || 1); if (n > 1) insAller(n - 1); else location.hash = '#accueil'; };
 document.addEventListener('change', e => { if (e.target.id === 'i-capture') { const f = e.target.files[0], b = $('#i-capture-nom'); if (b) b.textContent = f ? 'Capture ajoutée : ' + f.name : 'Ajouter la capture'; } });
 function rendreInscription() {
@@ -1791,7 +1807,7 @@ async function soumettreInscription(e) {
 /* ----- Mon compte : dossier du membre ----- */
 /* ----- Mon compte (lot 2B) : comptes, notifications, demandes, démarches ----- */
 let DOS = null;
-const TYPES_DEM = { compte2: 'Ajout d’un 2e compte', compte_actif: 'Changement de compte actif', retrait: 'Retrait', pseudo: 'Changement de pseudo', effacement: 'Effacement des données' };
+const TYPES_DEM = { compte2: 'Ajout d’un 2e compte', compte_actif: 'Changement de compte actif', retrait: 'Retrait', pseudo: 'Changement de pseudo', effacement: 'Effacement des données', alias: 'Changement d’alias' };
 const STATUTS_DEM = { en_attente: 'En attente', precisions: 'Précisions demandées', acceptee: 'Acceptée', refusee: 'Refusée', annulee: 'Annulée' };
 const STATUTS_CPT = { actif: 'actif', en_pause: 'en pause', remplace: 'remplacé' };
 const dateLoc = iso => iso ? fDT(L.versLocal(iso)) : '—';
@@ -2005,9 +2021,11 @@ const BOUTON_SORTIE = '<div class="cm-sortie"><button class="btn cm-deco" type="
 
 // Sous-écran « Mes informations » : fiche, connexion, effacement des données.
 function htmlMesInfos(m) {
-  let h = carteCm('Mon dossier', '<div class="cm-corps"><dl class="kv"><dt>Pseudo affiché</dt><dd>' + esc(m.nom_gamer) + '</dd><dt>Alias</dt><dd>' + esc(m.alias || '—') + '</dd><dt>Matricule</dt><dd>' + matTxt(m.matricule) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_MB[m.statut] || m.statut) + '</dd>' + (m.hors_concours === true ? '<dt>Classement</dt><dd>Hors concours : « HC » à la place du rang, ni titre ni lot.</dd>' : '') + '<dt>Connexion</dt><dd>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</dd></dl></div>');
+  const aliasEnCours = DOS.dem.find(d => d.type === 'alias' && (d.statut === 'en_attente' || d.statut === 'precisions'));
+  let h = carteCm('Mon dossier', '<div class="cm-corps"><dl class="kv"><dt>Pseudo affiché</dt><dd>' + esc(m.nom_gamer) + '</dd><dt>Alias</dt><dd>' + esc(m.alias || '—') + (aliasEnCours ? '<span class="dim small" style="display:block">Demandé : ' + esc((aliasEnCours.details || {}).alias || '') + ' (en attente de l’administration)</span>' : '') + '</dd><dt>Matricule</dt><dd>' + matTxt(m.matricule) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_MB[m.statut] || m.statut) + '</dd>' + (m.hors_concours === true ? '<dt>Classement</dt><dd>Hors concours : « HC » à la place du rang, ni titre ni lot.</dd>' : '') + '<dt>Connexion</dt><dd>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</dd></dl></div>');
   h += '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + ''
     + '<button class="btn ghost" type="button" data-act="moi-mdp">Changer mon mot de passe</button>'
+    + (m.statut === 'actif' && !ADMIN && !m.donnees_effacees && !aliasEnCours ? '<button class="btn ghost" type="button" data-act="moi-alias">Proposer un nouvel alias</button>' : '')
     + (m.statut === 'actif' && !ADMIN ? '<button class="btn ghost" type="button" data-act="moi-retrait">Demander mon retrait</button>' : '')
     + (!ADMIN && !m.donnees_effacees && !DOS.dem.some(d => d.type === 'effacement' && (d.statut === 'en_attente' || d.statut === 'precisions')) ? '<button class="btn ghost" type="button" data-act="moi-effacement">Demander l’effacement de mes données</button>' : '') + '</div>'
     + '<p class="small"><a href="#reglement" data-act="voir-donnees">Données personnelles</a> : ce qui est gardé, pourquoi, qui peut le voir, combien de temps.</p>' + BOUTON_SORTIE;
@@ -3453,7 +3471,7 @@ async function lireDossier() {
   const m = a.data, k = persoLire('dossier');
   if (a.error || !m) return { a };
   const [b, c] = await Promise.all([
-    ADMIN ? Promise.resolve({ data: [] }) : avecDelai(SB.from('demandes').select('id, type, statut, motif_decision, cree_le, decide_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20), k),
+    ADMIN ? Promise.resolve({ data: [] }) : avecDelai(SB.from('demandes').select('id, type, statut, motif_decision, cree_le, decide_le, details').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20), k),
     avecDelai(SB.from('notifications').select('id, texte, lu, cree_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20), k)
   ]);
   if (k && (panneInternet(b.error) || panneInternet(c.error))) return { a: SANS_REPONSE };   // Internet perdu en route : la copie entière
@@ -3553,6 +3571,16 @@ function moiActif() {
       oublierBrouillon('compte-actif'); toast('Demande envoyée à l’administration.'); chargerMonDossier(); return true;
     } }]);
 }
+function moiAlias() {
+  modal('Proposer un nouvel alias', '<p class="mute small">' + AIDE_ALIAS + '</p><p class="small">Alias actuel : <b>' + esc((DOS && DOS.m && DOS.m.alias) || '—') + '</b>. L’administration accepte ou refuse le changement.</p><label class="lab" for="d-alias">Nouvel alias</label><input id="d-alias" type="text" maxlength="100" autocomplete="off"><div id="d-err" class="err" role="alert"></div>',
+    [{ label: 'Annuler', cls: 'ghost' }, { label: 'Envoyer la demande', onClick: async () => {
+      const err = $('#d-err'), a = v('d-alias'); err.textContent = '';
+      if (!a) { err.textContent = 'Écris ton nouvel alias.'; return false; }
+      const { error } = await SB.rpc('demander_alias', { p_alias: a });
+      if (error) { err.textContent = erreurRpc(error); return false; }
+      toast('Demande envoyée à l’administration.'); chargerMonDossier(); return true;
+    } }]);
+}
 function moiRetrait() {
   modal('Demander mon retrait', note('Si vous confirmez : votre période active se ferme, vos comptes de jeu deviennent inactifs et vos autres demandes sont annulées. Vous n’apparaissez plus dans les classements ni pour les lots. Votre matricule, vos statistiques et votre pseudo sont conservés, et vous pouvez demander votre réintégration à l’administration à tout moment.', 'a') + '<label class="lab" for="d-motif">Motif (facultatif)</label><textarea id="d-motif" rows="2"></textarea><label class="coche"><input type="checkbox" id="d-ok"><span>J’ai compris les conséquences de mon retrait.</span></label><div id="d-err" class="err" role="alert"></div>',
     [{ label: 'Annuler', cls: 'ghost' }, { label: 'Confirmer mon retrait', cls: 'danger', onClick: async () => {
@@ -3577,7 +3605,7 @@ let DEMS = [];
 async function chargerDemandes() {
   const z = $('#dem-liste'); if (!z) return;
   const [a, b] = await Promise.all([
-    SB.from('demandes').select('*, membres(matricule, nom_gamer, dernier_changement_compte, comptes_jeu(id, uid, pseudo, statut))').in('statut', ['en_attente', 'precisions']).order('cree_le'),
+    SB.from('demandes').select('*, membres(matricule, nom_gamer, alias, dernier_changement_compte, comptes_jeu(id, uid, pseudo, statut), alias_anciens(alias, fin), membres_prives(nom_reel))').in('statut', ['en_attente', 'precisions']).order('cree_le'),
     SB.from('demandes').select('id, type, statut, motif_decision, decide_le, membres(matricule, nom_gamer)').in('statut', ['acceptee', 'refusee', 'annulee']).order('decide_le', { ascending: false }).limit(20)
   ]);
   if (!$('#dem-liste')) return;
@@ -3594,6 +3622,15 @@ async function chargerDemandes() {
     if (img && data && data.signedUrl) { img.src = data.signedUrl; img.parentElement.href = data.signedUrl; img.parentElement.hidden = false; }
   }
 }
+const anciensAlias = l => (l || []).slice().sort((a, b) => String(b.fin).localeCompare(String(a.fin))).map(a => esc(a.alias) + ' (jusqu’au ' + fDc(L.versLocal(a.fin)) + ')').join(', ') || '—';
+// Avertit l'administration sans bloquer : un joueur connu sous son pseudo peut le garder comme alias.
+function aliasAvertissements(alias, cpts, nomReel) {
+  const n = t => L.normPseudo(t || ''), a = n(alias), r = [];
+  if (a && cpts.some(c => c.statut !== 'remplace' && n(c.pseudo) === a)) r.push('Même nom que son pseudo de jeu actuel.');
+  const mots = t => String(t || '').toLowerCase().split(/\s+/).filter(w => w.length > 2), reel = mots(nomReel);
+  if (a && (n(nomReel) === a || mots(alias).filter(w => reel.includes(w)).length > 1)) r.push('Ressemble à son vrai nom complet.');
+  return r;
+}
 function carteDemande(d) {
   const m = d.membres || {}, x = d.details || {}, id = d.id, cpts = m.comptes_jeu || [];
   const actif = cpts.find(c => c.statut === 'actif');
@@ -3601,6 +3638,10 @@ function carteDemande(d) {
   if (d.type === 'compte2') det = [['Pseudo du nouveau compte', esc(x.pseudo)], ['UID', esc(x.uid) + (L.uidValide(x.uid || '') ? '' : ' <span class="err">format inhabituel</span>')], ['Actif dès l’approbation', x.activer ? 'Oui' : 'Non'], ['Motif', esc(x.motif)], ['Comptes actuels', cpts.map(c => esc(c.pseudo) + ' (' + (STATUTS_CPT[c.statut] || c.statut) + ')').join(', ') || '—']];
   else if (d.type === 'compte_actif') det = [['Compte à activer', esc(x.pseudo) + ' · UID ' + esc(x.uid)], ['Compte actif actuel', actif ? esc(actif.pseudo) + ' · UID ' + esc(actif.uid) : '—'], ['Dernier changement', dateLoc(m.dernier_changement_compte)], ['Motif', esc(x.motif)]];
   else if (d.type === 'pseudo') det = [['Compte', 'UID ' + esc(x.uid)], ['Pseudo déclaré', esc(x.pseudo_declare)], ['Pseudo lu par volsever', x.pseudo_volsever ? esc(x.pseudo_volsever) + ' (déjà appliqué)' : '—'], ['Raison', esc(x.raison || '')], ['Pseudo actuel', esc((cpts.find(c => String(c.id) === String(x.compte_id)) || {}).pseudo || '—')]];
+  else if (d.type === 'alias') {
+    const av = aliasAvertissements(x.alias, cpts, (un(m.membres_prives) || {}).nom_reel);
+    det = [['Alias actuel', esc(m.alias || '—')], ['Nouvel alias demandé', '<b>' + esc(x.alias || '—') + '</b>' + av.map(t => '<span class="err" style="display:block">' + t + '</span>').join('')], ['Pseudos de jeu', cpts.filter(c => c.statut !== 'remplace').map(c => esc(c.pseudo)).join(', ') || '—'], ['Anciens alias', anciensAlias(m.alias_anciens)]];
+  }
   else if (d.type === 'effacement') return carteEffacement(d);
   else det = Object.keys(x).map(k => [k, esc(typeof x[k] === 'object' ? JSON.stringify(x[k]) : x[k])]);
   const nom = esc(m.nom_gamer || matTxt(m.matricule));
@@ -3629,10 +3670,10 @@ async function deciderDemandeSB(b) {
 
 /* ----- Administration : fiche d'un membre ----- */
 async function ouvrirFiche(id) {
-  const { data: m, error } = await SB.from('membres').select('*, membres_prives(*), comptes_jeu(id, uid, pseudo, statut, ajoute_le, pseudos_historique(pseudo, debut, fin)), periodes(debut, fin), demandes(type, statut, cree_le, motif_decision)').eq('id', id).single();
+  const { data: m, error } = await SB.from('membres').select('*, membres_prives(*), comptes_jeu(id, uid, pseudo, statut, ajoute_le, pseudos_historique(pseudo, debut, fin)), periodes(debut, fin), demandes(type, statut, cree_le, motif_decision), alias_anciens(alias, fin)').eq('id', id).single();
   if (error) { toast('Lecture impossible : ' + error.message, true); return; }
   const p = un(m.membres_prives) || {}, cpts = m.comptes_jeu || [];
-  let h = '<div class="fi-profil"><section><h3>Informations du membre</h3><dl class="kv"><dt>Statut</dt><dd>' + badgeStatut(STATUTS_MB[m.statut]) + '</dd><dt>Alias</dt><dd>' + esc(m.alias || '—') + '</dd><dt>Nom réel</dt><dd>' + esc(p.nom_reel || '—') + '</dd><dt>E-mail</dt><dd>' + esc(p.email || '—') + (p.email && m.statut !== 'en_attente' ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="fiche-lien-mdp" data-email="' + esc(p.email) + '">Lien de nouveau mot de passe</button></div><div id="fi-lien-mdp" aria-live="polite"></div>' : '') + '</dd><dt>Facebook</dt><dd>' + lienFb(p.facebook) + '</dd><dt>Approuvé le</dt><dd>' + (m.date_approbation ? fDc(L.versLocal(m.date_approbation)) : '—') + '</dd><dt>Dernier changement de compte</dt><dd>' + dateLoc(m.dernier_changement_compte) + '</dd><dt>Périodes actives</dt><dd>' + ((m.periodes || []).sort((a, b) => String(a.debut).localeCompare(String(b.debut))).map(x => 'du ' + dateLoc(x.debut) + (x.fin ? ' au ' + dateLoc(x.fin) : ' à aujourd’hui')).join('<br>') || '—') + '</dd></dl>';
+  let h = '<div class="fi-profil"><section><h3>Informations du membre</h3><dl class="kv"><dt>Statut</dt><dd>' + badgeStatut(STATUTS_MB[m.statut]) + '</dd><dt>Alias</dt><dd>' + esc(m.alias || '—') + '</dd><dt>Anciens alias</dt><dd class="small">' + anciensAlias(m.alias_anciens) + '</dd><dt>Nom réel</dt><dd>' + esc(p.nom_reel || '—') + '</dd><dt>E-mail</dt><dd>' + esc(p.email || '—') + (p.email && m.statut !== 'en_attente' ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="fiche-lien-mdp" data-email="' + esc(p.email) + '">Lien de nouveau mot de passe</button></div><div id="fi-lien-mdp" aria-live="polite"></div>' : '') + '</dd><dt>Facebook</dt><dd>' + lienFb(p.facebook) + '</dd><dt>Approuvé le</dt><dd>' + (m.date_approbation ? fDc(L.versLocal(m.date_approbation)) : '—') + '</dd><dt>Dernier changement de compte</dt><dd>' + dateLoc(m.dernier_changement_compte) + '</dd><dt>Périodes actives</dt><dd>' + ((m.periodes || []).sort((a, b) => String(a.debut).localeCompare(String(b.debut))).map(x => 'du ' + dateLoc(x.debut) + (x.fin ? ' au ' + dateLoc(x.fin) : ' à aujourd’hui')).join('<br>') || '—') + '</dd></dl>';
   h += '</section><section><h3>Comptes de jeu</h3>' + (cpts.map(x =>
     '<dl class="kv fi-compte"><dt>Pseudo</dt><dd><b>' + esc(x.pseudo) + '</b></dd>'
     + '<dt>UID</dt><dd>' + esc(x.uid) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_CPT[x.statut] || x.statut) + '</dd>'
@@ -3662,6 +3703,7 @@ async function ouvrirFiche(id) {
 ACTIONS['moi-compte2'] = () => moiCompte2();
 ACTIONS['moi-actif'] = () => moiActif();
 ACTIONS['moi-retrait'] = () => moiRetrait();
+ACTIONS['moi-alias'] = () => moiAlias();
 ACTIONS['notif-lues'] = () => notifLues();
 ACTIONS['dem-decider'] = b => deciderDemandeSB(b);
 ACTIONS['fiche-ouvrir'] = b => ouvrirFiche(Number(b.dataset.id));
@@ -3960,7 +4002,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'clan_dispos', 'clan_defis', 'clan_envois', 'clan_officiels', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
+const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'clan_dispos', 'clan_defis', 'clan_envois', 'clan_officiels', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'alias_anciens', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
 TAB.sauvegarde = {
   shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
     + '<div id="sv-derniere" role="status"></div>'
