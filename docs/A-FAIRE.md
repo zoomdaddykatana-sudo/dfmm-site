@@ -37,6 +37,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
+| **Hors connexion : tout afficher immédiatement** (retour de Katana du 22/12/2026) : en mode avion, Équipe nationale en erreur rouge, Agenda grisé 10 à 30 s | 3 | 3 | 9 | M | CC | À lancer par Katana (nouvelle session) | [Demande et pistes](prompts/hors-connexion-immediat.md) |
 | **Audit complet du site**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | À lancer par Katana le 23/12/2026 (message à copier dans le plan) | Avant le 25/12/2026. [Plan](AUDIT-PLAN.md), section 4 |
 | **Audit complet de l'application Android**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | À lancer par Katana le 24/12/2026, après l'audit du site | Avant le 25/12/2026. [Plan](AUDIT-PLAN.md), section 5 |
 | Clans : chaque chef complète sa fiche (tag, logo, date de fondation), puis annonce Facebook | 3 | 2 | 6 | S | K | À faire | Corrections de la session 1 en ligne, [la fiche](CLAN-CORRECTIONS.md) |

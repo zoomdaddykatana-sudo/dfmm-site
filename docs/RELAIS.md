@@ -6,7 +6,7 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Fait** — 22/12/2026, Claude Code, tout lisible hors connexion (migration 0093), fiche `docs/appdroid-dfmm.md`, section 10 bis.
 **À savoir pour Codex** — Une nouvelle lecture `SB.rpc` d'une page doit être ajoutée à `LECTURES` (`js/app.js`), et à `lirePourPlusTard` pour être préparée sans ouvrir la page. Prochaine migration libre 0094.
-**À faire** — Essai de Katana en mode avion.
+**À faire** — Essai de Katana fait le 22/12/2026 : Équipe en erreur et Agenda lent en mode avion, à reprendre par Claude Code dans une nouvelle session ([demande](prompts/hors-connexion-immediat.md)).
 **Questions pour Katana** — Aucune.
 
 **Fait** — 22/12/2026, Claude Code, rubrique Administration > Clans (`#admin-r-clans`, quatre onglets `#admin-clans`, `-creations`, `-defis`, `-reglages`, sans migration), remplace le bloc « Administration » de Mon compte > Mon clan et la section « Clans » de Paramètres.
