@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, session H redemandée : déjà en ligne (PR 342), rien recodé ; tests 0053, 0071 à 0082, 162 tests du site et `clans.e2e.js` réussis, vraie base identique à la base neuve pour les fonctions des défis et des discussions.
+**À savoir pour Codex** — Numéro 0081 pris par l'équipe nationale, défis = 0082 ; `clans_actifs` reste à non.
+**À faire** — Session I (migration 0083 si besoin), puis contrôle 3 avant J.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 21/12/2026, Codex, session H (PR 342), défis privés et ouverts, résultats, historiques et discussion interclans, migration 0082.
 **À savoir pour Claude Code** — `clan_defis`, `defi_clan`, `mes_defis`, `fiche_clan` et groupe `interclans` réservé aux chefs et vice-chefs en fonction, `clans_actifs` à non.
 **À faire** — Session I avec le premier numéro libre (0083 prévu), puis contrôle 3 avant J.
