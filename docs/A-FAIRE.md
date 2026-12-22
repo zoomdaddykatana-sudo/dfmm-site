@@ -96,7 +96,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
-| 22/12/2026 | Cartes officielles, session 1 · Données des 15 cartes (icônes, véhicules, occupation), 0 écart avec l'outil officiel. Rien de visible. | PRNUM |
+| 22/12/2026 | Cartes officielles, session 1 · Données des 15 cartes (icônes, véhicules, occupation), 0 écart avec l'outil officiel. Rien de visible. | 396 |
 | 22/12/2026 | Briefing, zones TacForce Hub, session 5 · Contrôle général : 15 cartes et 56 phases sans écart, dans la vraie base aussi, zones terminées et plan des icônes. Notes seulement. | 363 |
 | 22/12/2026 | Alias stable : 1 ticket pour le changer soi-même, puis demande à l'administration ; alias ressemblants refusés ; règles expliquées aux joueurs. Migrations 0099 et 0100. | 392, 393 |
 | 22/12/2026 | Règle : un pseudo mis à jour l'est partout (équipe nationale, rencontres, classements publiés, statistiques). Migration 0097. | — |
