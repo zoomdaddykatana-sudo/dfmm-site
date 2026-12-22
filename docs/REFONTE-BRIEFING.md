@@ -1,3 +1,47 @@
+# Refonte de la salle de briefing : plan et design
+
+Plan écrit par ChatGPT (PR 403), **relu et corrigé par Claude Code le 22/12/2026**. Aucun code avant la fin des [audits](AUDIT-PLAN.md) des 23 et 24/12.
+
+## Corrections de la relecture
+
+Le texte plus bas est déjà corrigé. En cas de doute, cette liste l'emporte.
+
+1. **Pas de nouvel APK.** L'application se met à jour seule depuis la session 7 ([fiche](appdroid-dfmm.md), section 12). Un changement d'écran suffit pour le site et l'application.
+2. **Réseau coupé : la carte reste affichée.** Le plan masquait le contenu dès que l'accès ne pouvait plus être vérifié, ce qui aurait vidé la carte à chaque coupure. On l'efface seulement si le serveur répond que l'accès est refusé.
+3. **Une seule règle pour les dessins par phase, pas deux modes.** La signature de `briefing_envoyer` ne change pas. Un envoi sans carte ni phase (page restée ouverte, ancienne copie de l'application) est rangé par la base dans la carte et la phase affichées. Donc ni ancien mode, ni refus des anciennes versions, ni double jeu de fonctions.
+4. **Un dessin garde la phase où il a été tracé.** S'il arrive après un changement de phase, il est rangé dans sa phase d'origine, pas refusé.
+5. **Voix : une seule action à distance, retirer le participant.** Son téléphone redemande alors un accès et revient avec ses nouveaux droits, ou reste dehors. C'est la base qui la déclenche, la tâche de chaque minute sert de secours, et seulement si une séance est ouverte.
+6. **Adresse des plans** : `#briefing-plans` pour la liste, `#briefing-p<n°>` pour un plan. Le plan n'en donnait pas ; `#briefing-<n°>` reste une séance.
+7. **Chapitre 13 : trois textes au lieu de six**, avec « vous » comme dans le reste du règlement. Les dessins, leur effacement et la voix y sont déjà décrits.
+8. **50 Go de LiveKit non confirmés.** Les 5 000 minutes et les 100 connexions sont confirmées. Au-delà des minutes gratuites, la voix s'arrête jusqu'au mois suivant.
+
+## Sessions de codage (Claude Code)
+
+Huit sessions, dans cet ordre. Chacune va jusqu'au bout : code, essais, PR fusionnée, vérification en ligne, notes. Les numéros de travaux renvoient à la partie I.
+
+| Session | Contenu | Travaux | Base | Attend Katana |
+|---|---|---|---|---|
+| 1 | Carte dès l'entrée, commandes au pouce, noms de phases lisibles, messages hors de la carte | 1, 2 | Non | — |
+| 2 | Couches, véhicules, crédits, voix, participants, pastille | 3, 4 | Non | — |
+| 3 | Dessins gardés par phase et par carte, réessai sans doublon | 6, 8 | Migration | — |
+| 4 | Plans préparés à l'avance | 7 | Migration | Texte 1 |
+| 5 | Droits de la voix en direct, main levée | 5, 14 | Migration, `briefing-voix` | Texte 2 |
+| 6 | Liste des cartes et traceur | 9, 10 | Migration | — |
+| 7 | Modifier les icônes | 11 | Non | — |
+| 8 | Séances programmées, invitations par lot, contrôle général | 12, 13, 15 | Migration | Texte 3 |
+
+- Mesures de départ du travail 15 : au début de la session 1.
+- Session 1 : le changement de carte efface encore les dessins, donc avertir. La session 3 retire cet avertissement.
+- Un bouton dont la fonction n'existe pas encore (« Lever la main », « Plans », « Programmer ») n'est pas affiché.
+
+**Message à copier** dans une nouvelle session (dépôt `dfmm-site`, environnement « dfmm-site », mode « Auto »), en changeant le numéro :
+
+```
+Fais la session 1 de la refonte de la salle de briefing, en suivant docs/REFONTE-BRIEFING.md (corrections de la relecture, tableau des sessions, puis les parties citées). Va jusqu'au bout : code, essais, PR fusionnée, vérification en ligne, notes. Ne t'arrête que pour une décision qui me revient.
+```
+
+---
+
 # Ce que j'ai lu et compris
 
 Plan de conception pour Claude Code · DFMM Community · référence main `a6ffd65`. Le propriétaire a choisi de sauvegarder volontairement ses seuls dessins, de garder ses plans privés jusqu’à suppression sous plafond et d’accorder uniquement la voix à un membre spectateur pour l’ouverture en cours. Claude Code assure seul le codage et organise son travail. Les seuils nouveaux ci-dessous sont des propositions.
@@ -60,7 +104,7 @@ Plan de conception pour Claude Code · DFMM Community · référence main `a6ffd
 
 ### Cadre commun
 
-**E** signifie écran et logique locale. **B** ajoute une migration ou une fonction serveur. **A** signifie nouvelle version Android pour recevoir les écrans. Le site et l’application installable du navigateur suivent le déploiement web. L’APK embarque les pages et scripts via `preparer.sh`, donc chaque E nécessite aussi A pour ses utilisateurs. Aucune modification native prévue. Les repères de G et I donnent le périmètre de chaque travail.
+**E** signifie écran et logique locale. **B** ajoute une migration ou une fonction serveur. Aucune modification native prévue, donc aucun nouvel APK à installer : l’application télécharge seule les fichiers changés du site. Les repères de G et I donnent le périmètre de chaque travail.
 
 - Dernier `:root` de la page. Fond #0B0C10, panneaux #16181E, contrôles #1E2129, séparateurs #2A2D36, texte #FFFFFF, secondaire #C2C7D1. Principal #35D66F sur texte #0B0C10. Rouge #E53935 pour filet de danger, jamais seul pour transmettre un état. Danger avec libellé blanc sur sombre. Aucun rose, ambre ou flou. Respecter les couleurs des données de jeu et du dessin.
 - DM Sans locale, titre 20/24, commande 14/18 semi-grasse, texte 15/21, précision 12/16. Rayons 8, marge 8 sur carte et 12 ailleurs, intervalle 6, cibles minimales 44 × 44 px, champs 48 et saisie 16. Souligner les liens. Ajouter symbole et libellé aux états, contour blanc de focus 2 px, contraste texte ≥ 4,5 et contrôles essentiels ≥ 3. Touches Tab, Entrée, Échap, noms accessibles complets pour tous les pictogrammes, état annoncé sans déplacer le focus. Transition 120 ms, zéro si mouvements réduits.
@@ -72,7 +116,7 @@ Plan de conception pour Claude Code · DFMM Community · référence main `a6ffd
 - **P** En-tête du site, « Salle de briefing », onglets « Séances », « Plans », « Cartes et phases » pour l’hôte. Deux derniers réservés à lui. Avertissement du réglage général si fermé aux invités. « Nouvelle séance » vert, puis « En cours », « À venir » par date croissante et « Fermées » replié, récent d’abord. Fiche de 12 px de marge, titre, état, carte, heure de Madagascar, comptes Parle/Écoute, « Entrer » vert si ouverte, « Invités », « Plus ». Membre, uniquement ses séances autorisées, son rôle et « Entrer » à l’ouverture. Conserver Discussions et recherche rapide.
 - **L** Même ordre, date et action à droite de chaque fiche. Formulaire à champs jumelés si au moins 560 px. **D** largeur 1 120, liste à gauche, création ou détail sélectionné à droite sur 360 px. En dessous des fiches rappeler durée réglée, ménage et sort des dessins.
 - « Nouvelle séance » ouvre « Titre » obligatoire 1–80 caractères, « Carte » avec « Choisir plus tard », puis « Maintenant » ou « Programmer ». Maintenant → « Ouvrir la séance ». Programmer → « Date », « Heure », « Madagascar (UTC+3) », « Programmer la séance ». Refuser une date passée à la création. « Modifier l’heure », « Ouvrir maintenant » et « Annuler la séance » avec confirmation sur une séance prévue. À l’heure prévue, afficher « En attente de l’hôte ». Aucune ouverture automatique. Une séance fermée propose « Invités », « Rouvrir », « Supprimer » avec confirmation de la perte des invitations.
-- « Plans » montre espace utilisé, « Nouveau plan », nom, carte, dernière modification, « Préparer », « Dupliquer », « Supprimer ». P une colonne, L deux dès 560 px, D liste et aperçu à la demande. L’éditeur privé reprend C3 et C4, bandeau « Plan privé », sans voix, participants ni suivi, avec « Enregistrer le plan » et « Utiliser en séance ». Voir F.
+- « Plans » montre espace utilisé, « Nouveau plan », nom, carte, dernière modification, « Préparer », « Dupliquer », « Supprimer ». P une colonne, L deux dès 560 px, D liste et aperçu à la demande. Liste à l’adresse `#briefing-plans`, éditeur à `#briefing-p<n°>`, hôte seul, tous deux ajoutés au routage et à `entreesRecherche`. L’éditeur privé reprend C3 et C4, bandeau « Plan privé », sans voix, participants ni suivi, avec « Enregistrer le plan » et « Utiliser en séance ». Voir F.
 
 ### C2. Invités et visiteur · brModalInvites, br-inv-ajouter, br-inv-retirer, br-guest
 
@@ -193,7 +237,7 @@ Remplacer les messages flottants de ces écrans par une ligne réservée au bord
 |Chargement|« Chargement de la carte… » dans l’emplacement final. Si le fond seul échoue, « Réessayer la carte ». Ne pas attendre les icônes pour ouvrir la voix.|
 |Sans carte|Hôte « Choisir une carte ». Autres « L’hôte prépare la carte. » Voix disponible, dessin inactif.|
 |Direct interrompu, serveur joignable|« Direct interrompu · actualisation en cours ». Continuer les lectures de secours et les envois confirmés. Relecture dès reconnexion.|
-|Erreur de lecture ou hors connexion pendant la séance|« Connexion perdue · Réessayer ». Suspendre écriture et masquer le contenu privé dès que l’accès ne peut plus être vérifié. Garder seulement les envois non confirmés en mémoire jusqu’à nouvelle vérification ou sortie.|
+|Erreur de lecture ou hors connexion pendant la séance|« Connexion perdue · Réessayer ». Garder la carte, la phase et les dessins affichés : `brRecharger` ne doit vider la scène que si le serveur refuse l’accès. Les nouveaux dessins attendent dans la file de F2.4. Reprise seule au retour du réseau.|
 |Envoi incertain|« Dessin non confirmé » avec compteur, « Réessayer », « Abandonner ». Aperçu pointillé local distinct du tracé partagé. Voir F.|
 |Micro refusé|« Micro bloqué. Autorise-le dans les réglages du navigateur ou de l’application. » Garder l’écoute, proposer « Réessayer ».|
 |Voix indisponible, quota ou incident|« Voix indisponible · Réessayer ». Carte utilisable. Aucune information technique sensible. Compteur indisponible → « Mesure indisponible ».|
@@ -201,7 +245,7 @@ Remplacer les messages flottants de ces écrans par une ligne réservée au bord
 |Séance fermée, accès retiré ou expiré|« Séance terminée ou accès retiré. » Détruire canal, minuteurs, audio, pastille, traits et file locale. « Retour aux séances » ou « Invitation expired · Refresh ». Même règle depuis la pastille.|
 |Aucune séance|Hôte « Nouvelle séance ». Membre « Aucune invitation en cours. » Visiteur, attente C2.|
 |Entrée hors connexion|« Internet est nécessaire pour le briefing. » puis « Réessayer ». Exclure salle, plans et invitations de LECTURES, du cache hors ligne et des données publiques embarquées.|
-|Phase reçue en plein geste|« La phase a changé. » Annuler le geste non terminé, ne jamais le poster ailleurs. Les opérations déjà soumises suivent F.|
+|Phase reçue en plein geste|« La phase a changé. » Annuler le geste non terminé. Un dessin déjà terminé garde sa phase d’origine, voir F2.3.|
 |Sauvegarde impossible|« Rien n’a été remplacé. » seulement après refus certain. Après délai dépassé, « Vérification de la sauvegarde… », relire version avant toute nouvelle écriture.|
 
 ## F. Stratégie, droits et coût
@@ -216,13 +260,13 @@ Remplacer les messages flottants de ces écrans par une ligne réservée au bord
 
 ### F2. Contrat de données proposé pour Claude Code
 
-1. **Contexte du direct.** Ajouter à `briefing_seances` un numéro d’ouverture incrémenté à la réouverture, une révision de contexte et un indicateur de compatibilité. Dans `briefing_flux`, rattacher les événements concernés à l’ouverture, carte, calque (nul = Sans phase), origine hôte ou invité, identifiant unique d’opération et cible éventuelle. Utiliser des colonnes indexées par séance, ouverture, carte, calque et ordre. Distinguer un effacement de phase d’un effacement de carte. Le serveur fixe rôle, origine et auteur. Un rétablissement doit référencer le trait initial, recopier son contenu validé et conserver son origine, y compris quand l’hôte annule la gomme sur un dessin invité. Ne jamais déduire une origine hôte d’un auteur absent.
+1. **Contexte du direct.** Dans `briefing_flux`, rattacher les événements concernés à la carte, au calque (nul = Sans phase), à l’origine hôte ou invité, à l’identifiant unique d’opération et à la cible éventuelle. Utiliser des colonnes indexées par séance, carte, calque et ordre. Pas de numéro d’ouverture ici, la fermeture vide déjà le flux ; il est ajouté à `briefing_seances` avec la voix (F3). Distinguer un effacement de phase d’un effacement de carte. Le serveur fixe rôle, origine et auteur. Un rétablissement doit référencer le trait initial, recopier son contenu validé et conserver son origine, y compris quand l’hôte annule la gomme sur un dessin invité. Ne jamais déduire une origine hôte d’un auteur absent.
 2. **Portée.** `briefing_seance` et `brIntegrer` donnent le même résultat. Restituer les seuls traits du contexte actif après le dernier effacement applicable et sans cibles gommées. « Effacer cette phase » concerne tous les dessins de cette phase. « Tout effacer » couvre toutes les phases de la carte courante après confirmation. Changer de carte annonce « Tes dessins restent disponibles jusqu’à la fermeture. » Revenir retrouve les traits, sans reprendre une vue d’une autre carte. Historique par contexte, invalidé par effacement, remplacement ou retrait du droit. Conserver la vue la plus récente uniquement, ignorer les envois différés d’une ancienne carte. Une mise à jour d’icônes seule garde l’historique.
-3. **Écriture.** Dans une transaction verrouiller la séance, vérifier ouverture, invitation, rôle, suspension, paramètres, révision et appartenance du calque à la carte. Les spectateurs, y compris avec voix, ne dessinent jamais. Garder validation des formes, taille maximale actuelle de 40 000 caractères par événement et limite `briefing_max_minute` (240 par défaut pour invités). Refuser la gomme hors contexte, sur cible absente ou d’autrui sauf hôte. Les changements de phase, carte, effacement ou remplacement incrémentent la révision. La lecture directe du flux et Realtime doivent respecter les règles de lecture par ligne de la base. Refuser les écritures directes. Publier uniquement les événements du direct. Une phase déjà montrée est connue des invités, un plan privé ne l’est jamais.
-4. **Reprise.** Générer une clé par intention avant envoi. Unicité en base par ouverture, séance, acteur et clé, y compris hôte sans ligne membre. Après contrôle des droits, rendre le résultat existant si même contenu, refuser toute réutilisation différente. En cas de délai perdu, vérifier d’abord la clé, même après changement de phase. Si absente et contexte périmé, ne rien rejouer. Pour une vraie panne, garder en mémoire de l’onglet jusqu’à 10 opérations ou 256 Kio par séance, suspendre les suivantes avant saturation. Sérialiser avec `brEnChaine`, réessai volontaire dans l’ordre, une confirmation par action, dédoublonner retour et direct par identifiant. Avertir avant de quitter avec des éléments restants. Ni stockage durable ni récupération après arrêt forcé de l’application.
+3. **Écriture.** Dans une transaction verrouiller la séance, vérifier ouverture, invitation, rôle, suspension, paramètres et appartenance du calque à la carte. La page envoie la carte et la phase où le dessin a été tracé ; si elles manquent, la base prend celles de la séance. Les spectateurs, y compris avec voix, ne dessinent jamais. Garder validation des formes, taille maximale actuelle de 40 000 caractères par événement et limite `briefing_max_minute` (240 par défaut pour invités). Refuser la gomme hors contexte, sur cible absente ou d’autrui sauf hôte. Un dessin terminé juste avant un changement de phase ou de carte est rangé dans son contexte d’origine ; les autres écrans ne l’affichent que s’ils sont dans ce contexte. La lecture directe du flux et Realtime doivent respecter les règles de lecture par ligne de la base. Refuser les écritures directes. Publier uniquement les événements du direct. Une phase déjà montrée est connue des invités, un plan privé ne l’est jamais.
+4. **Reprise.** Générer une clé par intention avant envoi. Unicité en base par séance, acteur et clé, y compris hôte sans ligne membre. Après contrôle des droits, rendre le résultat existant si même contenu, refuser toute réutilisation différente. En cas de délai perdu, vérifier d’abord la clé, même après changement de phase. Si elle est absente, renvoyer dans la phase d’origine ; abandonner seulement si cette phase a été effacée depuis ou si le droit est perdu. Pour une vraie panne, garder en mémoire de l’onglet jusqu’à 10 opérations ou 256 Kio par séance, suspendre les suivantes avant saturation. Sérialiser avec `brEnChaine`, réessai volontaire dans l’ordre, une confirmation par action, dédoublonner retour et direct par identifiant. Avertir avant de quitter avec des éléments restants. Ni stockage durable ni récupération après arrêt forcé de l’application.
 5. **Plans.** Proposer `briefing_plans` avec identifiant, nom, carte, version, création et modification. `briefing_plan_phases` référence le plan, le calque et une liste ordonnée des primitives validées en coordonnées relatives, texte, style et type. Une seule entrée Sans phase par plan, contrainte d’unicité incluant le cas nul. Aucun lien d’auteur invité, de séance, de voix ou fichier. Vérifier en base que les copies issues du direct sont des originaux hôte encore visibles. Sauver en une transaction avec version attendue, refuser une version dépassée. Seul l’hôte peut lister, lire, modifier, publier et supprimer. Aperçu chargé uniquement à la demande. Pour publier, écrire des traits ordinaires en lots transactionnels et un signal de relecture, éviter la double transmission en mesurant le flux. Ne jamais placer le document privé dans un événement.
 6. **Calques.** Une référence de phase personnelle utilisée par plan ou séance doit bloquer sa suppression tant que l’hôte n’a pas retiré la référence ou terminé la séance. Ne jamais convertir ses dessins en Sans phase par cascade. Empêcher côté serveur suppression ou renommage des intégrées et usurpation de leurs noms. Stabiliser le rang officiel des icônes indépendamment du tri d’affichage avec la clé carte et la séquence intégrée des fichiers validés, dans `briPhase` et `icPhases`. Vérifier cette correspondance avant tout changement d’ordre. Ajouter contrôle de version sur `modifie_le` de `briefing_calque_enregistrer`. Conserver les protections 0101.
-7. **Migration progressive.** Nouvelles migrations seulement. Laisser les séances déjà ouvertes terminer avec leurs règles actuelles, avertissement avant changement de carte. Activer les nouvelles portées sur création ou réouverture compatible. Maintenir les signatures historiques pour l’ancien mode. Pour une séance modernisée, refuser sans ambiguïté les écritures anciennes sans contexte et demander la mise à jour avant entrée. Vérifier ancien APK, fenêtre web en cache et nouvelle version ensemble. En repli, désactiver les nouvelles créations modernisées, garder les plans et finir les directs commencés. Aucun réétiquetage arbitraire des anciens traits.
+7. **Migration en une fois.** Nouvelles migrations seulement, signatures de `briefing_envoyer` et `briefing_seance` inchangées, champ `depuis` conservé dans la réponse. Exécuter quand aucune séance n’est ouverte ; sinon ranger les dessins encore visibles dans la carte et la phase affichées. Une page ou une application restée sur l’ancienne version continue de marcher : la base lui renvoie les seuls dessins de la phase active et elle relit la séance à chaque changement de phase. Le vérifier par un essai avec l’ancien `js/app.js`.
 
 ### F3. Invitations, parole et fin des droits
 
@@ -230,7 +274,7 @@ Remplacer les messages flottants de ces écrans par une ligne réservée au bord
 - Pour les lots, réutiliser `briefing_inviter` en série avec résultat individuel. Verrouiller le comptage en base contre deux onglets, conserver la notification unique de première invitation. Ne créer aucun groupe permanent.
 - Proposer `briefing_parole`, une ligne unique par membre, séance et ouverture, état demande ou autorisation. « Lever la main » devient « Baisser la main ». L’hôte voit « Accorder la parole » et « Refuser ». Accord → « Tu peux ouvrir ton micro » sans ouverture automatique. « Retirer la parole » ou « Rendre la parole » rétablit l’écoute. Suppression de la ligne sur retrait, refus, perte d’accès, changement de rôle, fermeture manuelle ou automatique. Aucune liste historique. Lecture réservée à l’hôte et au demandeur pour sa propre ligne. Signaler le changement par abonnement filtré et relire après reconnexion. Interdire au visiteur même par appel direct.
 - Séparer `peut_parler` de `briefing_role_de`. Pour émettre un jeton, `briefing_voix_acces` exige explicitement une séance ouverte même pour l’hôte, une invitation valide pour les autres et renvoie l’autorisation de publication du micro seule. `briefing-voix` utilise ce résultat. Aucune caméra, publication de données, transcription ou conservation audio. Conserver le chargement différé du client existant, réduction des silences, suppression d’écho, réduction du bruit, redondance et arrêt de capture à la coupure.
-- Distinguer les salles LiveKit par ouverture. Prévoir côté serveur la [gestion des participants](https://docs.livekit.io/intro/basics/rooms-participants-tracks/participants/) sur le service existant, sans nouvelle bibliothèque. Après décision en base, actualiser les permissions du participant connecté, retirer celui qui a perdu l’accès et fermer la salle vocale à la clôture. Couvrir également suspension, désactivation des invitations et expiration visiteur par contrôle serveur planifié pendant les appels, avec rattrapage au plus chaque minute. Réduire la validité d’entrée du jeton à 60 s maximum et au reliquat de visite. Le jeton expiré ne coupe pas à lui seul un appel. En cas d’échec du retrait distant, indiquer « Coupure à confirmer », réessayer côté serveur et vérifier la coupure réelle avant de la signaler. Vérifier les droits même lorsque seule la pastille reste. Ne jamais distribuer les secrets au téléphone.
+- Distinguer les salles LiveKit par ouverture. Prévoir côté serveur la [gestion des participants](https://docs.livekit.io/intro/basics/rooms-participants-tracks/participants/) sur le service existant, sans nouvelle bibliothèque. Une seule action distante : retirer le participant, pour tout changement de droit ou perte d’accès, et fermer la salle vocale à la clôture. La page redemande alors un jeton : elle revient avec ses nouveaux droits, micro coupé, ou affiche la fin d’accès. Après un accord de parole, elle se reconnecte de la même façon. Appel déclenché par la base comme `disc_reveil` (0095), sans jamais bloquer l’action de l’hôte. Suspension, désactivation des invitations et expiration visiteur : contrôle chaque minute, qui n’appelle rien si aucune séance n’est ouverte. Réduire la validité d’entrée du jeton à 60 s maximum et au reliquat de visite. Le jeton expiré ne coupe pas à lui seul un appel. En cas d’échec du retrait distant, indiquer « Coupure à confirmer », réessayer côté serveur et vérifier la coupure réelle avant de la signaler. Vérifier les droits même lorsque seule la pastille reste. Ne jamais distribuer les secrets au téléphone.
 
 ### F4. Place et consommation
 
@@ -239,7 +283,7 @@ Offres gratuites vérifiées sur les pages officielles lors de la préparation. 
 |Source|Limites observées et conséquence|
 |---|---|
 |[Supabase Free](https://supabase.com/pricing)|500 Mo de base par projet, 1 Go de fichiers, 5 Go de trafic sortant et 5 Go en cache, 2 millions de messages Realtime par mois, 200 connexions simultanées de pointe, 500 000 appels de fonctions par mois. Les dessins comptent dans la base.|
-|[LiveKit Build](https://docs.livekit.io/deploy/admin/quotas-and-limits/) et [tarifs](https://livekit.com/pricing)|5 000 minutes de participation WebRTC par mois, 50 Go de données descendantes, 100 connexions WebRTC simultanées. Dix personnes connectées 30 minutes utilisent environ 300 minutes, même micros coupés. Seize appels de ce type utilisent 4 800 minutes, avant autres usages.|
+|[LiveKit Build](https://docs.livekit.io/deploy/admin/quotas-and-limits/) et [tarifs](https://livekit.com/pricing)|5 000 minutes de participation WebRTC par mois et 100 connexions simultanées ; au-delà, les nouvelles connexions sont refusées jusqu’au mois suivant. 50 Go de données descendantes, chiffre non confirmé sur les pages actuelles. Dix personnes connectées 30 minutes utilisent environ 300 minutes, même micros coupés. Seize appels de ce type utilisent 4 800 minutes, avant autres usages.|
 
 Plafond proposé dans `parametres` de 20 plans et 256 Kio par plan, toutes phases comprises, soit 5 Mio de contenu maximal hors index, en-têtes, journaux et copies de sauvegarde. Mesurer les octets sérialisés en base avant écriture et la taille réelle des tables après essai. Aucun nouveau fichier Supabase. Afficher « Espace insuffisant · Supprime un plan ou réduis ses dessins », sans suppression automatique. Limiter aussi la taille cumulée du direct par ouverture avec seuil configurable proposé de 5 Mio de contenu, y compris traits masqués et copies, alerte à 80 %, garder fermeture et lecture possibles. Vérifier la marge réelle disponible avant activation. Éviter de republier une phase inchangée.
 
@@ -249,19 +293,19 @@ L’historique projette 12,79 Mo par personne à dix en Économique sur 30 min, 
 
 ### F5. Chapitre 13 à faire valider mot pour mot
 
-Propositions indépendantes, à soumettre au propriétaire **avant toute collecte correspondante**. Ne pas modifier le règlement dans cette PR. Inclure aussi les données de l’hôte et les données temporaires par précaution.
+Trois textes à faire valider mot pour mot par Katana, chacun **avant** la mise en ligne de sa session. Le règlement dit déjà que les dessins sont gardés pendant la séance et effacés à la fermeture, et que la voix n’est jamais enregistrée : rien à ajouter pour les dessins par phase ni pour la vérification des droits de la voix. Une file d’envoi gardée en mémoire et perdue à la sortie n’est pas une donnée conservée.
 
-> L’horaire prévu du briefing est associé à ton invitation et à ton rôle. L’invitation disparaît si la séance est annulée, au nettoyage des séances non ouvertes 30 jours après l’heure prévue ou à la suppression de la séance fermée.
+**Texte 1** (session 4, « Combien de temps », ligne Salle de briefing, à la suite) :
 
-> Pendant une séance, chaque dessin est associé à son auteur ou à son origine, à la carte, à la phase et à un numéro d’envoi qui évite les doublons. Ces informations sont effacées à la fermeture.
+> L’administration peut garder ses propres dessins dans un plan privé, jusqu’à ce qu’elle le supprime. Les dessins des invités n’y sont jamais copiés.
 
-> Si un envoi échoue, le dessin peut rester temporairement en mémoire sur ton appareil jusqu’à sa confirmation, son abandon, la perte du droit de dessiner ou la sortie de la salle.
+**Texte 2** (session 5, « Données », ligne Salle de briefing, à la suite) :
 
-> L’hôte peut conserver dans ses plans privés un titre, une carte, des phases, ses propres dessins et textes, les dates de création et de modification et une version du plan, jusqu’à ce qu’il le supprime. Les dessins des invités ne sont pas enregistrés dans ces plans.
+> Si vous levez la main pour parler, votre demande et la réponse sont gardées pendant la séance seulement. Vous et l’administration êtes les seuls à les voir.
 
-> Si tu lèves la main, ta demande et ton autorisation éventuelle de parler sont liées à ton compte pour cette ouverture du briefing. Seuls l’hôte et toi voyez cet état. Il est supprimé à la fin de la demande ou de l’autorisation et au plus tard à la fermeture.
+**Texte 3** (session 8, « Combien de temps », ligne Salle de briefing, à la suite) :
 
-> La salle vérifie ton droit de rester dans l’appel et de parler, y compris quand tu consultes une autre page du site. Ta voix n’est jamais enregistrée.
+> Une séance prévue mais jamais ouverte est supprimée avec sa liste d’invités 30 jours après l’heure prévue, ou dès son annulation.
 
 Aucun nouveau suivi de présence durable, historique de refus, carnet de groupes, statistique individuelle ou préférence serveur. Interdire les données personnelles dans les titres et dessins du plan. Ajouter toute nouvelle table à `TABLES_SAUVEGARDE`, traiter explicitement les lignes éphémères dans la politique de sauvegarde pour éviter de les restaurer après fermeture. Vérifier purge, effacement du compte, durée des copies et notifications avant validation des phrases. Si une conservation supplémentaire s’avère nécessaire, faire valider sa phrase avant mise en service.
 
@@ -271,21 +315,21 @@ Utilité 3 = indispensable en match ou pour préparer, 2 = gain régulier, 1 = g
 
 |Travail et problème résolu|Portée|Utilité|Effort|Risque principal|
 |---|---|---:|---|---|
-|1. Carte immédiate, espace ordinateur, rotation et messages hors dessin|E+A|3|moyen|Décalage de la visée|
-|2. Commandes au pouce, phase lisible, confirmations|E+A|3|moyen|Commande cachée|
-|3. Couches, inspection, véhicules et crédits compacts|E+A|3|moyen|Attribution ou filtre perdu|
-|4. Voix et participants séparés, pastille et compteur|E+A|3|moyen|Micro ouvert par erreur|
-|5. Droits vocaux réels, retrait et expiration|B+E+A|3|grand|Décalage entre les deux services|
-|6. Dessins par phase, carte et ouverture|B+E+A|3|grand|Mélange de contextes|
-|7. Plans privés et publication volontaire|B+E+A|3|grand|Copie d’un dessin invité|
-|8. Réessai sans doublon et charge maîtrisée|B+E+A|3|grand|Perte après fermeture de l’application|
-|9. Catalogue des cartes compact|E+A|2|petit|Perte de position|
-|10. Traceur, référence et protection du travail|E+A puis B pour concurrence et contraintes|3|grand|Phase écrasée|
-|11. Icônes, précision et reprise|E+A|3|grand|Variante supprimée|
-|12. Séances programmées|B+E+A|2|moyen|Heure ambiguë|
-|13. Invitations multiples et visiteur mieux séparé|E+A et B pour le verrou|2|moyen|Invitation partielle|
-|14. Main levée des membres|B+E+A|2|grand|Droit de dessin accordé par erreur|
-|15. Mesures de consommation et contrôle Android|Vérification de E+B+A|3|moyen|Projection prise pour une mesure|
+|1. Carte immédiate, espace ordinateur, rotation et messages hors dessin|E|3|moyen|Décalage de la visée|
+|2. Commandes au pouce, phase lisible, confirmations|E|3|moyen|Commande cachée|
+|3. Couches, inspection, véhicules et crédits compacts|E|3|moyen|Attribution ou filtre perdu|
+|4. Voix et participants séparés, pastille et compteur|E|3|moyen|Micro ouvert par erreur|
+|5. Droits vocaux réels, retrait et expiration|B+E|3|grand|Décalage entre les deux services|
+|6. Dessins par phase, carte et ouverture|B+E|3|grand|Mélange de contextes|
+|7. Plans privés et publication volontaire|B+E|3|grand|Copie d’un dessin invité|
+|8. Réessai sans doublon et charge maîtrisée|B+E|3|grand|Perte après fermeture de l’application|
+|9. Catalogue des cartes compact|E|2|petit|Perte de position|
+|10. Traceur, référence et protection du travail|E puis B pour concurrence et contraintes|3|grand|Phase écrasée|
+|11. Icônes, précision et reprise|E|3|grand|Variante supprimée|
+|12. Séances programmées|B+E|2|moyen|Heure ambiguë|
+|13. Invitations multiples et visiteur mieux séparé|E et B pour le verrou|2|moyen|Invitation partielle|
+|14. Main levée des membres|B+E|2|grand|Droit de dessin accordé par erreur|
+|15. Mesures de consommation et contrôle Android|Vérification de E+B|3|moyen|Projection prise pour une mesure|
 
 **Écarté** · Copier le fond pour chaque plan (1, grand, stockage inutile), synchroniser tous les mouvements du doigt (1, grand, trafic), créer des groupes permanents pour inviter (1, moyen, données supplémentaires), préparer toutes les cartes hors connexion (1, grand, téléchargement imposé), ajouter un suivi permanent de présence (1, grand, vie privée). La sélection multiple, le dernier fond et les états LiveKit suffisent.
 
@@ -316,18 +360,18 @@ Ce classement exprime les priorités produit. Claude Code choisit le découpage.
 |3 · Ranger couches, véhicules et sources|brcMenuPeindre, brcInspecter, briCharger, briVehicules, aucune|1|Comparer les 56 phases et 14 Occupations aux données validées. Deux clients, filtres indépendants. Tester Zenith Port et ancien calque.|Masque les véhicules, vérifie l’autre écran, touche un symbole puis chaque crédit.|
 |4 · Voix, liste et pastille|brChargerLK, brMajVoix, brMicro, brMajPastille, brAfficherStats, aucune|1|Hôte ouvert après action, Parle coupé, Écoute sans micro, trois débits, lecture bloquée, pistes simultanées, compteur remis à zéro.|Rejoins, coupe, change de page, reviens et quitte. Vérifie que la capture cesse.|
 |5 · Faire respecter l’accès pendant l’appel|briefing-voix, briefing_voix_acces, briefing_role_de, brVerifierSeance, brQuitterVoix, seances, visiteurs, invites, membres, parametres|4|Retirer en cours d’appel, suspendre, expirer une visite, fermer puis rouvrir, ancienne pastille et ancien jeton sans accès à la nouvelle ouverture. Simuler panne de retrait distant.|Sur deux appareils, retire un invité resté sur une autre page et vérifie la coupure dans les deux sens.|
-|6 · Isoler le direct et stabiliser les références|briefing_envoyer, briefing_seance, brEnvoyer, brRecharger, brIntegrer, brViderHistorique, briPhase, icPhases, flux, seances, calques|2, 5 et validation F5 concernée|A→B→A, Sans phase, Occupation, autre carte puis retour, événement tardif, deux effacements distincts, annulation par phase, accès direct interdit et ancien client refusé en mode moderne.|Dessine deux flèches différentes sur deux phases et retrouve chacune après rotation et changement de carte.|
+|6 · Isoler le direct et stabiliser les références|briefing_envoyer, briefing_seance, brEnvoyer, brRecharger, brIntegrer, brViderHistorique, briPhase, icPhases, flux, seances, calques|2|A→B→A, Sans phase, Occupation, autre carte puis retour, événement tardif, deux effacements distincts, annulation par phase, accès direct interdit, ancien client toujours utilisable avec les seuls dessins de la phase active.|Dessine deux flèches différentes sur deux phases et retrouve chacune après rotation et changement de carte.|
 |7 · Préparer, publier et conserver ses seuls dessins|rendreBriefing, brPeindre, brHistorique, br-fermer, briefing_menage, plans, plan_phases, calques, flux, seances, parametres|6 et validation F5|Refuser lecture de plan à tous les invités. Tester gomme de l’hôte sur trait invité puis annulation, deux onglets, quota, copie sur une seule phase, clôture automatique, suppression et restauration de sauvegarde.|Prépare hors séance, montre une phase, garde tes traits, ferme et retrouve le plan sans ceux de Joueur 1.|
-|8 · Fiabiliser les envois|brTransmettre, brEnChaine, brAppliquer, brRecharger, briefing_envoyer, flux|6 et validation F5|Couper avant et après écriture, rejouer même clé, inverser retour et événement, saturer la file, changer de droit, répéter les 40 contrôles.|Coupe brièvement les données, rétablis-les, réessaie. Compte un seul trait.|
+|8 · Fiabiliser les envois|brTransmettre, brEnChaine, brAppliquer, brRecharger, briefing_envoyer, flux|6|Couper avant et après écriture, rejouer même clé, inverser retour et événement, saturer la file, changer de droit, répéter les 40 contrôles.|Coupe brièvement les données, rétablis-les, réessaie. Compte un seul trait.|
 |9 · Réduire la liste de cartes|rendreBriefing, brPreparerCartes, brVignette, aucune|—|Filtre vide, accents, quinze cartes, vignettes différées, retour sans saut ni import en double.|Cherche Cyclone, ouvre chaque éditeur puis reviens à la même ligne.|
 |10 · Garder le tracé et les réglages ensemble|rendreTraceur, tqOuvrir, tqBarre, tqSiEnregistre, tqDown/Move/Up, tqPoserRef, tqHist, tqPeindre, briefing_calque_enregistrer et suppression, calques|1 et 9, puis 6 pour protection des références|Contour de quatre coins fermé au premier, glissement sans point, pincement, lettre D1 puis D2, gomme puis annulation, copie, limites, changement pendant envoi et conflit sur deux appareils.|Aligne une capture, trace, annule un point, sauvegarde et reviens. Vérifie que la capture n’est pas publiée.|
 |11 · Corriger les icônes sans quitter la carte|icCharger, icBarre, icPrendre, icGlisser, icToucher, icChange, icReprendre, ic-enregistrer, aucune, réutilise icones|1 et 9, 6 pour le rang stable|Tester tous les types, doublons officiels, rotation 360°, pas de flèche, phases multiples, brouillon compatible et périmé, refus de version, réinitialisation annulée et actualisation en salle.|Pose une icône, affine au zoom, change son angle, décoche une phase et retrouve-la dans l’autre.|
 |12 · Prévoir une heure|rendreBriefing, br-creer, briefing_liste, briefing_creer, briefing_menage, seances, invites, notifications|5 et validation F5|Heure locale sur appareil réglé ailleurs, séance en retard, ouverture anticipée, impossible de joindre avant ouverture, purge des prévues non ouvertes.|Programme demain, modifie l’heure et vérifie l’invitation sur le second appareil.|
 |13 · Inviter par lot et garder le parcours extérieur distinct|brModalInvites, br-inv-ajouter, br-guest, briefing_inviter, invites, seances, notifications, réutilise briefing-visiteur|—, retester après 12|Sélection filtrée, un échec, reprise sans doublon, double onglet à la dernière place, création visiteur séparée, accès de deux heures et attente anglaise.|Sélectionne trois membres en deux recherches et retire un invité.|
 |14 · Donner la voix seule sur demande|brMajVoix, brMicro, briefing_voix_acces, briefing-voix, parole, invites, seances|4, 5 et validation F5|Demandes simultanées, refus, retour en écoute, appel falsifié visiteur rejeté, dessin refusé après accord même si dessin collectif actif, réouverture vierge.|Lève la main depuis un second téléphone, accepte, écoute, retire et vérifie que le stylo reste absent.|
-|15 · Vérifier données, compatibilité et accessibilité|brMesurer, brVueBougee, brLireFond, brVerifierSeance, aucune|Mesure initiale avant 1 puis après chaque travail concerné|Comparer au scénario F4, clavier seul, lecteur d’écran, mouvements réduits, faible débit, ancien APK et nouveau, contrôle de la mémoire après dix rotations.|Sur Android modeste, compare les données consommées en 30 minutes, navigateur puis application.|
+|15 · Vérifier données, compatibilité et accessibilité|brMesurer, brVueBougee, brLireFond, brVerifierSeance, aucune|Mesure initiale avant 1 puis après chaque travail concerné|Comparer au scénario F4, clavier seul, lecteur d’écran, mouvements réduits, faible débit, site et application, contrôle de la mémoire après dix rotations.|Sur Android modeste, compare les données consommées en 30 minutes, navigateur puis application.|
 
-**Règles de livraison de l’implémentation** · Garder HTML, CSS, JavaScript simple et canvas, sans dépendance ou origine nouvelle. Respecter la politique de sécurité du site, les actions déléguées et les conditions d’affichage existantes. Actualiser `entreesRecherche` et `SYN_TAB` selon droits, `VERSION` du service worker pour chaque modification du site et préparer l’APK correspondant. Les visuels H ne sont pas à charger dans le site.
+**Règles de livraison de l’implémentation** · Garder HTML, CSS, JavaScript simple et canvas, sans dépendance ou origine nouvelle. Respecter la politique de sécurité du site, les actions déléguées et les conditions d’affichage existantes. Actualiser `entreesRecherche` et `SYN_TAB` selon droits, `VERSION` du service worker pour chaque modification du site. Les visuels H ne sont pas à charger dans le site.
 
 Exécuter les tests Node du dépôt, puis les scénarios concernés de [briefing](../tests/e2e/briefing.e2e.js), [cartes](../tests/e2e/cartes-officielles.e2e.js) et [icônes](../tests/e2e/icones-carte.e2e.js) avec faux comptes. Adapter les sélecteurs déplacés sans perdre les assertions métier. Ajouter les refus en base dans les tests SQL, y compris accès direct par un non-invité et par le visiteur. Vérifier 320 × 568, 380 × 800, inverses, 1 280 × 800 et 800 × 1 280, zoom de texte et clavier ouvert. Aucun défilement horizontal de page. Ne pas confondre maquette et essai d’un écran fonctionnel.
 
