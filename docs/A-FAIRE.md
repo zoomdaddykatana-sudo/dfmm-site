@@ -39,6 +39,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 |---|---|---|---|---|---|---|---|
 | **Audit complet du site**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | À lancer par Katana le 23/12/2026 (message à copier dans le plan) | Avant le 25/12/2026. [Plan](AUDIT-PLAN.md), section 4 |
 | **Audit complet de l'application Android**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | À lancer par Katana le 24/12/2026, après l'audit du site | Avant le 25/12/2026. [Plan](AUDIT-PLAN.md), section 5 |
+| Clans : corrections de l'audit final, session 1 (alertes à Katana, joueurs bloqués), avant l'annonce Facebook | 3 | 3 | 9 | M | CC | À faire | Lancée par Katana, commandes dans [la fiche](CLAN-CORRECTIONS.md) |
 | Lien du site ouvert dans Facebook Lite : alerte « site non sécurisé » sans bouton pour continuer (le site est bien en HTTPS) | 3 | 2 | 6 | S | K | Attend Katana | Essai dans Chrome, puis capture de l'alerte et modèle du téléphone |
 | Publier les résultats de la rencontre contre 7G (décocher d'abord « Publier cette manche » pour la manche jouée avec un étranger, puis « Publier les résultats »), puis, si voulu, brouillon Facebook avec l'affiche | 3 | 2 | 6 | S | K | À faire | Chemin de clics : PR 308 |
 | Préparer la fin de la saison Aurora (passage de saison, classements de fin) | 2 | 3 | 6 | M | CC | À faire | Le 21/01/2027 (date non confirmée) |
@@ -50,6 +51,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
+| Clans : corrections de l'audit final, sessions 2 et 3 (défis, effacement, tests, nettoyage) | 2 | 2 | 4 | L | CC | À faire | Après la session 1, questions D1 à D5 dans [la fiche](CLAN-CORRECTIONS.md) |
 | Mettre à jour les textes des notifications (écrits fin novembre, quand elles ne servaient qu'à la LEAGUE UV) : essai en « DFMM Community — essai », revoir les titres des autres sujets (rappels de match, discussions, Mon compte) selon le nom officiel | 2 | 2 | 4 | S | CC | À faire (demande de Katana du 21/12/2026) | Fonction `rappels_matchs_dus` (dernière version : migration 0025), sujets de 0054 et 0057 ; une migration |
 | Renouveler la connexion Facebook de Make (dernier renouvellement le 21/12/2026) | 1 | 3 | 3 | S | K | À faire | Vers le 15/02/2027 (environ 60 jours) |
 | Code à 6 chiffres dans l'e-mail « Mot de passe oublié » (en plus du bouton), à taper dans le site ou l'application sans changer d'appli : script Gmail à recoller par Katana (Deploy > Manage deployments > Edit > New version) | 1 | 2 | 2 | S | CC + K | À faire (proposé le 20/12/2026) | — |
