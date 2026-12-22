@@ -10,7 +10,7 @@
 | 1 | Inventaire et plan, aucune zone reprise | **Faite le 22/12/2026** |
 | 2 | Affichage fidèle, couche « icônes » vide, carte pilote **Ascension** | **Faite le 22/12/2026** (PR 359) |
 | 3 | Trainwreck, Fault, Threshold, Shafted, Knife Edge | **Prochaine** |
-| 4 | Monument, Aftershock, Akh Canal, Coliseum, The Mog (et Zenith Port si Katana dit oui) | À faire |
+| 4 | Monument, Aftershock, Akh Canal, Coliseum, The Mog et Zenith Port (accord de Katana, fond à ajouter) | À faire |
 | 5 | Contrôle général de toutes les cartes, puis « Zones terminées » et plan des icônes | À faire |
 | Icônes 1 | Éditeur d'icônes pour Katana | Après la session 5 |
 | Icônes suivantes | Une par carte, plateforme et version du jeu | Après l'éditeur |
@@ -39,7 +39,7 @@ Fonds : `cartes/tacforcehub/<clé>.webp`, tous en 4096 × 4096. Noms français :
 | `akhcanal` | Akh Canal | Canal d'Akh | oui | 4 : A, B1 / B2, C1, D1 / D2 | 18 | 0 | session 4 |
 | `coliseum` | Coliseum | Colisée | oui | 4 : A, B1 / B2 / B3, C1 / C2, D1 / D2 / D3 | 21 | 0 | session 4 |
 | `mog` | The Mog | Le Mog | oui | 3 : A, B1 / B2 / B3, C1 / C2 | 15 | 0 | session 4 |
-| `zenithport` | Zenith Port | Port Zénith | **non** | 4 : A1, A1 / A, B1 / B2, C1 / C2 / C3 | 21 | 0 | attend Katana |
+| `zenithport` | Zenith Port | Port Zénith | **non** | 4 : A1, A1 / A, B1 / B2, C1 / C2 / C3 | 21 | 0 | session 4 |
 
 - 15 cartes chez TacForce Hub, 14 fonds chez nous. Aucun fond de chez nous n'est absent chez eux.
 - Avec fond : 52 phases et 287 zones. En ligne après la session 2 : 17 phases et 94 zones. Reste : **35 phases et 193 zones** (10 cartes).
@@ -138,14 +138,15 @@ Chez TacForce Hub, sur les 14 cartes dont nous avons le fond, **toutes les caiss
 
 ## 6. Questions pour Katana
 
-Le 22/12/2026, au lancement de la session 2, les trois réponses sont restées entre crochets (non choisies). Aucune ne bloque la session 3 ; la question 1 est à régler avant la session 4.
+Réponses du 22/12/2026 :
 
-1. **Zenith Port** : ajouter leur fond de carte (nous ne l'avons pas) pour avoir la 15e carte ? À savoir avant la session 4. Recommandation : oui, cette carte est dans nos matchs libres.
-2. **Version du jeu** à écrire dans le nom des fichiers d'icônes (exemple : le nom de la saison) ? En attendant : `mobile-aurora` et `pc-aurora`, listes vides (créées en session 2).
-3. **Icônes qui changent avec la phase** (objectifs, bases, véhicules, certaines armes fixes) : ne pas les placer, ou prévoir une exception ? À savoir avant la session icônes 1.
+1. **Zenith Port : oui**, ajouter leur fond de carte. À faire en session 4 : télécharger d'abord `/bilder/Warfare/maps/zenithport.webp` dans `cartes/tacforcehub/` (l'outil compare avec ce fichier), puis suivre la section 8.
+2. **Version du jeu pour les icônes : `aurora`** (`mobile-aurora`, `pc-aurora`).
+3. **Icônes qui changent avec la phase** (objectifs, bases, véhicules, certaines armes fixes) : Katana répondra plus tard. Encore ouverte, à reposer avant la session icônes 1.
 
 ## 7. Décisions et reprises
 
+- 22/12/2026 : Katana dit oui à Zenith Port et garde `aurora` comme version des icônes.
 - 22/12/2026 (session 2) : reprise d'**Ascension**, données du jour, 0 écart.
 - 22/12/2026 : une seule source, leurs JSON ; aucun calage ; format des zones existant gardé ; icônes rattachées à la carte.
 - 22/12/2026 : crédit prévu « Zones et phases : TacForce Hub » (le vrai nom du site), en plus de « Maps by TacForce Hub ».
