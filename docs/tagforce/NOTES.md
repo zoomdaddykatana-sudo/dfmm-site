@@ -144,18 +144,21 @@ Réponses du 22/12/2026 :
 
 1. **Zenith Port : oui**, ajouter leur fond de carte. Fait en session 4.
 2. **Version du jeu pour les icônes : `aurora`** (`mobile-aurora`, `pc-aurora`).
-3. **Icônes qui changent avec la phase** (objectifs, bases, véhicules, certaines armes fixes) : Katana répondra plus tard. Expliquée avec un exemple et reposée à la fin de la session 5, avec les autres questions des icônes :
+3. **Icônes qui changent avec la phase** (objectifs, bases, véhicules, certaines armes fixes) : Katana répondra plus tard. Expliquée avec un exemple et reposée à la fin de la session 5, avec les autres questions des icônes. **Réponses du 22/12/2026 (soir) : oui à A, B, D et E, comme recommandé.** Pour C, voir sous le tableau.
 
-| Question | Recommandation |
+| Question | Réponse de Katana |
 |---|---|
 | A. Icônes qui changent selon la phase : choix 1, 2 ou 3 de la section 12 | **Choix 2** |
 | B. Icônes enregistrées dans la base ou dans des fichiers | **Base** |
-| C. Neuf types manquants : captures des icônes à fournir par Katana | Oui, avant Icônes 2 |
+| C. Neuf types manquants | Katana propose l'outil de cartes officiel : **ouvert** |
 | D. PC : partir d'une copie des icônes Mobile, puis corriger | Oui |
 | E. Ordre des cartes, avec Craqué en premier | Ordre de la section 12 |
 
+Question C : Katana veut prendre les images dans l'[outil de cartes officiel](https://www.playdeltaforce.com/events/mapswiki/en/index.html). Vérifié le 22/12/2026 : les neuf types y sont. Mais ses conditions, lues le 16/12/2026, interdisent d'en copier les icônes sans accord écrit, et l'éditeur n'a répondu ni oui ni non. **Aucune image copiée**, réponse de Katana attendue. Ne bloque pas Icônes 1, qui utilise les dix types déjà prêts.
+
 ## 7. Décisions et reprises
 
+- 22/12/2026 (soir) : Katana choisit une liste par carte avec phases à cocher, l'enregistrement dans la base, la copie Mobile vers PC et l'ordre de la section 12 (Craqué en premier).
 - 22/12/2026 (session 5) : contrôle général sans écart, **zones terminées** ; aucune reprise nécessaire.
 - 22/12/2026 (session 4) : reprise de **Monument, Aftershock, Akh Canal, Coliseum, The Mog et Zenith Port**, données du jour, 0 écart. Fond et vignette de Zenith Port ajoutés.
 - 22/12/2026 (session 3) : reprise de **Trainwreck, Fault, Threshold, Shafted et Knife Edge**, données du jour, 0 écart.
