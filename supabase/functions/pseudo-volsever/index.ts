@@ -11,6 +11,8 @@
 // Troisième usage (Katana seulement, migration 0023) : { verifier_pseudo_classement: <n° du compte> } relit chez volsever
 // le pseudo d'un joueur en tête avant la publication d'un classement (bouton « Vérifier les pseudos »).
 // Un pseudo différent remplace l'actuel (fonction noter_pseudo_classement). Un appel par compte.
+// Quatrième usage (Katana seulement, migration 0091) : { verifier_pseudo_manuel: <n° du compte> } relit chez volsever le pseudo
+// d'un membre actif (bouton « Vérifier le pseudo » de sa fiche) ; la relecture quotidienne ne le relit plus dans sa rotation.
 import { createClient } from 'npm:@supabase/supabase-js@2.117.3';
 
 // DEBUT-AIDES (JavaScript simple, testé automatiquement par tests/volsever.test.js)
@@ -85,7 +87,7 @@ Deno.serve(async (req) => {
     const { data: qui } = await appelant.auth.getUser();
     if (!qui?.user) return reponse({ erreur: 'Connectez-vous d’abord.' }, 401);
     const corpsDemande = await req.json().catch(() => ({}));
-    const { compte_id, pseudo, reverifier_inscription, verifier_pseudo_classement } = corpsDemande;
+    const { compte_id, pseudo, reverifier_inscription, verifier_pseudo_classement, verifier_pseudo_manuel } = corpsDemande;
     const sb = createClient(url, cleServeur, { auth: { persistSession: false } });
 
     // 1 bis. Revérification d'une candidature par Katana
@@ -112,6 +114,20 @@ Deno.serve(async (req) => {
       const { data: res, error: ev } = await sb.rpc('noter_pseudo_classement', { p_admin: qui.user.id, p_compte: cpt.id, p_resultat: rv.resultat, p_trouve: rv.pseudo });
       if (ev) return reponse({ erreur: ev.message }, 400);
       return reponse({ pseudo_classement: res });
+    }
+
+    // 1 quinquies. Pseudo d'un membre actif, à la demande de Katana depuis sa fiche
+    if (verifier_pseudo_manuel != null) {
+      const { data: adm } = await sb.from('admins').select('user_id').eq('user_id', qui.user.id).maybeSingle();
+      if (!adm) return reponse({ erreur: 'Accès réservé à l’administrateur.' }, 403);
+      const { data: cpt } = await sb.from('comptes_jeu').select('id, uid, statut, membres(statut, matricule)').eq('id', Number(verifier_pseudo_manuel)).maybeSingle();
+      // deno-lint-ignore no-explicit-any
+      const mb = cpt && (Array.isArray(cpt.membres) ? cpt.membres[0] : cpt.membres) as any;
+      if (!cpt || cpt.statut === 'remplace' || !mb || mb.statut !== 'actif' || mb.matricule == null) return reponse({ erreur: 'Compte introuvable, remplacé, ou membre non actif.' }, 400);
+      const rv = await appelerVolsever(sb, cpt.uid, cpt.id);
+      const { data: res, error: ev } = await sb.rpc('noter_pseudo_manuel', { p_admin: qui.user.id, p_compte: cpt.id, p_resultat: rv.resultat, p_trouve: rv.pseudo });
+      if (ev) return reponse({ erreur: ev.message }, 400);
+      return reponse({ pseudo_manuel: res });
     }
 
     const tape = String(pseudo ?? '').trim();

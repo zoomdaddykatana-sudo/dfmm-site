@@ -48,7 +48,7 @@ begin
   assert public.performances_clan(99901) is null;
   perform pg_temp.qui(3);
   b:=public.performances_clan(99901);
-  assert b->'meilleurs'='["Essai G4"]' and not (b ?| array['tableau','classement']);
+  assert b->'meilleurs'='["Essai"]' and not (b ?| array['tableau','classement']);
   begin
     perform public.performances_clan(99901,true);
     assert false;
@@ -59,7 +59,7 @@ begin
   perform pg_temp.qui(2);
   assert public.performances_clan(99901,true) ? 'tableau';
   perform pg_temp.qui(4);
-  assert public.performances_clan(99901)='{"saison":"Essai","classement":[{"rang":1,"nom":"Essai G4"}]}'::jsonb;
+  assert public.performances_clan(99901)='{"saison":"Essai","classement":[{"rang":1,"nom":"Essai"}]}'::jsonb;
   perform pg_temp.qui(7);
   assert public.performances_clan(99901) is null;
   perform pg_temp.qui(1);
@@ -75,11 +75,11 @@ begin
     select m.id,2,'Fictif',c.membre_id,c.id,4,101 from public.matchs m cross join public.comptes_jeu c
     where c.uid=md5('test2') and m.fin='2026-02-01';
   perform pg_temp.qui(1);
-  assert public.performances_clan(99901)->'meilleurs'='["Essai G2"]';
+  assert public.performances_clan(99901)->'meilleurs'='["Fictif"]';
   update public.match_lignes set score=100 where rang=2;
-  assert public.performances_clan(99901)->'meilleurs'='["Essai G2","Essai G4"]';
+  assert public.performances_clan(99901)->'meilleurs'='["Essai","Fictif"]';
   update public.membres set hors_concours=true where matricule=99902;
-  assert public.performances_clan(99901)->'meilleurs'='["Essai G4"]';
+  assert public.performances_clan(99901)->'meilleurs'='["Essai"]';
   insert into public.sanctions(membre_id,type,motif,debut,recours_jusqu,match_id)
     select membre_id,'retrait_statistiques','Test',now(),now()+interval '2 days',match_id
     from public.match_lignes where rang=1;

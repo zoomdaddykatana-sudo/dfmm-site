@@ -7,6 +7,8 @@ Demande de Katana du 22/12/2026 : deux audits complets, méthodiques, **sans arr
 | 1. Site | 23/12/2026 | `docs/AUDIT-SITE.md` | À lancer par Katana |
 | 2. Application Android | 24/12/2026, quand l'audit 1 est fusionné | `docs/AUDIT-APPLI.md` | À lancer par Katana |
 
+**Ordre changé par Katana le 22/12/2026** : la [refonte des clans](REFONTE-CLAN.md) passe avant les audits ; elle est terminée (PR 367, 369, 371 et 372). L'audit du site contrôle donc aussi la page « Clans » (`#clans`), la fiche (`#clans-<id>`), l'espace « Mon clan » (`#compte-clans`) et les migrations 0089 et 0090.
+
 Une session par audit, l'une après l'autre : les deux touchent `js/app.js`.
 
 ## 1. Lancer un audit (Katana)

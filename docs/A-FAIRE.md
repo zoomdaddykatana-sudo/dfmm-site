@@ -37,6 +37,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
+| **Essai en mode avion** de l'affichage immédiat hors connexion | 3 | 3 | 9 | S | K | Attend Katana | [Fiche](appdroid-dfmm.md), section 10 bis |
 | **Audit complet du site**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | À lancer par Katana le 23/12/2026 (message à copier dans le plan) | Avant le 25/12/2026. [Plan](AUDIT-PLAN.md), section 4 |
 | **Audit complet de l'application Android**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | À lancer par Katana le 24/12/2026, après l'audit du site | Avant le 25/12/2026. [Plan](AUDIT-PLAN.md), section 5 |
 | Clans : chaque chef complète sa fiche (tag, logo, date de fondation), puis annonce Facebook | 3 | 2 | 6 | S | K | À faire | Corrections de la session 1 en ligne, [la fiche](CLAN-CORRECTIONS.md) |
@@ -51,12 +52,13 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
+| Reste de la cagnotte LEAGUE UV ajouté à la saison d'après (décision du 22/12/2026, déjà au règlement) : calcul du report et textes de la page Cagnotte, qui disent encore « rendu à la communauté » (vrai pour Aurora seulement) | 1 | 3 | 3 | S | CC | À faire, avec le passage de saison | Textes au début de la saison qui suit Aurora, report avant sa fin |
 | Mettre à jour les textes des notifications (écrits fin novembre, quand elles ne servaient qu'à la LEAGUE UV) : essai en « DFMM Community — essai », revoir les titres des autres sujets (rappels de match, discussions, Mon compte) selon le nom officiel | 2 | 2 | 4 | S | CC | À faire (demande de Katana du 21/12/2026) | Fonction `rappels_matchs_dus` (dernière version : migration 0025), sujets de 0054 et 0057 ; une migration |
 | Renouveler la connexion Facebook de Make (dernier renouvellement le 21/12/2026) | 1 | 3 | 3 | S | K | À faire | Vers le 15/02/2027 (environ 60 jours) |
 | Code à 6 chiffres dans l'e-mail « Mot de passe oublié » (en plus du bouton), à taper dans le site ou l'application sans changer d'appli : script Gmail à recoller par Katana (Deploy > Manage deployments > Edit > New version) | 1 | 2 | 2 | S | CC + K | À faire (proposé le 20/12/2026) | — |
 | Brancher les quatre totaux publics de l’accueil (bloc masqué, nombre de clans reconnus déjà affiché séparément) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
-| Application Android : bulles et notifications des discussions **comme Messenger** (plan en 4 étapes accepté par Katana le 22/12/2026 : bulle ronde, vrai message, rapidité, design) ; étapes 1 à 3 **avant** la publication de l'application | 2 | 2 | 4 | L | CC ou CX | À faire : étape 1 après l'audit de l'application (24/12/2026) ; textes du chapitre 13 validés le 22/12/2026 | [Plan](BULLE-ANDROID-PLAN.md) |
+| Application Android : bulles et notifications des discussions **comme Messenger** (plan en 4 étapes accepté par Katana le 22/12/2026 : apparence et sonnerie, vrai message, rapidité, design) ; étapes 1 à 3 **avant** la publication de l'application | 2 | 2 | 4 | L | CC ou CX | Étape 1 : bulle carrée gardée, sonnerie prête dans le code ; petit rond laissé, pastille rouge codée (0094) ; sonnerie validée ; pastille et sonnerie essayées avec succès ; étape 3 codée (0095, instantané et vibreur), attend l'essai de Katana ; reste l'étape 2 ; textes du chapitre 13 validés le 22/12/2026 | [Plan](BULLE-ANDROID-PLAN.md) |
 | Salle de briefing : **éditeur d'icônes des cartes**, où Katana place lui-même les icônes (suite des zones TacForce Hub, terminées le 22/12/2026) ; cinq sessions prévues | 2 | 2 | 4 | L | CC + K | Attend Katana : cinq questions (section 6 du suivi), puis session « Icônes 1 », pas pendant un audit | [Suivi](tagforce/NOTES.md), section 12 |
 | Guide PDF avant la prochaine saison | 2 | 2 | 4 | M | CC | À faire | Avant le 21/01/2027 |
 | Suivre le premier vrai match libre (lecture dans claude.ai, puis validation) | 1 | 3 | 3 | S | CC + K | À faire | Au premier match libre |
@@ -94,7 +96,19 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
-| 22/12/2026 | Briefing, zones TacForce Hub, session 5 · Contrôle général : 15 cartes et 56 phases sans écart, dans la vraie base aussi, zones terminées et plan des icônes. Notes seulement. | @@PR@@ |
+| 22/12/2026 | Briefing, zones TacForce Hub, session 5 · Contrôle général : 15 cartes et 56 phases sans écart, dans la vraie base aussi, zones terminées et plan des icônes. Notes seulement. | 363 |
+| 22/12/2026 | Alias stable : 1 ticket pour le changer soi-même, puis demande à l'administration ; alias ressemblants refusés ; règles expliquées aux joueurs. Migrations 0099 et 0100. | 392, 393 |
+| 22/12/2026 | Règle : un pseudo mis à jour l'est partout (équipe nationale, rencontres, classements publiés, statistiques). Migration 0097. | — |
+| 22/12/2026 | Hors connexion : tous les onglets affichés tout de suite (21 s avant), contenu téléchargé dès l'ouverture. Sans migration. | 384 |
+| 22/12/2026 | Tout lisible hors connexion, même les pages jamais ouvertes ; dans l'application, le membre reste toujours connecté. Migration 0093. | 381 |
+| 22/12/2026 | Administration, rubrique « Clans » : liste, créations, défis à trancher et réglages réunis, sortis de « Mon compte » et de Paramètres. Sans migration. | 378, 379 |
+| 22/12/2026 | Bouton « Vérifier le pseudo » sur la fiche d'un membre, compté dans la rotation quotidienne. Migration 0091. | — |
+| 22/12/2026 | Deux dons séparés : LEAGUE UV (lots) et communauté (utilisation libre par l'administration, noms publics sans montants). Migration 0092. | 376 |
+| 22/12/2026 | Mon compte rangé par activité (Mon profil, Communauté, LEAGUE UV, Soutenir), une ligne par sujet ; les matchs libres ont leur page `#compte-matchs-libres`. Sans migration. | 374 |
+| 22/12/2026 | [Refonte des clans](REFONTE-CLAN.md), étape 4 et dernière · Contrôles à 320, 380 et 1 280 px, fenêtre vidée à la déconnexion, titres longs, menu Android, logos illisibles. Sans migration. | 372 |
+| 22/12/2026 | [Refonte des clans](REFONTE-CLAN.md), étape 3 · Carte « Mon clan » dans Mon compte, espace « Mon clan » ou « Mon espace », panneau « Gestion », historique privé des amicaux réservé à l'espace du clan. Sans migration. | 371 |
+| 22/12/2026 | [Refonte des clans](REFONTE-CLAN.md), étape 2 · Chef et vice-chefs sur la fiche pour les inscrits validés, couleur du clan, candidature protégée de la double touche, chapitre 13 validé. Migration 0090. | 369 |
+| 22/12/2026 | [Refonte des clans](REFONTE-CLAN.md), étape 1 · Page « Clans » ouverte aux visiteurs (nom, logo, recrutement), recherche et filtres, fiche sur une vraie page, chapitre 13 validé. Migration 0089. | 367 |
 | 22/12/2026 | Briefing, zones TacForce Hub, session 4 · Monument, Aftershock, Akh Canal, Coliseum, The Mog et Zenith Port (fond ajouté) : les 15 cartes sont en ligne. Sans migration. | 362 |
 | 22/12/2026 | Briefing, zones TacForce Hub, session 3 · Trainwreck, Fault, Threshold, Shafted et Knife Edge, liste « Cartes et phases » allégée. Sans migration. | 361 |
 | 22/12/2026 | Briefing, zones TacForce Hub, session 2 · Affichage fidèle, carte Ascension, couche d'icônes vide, crédit complété. Sans migration. | 359 |

@@ -33,7 +33,7 @@ const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], com
   agenda_rencontres: [],
   discussions_messages: [{ id: 101, cle: 'general', membre_id: 3, texte: 'Bonjour la communauté', le: '2026-12-13T06:30:00Z' },
     { id: 102, cle: 'commandants', membre_id: 6, texte: 'Composition jeudi.', le: '2026-12-12T15:47:00Z' }] };
-for (let i = 1; i <= 6; i++) base.membres.push({ id: i, matricule: 99350 + i, nom_gamer: 'Faux ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00', uid_public: i === 3 });
+for (let i = 1; i <= 6; i++) base.membres.push({ id: i, matricule: 99350 + i, nom_gamer: 'Faux ' + i, alias: 'Surnom ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00', uid_public: i === 3 });
 base.comptes_jeu.push({ id: 31, membre_id: 3, uid: '99000031', pseudo: 'FauxPseudo3', statut: 'actif' }, { id: 32, membre_id: 3, uid: '99000032', pseudo: 'FauxPseudo3b', statut: 'en_pause' }, { id: 41, membre_id: 4, uid: '99000041', pseudo: 'FauxPseudo4', statut: 'actif' });
 fs.writeFileSync(path.join(WWW, 'base.js'), 'window.FAUSSE_BASE = ' + JSON.stringify(base) + '; if (window.FAUX_ROLE === "membre") window.FAUSSE_BASE.membres.find(m => m.id === window.FAUX_MOI).user_id = "admin-faux";');
 for (const f of ['faux-supabase.js', 'equipe-faux.js', 'agenda-faux.js', 'discussions-faux.js']) fs.copyFileSync(path.join(__dirname, f), path.join(WWW, f));
@@ -124,6 +124,8 @@ srv.listen(PORT, async () => {
       if (!(await p.$('#di-zone button[data-act="copier"][data-v="FauxPseudo4"]'))) throw new Error('bouton Copier absent');
       await p.fill('#lj-filtre', 'pseudo4'); await p.waitForTimeout(200);
       const t2 = await zone(p); contient(t2, ['FauxPseudo4']); absent(t2, ['FauxPseudo3']);
+      await p.fill('#lj-filtre', 'surnom 4'); await p.waitForTimeout(200);
+      const t3 = await zone(p); contient(t3, ['Alias : Surnom 4']); absent(t3, ['Surnom 3']);
       await p.fill('#lj-filtre', ''); await p.waitForTimeout(200);
       await cap(p, 'discussions-2b-liste-joueurs');
       await hash(p, '#discussions');
@@ -244,6 +246,23 @@ srv.listen(PORT, async () => {
       await p.fill('#di-motif', 'Hors sujet'); await bouton(p, 'Supprimer');
       absent(await zone(p), ['Rendez-vous ce soir ?']);
       const j = await p.evaluate(() => window.FAUSSE_BASE.journal.filter(x => x.type === 'Discussions').map(x => x.motif)); egal(j, ['Hors sujet'], 'journal');
+    });
+    await etape('Message supprimé ailleurs : retiré de la discussion ouverte sans perdre le message en cours d’écriture', async () => {
+      const id = await p.evaluate(() => window.FAUX_RPC.discussions_ecrire({ p_cle: 'general', p_texte: 'À supprimer ailleurs' }));
+      const relire = async () => { await p.evaluate(() => window.dispatchEvent(new Event('dfmmMessage'))); await p.waitForTimeout(500); };
+      await relire(); contient(await zone(p), ['À supprimer ailleurs']);
+      const avant = await p.locator('.di-msg').count();
+      await p.fill('#di-texte', 'Brouillon gardé');
+      await p.evaluate(i => window.FAUX_RPC.discussions_supprimer({ p_id: i }), id);
+      await relire(); absent(await zone(p), ['À supprimer ailleurs']);
+      egal(await p.locator('.di-msg').count(), avant - 1, 'autres messages gardés');
+      egal(await p.inputValue('#di-texte'), 'Brouillon gardé', 'brouillon');
+      await p.fill('#di-texte', '');
+      // Supprimé ailleurs juste avant que l'on touche « Supprimer » : retiré aussi, sans erreur.
+      const id2 = await p.evaluate(() => window.FAUX_RPC.discussions_ecrire({ p_cle: 'general', p_texte: 'Course de suppression' }));
+      await relire(); await clic(p, '.di-msg:has-text("Course de suppression") [data-act="di-supprimer"]');
+      await p.evaluate(i => window.FAUX_RPC.discussions_supprimer({ p_id: i }), id2);
+      await bouton(p, 'Supprimer'); await p.waitForTimeout(300); absent(await zone(p), ['Course de suppression']);
     });
     await etape('Katana : groupe Commandants (étiquette L’administration sur ses messages) et lien « Groupe du match »', async () => {
       await hash(p, '#discussions-commandants'); await p.waitForTimeout(500);

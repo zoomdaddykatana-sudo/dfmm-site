@@ -248,7 +248,7 @@ Aucun point hors du fond. `--verifier` : 0 écart sur les 15 cartes. Les 23 phas
 | Crédit et lien | présents dans le site publié et sur l'image enregistrée |
 | Image enregistrée | fichier ouvert et regardé pour Ascension, Cyclone et Zenith Port, PC et téléphone : 4096 × 4096, zones et crédit corrects |
 | Fichiers d'icônes | 30 sur 30 (`mobile-aurora`, `pc-aurora`), tous vides ; **aucune icône placée** |
-| Essais | @@ESSAIS@@ |
+| Essais | en cours, résultat à écrire avant la fusion |
 
 - Comparaison avec la base : empreinte MD5 par phase, points arrondis à 5 décimales, calculée des deux côtés. Rien de personnel n'est lu.
 - Les 13 phases reprises en premier (Cyclone, Cracked, Trench Lines) gardent dans la base 358 anciens repères automatiques du 16/12/2026. `brcRetirerImport` les cache : rien ne s'affiche. Aucun objet posé avec l'outil « Objets » dans la base.
@@ -279,7 +279,7 @@ Le choix 2 garde la décision de Katana : l'icône appartient à la carte. Le ch
 | Après « Enregistrer » | Visible tout de suite | Visible après publication par Claude Code |
 | Depuis le téléphone | Oui | Fichier à envoyer à chaque correction |
 | Sauvegarde | Avec la sauvegarde hebdomadaire | Dans l'historique GitHub |
-| À prévoir | Une migration (0089 si toujours libre) | Aucune |
+| À prévoir | Une migration (0101 si toujours libre) | Aucune |
 
 - Une table `briefing_icones` : une ligne par carte, plateforme et version, liste contrôlée par la base (types connus, positions de 0 à 1, 300 icônes au plus). Écriture par Katana seul ; lecture comme les phases d'une séance, visiteurs invités compris.
 - Une icône : `{ "id", "type", "x", "y", "r", "libelle", "phases" }`. `r` (angle) manque au format de la section 5 : à ajouter.

@@ -805,7 +805,7 @@ var L = (function () {
         var j = parCle[cle];
         if (!j) {
           var mb = mat && ctx && ctx.membres ? ctx.membres[mat] : null;
-          j = parCle[cle] = { cle: cle, mat: mat, inscrit: !!mat, hc: !!(mb && mb.hc), nom_gamer: (mb && mb.nom_gamer) || '',
+          j = parCle[cle] = { cle: cle, mat: mat, inscrit: !!mat, hc: !!(mb && mb.hc), nom_gamer: (mb && mb.nom_gamer) || '', alias: (mb && mb.alias) || '',
             pseudo: pseudo, pseudos: [], dernier: '', matchs: 0, avant: 0, total: {}, n: {} };
           STATS.forEach(function (s) { j.total[s.k] = 0; j.n[s.k] = 0; });
           liste.push(j);
@@ -821,6 +821,11 @@ var L = (function () {
           j.total[s.k] += Number(v); j.n[s.k]++;
         });
       });
+    });
+    // Inscrit : pseudo actuel de son compte actif, même s'il a changé depuis son dernier match (règle du 22/12/2026).
+    Object.keys((ctx && ctx.comptes) || {}).forEach(function (id) {
+      var c = ctx.comptes[id], j = c && c.matricule ? parCle['M:' + c.matricule] : null;
+      if (j && c.statut === 'actif' && c.pseudo) j.pseudo = c.pseudo;
     });
     return liste;
   }

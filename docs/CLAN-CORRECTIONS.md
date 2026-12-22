@@ -107,7 +107,7 @@ Session 3 — corrections des clans. Lis docs/CLAN-CORRECTIONS.md et fais la ses
 **Fait** (22/12/2026, PR 352, migration 0087, test `0087_clans_corrections2_test.sql`). Points 4, 6 et 14 reproduits sur la base locale, puis corrigés. Point 9 : aucun changement (D3). Point 10 : `chiffresClan`, site seulement.
 - `defi_clan` : actions `annuler` et `appel`. Colonnes `fin` (`annule`, `disparu`, `sans_resultat`), `annule_a`, `litige_le`, `appel_le`, `clos_le` et `par_admin` de `clan_defis`.
 - Discussion du litige : groupe temporaire `d-<défi>` pour les chefs, vice-chefs et l'équipe libre. L'administration ne la lit qu'après un appel. Fermée à la décision, vidée après `discussions_conservation_jours`.
-- Administration : `defis_en_appel()` et `trancher_defi()`, bouton « Défis à trancher » (Mon compte > Clans) et ligne du tableau de bord.
+- Administration : `defis_en_appel()` et `trancher_defi()`, bouton « Défis à trancher » (Administration > Clans) et ligne du tableau de bord.
 - `clan_defis_fermer` (interne) ferme les défis d'un clan archivé ou d'une équipe libre dont le compte est effacé.
 - `clan_bannissements.par_admin` : demande validée par Katana, ou bannissement décidé pendant son intérim.
 

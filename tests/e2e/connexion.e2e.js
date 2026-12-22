@@ -144,6 +144,34 @@ srv.listen(PORT, async () => {
       if (!nav) throw new Error('bouton caché par le menu du bas');
       await cap(p, 'connexion-2-mon-compte-telephone');
     });
+    await etape('Mon compte rangé par activité : une ligne par sujet, chaque ligne ouvre sa page', async () => {
+      const t = await p.locator('.cm-rub>h2').allTextContents();
+      if (t.filter(x => x !== 'Soutenir').join() !== 'Mon profil,Communauté,LEAGUE UV') throw new Error(t.join());
+      const rouvrir = await p.evaluate(() => { const l = document.querySelector('.cm-rub-r a[href="#compte-matchs-libres"]'); return !!l && !document.querySelector('#mes-matchs-libres'); });
+      if (!rouvrir) throw new Error('matchs libres : une ligne attendue');
+      await p.click('.cm-rub a[href="#compte-matchs-libres"]'); await p.waitForSelector('#mes-matchs-libres');
+      await p.goto(URL0 + '#compte-comptes'); await p.waitForSelector('#mon-dossier .cm-carte, #mon-dossier .note');
+      await p.goto(URL0 + '#compte-demandes'); await p.waitForSelector('#mon-dossier .cm-carte, #mon-dossier .note');
+      await p.goto(URL0 + '#compte-infos'); await p.waitForSelector('[data-act="moi-retrait"]');
+      // Alias : proposé par le joueur, jamais changé directement (migration 0099).
+      await p.evaluate(() => { window.FAUX_RPC = Object.assign(window.FAUX_RPC || {}, { demander_alias: () => 'en_attente', utiliser_ticket_alias: x => { if (x.p_alias === 'Pris') throw new Error('Cet alias n\'est pas disponible (déjà pris, ou trop ressemblant à celui d\'un autre membre). Choisissez-en un autre.'); return x.p_alias; } }); });
+      await p.click('[data-act="moi-alias"]'); await p.fill('#d-alias', 'Pris'); await p.click('button:has-text("Utiliser mon ticket")');
+      if (!/Coche la case/.test(await p.textContent('#d-err'))) throw new Error('confirmation non demandée');
+      await p.check('#d-ok'); await p.click('button:has-text("Utiliser mon ticket")');
+      await p.waitForFunction(() => /pas disponible/.test(document.querySelector('#d-err').textContent));
+      await cap(p, 'alias-demande');
+      await p.fill('#d-alias', 'Tilmokar'); await p.click('button:has-text("Utiliser mon ticket")');
+      await p.waitForFunction(() => document.querySelector('#modal').hidden);
+      // Ticket utilisé : seulement une demande à l'administration.
+      await p.evaluate(() => { window.FAUSSE_BASE.membres.find(x => x.user_id === 'admin-faux').alias_ticket_le = '2026-12-13T06:00:00Z'; location.hash = '#compte'; });
+      await p.waitForSelector('.cm-rubs'); await p.goto(URL0 + '#compte-infos');
+      await p.waitForFunction(() => { const b = document.querySelector('[data-act="moi-alias"]'); return b && /Demander un autre alias/.test(b.textContent); });
+      if (!/Ticket utilisé le/.test(await p.textContent('#mon-dossier'))) throw new Error('ticket utilisé non affiché');
+      await p.click('[data-act="moi-alias"]'); await p.fill('#d-alias', 'Bravelune'); if (await p.$('#d-ok')) throw new Error('case du ticket en trop');
+      await p.click('button:has-text("Envoyer la demande")'); await p.waitForFunction(() => document.querySelector('#modal').hidden);
+      await cap(p, 'alias-infos');
+      await p.goto(URL0 + '#compte'); await p.waitForSelector('.cm-rubs');
+    });
     await etape('Toujours connecté après rechargement et dans un nouvel onglet', async () => {
       await p.reload(); await p.waitForSelector('.cm-deco');
       const p2 = await page(c); await p2.goto(URL0 + '#compte'); await p2.waitForSelector('.cm-deco'); await p2.close();
@@ -154,9 +182,10 @@ srv.listen(PORT, async () => {
         const clan = { id: 1, nom: 'Escouade test', chef: 'Chef fictif', etat:'chef', gestion:true, periode:1, depart:true };
         window.FAUX_RPC = { mes_clans: () => [clan], mes_dossiers_clan: () => ({ dossiers:[] }), sortie_clan: () => null };
       });
+      await p.click('#cm-clan [data-act="clans-relire"]');   // la carte a été lue avant l'arrivée du faux clan
       await p.click('a[href="#compte-clans"]');
-      await p.waitForSelector('.clan-rapide [data-act="recrutement-clan"]');
-      await p.waitForSelector('.clan-rapide [data-act="effectif-clan"]');
+      await p.waitForSelector('#mc-gestion [data-act="recrutement-clan"]');
+      await p.waitForSelector('.mc-page [data-act="effectif-clan"]');
       for (const width of [320,380,1280]) {
         await p.setViewportSize({ width, height: 1100 });
         if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('Débordement à ' + width);

@@ -802,3 +802,93 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 ### « Ouvrir en bulle » (21/12/2026)
 
 - Bouton « Bulle » en haut d'une discussion (APK seulement), module natif `DfmmBulle` (`BullePlugin.java`) : bulle ouverte tout de suite si Android le permet, sinon notification avec l'icône de bulle à toucher une fois, ou bouton « Autoriser les bulles ». Sans migration ; `version-minimale.txt` non relevé. Détail : [fiche](appdroid-dfmm.md), section 14.
+
+### Refonte des clans, étape 1 (22/12/2026, PR 367)
+
+- Décision de Katana : la refonte passe avant les audits, qui contrôleront aussi les nouveaux écrans des clans.
+- Migration 0089 : `ordre_clans` (fiches complètes d'abord, rotation chaque jour, même ordre pour tous), `clans_publics` (visiteurs : identifiant, nom, logo, recrutement), `annuaire_clans` dans le même ordre, `affilie` dans `fiche_clan`. Vérifié sur la vraie base : quatre champs publics, annuaire et fiche refusés aux visiteurs.
+- Chapitre 13, texte validé mot pour mot par Katana : « Les visiteurs voient le nombre de clans représentés sur l'accueil, la page « Clans » avec seulement le nom, le logo et l'état du recrutement de chaque clan, et le logo du clan à côté du pseudo dans les classements publics. Ils ne peuvent pas ouvrir la fiche complète d'un clan. »
+- Compte suspendu ou pas encore validé : mêmes cartes qu'un visiteur. « Résultats officiels » absent tant que le clan n'a joué aucun match officiel.
+
+### Refonte des clans, étape 2 (22/12/2026, PR 369)
+
+- Migration 0090 : colonne `couleur` (acier par défaut, huit valeurs contrôlées par `couleur_clan`), modifiable avec la fiche par le chef et les vice-chefs ; `responsables` dans `fiche_clan` (nom de gamer et rôle, comptes actifs seulement) ; `role` et `logo` de son propre clan dans `mes_clans`. Vérifié sur la vraie base : fonctions identiques à la base locale, quatre champs publics, fiche refusée aux visiteurs.
+- Chapitre 13, phrase validée mot pour mot par Katana : « Sur la fiche d'un clan, les inscrits dont le compte est validé voient le nom de gamer du chef et des vice-chefs et le nombre d'affiliés, mais pas la liste des affiliés. »
+- Un chef suspendu reste affiché, pour ne pas révéler sa suspension. Un clan sans logo ni tag doit les ajouter avant de changer de couleur (règle existante de `modifier_clan`).
+
+### Refonte des clans, étape 3 (22/12/2026, PR 371)
+
+- Sans migration ni texte du chapitre 13 : `mes_clans`, `espace_clan`, `fiche_clan` et `mes_dossiers_clan` suffisent.
+- Carte « Mon clan » dans Mon compte ; `#compte-clans` devient « Mon clan » (affilié) ou « Mon espace » (sans clan) ; « Gestion » pour le chef et les vice-chefs, « Publier dans « Général » » compris. L'historique privé des amicaux et ses réglages quittent la fiche.
+- Les données de l'espace restent en mémoire et sont effacées de la page dès qu'on la quitte. Compte suspendu : espace lisible, sans fiche, amicaux ni dossiers.
+- Essais : `tests/e2e/clans.e2e.js` accepte `PARTIE=roles` ou `espace` et `CAS=chef,suspendu…` pour lancer une partie seule.
+
+### Bouton « Vérifier le pseudo » (22/12/2026, migration 0091)
+
+- Demande de Katana : vérifier à la main le pseudo d'un membre actif depuis sa fiche (Administration > Membres > Ouvrir), et ne plus le relire dans la rotation automatique en cours.
+- Fonction `pseudo-volsever`, corps `{ verifier_pseudo_manuel: <compte> }`, puis `noter_pseudo_manuel` : pseudo remplacé si besoin, journal « Vérification à la main par l'administration », notification au joueur seulement en cas de changement. Un appel volsever par appui, dans la limite des 45 par 24 h.
+- Rotation : `prive.pseudos_auto.tour` numérote les rotations, `prive.pseudos_manuels` garde celle où le compte est sauté, `pseudos_auto_ordre()` donne l'ordre des prochaines relectures. Le joueur suivant prend la place : toujours 10 comptes par jour.
+- Compte déjà passé dans la rotation en cours : prochain passage sauté seulement s'il est prévu d'ici demain, sinon relu normalement. volsever muet : rien ne change. La vérification avant la publication d'un classement ne compte pas dans la rotation.
+- Tests : SQL 0091 18/18, 0063 19/19, 0034 53/53, node 165/165, écran `lot3a`.
+
+<a id="deux-dons-20261222"></a>
+## 22/12/2026 — Mon compte par activité et deux dons séparés (PR 374 et 376)
+
+Demande de Katana : Mon compte prenait trop de place et tournait autour de la LEAGUE UV ; séparer l'argent des lots et l'argent pour la communauté, dont Katana décide seul de l'utilisation. Choix de Katana parmi les options proposées :
+- **Mon compte** : rubriques par activité (Mon profil, Communauté, LEAGUE UV, Soutenir), matchs libres gardés sur une ligne qui ouvre leur page. « CAPTURE À ENVOYER » s'affiche sur la ligne quand une capture est attendue. Décisions et convocations restent en tête quand il y en a.
+- **Don à la communauté** : texte général (« l'administration décide librement de son utilisation »), noms publics sans montants, total visible dans Administration > Cagnotte seulement.
+- **Reste de la cagnotte LEAGUE UV** : promesse gardée pour Aurora (activités ou compétitions) ; à partir de la saison suivante, ajouté à la cagnotte de la saison d'après (report à coder, voir `A-FAIRE.md`).
+- Textes des chapitres 13 et 14 validés mot pour mot par Katana.
+
+Migration 0092 : colonne `contributions.pour` (`ligue` par défaut, `communaute`), contrainte « communauté = toujours hors lots », fonctions `declarer_don`, `confirmer_don`, `ajouter_don` et `cagnotte_publique`. Les dons déjà reçus restent à la LEAGUE UV. Le don à la communauté reste possible après la clôture et entre deux saisons.
+
+## 22/12/2026 — Administration > Clans
+
+Katana s'est étonné de voir encore le bloc « Administration » dans Mon compte > Mon clan (point 6 du plan de la refonte) et a accepté de le déplacer. Remplace ce point du plan. Nouvel onglet dans la rubrique Joueurs : « Créations de clans », « Défis à trancher » (avec nombres), « Ajouter un clan », puis une ligne par clan à ouvrir (fiche, gestion et effectif, changement de chef), « À décider » quand une demande de direction attend. Mêmes fonctions serveur, aucun droit changé.
+
+Le même jour, Katana demande une rubrique « Clans » à part, à côté des cinq autres, avec tous les onglets, réglages et suivis des clans. L'onglet devient quatre onglets : Liste des clans, Créations de clans, Défis à trancher (pages, plus de fenêtres) et Réglages des clans (section « Clans » retirée de Paramètres, avec son propre historique). Mêmes réglages en base.
+
+<a id="pseudos-partout-20261222"></a>
+## 22/12/2026 — Un pseudo mis à jour l'est partout (migration 0097)
+
+Constat de Katana : l'effectif de l'équipe nationale montrait l'ancien pseudo d'un joueur, alors que son compte était déjà à jour. La fiche de l'équipe avait sa propre copie, relue seulement par « Mettre à jour les pseudos » ou avant un match. Règle de Katana : chaque pseudo mis à jour (rotation de 10 comptes par jour ou autre) est actualisé partout où le site affiche des pseudos Delta Force.
+
+- **Équipe nationale** : la fiche suit le compte du même UID (déclencheurs `equipe_suivre_compte`, `equipe_suivre_fiche`, `equipe_suivre_membre`) ; un pseudo lu pour l'équipe met aussi le compte à jour (`pseudo_lu_volsever`). Une inscription pas encore approuvée ne change jamais une fiche. Un joueur non inscrit reste relu par l'équipe seulement.
+- **Rencontres jouées** : pseudo actuel de la fiche ; la ligne en base garde celui de la capture.
+- **Classements publiés** : contenu toujours figé ; seuls les pseudos affichés sont actuels (`pseudos_publies`, `pseudosActuels`), aussi dans les données embarquées de l'APK. Le nom de gamer reste celui de la publication.
+- **Statistiques** : pseudo du compte actif, anciens pseudos sous « aussi ».
+- **Volontairement inchangés** : pseudos des feuilles de match (preuve de la capture), journal et notifications déjà envoyées.
+
+<a id="alias-ticket-20261222"></a>
+## 22/12/2026 — Un ticket pour changer son alias (migration 0100)
+
+Décision de Katana : après l'inscription, chaque inscrit a 1 ticket pour changer son alias une fois ; ensuite, il fait une demande à l'administration.
+
+- **Ticket** : utilisable dès que l'inscription est validée, changement immédiat (`utiliser_ticket_alias`), mêmes contrôles de disponibilité ; un essai refusé n'utilise pas le ticket ; il ne revient jamais. Les membres déjà inscrits l'ont aussi. Trace dans le journal et les anciens alias.
+- **Explications** (rédigées à la demande de Katana) : encadré « Choisis bien ton alias » à l'inscription ; règles, conséquences et case à cocher dans la fenêtre « Changer mon alias » ; état du ticket dans Mon compte > Mes informations.
+- **Chapitre 13** : phrase sur les anciens alias ajoutée à « Combien de temps », validée mot pour mot par Katana.
+- La notification du même jour (28 membres) parle maintenant du ticket.
+
+<a id="alias-stable-20261222"></a>
+## 22/12/2026 — Alias stable (migration 0099)
+
+Décision de Katana : l'alias permet à tout le monde de reconnaître quelqu'un, il ne doit donc pas changer librement, et Katana ne corrige pas les alias des autres. Six points acceptés, plus le refus des ressemblances (règles laissées à Claude Code).
+
+- **Demande** : Mon compte > Mes informations > « Proposer un nouvel alias » (`demander_alias`), une seule en cours ; décision dans Administration > Demandes (`decider_demande`, type `alias`), avec avertissement si l'alias demandé est le pseudo actuel ou ressemble au vrai nom complet (sans bloquer).
+- **Trace** : `alias_anciens`, rempli par déclencheur, lu par l'administration seule (fiche du membre et demande) ; effacé avec les données du membre. Le matricule ne change jamais.
+- **Pas disponible** (`alias_ressemble`, `alias_pris`) : même nom sans tenir compte des majuscules, accents, espaces, symboles, polices décorées et lettres jumelles ; chiffres à la place de lettres, lettres doublées, chiffres ajoutés au début ou à la fin ; une lettre de différence à partir de 5 lettres, deux à partir de 9 ; un alias d'au moins 4 lettres qui est un mot entier de l'autre ; pseudo de jeu d'un autre membre. Un alias court (moins de 5 lettres) n'est comparé que sous sa forme simplifiée.
+- **Ne bloquent pas** : inscriptions refusées, données effacées. Les alias déjà en place ne sont pas remis en cause.
+- **Inscription** : explication validée par Katana sous le champ, alias vérifié dès l'étape 1 (`alias_disponible`, répond seulement oui ou non) puis par la fonction `inscription`.
+- **Notification** envoyée aux membres actifs dont l'alias était leur pseudo de jeu, actuel ou ancien.
+
+<a id="alias-20261222"></a>
+## 22/12/2026 — Pseudo affiché partout, « Nom de gamer » devient « Alias » (migration 0098)
+
+Décision de Katana : « On va afficher le pseudo partout alors. Et remplacer Nom de gamer par Alias dans le site. »
+
+- **Base** : colonne `membres.alias` (nom saisi à l'inscription, rien de perdu) ; `membres.nom_gamer` devient le nom affiché, égal au pseudo du compte actif (sinon du premier compte non remplacé), tenu à jour par le déclencheur `nom_suivre_pseudo`. Toutes les fonctions qui affichaient `nom_gamer` (clans, agenda, discussions, matchs libres, briefing, équipe) suivent sans réécriture.
+- **Discussions de clan** : le nom copié à l'envoi (`nom_publie`) suit maintenant le pseudo actuel ; un compte effacé reste sans nom.
+- **Classements déjà publiés** : contenu figé en base ; à l'écran, pseudo actuel en gros et ancien nom comme alias (`pseudosActuels`). Les nouveaux classements enregistrent aussi `alias`.
+- **Recherches** : pseudo, alias ou matricule. Ancien matricule proposé à l'inscription : comparé à l'alias.
+- **Chapitre 13** : « nom de gamer » remplacé par « alias » (ce qui est demandé) ou « pseudo » (ce qui est affiché) ; rien d'autre changé.
+- **Inchangés** : journal, notifications déjà envoyées, nom tapé par un donateur, visiteurs du briefing.

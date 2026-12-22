@@ -328,6 +328,21 @@ srv.listen(8765, async () => {
       await p.click('[data-act="fiche-lien-mdp"]'); await p.waitForSelector('#fi-lien-mdp #l-lien');
       if (!/Appuie sur le lien[\s\S]*Enregistrer/.test(await p.inputValue('#l-lien'))) throw new Error('message Messenger incomplet');
       await p.evaluate(() => { window.FAUX_INVOKE = window.FAUX_INVOKE_AVANT; });
+      // Bouton « Vérifier le pseudo » (migration 0091) : changement affiché dans la fiche, puis volsever muet.
+      await p.evaluate(() => { const c = window.FAUSSE_BASE.comptes_jeu.find(x => x.membre_id === 8 && x.statut === 'actif'); window.PS_AVANT = c.pseudo; window.PS_REP = 'trouve';
+        window.FAUX_INVOKE = (n, o) => { const id = o.body.verifier_pseudo_manuel; if (n !== 'pseudo-volsever' || id !== c.id) return { data: { erreur: 'mauvais appel' }, error: null };
+          if (window.PS_REP !== 'trouve') return { data: { pseudo_manuel: { compte: id, resultat: window.PS_REP, avant: c.pseudo, apres: c.pseudo, change: false, attend_rotation: false } }, error: null };
+          const avant = c.pseudo, ch = avant !== 'Essai¬Manuel'; c.pseudo = 'Essai¬Manuel';
+          return { data: { pseudo_manuel: { compte: id, resultat: 'trouve', avant, apres: c.pseudo, change: ch, attend_rotation: true } }, error: null }; }; });
+      const ps = async () => { await p.click('[data-act="fiche-pseudo"]'); await p.waitForTimeout(700); return p.textContent('[id^="fi-ps-"]'); };
+      { const t = await ps(); if (!/mis à jour : .* → Essai¬Manuel.*rotation suivante/.test(t)) throw new Error('pseudo changé : ' + t); }
+      if (!/Essai¬Manuel/.test(await p.textContent('.fi-compte')) || !/Essai¬Manuel/.test(await p.textContent('#mb2-liste'))) throw new Error('fiche ou liste pas à jour');
+      if (process.env.CAP_PSEUDO) await p.screenshot({ path: process.env.CAP_PSEUDO });
+      { const t = await ps(); if (!/aucun changement/.test(t)) throw new Error('pseudo identique : ' + t); }
+      await p.evaluate(() => { window.PS_REP = 'quota'; });
+      { const t = await ps(); if (!/non vérifié : limite d’appels atteinte/.test(t)) throw new Error('quota : ' + t); }
+      if (await p.isDisabled('[data-act="fiche-pseudo"]')) throw new Error('bouton resté bloqué');
+      await p.evaluate(() => { window.FAUSSE_BASE.comptes_jeu.find(x => x.membre_id === 8 && x.statut === 'actif').pseudo = window.PS_AVANT; window.FAUX_INVOKE = window.FAUX_INVOKE_AVANT; });
       await p.check('#fi-hc'); await p.click('[data-act="fiche-hc"]'); await p.waitForTimeout(300);
       if (!/motif est obligatoire/.test(await p.textContent('#fi-hc-err'))) throw new Error('motif non exigé');
       await p.fill('#fi-hc-motif', 'Administrateur joueur'); await p.click('[data-act="fiche-hc"]'); await p.waitForTimeout(600);
@@ -467,7 +482,7 @@ srv.listen(8765, async () => {
           x.saisons.push({ id: 1, nom: 'Aurora', active: true }); x.creneaux = []; v = x; } });
       });
       const q = await c2.newPage(); q.on('pageerror', e => erreurs.push('page (membre) : ' + e.message));
-      await q.goto('http://localhost:8765/#compte'); await q.waitForTimeout(1200);
+      await q.goto('http://localhost:8765/#compte-matchs-libres'); await q.waitForTimeout(1200);
       if (!(await q.$('#ml-carte'))) throw new Error('formulaire absent : ' + ((await q.textContent('main')) || '').replace(/\s+/g, ' ').slice(0, 400));
       await q.click('#mes-matchs-libres details[data-brouillon="match-libre"] summary');
       await q.fill('#ml-debut', '2027-01-10T18:00'); await q.fill('#ml-g', '3');
@@ -543,7 +558,7 @@ srv.listen(8765, async () => {
       const lus = await q.evaluate(() => window.FAUSSE_BASE.notifications.filter(n => n.id === 961 || n.id === 962).map(n => n.lu));
       if (lus[0] !== true || lus[1] !== false) throw new Error('« Tout marquer comme lu » : ' + JSON.stringify(lus));
       if (await q.$('#nav-compte .cpt')) throw new Error('pastille restée après lecture');
-      await q.goto('http://localhost:8765/#compte'); await q.waitForTimeout(1200);
+      await q.goto('http://localhost:8765/#compte-matchs-libres'); await q.waitForTimeout(1200);
       if (!(await q.$('#ml-carte'))) throw new Error('formulaire de match libre absent');
       await q.click('#mes-matchs-libres details[data-brouillon="match-libre"] summary');
       if ((await q.inputValue('#ml-h')) !== '6') throw new Error('responsable HAAVK proposé : ' + (await q.inputValue('#ml-h')));
@@ -731,7 +746,7 @@ srv.listen(8765, async () => {
       const vide = await p.evaluate(() => !document.getElementById('i-nom_reel').value && !Object.keys(localStorage).some(k => k.indexOf('dfmm-brouillon|') === 0));
       if (!vide) throw new Error('« Effacer mes réponses » n’a pas tout effacé');
       await p.setViewportSize({ width: 390, height: 844 }); await p.fill('#i-nom_reel', 'Faux Nom'); await p.reload(); await p.waitForTimeout(800);
-      await p.screenshot({ path: path.join(ICI, 'inscription-brouillon-telephone.png'), fullPage: false });
+      await p.screenshot({ path: path.join(ICI, 'inscription-brouillon-telephone.png'), fullPage: true });
       if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) throw new Error('la page déborde sur téléphone');
       await p.setViewportSize({ width: 1280, height: 900 });
       // Envoi réussi : brouillon effacé, code Messenger avec le lien vers la page DFMM.
@@ -740,7 +755,13 @@ srv.listen(8765, async () => {
       if (!/À compléter/.test(await p.textContent('#i-err')) || (await p.getAttribute('#f-inscription', 'data-page')) !== '1') throw new Error('étape 1 incomplète acceptée');
       for (const [k, x] of [['nom_gamer', 'Faux'], ['email', 'faux@test.invalid'], ['date_naissance', '2000-01-01'], ['facebook', 'https://facebook.com/faux']]) await p.fill('#i-' + k, x);
       await p.check('input[name="i-genre"][value="Homme"]'); await p.fill('#i-mdp', 'secret123'); await p.fill('#i-mdp2', 'secret123');
-      await p.click('#i-suite'); await p.waitForTimeout(150);
+      // Alias déjà pris ou ressemblant (migration 0099) : refusé dès l'étape 1 ; sans réponse de la base, on continue.
+      if (!/même si tu changes de pseudo dans le jeu/.test(await p.textContent('.fld[data-k="nom_gamer"] .aide'))) throw new Error('explication de l’alias absente');
+      await p.evaluate(() => { window.FAUX_RPC = Object.assign(window.FAUX_RPC || {}, { alias_disponible: x => x.p_alias !== 'Faux' }); });
+      await p.click('#i-suite'); await p.waitForTimeout(250);
+      if (!/n’est pas disponible/.test(await p.textContent('#i-err')) || (await p.getAttribute('#f-inscription', 'data-page')) !== '1') throw new Error('alias pris accepté');
+      await p.evaluate(() => { window.FAUX_RPC.alias_disponible = () => true; });
+      await p.click('#i-suite'); await p.waitForTimeout(250);
       for (const [k, x] of [['pseudo', 'Faux'], ['uid', '99123456']]) await p.fill('#i-' + k, x);
       await p.click('#i-suite'); await p.waitForTimeout(150);
       if (!/capture/.test(await p.textContent('#i-err'))) throw new Error('capture non demandée');
@@ -865,7 +886,7 @@ srv.listen(8765, async () => {
       const ordre = await q.evaluate(() => { const a = document.querySelector('.cg-tab').getBoundingClientRect(), b = document.getElementById('cg-contrib').getBoundingClientRect(); return b.top > a.bottom; });
       if (!ordre) throw new Error('contributeurs pas sous le tableau');
       await q.screenshot({ path: path.join(ICI, 'cagnotte-telephone.png'), fullPage: true });
-      await q.click('#cg-zone [data-act="don-ouvrir"]');   // sur téléphone, le bouton de l'en-tête est caché sur la page Cagnotte (refonte du 06/12/2026)
+      await q.click('#cg-zone [data-act="don-ouvrir"][data-pour="ligue"]');   // sur téléphone, le bouton de l'en-tête est caché sur la page Cagnotte (refonte du 06/12/2026)
       await q.waitForTimeout(300);
       if (!/000000/.test(await q.textContent('#don-num')) || !/DFMM/.test(await q.textContent('#modal-b'))) throw new Error('écran 1');
       if ((await q.textContent('#don-titulaire')) !== 'Titulaire Test' || !/vérifie que MVola affiche bien ce nom/.test(await q.textContent('#modal-b'))) throw new Error('titulaire du compte');
@@ -913,12 +934,35 @@ srv.listen(8765, async () => {
       if (!/DON-14Anonyme35000Ar/.test((await q.textContent('#cg-contrib')).replace(/\s+/g, ''))) throw new Error('liste ' + await q.textContent('#cg-contrib'));
       await c.close();
     });
+    await etape('don à la communauté : choix, déclaration, confirmation, nom public sans montant, lots inchangés', async () => {
+      const { c, q } = await cagnotte({ visiteur: false, ouverte: true, hash: '#cagnotte', fin: '2026-11-18', viewport: { width: 360, height: 780 } });
+      await q.click('[data-act="don-declarer"]'); await q.waitForTimeout(200);
+      await q.click('#modal-b [data-pour="communaute"]'); await q.waitForTimeout(200);
+      if (!/Communauté/.test(await q.textContent('.don-pour')) || await q.$('#don-paiement')) throw new Error('écran 2');
+      await q.fill('#don-montant', '71234'); await q.fill('#don-ref', '9928000777'); await q.fill('#don-nom', 'Soutien Test');
+      await q.click('#modal-f button:has-text("Envoyer")'); await q.waitForTimeout(300);
+      if (/après la clôture/.test(await q.textContent('#modal-b'))) throw new Error('message de clôture affiché');
+      await q.click('#modal-f button:has-text("Retour à la cagnotte")');
+      await q.goto('http://localhost:8765/#admin-cagnotte'); await q.waitForTimeout(700);
+      await q.click('tr:has-text("DON-14") [data-act="cg-confirmer"]'); await q.waitForTimeout(200);
+      if (!/Communauté/.test(await q.textContent('#modal-t'))) throw new Error('destination non rappelée');
+      await q.fill('#cg-h', '2026-11-21T11:55'); await q.click('#modal-f button:has-text("Confirmer le don")'); await q.waitForTimeout(500);
+      if (!/71234ArCommunauté/.test((await q.textContent('#cg-adm')).replace(/\s+/g, ''))) throw new Error('total privé');
+      await q.goto('http://localhost:8765/#cagnotte'); await q.waitForTimeout(600);
+      const t = (await q.textContent('#cg-zone')).replace(/\s+/g, '');
+      if (!/DON-14SoutienTest/.test(t) || /71234/.test(t) || t.indexOf('Totalréuni45500Ar') < 0) throw new Error(t.slice(0, 600));
+      if (await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('défilement horizontal');
+      await q.screenshot({ path: path.join(ICI, 'deux-dons-telephone.png'), fullPage: true });
+      await q.click('#cg-zone [data-act="don-declarer"]'); await q.waitForTimeout(300);
+      await q.screenshot({ path: path.join(ICI, 'deux-dons-choix.png') });
+      await c.close();
+    });
     await etape('cagnotte : après la clôture et le délai de grâce, « Cagnotte fermée », « Rendu à la communauté »', async () => {
       const { c, q } = await cagnotte({ visiteur: true, ouverte: true, hash: '#cagnotte', fin: '2026-11-18' });
-      if ((await q.textContent('#btn-don')) !== 'Cagnotte fermée') throw new Error('bouton ' + await q.textContent('#btn-don'));
+      if ((await q.textContent('#btn-don')) !== 'Faire un don') throw new Error('bouton ' + await q.textContent('#btn-don'));
       const t = (await q.textContent('#cg-zone')).replace(/\s+/g, '');
       if (t.indexOf('Renduàlacommunauté10500Ar') < 0 || /Reste10500/.test(t)) throw new Error(t.slice(0, 300));
-      await q.click('#btn-don'); await q.waitForTimeout(200);
+      await q.click('#btn-don'); await q.click('#modal-b [data-pour="ligue"]'); await q.waitForTimeout(200);
       if (!/rendu à la communauté/.test(await q.textContent('#modal-b'))) throw new Error('fenêtre');
       await c.close();
     });

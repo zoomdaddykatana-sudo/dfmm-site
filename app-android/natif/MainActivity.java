@@ -16,4 +16,10 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         Secours.installer(getBridge());
     }
+
+    @Override
+    public void onResume() { super.onResume(); Ecran.visible(this); }
+
+    @Override
+    public void onPause() { Ecran.cachee(this); super.onPause(); }
 }

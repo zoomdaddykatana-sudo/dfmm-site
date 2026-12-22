@@ -9,6 +9,102 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 **À faire** — Session « Icônes 1 » (éditeur), lancée par Katana après ses réponses.
 **Questions pour Katana** — Cinq, section 6 du suivi.
 
+**Fait** — 22/12/2026, Claude Code, un ticket pour changer son alias, explications à l'inscription et au moment de changer (migration 0100).
+**À savoir pour Codex** — `membres.alias_ticket_le` vide = ticket disponible (`utiliser_ticket_alias`), sinon `demander_alias`. Textes : `POURQUOI_ALIAS`, `AIDE_ALIAS`, `moiAlias` (`js/app.js`). Prochaine migration libre 0101.
+**À faire** — Rien.
+**Questions pour Katana** — Aucune.
+
+**Fait** — 22/12/2026, Claude Code, alias stable : changement sur demande acceptée par Katana, ressemblances refusées (migration 0099).
+**À savoir pour Codex** — Ne jamais proposer de champ qui modifie `membres.alias` directement : passer par `demander_alias` et `decider_demande`. Les messages d'erreur SQL ne doivent pas contenir « : » (`erreurRpc` coupe ce qui précède). Prochaine migration libre 0100.
+**À faire** — Rien.
+**Questions pour Katana** — Phrase du chapitre 13 sur les anciens alias.
+
+**Fait** — 22/12/2026, Claude Code, pseudo affiché partout et « Nom de gamer » remplacé par « Alias » (décision de Katana, migration 0098).
+**À savoir pour Codex** — `membres.nom_gamer` = nom affiché (pseudo du compte actif, recopié par la base, ne jamais l'écrire) ; `membres.alias` = nom choisi par le joueur, montré en petit avec `aliasDiff` / `sousNoms` (`js/app.js`). Prochaine migration libre 0099.
+**À faire** — Rien.
+**Questions pour Katana** — Qui peut modifier l'alias et les informations d'un joueur.
+
+**Fait** — 22/12/2026, Claude Code, un pseudo Delta Force mis à jour l'est partout (règle de Katana, migration 0097).
+**À savoir pour Codex** — Tout écran qui affiche un pseudo lit le pseudo actuel du compte. Les classements publiés restent figés en base : `pseudosActuels` (`js/app.js`) y place les pseudos rendus par `pseudos_publies`. Prochaine migration libre 0098.
+**À faire** — Rien.
+**Questions pour Katana** — Nom de gamer ou pseudo selon l'endroit ; qui peut modifier les informations d'un joueur.
+
+**Fait** — 22/12/2026, Claude Code, pastille de la bulle effacée après lecture et messages supprimés retirés des écrans ouverts (migration 0096).
+**À savoir pour Codex** — Android fige l'image d'une bulle à sa création : `DfmmMessagingService.notifier` la retire puis la remet. `discussions_lire` renvoie `retraits`. Prochaine migration libre 0097.
+**À faire** — Nouvel APK signé, puis essai de Katana ([plan](BULLE-ANDROID-PLAN.md)).
+**Questions pour Katana** — Aucune.
+
+**Fait** — 22/12/2026, Claude Code, notification des discussions dès l'envoi (migration 0095) et vibreur dans l'application Android.
+**À savoir pour Codex** — Événement `dfmmMessage` (`js/app.js`) : la discussion affichée est relue tout de suite. Son et vibreur d'Android sont figés à la création du canal : tout changement demande un nouveau nom (`DfmmMessagingService.canal`). Prochaine migration libre 0096.
+**À faire** — Essai de Katana avec le nouvel APK signé ([plan](BULLE-ANDROID-PLAN.md)).
+**Questions pour Katana** — Aucune.
+
+**Fait** — 22/12/2026, Claude Code, pastille rouge avec le nombre de messages non lus sur la bulle Android (migration 0094) ; petit rond d'Android laissé (décision de Katana).
+**À savoir pour Codex** — `bulleLue` et `bulleListe` (`js/app.js`) baissent le nombre : toute nouvelle lecture d'une discussion affichée doit appeler `bulleLue`. Prochaine migration libre 0095.
+**À faire** — Essai de Katana ([plan](BULLE-ANDROID-PLAN.md)), sonnerie comprise (`app-android/son-message.ogg`, validée le 22/12/2026).
+**Questions pour Katana** — Aucune.
+
+**Fait** — 22/12/2026, Claude Code, bulles Android : bulle carrée et logo gardés (décision de Katana), code de la sonnerie des messages prêt (sans migration).
+**À savoir pour Codex** — Sonnerie = `app-android/son-message.ogg` (ou `.mp3`, `.wav`) ; canal Android nommé d'après l'empreinte du fichier (`DfmmMessagingService.canal`). Sans fichier, rien ne change.
+**À faire** — Déposer le fichier son, puis construire l'APK signé.
+**Questions pour Katana** — Aucune.
+
+**Fait** — 22/12/2026, Claude Code, hors connexion : affichage immédiat (sans migration), fiche `docs/appdroid-dfmm.md`, section 10 bis.
+**À savoir pour Codex** — `RESEAU`, `reponseOuRien`, `avecDelai` (`js/app.js`) : une lecture directe `SB.from` ou `SB.rpc` attendue avant d'afficher une page doit passer par `avecDelai`, sinon la bibliothèque la fait patienter 7 à 30 secondes sans Internet.
+**À faire** — Essai de Katana en mode avion.
+**Questions pour Katana** — Aucune.
+
+**Fait** — 22/12/2026, Claude Code, tout lisible hors connexion (migration 0093), fiche `docs/appdroid-dfmm.md`, section 10 bis.
+**À savoir pour Codex** — Une nouvelle lecture `SB.rpc` d'une page doit être ajoutée à `LECTURES` (`js/app.js`), et à `lirePourPlusTard` pour être préparée sans ouvrir la page. Prochaine migration libre 0094.
+**À faire** — Rien (voir l'entrée ci-dessus).
+**Questions pour Katana** — Aucune.
+
+**Fait** — 22/12/2026, Claude Code, rubrique Administration > Clans (`#admin-r-clans`, quatre onglets `#admin-clans`, `-creations`, `-defis`, `-reglages`, sans migration), remplace le bloc « Administration » de Mon compte > Mon clan et la section « Clans » de Paramètres.
+**À savoir pour Codex** — `ongletClans`, `chargerClansAdmin`, `examinerClans`, `trancherDefis`, `sectionParams` (`js/app.js`), styles `.adm-clan` (`index.html`). Aucun outil d'administration dans « Mon compte ». Le texte des notifications reste « Mon compte → Clans » en base, corrigé à l'affichage du site (`ALERTE_CLAN_ADMIN`), pas dans l'alerte du téléphone.
+**À faire** — Rien.
+**Questions pour Katana** — Aucune.
+
+**Fait** — 22/12/2026, Claude Code, bouton « Vérifier le pseudo » dans la fiche d'un membre (migration 0091), compté dans la rotation quotidienne.
+**À savoir pour Codex** — Action `fiche-pseudo` (`js/app.js`), résultat dans `#fi-ps-<compte>`. Prochaine migration libre 0093.
+**À faire** — Premier usage par Katana.
+**Questions pour Katana** — Aucune.
+
+**Fait** — 22/12/2026, Claude Code, Mon compte rangé par activité (PR 374, sans migration).
+**À savoir pour Codex** — `rubriqueCm` et `ligneRub` (`js/app.js`), styles `.cm-rub` (`index.html`). La carte « Mon clan » de Mon compte est devenue une ligne. Nouveau sujet = une ligne dans la rubrique de son activité, jamais un formulaire sur la page principale.
+Deux dons séparés (PR 376, migration 0092) : `DONS_POUR` et `donChoix` (`js/app.js`). Le montant d'un don à la communauté n'est jamais envoyé au public par la base : ne pas l'ajouter à un écran public.
+**À faire** — Audit du site, puis audit de l'application. Prochaine migration libre 0093.
+**Questions pour Katana** — Aucune.
+
+**Fait** — 22/12/2026, Claude Code, refonte des clans, étape 4 en ligne (PR 372, sans migration) : contrôles généraux et corrections. Refonte terminée.
+**À savoir pour Codex** — `majSession` ferme et vide `#modal` quand la personne change (sauf la saisie d'un match). `.modal` réserve la zone du menu Android. Essais : `clans-page.e2e.js` avec `PARTIE=pages`, `extremes` ou `lent`. Les écrans des clans sont de nouveau libres après les audits.
+**À faire** — Audit du site, puis audit de l'application ([plan](AUDIT-PLAN.md)). Prochaine migration libre 0091.
+**Questions pour Katana** — Aucune.
+
+**Fait** — 22/12/2026, Claude Code, refonte des clans, étape 3 en ligne (PR 371, sans migration) : carte « Mon clan » dans Mon compte, espace « Mon clan » ou « Mon espace », panneau « Gestion ».
+**À savoir pour Codex** — Styles `.mc-` (`index.html`), écrans `htmlMonClan` et `afficherClans` (`js/app.js`). La fiche ne montre que l'historique public des amicaux : l'historique privé et les réglages restent dans l'espace. Ne pas retoucher ces écrans avant la fin de l'étape 4.
+**À faire** — Étape 4 (contrôles généraux), avant les audits. Prochaine migration libre 0091.
+**Questions pour Katana** — Aucune.
+
+**Fait** — 22/12/2026, Claude Code, refonte des clans, étape 2 en ligne (PR 369, migration 0090) : « Encadrement » sur la fiche, couleur du clan, candidature.
+**À savoir pour Codex** — Couleurs dans `COULEURS_CLAN` (`js/app.js`), `.clc-` (`index.html`) et `couleur_clan` (base) : garder les trois identiques. Jamais sur un bouton, un texte ou une carte de l'annuaire. Ne pas retoucher ces écrans avant la fin de l'étape 4.
+**À faire** — Étape 3 (carte et espace « Mon clan »), avant les audits. Prochaine migration libre 0091.
+**Questions pour Katana** — Aucune.
+
+**Fait** — 22/12/2026, Claude Code, refonte des clans, étape 1 en ligne (PR 367, migration 0089) : page `#clans`, fiche `#clans-<id>`, lien sur l'accueil, recherche rapide, retour du téléphone, essai `tests/e2e/clans-page.e2e.js`.
+**À savoir pour Codex** — L'ordre des cartes vient de la base (`ordre_clans`) : ne jamais trier dans le site. Un visiteur appelle seulement `clans_publics`. Styles `.cla-`, `.cf-` et `.clan-logo` ; ne pas retoucher ces écrans avant la fin de l'étape 4.
+**À faire** — Étape 2 (chef et vice-chefs sur la fiche, couleur du clan), avant les audits.
+**Questions pour Katana** — Texte du chapitre 13 sur les responsables visibles par les inscrits, à l'étape 2.
+
+**Fait** — 22/12/2026, Claude Code, plan de la refonte des clans écrit par ChatGPT, relu et corrigé, [le plan](REFONTE-CLAN.md) (PR 366), aucun code.
+**À savoir pour Codex** — Décision de Katana : le chef et les vice-chefs changent le logo et la couleur du clan. Ne pas retoucher les écrans des clans en attendant.
+**À faire** — Codage en 4 étapes par Claude Code, après les audits des 23 et 24/12.
+**Questions pour Katana** — Textes du chapitre 13 à valider pendant le codage.
+
+**Fait** — 22/12/2026, Claude Code, refonte de l'espace Clans : diagnostic, sept décisions de Katana et texte pour ChatGPT, [la fiche](prompts/refonte-clan.md), aucun code.
+**À savoir pour Codex** — Plan et design par ChatGPT, codage par Claude Code : ne pas retoucher les écrans des clans en attendant.
+**À faire** — ChatGPT écrit son plan dans `docs/REFONTE-CLAN.md` par une PR, codage après les audits des 23 et 24/12.
+**Questions pour Katana** — Textes du chapitre 13 à valider pendant le codage.
+
 **Fait** — 22/12/2026, Claude Code, zones et phases TacForce Hub, session 4 : Monument, Aftershock, Akh Canal, Coliseum, The Mog et Zenith Port (fond et vignette ajoutés), 15 cartes et 56 phases au total, [mesures](tagforce/NOTES.md).
 **À savoir pour Codex** — Aucune icône placée : les fichiers `cartes/icones/` restent vides jusqu'à l'éditeur de Katana.
 **À faire** — Session 5 (contrôle général, « Zones terminées », plan des icônes), lancée par Katana.

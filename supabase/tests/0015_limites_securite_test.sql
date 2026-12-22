@@ -179,9 +179,9 @@ begin
   begin perform public.creer_inscription(jsonb_build_object('user_id','00000000-0000-4000-8000-0000000015c1','nom_gamer',repeat('n', 101),
     'email','15c@test.invalid','facebook','facebook.com/faux15c','pseudo','Faux15C','uid','9915003','empreinte_email','e15c','empreinte_facebook','f15c',
     'residence','Madagascar','comprend_mg',true,'parle_mg',true,'origine_mg',true));
-    insert into resultats (test, ok, detail) values ('Inscription : nom de gamer de 101 caractères refusé', false, 'permis');
+    insert into resultats (test, ok, detail) values ('Inscription : alias de 101 caractères refusé', false, 'permis');
   exception when others then m := sqlerrm;
-    insert into resultats (test, ok, detail) values ('Inscription : nom de gamer de 101 caractères refusé', m like 'Texte trop long (nom de gamer)%', m); end;
+    insert into resultats (test, ok, detail) values ('Inscription : alias de 101 caractères refusé', m like 'Texte trop long (alias)%', m); end;
   begin perform public.creer_inscription(jsonb_build_object('user_id','00000000-0000-4000-8000-0000000015c1','nom_gamer','Faux 15C','nom_reel',repeat('r', 101),
     'email','15c@test.invalid','facebook','facebook.com/faux15c','pseudo','Faux15C','uid','9915003','empreinte_email','e15c','empreinte_facebook','f15c',
     'residence','Madagascar','comprend_mg',true,'parle_mg',true,'origine_mg',true));

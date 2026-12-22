@@ -147,7 +147,7 @@ srv.listen(PORT, async () => {
     await p.goto(URL0 + '#accueil');
     await p.waitForTimeout(1200);
     await etape('Chef de clan par lettre, pseudo, nom et matricule sur trois largeurs', async () => {
-      await p.evaluate(() => { window.FAUX_RPC = { mes_clans: () => [] }; location.hash = '#compte-clans'; });
+      await p.evaluate(() => { window.FAUX_RPC = { mes_clans: () => [] }; location.hash = '#admin-clans'; });
       await p.click('[data-act="clan"][data-action="creer"]', { timeout: 6000 });
       for (const width of [320, 380, 1280]) {
         await p.setViewportSize({ width, height: 800 });
@@ -167,7 +167,7 @@ srv.listen(PORT, async () => {
 
     ({ c, p } = await fenetre(TELEPHONE, 'membre'));
     await p.addInitScript(() => localStorage.setItem('faux-membre', '1'));
-    await p.goto(URL0 + '#compte');
+    await p.goto(URL0 + '#compte-matchs-libres');
     await etape('Match libre côté membre : pseudo publié, nom visible et choix explicite', async () => {
       await p.click('#mes-matchs-libres details[data-brouillon="match-libre"] summary', { timeout: 6000 });
       for (const [texte, mat] of [['etoile', '123'], ['faux 4', '4']]) {
@@ -197,9 +197,16 @@ srv.listen(PORT, async () => {
       await p.keyboard.press('Escape');
       await p.click('#top-cherche');
       const r = await ecrire(p, 'essai etoile');
-      if (!r.includes('Faux test · DFMM-123')) throw new Error(r.join());
+      if (!r.includes('Essai_étoile · DFMM-123')) throw new Error(r.join());
       await p.click('#cherche-res button:has-text("DFMM-123")');
       if (await p.inputValue('#mat-copie') !== 'DFMM-123') throw new Error('Mauvais matricule');
+    });
+    await etape('Pseudo changé depuis la publication : le classement publié montre le nouveau (migration 0097)', async () => {
+      await p.addInitScript(() => { window.FAUX_RPC = { pseudos_publies: () => ({ 'DFMM-123': ['Nouveau_pseudo'] }) }; });
+      await p.reload(); await p.waitForTimeout(1200);
+      await p.click('#top-cherche');
+      const r = await ecrire(p, 'nouveau pseudo'), z = await p.innerText('#cherche-res');
+      if (!r.includes('Nouveau_pseudo · DFMM-123') || !/alias Faux test/.test(z) || /Essai_étoile/.test(z)) throw new Error(r.join() + ' / ' + z);
     });
     await c.close();
     await etape('Aucune erreur JavaScript', async () => { if (erreurs.length) throw new Error(erreurs.join(' | ')); });

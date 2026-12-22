@@ -26,7 +26,7 @@ const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], com
     { id: 2, version_jeu: 'Lancement mondial mobile (avril 2025)', type: 'soc_reference', niveau: 'minimum', valeur: 'QC-SD450', unite: 'puce', classe: 'A', source: 'DF-FB-2025', statut: 'retenu', bloquant: false }],
   tel_reglages: [{ id: 'P03', categorie: 'Jouable', profil: 'fluidite', qualite: 'Bas', frequence: 'Niveau moyen', autres: 'Ombres désactivées', justification: 'Au-dessus du minimum', confiance: 'C', verifie: false }] };
 for (let i = 1; i <= 8; i++) {
-  base.membres.push({ id: i, matricule: i, nom_gamer: 'Faux ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' });
+  base.membres.push({ id: i, matricule: i, nom_gamer: 'Faux ' + i, alias: 'Surnom ' + i, statut: 'actif', hors_concours: false, date_approbation: '2026-11-18T00:00:00+03:00' });
   base.comptes_jeu.push({ id: 10 + i, membre_id: i, uid: '99' + i, pseudo: (i === 1 ? 'PKL¬Un' : 'Joueur' + i), statut: 'actif' });
 }
 base.membres.push({ id: 9, matricule: null, nom_gamer: 'Faux 9', statut: 'en_attente' }, { id: 10, matricule: null, nom_gamer: 'Faux 10', statut: 'precisions' });   // 2 inscriptions à vérifier
@@ -235,7 +235,7 @@ srv.listen(PORT, async () => {
       if (af.indexOf('Inscriptions à vérifier 2') !== 0 || af[af.length - 1].slice(-2) !== ' 0') throw new Error('ordre : ' + af.join(' | '));
       for (const x of ['RUBRIQUES', 'Rappels', 'Sauvegarde de la semaine']) if (t.indexOf(x) < 0) throw new Error(x + ' absent');
       if (await p.isVisible('.adm-cote')) throw new Error('menu de gauche visible sur téléphone');
-      const r = await p.$$eval('.adm-rub b', a => a.map(x => x.textContent)); if (r.join() !== 'Joueurs,Matchs,Résultats,Communication,Système') throw new Error(r.join());
+      const r = await p.$$eval('.adm-rub b', a => a.map(x => x.textContent)); if (r.join() !== 'Joueurs,Clans,Matchs,Résultats,Communication,Système') throw new Error(r.join());
     });
     await cap(p, '01-tableau-de-bord-telephone');
     await p.click('.adm-rub[href="#admin-r-joueurs"]'); await p.waitForTimeout(500);
@@ -255,6 +255,21 @@ srv.listen(PORT, async () => {
     await cap(p, '03-onglet-membres-telephone');
     await p.click('.adm-retour'); await p.waitForTimeout(400); await p.click('.adm-retour'); await p.waitForTimeout(600);
     await etape('Téléphone : deux retours ramènent au tableau de bord', async () => { if (!/Bonjour, l’administration/.test(await p.textContent('#adm-tete'))) throw new Error(await p.textContent('#adm-tete')); });
+    await etape('Téléphone : rubrique Clans (4 onglets), réglages sortis de Paramètres', async () => {
+      await p.click('.adm-rub[href="#admin-r-clans"]'); await p.waitForTimeout(400);
+      const l = await p.$$eval('#adm-page .adm-liste .adm-af b', a => a.map(x => x.textContent));
+      if (l.join() !== 'Liste des clans,Créations de clans,Défis à trancher,Réglages des clans') throw new Error(l.join());
+      await cap(p, '02b-rubrique-clans-telephone');
+      await p.click('#adm-page .adm-af[href="#admin-clans-reglages"]'); await p.waitForTimeout(600);
+      if (!(await p.locator('[data-act="param-enregistrer"][data-k="clan_creation_min"]').count())) throw new Error('réglage absent');
+      if (await p.locator('[data-act="param-enregistrer"][data-k="attente_h"]').count()) throw new Error('réglage étranger aux clans');
+      if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('débordement');
+      await p.fill('#p-clan_creation_min', '9'); await p.click('[data-act="param-enregistrer"][data-k="clan_creation_min"]'); await p.waitForTimeout(400);
+      if (Number(await p.evaluate(() => window.FAUSSE_BASE.parametres.find(x => x.cle === 'clan_creation_min').valeur)) !== 9) throw new Error('non enregistré');
+      await cap(p, '02c-reglages-clans-telephone');
+      await p.goto(URL0 + '#admin-parametres'); await p.waitForTimeout(600);
+      if (await p.locator('[data-act="param-enregistrer"][data-k^="clan"]').count()) throw new Error('réglages des clans encore dans Paramètres');
+    });
     await p.goto(URL0 + '#admin-r-systeme'); await p.waitForTimeout(500);
     await cap(p, '04-rubrique-systeme-telephone');
     await p.goto(URL0 + '#admin-journal'); await p.waitForTimeout(900);
@@ -307,15 +322,19 @@ srv.listen(PORT, async () => {
     const DEM_PREP = "x.demandes = [{ id: 501, membre_id: 2, type: 'pseudo', statut: 'en_attente', details: { compte_id: 12, uid: '992', pseudo_declare: 'Nouveau2', pseudo_volsever: null, raison: 'Changement en jeu' }, cree_le: '2026-12-04T08:00:00Z' },"
       + " { id: 502, membre_id: 3, type: 'compte2', statut: 'precisions', motif_decision: 'Capture floue', details: { pseudo: 'Second3', uid: '99300', activer: false, motif: 'Nouveau téléphone' }, cree_le: '2026-12-03T08:00:00Z' },"
       + " { id: 503, membre_id: 4, type: 'effacement', statut: 'en_attente', details: {}, cree_le: '2026-12-05T08:00:00Z' },"
-      + " { id: 504, membre_id: 5, type: 'retrait', statut: 'refusee', motif_decision: 'Essai', details: {}, cree_le: '2026-12-01T08:00:00Z', decide_le: '2026-12-02T08:00:00Z' }];";
+      + " { id: 504, membre_id: 5, type: 'retrait', statut: 'refusee', motif_decision: 'Essai', details: {}, cree_le: '2026-12-01T08:00:00Z', decide_le: '2026-12-02T08:00:00Z' },"
+      + " { id: 505, membre_id: 6, type: 'alias', statut: 'en_attente', details: { alias: 'Tilmokar', ancien: 'x' }, cree_le: '2026-12-06T08:00:00Z' }];"
+      + " x.alias_anciens = [{ id: 1, membre_id: 6, alias: 'Vieil Alias', fin: '2026-12-01T08:00:00Z' }];";
     for (const [nom, opts] of [['téléphone', TELEPHONE], ['ordinateur', ORDINATEUR]]) {
       ({ c, p } = await fenetre(opts, 0, DEM_PREP, false));
       await p.goto(URL0 + '#admin-demandes'); await p.waitForTimeout(1200);
       await etape('Demandes (' + nom + ') : compteur, cartes en sections, décision séparée', async () => {
-        if (!/3 demandes en cours, dont 1 en attente de précisions/.test(await p.textContent('.dem-compte'))) throw new Error(await p.textContent('.dem-compte'));
+        if (!/4 demandes en cours, dont 1 en attente de précisions/.test(await p.textContent('.dem-compte'))) throw new Error(await p.textContent('.dem-compte'));
         const t = await p.$$eval('.dem-dossier h2', a => a.map(x => x.textContent));
-        if (t.length !== 3 || t.indexOf('Changement de pseudo') < 0 || t.indexOf('Effacement des données') < 0) throw new Error(t.join(' | '));
-        if (await p.$$eval('.dem-dossier .ins-decision [role="radiogroup"]', a => a.length) !== 3) throw new Error('groupes de décision');
+        if (t.length !== 4 || t.indexOf('Changement d’alias') < 0 || t.indexOf('Changement de pseudo') < 0 || t.indexOf('Effacement des données') < 0) throw new Error(t.join(' | '));
+        if (await p.$$eval('.dem-dossier .ins-decision [role="radiogroup"]', a => a.length) !== 4) throw new Error('groupes de décision');
+        const al = await p.$$eval('.dem-dossier', a => a.map(x => x.textContent).find(x => /Changement d’alias/.test(x)));
+        if (!/Nouvel alias demandéTilmokar/.test(al) || !/Vieil Alias \(jusqu’au/.test(al) || /Même nom que son pseudo/.test(al)) throw new Error('alias ' + al);
         if (!(await p.$('#dp-501')) || !(await p.$('#ef-503')) || !(await p.$('[data-act="dem-effacer"][data-id="503"]'))) throw new Error('champs conservés');
         const larg = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (larg > 0) throw new Error('débordement ' + larg + ' px');
         const h = await p.$eval('[data-act="dem-decider"][data-id="501"]', e => e.getBoundingClientRect().height); if (h < 44) throw new Error('bouton ' + h + ' px');
@@ -362,9 +381,9 @@ srv.listen(PORT, async () => {
     // ---------- Ordinateur : menu de gauche, tableau de bord avec « Cette semaine » ----------
     ({ c, p } = await fenetre(ORDINATEUR, 0, '', false));
     await p.goto(URL0 + '#admin'); await p.waitForTimeout(1500);
-    await etape('Ordinateur : menu de gauche (5 rubriques, compteurs), « Cette semaine »', async () => {
+    await etape('Ordinateur : menu de gauche (6 rubriques, compteurs), « Cette semaine »', async () => {
       if (!(await p.isVisible('.adm-cote'))) throw new Error('menu caché');
-      const g = await p.$$eval('.adm-grp-t', a => a.map(x => x.textContent)); if (g.join() !== 'JOUEURS,MATCHS,RÉSULTATS,COMMUNICATION,SYSTÈME') throw new Error(g.join());
+      const g = await p.$$eval('.adm-grp-t', a => a.map(x => x.textContent)); if (g.join() !== 'JOUEURS,CLANS,MATCHS,RÉSULTATS,COMMUNICATION,SYSTÈME') throw new Error(g.join());
       if (!/Inscriptions2/.test((await p.textContent('#adm-tabs')).replace(/\s+/g, ''))) throw new Error('compteur');
       if (await p.isVisible('.adm-rubs')) throw new Error('rubriques en double');
       const s = (await p.textContent('#adm-semaine')).replace(/\s+/g, ' ');
@@ -378,6 +397,7 @@ srv.listen(PORT, async () => {
     });
     await cap(p, '08-onglet-creneaux-ordinateur');
     await p.goto(URL0 + '#admin-membres'); await p.waitForTimeout(900);
+    await etape('Membres : alias en petit sous le pseudo', async () => { if (!/Alias : Surnom 2/.test(await p.innerText('#mb2-liste'))) throw new Error('alias absent'); });
     await cap(p, '09-onglet-membres-ordinateur');
     await c.close();
     await etape('Aucune erreur JavaScript', async () => { if (erreurs.length) throw new Error(erreurs.join(' | ')); });

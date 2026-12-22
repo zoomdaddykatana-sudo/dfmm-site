@@ -43,6 +43,9 @@ async function essai(browser, width, role, actif) {
     const fichier = path.join(SITE, url.pathname);
     return fs.existsSync(fichier) ? r.fulfill({ path: fichier }) : r.abort();
   });
+  // Fenêtre refermée dans l'espace du clan : laisser finir le retour d'historique avant de changer d'adresse.
+  const aller = p.goto.bind(p);
+  p.goto = async (...x) => { await p.waitForFunction(() => !document.querySelector('#modal') || !document.querySelector('#modal').hidden || !history.state?.couche); return aller(...x); };
   const largeur = async () => assert.ok(await p.evaluate(() => [document.documentElement, document.querySelector('#modal-b')]
     .every(z => z.scrollWidth <= z.clientWidth + 1)), 'Débordement ' + width);
   if (role === 'visiteur') {
@@ -71,9 +74,23 @@ async function essai(browser, width, role, actif) {
     await largeur();
     await p.keyboard.press('Control+k');
     await p.fill('#cherche-q','annuaire');
-    assert.doesNotMatch(await p.innerText('#cherche-res'),/Annuaire des clans|Joueurs qui cherchent/);
+    assert.equal(/Annuaire des clans/.test(await p.innerText('#cherche-res')),actif);
+    assert.doesNotMatch(await p.innerText('#cherche-res'),/Joueurs qui cherchent/);
+    // Annuaire du visiteur : identifiant, nom, logo et recrutement, rien d'autre ; clans fermés, aucune carte.
+    await p.goto('https://dfmm.test/#clans');
+    if (actif) {
+      await p.waitForSelector('#cla-cartes .cla-carte');
+      assert.deepEqual(await p.locator('.cla-carte').evaluateAll(l => l.map(x => [x.tagName, x.dataset.carte, x.querySelector('.cla-texte').innerText.replace(/\s+/g,' ').trim(), !!x.querySelector('.clan-logo')])),
+        [['BUTTON','71','Clan test Recrutement ouvert',true],['BUTTON','72','Équipe test Recrutement fermé',true],['BUTTON','73','Autre équipe Recrutement ouvert',true]]);
+      assert.deepEqual(await p.evaluate(() => [...new Set(window.FAUX_RPC.clans_publics().flatMap(c => Object.keys(c)))].sort()),['id','logo','nom','recrutement_ouvert']);
+      assert.doesNotMatch(await p.evaluate(() => document.querySelector('#clans-zone').outerHTML),/Toliara|Mahajanga|A-B|Chef fictif|Vice fictif/);
+    } else {
+      await p.getByText('Les clans sont momentanément indisponibles.').waitFor();
+      assert.equal(await p.locator('.cla-carte').count(),0);
+    }
+    await largeur();
     await p.goto('https://dfmm.test/#compte-clans');
-    assert.equal(await p.locator('[data-act="fiche-clan"],[data-act="annuaire-clans"]').count(),0);
+    assert.equal(await p.locator('a[href^="#clans-"]:visible').count(),0);
     assert.equal(await p.evaluate(() => (window.APPELS || []).some(([n]) => ['performances_clan','fiche_clan','annuaire_clans','annuaire_joueurs_clan'].includes(n))),false);
     assert.deepEqual(erreurs,[]);
     await p.close();
@@ -81,26 +98,26 @@ async function essai(browser, width, role, actif) {
     return;
   }
   await p.goto('https://dfmm.test/#compte-clans');
-  if (actif || role === 'admin') await p.waitForSelector('.clan-fiche');
+  if (actif || role === 'admin') await p.waitForSelector('.clan-aide');
   else await p.getByText('Les clans sont momentanément indisponibles.').waitFor();
   await largeur();
   assert.equal(await p.locator('[data-act="defis-clan"]').count(), actif || role === 'admin' ? 1 : 0);
   if (!actif && role !== 'admin') {
-    assert.equal(await p.locator('[data-act="fiche-clan"]').count(), 0);
+    assert.equal(await p.locator('#compte-zone a[href^="#clans"]').count(), 0);
     assert.equal(await p.locator('[data-act="effectif-clan"]').count(), 0);
     assert.equal(await p.locator('[data-action="demander"]').count(),0);
   } else {
-    assert.equal(await p.locator('.clan-rapide > *').count(),role === 'chef' ? 4 : 0);
+    assert.equal(await p.locator('#mc-gestion .mc-ligne').count(),['chef','vice_chef'].includes(role) ? 5 : 0);
     await p.click('.clan-aide summary');
     await largeur();
     await p.click('.clan-aide summary');
     if (role === 'chef') {
-      await p.click('.clan-rapide a');
+      await p.click('#mc-gestion a');
       await p.waitForURL('**/#discussions-c-71-general');
       await p.waitForSelector('#di-texte');
       await largeur();
       await p.goto('https://dfmm.test/#compte-clans');
-      await p.click('.clan-rapide [data-act="defis-clan"]');
+      await p.click('#mc-gestion [data-act="defis-clan"]');
       await p.getByText('Aucun défi pour le moment.').waitFor();
       assert.equal(await p.locator('#modal-b a[href="#agenda"]').count(),1);
       await p.click('#modal-f .btn');
@@ -108,6 +125,7 @@ async function essai(browser, width, role, actif) {
     const equipe = p.locator('[data-act="effectif-clan"]');
     if (role === 'membre') assert.equal(await equipe.count(), 0);
     else {
+      if (role === 'admin') { await p.goto('https://dfmm.test/#admin-clans'); await p.locator('.adm-clan summary').first().click(); }
       await equipe.click();
       await p.getByText('Essai · Deux semaines').waitFor();
       await largeur();
@@ -165,20 +183,30 @@ async function essai(browser, width, role, actif) {
       await largeur();
       await p.click('#modal-f .ghost');
     }
-    await p.click('[data-act="fiche-clan"]');
-    await p.getByText('Fiche à compléter').waitFor();
-    await p.getByText('Effectif · 5',{ exact:true }).waitFor();
-    assert.doesNotMatch(await p.innerText('#modal-b'),/Matchs officiels|Tournois gagnés|Taux de victoire/);
-    await p.getByText('Effectif · 5').waitFor();
+    await p.goto('https://dfmm.test/#clans-71');
+    await p.waitForSelector('#cf-page');
+    await p.getByText('5 affiliés',{ exact:true }).waitFor();
+    assert.equal(await p.innerText('.cf-encadrement').then(t => t.replace(/\s+/g,' ')),'Encadrement Chef Chef fictif Vice-chef Vice fictif');
+    assert.doesNotMatch(await p.innerText('#cf-page'),/Test [1-5]/);   // jamais la liste des affiliés
+    assert.doesNotMatch(await p.innerText('#cf-page'),/Résultats officiels|Tournois gagnés|Taux de victoire/);
     await largeur();
     if (!['chef','vice_chef'].includes(role)) {
-      assert.equal(await p.getByText('Modifier', { exact: true }).count(), 0);
+      assert.equal(await p.locator('[data-act="clan-modifier"]').count(), 0);
+      assert.equal(await p.getByText('Fiche à compléter').count(), 0);
     } else {
-      await p.click('#modal-f .btn:not(.ghost)');
+      await p.getByText('Fiche à compléter').waitFor();
+      await p.click('[data-act="clan-modifier"]');
       await p.fill('#cf-tag', 'a-b¬C');
       assert.equal(await p.textContent('#cf-aide'), 'Tag déjà pris.');
       await p.fill('#cf-tag', 'ABD');
       assert.match(await p.textContent('#cf-aide'), /proches.*ABC/);
+      // Couleur : huit choix de 48 px, aperçu immédiat, envoyée avec la fiche.
+      assert.equal(await p.locator('.cf-choix label').count(), 8);
+      assert.ok(await p.locator('.cf-choix label').evaluateAll(l => l.every(x => x.getBoundingClientRect().height >= 48)));
+      assert.equal(await p.isChecked('[name="cf-couleur"][value="acier"]'), true);
+      await p.locator('.cf-choix label', { hasText:'Violet' }).click();
+      assert.equal(await p.getAttribute('#cf-apercu', 'class'), 'clc-violet');
+      if (process.argv[2] && role === 'vice_chef') { fs.mkdirSync(process.argv[2], { recursive:true }); await p.locator('.cf-choix').scrollIntoViewIfNeeded(); await p.screenshot({ path:path.join(process.argv[2], 'couleur-' + width + '.png') }); }
       await p.fill('#cf-fondation', 'Mai 2021');
       await p.fill('#cf-devise', 'Ensemble sur le terrain');
       await p.fill("#cf-conditions_recrutement","Disponible le soir");
@@ -189,11 +217,14 @@ async function essai(browser, width, role, actif) {
       await p.click('#modal-f .btn:not(.ghost)');
       await p.waitForSelector('#modal', { state: 'hidden' });
       assert.deepEqual(await p.evaluate(() => window.LOGO_TEST), ['clans', 'image/webp', 256, 256]);
-      await p.click('[data-act="fiche-clan"]');
-      await p.getByText('Fondation · Mai 2021').waitFor();
+      // La fiche se relit seule après l'enregistrement.
+      await p.getByText('Mai 2021',{ exact:true }).waitFor();
+      assert.equal(await p.evaluate(() => window.FICHE_TEST.couleur), 'violet');
+      assert.equal(await p.locator('.cf-identite.clc-violet').count(), 1);
+      assert.equal(await p.locator('.cf-courbes').evaluate(x => getComputedStyle(x).stroke), 'rgb(194, 167, 255)');
       await p.getByText("Disponible le soir").waitFor();
-      await p.getByText("Recrutement fermé").waitFor();
-      await p.getByText('Guerre · Priorité 1').waitFor();
+      await p.locator('#cf-page').getByText("Recrutement fermé").waitFor();
+      assert.match(await p.innerText('.cf-mode'),/1\s*Guerre/);
       assert.equal(await p.getByText('Fiche à compléter').count(), 0);
       await largeur();
       if (process.argv[2] && width !== 320) {
@@ -202,6 +233,8 @@ async function essai(browser, width, role, actif) {
         await p.screenshot({ path: path.join(process.argv[2], 'clan-' + width + '.jpg'), quality: 80 });
       }
     }
+    await p.goto('https://dfmm.test/#compte-clans');
+    await p.waitForSelector('.clan-aide');
   }
   const action = a => p.locator('[data-act="dossier-clan"][data-action="' + a + '"]').first();
   const capture = async nom => {
@@ -213,7 +246,6 @@ async function essai(browser, width, role, actif) {
   if (role==='membre' && !actif) assert.equal(await p.locator('[data-act="nouveau-clan"]').count(),0);
   if (role==='affilie') await p.getByText('Dossier expiré').waitFor();
   if (role==='membre' && actif) {
-    await p.click('#modal-f .btn');
     await action('non').click();
     await p.waitForSelector('[data-id="74"][data-action="non"]', { state:'detached' });
     await action('oui').click();
@@ -229,6 +261,7 @@ async function essai(browser, width, role, actif) {
     await action('retirer').waitFor({ state:'detached' });
     assert.equal(await p.evaluate(() => window.CREATION_TEST.p_action),'retirer');
     await p.click('[data-act="nouveau-clan"]');
+    assert.equal(await p.locator('.cf-choix').count(),0);   // la couleur se choisit une fois le clan reconnu
     await p.fill('#cf-nom','Clan fictif');
     await p.fill('#cf-tag','CF');
     await p.setInputFiles('#cf-logo',path.join(SITE,'icons/icone-512.png'));
@@ -263,14 +296,13 @@ async function essai(browser, width, role, actif) {
     assert.equal(await p.evaluate(() => window.CREATION_TEST.p_action),'annuler');
   }
   if (role==='admin') {
-    await p.click('#modal-f .btn');
     await p.goto('https://dfmm.test/#admin');
     const aFaire = p.locator('.adm-actions');
-    await aFaire.locator('[data-act="examiner-clans"] .adm-n').getByText('4').waitFor();
-    assert.match(await aFaire.locator('a[href="#compte-clans"]').innerText(),/Clan test[\s\S]*1/);
+    await aFaire.locator('a[href="#admin-clans-creations"] .adm-n').getByText('4').waitFor();
+    assert.match(await aFaire.locator('a[href="#admin-clans"]').innerText(),/Clan test[\s\S]*1/);
     await largeur();
     if (process.argv[2] && width !== 320) await capture('a-faire-' + width);
-    await p.click('.adm-bord [data-act="examiner-clans"]');
+    await p.click('.adm-bord a[href="#admin-clans-creations"]');
     await action('exception').waitFor();
     await largeur();
     if (width===1280) await capture('creation-admin');
@@ -289,22 +321,60 @@ async function essai(browser, width, role, actif) {
     await action('valider').click();
     await p.getByText(/Clan non créé/).waitFor();
     await p.getByText('Aucun dossier à examiner.').waitFor();
-    await p.click('#modal-f .btn');
-    await p.locator('.adm-a-jour [data-act="examiner-clans"]').waitFor();
+    await p.goto('https://dfmm.test/#admin');
+    await p.locator('.adm-a-jour a[href="#admin-clans-creations"]').waitFor();
+    // Onglet déjà ouvert : relu à chaque arrivée depuis le tableau de bord.
+    const lectures = () => p.evaluate(() => (window.APPELS || []).filter(([n]) => n === 'mes_dossiers_clan').length);
+    await p.click('.adm-a-jour a[href="#admin-clans-creations"]'); await p.getByText('Aucun dossier à examiner.').waitFor();
+    const avant = await lectures();
+    await p.evaluate(() => { location.hash = '#admin'; }); await p.locator('.adm-bord').waitFor();
+    await p.click('.adm-a-jour a[href="#admin-clans-creations"]'); await p.getByText('Aucun dossier à examiner.').waitFor();
+    assert.equal(await lectures(), avant + 1);
   }
   const perso = p.locator('[data-act="recrutement-clan"]:not([data-clan])');
-  const gestion = p.locator('[data-act="recrutement-clan"][data-clan]');
+  const gestion = p.locator('[data-act="recrutement-clan"][data-clan]:not([data-inviter])');
   const decision = a => p.locator('[data-act="decision-recrutement"][data-action="' + a + '"]').first();
   const ferme = () => p.waitForSelector('#modal',{state:'hidden'});
   if (role === 'membre' && !actif) assert.equal(await perso.count(),0);
   if (actif) assert.equal(await gestion.count(),['chef','vice_chef'].includes(role) ? 1 : 0);
   if (role === 'membre' && actif) {
-    await p.click('[data-act="fiche-clan"]');
+    await p.goto('https://dfmm.test/#clans-71');
+    await p.click('[data-act="clan-postuler"]');
+    assert.equal(await p.textContent('#modal-t'),'Postuler à Clan test');
     assert.equal(await p.isChecked('#cr-accord'),false);
+    const envoi = () => p.getByRole('button',{name:'Envoyer ma candidature',exact:true});
+    // Refus de la base (compte suspendu entre-temps) : la fenêtre et le choix restent, l'erreur s'affiche.
     await p.check('#cr-accord');
-    await p.getByRole('button',{name:'Postuler',exact:true}).click();
-    await ferme();
-    assert.equal(await p.evaluate(() => window.RECRUTEMENT_TEST.p_accord),true);
+    await largeur();
+    await p.evaluate(() => { window.RECRUTEMENT_REFUS = 'Compte indisponible.'; });
+    await envoi().click();
+    await p.locator('#toast.err').getByText('Compte indisponible.').waitFor();
+    assert.equal(await p.isChecked('#cr-accord'),true);
+    // Double touche : un seul envoi. Case cochée, puis décochée après retrait et expiration.
+    for (const accord of [true,false]) {
+      if (!accord) await p.click('[data-act="clan-postuler"]');
+      if (accord !== await p.isChecked('#cr-accord')) await p.click('#cr-accord');
+      await p.evaluate(() => { window.RECRUTEMENT_REFUS = ''; window.RECRUTEMENT_ENVOIS = 0; window.RECRUTEMENT_ATTENTE = new Promise(ok => { window.LIBERER = ok; }); });
+      await envoi().evaluate(b => { b.click(); b.click(); });
+      assert.equal(await envoi().isDisabled(),true);
+      assert.equal(await p.evaluate(() => window.RECRUTEMENT_ENVOIS),1);
+      // Fenêtre fermée pendant l'envoi : la fiche se met quand même à jour.
+      if (!accord) { await p.click('#modal-f .ghost'); await ferme(); }
+      await p.evaluate(() => { window.LIBERER(); window.RECRUTEMENT_ATTENTE = null; });
+      await ferme();
+      await p.getByRole('button',{name:'Suivre ma candidature',exact:true}).waitFor();
+      assert.equal(await p.evaluate(() => window.RECRUTEMENT_TEST.p_accord),accord);
+      if (accord) {   // candidature expirée : « Postuler » revient
+        await p.evaluate(() => { window.FAUX_RPC.recrutement_clan().demandes.shift(); });
+        await p.evaluate(() => { location.hash = '#clans'; });
+        await p.waitForSelector('#cla-cartes');
+        await p.evaluate(() => { location.hash = '#clans-71'; });
+        await p.waitForSelector('[data-act="clan-postuler"]');
+      }
+    }
+    await p.getByRole('button',{name:'Suivre ma candidature',exact:true}).waitFor();
+    assert.equal(await p.locator('[data-act="clan-postuler"]').count(),0);
+    await p.goto('https://dfmm.test/#compte-clans');
     await perso.click();
     await p.getByText('« Bienvenue dans notre équipe ! »').first().waitFor();
     await largeur();
@@ -317,27 +387,6 @@ async function essai(browser, width, role, actif) {
     assert.doesNotMatch(await p.innerText('#modal-b'),/motif|sanction|banni/i);
     await largeur();
     await p.click('#modal-f .btn');
-    await p.keyboard.press('Control+k');
-    await p.fill('#cherche-q','annuaire des clans');
-    await p.locator('#cherche-res').getByText('Annuaire des clans').click();
-    const resultats = p.locator('#an-liste article');
-    await p.fill('#an-q','equipe');
-    assert.equal(await resultats.count(),2);
-    await p.fill('#an-q','ab');
-    assert.equal(await resultats.count(),1);
-    await p.fill('#an-q','');
-    await p.selectOption('#an-province','Toliara');
-    assert.equal(await resultats.count(),2);
-    await p.selectOption('#an-mode','extraction');
-    assert.equal(await resultats.count(),0);
-    await p.selectOption('#an-mode','guerre');
-    await p.check('#an-ouvert');
-    assert.equal(await resultats.count(),1);
-    await largeur();
-    if (width===380) await capture('annuaire-f');
-    await resultats.locator('button').click();
-    await p.waitForSelector('#cr-accord');
-    await p.click('#modal-f .ghost');
     await perso.click();
     assert.ok(await p.isChecked('#cr-cherche'));
     await p.uncheck('#cr-cherche');
@@ -359,7 +408,6 @@ async function essai(browser, width, role, actif) {
     await largeur();
   }
   if (['chef','vice_chef'].includes(role)) {
-    await p.click('#modal-f .ghost');
     await gestion.click();
     assert.equal(await p.getByText('Parcours partagé').count(),1);
     await p.getByText('Parcours partagé').click();
@@ -379,6 +427,7 @@ async function essai(browser, width, role, actif) {
     assert.equal(await decision('annuler').count(),1);
     await largeur();
     if (width===380 && role==='chef') await capture('invitation-annuler');
+    await p.waitForSelector('#toast',{state:'hidden',timeout:8000});   // « Invitation envoyée. » passe devant le bouton
     await decision('annuler').click();
     await ferme();
     assert.deepEqual(await p.evaluate(() => [window.RECRUTEMENT_TEST.p_action,window.RECRUTEMENT_TEST.p_id,window.RECRUTEMENT_TEST.p_clan]),['annuler',17,71]);
@@ -436,6 +485,18 @@ async function essai(browser, width, role, actif) {
       await largeur();
       await p.click('#modal-f .ghost');
     } else if (role==='admin') {
+      // Outils de l'administration sortis de Mon compte (22/12/2026) : une ligne par clan dans Administration > Clans.
+      assert.equal(await p.locator('#compte-zone').locator('a[href^="#admin"],[data-act="clan"]').count(),0);
+      await p.goto('https://dfmm.test/?session=e#admin-clans');
+      const ligne = p.locator('.adm-clan').first();
+      await ligne.waitFor();
+      assert.equal(await p.locator('.adm-clan[open]').count(),0);
+      await largeur();
+      if (process.argv[2]) await capture('admin-clans-ferme-' + width);
+      await ligne.locator('summary').click();
+      for (const x of ['Voir la fiche','Gestion et effectif','Changer de chef']) await ligne.getByText(x,{exact:true}).waitFor();
+      await largeur();
+      if (process.argv[2]) await capture('admin-clans-' + width);
       await p.click('[data-act="effectif-clan"]');
       await p.click('[data-action="valider"]');
       await p.click('#modal-f .btn:not(.ghost)');
@@ -444,9 +505,10 @@ async function essai(browser, width, role, actif) {
       await p.click('#modal-f .btn:not(.ghost)');
       await ferme();
       assert.equal(await p.evaluate(()=>window.DECISION_TEST.p_texte),'0');
-      await p.click('[data-act="trancher-defis"]');
+      assert.equal(await p.locator('.adm-clan[open]').count(),1);   // la liste relue garde le clan ouvert
+      await p.goto('https://dfmm.test/?session=e#admin-clans-defis');
       await p.getByText('Déclaré par Clan test · Victoire de Clan test').waitFor();
-      assert.equal(await p.locator('#modal-b a[href="#discussions-d-5"]').count(),1);
+      assert.equal(await p.locator('#adm-clans a[href="#discussions-d-5"]').count(),1);
       await largeur();
       if (process.argv[2]) await p.screenshot({ path:path.join(process.argv[2],'trancher-' + width + '.jpg'),quality:75 });
       await p.waitForSelector('#toast',{ state:'hidden',timeout:8000 });   // à 320 px, il couvre le bouton quelques secondes
@@ -456,7 +518,6 @@ async function essai(browser, width, role, actif) {
       await p.click('#modal-f .btn:not(.ghost)');
       await p.getByText('Aucun défi à trancher.').waitFor();
       assert.deepEqual(await p.evaluate(()=>window.TRANCHE_TEST),{ p_id:5,p_revision:4,p_resultat:'sans_resultat' });
-      await p.click('#modal-f .btn');
     } else if (role!=='membre') {
       assert.equal(await p.getByText('Pendant ta suspension, tu peux quitter ce clan',{ exact:false }).count(),role==='capitaine' ? 1 : 0);
       await sortie('depart').click();
@@ -480,13 +541,16 @@ async function essai(browser, width, role, actif) {
     }
   }
   if (actif && ['membre','chef'].includes(role)) {
-    await p.goto('https://dfmm.test/?defi=h#compte-clans');
-    await p.click('[data-act="fiche-clan"]');
-    await p.waitForSelector('[data-action="relever"]');
+    await p.goto('https://dfmm.test/?defi=h#clans-71');
+    if (role === 'membre') await p.waitForSelector('[data-action="relever"]');
     if (role === 'chef') {
-      await p.click('[data-action="ouverture"]');
-      await p.getByText('Ouvrir aux défis',{exact:true}).waitFor();
-      assert.equal(await p.locator('[data-action="relever"]').count(),0);
+      await p.waitForSelector('#cf-page');
+      assert.equal(await p.locator('[data-action="relever"],[data-action="ouverture"],[data-action="historique"]').count(),0);   // réglages dans l'espace du clan
+      // Défi depuis la fiche d'un autre clan.
+      await p.goto('https://dfmm.test/#clans-72');
+      await p.click('.cf-action [data-action="defier"]');
+      await p.waitForSelector('#df-form');
+      await largeur();
     } else {
       await p.click('[data-action="relever"]');
       await p.fill('#df-equipe','Équipe fictive');
@@ -499,6 +563,9 @@ async function essai(browser, width, role, actif) {
       await p.getByText(/Détonation · 5v5/).waitFor();
       await largeur();
       if (process.argv[2] && width !== 320) await p.screenshot({ path:path.join(process.argv[2],'defi-' + width + '.jpg'),quality:75 });
+      await p.click('#modal-f .btn');
+      await p.goto('https://dfmm.test/?defi=h#compte-clans');
+      await p.click('[data-act="defis-clan"]');
       const relire = async () => { await p.click('#modal-f .btn'); await p.click('[data-act="defis-clan"]'); };
       await p.evaluate(() => { window.DEFIS[0].date = '2026-11-21T18:30'; });
       await relire();
@@ -548,19 +615,17 @@ async function essai(browser, width, role, actif) {
   }
   if (actif && role !== 'admin') {   // Espace privé du clan (session G)
     await p.goto('https://dfmm.test/#compte-clans');
-    await p.waitForSelector('.clan-fiche');
-    const espace = p.locator('[data-act="espace-clan"]');
-    if (role === 'membre' || await espace.count() === 0) assert.ok(role === 'membre' || !(await p.innerText('.clan-fiche')).includes('Mon clan'));
+    await p.waitForSelector('.clan-aide');
+    if (role === 'membre' || await p.textContent('.mc-tete h1') === 'Mon espace') assert.equal(await p.locator('#mc-espace').count(), 0);
     else {
-      await espace.click();
       await p.getByText('Disponible pour jouer maintenant', { exact: true }).first().waitFor();
-      const discs = await p.locator('[data-act="espace-disc"]').allTextContents();
+      const discs = await p.locator('#mc-espace a.mc-ligne').allTextContents();
       assert.equal(discs.some(t => t.startsWith('Dirigeants')), ['chef','vice_chef','affilie'].includes(role), role + ' : ' + discs.join(', '));
-      assert.ok(discs.some(t => t === 'Général · 2 nouveaux'));
-      assert.match(await p.innerText('#modal-b'), /Test 4/);
+      assert.ok(discs.some(t => t === 'Général2 nouveaux'));
+      assert.match(await p.innerText('#mc-espace'), /Test 4/);
       await p.click('[data-act="clan-dispo"][data-v="1"]');
       await p.getByText(/Tu es disponible jusqu’à 12:30/).waitFor();
-      assert.match(await p.innerText('#modal-b'), /Toi/);
+      assert.match(await p.innerText('#mc-espace'), /Toi/);
       await largeur();
       if (process.argv[2] && width !== 320 && role === 'affilie') {
         fs.mkdirSync(process.argv[2], { recursive: true });
@@ -568,9 +633,8 @@ async function essai(browser, width, role, actif) {
       }
       await p.click('[data-act="clan-dispo"][data-v="0"]');
       await p.getByText('Personne n’est disponible pour le moment.').waitFor({ state: 'detached' }).catch(() => {});
-      assert.doesNotMatch(await p.innerText('#modal-b'), /Toi/);
-      await p.click('[data-act="espace-disc"][data-cle="c-71-general"]');
-      await p.waitForSelector('#modal', { state: 'hidden' });
+      assert.doesNotMatch(await p.innerText('#mc-espace'), /Toi/);
+      await p.click('#mc-espace a[href="#discussions-c-71-general"]');
       assert.equal(new URL(p.url()).hash, '#discussions-c-71-general');
       await p.goto('https://dfmm.test/#discussions');
       await p.getByText('Mon clan', { exact: false }).first().waitFor();
@@ -591,18 +655,142 @@ async function essai(browser, width, role, actif) {
   await p.close();
   console.log('OK', width, role, actif ? 'ouvert' : 'fermé');
 }
+// Refonte, étape 3 : carte « Mon clan », espace du clan, rien d'interne ailleurs.
+async function retrouver(browser, width, cas) {
+  const role = { interim:'vice_chef', bloque:'chef', depart:'chef', suspendu:'affilie', dossier:'membre', panne:'affilie' }[cas] || cas;
+  const p = await browser.newPage({ viewport:{ width, height:800 }, serviceWorkers:'block' });
+  const erreurs = [];
+  p.on('pageerror', e => erreurs.push(e.message));
+  p.setDefaultTimeout(5000); p.setDefaultNavigationTimeout(20000);
+  await p.clock.setFixedTime(new Date('2026-11-22T09:00:00Z'));
+  await p.addInitScript(({ base, role, cas }) => {
+    window.FAUSSE_BASE = base; window.FAUX_ROLE = role;
+    if (role !== 'admin') localStorage.setItem('faux-membre','1');
+    base.parametres.find(x => x.cle === 'clans_actifs').valeur = true;
+    window.CAS = cas;
+  }, { base, role, cas });
+  await p.route('**/*', r => {
+    const url = new URL(r.request().url());
+    if (url.origin !== 'https://dfmm.test') return r.abort();
+    if (url.pathname === '/') return r.fulfill({ contentType:'text/html', body:html.replace('clans-faux.js"></script>','clans-faux.js"></script><script src="tests/e2e/cas-faux.js"></script>') });
+    if (url.pathname.endsWith('/cas-faux.js')) return r.fulfill({ contentType:'text/javascript', body:`(() => {
+      const F = window.FAUX_RPC, C = F.mes_clans()[0], refus = () => { throw new Error('Accès refusé.'); };
+      if (CAS === 'interim') Object.assign(C, { chef:null, responsables:[{ nom:'Vice fictif', role:'vice_chef' }] });
+      if (CAS === 'depart') C.depart = true;
+      if (CAS === 'suspendu') { Object.assign(C, { suspendu:true, gestion:false }); F.mes_dossiers_clan = refus; F.fiche_clan = () => null; F.performances_clan = () => null;
+        const e = F.espace_clan; F.espace_clan = () => ({ ...e(), agir:false }); }
+      if (CAS === 'panne') { const m = F.mes_clans; F.mes_clans = () => { if (!window.REPARE) throw new Error('Panne'); return m(); }; }
+      if (CAS === 'membre') { F.mes_dossiers_clan = () => ({ moi:1, libre:true, dossiers:[] }); }
+    })();` });
+    const f = path.join(SITE, url.pathname);
+    return fs.existsSync(f) ? r.fulfill({ path:f }) : r.abort();
+  });
+  const largeur = async () => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Débordement ' + width + ' ' + cas);
+  const photo = async nom => { if (!process.argv[2]) return; fs.mkdirSync(process.argv[2], { recursive:true });
+    await p.screenshot({ path:path.join(process.argv[2], nom + '-' + cas + '-' + width + '.png'), fullPage:true }); };
+  const hash = h => p.waitForFunction(x => location.hash === x, h);
+  const texte = s => p.innerText(s).then(t => t.replace(/\s+/g,' ').trim());
+  const affilie = !['membre','dossier','admin'].includes(cas);
+  // Ligne de Mon compte : première de la rubrique Communauté.
+  await p.goto('https://dfmm.test/#compte');
+  await p.waitForSelector('#cm-clan:not([aria-busy])');
+  assert.equal(await p.evaluate(() => document.querySelector('.cm-rub-v .cm-carte').firstElementChild.id), 'cm-clan');
+  if (cas === 'panne') {
+    assert.match(await texte('#cm-clan'), /Clan indisponible pour le moment/);
+    assert.doesNotMatch(await texte('#cm-clan'), /pas encore de clan/);
+    await p.evaluate(() => { location.hash = '#compte-clans'; });
+    await p.getByText('Impossible de charger ton clan.').waitFor();
+    assert.equal(await p.locator('#compte-zone').getByText('Trouver un clan').count(), 0);
+    await p.evaluate(() => { window.REPARE = true; });
+    await p.click('[data-act="clans-relire"]'); await p.waitForSelector('#mc-espace .mc-ligne');
+  } else {
+    const attendu = { chef:'Chef', bloque:'Chef', depart:'Chef', vice_chef:'Vice-chef', interim:'Vice-chef', capitaine:'Capitaine', recrue:'Recrue' }[cas] || 'Affilié';
+    if (affilie) { assert.equal(await texte('#cm-clan'), 'Mon clan Clan test · ' + attendu); assert.equal(await p.locator('#cm-clan .clan-logo img').count(), 1); }
+    else assert.equal(await texte('#cm-clan'), 'Mon clan ' + (cas === 'dossier' ? 'Suivre ma demande de création' : 'Tu n’as pas encore de clan'));
+    assert.deepEqual(await p.locator('#cm-clan a').evaluateAll(l => l.map(x => [x.textContent, x.offsetHeight]).filter(x => x[1] < 44)), []);
+    await largeur(); await photo('carte');
+    // Mémoire du téléphone (demande de Katana du 22/12/2026 : tout lisible hors connexion) : le clan seulement dans la copie du membre, effacée à la déconnexion.
+    assert.deepEqual(await p.evaluate(() => [...Object.entries(localStorage), ...Object.entries(sessionStorage)].filter(([k, x]) => x.includes('Clan test') && !/^dfmm-(perso\||copie\|l\|)/.test(k)).map(x => x[0])), []);
+    await p.click(cas === 'dossier' ? '[data-act="clan-dossier"]' : '#cm-clan a[href="#compte-clans"]');
+    await hash('#compte-clans');
+  }
+  await p.waitForSelector('.mc-page');
+  assert.equal(await p.textContent('.mc-tete h1'), affilie ? 'Mon clan' : 'Mon espace');
+  await largeur(); await photo('espace');
+  assert.ok(await p.locator('.mc-page :is(.mc-ligne,.btn:not(.sm))').evaluateAll(l => l.every(x => x.offsetHeight >= 48)), 'ligne de 48 px');
+  const page = await texte('.mc-page'), gestion = await p.locator('#mc-gestion').count();
+  assert.equal(gestion, Number(['chef','vice_chef','interim','bloque','depart'].includes(cas)));
+  assert.equal(await p.locator('#compte-zone').locator('[data-act="clan"],a[href^="#admin"]').count(), 0);
+  const quitter = await p.locator('[data-act="sortie-clan"][data-action="depart"]').count();
+  assert.equal(quitter, Number(affilie && !['chef','bloque'].includes(cas)));
+  if (['chef','bloque'].includes(cas)) assert.match(page, /Avant de partir, propose un successeur/);
+  if (cas === 'depart') { await p.click('[data-act="sortie-clan"]'); await p.getByText(/Chef du clan : /).waitFor(); await p.click('#modal-f .ghost'); await p.waitForFunction(() => !history.state?.couche); }
+  if (cas === 'interim') assert.match(page, /Vice-chef · Sans chef actif, intérim en cours/);
+  if (cas === 'suspendu') {
+    assert.match(page, /Pendant ta suspension, tu peux quitter ce clan/);
+    assert.equal(await p.locator('[data-act="clan-dispo"],[data-act="parcours-clan"],[data-act="defis-clan"],[data-act="recrutement-clan"]').count(), 0);
+    assert.doesNotMatch(page, /Accès refusé/);
+  }
+  if (cas === 'dossier') {
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'mc-dossiers');
+    assert.equal(await p.locator('#mc-espace').count(), 0);   // un dossier n'est pas une affiliation
+    assert.ok(await p.locator('[data-act="dossier-clan"]').count() > 1);
+  }
+  // Ordre au téléphone, colonnes à l'ordinateur.
+  if (affilie) assert.ok(await p.evaluate(large => { const y = s => document.querySelector(s).getBoundingClientRect(), h = y('.mc-haut'), g = y('.mc-g'), d = y('.mc-d');
+    return large ? g.right < h.left && d.top >= h.bottom && Math.abs(g.top - h.top) < 2 : h.bottom <= g.top && g.bottom <= d.top; }, width >= 768), 'place des blocs');
+  if (gestion) {
+    // Fiche relue puis modifiée sans quitter l'espace ; réglages des défis et de l'historique ici seulement.
+    await p.click('#mc-gestion [data-act="clan-modifier"]'); await p.waitForSelector('#cf-nom');
+    await p.goBack(); await p.waitForSelector('#modal', { state:'hidden' });   // « Retour » ferme la fenêtre, pas la page
+    assert.equal(await p.evaluate(() => location.hash), '#compte-clans');
+    await p.click('[data-inviter]'); await p.waitForFunction(() => document.activeElement?.id === 'cr-nom');
+    await p.click('#modal-f .ghost'); await p.waitForFunction(() => !history.state?.couche);
+    await p.click('[data-action="ouverture"]'); await p.getByText('Ouvrir aux défis',{ exact:true }).waitFor();
+    await p.waitForFunction(() => document.activeElement?.dataset.action === 'ouverture');
+    assert.match(await texte('#mc-amicaux'), /Historique privé du clan/);
+  } else assert.equal(await p.locator('[data-action="ouverture"],[data-action="historique"],[data-act="clan-modifier"],[data-inviter]').count(), 0);
+  if (affilie) {
+    if (cas !== 'suspendu') assert.match(await texte('#mc-amicaux'), /Rival interne · Victoire/);
+    // Aller dans une discussion, puis revenir par le lien du haut et par « Retour ».
+    for (const lien of [true,false]) {
+      await p.click('#mc-espace a[href="#discussions-c-71-general"]'); await p.waitForSelector('#di-fil');
+      assert.doesNotMatch(await p.evaluate(() => document.querySelector('#compte-zone').textContent), /Rival interne|Test 4|Performances/);
+      if (lien) { assert.equal(await p.textContent('#di-zone .cm-retour'), '‹ Mon clan'); await p.click('#di-zone .cm-retour'); } else await p.goBack();
+      await p.waitForSelector('#mc-espace .mc-ligne');
+      await p.waitForFunction(() => document.activeElement?.getAttribute('href') === '#discussions-c-71-general');
+    }
+    await p.goto('https://dfmm.test/#discussions'); await p.click('a[href="#discussions-c-71-general"]'); await p.waitForSelector('#di-fil');
+    assert.equal(await p.textContent('#di-zone .cm-retour'), '‹ Discussions');
+  }
+  // Rien d'interne sur les autres pages, même caché dans la page.
+  for (const h of ['#accueil','#clans','#clans-71','#classements','#compte']) {
+    await p.evaluate(x => { location.hash = x; }, h);
+    await p.waitForSelector({ '#clans':'#cla-cartes', '#clans-71':'#cf-page, #clans-zone h1:text("Fiche indisponible")', '#compte':'#cm-clan:not([aria-busy])' }[h] || '.view:not([hidden])');
+    assert.doesNotMatch(await p.evaluate(() => [...document.querySelectorAll('.view:not([data-view="discussions"])')].map(v => v.textContent).join(' ')),
+      /Rival interne|Test 4|Réservé aux affiliés|Ton clan voit|Historique privé|Bannissements en cours|Motif fictif/, h);
+  }
+  if (cas === 'chef') {   // historique rendu public : la fiche le montre aux inscrits
+    await p.evaluate(() => { location.hash = '#compte-clans'; });
+    await p.click('[data-action="historique"]'); await p.getByText('Rendre l’historique privé').waitFor();
+    await p.evaluate(() => { location.hash = '#clans-71'; }); await p.waitForSelector('#cf-page');
+    assert.match(await texte('#cf-page'), /Rival interne · Victoire/);
+  }
+  assert.deepEqual(erreurs, []);
+  await p.close();
+  console.log('OK', width, 'espace', cas);
+}
 (async () => {
   const browser = await chromium.launch({ executablePath: fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined });
   try {
     // LARGEURS=320 (ou 380,1280) : une partie seulement, pour lancer les largeurs en parallèle.
     for (const width of (process.env.LARGEURS || '320,380,1280').split(',').map(Number)) {
-      await essai(browser, width, 'visiteur', false);
-      await essai(browser, width, 'visiteur', true);
-      await essai(browser, width, 'membre', false);
-      await essai(browser, width, 'admin', false);
-      await essai(browser, width, 'admin', true);
-      await essai(browser, width, 'membre', true);
-      for (const role of ['chef','vice_chef','capitaine','affilie','recrue']) await essai(browser, width, role, true);
+      // PARTIE=roles ou espace : une moitié seulement, CAS=chef,suspendu : ces cas seulement (essais en parallèle).
+      const partie = process.env.PARTIE, garde = c => !process.env.CAS || process.env.CAS.split(',').includes(c);
+      if (partie !== 'espace') for (const [role, actif] of [['visiteur',false],['visiteur',true],['membre',false],['admin',false],['admin',true],['membre',true],
+        ...['chef','vice_chef','capitaine','affilie','recrue'].map(r => [r,true])]) if (garde(role)) await essai(browser, width, role, actif);
+      if (partie !== 'roles') for (const cas of ['chef','vice_chef','capitaine','affilie','recrue','membre','admin','interim','bloque','depart','suspendu','dossier','panne'])
+        if (garde(cas)) await retrouver(browser, width, cas);
     }
   } finally { await browser.close(); }
 })();

@@ -1,5 +1,6 @@
 // LEAGUE UV — DFMM · Fonction « rappels » (migration 0020)
-// Appelée chaque minute par la base (pg_cron + pg_net, fonction rappels_reveil) quand un rappel est à envoyer.
+// Appelée chaque minute par la base (pg_cron + pg_net, fonction rappels_reveil) quand un rappel est à envoyer,
+// et tout de suite à chaque message de discussion (disc_reveil, migration 0095).
 // Elle prend les rappels (rappels_prendre), les chiffre pour chaque téléphone inscrit et les envoie au service de
 // notification du téléphone (Google, Apple, Mozilla), puis note le résultat (rappels_resultats).
 // Application Android (migration 0064, session 8 du projet APPDROID) : ses téléphones (type « fcm ») reçoivent le message par
@@ -109,8 +110,11 @@ const TAGS_DISCUSSION = ['discussions', 'disc_general', 'disc_league'];
 function messageFcm(jeton, message, ttl) {
   const c = JSON.parse(contenu(message));
   if (TAGS_DISCUSSION.includes(c.tag)) return { message: { token: jeton,
-    data: { type: 'discussion', titre: c.titre, texte: c.texte, url: c.url, tag: c.tag },
-    android: { priority: 'high', ttl: ttl + 's', collapse_key: c.tag } } };
+    data: { type: 'discussion', titre: c.titre, texte: c.texte, url: c.url, tag: c.tag,
+      ...(Number.isInteger(message.nombre) ? { nombre: String(message.nombre) } : {}),   // pastille rouge de la bulle (0094)
+      ...(message.groupe ? { groupe: String(message.groupe) } : {}) },   // pas d'alerte si cette discussion est à l'écran (0095)
+    // Sans « collapse_key » : Google freine ces messages (20 d'affilée, puis un toutes les 3 minutes).
+    android: { priority: 'high', ttl: ttl + 's' } } };
   return { message: { token: jeton, notification: { title: c.titre, body: c.texte }, data: { url: c.url, tag: c.tag },
     android: { priority: 'high', ttl: ttl + 's', collapse_key: c.tag,
       notification: { channel_id: 'dfmm', tag: c.tag, icon: 'ic_stat_dfmm', color: '#E53935' } } } };

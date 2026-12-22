@@ -30,10 +30,12 @@ let toastT = 0;
 // Envoi ou lecture impossible faute d'Internet (application Android, session 4, 20/12/2026) : message simple pour le joueur.
 const SANS_INTERNET = 'Disponible quand vous serez connecté.';
 const RE_SANS_INTERNET = /Failed to fetch|NetworkError|Load failed|Network request failed|Failed to send a request|ERR_INTERNET_DISCONNECTED|fetch failed/i;
+// Alertes de clans envoyées à l'administration : leurs outils sont dans Administration > Clans (22/12/2026).
+const ALERTE_CLAN_ADMIN = /^Création de clan à examiner · |^Défi (à trancher|réglé par les deux camps) · | · (Le clan n’a plus de chef\. Nomme un chef|Le vice-chef a répondu à la demande de bannissement|Succession proposée, à examiner|Demande de bannissement à examiner)/;
 function texteSysteme(texte) {
   if (typeof texte !== 'string') return texte;
   if (RE_SANS_INTERNET.test(texte)) return SANS_INTERNET;
-  return texte.replace(/seul Katana\b/g, 'seule l’administration')
+  return texte.replace(/Mon compte → Clans/g, ALERTE_CLAN_ADMIN.test(texte) ? 'Administration → Clans' : 'Mon compte → Mon clan').replace(/seul Katana\b/g, 'seule l’administration')
     .replace(/Katana, organisateur de ce match/g, 'l’administration, organisatrice de ce match')
     .replace(/(^|[.!?]\s+)Katana\b/g, '$1L’administration')
     .replace(/\bKatana\b/g, 'l’administration');
@@ -43,6 +45,7 @@ function modal(titre, html, boutons, opts) {
   opts = opts || {}; MODE = opts.mode || '';
   const m = $('#modal'); m.dataset.mode = MODE; m.classList.toggle('large', !!opts.large); m.classList.toggle('don', opts.cls === 'don');
   $('#modal-t').textContent = titre; $('#modal-b').innerHTML = html;
+  if (clanPage()) clanCouche();
   const f = $('#modal-f'); f.innerHTML = '';
   (boutons || []).forEach(b => {
     const el = document.createElement('button'); el.type = 'button'; el.className = 'btn ' + (b.cls || ''); el.textContent = b.label; if (b.id) el.id = b.id;
@@ -58,7 +61,7 @@ function modal(titre, html, boutons, opts) {
 }
 // Croix ou Échap pendant la comparaison avec la capture : retour à la saisie, sans perdre les corrections.
 function croixModal() { if (ED && ED.cmp) ACTIONS['ed-cmp-fin'](); else fermerModal(); }
-function fermerModal() { if (MODE === 'editeur') editeurFerme(); if (MODE === 'performances-clan') $('#modal-b').replaceChildren(); $('#modal').hidden = true; document.body.classList.remove('modal-open'); MODE = ''; ED = null; }
+function fermerModal() { if (MODE === 'editeur') editeurFerme(); if (MODE === 'performances-clan') $('#modal-b').replaceChildren(); $('#modal').hidden = true; document.body.classList.remove('modal-open'); MODE = ''; ED = null; if (clanPage()) clanCoucheFin(); }
 /* Copie dans le presse-papiers : l'API moderne, sinon l'ancienne méthode (refusée dans l'application Android, 21/12/2026). */
 async function copierTexte(t) {
   try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(t); return; } } catch (e) { /* ancienne méthode */ }
@@ -98,6 +101,7 @@ function rendre() {
   if (UI.vue === 'evenements') rendreEvenements();
   if (UI.vue === 'equipe') rendreEquipe();
   if (UI.vue === 'agenda') rendreAgenda();
+  if (UI.vue === 'clans') rendreClans();
   if (UI.vue === 'discussions') rendreDiscussions();
   if (UI.vue === 'briefing') rendreBriefing();
   if (UI.vue === 'reglement') majRegl();
@@ -216,6 +220,9 @@ function defCat(c, p) {
   if (c.kind === 'BEST') return 'Moyenne par match · au moins ' + p.seuil + ' match(s)';
   return 'Morts par match · au moins ' + p.seuil + ' match(s) et score moyen ≥ ' + fN(p.q1, 2);
 }
+// Pseudo affiché partout (décision du 22/12/2026) : l'alias choisi par le joueur suit en petit, seulement s'il est différent.
+const aliasDiff = (alias, nom) => alias && L.normPseudo(alias) !== L.normPseudo(nom) ? alias : '';
+const sousNoms = l => (l.pseudos || []).filter(x => x && x !== l.nom).concat(aliasDiff(l.alias, l.nom) ? ['alias ' + l.alias] : []);
 function carteCl(c, p, toutes) {
   const lignes = toutes ? c.lignes : c.lignes.slice(0, 10);
   const nbL = (c.laureats || []).length;
@@ -224,7 +231,7 @@ function carteCl(c, p, toutes) {
   if (!lignes.length) return h + '<div class="vide-cl">' + tete + '</div></div>';
   h += (tete ? '<div style="padding:8px 14px">' + tete + '</div>' : '') + '<div class="scroll"><table><thead><tr><th>Rang</th><th>Joueur</th><th class="r">' + (c.kind === 'MOST' ? 'Total' : 'Moyenne') + '</th><th class="r">Matchs</th></tr></thead><tbody>';
   lignes.forEach(l => {
-    const ps = (l.pseudos || []).filter(x => x && x !== l.nom);
+    const ps = sousNoms(l);
     const rk = l.hc ? '<span class="rk hc" title="Hors concours : figure à titre indicatif, sans titre ni lot">HC</span>' : '<span class="rk">' + l.rang + (l.egal ? '=' : '') + '</span>';
     h += '<tr class="' + (l.hc ? 'hc' : l.rang === 1 && nbL ? 'lead1' : '') + '"><td>' + rk + '</td><td><b>' + esc(l.nom) + '</b><div class="dim small">' + esc(l.mat) + (l.hc ? ' · hors concours' : '') + (ps.length ? ' · ' + esc(ps.join(', ')) : '') + '</div></td><td class="num">' + fV(c.kind, l.val) + '</td><td class="num">' + l.n + '</td></tr>';
   });
@@ -253,7 +260,7 @@ function accCl(c, p, mat) {
   h += '<p class="cl-def">' + esc(defCat(c, p)) + (info ? ' · ' + esc(info) : '') + '</p>';
   if (lignes.length) {
     const ligneTr = (l, cls) => {
-      const ps = (l.pseudos || []).filter(x => x && x !== l.nom);
+      const ps = sousNoms(l);
       const rk = l.hc ? '<span class="rk hc" title="Hors concours : figure à titre indicatif, sans titre ni lot">HC</span>' : '<span class="rk">' + rangTxt(l) + '</span>';
       return '<tr class="' + [l.hc ? 'hc' : l.rang === 1 && nbL ? 'lead1' : '', cls, mat && l.mat === mat ? 'cl-moi-l' : ''].join(' ').trim() + '"><td>' + rk + '</td><td><b>' + nomClasse(l) + '</b><div class="dim small">' + esc(l.mat) + ' · ' + l.n + ' match(s)' + (l.hc ? ' · hors concours' : '') + (ps.length ? ' · ' + esc(ps.join(', ')) : '') + '</div></td><td class="num">' + fV(c.kind, l.val) + '<div class="dim small">' + (c.kind === 'MOST' ? 'total' : c.kind === 'SURV' ? 'morts/match' : 'moyenne') + '</div></td></tr>';
     };
@@ -283,10 +290,15 @@ function rendreClassementsPublic() {
 }
 
 /* ---------------- Formulaire d’inscription ---------------- */
+// Alias stable (décisions de Katana du 22/12/2026, migration 0099) : texte validé par Katana, ne pas le changer sans lui.
+const AIDE_ALIAS = 'Le nom sous lequel la communauté te connaît, même si tu changes de pseudo dans le jeu. Ne mets ni ton pseudo de jeu actuel, ni ton vrai nom complet.';
+// Règles de l'alias expliquées au joueur (demande de Katana du 22/12/2026, ticket : migration 0100) : à l'inscription, puis au moment de changer.
+const POURQUOI_ALIAS = '<li>Dans le jeu, chacun peut changer de pseudo. L’alias, lui, reste : c’est lui qui permet de te reconnaître.</li><li>Si tout le monde changeait souvent d’alias, on ne saurait plus qui est qui.</li><li>Deux alias qui se ressemblent sont interdits : personne ne peut se faire passer pour toi.</li>';
+const ALIAS_PRIS = 'Cet alias n’est pas disponible : il est déjà pris ou ressemble trop à celui d’un autre membre. Choisis-en un autre.';
 const DEM = {
   inscription: { lab: 'Inscription', sous: 'Rejoindre DFMM Community', intro: 'Toutes les informations sont obligatoires. Tu pourras rejoindre un clan après validation de ton inscription. Préparez aussi une capture de votre profil de jeu montrant votre pseudo et votre UID. Votre UID et votre adresse e-mail sont vérifiés automatiquement ; après l’envoi, vous recevrez un code à envoyer à la page DFMM sur Messenger depuis le compte Facebook indiqué.', rappel: 'Joignez à votre message une capture de votre profil de jeu montrant clairement votre pseudo et votre UID.', champs: [
     { k: 'nom_reel', lab: 'Nom et prénom (réels)', t: 'text', req: 1, court: 'Nom et prénom' },
-    { k: 'nom_gamer', lab: 'Nom de gamer dans la communauté', t: 'text', req: 1, court: 'Nom de gamer' },
+    { k: 'nom_gamer', lab: 'Alias dans la communauté', t: 'text', req: 1, aide: () => AIDE_ALIAS, court: 'Alias' },
     { k: 'email', lab: 'E-mail', t: 'email', req: 1, court: 'E-mail' },
     { k: 'date_naissance', lab: 'Date de naissance', t: 'date', req: 1, court: 'Date de naissance' },
     { k: 'genre', lab: 'Genre', t: 'radio', opts: ['Homme', 'Femme', 'Préfère ne pas le dire'], req: 1, court: 'Genre' },
@@ -425,13 +437,16 @@ function effacerBrouillonUI(b) {
 }
 
 /* ---------------- Administration ---------------- */
-const TABS_ACTIFS = ['parametres', 'inscriptions', 'demandes', 'membres', 'disponibilites', 'calendrier', 'creneaux', 'matchs', 'classements', 'lots', 'cagnotte', 'messages', 'actualites', 'litiges', 'sanctions', 'saison', 'cartes', 'acces', 'sauvegarde', 'journal', 'statistiques', 'telephones'];
-const TABS = [['parametres', 'Paramètres'], ['acces', 'Accès des joueurs'], ['inscriptions', 'Inscriptions'], ['demandes', 'Demandes'], ['membres', 'Membres'], ['disponibilites', 'Disponibilités'], ['calendrier', 'Calendrier'], ['creneaux', 'Créneaux'], ['matchs', 'Matchs'], ['classements', 'Classements'], ['lots', 'Titres et lots'], ['cagnotte', 'Cagnotte'], ['statistiques', 'Statistiques'], ['journal', 'Journal'], ['messages', 'Messages'], ['actualites', 'Actualités'], ['litiges', 'Litiges'], ['sanctions', 'Sanctions'], ['saison', 'Saison'], ['cartes', 'Cartes disponibles'], ['telephones', 'Téléphones'], ['sauvegarde', 'Sauvegarde']];
+const TABS_ACTIFS = ['parametres', 'inscriptions', 'demandes', 'membres', 'disponibilites', 'calendrier', 'creneaux', 'matchs', 'classements', 'lots', 'cagnotte', 'messages', 'actualites', 'litiges', 'sanctions', 'saison', 'cartes', 'acces', 'sauvegarde', 'journal', 'statistiques', 'telephones', 'clans', 'clans-creations', 'clans-defis', 'clans-reglages'];
+const TABS = [['parametres', 'Paramètres'], ['acces', 'Accès des joueurs'], ['inscriptions', 'Inscriptions'], ['demandes', 'Demandes'], ['membres', 'Membres'], ['clans', 'Liste des clans'], ['clans-creations', 'Créations de clans'], ['clans-defis', 'Défis à trancher'], ['clans-reglages', 'Réglages des clans'], ['disponibilites', 'Disponibilités'], ['calendrier', 'Calendrier'], ['creneaux', 'Créneaux'], ['matchs', 'Matchs'], ['classements', 'Classements'], ['lots', 'Titres et lots'], ['cagnotte', 'Cagnotte'], ['statistiques', 'Statistiques'], ['journal', 'Journal'], ['messages', 'Messages'], ['actualites', 'Actualités'], ['litiges', 'Litiges'], ['sanctions', 'Sanctions'], ['saison', 'Saison'], ['cartes', 'Cartes disponibles'], ['telephones', 'Téléphones'], ['sauvegarde', 'Sauvegarde']];
 function compteurTab(k) {
   if (k === 'inscriptions') return ADM.nbInsc;
   if (k === 'sauvegarde') return ADM.sauvegardeEnRetard ? 1 : 0;
   if (k === 'acces') return ADM.vsAlerte ? 1 : 0;
   if (k === 'demandes') return ADM.nbDem || 0;
+  if (k === 'clans') return ADM.clans?.directions || 0;
+  if (k === 'clans-creations') return ADM.clans?.dossiers || 0;
+  if (k === 'clans-defis') return ADM.clans?.defis || 0;
   if (k === 'creneaux') return ADM.nbCreneaux || 0;
   if (k === 'matchs') return ADM.nbMatchs || 0;
   if (k === 'sanctions') return ADM.nbContest || 0;
@@ -458,7 +473,7 @@ function rendreAdmin() {
   const T = TAB[UI.tab];
   if (UI.tabRendu !== UI.tab) { $('#adm-shell').innerHTML = T.shell ? T.shell() : ''; UI.tabRendu = UI.tab; if (T.apres) T.apres(); if (T.charger) T.charger(); }
   $('#adm-body').innerHTML = T.body ? T.body() : '';
-  if (UI.tab === 'parametres') chargerHistorique();
+  if (['parametres', 'clans-reglages'].includes(UI.tab)) chargerHistorique();
 }
 function rendrePageAdmin() {
   const pg = $('#adm-page'); if (!pg || pg.hidden) return;
@@ -531,7 +546,7 @@ const SYN_TAB = {
   recrutement: 'postuler inviter candidature invitation partager parcours recrutement conditions retirer refuser accepter',
   inscriptions: 'approuver refuser nouveau joueur nouveaux membres code messenger uv dossier',
   demandes: 'deuxieme compte second compte changement pseudo retrait effacement',
-  membres: 'chercher joueur joueurs pseudo nom gamer fiche matricule dfmm statut hors concours liste suspendu',
+  membres: 'chercher joueur joueurs pseudo alias nom gamer fiche matricule dfmm statut hors concours liste suspendu',
   disponibilites: 'sondage horaires heures dispo disponibilite quand jouer',
   acces: 'mot de passe oublie mdp reinitialiser lien volsever connexion',
   calendrier: 'annuler match date reporter report carte rotation code salle mercredi samedi administration heure 16h',
@@ -549,6 +564,10 @@ const SYN_TAB = {
   parametres: 'reglages reglage options configuration',
   cartes: 'carte cartes indisponible bug jouable craque ascension faille',
   telephones: 'telephone telephones portable puce puces processeur soc snapdragon helio dimensity mediatek exigences minimum recommande reglages graphiques application apk compatibilite note',
+  clans: 'clan chef effectif succession interim bannissement',
+  'clans-creations': 'examiner dossier valider refus derogation creation clan',
+  'clans-defis': 'litige defi amical appel trancher clan',
+  'clans-reglages': 'parametres reglage options clan delai limite',
   sauvegarde: 'backup drive telecharger json semaine',
   journal: 'historique qui a fait quoi'
 };
@@ -565,7 +584,9 @@ const TACHES_ADM = [
   ['Confirmer un don', 'cagnotte', 'don mvola sms'],
   ['Faire la sauvegarde de la semaine', 'sauvegarde', 'sauvegarde drive'],
   ['Écrire à un joueur', 'messages', 'message ecrire'],
-  ['Sanctionner un joueur', 'sanctions', 'avertissement suspension']
+  ['Sanctionner un joueur', 'sanctions', 'avertissement suspension'],
+  ['Ajouter un clan', 'clans', 'creer nouveau clan chef'],
+  ['Changer le chef d’un clan', 'clans', 'nommer chef succession interim']
 ];
 function entreesRecherche() {
   const E = [], co = !!SESSION, aj = (titre, chemin, mots, cible, poids) => E.push(Object.assign({ titre, chemin, mots, poids: poids || 0 }, cible));
@@ -578,45 +599,47 @@ function entreesRecherche() {
   if (!$('#nav-agenda').hidden) aj('Agenda', 'Site', 'agenda evenement evenements tournoi squad extraction detonation inscription', { hash: '#agenda' });
   if (!$('#nav-agenda').hidden) aj('Rencontres', 'Agenda', 'rencontre rencontres fete soiree en vrai presentiel lieu sortie', { hash: '#agenda-f-rencontre' });
   if (!$('#nav-discussions').hidden) aj('Discussions', 'Site', 'discussion discussions chat groupe message messages', { hash: '#discussions' });
-  if (co) aj('Liste des joueurs', 'Discussions', 'liste joueurs membres inscrits pseudo pseudos copier nom gamer uid inviter ami amis', { hash: '#discussions-joueurs' });
+  if (co) aj('Liste des joueurs', 'Discussions', 'liste joueurs membres inscrits pseudo pseudos copier alias nom gamer uid inviter ami amis', { hash: '#discussions-joueurs' });
   if (co) aj('Salle de briefing', 'Discussions', 'briefing brief reunion meeting vocal voix appel audio carte strategie strat commandants capitaines dessin phase phases calque calques tracer tracage zones frontieres', { hash: '#briefing' });
   aj('Équipe nationale', 'Site', 'equipe nationale selection match 7g', { hash: '#equipe' });
   aj('Joueurs de l’équipe nationale', 'Équipe nationale', 'chercher joueur joueurs pseudo equipe fiches', { hash: '#equipe-joueurs' });
   aj('Rejoindre l’équipe nationale', 'Équipe nationale', 'rejoindre criteres entrer equipe', { hash: '#equipe-rejoindre' });
   aj('Rencontres jouées', 'Équipe nationale', 'rencontres jouees resultats victoire scrim manches affiches archives equipe', { hash: '#equipe' });
-  if (!$('#nav-cagnotte').hidden) aj('Cagnotte', 'Site', 'don dons mvola lots pass deluxe argent', { hash: '#cagnotte' });
+  if (!$('#nav-cagnotte').hidden) aj('Cagnotte', 'Site', 'don dons mvola lots pass deluxe argent soutenir communaute', { hash: '#cagnotte' });
   aj('Règlement', 'Site', 'regles regle chapitres', { hash: '#reglement' });
   aj('Processus', 'Site', 'comment ca marche etapes qui fait quoi', { hash: '#processus' });
   if (!DANS_APK && PARAM.apk_annonce === true) aj('Application Android', 'Site', 'application appli apk android telecharger installer telephone compatibilite hors ligne', { hash: '#appli' });
   if (DANS_APK && !MODE_BULLE) aj('Mon téléphone', 'Application', 'telephone processeur puce ram memoire stockage ecran compatibilite cpu gpu', { hash: '#telephone' });
   if (DANS_APK && !MODE_BULLE) aj('Test de l’application', 'Application', 'avis test pilote probleme bug signaler retour application', { hash: '#avis-appli' });
   $$('#toc button[data-goto]').forEach(b => aj(b.textContent.replace(/^\s*\d+\.?\s*/, '').replace(/\s+/g, ' ').trim(), 'Règlement', 'chapitre', { chap: b.dataset.goto }, -4));
+  if (ADMIN || PARAM.clans_actifs === true) {
+    aj('Clans', 'Site', 'clan équipe team trouver rejoindre postuler recrutement', { hash:'#clans' });
+    aj('Annuaire des clans', 'Clans', SYN_TAB.annuaire, { hash:'#clans' });
+  }
   if (!co) {
     aj('Se connecter', 'Mon compte', 'connexion login mot de passe compte', { hash: '#compte' });
     aj('S’inscrire', 'Site', 'inscription inscrire rejoindre creer compte', { hash: '#inscription' });
   } else {
     aj('Mon compte', 'Site', 'profil moi compte', { hash: '#compte' });
     if ((ADMIN || PARAM.clans_actifs === true) && MOI && MOI.matricule && MOI.statut === 'actif') {
-      aj('Annuaire des clans', 'Mon compte › Clans', SYN_TAB.annuaire, { annuaire:'clans' });
-      aj('Joueurs qui cherchent un clan', 'Mon compte › Clans', SYN_TAB.chercheurs, { annuaire:'joueurs' });
+      aj('Joueurs qui cherchent un clan', 'Mon compte › Mon clan', SYN_TAB.chercheurs, { annuaire:'joueurs' });
     }
-    if (ADMIN || PARAM.clans_actifs === true) aj('Effectif et rôles', 'Mon compte › Clans', SYN_TAB.effectif, { hash:'#compte-clans' });
+    if (ADMIN || PARAM.clans_actifs === true) aj('Effectif et rôles', 'Mon compte › Mon clan', SYN_TAB.effectif, { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Création de clan', 'Mon compte', 'demander dossier confirmation fondateur remplacer suivi', { hash:'#compte-clans' });
-    if (ADMIN || PARAM.clans_actifs === true) aj('Candidatures et invitations', 'Mon compte › Clans', SYN_TAB.recrutement, { hash:'#compte-clans' });
-    if (ADMIN || PARAM.clans_actifs === true) aj('Mon parcours', 'Mon compte › Clans', SYN_TAB.parcours, { hash:'#compte-clans' });
-    if (ADMIN || PARAM.clans_actifs === true) aj('Performances LEAGUE UV', 'Mon compte › Clans', 'classement interne statistiques affiliés', { hash:'#compte-clans' });
-    if (ADMIN || PARAM.clans_actifs === true) aj('Défis et amicaux', 'Mon compte › Clans', 'défi privé ouvert match amical résultats chefs vice-chefs interclans', { hash:'#compte-clans' });
-    if (ADMIN || PARAM.clans_actifs === true) aj('Espace du clan', 'Mon compte › Clans', SYN_TAB.espace, { hash:'#compte-clans' });
-    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement' + (ADMIN || PARAM.clans_actifs ? ' fiche logo tag fondation effectif rôles vice-chef capitaine recrue successeur fondateur' : ''), dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil pseudo uid donnees informations mot de passe mdp changer' }[k] || '', { hash: '#compte-' + k }));
+    if (ADMIN || PARAM.clans_actifs === true) aj('Candidatures et invitations', 'Mon compte › Mon clan', SYN_TAB.recrutement, { hash:'#compte-clans' });
+    if (ADMIN || PARAM.clans_actifs === true) aj('Mon parcours', 'Mon compte › Mon clan', SYN_TAB.parcours, { hash:'#compte-clans' });
+    if (ADMIN || PARAM.clans_actifs === true) aj('Performances LEAGUE UV', 'Mon compte › Mon clan', 'classement interne statistiques affiliés', { hash:'#compte-clans' });
+    if (ADMIN || PARAM.clans_actifs === true) aj('Défis et amicaux', 'Mon compte › Mon clan', 'défi privé ouvert match amical résultats chefs vice-chefs interclans', { hash:'#compte-clans' });
+    if (ADMIN || PARAM.clans_actifs === true) aj('Mon espace', 'Mon compte › Mon clan', SYN_TAB.espace, { hash:'#compte-clans' });
+    Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement' + (ADMIN || PARAM.clans_actifs ? ' fiche logo tag fondation effectif rôles vice-chef capitaine recrue successeur fondateur' : ''), comptes: 'pseudo uid deuxieme compte actif changer', demandes: 'suivi demarche attente', 'matchs-libres': 'declarer organiser match capture envoyer league', dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil donnees informations mot de passe mdp changer retrait quitter effacement' }[k] || '', { hash: '#compte-' + k }));
   }
   if (ADMIN) {
     aj('Cartes et phases', 'Salle de briefing', 'tfh cyclone cracked craqué trench lines lignes tranchées tracer', { hash: '#briefing-cartes' });
-    aj('Créations de clans', 'Administration', 'examiner dossier valider refus dérogation', { hash:'#admin' });
     aj('Tableau de bord', 'Administration', 'admin accueil a faire rappels', { hash: '#admin' }, 2);
     ADM_GRP.forEach(g => aj(g.t, 'Administration › rubrique', g.tabs.map(libTab).join(' '), { hash: '#admin-r-' + g.k }));
     TABS.filter(t => TABS_ACTIFS.indexOf(t[0]) >= 0).forEach(([k, lib]) => aj(lib, 'Administration › ' + grpDe(k).t, ((ADM_TAB_INFO[k] || [])[1] || '') + ' ' + (SYN_TAB[k] || ''), { hash: '#admin-' + k, sous: (ADM_TAB_INFO[k] || [])[1] || '' }, 3));
     TACHES_ADM.forEach(([t, k, m]) => aj(t, 'Administration › ' + grpDe(k).t + ' › ' + libTab(k), m, { hash: '#admin-' + k }, 1));
-    PARAMS.filter(p => p.cle !== 'cartes_indisponibles_motif').forEach(p => aj(p.libelle || p.cle, 'Paramètres › ' + (p.section || ''), String(p.cle).replace(/_/g, ' ') + ' reglage parametre', p.cle === 'cartes_indisponibles' ? { hash: '#admin-cartes' } : { hash: '#admin-parametres', param: p.cle }, -2));
+    PARAMS.filter(p => p.cle !== 'cartes_indisponibles_motif').forEach(p => aj(p.libelle || p.cle, p.section === 'Clans' ? 'Clans › Réglages' : 'Paramètres › ' + (p.section || ''), String(p.cle).replace(/_/g, ' ') + ' reglage parametre', p.cle === 'cartes_indisponibles' ? { hash: '#admin-cartes' } : { hash: p.section === 'Clans' ? '#admin-clans-reglages' : '#admin-parametres', param: p.cle }, -2));
   }
   return E;
 }
@@ -640,8 +663,8 @@ function rendreRecherche() {
   } else {
     const pages = RECH.chercher(q, CH.E, 8);
     const trouve = RECH.filtreJoueur(q);
-    const joueurs = CH.joueurs.filter(m => trouve(m.mat, m.nom, ...m.pseudos)).slice(0, 4)
-      .map(m => ({ titre: m.nom + ' · ' + matTxt(m.mat), chemin: 'Classements publiés', sous: m.pseudos.join(', '), joueur: m }));
+    const joueurs = CH.joueurs.filter(m => trouve(m.mat, m.nom, m.alias, ...m.pseudos)).slice(0, 4)
+      .map(m => ({ titre: m.nom + ' · ' + matTxt(m.mat), chemin: 'Classements publiés', sous: sousNoms(m).join(', '), joueur: m }));
     CH.res = pages.slice(0, 8 - joueurs.length).concat(joueurs);
   }
   CH.sel = Math.min(CH.sel, Math.max(0, CH.res.length - 1));
@@ -652,10 +675,10 @@ function rendreRecherche() {
 function allerRecherche(e) {
   if (!e) return;
   fermerRecherche();
-  if (e.annuaire) return ouvrirAnnuaire(e.annuaire === 'joueurs');
+  if (e.annuaire) return ouvrirAnnuaireJoueurs();
   if (e.joueur) {
     const m = e.joueur;
-    modal('Joueur des classements publiés', '<p><b><span data-profil-clan="' + matTxt(m.mat) + '"></span>' + esc(m.nom) + '</b> · ' + esc(m.pseudos.join(' · '))
+    modal('Joueur des classements publiés', '<p><b><span data-profil-clan="' + matTxt(m.mat) + '"></span>' + esc(m.nom) + '</b>' + (sousNoms(m).length ? ' · ' + esc(sousNoms(m).join(' · ')) : '')
       + '</p><input readonly id="mat-copie" aria-label="Matricule" value="' + esc(matTxt(m.mat)) + '">',
       [{ label: 'Fermer', cls: 'ghost' }, { label: 'Copier le matricule', onClick: () => copier($('#mat-copie')) }]);
     afficherClansProfils($('#modal-b'));
@@ -692,7 +715,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------------- Navigation et démarrage ---------------- */
-const VUES = ['accueil', 'activites', 'league-uv', 'agenda', 'discussions', 'briefing', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'equipe', 'inscription', 'compte', 'admin', 'telephone', 'appli', 'avis-appli'];
+const VUES = ['accueil', 'activites', 'league-uv', 'agenda', 'clans', 'discussions', 'briefing', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'equipe', 'inscription', 'compte', 'admin', 'telephone', 'appli', 'avis-appli'];
 function router() {
   const h = (location.hash || '').slice(1);
   let vue = h, t = '';
@@ -705,6 +728,10 @@ function router() {
   const agAvant = UI.agSous;
   UI.agSous = '';
   if (h.indexOf('agenda-') === 0) { vue = 'agenda'; UI.agSous = h.slice(7); }
+  const clAvant = UI.clanId;
+  UI.espaceAvant = UI.vue === 'compte' && UI.sousPrec === 'clans';
+  UI.clanId = '';
+  if (h.indexOf('clans-') === 0) { vue = 'clans'; UI.clanId = /^\d{1,15}$/.test(h.slice(6)) ? h.slice(6) : '0'; }
   const diAvant = UI.diSous;
   UI.diSous = '';
   if (h.indexOf('discussions-') === 0) { vue = 'discussions'; UI.diSous = h.slice(12); }
@@ -719,7 +746,7 @@ function router() {
   if (vue === 'appli' && DANS_APK) vue = 'accueil';   // page d'aide pour installer l'APK : sur le site seulement
   if (vue === 'participer') vue = 'inscription';   // ancienne adresse de la page retirée : on garde la redirection
   if (VUES.indexOf(vue) < 0) vue = 'accueil';
-  const chg = UI.vue !== vue || UI.sousPrec !== UI.compteSous || (vue === 'equipe' && eqAvant !== UI.eqSous) || (vue === 'agenda' && agAvant !== UI.agSous) || (vue === 'discussions' && diAvant !== UI.diSous) || (vue === 'briefing' && brAvant !== UI.brSous);
+  const chg = UI.vue !== vue || UI.sousPrec !== UI.compteSous || (vue === 'equipe' && eqAvant !== UI.eqSous) || (vue === 'agenda' && agAvant !== UI.agSous) || (vue === 'clans' && clAvant !== UI.clanId) || (vue === 'discussions' && diAvant !== UI.diSous) || (vue === 'briefing' && brAvant !== UI.brSous);
   UI.sousPrec = UI.compteSous;
   if (chg && vue === 'evenements') UI.evOuvert = null;
   if (chg && vue === 'reglement') UI.chap = '';
@@ -734,14 +761,19 @@ function router() {
     else rafraichirEnFond(BR, 'liste', chargerBriefing, 'briefing', rendreBriefing, '#br-zone');
   }
   if (chg && vue === 'agenda' && UI.vue !== 'agenda') rafraichirEnFond(AG, 'pub', chargerAgenda, 'agenda', rendreAgenda, '#ag-zone');   // agenda relu à chaque arrivée, sans attente
+  if (chg) { clansNaviguer(vue, clAvant); espaceQuitter(vue); }
   UI.vue = vue;
   if (vue === 'admin') UI.admVue = !t ? 'bord' : t.indexOf('r-') === 0 && ADM_GRP.some(g => g.k === t.slice(2)) ? 'rub:' + t.slice(2) : 'tab';
   if (t && TAB[t] && TABS_ACTIFS.indexOf(t) >= 0 && UI.tab !== t) { UI.tab = t; UI.tabRendu = ''; }
+  const admT = vue === 'admin' ? t || '' : null;
+  if (admT !== UI.admPrec && clansAdmin()) UI.tabRendu = '';   // rubrique Clans : toujours relue à l'arrivée
+  UI.admPrec = admT;
   $$('.view').forEach(s => { s.hidden = s.dataset.view !== vue; });
   $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === vue || (vue === 'processus' && a.dataset.nav === 'reglement') || (vue === 'inscription' && a.dataset.nav === 'compte') || (vue === 'league-uv' && a.dataset.nav === 'activites') || (vue === 'evenements' && a.dataset.nav === 'agenda') || (vue === 'briefing' && a.dataset.nav === 'discussions')));
   VUES.forEach(x => document.body.classList.toggle('vue-' + x, x === vue));
   rendre();
   if (chg) window.scrollTo(0, 0);
+  if (chg && vue === 'clans') clansPlacer(clAvant);
   // Page Inscription : relit les réglages à chaque ouverture (jamais de copie périmée).
   if (chg && vue === 'inscription' && SB && PRET) chargerParametres().then(() => { rendreBandeau(); if (UI.vue === 'inscription') rendreInscription(); });
   // Page Cagnotte : total et contributeurs relus à chaque ouverture.
@@ -762,6 +794,8 @@ function rafraichirEnFond(o, champ, charger, vue, rendreFn, zone) {
 }
 function lierEvenements() {
   window.addEventListener('hashchange', router);
+  window.addEventListener('popstate', clansRetour);
+  lierClans();
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-act]');
     if (a) { const H = ACTIONS[a.dataset.act]; if (H) { e.preventDefault(); H(a, e); } return; }
@@ -801,13 +835,61 @@ const RETOUR_LIEN = (() => { const h = new URLSearchParams((location.hash || '')
 const SOUVENIR_CLE = 'dfmm-souvenir', EMAIL_CLE = 'dfmm-email';
 function lireLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function ecrireLS(k, val) { try { if (val === null) localStorage.removeItem(k); else localStorage.setItem(k, val); } catch (e) { /* stockage indisponible : sans conséquence */ } }
-const seSouvenir = () => lireLS(SOUVENIR_CLE) !== 'non';
+const DANS_APK = /\bDFMMAndroid\b/.test(navigator.userAgent);
+// Dans l'application, le membre reste toujours connecté (décision de Katana du 22/12/2026), jusqu'à « Se déconnecter »
+// ou l'effacement des données de l'application dans les réglages du téléphone. Sur le site, la case décide.
+const seSouvenir = () => DANS_APK || garderIdentifiants();
+// La case, sur le site et dans l'application : e-mail déjà écrit et mot de passe proposé par le téléphone après une déconnexion.
+const garderIdentifiants = () => lireLS(SOUVENIR_CLE) !== 'non';
 const STOCKAGE_CONNEXION = {
   getItem: k => { try { const a = localStorage.getItem(k); return a !== null ? a : sessionStorage.getItem(k); } catch (e) { return null; } },
   setItem: (k, val) => { try { const [garde, autre] = seSouvenir() ? [localStorage, sessionStorage] : [sessionStorage, localStorage]; garde.setItem(k, val); autre.removeItem(k); } catch (e) { /* stockage indisponible */ } },
   removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) { /* stockage indisponible */ } }
 };
-const SB = (window.supabase && CFG) ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabasePublishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: STOCKAGE_CONNEXION } }) : null;
+/* État du réseau (22/12/2026, « tout afficher immédiatement ») : « attente » à l'ouverture, « ok » dès qu'une réponse arrive,
+   « panne » dès qu'une demande échoue faute d'Internet, « muet » quand rien ne répond. Hors « ok », les pages s'affichent tout de
+   suite depuis leur copie. Avant : la bibliothèque relançait chaque lecture pendant 7 secondes (et la connexion expirée pendant 30)
+   et l'ouverture enchaînait trois lectures, d'où 21 secondes d'attente en mode avion. */
+const RESEAU = { etat: navigator.onLine === false ? 'panne' : 'attente', attentes: new Set(), recent: false };
+const GRACE_RESEAU = 1000;   // à l'ouverture : attente d'une première réponse avant d'afficher les copies
+function reseau(etat) {
+  if (RESEAU.etat === etat || (etat === 'muet' && RESEAU.etat === 'panne')) return;
+  RESEAU.etat = etat;
+  if (etat === 'muet') { RESEAU.recent = true; setTimeout(() => { RESEAU.recent = false; rendreHorsConnexion(); }, 4000); }
+  if (etat !== 'ok') { const l = [...RESEAU.attentes]; RESEAU.attentes.clear(); l.forEach(f => f()); }
+  if (!PRET) return;
+  rendreHorsConnexion();
+  if (etat === 'ok') setTimeout(retourInternet, 0);   // copies affichées : relues
+}
+// Attend une lecture, et rend null dès que le réseau manque : tout de suite si une copie existe, sinon après quelques secondes de plus.
+// « ms » : durée sans réponse à partir de laquelle le réseau est considéré comme muet.
+function reponseOuRien(lecture, copie, ms) {
+  return new Promise((ok, non) => {
+    let minuterie = 0;
+    const absent = () => { clearTimeout(minuterie); if (copie) fin(null); else minuterie = setTimeout(() => fin(null), RESEAU.etat === 'panne' ? 3000 : 8000); };
+    const fin = v => { clearTimeout(minuterie); RESEAU.attentes.delete(absent); ok(v); };
+    lecture.then(fin, e => { fin(null); non(e); });
+    if (RESEAU.etat === 'panne' || RESEAU.etat === 'muet') return absent();
+    RESEAU.attentes.add(absent);
+    minuterie = setTimeout(() => reseau('muet'), ms);
+  });
+}
+// Le renouvellement de la connexion bloque toutes les autres demandes : sans réponse au bout de 15 secondes, il est abandonné puis retenté.
+function echangeSuivi(u, o) {
+  let minuterie = 0, abandon = false;
+  if (String(u).includes('/auth/v1/token')) {
+    const c = new AbortController(); minuterie = setTimeout(() => { abandon = true; c.abort(); }, 15000);
+    o = Object.assign({}, o, { signal: c.signal });
+  }
+  return fetch(u, o).then(r => { clearTimeout(minuterie); reseau('ok'); return r; }, e => {
+    clearTimeout(minuterie);
+    if (abandon) { reseau('muet'); throw new TypeError('Failed to fetch'); }
+    if (!(e && e.name === 'AbortError')) reseau('panne');
+    throw e;
+  });
+}
+window.addEventListener('offline', () => reseau('panne'));
+const SB = (window.supabase && CFG) ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabasePublishableKey, { global: { fetch: echangeSuivi }, auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: STOCKAGE_CONNEXION } }) : null;
 const PARAM = {};
 let PARAMS = [], SESSION = null, RECUP = RETOUR_LIEN.recup;
 // Jeton du lien « Choisir un nouveau mot de passe », gardé jusqu'à l'enregistrement (onglet seulement, jamais utilisé seul).
@@ -819,12 +901,19 @@ let MOI = null;
 if (SB) SB.auth.onAuthStateChange((evt, session) => {
   if (evt === 'PASSWORD_RECOVERY') { RECUP = true; if (PRET) location.hash = '#compte'; }
   if (evt === 'SIGNED_OUT') persoEffacer();
+  // Hors connexion, la bibliothèque finit par annoncer « aucune connexion » alors qu'elle est toujours gardée sur l'appareil :
+  // le membre garde la lecture de ses copies.
+  if (!session && evt !== 'SIGNED_OUT' && SESSION_HORS && sessionGardee()) return;
+  // Sans réseau, même personne : rien à relire, les copies restent ; la connexion est reprise au retour d'Internet.
+  if (session && SESSION && SESSION.user.id === session.user.id && RESEAU.etat !== 'ok') return;
   if (PRET) setTimeout(() => { majSession(session); }, 0);
 });
 
-async function chargerParametres() {
+// « vraiment » : attend la réponse d'Internet (retour de la connexion), sans se contenter de la copie.
+async function chargerParametres(vraiment = false) {
   if (!SB) return;
-  const { data, error } = await SB.from('parametres').select('*').order('section').order('ordre');
+  const lire = SB.from('parametres').select('*').order('section').order('ordre');
+  const { data, error } = await (vraiment ? Promise.race([suivre(lire), attendre(8000, SANS_REPONSE)]) : avecDelai(lire, copieLire('parametres')));
   let lignes = data;
   if (error) {
     console.warn('Paramètres illisibles :', error.message);
@@ -897,11 +986,12 @@ function copieGarder(nom, v) { try { ecrireLS(COPIE_PREFIXE + nom, JSON.stringif
 // Premier lancement de l'application sans Internet (session 6, contrainte 10) : l'APK embarque les lectures publiques
 // faites à sa construction (outils/donnees-embarquees.mjs). Elles servent de copie seulement si l'appareil n'en a pas encore.
 async function semerCopiesEmbarquees() {
-  const noms = ['parametres', 'classements', 'agenda', 'telephones'].filter(n => !copieLire(n));
+  const noms = ['parametres', 'classements', 'agenda', 'telephones', 'l|equipe_publique', 'l|equipe_derniere_victoire', 'l|clans_publics', 'l|cagnotte_publique'].filter(n => !copieLire(n));
   if (!noms.length) return;
   try {
     const d = await (await fetch('donnees-embarquees.json')).json();
-    const v = { parametres: d.parametres, classements: d.classements, agenda: d.agenda && { pub: agendaSansPerso(d.agenda.pub), eq: d.agenda.eq }, telephones: d.telephones };
+    const v = { parametres: d.parametres, classements: d.classements, agenda: d.agenda && { pub: agendaSansPerso(d.agenda.pub), eq: d.agenda.eq }, telephones: d.telephones,
+      'l|equipe_publique': d.equipe && LECTURES.equipe_publique.garder(d.equipe), 'l|equipe_derniere_victoire': d.victoire, 'l|clans_publics': d.clans, 'l|cagnotte_publique': d.cagnotte };
     noms.forEach(n => { if (d.t && v[n]) try { ecrireLS(COPIE_PREFIXE + n, JSON.stringify({ t: d.t, v: v[n] })); } catch (e) { /* stockage plein */ } });
   } catch (e) { /* fichier absent (construction d'essai ancienne) : rien à semer */ }
 }
@@ -914,10 +1004,13 @@ function texteDateCopie(ms) {
 // Bandeau : date de la plus ancienne copie affichée (le joueur sait jusqu'à quand les informations sont sûres).
 function rendreHorsConnexion() {
   const b = $('#hors-ligne'); if (!b) return;
+  // Réseau seulement lent (ouverture) : le bandeau attend quelques secondes, le temps d'une réponse.
+  const lent = RESEAU.etat === 'attente' || (RESEAU.etat === 'muet' && RESEAU.recent && navigator.onLine !== false)
+    || (RESEAU.etat === 'ok' && b.hidden);   // réponse arrivée : la page se relit, inutile d'annoncer une coupure
   const t = Object.values(HORS);
-  b.hidden = !t.length;
+  b.hidden = !t.length || lent;
   b.textContent = t.length ? 'Hors connexion · informations du ' + texteDateCopie(Math.min(...t)) : '';
-  document.body.classList.toggle('hors-ligne', !!t.length);
+  document.body.classList.toggle('hors-ligne', !b.hidden);
   if (t.length && !RETOUR.minuterie) RETOUR.minuterie = setInterval(retourInternet, 60000);   // Supabase injoignable sans événement « online »
   if (!t.length && RETOUR.minuterie) { clearInterval(RETOUR.minuterie); RETOUR.minuterie = 0; }
 }
@@ -931,40 +1024,37 @@ function retourInternet() {
   const enPanne = [[AG, 'pub'], [EQ, 'pub'], [DI, 'liste'], [BR, 'liste']].filter(([o]) => o.err || o.panne);
   if (!Object.keys(HORS).length && !enPanne.length && SESSION && !SESSION_HORS) return null;
   RETOUR.prom = (async () => {
+    const lectures = Object.keys(HORS).some(k => k.indexOf('l|') === 0);
+    // Les réglages d'abord, par une vraie lecture : sans réponse, rien ne change à l'écran.
+    if (RESEAU.etat !== 'ok' || lectures || 'parametres' in HORS) { await chargerParametres(true); if (RESEAU.etat !== 'ok' || 'parametres' in HORS) return; rendreBandeau(); }
     if ('dossier' in HORS && !$('#mon-dossier')) delete HORS.dossier;   // copie de Mon compte plus affichée
-    const avant = Object.keys(HORS).length;
-    const t = [];
-    if ('parametres' in HORS) t.push(chargerParametres().then(() => { if (!('parametres' in HORS)) rendreBandeau(); }));
-    if ('classements' in HORS) t.push(chargerPublic().catch(() => {}));
-    if ('agenda' in HORS) t.push(chargerAgenda().catch(() => {}));
-    await Promise.all(t);
-    let relu = avant > Object.keys(HORS).length;
+    if (lectures) oublierLectures();
+    // Connexion du membre reprise avant de relire ses pages.
     let sessionReprise = false;
-    if ((!SESSION || SESSION_HORS) && (relu || !avant)) {
-      const { data } = await SB.auth.getSession().catch(() => ({ data: {} }));
+    if (!SESSION || SESSION_HORS) {
+      const { data, error } = await SB.auth.getSession().catch(e => ({ data: {}, error: e }));
       if (data && data.session) { await majSession(data.session); sessionReprise = true; }
-      else if (SESSION_HORS && relu) { await majSession(null); sessionReprise = true; }   // connexion plus valable : se reconnecter
+      else if (SESSION_HORS) { if (error && RESEAU.etat !== 'ok') return; await majSession(null); sessionReprise = true; }   // connexion plus valable : se reconnecter
     }
-    // Copies du membre (Mon compte, discussions) : relues une fois la connexion du membre valable.
-    if (SESSION && !SESSION_HORS && ('dossier' in HORS || 'discussions' in HORS)) {
-      const n = Object.keys(HORS).length;
-      await Promise.all([
-        'dossier' in HORS ? chargerMonDossier(true).catch(() => {}) : null,
-        'discussions' in HORS ? chargerDiscussions().catch(() => {}) : null
-      ]);
-      if (Object.keys(HORS).length < n) relu = true;
-    }
-    // Onglets restés en erreur (sans copie) : rechargés seulement si Internet répond de nouveau.
-    if (relu || !avant) enPanne.forEach(([o, c]) => { if (!o.prom) { o[c] = null; o.err = ''; if ('panne' in o) o.panne = false; } });
-    if (!sessionReprise && (relu || (!avant && enPanne.length))) {
+    const membre = SESSION && !SESSION_HORS, n = Object.keys(HORS).length;
+    await Promise.all([
+      'classements' in HORS ? chargerPublic().catch(() => {}) : null,
+      'agenda' in HORS ? chargerAgenda().catch(() => {}) : null,
+      membre && 'dossier' in HORS ? chargerMonDossier(true).catch(() => {}) : null,
+      membre && 'discussions' in HORS ? chargerDiscussions().catch(() => {}) : null
+    ]);
+    const relu = lectures || Object.keys(HORS).length < n;
+    // Onglets restés en erreur (sans copie) : rechargés.
+    enPanne.forEach(([o, c]) => { if (!o.prom) { o[c] = null; o.err = ''; if ('panne' in o) o.panne = false; } });
+    if (sessionReprise ? relu && ['agenda', 'classements', 'discussions'].includes(UI.vue) : relu || enPanne.length) {
       const z = $('.view:not([hidden])');
       if (!saisieDans(z)) { UI.tabRendu = ''; rendre(); }
     }
-  })().catch(() => {}).then(() => { RETOUR.prom = null; });
+  })().catch(() => {}).then(() => { RETOUR.prom = null; if (!Object.keys(HORS).length) preparerHorsConnexion(); });
   return RETOUR.prom;
 }
 window.addEventListener('online', () => { retourInternet(); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Object.keys(HORS).length) retourInternet(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (Object.keys(HORS).length) retourInternet(); else preparerHorsConnexion(); });
 // Agenda gardé sans rien de personnel : ni adresse exacte, ni inscription ou équipe du membre, ni liste des inscrits (Katana).
 function agendaSansPerso(a) {
   if (!a) return a;
@@ -977,13 +1067,14 @@ function agendaSansPerso(a) {
    Rien n'est gardé si « Se souvenir de moi » est décoché (appareil partagé). Chaque copie porte l'identifiant
    du membre : jamais affichée à une autre personne. Effacée à « Se déconnecter » et quand une autre personne se connecte. */
 const PERSO_PREFIXE = 'dfmm-perso|', PERSO_MSG_MAX = 50;
+let SORTIE = false;         // déconnexion demandée : une lecture encore en cours ne laisse plus aucune copie
 let SESSION_HORS = false;   // connexion gardée sur l'appareil mais illisible faute d'Internet : copies seulement
 const persoQui = () => (SESSION && SESSION.user && SESSION.user.id) || '';
 function persoLire(nom) {
   const q = persoQui(); if (!q) return null;
   try { const o = JSON.parse(lireLS(PERSO_PREFIXE + nom) || 'null'); return o && o.u === q && o.t && o.v ? o : null; } catch (e) { return null; }
 }
-function persoGarder(nom, v) { const q = persoQui(); if (q && seSouvenir()) ecrireLS(PERSO_PREFIXE + nom, JSON.stringify({ t: Date.now(), u: q, v })); }
+function persoGarder(nom, v) { const q = persoQui(); if (q && !SORTIE && seSouvenir()) ecrireLS(PERSO_PREFIXE + nom, JSON.stringify({ t: Date.now(), u: q, v })); }
 // Efface les copies d'une autre personne que « garder » (toutes si « garder » est vide ou si « Se souvenir de moi » est décoché).
 function persoEffacer(garder) {
   try {
@@ -993,6 +1084,194 @@ function persoEffacer(garder) {
     });
   } catch (e) { /* stockage indisponible */ }
 }
+/* Copie de toutes les pages (demande de Katana du 22/12/2026 : tout lisible hors connexion, selon la dernière connexion).
+   Chaque lecture citée ici est gardée à chaque réussite, puis resservie quand Internet manque, avec le bandeau.
+   « public » : gardée pour tous, sans rien de personnel. Sinon : copie du membre (mêmes règles que « Mon compte » :
+   à son nom, rien si « Se souvenir de moi » est décoché, effacée à « Se déconnecter »).
+   Jamais gardés : l'administration, le code et le mot de passe d'une salle, la salle de briefing (en direct). */
+const LECTURES = {
+  equipe_publique: { public: true, garder: v => Object.assign({}, v, { moi: { connecte: false, admin: false, commandant: false, joueur_id: null } }),
+    relire: v => Object.assign({}, v, { moi: Object.assign({}, v.moi, { connecte: !!SESSION }) }) },
+  equipe_derniere_victoire: { public: true }, nombre_clans_reconnus: { public: true }, clans_publics: { public: true }, cagnotte_publique: { public: true },
+  logos_clans: { public: p => !(p && p.p_profils) },
+  prochains_evenements: { garder: v => Object.assign({}, v, { admin: false, jours: (v.jours || []).map(sansSalle), libres: (v.libres || []).map(sansSalle) }),
+    relire: v => { const reste = x => !x.fin_plage || new Date(x.fin_plage).getTime() > Date.now(); return Object.assign({}, v, { jours: (v.jours || []).filter(reste), libres: (v.libres || []).filter(reste) }); } },
+  equipe_mes_chiffres: {}, liste_joueurs: {}, annuaire_clans: {}, annuaire_joueurs_clan: {}, fiche_clan: {}, mes_clans: {}, mes_dossiers_clan: { si: p => !(p && p.p_admin) },
+  espace_clan: {}, mes_defis: {}, mon_parcours: {}, performances_clan: { si: p => !p || p.p_partage == null }, mes_disponibilites: {}, liste_matchs_libres: {}
+};
+function sansSalle(x) { return Object.assign({}, x, { code: null, mot_de_passe: null, noms: null }); }
+const LECTURE_MAX = 300000;   // une copie trop grosse n'est pas gardée (la place de l'appareil est limitée)
+const panneInternet = e => !!e && (navigator.onLine === false || RE_SANS_INTERNET.test(e.message || '') || e.message === SANS_INTERNET);
+const attendre = (ms, v) => new Promise(ok => setTimeout(() => ok(v), ms));
+const SANS_REPONSE = { data: null, error: { message: SANS_INTERNET } };
+// Connexion présente mais sans réponse (forfait épuisé, réseau coupé) : la copie s'affiche au bout de quelques secondes.
+// À l'ouverture : une seconde. L'administration et le briefing n'ont pas de copie : ils attendent la réponse.
+const delaiReponse = () => RESEAU.etat === 'attente' && !/^#(admin|briefing)/.test(location.hash) ? GRACE_RESEAU : 8000;
+// Le résultat d'une lecture renseigne l'état du réseau ; une exception devient une erreur ordinaire (la copie prend alors le relais).
+const suivre = p => Promise.resolve(p).catch(e => ({ data: null, error: { message: String((e && e.message) || e) } }))
+  .then(r => { reseau(r && r.error && RE_SANS_INTERNET.test(r.error.message || '') ? 'panne' : 'ok'); return r; });
+const avecDelai = async (promesse, copie) => (await reponseOuRien(suivre(promesse), !!copie, copie ? delaiReponse() : 30000)) || SANS_REPONSE;
+async function lectureGardee(cle, lire, o = {}) {
+  const nom = 'l|' + cle, qui = persoQui();
+  const copie = () => o.public ? copieLire(nom) : persoLire(nom);
+  const secours = c => { horsConnexion(nom, c.t); return { data: o.relire ? o.relire(c.v) : c.v, error: null, copie: true }; };
+  let c = copie();
+  if (SESSION_HORS) return c ? secours(c) : SANS_REPONSE;   // connexion du membre expirée : la base ne répondrait qu'au bout de 30 secondes
+  const vraie = suivre(lire()).then(r => {
+    if (r.error || qui !== persoQui()) return r;
+    const v = r.data == null ? null : o.garder ? o.garder(r.data) : r.data;
+    if (v === null) { try { localStorage.removeItem((o.public ? COPIE_PREFIXE : PERSO_PREFIXE) + nom); } catch (e) { /* stockage indisponible */ } }
+    else if (!(o.membre && ADMIN) && JSON.stringify(v).length <= LECTURE_MAX) (o.public ? copieGarder : persoGarder)(nom, v);
+    return r;
+  });
+  const r = await reponseOuRien(vraie, !!c, c ? delaiReponse() : 30000);
+  if (r && !r.error) { connexionRetrouvee(nom); return r; }
+  if (qui !== persoQui()) return r || SANS_REPONSE;
+  c = copie();
+  return c && (!r || panneInternet(r.error)) ? secours(c) : r || SANS_REPONSE;
+}
+if (SB) {
+  const rpcDirect = SB.rpc.bind(SB);
+  SB.rpc = (nom, p, options) => {
+    const o = Object.prototype.hasOwnProperty.call(LECTURES, nom) ? LECTURES[nom] : null;
+    if (!o || options || (o.si && !o.si(p))) return rpcDirect(nom, p, options);
+    const pub = typeof o.public === 'function' ? o.public(p) : o.public;
+    return lectureGardee(cleLecture(nom, p), () => rpcDirect(nom, p), Object.assign({}, o, { public: pub }));
+  };
+}
+const cleLecture = (nom, p) => { const q = Object.entries(p || {}).filter(x => x[1] != null); return nom + (q.length ? JSON.stringify(q) : ''); };
+// Internet revenu : les pages affichées depuis ces copies sont oubliées, donc relues.
+function oublierLectures() {
+  Object.keys(HORS).filter(k => k.indexOf('l|') === 0).forEach(k => { delete HORS[k]; });
+  VICT.t = 0; DISPO = null; CL.perime = true;
+  if (UI.vue !== 'equipe') EQ.pub = null;
+  if (UI.diSous !== 'joueurs') LJ.liste = null;
+  if (!UI.clanId) CL.fiche = null;
+  if (!SESSION_HORS) relireVue();   // sinon : dès que la connexion du membre est reprise (majSession)
+  if (UI.vue === 'cagnotte') chargerCagnotte().then(() => { if (UI.vue === 'cagnotte') rendreCagnotte(); });
+  rendreHorsConnexion();
+}
+// Page affichée depuis sa copie : relue sans repasser par « Chargement… ».
+function relireVue() {
+  if (UI.vue === 'equipe') rafraichirEnFond(EQ, 'pub', chargerEquipe, 'equipe', rendreEquipe, '#eq-zone');
+  else if (UI.vue === 'discussions' && UI.diSous === 'joueurs' && LJ.liste) chargerListeJoueurs();
+  else if (UI.vue === 'clans' && UI.clanId && CL.fiche) chargerFicheClan();
+}
+/* Préparation hors connexion : dès l'ouverture (puis au retour sur l'application), les pages que le
+   joueur n'a pas ouvertes sont lues en arrière-plan, quelques-unes à la fois, pour être disponibles sans Internet.
+   À chaque ouverture tout est relu, sauf les copies de moins de 2 minutes. Une lecture ratée n'arrête pas les autres. */
+const PREPA = { minuterie: 0, prom: null, qui: null, t: 0, essais: 0 }, PREPA_FRAIS = 30 * 60000, PREPA_RECENT = 2 * 60000;
+function preparerHorsConnexion(ms = 500) {
+  if (!SB || MODE_BULLE || !PRET || SESSION_HORS || estVisiteur()) return;
+  if (PREPA.qui === persoQui() && Date.now() - PREPA.t < PREPA_FRAIS) return;
+  clearTimeout(PREPA.minuterie);
+  PREPA.minuterie = setTimeout(() => {
+    if (PREPA.prom) return preparerHorsConnexion(2000);
+    PREPA.prom = lirePourPlusTard().catch(() => false).then(complet => {
+      PREPA.prom = null;
+      if (complet) PREPA.essais = 0;
+      else if (++PREPA.essais <= 5) preparerHorsConnexion(20000);   // réseau instable : reprise, seules les pages manquantes sont lues
+    });
+  }, ms);
+}
+async function lirePourPlusTard() {
+  const qui = persoQui(), images = [];
+  let complet = true;
+  const stop = () => qui !== persoQui() || SESSION_HORS || navigator.onLine === false || ['panne', 'muet'].includes(RESEAU.etat);
+  const lire = async (nom, p) => {
+    if (stop()) throw Error('arrêt');
+    const o = LECTURES[nom], cle = 'l|' + cleLecture(nom, p), pub = typeof o.public === 'function' ? o.public(p) : o.public;
+    const c = pub ? copieLire(cle) : persoLire(cle);
+    if (c && Date.now() - c.t < PREPA_RECENT) return c.v;
+    const r = await SB.rpc(nom, p);
+    if (r.copie || panneInternet(r.error)) complet = false;
+    return r.data;
+  };
+  const ensemble = l => Promise.all(l.map(f => f().catch(() => { complet = false; })));
+  const clans = clansOuverts();
+  // 1. Pages publiques.
+  await ensemble([
+    async () => { const eq = await lire('equipe_publique'); ((eq && eq.matchs) || []).forEach(m => ((m.rencontre && m.rencontre.manches) || []).forEach(x => { if (x.affiche) images.push(agAffiche(x.affiche)); })); },
+    async () => {
+      if (!AG.pub && !AG.prom) AG.prom = chargerAgenda().then(() => { AG.prom = null; if (UI.vue === 'agenda') rendreAgenda(); });
+      await AG.prom;
+      if (!AG.pub) complet = false;
+      ((AG.pub && AG.pub.evenements) || []).forEach(e => { if (e.affiche) images.push(agAffiche(e.affiche)); });
+    },
+    async () => { await lire('equipe_derniere_victoire'); await lire('cagnotte_publique'); },
+    async () => {
+      if (!clans) return;
+      await lire('nombre_clans_reconnus'); await lire('logos_clans');
+      ((await lire('clans_publics')) || []).forEach(c => { if (c.logo) images.push(SB.storage.from('clans').getPublicUrl(c.logo).data.publicUrl); });
+    }
+  ]);
+  // 2. Pages du membre.
+  if (qui && seSouvenir() && !stop()) {
+    const dossier = await lireDossier();
+    if (stop()) return false;
+    if (dossier.nouveau && !dossier.partiel) persoGarder('dossier', dossier.nouveau); else if (dossier.a.error) complet = false;
+    const m = dossier.nouveau && dossier.nouveau.m, actif = m && m.matricule && m.statut === 'actif';
+    await ensemble([
+      async () => { if (actif) { await lire('prochains_evenements'); await lire('mes_disponibilites'); await lire('liste_matchs_libres', {}); } },
+      async () => { if (actif) { await lire('liste_joueurs'); await lire('equipe_mes_chiffres'); if (clans) await lire('logos_clans', { p_profils: true }); } },
+      async () => { if (actif) await preparerDiscussions(stop); },
+      async () => { await lireActualites(); if (m && !ADMIN) { await lireMesSanctions(); await lireMesConvocations(m.id); await lireMesMessages(); } },
+      async () => {
+        if (!actif || !clans) return;
+        const mien = ((await lire('mes_clans')) || []).find(c => ['chef', 'membre'].includes(c.etat));
+        await lire('mes_dossiers_clan'); await lire('mes_defis'); await lire('mon_parcours'); await lire('annuaire_joueurs_clan');
+        if (mien) { await lire('espace_clan', { p_clan: mien.id }); await lire('performances_clan', { p_clan: mien.id, p_partage: null }); }
+        for (const c of ((await lire('annuaire_clans')) || []).slice(0, 30)) await lire('fiche_clan', { p_clan: Number(c.id) });
+      }
+    ]);
+  }
+  // 3. Affiches et logos.
+  for (const u of [...new Set(images)].slice(0, 60)) { if (stop()) return false; await garderImage(u); }
+  if (stop() || !complet) return false;
+  PREPA.qui = qui; PREPA.t = Date.now();
+  return true;
+}
+// Les 10 premières discussions, lues sans les marquer comme lues (fonction « discussions_copie », migration 0093).
+async function preparerDiscussions(stop) {
+  if (!DI.liste && !DI.prom) { DI.prom = chargerDiscussions().then(() => { DI.prom = null; if (UI.vue === 'discussions' && !saisieDans($('#di-zone'))) rendreDiscussions(); }); await DI.prom; }
+  if (!DI.liste) return;
+  diCopieFils();
+  for (const g of (DI.liste.groupes || []).slice(0, 10)) {
+    const f = DI.fils[g.cle], n = f && (f.messages || []).slice(-1)[0];
+    if (g.cle === DI.cle || (f && (g.dernier ? g.dernier.le : null) === (n ? n.le : null))) continue;
+    const { data, error } = await SB.rpc('discussions_copie', { p_cle: g.cle });
+    if (stop()) return;
+    if (!error && data && g.cle !== DI.cle) DI.fils[g.cle] = data;
+  }
+  const cles = Object.keys(DI.fils), garde = new Set(DI.liste.groupes.slice(0, 10).map(g => g.cle));
+  for (const k of cles) if (Object.keys(DI.fils).length > 10 && !garde.has(k) && k !== DI.cle) delete DI.fils[k];
+  diSauver();
+}
+/* Images publiques (affiches, logos des clans) : gardées après leur affichage, resservies hors connexion. */
+const CACHE_IMAGES = 'dfmm-images', IMAGES_MAX = 150, IMAGE_POIDS_MAX = 600000;
+const imagePublique = u => !!CFG && typeof u === 'string' && u.indexOf(CFG.supabaseUrl + '/storage/v1/object/public/') === 0 && u.indexOf('/briefing-cartes/') < 0;
+async function garderImage(u) {
+  try {
+    if (!window.caches || !imagePublique(u)) return;
+    const c = await caches.open(CACHE_IMAGES);
+    if (await c.match(u)) return;
+    const rep = await fetch(u); if (!rep.ok) return;
+    if ((await rep.clone().blob()).size > IMAGE_POIDS_MAX) return;
+    await c.put(u, rep);
+    const cles = await c.keys(); for (const k of cles.slice(0, Math.max(0, cles.length - IMAGES_MAX))) await c.delete(k);
+  } catch (e) { /* image illisible ou stockage plein : sans conséquence */ }
+}
+window.addEventListener('load', e => { const i = e.target; if (i && i.tagName === 'IMG' && !Object.keys(HORS).length) garderImage(i.src); }, true);
+// Avant les autres écoutes de « error » (logo remplacé par un emblème) : la copie d'abord, sinon l'erreur suit son cours.
+window.addEventListener('error', e => {
+  const i = e.target;
+  if (!i || i.tagName !== 'IMG' || i.dataset.copie || !window.caches || !imagePublique(i.src) || (navigator.onLine !== false && !Object.keys(HORS).length)) return;
+  e.stopImmediatePropagation(); i.dataset.copie = '1';
+  caches.open(CACHE_IMAGES).then(c => c.match(i.src)).then(r => r ? r.blob() : null).catch(() => null).then(b => {
+    if (!b) { i.dispatchEvent(new Event('error')); return; }
+    const u = URL.createObjectURL(b); i.addEventListener('load', () => URL.revokeObjectURL(u), { once: true }); i.src = u;
+  });
+}, true);
 // Connexion gardée par la bibliothèque Supabase (jeton expiré, non renouvelable sans Internet) : lue seulement hors connexion.
 function sessionGardee() {
   try {
@@ -1011,13 +1290,18 @@ function rendreBandeau() {
 async function majSession(session, hors = false) {
   const avant = SESSION?.user?.id;
   SESSION = session || null; SESSION_HORS = !!(SESSION && hors);
-  if (SESSION) persoEffacer(SESSION.user.id);
-  if (avant !== SESSION?.user?.id) { DOS = null; AG.pub = null; AG.prom = null; }   // autre personne : pas de copie de la précédente
+  if (SESSION) { SORTIE = false; persoEffacer(SESSION.user.id); }
+  else if (avant) persoEffacer();   // une lecture finie pendant la déconnexion ne laisse aucune copie
+  if (avant !== SESSION?.user?.id) { DOS = null; AG.pub = null; AG.prom = null; clansOublier(); }   // autre personne : pas de copie de la précédente
+  // Fenêtre de la personne précédente, ouverte ou refermée : vidée aussi. Saisie d'un match en cours : laissée à l'écran.
+  if (avant && avant !== SESSION?.user?.id && MODE !== 'editeur') { fermerModal(); for (const x of ['t','b','f']) $('#modal-' + x).replaceChildren(); }
   if (estVisiteur() && avant !== SESSION.user.id) location.hash = '#briefing';
   MOI = null;
   logosPublics = {};
   DISPO = null; DISPO_PROM = null;
-  EQ.pub = null; EQ.prom = null; EQ.sel = null; EQ.ajout = null;
+  if (avant !== SESSION?.user?.id) { EQ.pub = null; EQ.prom = null; }
+  EQ.sel = null; EQ.ajout = null;
+  const reprise = SESSION && !SESSION_HORS && avant === SESSION.user.id;   // même personne : sa page reste à l'écran et se relit
   let adm = false;
   if (SB && SESSION && !SESSION_HORS) { const { data } = await SB.rpc('est_admin'); adm = data === true; }
   ADMIN = adm;
@@ -1026,6 +1310,9 @@ async function majSession(session, hors = false) {
   document.body.classList.toggle('connecte', !!SESSION); document.body.classList.toggle('admin', ADMIN);
   await majPastilleCompte();
   UI.tabRendu = '';
+  if (SESSION && avant !== SESSION.user.id) preparerHorsConnexion();
+  if (reprise) relireVue();
+  if (clansReprendre()) return;
   rendre();
 }
 const ICONE_OEIL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -1047,17 +1334,17 @@ function rendreCompte() {
     // (DFMM-6, hors concours, relié à sa connexion administrateur), sans démarches, messages ni effacement.
     const sous = SOUS_COMPTE[UI.compteSous] ? UI.compteSous : '';
     if (tete) tete.hidden = true;
-    $('#compte-wrap').className = 'wrap ' + (sous ? 'cm-moyen' : 'cm-large');
-    z.innerHTML = sous ? '<a class="cm-retour" href="#compte">‹ Mon compte</a><h1 class="cm-sous-t">' + esc(sous === 'notifs-reglages' ? SOUS_COMPTE.notifs : SOUS_COMPTE[sous]) + '</h1><div id="mon-dossier" data-sous="' + sous + '"><p class="mute attente" role="status"><span>Chargement…</span></p></div>' + (sous === 'dispos' ? '<div id="mes-dispos" class="panel" hidden></div>' : '')
+    $('#compte-wrap').className = 'wrap ' + (sous && sous !== 'clans' ? 'cm-moyen' : 'cm-large');
+    z.innerHTML = sous ? (sous === 'clans' ? teteEspace() : '<a class="cm-retour" href="#compte">‹ Mon compte</a><h1 class="cm-sous-t">' + esc(sous === 'notifs-reglages' ? SOUS_COMPTE.notifs : SOUS_COMPTE[sous]) + '</h1>') + '<div id="mon-dossier" data-sous="' + sous + '"><p class="mute attente" role="status"><span>Chargement…</span></p></div>' + (sous === 'dispos' ? '<div id="mes-dispos" class="panel" hidden></div>' : '')
       : '<div id="mon-dossier"><p class="mute attente" role="status"><span>Chargement de ton dossier…</span></p></div>';
     const md = $('#mon-dossier');
     if (!DOS) { const c = persoLire('dossier'); if (c) DOS = c.v; }
-    if (DOS && (sous === '' || sous === 'infos' || sous === 'notifs')) peindreDossier(md);   // copie affichée tout de suite
+    if (DOS && (['', 'infos', 'notifs', 'comptes', 'demandes', 'matchs-libres'].includes(sous))) peindreDossier(md);   // copie affichée tout de suite
     chargerMonDossier(true); if (sous === 'dispos') afficherMesDispos();
     return;
   }
   z.innerHTML = (lienPerime ? ('<div class="note r cx-perime"><p>Ce lien n’est plus valable : il a déjà servi, ou un lien plus récent l’a remplacé.</p>' + (PARAM.mdp_oubli_actif === true ? '<p>Demande un nouveau lien : il arrive par e-mail en une minute.</p><p class="row-btns"><button type="button" class="btn" data-act="mdp-oublie">Recevoir un nouveau lien</button></p><p class="small">Pas d’e-mail ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + '.</p>' : '<p>' + lienPageDfmm('Demande un nouveau lien à l’administration sur Messenger') + '.</p>') + '</div>') : '') + '<div class="cx-tete"><img src="' + ($('.brand img') || {}).src + '" alt="" width="72" height="79"><h1>Content de te revoir</h1><p class="mute">Connecte-toi à ton espace membre</p></div>'
-    + '<form id="f-connexion" class="cx-form" novalidate><label class="lab" for="c-email">E-mail</label><input type="email" id="c-email" name="email" autocomplete="username" placeholder="ton@email.com" value="' + esc(lireLS(EMAIL_CLE) || '') + '"><label class="lab" for="c-mdp">Mot de passe</label><div class="cx-mdp"><input type="password" id="c-mdp" name="password" autocomplete="current-password" placeholder="8 caractères au moins"><button type="button" class="cx-oeil" data-act="voir-mdp" aria-label="Afficher le mot de passe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><label class="cx-souvenir"><input type="checkbox" id="c-souvenir"' + (seSouvenir() ? ' checked' : '') + '><span><b>Se souvenir de moi sur cet appareil</b><span class="small mute">Tu restes connecté, même dans l’application installée, et ton téléphone propose d’enregistrer ton mot de passe. Décoche sur un appareil partagé.</span></span></label><div id="c-err" class="err" role="alert"></div><button class="btn btn-xl" type="submit">Se connecter</button>' + (PARAM.mdp_oubli_actif === true ? '<p class="cx-oubli"><button type="button" class="lien" data-act="mdp-oublie">Mot de passe oublié ?</button></p>' : '<p class="mute small cx-oubli">Mot de passe oublié ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + ' : elle t’enverra un lien pour en choisir un nouveau.</p>') + '</form>'
+    + '<form id="f-connexion" class="cx-form" novalidate><label class="lab" for="c-email">E-mail</label><input type="email" id="c-email" name="email" autocomplete="username" placeholder="ton@email.com" value="' + esc(lireLS(EMAIL_CLE) || '') + '"><label class="lab" for="c-mdp">Mot de passe</label><div class="cx-mdp"><input type="password" id="c-mdp" name="password" autocomplete="current-password" placeholder="8 caractères au moins"><button type="button" class="cx-oeil" data-act="voir-mdp" aria-label="Afficher le mot de passe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>' + '<label class="cx-souvenir"><input type="checkbox" id="c-souvenir"' + (garderIdentifiants() ? ' checked' : '') + '><span><b>Se souvenir de moi sur cet appareil</b><span class="small mute">' + (DANS_APK ? 'Si tu te déconnectes, ton e-mail reste écrit et ton téléphone peut proposer ton mot de passe.' : 'Tu restes connecté, même dans l’application installée, et ton téléphone propose d’enregistrer ton mot de passe.') + ' Décoche sur un appareil partagé.</span></span></label>' + '<div id="c-err" class="err" role="alert"></div><button class="btn btn-xl" type="submit">Se connecter</button>' + (PARAM.mdp_oubli_actif === true ? '<p class="cx-oubli"><button type="button" class="lien" data-act="mdp-oublie">Mot de passe oublié ?</button></p>' : '<p class="mute small cx-oubli">Mot de passe oublié ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + ' : elle t’enverra un lien pour en choisir un nouveau.</p>') + '</form>'
     + '<div class="cx-pied"><p class="mute">Pas encore membre ?</p><a class="btn-contour" href="#inscription">Rejoindre DFMM Community</a></div>' + (PARAM.inscriptions_ouvertes === true ? '' : note('Les inscriptions à DFMM Community sont fermées pour le moment.'));
 }
 async function seConnecter(e) {
@@ -1154,7 +1441,7 @@ ACTIONS['moi-mdp'] = () => {
       el.disabled = false;
       if (error) { err.textContent = 'Enregistrement impossible : ' + texteSysteme(error.message); return false; }
       toast('Nouveau mot de passe enregistré.');
-      if (seSouvenir() && window.PasswordCredential && navigator.credentials) {
+      if (garderIdentifiants() && window.PasswordCredential && navigator.credentials) {
         try { await navigator.credentials.store(new window.PasswordCredential({ id: email, password: a, name: email })); } catch (x) { /* sans conséquence */ }
       }
       return true;
@@ -1180,14 +1467,14 @@ async function changerMdp(e) {
   RECUP = false; RETOUR_LIEN.erreur = ''; toast('Nouveau mot de passe enregistré. Tu es connecté.');
   // Le téléphone propose d'enregistrer le nouveau mot de passe (Chrome, Android, Edge).
   const adr = SESSION && SESSION.user && SESSION.user.email;
-  if (adr) ecrireLS(EMAIL_CLE, seSouvenir() ? adr : null);
-  if (adr && seSouvenir() && window.PasswordCredential && navigator.credentials) {
+  if (adr) ecrireLS(EMAIL_CLE, garderIdentifiants() ? adr : null);
+  if (adr && garderIdentifiants() && window.PasswordCredential && navigator.credentials) {
     try { await navigator.credentials.store(new window.PasswordCredential({ id: adr, password: a, name: adr })); } catch (x) { /* sans conséquence */ }
   }
   rendreCompte();
 }
 // Déconnecte cet appareil seulement (les autres appareils restent connectés) ; l'e-mail retenu reste proposé.
-async function seDeconnecter() { oublierBrouillonsDe(brQui()); persoEffacer(); await SB.auth.signOut({ scope: 'local' }); persoEffacer(); RECUP = false; toast('Vous êtes déconnecté.'); location.hash = '#accueil'; }
+async function seDeconnecter() { SORTIE = true; oublierBrouillonsDe(brQui()); persoEffacer(); await SB.auth.signOut({ scope: 'local' }); persoEffacer(); RECUP = false; toast('Vous êtes déconnecté.'); location.hash = '#accueil'; }
 
 /* ----- Administration : paramètres ----- */
 function champParam(p) {
@@ -1209,19 +1496,22 @@ function lireParam(p) {
 TAB.parametres = {
   body: () => {
     if (!PARAMS.length) return note('Paramètres introuvables : la migration 0001 n’a pas encore été exécutée dans Supabase.', 'r');
-    const sections = PARAMS.map(p => p.section).filter((x, i, a) => a.indexOf(x) === i);
+    const sections = PARAMS.map(p => p.section).filter((x, i, a) => x !== 'Clans' && a.indexOf(x) === i);
     return note('Chaque changement s’applique tout de suite et reste dans l’historique.') + (PARAMS.some(p => p.cle === 'cartes_indisponibles') ? '' : note('Cartes disponibles : la migration 0030 n’a pas encore été exécutée dans Supabase.', 'a'))
-      + sections.map(sec => '<section class="adm-params"><h3>' + esc(sec) + '</h3>'
-        + '<table role="presentation"><tbody>' + PARAMS.filter(p => p.section === sec && p.cle !== 'cartes_indisponibles_motif').map(p =>
-          p.cle === 'cartes_indisponibles' ? '<tr><td colspan="3">' + ligneCartes() + '</td></tr>' :
-            '<tr><td><label for="p-' + esc(p.cle) + '">' + esc(texteSysteme(p.libelle)) + '</label></td>'
-            + '<td>' + champParam(p) + '</td>'
-            + '<td><button class="btn sm" type="button" data-act="param-enregistrer" data-k="' + esc(p.cle)
-            + '" aria-label="Enregistrer — ' + esc(texteSysteme(p.libelle)) + '">Enregistrer</button></td></tr>'
-        ).join('') + '</tbody></table></section>').join('')
-      + '<div class="panel"><h3>Derniers changements</h3><div id="param-hist" class="mute small">Chargement…</div></div>';
+      + '<p class="small"><a href="#admin-clans-reglages">Les réglages des clans sont dans la rubrique Clans.</a></p>' + sections.map(sectionParams).join('') + HIST_PARAMS;
   }
 };
+const HIST_PARAMS = '<div class="panel"><h3>Derniers changements</h3><div id="param-hist" class="mute small">Chargement…</div></div>';
+const sectionParams = sec => '<section class="adm-params"><h3>' + esc(sec) + '</h3>'
+  + '<table role="presentation"><tbody>' + PARAMS.filter(p => p.section === sec && p.cle !== 'cartes_indisponibles_motif').map(p =>
+    p.cle === 'cartes_indisponibles' ? '<tr><td colspan="3">' + ligneCartes() + '</td></tr>' :
+      '<tr><td><label for="p-' + esc(p.cle) + '">' + esc(texteSysteme(p.libelle)) + '</label></td>'
+      + '<td>' + champParam(p) + '</td>'
+      + '<td><button class="btn sm" type="button" data-act="param-enregistrer" data-k="' + esc(p.cle)
+      + '" aria-label="Enregistrer — ' + esc(texteSysteme(p.libelle)) + '">Enregistrer</button></td></tr>'
+  ).join('') + '</tbody></table></section>';
+// Section « Clans » des paramètres, rangée dans la rubrique Clans (Katana, 22/12/2026).
+TAB['clans-reglages'] = { body: () => note('Chaque changement s’applique tout de suite et reste dans l’historique.') + sectionParams('Clans') + HIST_PARAMS };
 // Cartes disponibles (migration 0030) : une ligne « Cartes disponibles » dans la section Matchs, avec un bouton
 // « Ouvrir » qui déroule le tableau des cartes du jeu, une case par carte (cochée = jouable), et un motif facultatif.
 // Ces deux réglages se changent ici, jamais en texte séparé par des virgules.
@@ -1266,7 +1556,7 @@ async function enregistrerParam(cle) {
 }
 async function chargerHistorique() {
   const z = $('#param-hist'); if (!z || !SB) return;
-  const { data, error } = await SB.from('parametres_historique').select('*').order('modifie_le', { ascending: false }).limit(15);
+  const { data, error } = await (UI.tab === 'clans-reglages' ? SB.from('parametres_historique').select('*').in('cle', PARAMS.filter(p => p.section === 'Clans').map(p => p.cle)) : SB.from('parametres_historique').select('*')).order('modifie_le', { ascending: false }).limit(15);
   if (!$('#param-hist')) return;
   if (error) { z.textContent = 'Historique illisible : ' + error.message; return; }
   const lib = k => (PARAMS.find(p => p.cle === k) || {}).libelle || k;
@@ -1373,13 +1663,14 @@ function redessinerOnglets() { dessinerOnglets(); if (UI.vue === 'admin' && ADMI
 /* ----- Formulaire public d'inscription ----- */
 // Inscription en 4 étapes (refonte du 06/12/2026) : un seul formulaire, découpé en pages ; l'envoi et les contrôles restent les mêmes.
 const INS_PAGES = [
-  { t: 'Identité', h: 'Qui es-tu ?', p: 'Toutes les informations sont obligatoires.', k: ['nom_reel', 'nom_gamer', 'email', '*mdp', 'date_naissance', 'genre', 'facebook'] },
+  { t: 'Identité', h: 'Qui es-tu ?', p: 'Toutes les informations sont obligatoires.', k: ['nom_reel', 'nom_gamer', '*alias-aide', 'email', '*mdp', 'date_naissance', 'genre', 'facebook'] },
   { t: 'Compte de jeu', h: 'Ton compte de jeu', p: 'On en a besoin pour relier tes matchs à ton matricule.', k: ['pseudo', 'uid', '*uid-aide', '*capture', '*compte2'] },
   { t: 'Origine', h: 'Origine et langue', p: 'DFMM Community est réservée aux joueurs malgaches, à Madagascar ou à l’étranger.', k: ['residence', 'province', 'zone', 'pays', 'comprend_mg', 'parle_mg', 'origine_mg'] },
   { t: 'Règlement', h: 'Dernière étape', p: 'Vérifie et accepte le règlement.', k: ['*recap', 'acc_dfmm', 'acc_uv', 'acc_donnees', 'acc_approbation'] }
 ];
 const INS_EXTRA = {
   mdp: '<div class="fld"><label class="lab" for="i-mdp">Mot de passe <span class="dim">*</span></label><input type="password" id="i-mdp" autocomplete="new-password" placeholder="8 caractères au moins"></div><div class="fld"><label class="lab" for="i-mdp2">Confirmer le mot de passe <span class="dim">*</span></label><input type="password" id="i-mdp2" autocomplete="new-password" placeholder="Le même"></div>',
+  'alias-aide': '<div class="fld full"><div class="carte-coins ins-aide"><b>Choisis bien ton alias</b><ol class="small">' + POURQUOI_ALIAS + '<li>Après ton inscription, tu pourras le changer toi-même <b>une seule fois</b>. Ensuite, il faudra l’accord de l’administration.</li></ol></div></div>',
   'uid-aide': '<div class="fld full"><div class="carte-coins ins-aide"><b>Où trouver mon UID ?</b><ol class="small"><li>Ouvre ton profil dans le jeu.</li><li>L’UID est sous ton pseudo.</li><li>Fais une capture de cet écran.</li></ol></div></div>',
   capture: '<div class="fld full"><label class="lab" for="i-capture">Capture du profil <span class="dim">*</span></label><label class="ins-fichier" for="i-capture"><span>' + '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>' + '</span><b id="i-capture-nom">Ajouter la capture</b><span class="small mute">Pseudo et UID bien visibles</span></label><input type="file" id="i-capture" accept="image/*" class="ins-fichier-in"></div>',
   compte2: '<div class="fld full"><p class="small mute ins-note">Tu pourras ajouter un 2e compte plus tard, depuis ton espace membre.</p></div>',
@@ -1403,7 +1694,7 @@ function insAller(n) {
 function insRecap() {
   const o = lireChamps(DEM.inscription.champs, 'i-'), z = $('#ins-recap'); if (!z) return;
   const res = o.residence === 'Madagascar' ? [o.province, o.zone].filter(Boolean).join(', ') || 'Madagascar' : o.residence === 'Étranger' ? 'Étranger' + (o.pays ? ' (' + o.pays + ')' : '') : '—';
-  z.innerHTML = '<div class="surtitre">RÉCAPITULATIF</div><dl class="kv"><dt>Nom de gamer</dt><dd>' + esc(o.nom_gamer || '—') + '</dd><dt>Pseudo · UID</dt><dd>' + esc((o.pseudo || '—') + ' · ' + (L.normUid(o.uid || '') || '—')) + '</dd><dt>Résidence</dt><dd>' + esc(res) + '</dd></dl><button type="button" class="lien" data-act="ins-page" data-p="1">Modifier</button>';
+  z.innerHTML = '<div class="surtitre">RÉCAPITULATIF</div><dl class="kv"><dt>Alias</dt><dd>' + esc(o.nom_gamer || '—') + '</dd><dt>Pseudo · UID</dt><dd>' + esc((o.pseudo || '—') + ' · ' + (L.normUid(o.uid || '') || '—')) + '</dd><dt>Résidence</dt><dd>' + esc(res) + '</dd></dl><button type="button" class="lien" data-act="ins-page" data-p="1">Modifier</button>';
 }
 // Contrôle d'une page avant « Continuer » : champs obligatoires de la page, puis les mêmes vérifications qu'à l'envoi.
 function insVerifierPage(n) {
@@ -1419,7 +1710,20 @@ ACTIONS['cl-top10'] = b => { const k = b.dataset.k; UI.clTop10[k] = !UI.clTop10[
 ACTIONS['cl-archives'] = () => { const a = $('#cl-archives'); a.hidden = !a.hidden; if (!a.hidden) $('#cl-arch').focus(); };
 ACTIONS['voir-mdp'] = b => { const i = $('#' + (b.dataset.champ || 'c-mdp')); if (!i) return; i.type = i.type === 'password' ? 'text' : 'password'; b.setAttribute('aria-label', i.type === 'password' ? 'Afficher le mot de passe' : 'Cacher le mot de passe'); };
 ACTIONS['ins-page'] = b => insAller(Number(b.dataset.p));
-ACTIONS['ins-suite'] = () => { const f = $('#f-inscription'), n = Number(f.dataset.page || 1), m = insVerifierPage(n); if (m) { $('#i-err').textContent = m; return; } insAller(n + 1); };
+ACTIONS['ins-suite'] = async () => {
+  const f = $('#f-inscription'), n = Number(f.dataset.page || 1), m = insVerifierPage(n), b = $('#i-suite');
+  if (m) { $('#i-err').textContent = m; return; }
+  if (n === 1) {   // alias déjà pris ou ressemblant : dit tout de suite ; sans réponse, la fonction « inscription » revérifie à l'envoi
+    if (b.disabled) return;
+    b.disabled = true;
+    let libre = null;
+    try { libre = (await Promise.race([SB.rpc('alias_disponible', { p_alias: v('i-nom_gamer') }), new Promise(ok => setTimeout(ok, 6000, {}))])).data; } catch (x) { /* revérifié à l'envoi */ }
+    b.disabled = false;
+    if (!f.isConnected || f.dataset.page !== '1') return;
+    if (libre === false) { $('#i-err').textContent = ALIAS_PRIS; $('#i-nom_gamer').focus(); return; }
+  }
+  insAller(n + 1);
+};
 ACTIONS['ins-retour'] = () => { const n = Number($('#f-inscription').dataset.page || 1); if (n > 1) insAller(n - 1); else location.hash = '#accueil'; };
 document.addEventListener('change', e => { if (e.target.id === 'i-capture') { const f = e.target.files[0], b = $('#i-capture-nom'); if (b) b.textContent = f ? 'Capture ajoutée : ' + f.name : 'Ajouter la capture'; } });
 function rendreInscription() {
@@ -1506,7 +1810,7 @@ async function soumettreInscription(e) {
 /* ----- Mon compte : dossier du membre ----- */
 /* ----- Mon compte (lot 2B) : comptes, notifications, demandes, démarches ----- */
 let DOS = null;
-const TYPES_DEM = { compte2: 'Ajout d’un 2e compte', compte_actif: 'Changement de compte actif', retrait: 'Retrait', pseudo: 'Changement de pseudo', effacement: 'Effacement des données' };
+const TYPES_DEM = { compte2: 'Ajout d’un 2e compte', compte_actif: 'Changement de compte actif', retrait: 'Retrait', pseudo: 'Changement de pseudo', effacement: 'Effacement des données', alias: 'Changement d’alias' };
 const STATUTS_DEM = { en_attente: 'En attente', precisions: 'Précisions demandées', acceptee: 'Acceptée', refusee: 'Refusée', annulee: 'Annulée' };
 const STATUTS_CPT = { actif: 'actif', en_pause: 'en pause', remplace: 'remplacé' };
 const dateLoc = iso => iso ? fDT(L.versLocal(iso)) : '—';
@@ -1517,7 +1821,7 @@ async function majPastilleCompte() {
   let n = 0;
   if (SESSION_HORS) { const c = persoLire('dossier'); MOI = c ? c.v.m : null; n = c ? c.v.notif.filter(x => !x.lu).length : 0; }   // hors connexion : la copie
   else {
-  if (SB && !MOI) { const r = await SB.from('membres').select('id, matricule, nom_gamer, statut, hors_concours, comptes_jeu(pseudo, statut)').eq('user_id', SESSION.user.id).maybeSingle(); MOI = (r && r.data) || null; if (MOI && UI.vue === 'classements') rendreClassementsPublic(); }
+  if (SB && !MOI) { const r = await SB.from('membres').select('id, matricule, nom_gamer, statut, hors_concours, comptes_jeu(pseudo, statut)').eq('user_id', SESSION.user.id).maybeSingle(); MOI = (r && r.data) || (panneInternet(r && r.error) && (persoLire('dossier') || { v: {} }).v.m) || null; if (MOI && UI.vue === 'classements') rendreClassementsPublic(); }
   if (SB && !ADMIN) {
     const [r, mg] = await Promise.all([SB.from('notifications').select('id', { count: 'exact', head: true }).eq('lu', false), SB.from('messages').select('id', { count: 'exact', head: true }).eq('de_katana', true).is('lu_le', null)]);
     n = (r.count || 0) + ((mg && mg.count) || 0);
@@ -1548,21 +1852,36 @@ function historiquePseudos(c) {
   return anciens.length ? anciens.map(h => esc(h.pseudo) + ' (jusqu’au ' + fDc(L.versLocal(h.fin)) + ')').join(', ') : '—';
 }
 // Mon compte en cartes (refonte du 06/12/2026, maquettes validées le 30/11). Les démarches, contrôles et appels à la base
-// sont inchangés : seule la mise en page change. Sous-écrans : #compte-dispos, #compte-messages, #compte-notifs, #compte-infos.
+// sont inchangés : seule la mise en page change. Depuis le 22/12/2026 (demande de Katana), la page est rangée par activité
+// (Mon profil, Communauté, LEAGUE UV, Soutenir), une ligne par sujet ; chaque ligne ouvre son sous-écran (SOUS_COMPTE).
 const ICO_CHEV = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-const SOUS_COMPTE = { clans: 'Clans', dispos: 'Mes disponibilités', messages: 'Messages avec l’administration', notifs: 'Notifications', 'notifs-reglages': 'Réglage notifications', infos: 'Mes informations' };
-const ligneCm = (attr, txt, droite, badgeN) => '<a class="cm-ligne" ' + attr + '><span>' + txt + '</span><span class="cm-d">' + (droite ? '<span class="dim small">' + droite + '</span>' : '') + (badgeN ? (String(badgeN)[0] === '<' ? badgeN : '<span class="cpt">' + badgeN + '</span>') : '') + ICO_CHEV + '</span></a>';
+const SOUS_COMPTE = { comptes: 'Mes comptes de jeu', demandes: 'Mes demandes', 'matchs-libres': 'Matchs libres', clans: 'Mon clan', dispos: 'Mes disponibilités', messages: 'Messages avec l’administration', notifs: 'Notifications', 'notifs-reglages': 'Réglage notifications', infos: 'Mes informations' };
 const boutonCm = (act, txt, droite) => '<button class="cm-ligne" type="button" data-act="' + act + '"><span>' + txt + '</span><span class="cm-d">' + (droite ? '<span class="dim small">' + droite + '</span>' : '') + ICO_CHEV + '</span></button>';
-// « Ma saison » : lue dans le classement publié (public) : matchs validés et meilleure place.
+// « Ma saison » : lue dans le classement publié (public) : matchs validés et meilleure place, en une ligne.
 function maSaison(m) {
   const p = PUB && PUB.pub, mat = matTxt(m.matricule);
-  if (!p || !p.categories) return '<div class="cm-corps"><p class="mute small" style="margin:0">Aucun classement publié pour le moment. Ta saison apparaîtra ici au premier classement provisoire.</p></div>';
+  if (!p || !p.categories) return 'Aucun classement publié pour le moment';
   let n = 0, best = null;
   p.categories.forEach(c => { const cat = L.CATS.find(x => x.key === c.key); (c.lignes || []).forEach(l => { if (l.mat !== mat) return; n = Math.max(n, Number(l.n) || 0); if (!l.hc && l.rang && (!best || l.rang < best.rang)) best = { rang: l.rang, egal: l.egal, titre: cat ? cat.label : c.key }; }); });
-  const hc = m.hors_concours === true;
-  return '<div class="cm-stats"><div><b>' + n + '</b><span>matchs validés</span></div><div><b class="vert">' + (hc ? 'HC' : best ? best.rang + (best.rang === 1 ? 'er' : 'e') + (best.egal ? '=' : '') : '—') + '</b>' + (best && !hc ? '<span class="blanc">en ' + esc(best.titre) + '</span>' : '') + '<span>' + (hc ? 'hors concours' : 'ma meilleure place') + '</span></div></div>'
-    + '<p class="cm-pied-c">' + esc(p.type === 'Final' ? 'Classement final' : 'Classement provisoire du ' + fD(p.publie_le) + ' · deviendra définitif au classement final') + '</p>';
+  return n + (n > 1 ? ' matchs validés' : ' match validé') + (m.hors_concours === true ? ' · hors concours' : best ? ' · ' + best.rang + (best.rang === 1 ? 'er' : 'e') + (best.egal ? '=' : '') + ' en ' + esc(best.titre) : '')
+    + '<br>' + (p.type === 'Final' ? 'Classement final' : 'Classement provisoire du ' + fD(p.publie_le));
 }
+// Rubriques de Mon compte (22/12/2026) : une activité par rubrique, une ligne par sujet.
+const ICO_RUB = {
+  manette: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4M15.5 11.5h.01M18 14h.01"/>',
+  fiche: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  bouclier: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  grille: '<path d="M3 4h18v16H3zM3 9h18M3 14h18M9 4v16M15 4v16"/>',
+  bulle: '<path d="M4 5h16v11H9l-5 4z"/>',
+  liste: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  coupe: '<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3c0 3 1.5 5 4 5M17 6h4c0 3-1.5 5-4 5M12 15v5M8 20h8"/>',
+  epees: '<path d="M4 4l11 11M20 4L9 15M13 17l4-4M7 13l4 4M15 15l5 5M9 15l-5 5"/>',
+  coeur: '<path d="M12 20C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 12 19 15 12 20z"/>'
+};
+const ligneRub = (attr, icone, titre, sous, droite) => { const t = /^href=/.test(attr) ? 'a' : 'button';
+  return '<' + t + (t === 'button' ? ' type="button"' : '') + ' class="cm-ligne" ' + attr + '><span>' + (ICO_RUB[icone] ? '<svg class="cm-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO_RUB[icone] + '</svg>' : icone)
+    + '<span class="cm-l"><b>' + titre + '</b>' + (sous ? '<span>' + sous + '</span>' : '') + '</span></span><span class="cm-d">' + (droite || '') + ICO_CHEV + '</span></' + t + '>'; };
+const rubriqueCm = (titre, lignes, cls) => lignes ? '<section class="cm-rub' + (cls ? ' cm-rub-' + cls : '') + '"><h2>' + titre + '</h2><div class="cm-carte">' + lignes + '</div></section>' : '';
 function carteCm(titre, corps, droite, cls) { return '<section class="cm-carte' + (cls ? ' ' + cls : '') + '"><header><h2>' + titre + '</h2>' + (droite || '') + '</header>' + corps + '</section>'; }
 const PHOTOS = new Map(Object.entries({
   "d-wolf": "D-Wolf",
@@ -1661,14 +1980,24 @@ function htmlMonDossier(m) {
   if (codeM && (m.statut === 'en_attente' || m.statut === 'precisions')) h += blocCodeMessenger(codeM);
   if (!ADMIN && (m.statut === 'en_attente' || m.statut === 'precisions')) h += '<div id="cm-code-email"></div>';
   if (ADMIN) h += '<p class="mute small">Compte administrateur : les démarches (2e compte, compte actif, pseudo, retrait), les messages à l’administration et l’effacement des données ne sont pas proposés ici.</p>';
-  // Colonne 1 : matchs libres, messagerie, demandes, décisions et convocations.
-  let c1 = carteCm('Mes matchs libres', '<div id="mes-matchs-libres" class="cm-corps"></div>' + (ADMIN ? '' : ligneCm('href="#compte-messages"', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg> Messagerie avec l’administration', '', '<span id="cm-msg-n"></span>')), '', 'coins');
-  if (m.matricule && !m.donnees_effacees) c1 += carteCm('Clans', ligneCm('href="#compte-clans"', 'Mon clan et les clans reconnus'));
-  if (DOS.dem.length) c1 += carteCm('Mes demandes', DOS.dem.map(d => '<div class="cm-ligne statique"><span>' + esc(TYPES_DEM[d.type] || d.type) + '<span class="dim small" style="display:block">' + dateLoc(d.cree_le) + (d.motif_decision ? ' · ' + esc(d.motif_decision) : '') + '</span></span>' + badgeStatut(STATUTS_DEM[d.statut]) + '</div>').join(''));
-  c1 += (ADMIN ? '' : '<div id="mes-sanctions"></div><div id="mes-convocations"></div>');
-  // Colonne 2 : ma saison, disponibilités, comptes de jeu.
-  let c2 = m.statut === 'actif' || m.matricule ? carteCm('Ma saison', maSaison(m), '<a href="#classements" class="cm-lien">Classements</a>') : '';
-  c2 += m.statut === 'actif' ? '<a class="cm-carte cm-dispo" href="#compte-dispos" id="cm-dispo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 14h18M9 4v16M15 4v16"/></svg><span><b>Mes disponibilités</b><span class="small mute">Quand tu peux jouer · modifiable à tout moment</span><span id="cm-dispo-etat"></span></span>' + ICO_CHEV + '</a>' : '';
+  const actif = m.statut === 'actif', membre = actif || !!m.matricule;
+  const encours = DOS.dem.filter(d => d.statut === 'en_attente' || d.statut === 'precisions').length;
+  // Décisions et convocations : en tête, visibles seulement s'il y en a (délai de contestation de 48 h).
+  h += ADMIN ? '' : '<div class="cm-alertes"><div id="mes-sanctions"></div><div id="mes-convocations"></div></div>';
+  const profil = (cpts.length ? ligneRub('href="#compte-comptes"', 'manette', 'Mes comptes de jeu', cpts.filter(x => x.statut !== 'remplace').map(x => esc(x.pseudo)).join(' · ')) : '')
+    + ligneRub('href="#compte-infos"', 'fiche', 'Mes informations', 'Dossier, mot de passe, données');
+  const commu = (m.matricule && !m.donnees_effacees && clansOuverts() ? '<div id="cm-clan" aria-busy="true">' + htmlMonClan(m) + '</div>' : '')
+    + (actif ? ligneRub('href="#compte-dispos" id="cm-dispo"', 'grille', 'Mes disponibilités', 'Quand tu peux jouer', '<span id="cm-dispo-etat"></span>') : '')
+    + (ADMIN ? '' : ligneRub('href="#compte-messages"', 'bulle', 'Messages à l’administration', '', '<span id="cm-msg-n"></span>'))
+    + (DOS.dem.length ? ligneRub('href="#compte-demandes"', 'liste', 'Mes demandes', encours ? encours + ' en cours' : 'Aucune en cours') : '');
+  const ligue = membre ? ligneRub('href="#classements"', 'coupe', 'Ma saison', maSaison(m)) + ligneRub('href="#compte-matchs-libres"', 'epees', 'Matchs libres', 'Déclarer, envoyer une capture', '<span id="cm-ml-n"></span>') : '';
+  const don = cagOuverte() ? ligneRub('href="#cagnotte"', 'coeur', 'Faire un don', 'Communauté ou LEAGUE UV, par MVola') : '';
+  h += '<div class="cm-rubs">' + rubriqueCm('Mon profil', profil) + rubriqueCm('Communauté', commu, 'v') + rubriqueCm('LEAGUE UV', ligue, 'r') + rubriqueCm('Soutenir', don) + '</div>' + BLOC_MAJ_APPLI() + BOUTON_SORTIE;
+  return h;
+}
+// Sous-écran « Mes comptes de jeu » : comptes, pseudo, 2e compte, UID visible ou non.
+function htmlMesComptes(m) {
+  const cpts = m.comptes_jeu || [];
   let comptes = cpts.map(x => '<div class="cm-ligne statique"><span class="cm-cpt"><span class="cm-av"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><span><b>' + esc(x.pseudo) + '</b><span class="dim small" style="display:block">UID ' + esc(x.uid) + (historiquePseudos(x) !== '—' ? ' · anciens pseudos : ' + historiquePseudos(x) : '') + '</span></span></span>' + badge((STATUTS_CPT[x.statut] || x.statut).toUpperCase(), x.statut === 'actif' ? 'g plein' : 'o') + '</div>').join('');
   if (m.statut === 'actif' && !ADMIN) {
     const encours = t => DOS.dem.some(d => d.type === t && (d.statut === 'en_attente' || d.statut === 'precisions'));
@@ -1682,10 +2011,11 @@ function htmlMonDossier(m) {
       + (attente ? '<p class="cm-pied-c">Prochain changement de compte actif possible le ' + fDT(L.versLocal(prochain.toISOString())) + '.</p>' : '');
   }
   if (m.statut === 'actif' && m.matricule && !m.donnees_effacees) comptes += '<div class="cm-ligne statique"><label class="coche"><input type="checkbox" id="cm-uid-public"' + (m.uid_public ? ' checked' : '') + '><span>Afficher mon UID aux membres<span class="dim small" style="display:block">Dans la <a href="#discussions-joueurs">liste des joueurs</a>, visible seulement par les membres inscrits connectés.</span></span></label></div>';
-  if (cpts.length) c2 += carteCm('Mes comptes de jeu', comptes);
-  h += '<div class="cm-grille"><div class="cm-col">' + c1 + '</div><div class="cm-col">' + c2
-    + '<nav class="cm-liens"><a href="#compte-infos">Mes informations</a>' + (m.statut === 'actif' && !ADMIN ? '<button type="button" class="lien" data-act="moi-retrait">Demander mon retrait</button>' : '') + '</nav></div></div>' + BLOC_MAJ_APPLI() + BOUTON_SORTIE;
-  return h;
+  return cpts.length ? '<section class="cm-carte">' + comptes + '</section>' : note('Aucun compte de jeu enregistré.');
+}
+// Sous-écran « Mes demandes » : suivi des démarches envoyées à l'administration.
+function htmlMesDemandes() {
+  return DOS.dem.length ? '<section class="cm-carte">' + DOS.dem.map(d => '<div class="cm-ligne statique"><span>' + esc(TYPES_DEM[d.type] || d.type) + '<span class="dim small" style="display:block">' + dateLoc(d.cree_le) + (d.motif_decision ? ' · ' + esc(d.motif_decision) : '') + '</span></span>' + badgeStatut(STATUTS_DEM[d.statut]) + '</div>').join('') + '</section>' : note('Aucune demande pour le moment.');
 }
 // Bouton « Se déconnecter » bien visible, tout en bas de Mon compte (demande de Katana du 13/12/2026).
 // Bloc « Application » (15/12/2026) : bouton « Mettre à jour l’application » juste au-dessus de « Se déconnecter ».
@@ -1694,9 +2024,13 @@ const BOUTON_SORTIE = '<div class="cm-sortie"><button class="btn cm-deco" type="
 
 // Sous-écran « Mes informations » : fiche, connexion, effacement des données.
 function htmlMesInfos(m) {
-  let h = carteCm('Mon dossier', '<div class="cm-corps"><dl class="kv"><dt>Nom de gamer</dt><dd>' + esc(m.nom_gamer) + '</dd><dt>Matricule</dt><dd>' + matTxt(m.matricule) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_MB[m.statut] || m.statut) + '</dd>' + (m.hors_concours === true ? '<dt>Classement</dt><dd>Hors concours : « HC » à la place du rang, ni titre ni lot.</dd>' : '') + '<dt>Connexion</dt><dd>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</dd></dl></div>');
+  const aliasEnCours = DOS.dem.find(d => d.type === 'alias' && (d.statut === 'en_attente' || d.statut === 'precisions'));
+  const aliasTicket = m.statut === 'actif' && !m.donnees_effacees && !m.alias_ticket_le;
+  let h = carteCm('Mon dossier', '<div class="cm-corps"><dl class="kv"><dt>Pseudo affiché</dt><dd>' + esc(m.nom_gamer) + '</dd><dt>Alias</dt><dd>' + esc(m.alias || '—') + (aliasEnCours ? '<span class="dim small" style="display:block">Demandé : ' + esc((aliasEnCours.details || {}).alias || '') + ' (en attente de l’administration)</span>' : m.statut === 'actif' && !m.donnees_effacees ? '<span class="dim small" style="display:block">' + (aliasTicket ? '1 ticket : tu peux le changer une fois' : 'Ticket utilisé le ' + fDc(L.versLocal(m.alias_ticket_le))) + '</span>' : '') + '</dd><dt>Matricule</dt><dd>' + matTxt(m.matricule) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_MB[m.statut] || m.statut) + '</dd>' + (m.hors_concours === true ? '<dt>Classement</dt><dd>Hors concours : « HC » à la place du rang, ni titre ni lot.</dd>' : '') + '<dt>Connexion</dt><dd>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</dd></dl></div>');
   h += '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + ''
     + '<button class="btn ghost" type="button" data-act="moi-mdp">Changer mon mot de passe</button>'
+    + (aliasTicket || (m.statut === 'actif' && !ADMIN && !m.donnees_effacees && !aliasEnCours) ? '<button class="btn ghost" type="button" data-act="moi-alias">' + (aliasTicket ? 'Changer mon alias' : 'Demander un autre alias') + '</button>' : '')
+    + (m.statut === 'actif' && !ADMIN ? '<button class="btn ghost" type="button" data-act="moi-retrait">Demander mon retrait</button>' : '')
     + (!ADMIN && !m.donnees_effacees && !DOS.dem.some(d => d.type === 'effacement' && (d.statut === 'en_attente' || d.statut === 'precisions')) ? '<button class="btn ghost" type="button" data-act="moi-effacement">Demander l’effacement de mes données</button>' : '') + '</div>'
     + '<p class="small"><a href="#reglement" data-act="voir-donnees">Données personnelles</a> : ce qui est gardé, pourquoi, qui peut le voir, combien de temps.</p>' + BOUTON_SORTIE;
   return h;
@@ -1731,111 +2065,511 @@ async function afficherClansProfils(zone) {
   if (profil.isConnected && data) profil.innerHTML = logoProfil(data[profil.dataset.profilClan]);
 }
 
-async function ouvrirAnnuaire(joueurs) {
-  const titre = joueurs ? 'Joueurs qui cherchent un clan' : 'Annuaire des clans';
-  modal(titre,'<p id="an-attente" role="status">Chargement…</p>',[{label:'Fermer',cls:'ghost'}]);
+async function ouvrirAnnuaireJoueurs() {
+  modal('Joueurs qui cherchent un clan','<p id="an-attente" role="status">Chargement…</p>',[{label:'Fermer',cls:'ghost'}]);
   const attente = $('#an-attente');
-  const { data, error } = await SB.rpc(joueurs ? 'annuaire_joueurs_clan' : 'annuaire_clans');
+  const { data, error } = await SB.rpc('annuaire_joueurs_clan');
   if (!attente.isConnected || $('#modal').hidden) return;
   if (error || !data) { attente.textContent = 'Annuaire indisponible.'; return; }
-  if (joueurs) {
-    $('#modal-b').innerHTML = '<div class="clan-detail"><p class="mute">Pour apparaître ici, coche « Je cherche un clan » dans Candidatures et invitations.</p>'
-      + (data.map(j => '<div class="clan-joueur"><b>' + esc(j.nom) + '</b> · ' + esc(matTxt(j.matricule)) + '</div>').join('')
-        || '<p>Aucun joueur pour le moment.</p>') + '</div>';
+  $('#modal-b').innerHTML = '<div class="clan-detail"><p class="mute">Pour apparaître ici, coche « Je cherche un clan » dans Candidatures et invitations.</p>'
+    + (data.map(j => '<div class="clan-joueur"><b>' + esc(j.nom) + '</b> · ' + esc(matTxt(j.matricule)) + '</div>').join('')
+      || '<p>Aucun joueur pour le moment.</p>') + '</div>';
+}
+ACTIONS['annuaire-joueurs'] = ouvrirAnnuaireJoueurs;
+
+/* ---------------- Page « Clans » (docs/REFONTE-CLAN.md, étape 1, migration 0089) ----------------
+   #clans : les cartes. #clans-<id> : la fiche, réservée aux inscrits validés.
+   Un visiteur appelle seulement « clans_publics » (identifiant, nom, logo, recrutement).
+   L'ordre vient de la base, le même pour tous : ne jamais trier ici. */
+const CLANS_PAR_LOT = 12;
+const FILTRES_VIDES = { q:'', province:'', mode:'', ouvert:false };
+const CL = { liste:null, prive:false, err:'', filtres:{ ...FILTRES_VIDES }, n:CLANS_PAR_LOT, y:0, carte:'', perime:false,
+  fiche:null, ficheErr:'', vise:'', retour:'', prom:null, focus:null,
+  miens:null, dossier:false, disc:'', versDossier:false };   // « Mon clan » : en mémoire seulement, jamais dans la copie de l'appareil
+const clanInscrit = () => !!(SESSION && MOI && MOI.matricule && MOI.statut === 'actif');
+const clansOuverts = () => ADMIN || PARAM.clans_actifs === true;
+const clansLarge = () => matchMedia('(min-width:1080px)').matches;
+const rechercheTag = (c, q) => sansAccent(c.tag || '').includes(q)
+  || (/[\p{L}\p{N}]/u.test(q) && cleTagClan(sansAccent(c.tag || '')).includes(cleTagClan(q)));
+const AIDE_CLANS = '<details class="clan-aide"><summary>Comment utiliser les clans ?</summary>'
+    + '<p>Pour rejoindre un clan, ouvre sa fiche dans l’annuaire et choisis « Postuler ». Tu peux envoyer plusieurs candidatures. Dès que tu rejoins un clan, les autres demandes deviennent inactives.</p>'
+    + '<p>Dans « Candidatures et invitations », suis tes demandes ou indique que tu cherches un clan. Ton parcours reste privé sauf si tu acceptes de le partager pour une candidature.</p>'
+    + '<p>Déjà affilié ? Dans « Mon compte », touche « Ouvrir mon clan » pour discuter ou signaler ta disponibilité. Consulte les rôles dans l’effectif et les résultats dans « Performances LEAGUE UV ».</p>'
+    + '<p>Pour proposer un défi, ouvre la fiche du clan adverse. Pour organiser une rencontre avec ton clan, utilise « Compétitions et rencontres ».</p></details>';
+
+// Changement de personne : aucune donnée de la précédente ne reste, ni en mémoire ni dans la page.
+function clansOublier() {
+  Object.assign(CL, { miens:null, dossier:false, disc:'', versDossier:false });
+  if (clanPage()) $('#mon-dossier')?.replaceChildren();
+  Object.assign(CL, { liste:null, prive:false, err:'', fiche:null, ficheErr:'', prom:null, n:CLANS_PAR_LOT, filtres:{ ...FILTRES_VIDES } });
+  $('#clans-zone').replaceChildren();
+}
+// Avant l'affichage : garder la place dans la liste en ouvrant une fiche, repartir de zéro en venant d'ailleurs.
+function clansNaviguer(vue, avant) {
+  if (vue !== 'clans') {
+    if (!['compte','inscription'].includes(vue)) CL.vise = '';
+    if (UI.vue === 'clans') $('#clans-zone').replaceChildren();
     return;
   }
-  const provinces = [...new Set(data.map(c => c.province).filter(Boolean))].sort((a,b) => a.localeCompare(b,'fr'));
-  $('#modal-b').innerHTML = '<div class="clan-detail"><label class="lab" for="an-q">Nom ou tag</label><input type="search" id="an-q" autocomplete="off">'
-    + '<div class="an-filtres"><label class="lab">Province<select id="an-province"><option value="">Toutes</option>'
-    + provinces.map(p => '<option>' + esc(p) + '</option>').join('') + '</select></label>'
-    + '<label class="lab">Mode prioritaire<select id="an-mode"><option value="">Tous</option>'
-    + Object.entries(MODES_CLAN).map(([k,t]) => '<option value="' + k + '">' + t + '</option>').join('') + '</select></label></div>'
-    + '<label class="coche"><input type="checkbox" id="an-ouvert"> Recrutement ouvert</label>'
-    + '<div id="an-liste" aria-live="polite"></div></div>';
-  const filtrer = () => {
-    const q = sansAccent(v('an-q')), province = v('an-province'), mode = v('an-mode');
-    const liste = data.filter(c => (!q || sansAccent(c.nom).includes(q) || sansAccent(c.tag || '').includes(q)
-      || cleTagClan(sansAccent(c.tag || '')).includes(cleTagClan(q)))
-      && (!province || c.province === province) && (!mode || Number(c.modes[mode]) === 1)
-      && (!coche('an-ouvert') || c.recrutement_ouvert));
-    $('#an-liste').innerHTML = liste.map(c => {
-      const priorite = Object.keys(MODES_CLAN).find(k => Number(c.modes[k]) === 1);
-      return '<article class="clan-joueur">' + imageClan(c.logo) + '<b>' + esc(c.nom) + '</b> ' + esc(c.tag || '')
-        + '<p class="small">' + [esc(c.province || ''),MODES_CLAN[priorite],c.recrutement_ouvert ? 'Recrutement ouvert' : 'Recrutement fermé'].filter(Boolean).join(' · ')
-        + '</p><button class="btn sm ghost" data-act="fiche-clan" data-clan="' + esc(c.id) + '">Voir la fiche</button></article>';
-    }).join('') || '<p>Aucun clan ne correspond.</p>';
-  };
-  $('#an-q').parentElement.oninput = filtrer;
-  filtrer();
+  if (UI.vue === 'clans' && !avant && UI.clanId) CL.carte = UI.clanId;
+  if (UI.vue !== 'clans') Object.assign(CL, { y:0, carte:'', n:CLANS_PAR_LOT, filtres:{ ...FILTRES_VIDES }, perime:true });
+  CL.fiche = null; CL.ficheErr = '';
+  $('#clans-zone').replaceChildren();
 }
-ACTIONS['annuaire-clans'] = () => ouvrirAnnuaire(false);
-ACTIONS['annuaire-joueurs'] = () => ouvrirAnnuaire(true);
+// Après l'affichage : revenir à la carte ouverte, sinon placer le lecteur d'écran sur le titre.
+function clansPlacer(avant) {
+  const carte = avant && !UI.clanId && $('#clans-zone [data-carte="' + CL.carte + '"]');
+  if (carte) { window.scrollTo(0, CL.y); carte.focus({ preventScroll:true }); return; }
+  $('#clans-zone h1')?.focus({ preventScroll:true });
+}
+// Fenêtre ou filtres ouverts : une étape de plus dans l'historique, que « Retour » referme avant de quitter la page.
+function clanCouche() {
+  if (history.state?.couche) return;
+  CL.focus = document.activeElement;
+  history.pushState({ couche:1 }, '');
+}
+// Pages des clans et espace « Mon clan » de Mon compte.
+const clanPage = () => UI.vue === 'clans' || (UI.vue === 'compte' && UI.compteSous === 'clans') || clansAdmin();
+const clanCoucheVide = () => $('#modal').hidden && !$('#clans-zone .cla-filtres.ouvert');
+function clanCoucheFin() {
+  setTimeout(() => {   // laisse passer un changement de page ou une autre fenêtre ouverte aussitôt
+    if (!clanPage() || !clanCoucheVide()) return;
+    if (history.state?.couche) history.back();
+    if (CL.focus?.isConnected) CL.focus.focus({ preventScroll:true });
+    CL.focus = null;
+  }, 0);
+}
+function clansRetour() {
+  if (!clanPage() || history.state?.couche) return;
+  if ($('#clans-zone .cla-filtres.ouvert')) fermerFiltres();
+  if (!$('#modal').hidden) fermerModal();
+}
+// Connexion demandée depuis une carte : reprendre la fiche visée une fois le compte ouvert.
+function clansReprendre() {
+  if (!CL.vise || !clanInscrit() || UI.vue !== 'compte' || UI.compteSous || RECUP || JETON_MDP) return false;
+  CL.retour = CL.vise; CL.vise = '';
+  location.replace('#clans-' + CL.retour);
+  return true;
+}
+
+// Couleur du clan (migration 0090) : mêmes valeurs que « couleur_clan » dans la base, codes dans index.html (« .clc- »).
+// Accent de la fiche seulement : jamais sur un bouton ni un texte, jamais sur les cartes de l'annuaire.
+const COULEURS_CLAN = { acier:'Acier', glace:'Glace', cyan:'Cyan', ocean:'Océan', indigo:'Indigo', violet:'Violet', turquoise:'Turquoise', sauge:'Sauge' };
+const couleurClan = c => COULEURS_CLAN[c.couleur] ? c.couleur : 'acier';
+// Emblème automatique : bouclier et initiales du nom, jamais un tag.
+function initialesClan(nom) {
+  const mots = String(nom || '').normalize('NFC').match(/[\p{L}\p{N}]+/gu) || [];
+  const signes = mots.length > 1 ? [...mots[0]].slice(0,1).concat([...mots[1]].slice(0,1)) : [...(mots[0] || '')].slice(0,2);
+  return [...signes.join('').toLocaleUpperCase('fr')].slice(0,2).join('');
+}
+function emblemeClan(nom) {
+  const i = initialesClan(nom);
+  return '<svg class="clan-embleme" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 58 12V36L49 49 32 60 15 49 6 36V12Z" fill="#16181E" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'
+    + '<path d="' + (i ? 'M37 51 50 40M41 53 52 44' : 'M22 37 40 22M25 43 43 28') + '" class="clan-trait" stroke-width="2.5"/>'
+    + (i ? '<text x="32" y="28" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="22" font-weight="700">' + esc(i) + '</text>' : '') + '</svg>';
+}
+const grandLogoClan = c => '<span class="clan-logo">' + (c.logo ? '<img alt="" width="112" height="112" loading="lazy" decoding="async" data-nom="' + esc(c.nom)
+  + '" src="' + esc(SB.storage.from('clans').getPublicUrl(c.logo).data.publicUrl) + '">' : emblemeClan(c.nom)) + '</span>';
+const badgeRecrutement = c => '<span class="cla-recrut' + (c.recrutement_ouvert ? ' oui' : '') + '">' + (c.recrutement_ouvert ? 'Recrutement ouvert' : 'Recrutement fermé') + '</span>';
+
+function rendreClans() {
+  const z = $('#clans-zone');
+  if (!PRET) { z.innerHTML = '<h1 tabindex="-1">Clans</h1><p class="mute" role="status">Chargement des clans…</p>'; return; }
+  if (!SB) { z.innerHTML = note('Connexion impossible pour le moment.','r'); return; }
+  if (!clansOuverts()) { z.innerHTML = '<h1 tabindex="-1">Clans</h1>' + note('Les clans sont momentanément indisponibles.'); return; }
+  if (UI.clanId) return rendreFicheClan();
+  // Même page, mêmes données : un simple rafraîchissement ne touche ni la saisie ni la place.
+  if (CL.liste && !CL.perime && z.querySelector('#cla-cartes')) return;
+  if (CL.liste) { if (!z.querySelector('#cla-cartes')) peindreClans(); }
+  else if (!CL.prom) z.innerHTML = teteClans() + '<p class="mute" role="status">Chargement des clans…</p><div class="cla-cartes" aria-hidden="true">'
+    + '<div class="cla-carte cla-vide"></div>'.repeat(3) + '</div>';
+  chargerClans();
+}
+const teteClans = () => '<div class="cla-tete"><h1 tabindex="-1">Clans</h1>' + (clanInscrit() ? '<a href="#compte-clans">Mon espace</a>' : '') + '</div>';
+function chargerClans() {
+  if (CL.prom) return CL.prom;
+  const qui = persoQui(), inscrit = clanInscrit();
+  const prom = (async () => {
+    let r = inscrit ? await SB.rpc('annuaire_clans') : null, prive = inscrit;
+    // Compte non validé ou suspendu : la base ne renvoie rien, il garde les cartes publiques.
+    if (!r || (!r.error && !(r.data || []).length)) { r = await SB.rpc('clans_publics'); prive = inscrit && !(r.data || []).length; }
+    if (CL.prom !== prom) return;
+    CL.prom = null;
+    if (qui !== persoQui() || inscrit !== clanInscrit()) { CL.liste = null; if (UI.vue === 'clans' && !UI.clanId) rendreClans(); return; }
+    if (r.error || !r.data) CL.err = navigator.onLine === false || RE_SANS_INTERNET.test(r.error?.message || '') ? 'Tu es hors connexion.' : 'Annuaire indisponible.';
+    else {
+      const pareil = CL.liste && CL.prive === prive && JSON.stringify(CL.liste) === JSON.stringify(r.data);
+      Object.assign(CL, { err:'', perime:false, prive, liste:r.data });
+      if (pareil && UI.vue === 'clans' && $('#cla-cartes') && !$('#cla-panne')) return;
+    }
+    if (UI.vue === 'clans' && !UI.clanId) peindreClans();
+  })();
+  CL.prom = prom;
+  return prom;
+}
+ACTIONS['clans-relire'] = b => { b.disabled = true; if (UI.vue === 'compte') { if (UI.compteSous) afficherClans($('#mon-dossier'), DOS.m); else afficherMonClan(DOS.m); } else if (UI.clanId) chargerFicheClan(); else chargerClans(); };
+const panneClans = t => '<div class="note" id="cla-panne" role="alert"><p>' + t + '</p><button type="button" class="btn ghost" data-act="clans-relire">Réessayer</button></div>';
+function peindreClans() {
+  const z = $('#clans-zone'), avant = document.activeElement, saisie = z.contains(avant) && avant.id, titre = z.contains(avant) && avant.tagName === 'H1';
+  const ouvert = !!$('.cla-filtres.ouvert', z), y = window.scrollY;
+  let h = teteClans() + (CL.err ? panneClans(CL.err) : '');
+  const f = CL.filtres;
+  if (CL.liste && CL.liste.length) {
+    if (CL.prive) {
+      const provinces = [...new Set(CL.liste.map(c => (c.province || '').trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b,'fr'));
+      h += '<div class="cla-outils"><label class="cla-q"><span class="cla-sr">Nom ou tag</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
+        + '<input type="search" id="cla-q" placeholder="Nom ou tag" autocomplete="off" value="' + esc(f.q) + '"></label>'
+        + '<button type="button" class="btn ghost" id="cla-bouton" data-act="clans-filtres" aria-controls="cla-filtres"></button>'
+        + '<div class="cla-filtres" id="cla-filtres"><label><span>Province</span><select id="cla-province"><option value="">Toutes les provinces</option>'
+        + provinces.map(p => '<option value="' + esc(p) + '">' + esc(p) + '</option>').join('') + '</select></label>'
+        + '<label><span>Mode prioritaire</span><select id="cla-mode"><option value="">Tous les modes</option>'
+        + Object.entries(MODES_CLAN).map(([k,t]) => '<option value="' + k + '">' + t + '</option>').join('') + '</select></label>'
+        + '<label class="coche"><input type="checkbox" id="cla-ouvert"> Recrutement ouvert</label>'
+        + '<div class="cla-filtres-b"><button type="button" class="btn" data-act="clans-appliquer">Appliquer</button><button type="button" class="btn ghost" data-act="clans-raz">Réinitialiser</button></div></div></div>';
+    }
+    h += '<div class="cla-compte"><p id="cla-compte" role="status"></p><button type="button" class="cla-lien" id="cla-raz" data-act="clans-raz" hidden>Réinitialiser</button></div>'
+      + '<div id="cla-cartes" class="cla-cartes"></div><div id="cla-suite"></div>';
+  } else if (CL.liste) h += '<div id="cla-cartes"><p>Aucun clan disponible pour le moment.</p></div>';
+  if (CL.prive) h += AIDE_CLANS;
+  z.innerHTML = h;
+  if (CL.liste && CL.liste.length) {
+    if (CL.prive) { remplirFiltres(); if (ouvert) $('#cla-filtres').classList.add('ouvert'); }
+    filtrerClans();
+  }
+  if (saisie) document.getElementById(saisie)?.focus({ preventScroll:true });
+  else if (titre) $('h1', z)?.focus({ preventScroll:true });
+  if (y) window.scrollTo(0, y);
+}
+function remplirFiltres() {
+  const f = CL.filtres, p = $('#cla-province');
+  p.value = f.province; if (p.value !== f.province) { f.province = ''; p.value = ''; }
+  $('#cla-mode').value = f.mode; $('#cla-ouvert').checked = f.ouvert;
+  majBoutonFiltres();
+}
+function majBoutonFiltres() {
+  const f = CL.filtres, n = [f.province,f.mode,f.ouvert].filter(Boolean).length, b = $('#cla-bouton');
+  b.textContent = 'Filtres' + (n ? ' · ' + n : '');
+  b.setAttribute('aria-expanded', String(!!$('#cla-filtres').classList.contains('ouvert')));
+}
+function clansFiltres() {
+  const f = CL.filtres, q = sansAccent(f.q.trim());
+  if (!CL.prive) return CL.liste;
+  return CL.liste.filter(c => (!q || sansAccent(c.nom).includes(q) || rechercheTag(c, q)) && (!f.province || (c.province || '').trim() === f.province)
+    && (!f.mode || Number(c.modes?.[f.mode]) === 1) && (!f.ouvert || c.recrutement_ouvert));
+}
+function filtrerClans() {
+  const liste = clansFiltres(), f = CL.filtres;
+  $('#cla-compte').textContent = liste.length + (liste.length > 1 ? ' clans' : ' clan');
+  $('#cla-raz').hidden = !(f.q || f.province || f.mode || f.ouvert);
+  $('#cla-cartes').innerHTML = liste.slice(0, CL.n).map(carteClan).join('')
+    || '<div class="cla-rien"><p>Aucun clan ne correspond à ta recherche.</p><button type="button" class="btn ghost" data-act="clans-raz">Réinitialiser</button></div>';
+  $('#cla-suite').innerHTML = liste.length > CL.n ? '<button type="button" class="btn ghost" data-act="clans-suite">Voir plus de clans</button>' : '';
+}
+function carteClan(c) {
+  const mode = CL.prive && Object.keys(MODES_CLAN).find(k => Number(c.modes?.[k]) === 1);
+  const detail = CL.prive ? [MODES_CLAN[mode], esc((c.province || '').trim())].filter(Boolean).join(' · ') : '';
+  const corps = grandLogoClan(c) + '<span class="cla-texte"><span class="cla-nom"><b>' + esc(c.nom) + '</b>' + (CL.prive && c.tag ? '<span class="cla-tag">' + esc(c.tag) + '</span>' : '') + '</span>'
+    + badgeRecrutement(c) + (detail ? '<span class="cla-detail">' + detail + '</span>' : '') + '</span>' + ICO_CHEV;
+  const id = ' class="cla-carte" data-carte="' + esc(c.id) + '"';
+  return CL.prive ? '<a' + id + ' href="#clans-' + esc(c.id) + '">' + corps + '</a>'
+    : '<button type="button"' + id + ' data-act="clan-invite">' + corps + '</button>';
+}
+ACTIONS['clans-suite'] = () => {
+  const n = CL.n;
+  CL.n += CLANS_PAR_LOT;
+  filtrerClans();
+  $$('#cla-cartes .cla-carte')[n]?.focus({ preventScroll:true });
+};
+ACTIONS['clans-filtres'] = () => {
+  if ($('#cla-filtres').classList.contains('ouvert')) { fermerFiltres(); clanCoucheFin(); return; }
+  clanCouche();
+  $('#cla-filtres').classList.add('ouvert'); majBoutonFiltres();
+};
+// Fermer sans « Appliquer » : les choix non appliqués sont annulés.
+function fermerFiltres() { $('#cla-filtres').classList.remove('ouvert'); remplirFiltres(); }
+function lireFiltres() {
+  Object.assign(CL.filtres, { province:$('#cla-province').value, mode:$('#cla-mode').value, ouvert:$('#cla-ouvert').checked });
+  CL.n = CLANS_PAR_LOT; majBoutonFiltres(); filtrerClans();
+}
+ACTIONS['clans-appliquer'] = () => { lireFiltres(); fermerFiltres(); clanCoucheFin(); };
+ACTIONS['clans-raz'] = () => {
+  CL.filtres = { ...FILTRES_VIDES }; CL.n = CLANS_PAR_LOT;
+  $('#cla-q').value = ''; fermerFiltres(); filtrerClans(); clanCoucheFin();
+  if (clansLarge() || !$('#cla-bouton').offsetParent) $('#cla-q').focus({ preventScroll:true }); else $('#cla-bouton').focus({ preventScroll:true });
+};
+function lierClans() {
+  const z = $('#clans-zone');
+  z.addEventListener('input', e => { if (e.target.id === 'cla-q') { CL.filtres.q = e.target.value; CL.n = CLANS_PAR_LOT; filtrerClans(); } });
+  z.addEventListener('change', e => { if (clansLarge() && e.target.closest('.cla-filtres')) lireFiltres(); });
+  z.addEventListener('click', e => { if (e.target.closest('a.cla-carte')) CL.y = window.scrollY; });
+  // Logo illisible : emblème dans le même cadre (l'évènement « error » ne remonte pas, d'où la capture).
+  // Petit logo à côté d'un nom : retiré, ou remplacé par le nom du clan comme pour un clan sans logo.
+  document.addEventListener('error', e => {
+    if (e.target.matches?.('.clan-logo img')) e.target.outerHTML = emblemeClan(e.target.dataset.nom);
+    else if (e.target.matches?.('.clan-mini')) { const nom = e.target.closest('[data-profil-clan] [title]')?.title; e.target.replaceWith(nom ? nom + ' · ' : ''); }
+  }, true);
+}
+ACTIONS['clan-invite'] = b => inviterConnexion(b.dataset.carte);
+function inviterConnexion(id) {
+  const aller = page => () => { CL.vise = String(id); fermerModal(); location.replace(page); };
+  if (SESSION) return modal('Fiche réservée aux inscrits validés', '<p>La fiche complète s’ouvre quand ton compte est validé et actif. Tu peux suivre l’état de ton compte dans « Mon compte ».</p>',
+    [{ label:'Annuler', cls:'ghost' }, { label:'Mon compte', onClick:aller('#compte') }]);
+  modal('Connecte-toi pour voir cette fiche', '<p>La fiche complète est réservée aux inscrits de DFMM Community.</p>',
+    [{ label:'Annuler', cls:'ghost' }, { label:'S’inscrire', cls:'ghost', onClick:aller('#inscription') }, { label:'Se connecter', onClick:aller('#compte') }]);
+}
+ACTIONS['clan-connexion'] = b => { CL.vise = UI.clanId; location.hash = b.dataset.page; };
+
+/* Fiche d'un clan. Une seule lecture (« fiche_clan »), jamais demandée par un visiteur. */
+const RETOUR_CLANS = '<a class="cm-retour cf-retour" href="#clans">‹ Clans</a>';
+const ligneFiche = (t, val) => '<div class="cf-ligne"><span>' + t + '</span><b>' + val + '</b></div>';
+function rendreFicheClan() {
+  const z = $('#clans-zone');
+  if (!clanInscrit()) {
+    z.innerHTML = RETOUR_CLANS + '<section class="panel cf-porte"><h1 tabindex="-1">' + (SESSION ? 'Fiche réservée aux inscrits validés' : 'Connecte-toi pour voir cette fiche') + '</h1><p>'
+      + (SESSION ? 'La fiche complète s’ouvre quand ton compte est validé et actif.' : 'La fiche complète est réservée aux inscrits de DFMM Community.') + '</p><div class="row-btns">'
+      + (SESSION ? '<a class="btn" href="#compte">Mon compte</a>' : '<button type="button" class="btn" data-act="clan-connexion" data-page="#compte">Se connecter</button><button type="button" class="btn ghost" data-act="clan-connexion" data-page="#inscription">S’inscrire</button>') + '</div></section>';
+    return;
+  }
+  if (CL.fiche && String(CL.fiche.id) === UI.clanId && $('#cf-page')) return;
+  if (CL.fiche) return peindreFicheClan();
+  z.innerHTML = RETOUR_CLANS + '<h1 class="cla-sr" tabindex="-1">Fiche du clan</h1><p class="mute" role="status">Chargement de la fiche…</p>';
+  chargerFicheClan();
+}
+async function chargerFicheClan() {
+  const id = UI.clanId, qui = persoQui();
+  if (UI.vue !== 'clans' || !id || !clanInscrit()) return;
+  const ici = () => UI.vue === 'clans' && UI.clanId === id && qui === persoQui();
+  const { data:c, error } = await SB.rpc('fiche_clan', { p_clan:Number(id) });
+  if (!ici()) return;
+  if (c) { CL.fiche = c; CL.retour = ''; return peindreFicheClan(); }
+  const hors = error && (navigator.onLine === false || RE_SANS_INTERNET.test(error.message || ''));
+  if (!error && CL.retour === id) { CL.retour = ''; toast('Ce clan n’est plus disponible.'); return location.replace('#clans'); }
+  if (CL.fiche && error) return toast(hors ? 'Tu es hors connexion.' : 'Fiche indisponible.', true);
+  CL.fiche = null;
+  $('#clans-zone').innerHTML = RETOUR_CLANS + '<h1 tabindex="-1">Fiche indisponible</h1>'
+    + (error ? panneClans(hors ? 'Tu es hors connexion.' : 'Fiche indisponible.') : note('Fiche indisponible.')) + '<a class="btn ghost" href="#clans">Retour aux clans</a>';
+}
+// L'action principale de la fiche, une seule à la fois. La base revérifie chaque droit.
+function actionFicheClan(c) {
+  if (c.affilie) return '<a class="btn" href="#compte-clans">Ouvrir mon clan</a>';
+  if (c.defier) return '<button type="button" class="btn" data-act="fiche-defi" data-action="defier" data-clan="' + esc(c.id) + '">Défier ce clan</button>';
+  if (c.blocage === 'Candidature déjà envoyée.') return '<button type="button" class="btn" data-act="recrutement-clan">Suivre ma candidature</button>';
+  if (c.recrutement_ouvert && !c.blocage && !c.gestion) return '<button type="button" class="btn" data-act="clan-postuler">Postuler</button>';
+  return '';
+}
+// Plus de quatre lignes à l'écran : « Lire la suite » (le bouton reste caché si tout tient).
+const texteLong = t => '<div class="cf-long"><p>' + esc(t) + '</p><button type="button" class="cla-lien" data-act="clan-suite" aria-expanded="false" hidden>Lire la suite</button></div>';
+ACTIONS['clan-suite'] = b => {
+  const ouvert = b.parentElement.classList.toggle('ouvert');
+  b.textContent = ouvert ? 'Réduire' : 'Lire la suite'; b.setAttribute('aria-expanded', String(ouvert));
+};
+function peindreFicheClan() {
+  const c = CL.fiche, z = $('#clans-zone'), y = window.scrollY, titre = document.activeElement?.tagName === 'H1' || !z.contains(document.activeElement);
+  const surAction = !!document.activeElement?.closest('.cf-action');
+  const action = actionFicheClan(c), bloc = (t, corps, cls = '') => corps ? '<section class="panel cf-bloc ' + cls + '"><h2>' + t + '</h2>' + corps + '</section>' : '';
+  const courbes = '<svg class="cf-courbes" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60Q50 55 62 0M0 80Q70 72 84 0M0 100Q92 90 106 0M300 60Q250 55 238 0M300 80Q230 72 216 0M300 140Q250 145 238 200M300 120Q230 128 216 200M0 140Q50 145 62 200M0 120Q70 128 84 200"/></svg>';
+  const statut = !c.affilie && !c.defier && !c.gestion && c.blocage ? '<p class="cf-statut">' + esc(c.blocage) + '</p>' : '';
+  const age = c.cree_le ? Math.max(0, Math.floor((Date.now() - Date.parse(c.cree_le)) / 86400000)) : null;
+  const rang = k => c.modes?.[k] === 'non_pratique' ? 9 : Number(c.modes?.[k]) || 0;
+  const modes = Object.keys(MODES_CLAN).filter(rang).sort((a,b) => rang(a) - rang(b))
+    .map(k => rang(k) === 9 ? '<p class="mute">' + MODES_CLAN[k] + ' · Non pratiqué</p>' : '<p class="cf-mode"><b aria-label="Priorité ' + rang(k) + '">' + rang(k) + '</b> ' + MODES_CLAN[k] + '</p>').join('');
+  const liens = (c.liens || []).filter(l => /^https:\/\//.test(l)).map(l => '<p><a target="_blank" rel="noopener noreferrer" href="' + esc(l) + '">' + esc(l) + '</a></p>').join('');
+  // Seuls le chef et les vice-chefs arrivent de la base. Sans cette réponse, le bloc est absent.
+  const resp = c.responsables, nomsDe = r => (resp || []).filter(x => x.role === r).map(x => ligneFiche(ROLES_CLAN[r], esc(x.nom))).join('');
+  const encadrement = resp ? (nomsDe('chef') || '<p>Sans chef actif</p>') + nomsDe('vice_chef') : '';
+  z.innerHTML = RETOUR_CLANS + '<div id="cf-page" class="cf-page' + (action ? ' cf-avec-action' : '') + '"><div class="cf-gauche"><section class="panel cf-identite clc-' + couleurClan(c) + '">' + courbes
+    + grandLogoClan(c) + '<h1 tabindex="-1">' + esc(c.nom) + '</h1>' + (c.tag ? '<p class="cla-tag">' + esc(c.tag) + '</p>' : '') + badgeRecrutement(c)
+    + '<p>' + Number(c.effectif) + (c.effectif > 1 ? ' affiliés' : ' affilié') + '</p>' + (c.devise ? '<p class="cf-devise">' + esc(c.devise) + '</p>' : '') + statut
+    + (c.gestion ? (!c.tag || !c.logo || !c.fondation ? '<p class="cf-statut">Fiche à compléter</p>' : '') + '<button type="button" class="cla-lien" data-act="clan-modifier">Modifier la fiche</button>' : '')
+    + '</section>' + (action ? '<div class="cf-action">' + action + '</div>' : '') + bloc('Encadrement', encadrement, 'cf-encadrement') + '</div><div class="cf-droite">'
+    + bloc('Modes de jeu', modes, 'cf-modes') + bloc('Conditions de recrutement', c.conditions_recrutement ? texteLong(c.conditions_recrutement) : '', 'cf-conditions')
+    + bloc('Présentation', (c.province ? ligneFiche('Province', esc(c.province)) : '') + (c.fondation ? ligneFiche('Fondation', esc(c.fondation)) : '')
+      + (age == null ? '' : ligneFiche('Ancienneté DFMM', age + (age > 1 ? ' jours' : ' jour'))) + (c.description ? texteLong(c.description) : ''))
+    + (c.reglement ? '<details class="panel cf-bloc"><summary>Règlement interne</summary><p>' + esc(c.reglement) + '</p></details>' : '')
+    + bloc('Liens', liens) + chiffresClan(c) + bloc('Matchs amicaux', amicauxClan(c)) + '</div></div>';
+  $$('.cf-long', z).forEach(d => { const t = $('p', d); $('button', d).hidden = t.scrollHeight <= t.clientHeight + 1; });
+  if ($('#modal').hidden && (titre || surAction)) ((surAction && $('.cf-action .btn', z)) || $('h1', z)).focus({ preventScroll:true });
+  if (y) window.scrollTo(0, y);
+}
+ACTIONS['clan-postuler'] = () => {
+  const c = CL.fiche;
+  modal('Postuler à ' + c.nom, '<div class="clan-detail"><label class="coche"><input type="checkbox" id="cr-accord"> <span>J’autorise les responsables de ce clan à voir mes anciens clans, dates et rôles pendant cette candidature.</span></label>'
+    + '<p class="mute small">Facultatif. Expiration après ' + PARAM.clan_candidature_jours + ' jours. Limite de ' + PARAM.clan_candidatures_par_jour + ' candidatures en 24 h.</p></div>',
+    [{ label:'Annuler', cls:'ghost' }, { label:'Envoyer ma candidature', onClick:el => envoyerRecrutement({ p_action:'postuler',p_clan:c.id,p_accord:$('#cr-accord').checked },el) }]);
+};
+ACTIONS['clan-modifier'] = async el => {
+  el.disabled = true;
+  const [{ data, error }, fiche] = await Promise.all([SB.rpc('tags_clans'), el.dataset.clan ? SB.rpc('fiche_clan', { p_clan:Number(el.dataset.clan) }) : { data:CL.fiche }]);
+  el.disabled = false;
+  if (!el.isConnected) return;
+  const c = fiche.data;
+  if (!c) return toast(erreurRpc(fiche.error) || 'Fiche indisponible.', true);
+  if (error) return toast('Tags indisponibles. Réessaie.', true);
+  editerFicheClan(c, data.filter(t => t.id !== c.id));
+};
+
+/* ---------------- « Mon clan » et « Mon espace » (docs/REFONTE-CLAN.md, étape 3, parties C4 et C5) ----------------
+   Tout vient de « mes_clans » (son propre rôle et le logo de son propre clan), sans nouvelle donnée ni migration.
+   Une erreur n'est jamais présentée comme une absence de clan. */
+const monClan = () => (CL.miens || []).find(c => ['chef','membre'].includes(c.etat));
+// Jamais « Vice-chef » déduit du seul droit de gestion : sans rôle précis, « Affilié ».
+const roleClan = c => ROLES_CLAN[c.role] || (c.etat === 'chef' ? 'Chef' : 'Affilié');
+const titreEspace = () => CL.miens && !monClan() ? 'Mon espace' : 'Mon clan';
+const teteEspace = () => '<a class="cm-retour cf-retour" href="#compte">‹ Mon compte</a><div class="cla-tete mc-tete"><h1 class="cm-sous-t" tabindex="-1">' + titreEspace() + '</h1>'
+  + (clansOuverts() ? '<a href="#clans">Voir les clans</a>' : '') + '</div>';
+const mcLigne = (attr, txt, droite = '') => (/^href=/.test(attr) ? '<a' : '<button type="button"') + ' class="cm-ligne mc-ligne" ' + attr + '><span>' + txt + '</span><span class="cm-d">' + droite + ICO_CHEV + '</span>' + (/^href=/.test(attr) ? '</a>' : '</button>');
+// Dossier de création encore ouvert, ou confirmation attendue : jamais présenté comme une affiliation.
+const dossierEnCours = r => (r?.dossiers || []).some(d => ['collecte','examen'].includes(d.etat) || (d.etat === 'valide' && d.demandeur !== r.moi));
+
+// Ligne de Mon compte. La dernière réponse reste en mémoire pour un affichage immédiat.
+function htmlMonClan(m, panne) {
+  const c = monClan();
+  if (c) return ligneRub('href="#compte-clans"', grandLogoClan(c), 'Mon clan', esc(c.nom) + ' · ' + roleClan(c));
+  if (CL.miens) return CL.dossier ? ligneRub('href="#compte-clans" data-act="clan-dossier"', 'bouclier', 'Mon clan', 'Suivre ma demande de création')
+    : ligneRub('href="#compte-clans"', 'bouclier', 'Mon clan', 'Tu n’as pas encore de clan');
+  if (panne) return ligneRub('data-act="clans-relire"', 'bouclier', 'Mon clan', 'Clan indisponible pour le moment. Touche pour réessayer.');
+  return ligneRub('href="#compte-clans"', 'bouclier', 'Mon clan', 'Chargement…');
+}
+async function afficherMonClan(m) {
+  const z = $('#cm-clan'), qui = persoQui();
+  if (!z) return;
+  const { data, error } = await SB.rpc('mes_clans');
+  if (!z.isConnected || qui !== persoQui()) return;
+  let dossier = false;
+  if (data && !data.some(c => ['chef','membre'].includes(c.etat)) && m.statut === 'actif') {
+    const r = await SB.rpc('mes_dossiers_clan');
+    if (!z.isConnected || qui !== persoQui()) return;
+    dossier = dossierEnCours(r.data);
+  }
+  const avant = z.peint || htmlMonClan(m);
+  if (data && !error) Object.assign(CL, { miens:data, dossier });
+  const h = htmlMonClan(m, true);
+  if (avant !== h) z.innerHTML = h;   // identique : rien à redessiner, le focus reste
+  z.peint = h;
+  z.removeAttribute('aria-busy');
+}
+ACTIONS['clan-dossier'] = () => { CL.versDossier = true; location.hash = '#compte-clans'; };
+// Avant un changement de page : rien de l'espace ne reste dans la page, et une discussion ouverte d'ici sait où revenir.
+function espaceQuitter(vue) {
+  const espace = vue === 'compte' && UI.compteSous === 'clans';
+  if (UI.espaceAvant && !espace) $('#mon-dossier')?.replaceChildren();
+  if (vue === 'discussions' && UI.espaceAvant && /^[cd]-/.test(UI.diSous)) CL.disc = UI.diSous;
+  else if (!espace && !(vue === 'discussions' && CL.disc === UI.diSous)) CL.disc = '';
+  if (!espace) CL.versDossier = false;
+}
 
 async function afficherClans(z, m) {
-  if (!ADMIN && PARAM.clans_actifs !== true) {
+  if (!clansOuverts()) {
     z.innerHTML = note('Les clans sont momentanément indisponibles.');
     return;
   }
+  const qui = persoQui(), ici = () => z.isConnected && qui === persoQui();
   const { data, error } = await SB.rpc('mes_clans');
-  if (!z.isConnected) return;
-  if (error) { z.innerHTML = note('Impossible de charger les clans. Réessaie plus tard.', 'r'); return; }
-  const bouton = (action,c = {}) => '<button class="btn sm ghost" data-act="clan" data-action="' + action
-    + '" data-clan="' + esc(c.id) + '" data-nom="' + esc(c.nom) + '">' + CLAN_ACTIONS[action] + '</button>';
-  const chef = data.find(c => c.etat === 'chef' && c.gestion);
-  let h = '';
-  if (chef) {
-    const cible = ' data-clan="' + esc(chef.id) + '" data-nom="' + esc(chef.nom) + '"';
-    h += '<section class="panel clan-fiche"><h2>' + esc(chef.nom) + ' · Accès rapides</h2><div class="clan-rapide">'
-      + '<button class="btn sm" data-act="recrutement-clan"' + cible + '>Candidatures</button>'
-      + '<a class="btn sm ghost" href="#discussions-c-' + esc(chef.id) + '-general">Publier dans « Général »</a>'
-      + '<button class="btn sm ghost" data-act="defis-clan">Défis et événements</button>'
-      + '<button class="btn sm ghost" data-act="effectif-clan"' + cible + '>Effectif</button></div></section>';
+  if (!ici()) return;
+  if (error || !data) {
+    z.innerHTML = '<div class="clans-wrap">' + panneClans(RE_SANS_INTERNET.test(error?.message || '') || navigator.onLine === false ? 'Tu es hors connexion.' : 'Impossible de charger ton clan.') + '</div>';
+    return;
   }
-  h += '<details class="clan-aide"><summary>Comment utiliser les clans ?</summary>'
-    + '<p>Pour rejoindre un clan, ouvre sa fiche dans l’annuaire et choisis « Postuler ». Tu peux envoyer plusieurs candidatures. Dès que tu rejoins un clan, les autres demandes deviennent inactives.</p>'
-    + '<p>Dans « Candidatures et invitations », suis tes demandes ou indique que tu cherches un clan. Ton parcours reste privé sauf si tu acceptes de le partager pour une candidature.</p>'
-    + '<p>Déjà affilié ? Ouvre « Espace du clan » pour discuter ou signaler ta disponibilité. Consulte les rôles dans l’effectif et les résultats dans « Performances LEAGUE UV ».</p>'
-    + '<p>Pour proposer un défi, ouvre la fiche du clan adverse. Pour organiser une rencontre avec ton clan, utilise « Compétitions et rencontres ».</p></details>';
-  if (m.matricule && m.statut === 'actif') {
-    const r = await SB.rpc('mes_dossiers_clan');
-    if (!z.isConnected) return;
-    if (r.data) h += '<div class="row-btns"><button class="btn sm" data-act="recrutement-clan">Candidatures et invitations</button><button class="btn sm ghost" data-act="parcours-clan">Mon parcours</button>'
-      + (chef ? '' : '<button class="btn sm ghost" data-act="defis-clan">Défis et amicaux</button>') + '</div>';
-    if (r.data) h += '<div class="row-btns"><button class="btn sm ghost" data-act="annuaire-clans">Annuaire des clans</button>'
-      + '<button class="btn sm ghost" data-act="annuaire-joueurs">Joueurs qui cherchent un clan</button></div>' + htmlDossiersClan(r.data,false);
-    else h += note(erreurRpc(r.error) || 'Recrutement indisponible.');
-    if (ADMIN) h += '<button class="btn sm ghost" data-act="examiner-clans">Créations de clans</button> <button class="btn sm ghost" data-act="trancher-defis">Défis à trancher</button>';
-  }
-  if (ADMIN) h += '<div class="row-btns">' + bouton('creer') + '</div>';
-  if (!data.length) h += note('Aucun clan disponible pour le moment.');
-  for (const c of data.sort((a,b) => Number(!!b.etat) - Number(!!a.etat))) {
-    const statut = { chef: 'Tu diriges ce clan', membre: 'Mon clan', banni: 'Accès interdit' }[c.etat];
-    h += '<section class="panel clan-fiche"><h2>' + esc(c.nom) + '</h2><p>' + (c.chef ? 'Chef · ' + esc(c.chef) : 'Sans chef actif · Intérim') + '</p>';
-    const actif = m.matricule && m.statut === 'actif';
-    if (actif) {
-      h += '<button class="btn sm ghost" data-act="fiche-clan" data-clan="' + esc(c.id) + '">Voir la fiche</button> ';
-      if (c.gestion && c !== chef) h += '<button class="btn sm" data-act="recrutement-clan" data-clan="' + c.id + '" data-nom="' + esc(c.nom) + '">Recrutement</button> ';
-      if (c !== chef && (ADMIN || ['chef','membre'].includes(c.etat))) h += '<button class="btn sm ghost" data-act="effectif-clan" data-clan="'
-        + esc(c.id) + '" data-nom="' + esc(c.nom) + '">' + (ADMIN ? 'Administration et effectif' : 'Effectif et rôles') + '</button> ';
-      if (['chef','membre'].includes(c.etat)) h += '<button class="btn sm ghost" data-act="performances-clan" data-clan="' + esc(c.id) + '">Performances LEAGUE UV</button> ';
-      if (['chef','membre'].includes(c.etat)) h += '<button class="btn sm" data-act="espace-clan" data-clan="' + esc(c.id) + '">Espace du clan</button> ';
+  CL.miens = data;
+  const actif = !!m.matricule && m.statut === 'actif', mien = monClan();
+  const [dos, espace, fiche] = await Promise.all([actif ? SB.rpc('mes_dossiers_clan') : {},
+    actif && mien ? SB.rpc('espace_clan', { p_clan:mien.id }) : {}, actif && mien ? SB.rpc('fiche_clan', { p_clan:mien.id }) : {}]);
+  if (!ici() || !$('.mc-tete')) return;
+  $('.mc-tete h1').textContent = titreEspace();
+  const cible = c => 'data-clan="' + esc(c.id) + '" data-nom="' + esc(c.nom) + '"';
+  const bloc = (titre, corps, attr = '') => corps ? '<section class="panel mc-bloc clan-fiche"' + attr + '>' + (titre ? '<h2>' + titre + '</h2>' : '') + corps + '</section>' : '';
+  const suspendu = data.some(c => c.suspendu), dossiers = dos.data ? htmlDossiersClan(dos.data,false) : '';
+  const indispo = actif && !dos.data ? note(suspendu ? 'Pendant ta suspension, les candidatures, les créations de clan, les défis et ton parcours ne sont pas accessibles.' : erreurRpc(dos.error) || 'Recrutement indisponible.') : '';
+  const defis = dos.data ? mcLigne('data-act="defis-clan"', 'Défis et amicaux') : '';
+  const joueurs = dos.data ? mcLigne('data-act="annuaire-joueurs"', 'Joueurs qui cherchent un clan') : '';
+  const parcours = dos.data ? mcLigne('data-act="parcours-clan"', 'Mon parcours') : '';
+  const recrutement = titre => dos.data ? mcLigne('data-act="recrutement-clan"', titre) : '';
+
+  // Autres clans : candidature en attente, accès interdit, délais avant de postuler.
+  let suivi = '';
+  for (const c of data.filter(c => c !== mien && ['demande','banni'].includes(c.etat)))
+    suivi += (actif ? mcLigne('href="#clans-' + esc(c.id) + '"', esc(c.nom), badge(c.etat === 'banni' ? 'Accès interdit' : 'Candidature en attente', c.etat === 'banni' ? 'r' : 'o'))
+      : '<p>' + esc(c.nom) + ' · ' + (c.etat === 'banni' ? 'Accès interdit' : 'Candidature en attente') + '</p>');
+  if (actif) {
+    const autres = data.filter(c => c !== mien);
+    for (const t of new Set(autres.map(c => c.restriction).filter(Boolean))) {
+      const vises = autres.filter(c => c.restriction === t);
+      suivi += '<p class="small">' + (vises.length === autres.length && vises.length > 1 ? '' : esc(vises.map(c => c.nom).join(', ')) + ' · ') + esc(t) + '</p>';
     }
-    if (statut) h += badge(statut, c.etat === 'banni' ? 'r' : c.etat === 'demande' ? 'o' : 'g');
-    if (actif && c.restriction) h += '<p class="small">' + esc(c.restriction) + '</p>';
-    if (actif && c.periode && c.suspendu && c.depart) h += '<p class="small">Pendant ta suspension, tu peux quitter ce clan, mais pas en rejoindre un autre.</p>';
-    if (actif && c.periode) h += c.depart ? '<div class="row-btns">' + boutonSortie(c.id,c.periode,c.nom,'depart',c.etat === 'chef') + '</div>'
-      : '<p class="small">' + (c.suspendu ? 'Tu pourras partir après ta suspension, une fois un successeur proposé.' : 'Avant de partir, propose un successeur disponible dans l’effectif.') + '</p>';
-    if (ADMIN) h += '<div class="row-btns">' + bouton('nommer',c) + '</div>';
-    h += '</section>';
   }
+
+  let h = '';
+  if (mien) {
+    const f = fiche.data, gestion = actif && mien.gestion;
+    // Première rangée : identité et gestion. Ensuite la vie privée du clan, puis le reste.
+    h += '<div class="mc-haut"><section class="panel mc-bloc mc-id clc-' + couleurClan(f || {}) + '">' + grandLogoClan(mien) + '<div><h2>' + esc(mien.nom) + '</h2><p class="mute">' + roleClan(mien) + (mien.chef ? '' : ' · Sans chef actif, intérim en cours') + '</p>'
+      + (actif ? '<a class="cla-lien" href="#clans-' + esc(mien.id) + '">Voir la fiche</a>' : '') + '</div></section>'
+      + (gestion ? bloc('Gestion', mcLigne('data-act="clan-modifier" ' + cible(mien), 'Modifier la fiche')
+        + mcLigne('data-act="recrutement-clan" ' + cible(mien), 'Candidatures et invitations')
+        + mcLigne('data-act="recrutement-clan" data-inviter="1" ' + cible(mien), 'Inviter un joueur') + defis
+        + mcLigne('href="#discussions-c-' + esc(mien.id) + '-general"', 'Publier dans « Général »'), ' id="mc-gestion"') : '') + '</div>';
+    h += '<div class="mc-g" id="mc-espace">' + (espace.data ? htmlEspaceClan(espace.data) : actif ? panneClans('Discussions et disponibilités indisponibles.') : '') + '</div><div class="mc-d">';
+    if (actif) h += bloc('Vie du clan', mcLigne('data-act="effectif-clan" ' + cible(mien), 'Effectif et rôles')
+        + mcLigne('data-act="performances-clan" ' + cible(mien), 'Performances LEAGUE UV') + (gestion ? '' : defis))
+      + (f ? bloc('Matchs amicaux', amicauxClan(f,true), ' id="mc-amicaux"') : fiche.error ? bloc('Matchs amicaux', '<p class="mute">Historique indisponible pour le moment.</p>') : '');
+    h += indispo + bloc('Mes outils', parcours + recrutement('Mes candidatures et invitations') + joueurs + suivi) + (dossiers ? '<div id="mc-dossiers">' + dossiers + '</div>' : '') + AIDE_CLANS;
+    if (actif && mien.periode) h += bloc('', (mien.suspendu && mien.depart ? '<p class="small">Pendant ta suspension, tu peux quitter ce clan, mais pas en rejoindre un autre.</p>' : '')
+      + (mien.depart ? boutonSortie(mien.id,mien.periode,mien.nom,'depart',mien.etat === 'chef')
+        : '<p class="small">' + (mien.suspendu ? 'Tu pourras partir après ta suspension, une fois un successeur proposé.' : 'Avant de partir, propose un successeur disponible dans l’effectif.') + '</p>'), ' id="mc-depart"');
+    h += '</div>';
+  } else {
+    h += '<div class="mc-g">' + bloc('Rejoindre un clan', '<a class="btn" href="#clans">' + (actif ? 'Trouver un clan' : 'Voir les clans') + '</a>' + recrutement('Candidatures et invitations') + suivi) + indispo + '</div><div class="mc-d">'
+      + (dossiers ? '<div id="mc-dossiers"><h2>Créer un clan</h2>' + dossiers + '</div>' : '') + bloc('Mes outils', parcours + joueurs + defis) + AIDE_CLANS + '</div>';
+  }
+  h = '<div class="clans-wrap mc-page' + (mien ? '' : ' mc-sans') + '">' + h + '</div>';
+
+  // Page relue après une action : le bouton touché garde le focus.
+  const touche = z.contains(document.activeElement) && document.activeElement.dataset;
   z.innerHTML = h;
+  let el = null;
+  if (CL.versDossier) { el = $('#mc-dossiers'); el?.setAttribute('tabindex','-1'); }
+  else if (CL.disc) el = $('#mc-espace [href="#discussions-' + CL.disc + '"]');
+  else if (touche?.act) $('[data-act="' + touche.act + '"]' + (touche.action ? '[data-action="' + touche.action + '"]' : ''), z)?.focus({ preventScroll:true });
+  CL.versDossier = false; CL.disc = '';
+  if (el) { el.scrollIntoView({ block:'center' }); el.focus({ preventScroll:true }); }
 }
+/* ----- Administration, rubrique Clans (22/12/2026) : liste, créations, défis à trancher, réglages. Une ligne par clan, ouverte au besoin. ----- */
+const clansAdmin = () => ADMIN && UI.vue === 'admin' && UI.admVue === 'tab' && UI.tab.startsWith('clans');
+const ongletClans = charger => ({ shell: () => '<div id="adm-clans" class="clan-fiche"><p class="mute">Chargement…</p></div>', charger });
+const panneOngletClans = (z, texte) => { z.innerHTML = note(texte, 'r') + '<button type="button" class="btn sm ghost" data-act="clans-admin-relire">Réessayer</button>'; };
+TAB.clans = ongletClans(() => chargerClansAdmin());
+TAB['clans-creations'] = ongletClans(() => examinerClans());
+TAB['clans-defis'] = ongletClans(() => trancherDefis());
+async function chargerClansAdmin() {
+  const z = $('#adm-clans'), qui = persoQui();
+  if (!z) return;
+  const [{ data, error }, t] = await Promise.all([SB.rpc('mes_clans'), SB.rpc('clans_a_traiter')]);
+  if (!z.isConnected || qui !== persoQui() || !ADMIN) return;
+  if (error || !data) {
+    panneOngletClans(z, 'Clans indisponibles pour le moment.');
+    return;
+  }
+  const att = t.data || {}, urgents = String(att.clans || '').split(', ');
+  const cible = c => 'data-clan="' + esc(c.id) + '" data-nom="' + esc(c.nom) + '"';
+  const btn = (attr, txt) => '<button type="button" class="btn sm ghost" ' + attr + '>' + txt + '</button>';
+  const agir = (action, attr) => btn('data-act="clan" data-action="' + action + '" ' + attr, CLAN_ACTIONS[action]);
+  const ouverts = new Set([...z.querySelectorAll('details[open]')].map(d => d.dataset.id));
+  const focus = z.contains(document.activeElement) && document.activeElement.closest('details')?.dataset.id;
+  z.innerHTML = '<div class="row-btns">' + agir('creer', 'data-clan="" data-nom=""') + '</div>'
+    + data.map(c => '<details class="adm-clan" data-id="' + esc(c.id) + '"' + (ouverts.has(String(c.id)) ? ' open' : '') + '><summary><span><b>' + esc(c.nom) + '</b><span class="mute small">' + (c.chef ? 'Chef · ' + esc(c.chef) : 'Sans chef actif · Intérim') + '</span></span>'
+      + (urgents.includes(c.nom) ? badge('À décider', 'o') : '') + ICO_CHEV + '</summary><div class="row-btns">'
+      + '<a class="btn sm ghost" href="#clans-' + esc(c.id) + '">Voir la fiche</a>' + (c.gestion ? btn('data-act="recrutement-clan" ' + cible(c), 'Recrutement') : '')
+      + btn('data-act="effectif-clan" ' + cible(c), 'Gestion et effectif') + agir('nommer', cible(c)) + '</div></details>').join('')
+    + (data.length ? '' : '<p>Aucun clan pour le moment.</p>');
+  if (focus) $('details[data-id="' + focus + '"]>summary', z)?.focus({ preventScroll:true });
+}
+ACTIONS['clans-admin-relire'] = b => { b.disabled = true; TAB[UI.tab].charger(); };
 // La recherche ne sort pas du navigateur. Les choix gardent le matricule pour l'envoi.
 function joueursPublies() {
   const liste = new Map();
   for (const p of PUBS) for (const c of p.categories || []) for (const l of c.lignes || []) {
     const mat = RECH.matricule(l.mat);
-    if (mat && !liste.has(mat)) liste.set(mat, { mat, nom: l.nom, pseudos: l.pseudos || [] });
+    if (mat && !liste.has(mat)) liste.set(mat, { mat, nom: l.nom, alias: l.alias || '', pseudos: l.pseudos || [] });
   }
   return liste;
 }
@@ -1851,8 +2585,8 @@ function filtrerChoixMembre(sel, membres, champ) {
     champ.type = 'search';
     champ.id = sel.id + '-q';
     champ.autocomplete = 'off';
-    champ.placeholder = 'Pseudo, nom de gamer, matricule…';
-    champ.setAttribute('aria-label', 'Filtrer les membres par pseudo, nom de gamer ou matricule');
+    champ.placeholder = 'Pseudo, alias, matricule…';
+    champ.setAttribute('aria-label', 'Filtrer les membres par pseudo, alias ou matricule');
     sel.before(champ);
   }
   champ.addEventListener('input', async () => {
@@ -1864,11 +2598,11 @@ function filtrerChoixMembre(sel, membres, champ) {
       if (EQ.mbrProm) await EQ.mbrProm;
       if (!champ.isConnected || champ.value !== q || !ADMIN) return;
     }
-    const pseudos = new Map((ADMIN && EQ.mbr || []).map(m => [String(m.id), m.pseudo]));
+    const pseudos = new Map((ADMIN && EQ.mbr || []).map(m => [String(m.id), [m.pseudo, m.nom]]));
     const trouve = RECH.filtreJoueur(q);
     const visibles = options.filter(o => {
       const m = parId.get(o.value);
-      return trouve(m.matricule, m.nom || m.nom_gamer, pseudos.get(o.value));
+      return trouve(m.matricule, m.nom || m.nom_gamer, ...(pseudos.get(o.value) || []));
     });
     sel.replaceChildren(...(choix ? [choix] : []), ...visibles);
     sel.value = '';
@@ -1877,7 +2611,7 @@ function filtrerChoixMembre(sel, membres, champ) {
 }
 function champJoueur(id, titre, valeur = '') {
   return '<label class="lab" for="' + id + '">' + titre + '</label><input type="search" id="' + id
-    + '" value="' + esc(valeur) + '" autocomplete="off" placeholder="Pseudo, nom de gamer, matricule…" aria-controls="' + id + '-liste">'
+    + '" value="' + esc(valeur) + '" autocomplete="off" placeholder="Pseudo, alias, matricule…" aria-controls="' + id + '-liste">'
     + '<div id="' + id + '-liste" aria-live="polite"></div>';
 }
 function proposerJoueurs(id, joueurs) {
@@ -1899,7 +2633,7 @@ function proposerJoueurs(id, joueurs) {
     const trouve = RECH.filtreJoueur(q);
     const liste = ADMIN && EQ.mbr && !EQ.mbrErr
       ? eqMbTrouver(q).filter(m => m.statut === 'actif')
-      : [...joueurs.values()].filter(m => trouve(m.mat, m.nom, ...m.pseudos));
+      : [...joueurs.values()].filter(m => trouve(m.mat, m.nom, m.alias, ...m.pseudos));
     zone.replaceChildren();
     if (!liste.length) {
       zone.textContent = 'Aucun résultat dans la liste disponible. Tu peux saisir le matricule complet.';
@@ -1909,7 +2643,7 @@ function proposerJoueurs(id, joueurs) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'eq-mb';
-      b.textContent = [...new Set([m.nom, ...(m.pseudos || [m.pseudo]), matTxt(m.mat)].filter(Boolean))].join(' · ');
+      b.textContent = [...new Set([...(m.pseudos ? [m.nom, ...m.pseudos] : [m.pseudo, m.nom]), matTxt(m.mat)].filter(Boolean))].join(' · ');
       b.addEventListener('click', () => {
         champ.value = matTxt(m.mat);
         zone.textContent = b.textContent;
@@ -1954,12 +2688,19 @@ async function envoyerRecrutement(p, el) {
   el.disabled = true;
   const { error } = await SB.rpc('repondre_clan', p);
   el.disabled = false;
-  if (!el.isConnected || $('#modal').hidden) return;
-  if (error) { toast(erreurRpc(error),true); return false; }
+  // Fenêtre fermée pendant l'envoi : la réponse est quand même annoncée et l'écran relu.
+  const ouverte = el.isConnected && !$('#modal').hidden;
+  if (error) {
+    toast(erreurRpc(error),true);
+    if (UI.vue === 'clans' && !RE_SANS_INTERNET.test(error.message || '')) { CL.perime = true; chargerFicheClan(); }
+    return false;
+  }
   toast(p.p_action === 'inviter' ? 'Invitation envoyée.' : p.p_action === 'postuler' ? 'Candidature envoyée.'
     : p.p_action === 'annuler' ? 'Invitation annulée.' : 'Modification enregistrée.');
-  if (UI.compteSous === 'clans') chargerMonDossier();
-  return true;
+  if (clansAdmin()) majCompteursAdmin();
+  else if (UI.compteSous === 'clans') chargerMonDossier();
+  if (UI.vue === 'clans') { CL.perime = true; chargerFicheClan(); }
+  return ouverte;
 }
 ACTIONS['decision-recrutement'] = async el => {
   const p = { p_action:el.dataset.action, p_id:Number(el.dataset.id), p_clan:Number(el.dataset.clan) };
@@ -1968,17 +2709,19 @@ ACTIONS['decision-recrutement'] = async el => {
 
 ACTIONS['recrutement-clan'] = async el => {
   const id = Number(el.dataset.clan) || null;
+  el.disabled = true;
   const [{ data, error }, choix] = await Promise.all([SB.rpc('recrutement_clan',{ p_clan:id }),
     id ? null : SB.rpc('recherche_clan')]);
+  el.disabled = false;
   if (!el.isConnected) return;
   if (error || !data) return toast(erreurRpc(error) || 'Recrutement indisponible.',true);
   let h = '<div class="clan-detail clan-recrutement">';
-  if (id) h += '<h3>Inviter un joueur</h3><label class="lab" for="cr-nom">Matricule DFMM ou nom de gamer</label>'
+  if (id) h += '<h3>Inviter un joueur</h3><label class="lab" for="cr-nom">Matricule, pseudo ou alias</label>'
     + '<input id="cr-nom" type="search" maxlength="60" autocomplete="off"><div class="row-btns" id="cr-liste" aria-live="polite"></div>'
     + '<label class="lab" for="cr-message">Message facultatif · 200 caractères</label>'
     + '<textarea id="cr-message" rows="2" maxlength="200"></textarea><button class="btn sm" id="cr-inviter" disabled>Envoyer l’invitation</button>';
   else if (choix.data) h += '<label class="coche"><input id="cr-cherche" type="checkbox"' + (choix.data.cherche ? ' checked' : '')
-    + '> Je cherche un clan</label><p class="small mute">' + (choix.data.libre ? 'Ton nom de gamer et ton matricule apparaîtront dans l’annuaire des inscrits. Décoche une option avant de choisir l’autre.' : 'La recherche est réservée aux joueurs libres.') + '</p>'
+    + '> Je cherche un clan</label><p class="small mute">' + (choix.data.libre ? 'Ton pseudo et ton matricule apparaîtront dans l’annuaire des inscrits. Décoche une option avant de choisir l’autre.' : 'La recherche est réservée aux joueurs libres.') + '</p>'
     + '<label class="coche"><input id="cr-refus" type="checkbox"' + (data.refus ? ' checked' : '')
     + '> Je ne veux pas recevoir d’invitations</label>';
   else h += note('Préférences indisponibles.');
@@ -2014,6 +2757,7 @@ ACTIONS['recrutement-clan'] = async el => {
     return;
   }
   const champ = $('#cr-nom'), liste = $('#cr-liste'), inviter = $('#cr-inviter');
+  if (el.dataset.inviter) champ.focus();
   champ.oninput = async () => {
     inviter.disabled = true;
     liste.textContent = '';
@@ -2043,53 +2787,38 @@ const CHAMPS_CLAN = { conditions_recrutement: 'Conditions de recrutement', devis
 // Mêmes limites que la base (migration 0072).
 const LONGUEUR_CLAN = { conditions_recrutement: 1000, devise: 120, province: 60, description: 1000, reglement: 5000 };
 
-// Espace privé du clan (session G, migration 0080) : ses trois discussions et « Disponible pour jouer maintenant ».
-ACTIONS['espace-clan'] = async el => {
-  const { data, error } = await SB.rpc('espace_clan', { p_clan: Number(el.dataset.clan) });
-  if (error || !data) return toast(error ? erreurRpc(error) : 'Espace indisponible.', true);
-  voirEspaceClan(data);
-};
-function voirEspaceClan(e) {
+// Espace privé du clan (migration 0080), dans la page « Mon clan » : ses discussions et « Disponible pour jouer maintenant ».
+function htmlEspaceClan(e) {
   const fin = iso => { const l = isoLoc(iso); return l ? l.slice(11, 16) : ''; };
-  let h = '<div class="clan-detail"><p class="mute">Réservé aux affiliés du clan. L’administration n’a pas accès à ces discussions sur le site. Elles figurent seulement dans sa sauvegarde.</p><h3>Discussions</h3>';
-  h += '<div class="row-btns">' + e.groupes.map(g => '<button class="btn sm ghost" data-act="espace-disc" data-cle="' + esc(g.cle) + '">' + esc(g.titre)
-    + (g.non_lus > 0 ? ' · ' + g.non_lus + (g.non_lus > 1 ? ' nouveaux' : ' nouveau') : '') + '</button>').join('') + '</div>';
-  h += '<h3>Disponible pour jouer maintenant</h3><p class="small mute">Ton clan voit que tu es prêt à jouer pendant ' + e.minutes + ' minutes, puis l’affichage s’arrête tout seul.</p>';
-  if (e.agir) h += '<div class="row-btns"><button class="btn sm' + (e.moi ? ' ghost' : '') + '" data-act="clan-dispo" data-v="' + (e.moi ? '0' : '1') + '">'
-    + (e.moi ? 'Je ne suis plus disponible' : 'Disponible pour jouer maintenant') + '</button></div>' + (e.moi ? '<p class="small">Tu es disponible jusqu’à ' + fin(e.moi) + '.</p>' : '');
-  h += e.dispos.length ? e.dispos.map(d => '<div class="clan-joueur"><b>' + esc(d.moi ? 'Toi' : d.nom) + '</b> <span class="mute small">' + esc(matTxt(d.matricule)) + ' · jusqu’à ' + fin(d.jusqu_a) + '</span></div>').join('')
-    : '<p class="mute small">Personne n’est disponible pour le moment.</p>';
-  modal((e.tag ? e.tag + ' · ' : '') + e.nom, h + '</div>', [{ label: 'Fermer', cls: 'ghost' }]);
+  return '<section class="panel mc-bloc"><h2>Discussions</h2><p class="small mute">Réservé aux affiliés du clan. L’administration n’a pas accès à ces discussions sur le site. Elles figurent seulement dans sa sauvegarde.</p>'
+    + e.groupes.map(g => mcLigne('href="#discussions-' + esc(g.cle) + '"', esc(g.titre), g.non_lus > 0 ? '<span class="cpt">' + g.non_lus + (g.non_lus > 1 ? ' nouveaux' : ' nouveau') + '</span>' : '')).join('') + '</section>'
+    + '<section class="panel mc-bloc"><h2>Disponible pour jouer maintenant</h2><p class="small mute">Ton clan voit que tu es prêt à jouer pendant ' + Number(e.minutes) + ' minutes, puis l’affichage s’arrête tout seul.</p>'
+    + (e.agir ? '<button type="button" class="btn' + (e.moi ? ' ghost' : '') + '" data-act="clan-dispo" data-v="' + (e.moi ? '0' : '1') + '">'
+      + (e.moi ? 'Je ne suis plus disponible' : 'Disponible pour jouer maintenant') + '</button>' + (e.moi ? '<p>Tu es disponible jusqu’à ' + fin(e.moi) + '.</p>' : '') : '')
+    + (e.dispos.length ? e.dispos.map(d => '<div class="clan-joueur"><b>' + esc(d.moi ? 'Toi' : d.nom) + '</b> <span class="mute small">' + esc(matTxt(d.matricule)) + ' · jusqu’à ' + fin(d.jusqu_a) + '</span></div>').join('')
+      : '<p class="mute small">Personne n’est disponible pour le moment.</p>') + '</section>';
 }
-ACTIONS['espace-disc'] = el => { fermerModal(); location.hash = '#discussions-' + el.dataset.cle; };
 ACTIONS['clan-dispo'] = async el => {
   el.disabled = true;
   const { data, error } = await SB.rpc('clan_disponible', { p_actif: el.dataset.v === '1' });
   if (error || !data) { el.disabled = false; return toast(error ? erreurRpc(error) : 'Action impossible.', true); }
   toast(el.dataset.v === '1' ? 'Ton clan voit que tu es disponible.' : 'Tu n’apparais plus comme disponible.');
-  voirEspaceClan(data);
-};
-ACTIONS['fiche-clan'] = async el => {
-  const { data: c, error } = await SB.rpc('fiche_clan', { p_clan: Number(el.dataset.clan) });
   if (!el.isConnected) return;
-  if (error || !c) return toast('Fiche indisponible.', true);
-  voirFicheClan(c);
+  $('#mc-espace').innerHTML = htmlEspaceClan(data);
+  $('[data-act="clan-dispo"]')?.focus({ preventScroll:true });
 };
 const resultatDefi = r => r === 0 ? 'Égalité' : r > 0 ? 'Victoire' : 'Défaite';
-function amicauxClan(c) {
-  let h = '<h3>Matchs amicaux</h3><div class="row-btns">';
-  const bouton = (a, texte) => '<button class="btn sm ghost" data-act="fiche-defi" data-action="' + a + '" data-actif="' + (a === 'ouverture' ? !c.defis_ouverts : !c.amicaux_publics) + '" data-clan="' + c.id + '">' + texte + '</button>';
-  if (c.defier) h += bouton('defier','Défier ce clan');
-  if (c.defis_ouverts) h += bouton('relever','Relever le défi');
-  if (c.gestion_defis) {
-    h += bouton('ouverture', c.defis_ouverts ? 'Fermer les défis' : 'Ouvrir aux défis')
-      + bouton('historique', c.amicaux_publics ? 'Rendre l’historique privé' : 'Publier l’historique');
-  }
-  h += '</div><p class="small mute">' + (c.defis_ouverts ? 'Ouvert aux défis' : 'Défis ouverts désactivés')
-    + (c.amicaux ? (c.amicaux_publics ? ' · Historique public pour les inscrits' : ' · Historique privé du clan') : '') + '</p>';
-  if (c.amicaux) h += c.amicaux.map(x => '<p>' + esc(x.date.split('-').reverse().join('/')) + ' · '
-    + esc(x.adversaire) + ' · <b>' + resultatDefi(x.resultat) + '</b></p>').join('') || '<p>Aucun résultat confirmé.</p>';
-  return h;
+// Sur la fiche : seulement ce que le clan rend public. « interne » : espace du clan, avec l'historique privé et les réglages.
+function amicauxClan(c, interne) {
+  const bouton = (a, texte) => '<button type="button" class="btn sm ghost" data-act="fiche-defi" data-action="' + a + '" data-actif="' + (a === 'ouverture' ? !c.defis_ouverts : !c.amicaux_publics) + '" data-clan="' + esc(c.id) + '">' + texte + '</button>';
+  const boutons = interne ? (c.gestion_defis ? bouton('ouverture', c.defis_ouverts ? 'Fermer les défis' : 'Ouvrir aux défis')
+    + bouton('historique', c.amicaux_publics ? 'Rendre l’historique privé' : 'Publier l’historique') : '')
+    : c.defis_ouverts && !c.gestion_defis ? bouton('relever','Relever le défi') : '';
+  const liste = interne || c.amicaux_publics ? c.amicaux : null;
+  return (boutons ? '<div class="row-btns">' + boutons + '</div>' : '') + '<p class="small mute">' + (c.defis_ouverts ? 'Ouvert aux défis' : 'Défis ouverts désactivés')
+    + (liste ? (c.amicaux_publics ? ' · Historique public pour les inscrits' : ' · Historique privé du clan') : '') + '</p>'
+    + (liste ? liste.map(x => '<p>' + esc(x.date.split('-').reverse().join('/')) + ' · '
+      + esc(x.adversaire) + ' · <b>' + resultatDefi(x.resultat) + '</b></p>').join('') || '<p>Aucun résultat confirmé.</p>' : '');
 }
 ACTIONS['fiche-defi'] = async el => {
   const a = el.dataset.action, clan = Number(el.dataset.clan);
@@ -2099,7 +2828,7 @@ ACTIONS['fiche-defi'] = async el => {
   const { error } = await SB.rpc('defi_clan',{ p_action:a, p:{ clan, actif } });
   el.disabled = false;
   if (error) return toast(erreurRpc(error),true);
-  await ACTIONS['fiche-clan'](el);
+  if (UI.compteSous === 'clans') chargerMonDossier(); else chargerFicheClan();
 };
 async function envoyerDefi(a,p,el) {
   el.disabled = true;
@@ -2187,10 +2916,12 @@ async function voirDefis() {
   };
 }
 // Administration : défis pour lesquels un camp a fait appel (migration 0087).
-ACTIONS['trancher-defis'] = trancherDefis;
 async function trancherDefis() {
+  const z = $('#adm-clans');
+  if (!z) return;
   const { data, error } = await SB.rpc('defis_en_appel');
-  if (error || !data) return toast(erreurRpc(error) || 'Défis indisponibles.',true);
+  if (!z.isConnected || !ADMIN) return;
+  if (error || !data) return panneOngletClans(z, 'Défis indisponibles pour le moment.');
   let h = '<div class="clan-detail">';
   if (!data.length) h += '<p>Aucun défi à trancher.</p>';
   for (const d of data) {
@@ -2200,38 +2931,35 @@ async function trancherDefis() {
       + '<p>' + esc(jour.split('-').reverse().join('/') + ' à ' + heure) + ' · ' + esc(d.mode) + ' · ' + d.taille + 'v' + d.taille + ' · ' + esc(d.carte) + '</p>'
       + (d.equipe ? '<p><b>Équipe</b> · ' + esc(d.equipe) + '</p>' : '') + (d.enjeu ? '<p><b>Enjeu</b> · ' + esc(d.enjeu) + '</p>' : '')
       + (d.resultat == null ? '' : '<p>Déclaré par ' + esc(d.declare_a ? d.a : d.b) + ' · ' + (d.resultat === 0 ? 'Égalité' : 'Victoire de ' + esc(d.resultat > 0 ? d.a : d.b)) + '</p>')
-      + '<div class="row-btns"><a class="btn sm" href="#discussions-d-' + d.id + '" data-act="fermer-modal-lien">Discussion du litige</a>'
+      + '<div class="row-btns"><a class="btn sm" href="#discussions-d-' + d.id + '">Discussion du litige</a>'
       + btn('1','Victoire de ' + d.a) + btn('-1','Victoire de ' + d.b) + btn('0','Égalité') + btn('sans_resultat','Sans résultat') + '</div></section>';
   }
-  modal('Défis à trancher',h + '</div>',[{ label:'Fermer',cls:'ghost' }]);
-  for (const el of document.querySelectorAll('#modal-b [data-tranche]')) el.onclick = () => {
+  z.innerHTML = h + '</div>';
+  for (const el of z.querySelectorAll('[data-tranche]')) el.onclick = () => {
     const d = data.find(x => x.id === Number(el.dataset.id));
     modal('Confirmer la décision', '<p><b>' + esc(d.a) + ' contre ' + esc(d.b) + '</b></p><p>' + esc(el.textContent) + '. La décision est définitive, les deux camps sont prévenus et la discussion se ferme.</p>', [
-      { label:'Retour',cls:'ghost',onClick:trancherDefis },
+      { label:'Retour',cls:'ghost' },
       { label:'Confirmer',onClick:async () => {
         const r = await SB.rpc('trancher_defi',{ p_id:d.id,p_revision:d.revision,p_resultat:el.dataset.tranche });
         if (r.error) return toast(erreurRpc(r.error),true);
         toast('Décision enregistrée.');
         majCompteursAdmin();
-        await trancherDefis();
+        return true;
       } }
     ]);
   };
 }
 
+// Bloc absent tant qu'aucun match officiel n'existe (Katana, 22/12/2026).
 function chiffresClan(c) {
   const matchs = c.officiels || [];
+  if (!matchs.length) return '';
   const gagnes = matchs.filter(m => m.resultat > 0);
-  const age = c.cree_le ? Math.max(0, Math.floor((Date.now()-Date.parse(c.cree_le))/86400000)) : null;
-  let h = '<h3>Chiffres du clan</h3><p>Effectif · ' + c.effectif + '</p><p>Ancienneté DFMM · '
-    + (age == null ? 'Date de validation inconnue' : age + (age > 1 ? ' jours' : ' jour')) + '</p>'
-;
-  if (!matchs.length) return h;   // bloc caché tant qu'aucun match officiel n'existe (Katana, 22/12/2026)
-  h += '<h3>Matchs officiels DFMM · ' + matchs.length + '</h3><p>Taux de victoire · ' + Math.round(100*gagnes.length/matchs.length)
-    + ' %</p><p>Tournois gagnés · ' + gagnes.filter(m => m.finale).length + '</p>';
-  for (const m of matchs) h += '<p>' + esc(m.jour.split('-').reverse().join('/')) + ' · ' + esc(m.adversaire)
-    + ' · <b>' + resultatDefi(m.resultat) + '</b>' + (m.finale ? ' · Finale' : '') + '</p>';
-  return h;
+  return '<section class="panel cf-bloc"><h2>Résultats officiels</h2>'
+    + ligneFiche('Matchs officiels DFMM', matchs.length) + ligneFiche('Taux de victoire', Math.round(100*gagnes.length/matchs.length) + ' %')
+    + ligneFiche('Tournois gagnés', gagnes.filter(m => m.finale).length)
+    + matchs.map(m => '<p>' + esc(m.jour.split('-').reverse().join('/')) + ' · ' + esc(m.adversaire)
+      + ' · <b>' + resultatDefi(m.resultat) + '</b>' + (m.finale ? ' · Finale' : '') + '</p>').join('') + '</section>';
 }
 
 ACTIONS['performances-clan'] = el => performancesClan(Number(el.dataset.clan));
@@ -2261,36 +2989,6 @@ async function performancesClan(id, partage = null) {
     if (!d.tableau && !d.classement.length) h += '<p>Aucun joueur classé</p>';
   }
   modal('Performances LEAGUE UV', h + '</div>', boutons, { mode:'performances-clan' });
-}
-
-function voirFicheClan(c) {
-  let h = '<div class="clan-detail">';
-  if (!c.tag || !c.logo || !c.fondation) h += note('Fiche à compléter');
-  h += '<div class="clan-identite">';
-  if (c.logo) h += '<img width="72" height="72" alt="" src="' + esc(SB.storage.from('clans').getPublicUrl(c.logo).data.publicUrl) + '">';
-  h += '<div><b>' + esc(c.tag) + '</b><div>' + esc(c.nom) + '</div></div></div>';
-  if (c.fondation) h += '<p>Fondation · ' + esc(c.fondation) + '</p>';
-  for (const [k, titre] of Object.entries(CHAMPS_CLAN)) {
-    if (c[k]) h += '<h3>' + titre + '</h3><p>' + esc(c[k]) + '</p>';
-  }
-  h += '<h3>Modes de jeu</h3>';
-  for (const [k, titre] of Object.entries(MODES_CLAN)) h += '<p>' + titre + ' · ' + RANG_CLAN[c.modes[k]] + '</p>';
-  h += '<p>' + (c.recrutement_ouvert ? 'Recrutement ouvert' : 'Recrutement fermé') + '</p>';
-  for (const l of c.liens) if (/^https:\/\//.test(l)) h += '<p><a target="_blank" rel="noopener noreferrer" href="' + esc(l) + '">' + esc(l) + '</a></p>';
-  const boutons = [{ label: 'Fermer', cls: 'ghost' }];
-  h += chiffresClan(c) + amicauxClan(c);
-  if (!c.gestion && c.recrutement_ouvert && !c.blocage) {
-    h += '<label class="lab"><input type="checkbox" id="cr-accord"> J’autorise les responsables de ce clan à voir mes anciens clans, dates et rôles pendant cette candidature.</label>'
-      + '<p class="mute small">Facultatif. Expiration après ' + PARAM.clan_candidature_jours + ' jours. Limite de ' + PARAM.clan_candidatures_par_jour + ' candidatures en 24 h.</p>';
-    boutons.push({ label:'Postuler',onClick:el => envoyerRecrutement({ p_action:'postuler',p_clan:c.id,p_accord:$('#cr-accord').checked },el) });
-  } else if (c.blocage && !c.gestion) h += '<p class="mute">' + esc(c.blocage) + '</p>';
-  if (c.gestion) boutons.push({ label: 'Modifier', onClick: async el => {
-    const { data, error } = await SB.rpc('tags_clans');
-    if (!el.isConnected) return;
-    if (error) return toast('Tags indisponibles. Réessaie.', true);
-    editerFicheClan(c, data.filter(t => t.id !== c.id));
-  } });
-  modal('Fiche du clan', h + '</div>', boutons);
 }
 
 function cleTagClan(t) {
@@ -2329,8 +3027,7 @@ function htmlDossiersClan(resultat, admin) {
     const bouton = (action, texte, joueur = '', secondaire = false) =>
       '<button class="btn sm' + (secondaire ? ' ghost' : '') + '" data-act="dossier-clan" data-action="' + action
       + '" data-id="' + d.id + '" data-joueur="' + joueur + '">' + texte + '</button>';
-    h += '<section class="panel clan-detail"><div class="clan-identite"><img width="48" height="48" alt="" src="'
-      + esc(SB.storage.from('clans').getPublicUrl(d.logo).data.publicUrl) + '"><div><b>[' + esc(d.tag) + '] ' + esc(d.nom)
+    h += '<section class="panel clan-detail"><div class="clan-identite">' + grandLogoClan(d) + '<div><b>[' + esc(d.tag) + '] ' + esc(d.nom)
       + '</b><p>Chef · ' + esc(d.chef) + '</p></div></div>';
     if (!admin && d.demandeur !== moi && d.reponse === 'oui') {
       h += '<p>Tu as confirmé ta participation. Tu rejoindras le clan à sa validation par Katana.</p>'
@@ -2374,11 +3071,13 @@ function htmlDossiersClan(resultat, admin) {
   return h;
 }
 async function examinerClans() {
+  const z = $('#adm-clans');
+  if (!z) return;
   const { data, error } = await SB.rpc('mes_dossiers_clan', { p_admin:true });
-  if (error || !data) return toast('Dossiers indisponibles.', true);
-  modal('Créations de clans', htmlDossiersClan(data,true) || note('Aucun dossier à examiner.'), [{ label:'Fermer' }]);
+  if (!z.isConnected || !ADMIN) return;
+  if (error || !data) return panneOngletClans(z, 'Dossiers indisponibles pour le moment.');
+  z.innerHTML = htmlDossiersClan(data,true) || '<p>Aucun dossier à examiner.</p>';
 }
-ACTIONS['examiner-clans'] = examinerClans;
 ACTIONS['dossier-clan'] = async el => {
   const { action, id, joueur } = el.dataset;
   if (action === 'remplacer') {
@@ -2410,7 +3109,6 @@ ACTIONS['dossier-clan'] = async el => {
     if (['oui','non','retirer','annuler'].includes(action)) { chargerMonDossier(); return true; }
     // Sans numéro en retour, la base a remis le dossier en collecte (migration 0086).
     if (data == null && action !== 'refuser') toast('Clan non créé : un joueur confirmé n’est plus disponible. Le dossier attend de nouvelles confirmations et son demandeur est prévenu.',true);
-    examinerClans();
     majCompteursAdmin();
     return true;
   };
@@ -2420,10 +3118,10 @@ ACTIONS['dossier-clan'] = async el => {
     [{ label:'Retour',cls:'ghost' },{ label:'Annuler ma demande',onClick:envoyer }]);
   return envoyer(el);
 };
-const majCompteursAdmin = () => chargerCompteursAdmin().then(redessinerOnglets);
+const majCompteursAdmin = () => chargerCompteursAdmin().then(() => { redessinerOnglets(); if (clansAdmin()) TAB[UI.tab].charger?.(); });
 function choixConstitutifs() {
   return '<div class="clan-detail"><p>Coche uniquement les véritables fondateurs.</p><div id="cc-liste"></div>'
-    + '<label class="lab" for="cc-nom">Matricule ou nom de gamer</label><input id="cc-nom" type="search" maxlength="60">'
+    + '<label class="lab" for="cc-nom">Matricule, pseudo ou alias</label><input id="cc-nom" type="search" maxlength="60">'
     + '<div id="cc-resultats" aria-live="polite"></div></div>';
 }
 function selectionClan(liste, max) {
@@ -2473,10 +3171,13 @@ function editerFicheClan(c, tags) {
   const champ = (k, titre, attrs = '', long = false) => '<label class="lab" for="cf-' + k + '">' + titre + '</label>'
     + (long ? '<textarea id="cf-' + k + '" ' + attrs + '>' + esc(k === 'liens' ? c.liens.join('\n') : c[k]) + '</textarea>'
       : '<input type="text" id="cf-' + k + '" value="' + esc(c[k]) + '" ' + attrs + '>');
-  let h = '<div class="clan-detail">' + champ('nom', 'Nom du clan', 'required maxlength="60"')
+  let h = '<div class="clan-detail cf-form"><h3>Identité</h3>' + champ('nom', 'Nom du clan', 'required maxlength="60"')
     + champ('tag', 'Tag sans espaces', 'required maxlength="24" pattern="\\S+"')
     + '<p class="small mute">Tags pris · ' + (tags.map(t => esc(t.tag)).join(', ') || 'Aucun') + '</p><p id="cf-aide" role="status"></p>'
     + '<label class="lab" for="cf-logo">Logo public · carré centré</label><input id="cf-logo" type="file" accept="image/*"' + (c.logo ? '' : ' required') + '>'
+    + (c.creation ? '' : '<fieldset class="cf-couleurs"><legend class="lab">Couleur du clan</legend><div id="cf-apercu" class="clc-' + couleurClan(c) + '">' + grandLogoClan(c) + '</div><div class="cf-choix">'
+      + Object.entries(COULEURS_CLAN).map(([k, t]) => '<label class="clc-' + k + '"><input type="radio" name="cf-couleur" value="' + k + '"' + (k === couleurClan(c) ? ' checked' : '') + '><i aria-hidden="true"></i><span>' + t + '</span></label>').join('')
+      + '</div></fieldset>')
     + champ('fondation', 'Fondation · année, mois ou date', 'maxlength="60"' + (c.creation || c.cree_le ? ' placeholder="Sinon, date de validation DFMM"' : ' required'))
     + '<h3>Modes de jeu</h3>';
   for (const [k, titre] of Object.entries(MODES_CLAN)) {
@@ -2493,8 +3194,9 @@ function editerFicheClan(c, tags) {
   if (c.creation) {
     modal('Demander la création', h, [{ label:'Annuler', cls:'ghost' }, { label:'Envoyer', onClick:el => enregistrerFicheClan(c,el) }]);
     selectionClan(c.joueurs,PARAM.clan_creation_max_declares);
-  } else modal('Modifier la fiche', h, [{ label: 'Retour', cls: 'ghost', onClick: () => voirFicheClan(c) },
+  } else modal('Modifier la fiche', h, [{ label: 'Annuler', cls: 'ghost' },
     { label: 'Enregistrer', onClick: el => enregistrerFicheClan(c, el) }]);
+  $$('[name="cf-couleur"]').forEach(r => { r.onchange = () => { $('#cf-apercu').className = 'clc-' + r.value; }; });
   const tag = $('#cf-tag');
   tag.oninput = () => {
     const cle = cleTagClan(tag.value.trim());
@@ -2511,6 +3213,7 @@ async function enregistrerFicheClan(c, el) {
   const f = { logo: c.logo, modes: {}, recrutement_ouvert: $('#cf-ouvert').checked, liens: lire('liens').split(/\s+/).filter(Boolean) };
   for (const k of ['nom','tag','fondation',...Object.keys(CHAMPS_CLAN)]) f[k] = lire(k);
   for (const k of Object.keys(MODES_CLAN)) f.modes[k] = lire(k);
+  if (!c.creation) f.couleur = radio('cf-couleur');
   const fichier = $('#cf-logo').files[0], err = $('#cf-erreur');
   err.textContent = '';
   try {
@@ -2538,6 +3241,7 @@ async function enregistrerFicheClan(c, el) {
       throw new Error(erreurRpc(error));
     }
     if (fichier && c.logo) await stockage.remove([c.logo]);
+    if (UI.vue === 'clans') { CL.perime = true; chargerFicheClan(); }
     if (el.isConnected) { chargerMonDossier(); if (!c.creation) toast('Fiche enregistrée.'); return true; }
   } catch (e) {
     err.textContent = e.name === 'InvalidStateError' ? 'Choisis une image lisible.' : e.message;
@@ -2624,7 +3328,8 @@ ACTIONS['sortie-clan'] = el => {
       if (depart && p.p_motif === 'Raison personnelle') p.p_commentaire = v('cs-note') || null;
       const { error } = await SB.rpc('sortie_clan',p);
       if (error) { err.textContent = erreurRpc(error); return; }
-      if (UI.compteSous === 'clans') chargerMonDossier();
+      if (clansAdmin()) majCompteursAdmin();
+      else if (UI.compteSous === 'clans') chargerMonDossier();
       toast(depart ? 'Tu as quitté le clan.' : 'Décision enregistrée.');
       return err.isConnected;
     } }
@@ -2729,7 +3434,7 @@ ACTIONS['direction-clan'] = b => {
       const { error } = await SB.rpc('direction_clan', { p_clan: id, p_action: action === 'role' ? v('cl-role') : action,
         p_joueur: j?.id || null, p_demande: d?.id || null, p_texte: validerBan ? v('cs-jours') : champ ? v('cl-texte') : null });
       if (error) { err.textContent = erreurRpc(error); return; }
-      chargerMonDossier();
+      if (!clansAdmin()) chargerMonDossier();
       if (ADMIN) majCompteursAdmin();
       if (err.isConnected) { toast(['depart','contester','defense'].includes(action) ? 'Réponse transmise. La décision de Katana est encore attendue.' : 'Modification enregistrée.'); return true; }
     } }
@@ -2752,7 +3457,8 @@ ACTIONS.clan = el => {
       const { error } = await SB.rpc('gerer_clan', p);
       if (error) { err.textContent = erreurRpc(error); return; }
       toast('Modification enregistrée.');
-      if (err.isConnected && UI.compteSous === 'clans') { chargerMonDossier(); return true; }
+      if (clansAdmin()) majCompteursAdmin();
+      return err.isConnected;
     } }
   ]);
   proposerJoueurs('clan-chef', joueursPublies());
@@ -2760,13 +3466,24 @@ ACTIONS.clan = el => {
 
 function htmlMesNotifs() {
   const nonLues = DOS.notif.filter(n => !n.lu).length;
-  return DOS.notif.length ? '<ul class="taches">' + DOS.notif.map(n => '<li class="' + (n.lu ? '' : 'notif-nouv') + '"><span>' + esc(texteSysteme(n.texte)) + ((ADMIN || PARAM.clans_actifs === true) && n.texte.startsWith('Fondation à confirmer · ') ? ' <a class="btn sm" href="#compte-clans">Répondre</a>' : (ADMIN || PARAM.clans_actifs === true) && /^(Invitation (expirée|à rejoindre) · |Demande refusée par |Tu es membre de |Fin de ton affiliation · )| · (Demande de bannissement|Bannissement confirmé|Bannissement refusé)| demande à rejoindre .*Mon compte → Clans|Mon compte → Clans\.$/.test(n.texte) ? ' <a class="btn sm" href="#compte-clans">Clans</a>' : '') + '</span><span class="dim small nowrap">' + dateLoc(n.cree_le) + '</span></li>').join('') + '</ul>' + (nonLues ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="notif-lues">Tout marquer comme lu</button></div>' : '') : '<p class="mute">Aucune notification.</p>';
+  return DOS.notif.length ? '<ul class="taches">' + DOS.notif.map(n => '<li class="' + (n.lu ? '' : 'notif-nouv') + '"><span>' + esc(texteSysteme(n.texte)) + (ADMIN && ALERTE_CLAN_ADMIN.test(n.texte) ? ' <a class="btn sm" href="#admin-clans' + (/^Création/.test(n.texte) ? '-creations' : /^Défi à/.test(n.texte) ? '-defis' : '') + '">Clans</a>' : (ADMIN || PARAM.clans_actifs === true) && n.texte.startsWith('Fondation à confirmer · ') ? ' <a class="btn sm" href="#compte-clans">Répondre</a>' : (ADMIN || PARAM.clans_actifs === true) && /^(Invitation (expirée|à rejoindre) · |Demande refusée par |Tu es membre de |Fin de ton affiliation · )| · (Demande de bannissement|Bannissement confirmé|Bannissement refusé)| demande à rejoindre .*Mon compte → Clans|Mon compte → Clans\.$/.test(n.texte) ? ' <a class="btn sm" href="#compte-clans">Clans</a>' : '') + '</span><span class="dim small nowrap">' + dateLoc(n.cree_le) + '</span></li>').join('') + '</ul>' + (nonLues ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="notif-lues">Tout marquer comme lu</button></div>' : '') : '<p class="mute">Aucune notification.</p>';
+}
+// Toujours filtré sur la fiche de la personne connectée : l'administrateur, lui, a le droit de lire
+// les fiches, demandes et notifications de tous les membres.
+async function lireDossier() {
+  const a = SESSION_HORS ? SANS_REPONSE : await avecDelai(SB.from('membres').select('id, matricule, nom_gamer, alias, alias_ticket_le, statut, decision, dernier_changement_compte, donnees_effacees, photo_profil, hors_concours, uid_public, membres_prives(code_messenger), comptes_jeu(id, uid, pseudo, statut, pseudos_historique(pseudo, debut, fin))').eq('user_id', SESSION.user.id).maybeSingle(), persoLire('dossier'));
+  const m = a.data, k = persoLire('dossier');
+  if (a.error || !m) return { a };
+  const [b, c] = await Promise.all([
+    ADMIN ? Promise.resolve({ data: [] }) : avecDelai(SB.from('demandes').select('id, type, statut, motif_decision, cree_le, decide_le, details').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20), k),
+    avecDelai(SB.from('notifications').select('id, texte, lu, cree_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20), k)
+  ]);
+  if (k && (panneInternet(b.error) || panneInternet(c.error))) return { a: SANS_REPONSE };   // Internet perdu en route : la copie entière
+  return { a, nouveau: { m, dem: b.data || [], notif: c.data || [] }, partiel: !!(b.error || c.error) };
 }
 async function chargerMonDossier(fond) {
   const z = $('#mon-dossier'); if (!z || !SB || !SESSION) return;
-  // Toujours filtré sur la fiche de la personne connectée : l'administrateur, lui, a le droit de lire
-  // les fiches, demandes et notifications de tous les membres.
-  const a = SESSION_HORS ? { error: { message: SANS_INTERNET } } : await SB.from('membres').select('id, matricule, nom_gamer, statut, decision, dernier_changement_compte, donnees_effacees, photo_profil, hors_concours, uid_public, membres_prives(code_messenger), comptes_jeu(id, uid, pseudo, statut, pseudos_historique(pseudo, debut, fin))').eq('user_id', SESSION.user.id).maybeSingle();
+  const { a, nouveau, partiel } = await lireDossier();
   if (!z.isConnected) return;
   if (a.error) {
     const c = persoLire('dossier');
@@ -2777,13 +3494,7 @@ async function chargerMonDossier(fond) {
   }
   const m = a.data;
   if (!m) { DOS = null; z.innerHTML = '<div class="panel"><h3>Tu es connecté</h3><p>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</p>' + (ADMIN ? '' : '<p class="mute">Aucune inscription n’est liée à ce compte.</p>') + '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + '</div></div>' + (z.dataset.sous ? '' : BLOC_MAJ_APPLI()) + BOUTON_SORTIE; return; }
-  const [b, c] = await Promise.all([
-    ADMIN ? Promise.resolve({ data: [] }) : SB.from('demandes').select('id, type, statut, motif_decision, cree_le, decide_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20),
-    SB.from('notifications').select('id, texte, lu, cree_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20)
-  ]);
-  if (!z.isConnected) return;
-  const nouveau = { m, dem: b.data || [], notif: c.data || [] };
-  if (!b.error && !c.error) { persoGarder('dossier', nouveau); connexionRetrouvee('dossier'); }
+  if (!partiel) { persoGarder('dossier', nouveau); connexionRetrouvee('dossier'); }
   // Copie déjà affichée et identique : rien à redessiner ; saisie en cours : on ne l'efface pas.
   if (fond && z.dataset.peint && (JSON.stringify(nouveau) === JSON.stringify(DOS) || saisieDans(z))) { DOS = nouveau; return; }
   DOS = nouveau;
@@ -2795,6 +3506,9 @@ function peindreDossier(z) {
   const sous = z.dataset.sous || '';
   if (sous === 'clans') { afficherClans(z, m); return; }
   if (sous === 'infos') { z.innerHTML = htmlMesInfos(m); return; }
+  if (sous === 'comptes') { z.innerHTML = htmlMesComptes(m); return; }
+  if (sous === 'demandes') { z.innerHTML = htmlMesDemandes(); return; }
+  if (sous === 'matchs-libres') { z.innerHTML = '<div id="mes-matchs-libres"><p class="mute attente" role="status"><span>Chargement…</span></p></div>'; afficherMesMatchsLibres(); return; }
   if (sous === 'notifs' || sous === 'notifs-reglages') {
     const reglages = sous === 'notifs-reglages';
     z.innerHTML = '<nav class="notif-onglets" aria-label="Notifications">'
@@ -2808,13 +3522,18 @@ function peindreDossier(z) {
   if (sous === 'messages') { z.innerHTML = ADMIN ? note('Compte administrateur : pas de messagerie avec toi-même.') : '<div id="mes-messages" class="panel"></div>'; afficherMesMessages(); return; }
   if (sous === 'dispos') { z.innerHTML = ''; z.hidden = true; return; }
   z.innerHTML = htmlMonDossier(m);
-  afficherClansProfils(z);
-  afficherMesSanctions(); afficherMesConvocations(); afficherMesMatchsLibres(); majCarteCompte(); afficherCodeEmail();
+  afficherClansProfils(z); afficherMonClan(m);
+  afficherMesSanctions(); afficherMesConvocations(); majCarteCompte(); afficherCodeEmail();
 }
 // Pastilles de la page Mon compte : messages de Katana non lus, état des disponibilités, suspension en cours.
 async function majCarteCompte() {
   const e = $('#cm-dispo-etat');
   if (e) { const d = await lireMesDispos(false); if (!d || d.etat === 'non_membre' || d.etat === 'non_actif') { const c = $('#cm-dispo'); if (c) c.hidden = true; } else { const s2 = $('#cm-susp'); if (s2 && d.etat === 'suspendu') s2.hidden = false; e.innerHTML = d.etat === 'suspendu' ? badge('INDISPONIBLE', 'o') : d.etat === 'vide' ? badge('À REMPLIR', 'r') : dispoAnciens(d.ligne) ? badge('À REFAIRE', 'r') : badge('À JOUR', 'g'); } }
+  const ml = $('#cm-ml-n');
+  if (ml && SB) SB.rpc('liste_matchs_libres', {}).then(({ data }) => {   // capture attendue : à voir sans ouvrir la page (délai court)
+    const l = data || [], capture = l.some(x => x.peut_envoyer && !(x.mes_captures || []).length), n = l.filter(x => (x.moi_organisateur || x.moi_haavk || x.moi_gti) && new Date(x.debut) > new Date() && ['annonce', 'retenu'].includes(x.statut)).length;
+    ml.innerHTML = capture ? badge('CAPTURE À ENVOYER', 'r') : n ? '<span class="small">' + n + ' à venir</span>' : '';
+  });
   const mn = $('#cm-msg-n');
   if (mn && SB && !ADMIN) { const r = await SB.from('messages').select('id', { count: 'exact', head: true }).eq('de_katana', true).is('lu_le', null); const n = (r && r.count) || 0; mn.outerHTML = n ? '<span class="cpt">' + n + '</span>' : ''; }
 }
@@ -2856,6 +3575,26 @@ function moiActif() {
       oublierBrouillon('compte-actif'); toast('Demande envoyée à l’administration.'); chargerMonDossier(); return true;
     } }]);
 }
+// Avec le ticket : changement immédiat, une seule fois. Sans ticket : demande à l'administration.
+function moiAlias() {
+  const m = (DOS && DOS.m) || {}, ticket = !m.alias_ticket_le;
+  modal(ticket ? 'Changer mon alias' : 'Demander un autre alias',
+    '<p>' + (ticket ? 'Tu as <b>1 ticket</b> : tu peux changer ton alias toi-même, <b>une seule fois</b>.' : 'Ton ticket est déjà utilisé. L’administration doit accepter ce changement.') + '</p>'
+    + '<p class="small">Alias actuel : <b>' + esc(m.alias || '—') + '</b></p><label class="lab" for="d-alias">Nouvel alias</label><input id="d-alias" type="text" maxlength="100" autocomplete="off"><p class="mute small">' + AIDE_ALIAS + '</p>'
+    + '<h3>Ce qui se passe après</h3><ul class="small"><li>' + (ticket ? 'Ton nouvel alias est visible tout de suite, et ton ticket est utilisé. Il ne revient pas, même pour une faute de frappe.' : 'Ton alias ne change pas tant que l’administration n’a pas accepté.') + '</li>'
+    + (ticket ? '<li>Pour changer encore, tu devras faire une demande. L’administration peut la refuser.</li>' : '')
+    + '<li>Les autres joueurs peuvent ne plus te reconnaître au début : préviens-les.</li><li>Ton ancien alias devient libre : un autre joueur peut le prendre. L’administration garde la trace que c’était le tien.</li><li>Ton pseudo, ton matricule et tes statistiques ne changent pas.</li></ul>'
+    + '<h3>Pourquoi ces règles ?</h3><ul class="small">' + POURQUOI_ALIAS + '</ul>'
+    + (ticket ? '<label class="coche"><input type="checkbox" id="d-ok"><span>J’ai bien vérifié mon nouvel alias. Je sais que mon ticket sera utilisé.</span></label>' : '') + '<div id="d-err" class="err" role="alert"></div>',
+    [{ label: 'Annuler', cls: 'ghost' }, { label: ticket ? 'Utiliser mon ticket' : 'Envoyer la demande', onClick: async () => {
+      const err = $('#d-err'), a = v('d-alias'); err.textContent = '';
+      if (!a) { err.textContent = 'Écris ton nouvel alias.'; return false; }
+      if (ticket && !coche('d-ok')) { err.textContent = 'Coche la case pour confirmer.'; err.scrollIntoView({ block: 'nearest' }); return false; }
+      const { error } = await SB.rpc(ticket ? 'utiliser_ticket_alias' : 'demander_alias', { p_alias: a });
+      if (error) { err.textContent = erreurRpc(error); err.scrollIntoView({ block: 'nearest' }); return false; }
+      toast(ticket ? 'Ton alias est changé.' : 'Demande envoyée à l’administration.'); chargerMonDossier(); return true;
+    } }]);
+}
 function moiRetrait() {
   modal('Demander mon retrait', note('Si vous confirmez : votre période active se ferme, vos comptes de jeu deviennent inactifs et vos autres demandes sont annulées. Vous n’apparaissez plus dans les classements ni pour les lots. Votre matricule, vos statistiques et votre pseudo sont conservés, et vous pouvez demander votre réintégration à l’administration à tout moment.', 'a') + '<label class="lab" for="d-motif">Motif (facultatif)</label><textarea id="d-motif" rows="2"></textarea><label class="coche"><input type="checkbox" id="d-ok"><span>J’ai compris les conséquences de mon retrait.</span></label><div id="d-err" class="err" role="alert"></div>',
     [{ label: 'Annuler', cls: 'ghost' }, { label: 'Confirmer mon retrait', cls: 'danger', onClick: async () => {
@@ -2880,7 +3619,7 @@ let DEMS = [];
 async function chargerDemandes() {
   const z = $('#dem-liste'); if (!z) return;
   const [a, b] = await Promise.all([
-    SB.from('demandes').select('*, membres(matricule, nom_gamer, dernier_changement_compte, comptes_jeu(id, uid, pseudo, statut))').in('statut', ['en_attente', 'precisions']).order('cree_le'),
+    SB.from('demandes').select('*, membres(matricule, nom_gamer, alias, dernier_changement_compte, comptes_jeu(id, uid, pseudo, statut), alias_anciens(alias, fin), membres_prives(nom_reel))').in('statut', ['en_attente', 'precisions']).order('cree_le'),
     SB.from('demandes').select('id, type, statut, motif_decision, decide_le, membres(matricule, nom_gamer)').in('statut', ['acceptee', 'refusee', 'annulee']).order('decide_le', { ascending: false }).limit(20)
   ]);
   if (!$('#dem-liste')) return;
@@ -2897,6 +3636,15 @@ async function chargerDemandes() {
     if (img && data && data.signedUrl) { img.src = data.signedUrl; img.parentElement.href = data.signedUrl; img.parentElement.hidden = false; }
   }
 }
+const anciensAlias = l => (l || []).slice().sort((a, b) => String(b.fin).localeCompare(String(a.fin))).map(a => esc(a.alias) + ' (jusqu’au ' + fDc(L.versLocal(a.fin)) + ')').join(', ') || '—';
+// Avertit l'administration sans bloquer : un joueur connu sous son pseudo peut le garder comme alias.
+function aliasAvertissements(alias, cpts, nomReel) {
+  const n = t => L.normPseudo(t || ''), a = n(alias), r = [];
+  if (a && cpts.some(c => c.statut !== 'remplace' && n(c.pseudo) === a)) r.push('Même nom que son pseudo de jeu actuel.');
+  const mots = t => String(t || '').toLowerCase().split(/\s+/).filter(w => w.length > 2), reel = mots(nomReel);
+  if (a && (n(nomReel) === a || mots(alias).filter(w => reel.includes(w)).length > 1)) r.push('Ressemble à son vrai nom complet.');
+  return r;
+}
 function carteDemande(d) {
   const m = d.membres || {}, x = d.details || {}, id = d.id, cpts = m.comptes_jeu || [];
   const actif = cpts.find(c => c.statut === 'actif');
@@ -2904,6 +3652,10 @@ function carteDemande(d) {
   if (d.type === 'compte2') det = [['Pseudo du nouveau compte', esc(x.pseudo)], ['UID', esc(x.uid) + (L.uidValide(x.uid || '') ? '' : ' <span class="err">format inhabituel</span>')], ['Actif dès l’approbation', x.activer ? 'Oui' : 'Non'], ['Motif', esc(x.motif)], ['Comptes actuels', cpts.map(c => esc(c.pseudo) + ' (' + (STATUTS_CPT[c.statut] || c.statut) + ')').join(', ') || '—']];
   else if (d.type === 'compte_actif') det = [['Compte à activer', esc(x.pseudo) + ' · UID ' + esc(x.uid)], ['Compte actif actuel', actif ? esc(actif.pseudo) + ' · UID ' + esc(actif.uid) : '—'], ['Dernier changement', dateLoc(m.dernier_changement_compte)], ['Motif', esc(x.motif)]];
   else if (d.type === 'pseudo') det = [['Compte', 'UID ' + esc(x.uid)], ['Pseudo déclaré', esc(x.pseudo_declare)], ['Pseudo lu par volsever', x.pseudo_volsever ? esc(x.pseudo_volsever) + ' (déjà appliqué)' : '—'], ['Raison', esc(x.raison || '')], ['Pseudo actuel', esc((cpts.find(c => String(c.id) === String(x.compte_id)) || {}).pseudo || '—')]];
+  else if (d.type === 'alias') {
+    const av = aliasAvertissements(x.alias, cpts, (un(m.membres_prives) || {}).nom_reel);
+    det = [['Alias actuel', esc(m.alias || '—')], ['Nouvel alias demandé', '<b>' + esc(x.alias || '—') + '</b>' + av.map(t => '<span class="err" style="display:block">' + t + '</span>').join('')], ['Pseudos de jeu', cpts.filter(c => c.statut !== 'remplace').map(c => esc(c.pseudo)).join(', ') || '—'], ['Anciens alias', anciensAlias(m.alias_anciens)]];
+  }
   else if (d.type === 'effacement') return carteEffacement(d);
   else det = Object.keys(x).map(k => [k, esc(typeof x[k] === 'object' ? JSON.stringify(x[k]) : x[k])]);
   const nom = esc(m.nom_gamer || matTxt(m.matricule));
@@ -2932,14 +3684,15 @@ async function deciderDemandeSB(b) {
 
 /* ----- Administration : fiche d'un membre ----- */
 async function ouvrirFiche(id) {
-  const { data: m, error } = await SB.from('membres').select('*, membres_prives(*), comptes_jeu(id, uid, pseudo, statut, ajoute_le, pseudos_historique(pseudo, debut, fin)), periodes(debut, fin), demandes(type, statut, cree_le, motif_decision)').eq('id', id).single();
+  const { data: m, error } = await SB.from('membres').select('*, membres_prives(*), comptes_jeu(id, uid, pseudo, statut, ajoute_le, pseudos_historique(pseudo, debut, fin)), periodes(debut, fin), demandes(type, statut, cree_le, motif_decision), alias_anciens(alias, fin)').eq('id', id).single();
   if (error) { toast('Lecture impossible : ' + error.message, true); return; }
   const p = un(m.membres_prives) || {}, cpts = m.comptes_jeu || [];
-  let h = '<div class="fi-profil"><section><h3>Informations du membre</h3><dl class="kv"><dt>Statut</dt><dd>' + badgeStatut(STATUTS_MB[m.statut]) + '</dd><dt>Nom réel</dt><dd>' + esc(p.nom_reel || '—') + '</dd><dt>E-mail</dt><dd>' + esc(p.email || '—') + (p.email && m.statut !== 'en_attente' ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="fiche-lien-mdp" data-email="' + esc(p.email) + '">Lien de nouveau mot de passe</button></div><div id="fi-lien-mdp" aria-live="polite"></div>' : '') + '</dd><dt>Facebook</dt><dd>' + lienFb(p.facebook) + '</dd><dt>Approuvé le</dt><dd>' + (m.date_approbation ? fDc(L.versLocal(m.date_approbation)) : '—') + '</dd><dt>Dernier changement de compte</dt><dd>' + dateLoc(m.dernier_changement_compte) + '</dd><dt>Périodes actives</dt><dd>' + ((m.periodes || []).sort((a, b) => String(a.debut).localeCompare(String(b.debut))).map(x => 'du ' + dateLoc(x.debut) + (x.fin ? ' au ' + dateLoc(x.fin) : ' à aujourd’hui')).join('<br>') || '—') + '</dd></dl>';
+  let h = '<div class="fi-profil"><section><h3>Informations du membre</h3><dl class="kv"><dt>Statut</dt><dd>' + badgeStatut(STATUTS_MB[m.statut]) + '</dd><dt>Alias</dt><dd>' + esc(m.alias || '—') + '</dd><dt>Anciens alias</dt><dd class="small">' + anciensAlias(m.alias_anciens) + '</dd><dt>Nom réel</dt><dd>' + esc(p.nom_reel || '—') + '</dd><dt>E-mail</dt><dd>' + esc(p.email || '—') + (p.email && m.statut !== 'en_attente' ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="fiche-lien-mdp" data-email="' + esc(p.email) + '">Lien de nouveau mot de passe</button></div><div id="fi-lien-mdp" aria-live="polite"></div>' : '') + '</dd><dt>Facebook</dt><dd>' + lienFb(p.facebook) + '</dd><dt>Approuvé le</dt><dd>' + (m.date_approbation ? fDc(L.versLocal(m.date_approbation)) : '—') + '</dd><dt>Dernier changement de compte</dt><dd>' + dateLoc(m.dernier_changement_compte) + '</dd><dt>Périodes actives</dt><dd>' + ((m.periodes || []).sort((a, b) => String(a.debut).localeCompare(String(b.debut))).map(x => 'du ' + dateLoc(x.debut) + (x.fin ? ' au ' + dateLoc(x.fin) : ' à aujourd’hui')).join('<br>') || '—') + '</dd></dl>';
   h += '</section><section><h3>Comptes de jeu</h3>' + (cpts.map(x =>
     '<dl class="kv fi-compte"><dt>Pseudo</dt><dd><b>' + esc(x.pseudo) + '</b></dd>'
     + '<dt>UID</dt><dd>' + esc(x.uid) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_CPT[x.statut] || x.statut) + '</dd>'
     + '<dt>Anciens pseudos</dt><dd class="small">' + historiquePseudos(x) + '</dd></dl>'
+    + (m.statut === 'actif' && x.statut !== 'remplace' ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="fiche-pseudo" data-id="' + x.id + '" data-membre="' + m.id + '">Vérifier le pseudo</button></div><div id="fi-ps-' + x.id + '" class="small" role="status"></div>' : '')
   ).join('') || '<p class="mute">Aucun compte de jeu.</p>') + '</section></div>';
   if (typeof m.hors_concours === 'boolean' && m.statut === 'actif') {
     h += '<section><h3>Hors concours</h3><p class="mute small">Un membre hors concours (par exemple l’administrateur) figure au classement à titre indicatif, avec « HC » à la place du rang. Il ne reçoit ni titre ni lot, et ses statistiques n’entrent pas dans le calcul du seuil BEST ni du Q1. Ses matchs comptent normalement pour les contrôles des matchs.</p>'
@@ -2964,9 +3717,31 @@ async function ouvrirFiche(id) {
 ACTIONS['moi-compte2'] = () => moiCompte2();
 ACTIONS['moi-actif'] = () => moiActif();
 ACTIONS['moi-retrait'] = () => moiRetrait();
+ACTIONS['moi-alias'] = () => moiAlias();
 ACTIONS['notif-lues'] = () => notifLues();
 ACTIONS['dem-decider'] = b => deciderDemandeSB(b);
 ACTIONS['fiche-ouvrir'] = b => ouvrirFiche(Number(b.dataset.id));
+// Pseudo relu chez volsever à la demande (migration 0091) : la relecture quotidienne en tient compte.
+ACTIONS['fiche-pseudo'] = async b => {
+  const id = Number(b.dataset.id), z = $('#fi-ps-' + id);
+  z.className = 'small'; z.textContent = '';
+  b.disabled = true; b.textContent = 'Vérification…';
+  const { data, error } = await SB.functions.invoke('pseudo-volsever', { body: { verifier_pseudo_manuel: id } });
+  const r = data && data.pseudo_manuel;
+  let txt, rate = true;
+  if (error || !r) txt = await erreurFonction(data, error, 'Vérification impossible pour le moment.');
+  else if (r.resultat === 'trouve' || r.resultat === 'introuvable') {
+    rate = r.resultat === 'introuvable';
+    txt = (rate ? 'UID introuvable chez volsever, pseudo inchangé.' : r.change ? 'Pseudo mis à jour : ' + r.avant + ' → ' + r.apres + '. Le joueur est averti.' : 'Pseudo vérifié, aucun changement.')
+      + (r.attend_rotation ? ' Prochaine vérification automatique à la rotation suivante.' : '');
+  } else txt = 'Pseudo non vérifié : ' + (RAISON_VS[r.resultat] || r.resultat) + '. Réessaie plus tard.';
+  if (r && r.change && $('#mb2-liste')) chargerMembres();
+  if (!b.isConnected) { toast(txt, rate); return; }   // fiche fermée pendant la vérification
+  if (r && r.change) await ouvrirFiche(Number(b.dataset.membre));
+  else { b.disabled = false; b.textContent = 'Vérifier le pseudo'; }
+  const f = $('#fi-ps-' + id);
+  if (f) { f.className = rate ? 'err' : 'small'; f.textContent = txt; }
+};
 ACTIONS['fiche-hc'] = async b => {
   const err = $('#fi-hc-err'), val = coche('fi-hc'), motif = v('fi-hc-motif');
   err.textContent = '';
@@ -3095,7 +3870,7 @@ TAB.inscriptions = {
 async function chargerInscriptions() {
   const z = $('#ins-liste'); if (!z) return;
   const [a, b] = await Promise.all([
-    SB.from('membres').select('id, nom_gamer, statut, cree_le, decision, membres_prives(*), comptes_jeu(uid, pseudo, statut)').in('statut', ['en_attente', 'precisions']).order('cree_le'),
+    SB.from('membres').select('id, nom_gamer, alias, statut, cree_le, decision, membres_prives(*), comptes_jeu(uid, pseudo, statut)').in('statut', ['en_attente', 'precisions']).order('cree_le'),
     SB.from('matricules_anciens').select('*').is('repris_par', null).order('matricule')
   ]);
   if (!$('#ins-liste')) return;
@@ -3165,8 +3940,8 @@ function lienFb(u) { u = String(u || '').trim(); if (!u) return '—'; const h =
 function carteInscription(c) {
   const p = un(c.membres_prives) || {}, cpt = (c.comptes_jeu || [])[0] || {}, id = c.id;
   const age = p.date_naissance ? Math.floor((Date.now() - new Date(p.date_naissance).getTime()) / 31557600000) + ' ans' : '';
-  const kv = [['Nom réel', esc(p.nom_reel)], ['E-mail', esc(p.email)], ['Naissance', p.date_naissance ? fDc(p.date_naissance) + ' (' + age + ')' : '—'], ['Genre', esc(p.genre)], ['Facebook', lienFb(p.facebook)], ['Pseudo en jeu', esc(cpt.pseudo)], ['UID', esc(cpt.uid) + (L.uidValide(cpt.uid || '') ? '' : ' <span class="err">format inhabituel</span>')], ['Résidence', p.residence === 'Étranger' ? 'Étranger, ' + esc(p.pays) : 'Madagascar, ' + esc(p.province) + ', ' + esc(p.zone)], ['Comprend le malgache', p.comprend_mg ? 'Oui' : 'Non'], ['Parle le malgache', p.parle_mg ? 'Oui' : 'Non (information seulement)'], ['Origine malgache déclarée', p.origine_mg ? 'Oui' : 'Non'], ['Reçue le', fDT(L.versLocal(c.cree_le))]];
-  const sugg = INS.anciens.filter(x => x.nom_gamer && L.normPseudo(x.nom_gamer) === L.normPseudo(c.nom_gamer));
+  const kv = [['Alias', esc(c.alias || '—')], ['Nom réel', esc(p.nom_reel)], ['E-mail', esc(p.email)], ['Naissance', p.date_naissance ? fDc(p.date_naissance) + ' (' + age + ')' : '—'], ['Genre', esc(p.genre)], ['Facebook', lienFb(p.facebook)], ['Pseudo en jeu', esc(cpt.pseudo)], ['UID', esc(cpt.uid) + (L.uidValide(cpt.uid || '') ? '' : ' <span class="err">format inhabituel</span>')], ['Résidence', p.residence === 'Étranger' ? 'Étranger, ' + esc(p.pays) : 'Madagascar, ' + esc(p.province) + ', ' + esc(p.zone)], ['Comprend le malgache', p.comprend_mg ? 'Oui' : 'Non'], ['Parle le malgache', p.parle_mg ? 'Oui' : 'Non (information seulement)'], ['Origine malgache déclarée', p.origine_mg ? 'Oui' : 'Non'], ['Reçue le', fDT(L.versLocal(c.cree_le))]];
+  const sugg = INS.anciens.filter(x => x.nom_gamer && L.normPseudo(x.nom_gamer) === L.normPseudo(c.alias || c.nom_gamer));
   const autres = INS.anciens.filter(x => sugg.indexOf(x) < 0);
   const opt = x => '<option value="' + x.matricule + '">DFMM-' + x.matricule + ' · ' + esc(x.nom_gamer || '') + ' · approuvé le ' + fDc(x.date_approbation) + '</option>';
   return '<details class="card-l ins-dossier" data-id="' + id + '"' + (INS_OUVERTS.has(String(id)) ? ' open' : '') + '><summary class="t"><span class="ins-titre"><b>' + esc(c.nom_gamer) + '</b><span class="mute small">Reçue le ' + fDT(L.versLocal(c.cree_le)) + '</span></span><span class="ins-pastilles">' + badgeStatut(STATUTS_MB[c.statut]) + ' ' + resumeInscription(c) + '</span></summary>'
@@ -3180,7 +3955,7 @@ function carteInscription(c) {
     + '</section></div></div>'
     + '<section class="ins-decision"><h3 id="decision-' + id + '">Décision pour ' + esc(c.nom_gamer) + '</h3>'
     + '<div class="choix" role="radiogroup" aria-labelledby="decision-' + id + '"><label><input type="radio" name="dec-' + id + '" value="approuver"> Approuver</label><label><input type="radio" name="dec-' + id + '" value="precisions"> Demander des précisions</label><label><input type="radio" name="dec-' + id + '" value="refuser"> Refuser</label></div>'
-    + '<label class="lab" for="ma-' + id + '">Matricule (si vous approuvez)</label><select id="ma-' + id + '" aria-describedby="aide-ma-' + id + '"><option value="">Nouveau matricule</option>' + (sugg.length ? '<optgroup label="Même nom de gamer">' + sugg.map(opt).join('') + '</optgroup>' : '') + (autres.length ? '<optgroup label="Autres anciens matricules">' + autres.map(opt).join('') + '</optgroup>' : '') + '</select>'
+    + '<label class="lab" for="ma-' + id + '">Matricule (si vous approuvez)</label><select id="ma-' + id + '" aria-describedby="aide-ma-' + id + '"><option value="">Nouveau matricule</option>' + (sugg.length ? '<optgroup label="Même alias">' + sugg.map(opt).join('') + '</optgroup>' : '') + (autres.length ? '<optgroup label="Autres anciens matricules">' + autres.map(opt).join('') + '</optgroup>' : '') + '</select>'
     + '<div class="small mute" id="aide-ma-' + id + '">Pour un nouveau matricule, le site attribue le numéro suivant à partir de DFMM-26.</div>'
     + '<label class="lab" for="mo-' + id + '">Motif ou commentaire (obligatoire pour refuser ou demander des précisions)</label><textarea id="mo-' + id + '" rows="2"></textarea><div id="er-' + id + '" class="err" role="alert"></div>'
     + '<div class="row-btns"><button class="btn" type="button" data-act="ins-decider" data-id="' + id + '">Enregistrer la décision</button></div></section></details>';
@@ -3223,7 +3998,7 @@ async function chargerMembres() {
 function afficherMembres() {
   const z = $('#mb2-liste'); if (!z) return;
   const trouve = RECH.filtreJoueur(v('mb2-rech'));
-  const l = MB.filter(m => trouve(m.matricule, m.nom_gamer, ...(m.comptes_jeu || []).flatMap(c => [c.pseudo, c.uid])));
+  const l = MB.filter(m => trouve(m.matricule, m.nom_gamer, m.alias, ...(m.comptes_jeu || []).flatMap(c => [c.pseudo, c.uid])));
   if (!MB.length) { z.innerHTML = note('Aucun membre pour le moment. Les membres apparaissent ici une fois leur inscription approuvée.'); return; }
   if (!l.length) { z.innerHTML = note('Aucun membre ne correspond.'); return; }
   z.innerHTML = '<p class="mute small" role="status">' + l.length + (l.length > 1 ? ' membres' : ' membre') + '</p>'
@@ -3231,6 +4006,7 @@ function afficherMembres() {
       const c = (m.comptes_jeu || []).find(x => x.statut === 'actif');
       return '<li><div class="mb-entete"><b>' + matTxt(m.matricule) + '</b>' + badgeStatut(STATUTS_MB[m.statut]) + '</div>'
         + '<h3>' + esc(m.nom_gamer) + (m.hors_concours ? ' ' + badge('Hors concours', 'o') : '') + '</h3>'
+        + (aliasDiff(m.alias, m.nom_gamer) ? '<p class="mute small" style="margin:0">Alias : ' + esc(m.alias) + '</p>' : '')
         + '<div class="mb-compte"><span class="mute small">Compte actif</span>'
         + (c ? '<b>' + esc(c.pseudo) + '</b><span class="mute small">UID ' + esc(c.uid) + '</span>' : '—') + '</div>'
         + '<div class="mb-pied"><span class="small mute">Approuvé le<br>' + (m.date_approbation ? fDc(L.versLocal(m.date_approbation)) : '—') + '</span>'
@@ -3240,7 +4016,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'clan_dispos', 'clan_defis', 'clan_envois', 'clan_officiels', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
+const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'clan_dispos', 'clan_defis', 'clan_envois', 'clan_officiels', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'alias_anciens', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
 TAB.sauvegarde = {
   shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
     + '<div id="sv-derniere" role="status"></div>'
@@ -3403,7 +4179,7 @@ ACTIONS['sa-activer'] = b => activerSaisonSB(b.dataset.id);
 /* Contexte des règles : membres, comptes et matchs de la saison, en heure de Madagascar */
 // Membres pour le calcul. Repli sans « hors_concours » tant que la migration 0021 n'est pas exécutée.
 async function lireMembresCalcul() {
-  const r = await SB.from('membres').select('id, matricule, nom_gamer, statut, hors_concours, periodes(debut, fin)').not('matricule', 'is', null);
+  const r = await SB.from('membres').select('id, matricule, nom_gamer, alias, statut, hors_concours, periodes(debut, fin)').not('matricule', 'is', null);
   if (!r.error || !/hors_concours/.test(r.error.message || '')) return r;
   return SB.from('membres').select('id, matricule, nom_gamer, statut, periodes(debut, fin)').not('matricule', 'is', null);
 }
@@ -3420,7 +4196,7 @@ async function chargerContexte(saisonId) {
   const err = a.error || b.error || c.error; if (err) throw new Error(err.message);
   const per = l => (l || []).map(p => ({ debut: isoLoc(p.debut), fin: p.fin ? isoLoc(p.fin) : '' }));
   const membres = {}, parId = {}, comptes = {};
-  (a.data || []).forEach(m => { const mat = matTxt(m.matricule); parId[m.id] = mat; membres[mat] = { matricule: mat, id: m.id, nom_gamer: m.nom_gamer, statut: STATUTS_MB[m.statut] || m.statut, hc: m.hors_concours === true, periodes: per(m.periodes), suspensions: [] }; });
+  (a.data || []).forEach(m => { const mat = matTxt(m.matricule); parId[m.id] = mat; membres[mat] = { matricule: mat, id: m.id, nom_gamer: m.nom_gamer, alias: m.alias || '', statut: STATUTS_MB[m.statut] || m.statut, hc: m.hors_concours === true, periodes: per(m.periodes), suspensions: [] }; });
   (b.data || []).forEach(x => { if (!parId[x.membre_id]) return; comptes[String(x.id)] = { id: String(x.id), matricule: parId[x.membre_id], uid: x.uid, pseudo: x.pseudo, statut: x.statut, periodes: per(x.comptes_periodes), pseudos: (x.pseudos_historique || []).map(p => ({ pseudo: p.pseudo, debut: isoLoc(p.debut), fin: p.fin ? isoLoc(p.fin) : '' })) }; });
   CX = { membres, comptes, parId, comptesList: Object.values(comptes), creneaux: {}, matchsList: [] };
   // Sanctions (lot 4A) : suspensions (matchs de la période non comptés) et statistiques retirées dans un match.
@@ -4013,11 +4789,23 @@ function pubDepuisLigne(r) {
   const c = r.contenu || {};
   return Object.assign({}, c, { id: r.id, saison_id: r.saison_id, type: r.type === 'final' ? 'Final' : 'Provisoire', numero: r.numero, publie_le: isoLoc(r.publie_le), publie_le_iso: r.publie_le, coupure: isoLoc(r.coupure) });
 }
+// Règle de Katana du 22/12/2026 (migration 0097) : le classement publié reste figé, mais il montre les pseudos actuels.
+// Le nom affiché est le pseudo du compte actif ; dans les classements publiés avant le 22/12/2026, « nom » était l'alias.
+function pseudosActuels(pubs, actuels) {
+  (pubs || []).forEach(p => ((p.contenu && p.contenu.categories) || []).forEach(c => [...(c.lignes || []), ...(c.laureats || [])].forEach(l => {
+    const ps = (actuels && actuels[l.mat]) || l.pseudos; if (!ps || !ps.length) return;
+    if (!l.alias) l.alias = l.nom;
+    l.nom = ps[0]; if (l.pseudos) l.pseudos = ps;
+  })));
+  return pubs;
+}
 async function chargerPublic() {
   if (!SB) return;
-  const [a, b] = await Promise.all([
-    SB.from('publications').select('*').order('publie_le', { ascending: false }),
-    SB.from('saisons').select('*').eq('active', true)
+  const copie = copieLire('classements');
+  const [a, b, ps] = await Promise.all([
+    avecDelai(SB.from('publications').select('*').order('publie_le', { ascending: false }), copie),
+    avecDelai(SB.from('saisons').select('*').eq('active', true), copie),
+    avecDelai(SB.rpc('pseudos_publies'), copie)
   ]);
   let pubs = a.data, saisons = b.data;
   if (a.error || b.error) {
@@ -4025,7 +4813,7 @@ async function chargerPublic() {
     const c = copieLire('classements');
     if (!c || PUBS.length) { if (PUBS.length) horsConnexion('classements'); return; }
     pubs = c.v.pubs; saisons = c.v.saisons; horsConnexion('classements');
-  } else { copieGarder('classements', { pubs: pubs || [], saisons: saisons || [] }); connexionRetrouvee('classements'); }
+  } else { pseudosActuels(pubs, !ps.error && ps.data); copieGarder('classements', { pubs: pubs || [], saisons: saisons || [] }); connexionRetrouvee('classements'); }
   PUBS = (pubs || []).map(pubDepuisLigne);
   const s = (saisons || [])[0] || null;
   PUB = { saison: s ? saisonJS(s) : null, pub: (s && PUBS.find(p => String(p.saison_id) === String(s.id))) || PUBS[0] || null };
@@ -4181,7 +4969,7 @@ async function calculerClassement() {
   let h = '<div class="kpis">' + [[agg.nbMatchs, 'matchs comptés'], [cl.pop.length + (cl.hc && cl.hc.length ? ' + ' + cl.hc.length + ' HC' : ''), 'joueurs classés' + (cl.hc && cl.hc.length ? ' + hors concours' : '')], [cl.seuil, 'seuil BEST (matchs)'], [fN(cl.q1, 2), 'Q1 du score moyen']].map(([a, b]) => '<div class="kpi"><b>' + a + '</b><span>' + b + '</span></div>').join('') + '</div>';
   h += '<p class="mute">Aperçu du classement ' + (P.type === 'Final' ? 'final' : 'provisoire n° ' + numero) + ' de ' + esc(P.s.nom) + '.</p>';
   h += '<div class="panel"><h3>Contrôle avant publication</h3>' + htmlControleCl(ctl)
-    + '<h3 style="margin-top:12px">Vérifications manuelles</h3><label class="coche"><input type="checkbox" id="cl-v1"><span>Les captures des matchs comptés ont été vérifiées.</span></label><label class="coche"><input type="checkbox" id="cl-v2"><span>Les réclamations en cours ont été traitées ou n’affectent pas ce classement.</span></label><label class="coche"><input type="checkbox" id="cl-v3"><span>La publication ne contient aucune donnée personnelle (seulement noms de gamer, pseudos, matricules et statistiques).</span></label>'
+    + '<h3 style="margin-top:12px">Vérifications manuelles</h3><label class="coche"><input type="checkbox" id="cl-v1"><span>Les captures des matchs comptés ont été vérifiées.</span></label><label class="coche"><input type="checkbox" id="cl-v2"><span>Les réclamations en cours ont été traitées ou n’affectent pas ce classement.</span></label><label class="coche"><input type="checkbox" id="cl-v3"><span>La publication ne contient aucune donnée personnelle (seulement pseudos, alias, matricules et statistiques).</span></label>'
     + '<div class="row-btns">' + (matsEnTete(cl).length ? '<button class="btn ghost" type="button" data-act="cl-pseudos">Vérifier les pseudos (volsever)</button>' : '') + '<button class="btn" type="button" data-act="cl-publier"' + (ctl.some(([ok]) => ok === false) ? ' disabled' : '') + '>Publier ce classement</button><button class="btn ghost" type="button" data-act="cl-facebook">Texte pour Facebook</button></div></div>';
   const apercu = { type: P.type, seuil: cl.seuil, q1: cl.q1 };
   h += '<div class="cl-grid">' + contenuClassement(P, agg, cl).categories.map(c => carteCl(c, apercu, true)).join('') + '</div>';
@@ -4194,7 +4982,7 @@ function contenuClassement(P, agg, cl) {
     nb_matchs: agg.nbMatchs, nb_joueurs: cl.pop.length, nb_hc: (cl.hc || []).length, seuil: cl.seuil, q1: cl.q1,
     categories: cl.cats.map(c => ({ key: c.key, label: c.label, kind: c.kind, statut: c.statut,
       laureats: c.laureats.map(j => ({ mat: j.mat, nom: nomMat(j.mat), val: c.lignes.find(l => l.j === j).val })),
-      lignes: c.lignes.map(l => Object.assign({ rang: l.rang, egal: l.egal, mat: l.j.mat, nom: nomMat(l.j.mat), pseudos: pseudosMat(l.j.mat), val: l.val, n: l.j.n }, l.hc ? { hc: true } : {})) }))
+      lignes: c.lignes.map(l => Object.assign({ rang: l.rang, egal: l.egal, mat: l.j.mat, nom: nomMat(l.j.mat), alias: (CX.membres[l.j.mat] || {}).alias || '', pseudos: pseudosMat(l.j.mat), val: l.val, n: l.j.n }, l.hc ? { hc: true } : {})) }))
   };
 }
 // Version du site chargée (audit de décembre 2026, n° 15) : le classement est calculé par le code de la page ouverte.
@@ -4356,9 +5144,10 @@ ACTIONS['sa2-trancher'] = b => deciderSanctionUI(b.dataset.id, 'trancher');
 ACTIONS['sa2-lever'] = b => deciderSanctionUI(b.dataset.id, 'lever');
 
 /* Mon compte : mes sanctions et contestation */
+const lireMesSanctions = () => lectureGardee('sanctions', () => SB.from('sanctions').select('id, type, motif, debut, fin, match_id, recours_jusqu, contestation, conteste_le, statut, decision_recours, motif_recours').order('debut', { ascending: false }), { membre: true });
 async function afficherMesSanctions() {
   const z = $('#mes-sanctions'); if (!z || !SB) return;
-  const { data, error } = await SB.from('sanctions').select('id, type, motif, debut, fin, match_id, recours_jusqu, contestation, conteste_le, statut, decision_recours, motif_recours').order('debut', { ascending: false });
+  const { data, error } = await lireMesSanctions();
   if (error || !data || !data.length) { z.innerHTML = ''; return; }
   z.innerHTML = '<h3 style="margin-top:12px">Décisions de l’administration</h3>' + data.map(s => '<div class="card-l"><div class="t"><div><b>' + esc(TYPES_SANC[s.type]) + '</b><div class="small dim">' + periodeSanc(s) + (s.match_id ? ' · match M-' + s.match_id : '') + '</div></div>' + etatRecours(s) + '</div>'
     + '<p class="small">Motif : ' + esc(s.motif) + '</p>' + (s.contestation ? '<p class="small dim">Votre contestation : ' + esc(s.contestation) + '</p>' : '') + (s.motif_recours ? '<p class="small">Réponse : ' + esc(s.motif_recours) + '</p>' : '')
@@ -4566,9 +5355,10 @@ ACTIONS['li-supprimer'] = async () => {
 };
 
 /* Mon compte : mes convocations (discussion confidentielle) */
+const lireMesConvocations = id => lectureGardee('convocations', () => SB.from('convocations').select('*, dossiers(id, match_id, statut, ouvert_le, messages_litige(*))').eq('membre_id', id).order('convoque_le', { ascending: false }), { membre: true });
 async function afficherMesConvocations() {
   const z = $('#mes-convocations'); if (!z || !SB || !DOS || !DOS.m) return;
-  const { data, error } = await SB.from('convocations').select('*, dossiers(id, match_id, statut, ouvert_le, messages_litige(*))').eq('membre_id', DOS.m.id).order('convoque_le', { ascending: false });
+  const { data, error } = await lireMesConvocations(DOS.m.id);
   if (error || !data || !data.length) { z.innerHTML = ''; return; }
   const R = reglesSite();
   z.innerHTML = '<h3 style="margin-top:12px">Mes convocations</h3>' + note('Confidentiel : ne divulguez ni la discussion, ni les témoignages, ni les captures. Vous pouvez dire que vous êtes convoqué et parler de ce qui vous concerne directement.', 'a')
@@ -4616,6 +5406,7 @@ async function afficherLots() {
   const pub = (b.data || [])[0] || null, sj = saisonJS(saisonSB(UI.lotSaison)), R = reglesSite();
   let cl, noms = {}, source;
   if (pub) {
+    const ps = await SB.rpc('pseudos_publies'); pseudosActuels([pub], !ps.error && ps.data);
     cl = L.classementDepuisPublication(pub.contenu);
     (pub.contenu.categories || []).forEach(c => (c.lignes || []).forEach(l => { noms[l.mat] = l.nom; }));
     source = 'Classement final publié le ' + dateLoc(pub.publie_le) + '.';
@@ -4668,6 +5459,13 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'lo2-
 
 /* ----- Cagnotte / Don (migration 0028, note de conception du 29/11/2026) ----- */
 // Public : seulement les dons confirmés (code, nom affiché ou « Anonyme », montant) ; jamais de référence ni de numéro.
+// Deux dons séparés depuis le 22/12/2026 (migration 0092) : « ligue » (lots des gagnants) et « communaute » (soutien, utilisation
+// libre par l'administration ; en public, le nom choisi mais jamais le montant). Textes validés par Katana.
+const DONS_POUR = {
+  communaute: { nom: 'Communauté', titre: 'Soutenir la communauté', texte: 'Ce don soutient l’organisation et l’administration de DFMM Community. L’administration décide librement de son utilisation. Il ne finance pas les lots de la LEAGUE UV. Aucun remboursement.' },
+  ligue: { nom: 'LEAGUE UV', titre: 'Donner à la LEAGUE UV', texte: 'Ce don finance les lots des gagnants de la LEAGUE UV.' }
+};
+const donsCommu = () => !!CAG && Array.isArray(CAG.soutiens);   // base pas encore à jour : cagnotte LEAGUE UV seulement
 let CAG = null, CAG_ERR = '', CAG_PAGES = 1, CAG_DON = null;
 const fAr = n => fN(n) + ' Ar';
 // Ouverte seulement avec le numéro MVola de DFMM ET le titulaire du compte (migration 0029), pour éviter une erreur de destinataire.
@@ -4695,21 +5493,25 @@ function majBoutonDon() {
   const b = $('#btn-don'), n = $('#nav-cagnotte'); if (!b || !n) return;
   const ouv = cagOuverte();
   b.hidden = !ouv; n.hidden = !ouv;
-  const ferme = ouv && etatCag() === 'fermee';
-  b.textContent = ferme ? 'Cagnotte fermée' : 'Faire un don';
-  b.classList.toggle('ferme', ferme);
+  b.textContent = 'Faire un don';   // un don à la communauté est possible toute l'année
 }
 function rendreCagnotte() {
   const z = $('#cg-zone'); if (!z) return;
   if (!PRET) { z.innerHTML = '<p class="mute attente" role="status"><span>Chargement…</span></p>'; return; }
   if (!cagOuverte()) { z.innerHTML = note('La cagnotte ouvrira bientôt. Elle financera les lots de la saison.'); return; }
   if (!CAG) { z.innerHTML = CAG_ERR ? note('Cagnotte indisponible pour le moment. Réessayez plus tard.', 'r') : '<p class="mute attente" role="status"><span>Chargement…</span></p>'; if (!CAG_ERR) chargerCagnotte().then(() => { if (UI.vue === 'cagnotte' && CAG) rendreCagnotte(); }); return; }
-  if (!CAG.saison) { z.innerHTML = note('Aucune saison en cours : la cagnotte est fermée.'); return; }
+  const delai = Number(PARAM.cagnotte_delai_verification_h) || 48;
+  const ico = d => '<span>' + icoSvg(d, 18) + '</span>';
+  const choix = '<div class="cg-choix">' + Object.keys(DONS_POUR).filter(k => k === 'ligue' ? CAG.saison : donsCommu()).map(k => '<section class="cg-don cg-don-' + k + '"><h2>' + DONS_POUR[k].nom + '</h2><p>' + DONS_POUR[k].texte + '</p><button class="btn btn-xl" type="button" data-act="don-ouvrir" data-pour="' + k + '">' + DONS_POUR[k].titre + '</button></section>').join('') + '</div>'
+    + '<p class="cg-deja"><span class="mute">Déjà payé ?</span><button type="button" class="lien" data-act="don-declarer">Déclarer mon don</button></p>';
+  const soutiens = CAG.soutiens || [];
+  const merci = donsCommu() ? '<h2 class="cg-h2">Ils soutiennent la communauté</h2>' + (soutiens.length ? '<div class="cg-carte cg-liste"><table class="cg-tab" id="cg-soutiens"><tbody>' + soutiens.map(x => '<tr><td class="cg-code-l">' + esc(x.code) + '</td><td>' + (x.nom ? esc(x.nom) : '<i class="dim">Anonyme</i>') + '</td></tr>').join('') + '</tbody></table></div><p class="small mute">Merci à eux. Les montants ne sont pas publiés.</p>' : '<p class="mute">Aucun don vérifié pour le moment. Sois le premier !</p>') : '';
+  if (!CAG.saison) { z.innerHTML = note('Aucune saison en cours : la cagnotte de la LEAGUE UV est fermée.') + choix + merci; return; }
   const v = Number(PARAM.cagnotte_valeur_lot), c = L.cagnotte(CAG.total, v), et = etatCag(), fin = et === 'fermee';
   const horsLots = Number(CAG.hors_lots) || 0, nonAttr = Number(CAG.non_attribues) || 0;
   const reste = fin ? c.reste + horsLots + nonAttr * v : c.reste;
   const nbD = c.items.filter(x => x.debloque).length, cocheSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-  const tab = '<div class="cg-carte carte-coins"><p class="surtitre">SAISON ' + esc(String(CAG.saison.nom).toUpperCase()) + '</p><table class="cg-tab"><tbody>'
+  const tab = '<div class="cg-carte carte-coins"><p class="surtitre">CAGNOTTE LEAGUE UV · ' + esc(String(CAG.saison.nom).toUpperCase()) + '</p><table class="cg-tab"><tbody>'
     + '<tr class="cg-tot"><td>Total réuni</td><td>' + fAr(c.total) + '</td></tr>'
     + '<tr class="cg-reste"><td>' + (fin ? 'Rendu à la communauté' : 'Reste') + '</td><td>' + fAr(reste) + '</td></tr>'
     + (!fin && horsLots ? '<tr><td class="small">Dons faits après la clôture (rendus à la communauté)</td><td class="small">' + fAr(horsLots) + '</td></tr>' : '')
@@ -4717,39 +5519,44 @@ function rendreCagnotte() {
     + c.items.map(x => '<tr class="cg-lot' + (x.debloque ? ' ok' : '') + '"><td>' + esc(x.label) + '</td><td>' + (x.debloque ? '<span class="cg-ok">' + cocheSvg + 'Débloqué</span>' : 'Il manque ' + fAr(x.manque)) + '</td></tr>').join('')
     + '</tbody></table><p class="small mute cg-pied">1 lot = 1 Pass Deluxe (' + fAr(v) + '). Le titre est attribué à chaque lauréat ; le Pass seulement si le lot est débloqué.</p></div>';
   const liste = CAG.contributeurs || [], parPage = Number(PARAM.cagnotte_contributeurs_page) || 10, vus = liste.slice(0, parPage * CAG_PAGES);
-  const contrib = '<h2 class="cg-h2">Contributeurs</h2>'
+  const contrib = '<h2 class="cg-h2">Contributeurs LEAGUE UV</h2>'
     + (liste.length ? '<div class="cg-carte cg-liste"><table class="cg-tab" id="cg-contrib"><tbody>' + vus.map(x => '<tr><td class="cg-code-l">' + esc(x.code) + '</td><td>' + (x.nom ? esc(x.nom) : '<i class="dim">Anonyme</i>') + (x.hors_lots ? ' <span class="dim small">(communauté)</span>' : '') + '</td><td><b>' + fAr(x.montant) + '</b></td></tr>').join('') + '</tbody></table>'
       + (liste.length > vus.length ? '<button class="cg-plus" type="button" data-act="cg-plus">Voir plus</button>' : '') + '</div><p class="small mute">Le plus récent en haut. Seuls les dons vérifiés apparaissent.</p>'
       : '<p class="mute">Aucun don vérifié pour le moment. Sois le premier !</p>');
-  const delai = Number(PARAM.cagnotte_delai_verification_h) || 48;
-  const ico = d => '<span>' + icoSvg(d, 18) + '</span>';
   const info = '<div class="cg-info"><ul>'
     + '<li>' + ico('<rect x="3" y="6" width="18" height="12"/><circle cx="12" cy="12" r="2.5"/>') + '<span>Minimum : ' + fAr(PARAM.cagnotte_minimum) + ' par don, par MVola.</span></li>'
     + '<li>' + ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>') + '<span>Chaque don est vérifié sous ' + delai + ' h environ ; seuls les dons vérifiés apparaissent ici.</span></li>'
     + '<li>' + ico(ICO_CAL) + '<span>' + esc(texteCloture()) + ' Un paiement fait avant la clôture peut encore être déclaré jusqu’au samedi 12 h.</span></li>'
-    + '<li>' + ico('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>') + '<span>Aucun remboursement. Le reste (argent qui ne suffit pas à débloquer un lot, ou qui n’a pas pu être attribué) est rendu à la communauté par des activités ou des compétitions.</span></li>'
+    + '<li>' + ico('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>') + '<span>Aucun remboursement. Le reste de la cagnotte LEAGUE UV (argent qui ne suffit pas à débloquer un lot, ou qui n’a pas pu être attribué) est rendu à la communauté par des activités ou des compétitions.</span></li>'
     + '<li>' + ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>') + '<span>La LEAGUE UV est une compétition communautaire indépendante de l’éditeur du jeu.</span></li></ul></div>';
-  const cta = '<div class="cg-cta"><button class="btn btn-xl" type="button" data-act="don-ouvrir">' + (fin ? 'Cagnotte fermée' : icoSvg('<path d="M3 8h18v12H3zM3 12h18M12 8v12M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>', 20) + ' Faire un don · dès ' + fAr(PARAM.cagnotte_minimum)) + '</button>'
-    + '<p class="cg-deja"><span class="mute">Déjà payé ?</span><button type="button" class="lien" data-act="don-declarer">Déclarer mon don</button></p></div>';
   z.innerHTML = (et === 'grace' ? note('La cagnotte est clôturée depuis vendredi 23 h 59. Un paiement fait avant la clôture peut encore être déclaré jusqu’au samedi 12 h.', 'a') : '')
-    + (fin ? note('Cagnotte fermée : résultat définitif de la saison.', 'a') : '')
-    + '<div class="cg-grid"><div class="cg-col">' + cta + tab + '</div><div class="cg-col">' + contrib + info + '</div></div>';
+    + (fin ? note('Cagnotte LEAGUE UV fermée : résultat définitif de la saison.', 'a') : '')
+    + choix + '<div class="cg-grid"><div class="cg-col">' + tab + '</div><div class="cg-col">' + merci + contrib + info + '</div></div>';
 }
 ACTIONS['cg-plus'] = () => { CAG_PAGES++; rendreCagnotte(); };
 
 // Fenêtre « Faire un don » : 1. comment payer, 2. déclarer, 3. code DON-n.
-ACTIONS['don-ouvrir'] = async () => {
+ACTIONS['don-ouvrir'] = async (b, suite) => {
   if (!SB) { toast('Connexion à la base impossible pour le moment.', true); return; }
   if (!CAG) await chargerCagnotte();
-  CAG_DON = { montant: '', reference: '', numero: '', nom: '', anonyme: false, paiement: '' };
-  donEcran1();
+  const pour = (b && b.dataset && b.dataset.pour) || (!donsCommu() ? 'ligue' : CAG.saison ? '' : 'communaute');
+  CAG_DON = { pour, suite: suite === 2 ? donEcran2 : donEcran1, montant: '', reference: '', numero: '', nom: '', anonyme: false, paiement: '' };
+  if (pour) CAG_DON.suite(); else donChoix();
 };
+// « Pour qui est ton don ? » : choix obligatoire, sauf depuis un des deux boutons de la page Cagnotte.
+function donChoix() {
+  modal('Pour qui est ton don ?', '<div class="cg-choix">' + Object.keys(DONS_POUR).map(k => '<button type="button" class="cg-don cg-don-' + k + '" data-act="don-pour" data-pour="' + k + '"><b>' + DONS_POUR[k].nom + '</b><span>' + DONS_POUR[k].texte + '</span></button>').join('') + '</div>', [{ label: 'Fermer', cls: 'ghost' }], { cls: 'don' });
+}
+ACTIONS['don-pour'] = b => { if (!CAG_DON) return; CAG_DON.pour = b.dataset.pour; CAG_DON.suite(); };
+const donPour = () => DONS_POUR[CAG_DON.pour];
+const etatDon = () => CAG_DON.pour === 'communaute' ? 'ouverte' : etatCag();   // la clôture ne concerne que la LEAGUE UV
+const donRappel = () => '<p class="don-pour">Don : <b>' + donPour().nom + '</b></p>';
 // « Déjà payé ? Déclarer mon don » : directement à l'étape 2.
-ACTIONS['don-declarer'] = async () => { await ACTIONS['don-ouvrir'](); if (CAG_DON) donEcran2(); };
+ACTIONS['don-declarer'] = () => ACTIONS['don-ouvrir'](null, 2);
 const donEtape = n => '<div class="don-prog" aria-hidden="true">' + [1, 2, 3].map(i => '<span' + (i <= n ? ' class="ok"' : '') + '></span>').join('') + '</div>' + (n < 3 ? '<p class="surtitre">ÉTAPE ' + n + ' SUR 3</p>' : '');
 function donEcran1() {
-  const et = etatCag(), num = String(PARAM.cagnotte_numero_mvola || '');
-  modal('Envoie ton don par MVola', donEtape(1)
+  const et = etatDon(), num = String(PARAM.cagnotte_numero_mvola || '');
+  modal('Envoie ton don par MVola', donEtape(1) + donRappel() + '<p class="small">' + donPour().texte + '</p>'
     + (et === 'grace' ? note('La cagnotte est clôturée depuis vendredi 23 h 59. Un paiement fait <b>avant</b> la clôture peut encore être déclaré jusqu’au samedi 12 h (heure du paiement demandée).', 'a') : '')
     + (et === 'fermee' ? note('Cagnotte des lots fermée. Un don reste possible, mais il ne compte pas pour les lots : il est rendu à la communauté (activités, compétitions).', 'a') : '')
     + '<div class="don-num"><span class="small mute">Numéro MVola de DFMM</span><div class="don-num-l"><p class="cg-num" id="don-num">' + esc(num) + '</p><button type="button" class="btn-contour sm" data-act="copier" data-v="' + esc(num.replace(/\s+/g, '')) + '">Copier</button></div>'
@@ -4757,19 +5564,19 @@ function donEcran1() {
     + '<p class="small mute" style="margin:0">Minimum <b class="blanc">' + fAr(PARAM.cagnotte_minimum) + '</b> · Motif conseillé <b class="blanc">DFMM</b> (facultatif)</p></div>'
     + note('Avant de confirmer l’envoi, vérifie que MVola affiche bien ce nom. Si le nom est différent, n’envoie pas : vérifie le numéro.', 'a')
     + '<ol class="don-etapes"><li><span>1</span>Envoie l’argent depuis ton téléphone ou dans un Cash Point, quand tu veux.</li><li><span>2</span><span>Garde le SMS MVola : il contient la <b>référence</b> de la transaction.</span></li><li><span>3</span>Déclare ton don ici. L’administration le vérifie sous ' + (Number(PARAM.cagnotte_delai_verification_h) || 48) + ' h environ.</li></ol>'
-    + '<p class="small mute don-centre">Aucun remboursement. Le reste est rendu à la communauté. La LEAGUE UV est indépendante de l’éditeur du jeu.</p>',
+    + '<p class="small mute don-centre">' + (CAG_DON.pour === 'ligue' ? 'Aucun remboursement. Le reste est rendu à la communauté. La LEAGUE UV' : 'DFMM Community') + ' est indépendante de l’éditeur du jeu.</p>',
     [{ label: 'Fermer', cls: 'ghost' }, { label: 'J’ai payé, déclarer mon don', onClick: () => { donEcran2(); } }], { cls: 'don' });
 }
 function donEcran2() {
-  const et = etatCag(), d = CAG_DON;
-  modal('Déclare ton don', donEtape(2) + '<p class="small mute">Recopie les informations de ton SMS MVola.</p>'
+  const et = etatDon(), d = CAG_DON;
+  modal('Déclare ton don', donEtape(2) + donRappel() + '<p class="small mute">Recopie les informations de ton SMS MVola.</p>'
     + '<label class="lab" for="don-montant">Montant envoyé (Ar) <span class="dim">*</span></label><input type="text" inputmode="numeric" id="don-montant" value="' + esc(d.montant) + '" placeholder="' + esc(PARAM.cagnotte_minimum) + ' au minimum" autocomplete="off">'
     + '<label class="lab" for="don-ref">Référence MVola <span class="dim">*</span></label><input type="text" inputmode="numeric" id="don-ref" value="' + esc(d.reference) + '" placeholder="Suite de chiffres dans le SMS" autocomplete="off">'
     + '<label class="lab" for="don-numero">Numéro de l’expéditeur <span class="dim">(facultatif)</span></label><input type="tel" id="don-numero" value="' + esc(d.numero) + '" placeholder="Vide si payé en Cash Point" autocomplete="off">'
     + '<label class="lab" for="don-nom">Nom affiché <span class="dim">*</span></label><input type="text" id="don-nom" maxlength="40" value="' + esc(d.nom) + '"' + (d.anonyme ? ' disabled' : '') + ' placeholder="Ton nom ou ton pseudo">'
     + '<label class="coche"><input type="checkbox" id="don-anonyme"' + (d.anonyme ? ' checked' : '') + '><span>Afficher « Anonyme » à la place</span></label>'
     + (et === 'grace' ? '<label class="lab" for="don-paiement">Heure du paiement (lue sur le SMS MVola) <span class="dim">*</span></label><input type="datetime-local" id="don-paiement" value="' + esc(d.paiement) + '">' : '')
-    + '<p class="small mute">La référence et le numéro ne sont jamais publiés.</p><div id="don-err" class="err" role="alert"></div>',
+    + '<p class="small mute">La référence et le numéro ne sont jamais publiés.' + (d.pour === 'communaute' ? ' Le montant non plus.' : '') + '</p><div id="don-err" class="err" role="alert"></div>',
     [{ label: 'Retour', cls: 'ghost', onClick: () => { lireDon(); donEcran1(); } }, { label: 'Envoyer ma déclaration', onClick: envoyerDon }], { cls: 'don' });
 }
 function lireDon() {
@@ -4778,22 +5585,22 @@ function lireDon() {
 }
 async function envoyerDon() {
   lireDon();
-  const d = CAG_DON, et = etatCag(), err = m => { $('#don-err').textContent = m; };
+  const d = CAG_DON, et = etatDon(), err = m => { $('#don-err').textContent = m; };
   const montant = d.montant.replace(/[\s.  ]/g, '');
   if (!L.montantDonValide(montant, PARAM.cagnotte_minimum)) { err('Montant : un nombre entier, au moins ' + fAr(PARAM.cagnotte_minimum) + '.'); return; }
   if (!L.referenceValide(d.reference)) { err('Référence MVola : recopiez les chiffres de la référence du SMS.'); return; }
   if (!d.anonyme && !d.nom) { err('Indiquez un nom affiché, ou cochez « Anonyme ».'); return; }
   if (et === 'grace' && !d.paiement) { err('Indiquez l’heure du paiement lue sur le SMS MVola.'); return; }
-  const { data, error } = await SB.rpc('declarer_don', { p: { montant, reference: L.normReference(d.reference), numero: d.numero, nom: d.anonyme ? '' : d.nom, anonyme: d.anonyme, paiement: d.paiement } });
+  const { data, error } = await SB.rpc('declarer_don', { p: { pour: d.pour, montant, reference: L.normReference(d.reference), numero: d.numero, nom: d.anonyme ? '' : d.nom, anonyme: d.anonyme, paiement: d.paiement } });
   if (error) { err(erreurRpc(error)); return; }
   donEcran3(data || {});
 }
 function donEcran3(r) {
   const delai = Number(PARAM.cagnotte_delai_verification_h) || 48;
-  modal('Déclaration reçue', donEtape(3)
+  modal('Déclaration reçue', donEtape(3) + donRappel()
     + '<div class="don-fin"><span class="don-ok">' + icoSvg('<path d="M5 12l5 5 9-10"/>', 34) + '</span><div class="don-code-b"><span class="small mute">Ton code</span><p class="cg-code" id="don-code">' + esc(r.code || '') + '</p></div>'
     + '<p>Déclaration reçue, en attente de vérification (sous ' + delai + ' h environ). Ton code apparaîtra dans la liste des contributeurs une fois le don vérifié.</p>'
-    + (r.hors_lots ? note('Ce don arrive après la clôture : il ne compte pas pour les lots et sera rendu à la communauté.', 'a') : '')
+    + (r.hors_lots && r.pour !== 'communaute' ? note('Ce don arrive après la clôture : il ne compte pas pour les lots et sera rendu à la communauté.', 'a') : '')
     + (SESSION ? '<p class="small mute">Membre connecté : tu recevras aussi une notification dans « Mon compte » après la vérification.</p>' : '<p class="small mute">Note ton code. Le site n’envoie ni e-mail ni SMS.</p>') + '</div>',
     [{ label: 'Retour à la cagnotte', onClick: () => true }], { cls: 'don' });
 }
@@ -4813,29 +5620,32 @@ async function afficherCagnotteAdmin() {
   const [a] = await Promise.all([SB.from('contributions').select('*').order('declare_le', { ascending: true }), chargerCagnotte()]);
   if (a.error) { z.innerHTML = note('Cagnotte pas encore installée : la migration 0028 n’a pas encore été exécutée dans Supabase.', 'a'); return; }
   DONS = a.data || [];
-  const dons = sa ? DONS.filter(d => String(d.saison_id) === String(sa.id)) : DONS;
+  // Un don à la communauté, ou encore à vérifier, reste visible quelle que soit la saison.
+  const dons = sa ? DONS.filter(d => String(d.saison_id) === String(sa.id) || d.pour === 'communaute' || d.statut === 'declaree') : DONS;
   const att = dons.filter(d => d.statut === 'declaree'), traites = dons.filter(d => d.statut !== 'declaree').sort((x, y) => String(y.traite_le || y.confirme_le || '').localeCompare(String(x.traite_le || x.confirme_le || '')));
-  const v = Number(PARAM.cagnotte_valeur_lot) || 0, tot = L.totauxCagnotte(dons), c = v > 0 ? L.cagnotte(tot.lots, v) : null;
+  const v = Number(PARAM.cagnotte_valeur_lot) || 0, tot = L.totauxCagnotte(dons.filter(d => d.pour !== 'communaute' && (!sa || String(d.saison_id) === String(sa.id)))), c = v > 0 ? L.cagnotte(tot.lots, v) : null;
   const avert = !cagOuverte() ? note('La cagnotte n’est pas visible du public : saisissez le numéro MVola de DFMM et le titulaire du compte dans Paramètres > Cagnotte, puis mettez « Cagnotte ouverte » à oui.', 'a') : '';
+  const commu = dons.filter(d => d.pour === 'communaute' && d.statut === 'confirmee').reduce((n, d) => n + Number(d.montant_confirme || 0), 0);
   const recap = '<div class="panel"><h3>Récapitulatif' + (sa ? ' · ' + esc(sa.nom) : '') + '</h3>'
-    + (c ? '<div class="kpis"><div class="kpi"><b>' + fAr(c.total) + '</b><span>Total réuni</span></div><div class="kpi"><b>' + c.lots + ' / 11</b><span>Lots débloqués</span></div><div class="kpi"><b>' + fAr(c.reste) + '</b><span>Reste</span></div><div class="kpi"><b>' + fAr(tot.horsLots) + '</b><span>Hors lots (après la clôture)</span></div><div class="kpi"><b>' + att.length + '</b><span>En attente</span></div></div>' : '')
+    + (c ? '<div class="kpis"><div class="kpi"><b>' + fAr(c.total) + '</b><span>LEAGUE UV (lots)</span></div><div class="kpi"><b>' + fAr(commu) + '</b><span>Communauté (depuis le début, privé)</span></div><div class="kpi"><b>' + c.lots + ' / 11</b><span>Lots débloqués</span></div><div class="kpi"><b>' + fAr(c.reste) + '</b><span>Reste</span></div><div class="kpi"><b>' + fAr(tot.horsLots) + '</b><span>LEAGUE UV après la clôture</span></div><div class="kpi"><b>' + att.length + '</b><span>En attente</span></div></div>' : '')
     + (sa ? '<p class="small mute">Clôture calculée : ' + fDT(L.clotureCagnotte(sa)) + (sa.fin_confirmee ? '' : ' (fin de saison estimée : le public voit « date annoncée plus tard »)') + ' · déclarations encore acceptées jusqu’au ' + (CAG && CAG.fin_grace ? dateLoc(CAG.fin_grace) : '—') + ' pour un paiement fait avant la clôture ; ensuite, dons « hors lots ».</p>' : note('Aucune saison active.', 'a'))
     + '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="cg-ajouter">Ajouter un don non déclaré</button></div></div>';
-  const ligneAtt = d => '<tr><td><b>DON-' + d.numero + '</b></td><td>' + fAr(d.montant_declare) + '</td><td class="nowrap">' + esc(d.reference || '—') + '</td><td>' + esc(d.numero_expediteur || '—') + '</td><td>' + (d.anonyme ? '<span class="dim">Anonyme</span>' : esc(d.nom_affiche || '')) + '</td><td class="small">' + dateLoc(d.declare_le) + '</td><td class="small">' + (d.paiement_declare ? dateLoc(d.paiement_declare) : '—') + '</td>'
+  const ligneAtt = d => '<tr><td><b>DON-' + d.numero + '</b><div class="dim small nowrap">' + pourAdm(d) + '</div></td><td>' + fAr(d.montant_declare) + '</td><td class="nowrap">' + esc(d.reference || '—') + '</td><td>' + esc(d.numero_expediteur || '—') + '</td><td>' + (d.anonyme ? '<span class="dim">Anonyme</span>' : esc(d.nom_affiche || '')) + '</td><td class="small">' + dateLoc(d.declare_le) + '</td><td class="small">' + (d.paiement_declare ? dateLoc(d.paiement_declare) : '—') + '</td>'
     + '<td><div class="row-btns" style="margin:0"><button class="btn sm" type="button" data-act="cg-confirmer" data-id="' + d.id + '">Confirmer</button><button class="btn sm ghost" type="button" data-act="cg-refuser" data-id="' + d.id + '">Refuser</button></div></td></tr>';
   const enAtt = '<div class="panel"><h3>Dons à vérifier (' + att.length + ')</h3>'
     + (att.length ? '<p class="small mute">Du plus ancien au plus récent. Vérifiez chaque référence dans vos SMS MVola : le SMS fait foi.</p><div class="scroll"><table><thead><tr><th>Code</th><th>Montant déclaré</th><th>Référence</th><th>Numéro</th><th>Nom affiché</th><th>Déclaré le</th><th>Paiement (déclaré)</th><th></th></tr></thead><tbody>' + att.map(ligneAtt).join('') + '</tbody></table></div>' : '<p class="mute">Aucun don en attente.</p>') + '</div>';
-  const ligneT = d => '<tr><td><b>DON-' + d.numero + '</b></td><td>' + (d.anonyme ? '<span class="dim">Anonyme</span>' : esc(d.nom_affiche || '')) + '</td><td>' + (d.montant_confirme ? fAr(d.montant_confirme) : fAr(d.montant_declare)) + '</td><td>' + badgeStatut(ST_DON[d.statut]) + (d.hors_lots && d.statut === 'confirmee' ? ' ' + badge('Hors lots', 'o') : '') + (d.ajout_admin ? ' <span class="dim small">ajouté</span>' : '') + (d.motif ? '<div class="dim small">' + esc(d.motif) + '</div>' : '') + '</td><td class="small">' + (d.paiement_le ? dateLoc(d.paiement_le) : '—') + '</td>'
+  const ligneT = d => '<tr><td><b>DON-' + d.numero + '</b><div class="dim small nowrap">' + pourAdm(d) + '</div></td><td>' + (d.anonyme ? '<span class="dim">Anonyme</span>' : esc(d.nom_affiche || '')) + '</td><td>' + (d.montant_confirme ? fAr(d.montant_confirme) : fAr(d.montant_declare)) + '</td><td>' + badgeStatut(ST_DON[d.statut]) + (d.hors_lots && d.pour !== 'communaute' && d.statut === 'confirmee' ? ' ' + badge('Hors lots', 'o') : '') + (d.ajout_admin ? ' <span class="dim small">ajouté</span>' : '') + (d.motif ? '<div class="dim small">' + esc(d.motif) + '</div>' : '') + '</td><td class="small">' + (d.paiement_le ? dateLoc(d.paiement_le) : '—') + '</td>'
     + '<td>' + (d.statut === 'confirmee' ? '<button class="btn sm ghost" type="button" data-act="cg-rembourser" data-id="' + d.id + '">Rembourser</button>' : '') + '</td></tr>';
   const histo = '<div class="panel"><h3>Dons traités (' + traites.length + ')</h3>' + (traites.length ? '<div class="scroll"><table><thead><tr><th>Code</th><th>Nom affiché</th><th>Montant</th><th>Statut</th><th>Paiement (SMS)</th><th></th></tr></thead><tbody>' + traites.map(ligneT).join('') + '</tbody></table></div>' : '<p class="mute">Aucun don traité.</p>') + '</div>';
   const prive = '<div class="panel"><h3>Données privées de la cagnotte</h3><p class="small mute">Après la publication du classement final : efface les références MVola et les numéros des expéditeurs de la saison (code, nom affiché, montants et statut restent).</p><div class="row-btns"><button class="btn sm danger" type="button" data-act="cg-effacer">Effacer les données privées de la cagnotte</button></div></div>';
   z.innerHTML = avert + recap + enAtt + histo + prive;
 }
+const pourAdm = d => DONS_POUR[d.pour === 'communaute' ? 'communaute' : 'ligue'].nom;
 function donAdm(id) { return DONS.find(d => String(d.id) === String(id)); }
 async function apresDonAdm(msg) { toast(msg); await chargerCompteursAdmin(); redessinerOnglets(); afficherCagnotteAdmin(); return true; }
 ACTIONS['cg-confirmer'] = b => {
   const d = donAdm(b.dataset.id); if (!d) return;
-  modal('Confirmer DON-' + d.numero,
+  modal('Confirmer DON-' + d.numero + ' · ' + pourAdm(d),
     note('Cherchez la référence <b>' + esc(d.reference || '') + '</b> dans vos SMS MVola. Le SMS fait foi : corrigez le montant si besoin.', 'a')
     + '<label class="lab" for="cg-m">Montant reçu, lu sur le SMS (Ar) <span class="dim">*</span></label><input type="text" inputmode="numeric" id="cg-m" value="' + esc(d.montant_declare || '') + '">'
     + '<label class="lab" for="cg-h">Heure du paiement, lue sur le SMS <span class="dim">*</span></label><input type="datetime-local" id="cg-h" value="' + esc(d.paiement_declare ? L.versLocal(d.paiement_declare) : '') + '">'
@@ -4871,6 +5681,7 @@ ACTIONS['cg-rembourser'] = b => {
 };
 ACTIONS['cg-ajouter'] = () => {
   modal('Ajouter un don non déclaré', '<p class="small mute">Quelqu’un a payé sans déclarer : recopiez le SMS MVola. Le don est confirmé tout de suite.</p>'
+    + '<label class="lab" for="cg-pour">Don pour <span class="dim">*</span></label><select id="cg-pour"><option value="ligue">LEAGUE UV (lots des gagnants)</option><option value="communaute">Communauté (utilisation libre)</option></select>'
     + '<label class="lab" for="cg-m">Montant reçu (Ar) <span class="dim">*</span></label><input type="text" inputmode="numeric" id="cg-m">'
     + '<label class="lab" for="cg-r">Référence MVola <span class="dim">*</span></label><input type="text" inputmode="numeric" id="cg-r">'
     + '<label class="lab" for="cg-h">Heure du paiement <span class="dim">*</span></label><input type="datetime-local" id="cg-h">'
@@ -4880,7 +5691,7 @@ ACTIONS['cg-ajouter'] = () => {
       if (!/^\d+$/.test(m) || Number(m) <= 0) { $('#a-err').textContent = 'Montant : un nombre entier.'; return; }
       if (!L.referenceValide(r)) { $('#a-err').textContent = 'Référence MVola : chiffres seulement.'; return; }
       if (!h) { $('#a-err').textContent = 'L’heure du paiement est obligatoire.'; return; }
-      const { data, error } = await SB.rpc('ajouter_don', { p: { montant: m, reference: L.normReference(r), paiement: h, nom: v('cg-n') } });
+      const { data, error } = await SB.rpc('ajouter_don', { p: { pour: v('cg-pour'), montant: m, reference: L.normReference(r), paiement: h, nom: v('cg-n') } });
       if (error) { $('#a-err').textContent = erreurRpc(error); return; }
       return apresDonAdm((data || 'Don') + ' ajouté.');
     } }]);
@@ -4902,9 +5713,10 @@ let ACTUS = [], CONV = [];
 const VU_ACTUS = 'dfmm_actus_vues';
 function lireVu() { try { return localStorage.getItem(VU_ACTUS) || ''; } catch (e) { return ''; } }
 function noterVu(d) { try { localStorage.setItem(VU_ACTUS, d); } catch (e) { /* stockage indisponible : sans conséquence */ } }
+const lireActualites = () => lectureGardee('actualites', () => SB.from('actualites').select('*').is('retire_le', null).order('publie_le', { ascending: false }).limit(20));
 async function chargerActualites() {
   if (!SB || !SESSION) { ACTUS = []; return; }
-  const { data, error } = await SB.from('actualites').select('*').is('retire_le', null).order('publie_le', { ascending: false }).limit(20);
+  const { data, error } = await lireActualites();
   ACTUS = error ? [] : (data || []);
 }
 async function afficherActualites() {
@@ -4998,10 +5810,11 @@ ACTIONS['ms-ouvrir'] = b => ouvrirConversation(Number(b.dataset.id));
 ACTIONS['ms-nouveau'] = () => { const id = Number(v('ms-mb')); if (!id) { toast('Choisissez le membre.', true); return; } ouvrirConversation(id); };
 
 /* Mon compte : messages avec Katana */
+const lireMesMessages = () => lectureGardee('messages', () => SB.from('messages').select('*').order('cree_le'), { membre: true });
 async function afficherMesMessages() {
   const z = $('#mes-messages'); if (!z || !SB || !DOS || !DOS.m) return;
-  const { data, error } = await SB.from('messages').select('*').order('cree_le');
-  if (error) { z.innerHTML = ''; return; }
+  const { data, error } = await lireMesMessages();
+  if (error) { z.innerHTML = panneInternet(error) ? note(SANS_INTERNET) : ''; return; }
   const R = reglesSite(), lim = R ? R.reclamation_h * 3600000 : 0;
   const recl = PUBS.filter(p => Date.now() - new Date(p.publie_le_iso || 0).getTime() < lim);
   const pubs = {}; PUBS.forEach(p => { pubs[p.id] = p; });
@@ -5215,9 +6028,9 @@ ACTIONS['regl-index'] = () => { UI.chap = ''; majRegl(); window.scrollTo(0, 0); 
 async function afficherMesMatchsLibres() {
   const z = $('#mes-matchs-libres'); if (!z || !SB || !DOS || !DOS.m) return;
   const { data, error } = await SB.rpc('liste_matchs_libres', {});
-  if (error) { z.innerHTML = ''; return; }
+  if (error) { z.innerHTML = note('Matchs libres indisponibles pour le moment : ' + esc(texteSysteme(error.message)), 'r'); return; }
   const ouverts = PARAM.matchs_libres_ouverts === true, actif = DOS.m.statut === 'actif';
-  let h = '<h3 style="margin-top:12px">Matchs libres</h3>';
+  let h = '';
   if (!ouverts) h += note('Les matchs libres ouvriront au lancement de la ligue. En attendant, seuls les matchs de l’administration comptent.');
   const l = data || [];
   h += l.length ? l.map(c => {
@@ -5452,13 +6265,13 @@ async function afficherDisposAdmin() {
   const z = $('#dp-adm'); if (!z || !SB) return;
   const [a, b] = await Promise.all([
     SB.from('disponibilites').select('membre_id, cases, obstacles, obstacles_autre, preavis, preavis_choix, preavis_autre, commentaire, maj_le'),
-    SB.from('membres').select('id, matricule, nom_gamer, statut, comptes_jeu(pseudo, statut)').eq('statut', 'actif')
+    SB.from('membres').select('id, matricule, nom_gamer, alias, statut, comptes_jeu(pseudo, statut)').eq('statut', 'actif')
   ]);
   if (!z.isConnected) return;
   if (a.error) { z.innerHTML = note(/exist|schema cache|introuvable/i.test(a.error.message) ? 'Disponibilités : la migration 0032 n’a pas encore été exécutée dans Supabase.' : 'Lecture impossible : ' + esc(a.error.message), 'r'); return; }
   if (b.error) { z.innerHTML = note('Lecture impossible : ' + esc(b.error.message), 'r'); return; }
   const actifs = {};
-  (b.data || []).forEach(m => { const c = (m.comptes_jeu || []).find(x => x.statut === 'actif') || (m.comptes_jeu || []).find(x => x.statut !== 'remplace') || null; actifs[m.id] = { mat: m.matricule, nom: m.nom_gamer, pseudo: c ? c.pseudo : '' }; });
+  (b.data || []).forEach(m => { const c = (m.comptes_jeu || []).find(x => x.statut === 'actif') || (m.comptes_jeu || []).find(x => x.statut !== 'remplace') || null; actifs[m.id] = { mat: m.matricule, nom: m.alias || m.nom_gamer, pseudo: c ? c.pseudo : '' }; });
   const toutes = (a.data || []).map(d => Object.assign({}, d, { anciens: dispoAnciens(d), cases: (d.cases || []).filter(dispoConnue) }));
   const lignes = toutes.filter(d => actifs[d.membre_id]).map(d => Object.assign({ m: actifs[d.membre_id] }, d)).sort((x, y) => (x.m.mat || 0) - (y.m.mat || 0));
   DPA = { lignes, nbActifs: Object.keys(actifs).length, ignorees: toutes.length - lignes.length, anciens: lignes.filter(d => d.anciens).length, sel: DPA && DPA.sel };
@@ -5505,8 +6318,8 @@ function htmlListeDispo() {
   if (!k) return '<p class="mute small" style="margin-top:12px">' + (DPA.lignes.length ? 'Touchez une case pour voir la liste des joueurs.' : 'Aucune réponse pour le moment.') + '</p>';
   const ls = DPA.lignes.map(d => ({ d, n: ((d.cases || []).find(c => c.jour + ' ' + c.creneau === k) || {}).niveau })).filter(x => x.n).sort((x, y) => (x.n === 'ideal' ? 0 : 1) - (y.n === 'ideal' ? 0 : 1) || (x.d.m.mat || 0) - (y.d.m.mat || 0));
   return '<h3 id="dpa-selection">' + esc(dispoCase(k)) + ' · ' + ls.length + ' joueur' + (ls.length > 1 ? 's' : '') + '</h3>'
-    + (ls.length ? '<div class="scroll"><table aria-labelledby="dpa-selection"><thead><tr><th>Matricule</th><th>Nom de gamer</th><th>Pseudo</th><th>Statut</th></tr></thead><tbody>'
-      + ls.map(x => '<tr><td class="nowrap">' + matTxt(x.d.m.mat) + '</td><td data-label="Nom de gamer">' + esc(x.d.m.nom) + '</td><td data-label="Pseudo">' + esc(x.d.m.pseudo || '—') + '</td><td>' + badge(DISPO_NIV[x.n], x.n === 'ideal' ? 'g' : 'o') + '</td></tr>').join('') + '</tbody></table></div>'
+    + (ls.length ? '<div class="scroll"><table aria-labelledby="dpa-selection"><thead><tr><th>Matricule</th><th>Pseudo</th><th>Alias</th><th>Statut</th></tr></thead><tbody>'
+      + ls.map(x => '<tr><td class="nowrap">' + matTxt(x.d.m.mat) + '</td><td data-label="Pseudo">' + esc(x.d.m.pseudo || '—') + '</td><td data-label="Alias">' + esc(x.d.m.nom) + '</td><td>' + badge(DISPO_NIV[x.n], x.n === 'ideal' ? 'g' : 'o') + '</td></tr>').join('') + '</tbody></table></div>'
       : '<p class="mute small">Personne n’est disponible sur ce créneau.</p>');
 }
 ACTIONS['dispo-adm-case'] = b => {
@@ -5516,11 +6329,11 @@ ACTIONS['dispo-adm-case'] = b => {
 };
 ACTIONS['dispo-csv'] = () => {
   if (!DPA || !DPA.lignes.length) return;
-  const cols = ['matricule', 'nom_gamer', 'pseudo', 'mis_a_jour'], tete = ['Matricule', 'Nom de gamer', 'Pseudo', 'Mis à jour le'];
+  const cols = ['matricule', 'pseudo', 'alias', 'mis_a_jour'], tete = ['Matricule', 'Pseudo', 'Alias', 'Mis à jour le'];
   DISPO_JOURS.forEach(j => DISPO_CRENEAUX.forEach(c => { cols.push(j[0] + ' ' + c[0]); tete.push(j[1] + ' ' + c[1]); }));
   cols.push('obstacles', 'obstacles_autre', 'preavis', 'preavis_autre', 'commentaire'); tete.push('Ce qui empêche de jouer', 'Ce qui empêche de jouer (autre réponse)', 'Prévenu avant', 'Prévenu avant (autre réponse)', 'Commentaire');
   const rows = DPA.lignes.map(d => {
-    const r = { matricule: matTxt(d.m.mat), nom_gamer: d.m.nom, pseudo: d.m.pseudo, mis_a_jour: dateLoc(d.maj_le),
+    const r = { matricule: matTxt(d.m.mat), alias: d.m.nom, pseudo: d.m.pseudo, mis_a_jour: dateLoc(d.maj_le),
       obstacles: (d.obstacles || []).map(o => dispoLib(DISPO_OBSTACLES, o)).join(', '), obstacles_autre: d.obstacles_autre || '', preavis: dispoPreavis(d).map(o => dispoLib(DISPO_PREAVIS, o)).join(', '), preavis_autre: d.preavis_autre || '', commentaire: d.commentaire || '' };
     (d.cases || []).forEach(c => { r[c.jour + ' ' + c.creneau] = DISPO_NIV[c.niveau] || ''; });
     return r;
@@ -5617,7 +6430,7 @@ function htmlEvenements(d) {
   h += '</div><aside class="ev-cote">';
   if ((d.rotation || []).length) h += '<div class="panel ev-rot"><p class="surtitre">ROTATION DES MATCHS DE KATANA</p><div class="ev-cartes">' + d.rotation.map(x => '<div class="ev-cm' + (carteIndispo(x) ? ' indispo' : '') + '"><span class="ev-cm-img">' + (carteIndispo(x) ? '<span class="badge r">' + icoSvg(ICO_CADENAS, 11) + ' INDISPONIBLE</span>' : '') + '</span><span>' + esc(x) + '</span></div>').join('') + '</div>'
     + '<p class="small mute">En boucle : ' + d.rotation.map(x => esc(x) + (carteIndispo(x) ? ' (indisponible pour le moment)' : '')).join(' → ') + '. ' + esc(calendrierTxt().replace(/^l/, 'L')) + '. Une carte indisponible est sautée.</p></div>';
-  if (d.peut_participer) h += '<div class="ev-orga"><span class="ic-vert">' + icoSvg(ICO_CAL, 28) + '</span><h3>Tu veux organiser un match ?</h3><p class="mute">Déclare un match libre au moins 2 h avant, depuis Mon compte. L’administration est avertie ; le match apparaît ici, avec les responsables de chaque faction.</p><a class="btn-contour" href="#compte">Déclarer un match libre</a></div>';
+  if (d.peut_participer) h += '<div class="ev-orga"><span class="ic-vert">' + icoSvg(ICO_CAL, 28) + '</span><h3>Tu veux organiser un match ?</h3><p class="mute">Déclare un match libre au moins 2 h avant, depuis Mon compte, rubrique LEAGUE UV. L’administration est avertie ; le match apparaît ici, avec les responsables de chaque faction.</p><a class="btn-contour" href="#compte-matchs-libres">Déclarer un match libre</a></div>';
   h += '<div class="panel" id="ev-rappels">' + (RAP.html || '<p class="mute attente" role="status"><span>Chargement…</span></p>') + '</div></aside></div>';
   return h;
 }
@@ -5645,7 +6458,6 @@ const estIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator
 const estInstalle = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 // Application Android (session 2 du projet APPDROID, 20/12/2026) : Capacitor ajoute « DFMMAndroid » à l'agent du navigateur.
 // Dans l'APK, pas de service worker ni de Web Push : notifications par Firebase (session 8, plus bas).
-const DANS_APK = /\bDFMMAndroid\b/.test(navigator.userAgent);
 // Bulle de discussion (session 8 bis) : fenêtre BulleActivity de l'application, ouverte sur ?bulle=1#discussions…
 // Seulement la discussion : ni en-tête, ni menu, ni pied de page ; pas de mise à jour ni d'inscription aux notifications
 // (la fenêtre principale s'en charge).
@@ -5746,7 +6558,7 @@ ACTIONS['rap-choix'] = async b => {
 async function majRappels() {
   const compte = UI.vue === 'compte';
   const z = $(compte ? '#cm-rappels' : '#ev-rappels'); if (!z || !SB || !SESSION) return;
-  const { data: r, error } = await SB.rpc('rappels_moi');
+  const { data: r, error } = await avecDelai(SB.rpc('rappels_moi'), RESEAU.etat !== 'ok');
   if (!z.isConnected) return;
   if (error || !r) { z.innerHTML = note('Notifications indisponibles. Réessayez plus tard.'); return; }
   RAP.etat = r;
@@ -6096,7 +6908,7 @@ async function verifierMiseAJour(force) {
   const v = await lireVersionEnLigne();
   if (!v || !v.cle) return;
   if (!MAJ.version) { MAJ.version = v.cle; MAJ.date = v.date; majTexteVersion(); return; }
-  if (v.cle === MAJ.version) return;
+  if (v.cle === MAJ.version || (APK_MAJ && listePlusAncienne(v.dist, MAJ))) return;
   if (APK_MAJ) apkNouvelleVersion(v.dist);
   else if (v.cle !== MAJ.refuse) montrerBandeauMaj();
 }
@@ -6104,7 +6916,7 @@ async function mettreAJourAppli() {
   if (APK_MAJ) return mettreAJourApk();
   toast('Mise à jour en cours…');
   try {
-    if (window.caches) { const cles = await caches.keys(); await Promise.all(cles.map(k => caches.delete(k))); }
+    if (window.caches) { const cles = await caches.keys(); await Promise.all(cles.filter(k => k !== CACHE_IMAGES).map(k => caches.delete(k))); }
     const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
     if (reg) {
       await reg.update().catch(() => {});
@@ -6365,12 +7177,19 @@ async function manifesteEnLigne() {
   if (!d || !d.version || !d.fichiers) throw Error('liste des fichiers illisible (' + r.status + ')');
   return d;
 }
+// Dossier utilisé (maj-a, maj-b ou rien pour la copie de l'APK). Le module Filesystem rend l'adresse d'un dossier avec une
+// barre à la fin (« …/maj-a/ ») : sans en tenir compte, l'application effaçait la mise à jour tout juste installée (22/12/2026).
+const dossierMaj = chemin => (/\/(maj-[ab])\/*$/.exec(chemin || '') || [])[1] || null;
+// GitHub Pages peut rendre pendant 10 minutes une liste plus ancienne que celle de l'application : ne jamais revenir en arrière.
+const listePlusAncienne = (d, l) => !!l && Date.parse(d.date) < Date.parse(l.date);
+let MENAGE_MAJ = Promise.resolve();   // effacement des anciens dossiers, à finir avant d'en préparer un nouveau
 let MAJ_EN_COURS = null;
 function preparerMajApk(d, suivi) { return MAJ_EN_COURS || (MAJ_EN_COURS = preparerMajApk_(d, suivi).finally(() => { MAJ_EN_COURS = null; })); }
 async function preparerMajApk_(d, suivi) {
   const loc = await manifesteLocal();
   const { path: actuel } = await natif('WebView', 'getServerBasePath');
-  const cible = /\/maj-a$/.test(actuel || '') ? 'maj-b' : 'maj-a';
+  const cible = dossierMaj(actuel) === 'maj-a' ? 'maj-b' : 'maj-a';
+  await MENAGE_MAJ;
   const ecrire = (chemin, data, texte) => natif('Filesystem', 'writeFile', Object.assign({ path: cible + '/' + chemin, data, directory: 'DATA', recursive: true }, texte ? { encoding: 'utf8' } : {}));
   ecrireLS(MAJ_PRETE, null);
   await natif('Filesystem', 'rmdir', { path: cible, directory: 'DATA', recursive: true }).catch(() => {});
@@ -6398,7 +7217,7 @@ async function preparerMajApk_(d, suivi) {
   await ecrire('index.html', PAGE_DEPART, true);
   await ecrire('dfmm-site/version-appli.json', JSON.stringify(d), true);
   const { uri } = await natif('Filesystem', 'getUri', { path: cible, directory: 'DATA' });
-  const p = { version: d.version, depuis: loc ? loc.version : null, cible, chemin: decodeURIComponent(uri.replace(/^file:\/\//, '')) };
+  const p = { version: d.version, depuis: loc ? loc.version : null, cible, chemin: decodeURIComponent(uri.replace(/^file:\/\//, '')).replace(/\/+$/, '') };
   ecrireLS(MAJ_PRETE, JSON.stringify(p));
   return p;
 }
@@ -6417,9 +7236,9 @@ async function apkDemarrage() {
       if (ok) { await appliquerMajApk(p); return true; }
     }
     ecrireLS(MAJ_PRETE, null);
-    const m = /\/(maj-[ab])$/.exec(actuel || '');
+    const m = dossierMaj(actuel);
     if (m) await natif('WebView', 'persistServerBasePath');
-    ['maj-a', 'maj-b'].filter(x => !m || x !== m[1]).forEach(x => { natif('Filesystem', 'rmdir', { path: x, directory: 'DATA', recursive: true }).catch(() => {}); });
+    MENAGE_MAJ = Promise.all(['maj-a', 'maj-b'].filter(x => x !== m).map(x => natif('Filesystem', 'rmdir', { path: x, directory: 'DATA', recursive: true }).catch(() => {})));
   } catch (e) { console.warn('Mise à jour de l’application :', e); }
   return false;
 }
@@ -6440,7 +7259,7 @@ async function mettreAJourApk() {
   toast('Recherche d’une nouvelle version…');
   try {
     const [d, l] = await Promise.all([manifesteEnLigne(), manifesteLocal()]);
-    if (l && d.version === l.version) { toast('L’application est déjà à jour.'); return; }
+    if (l && (d.version === l.version || listePlusAncienne(d, l))) { toast('L’application est déjà à jour.'); return; }
     if (apkTropAncien(d)) { montrerBandeauApk(); toast('Cette mise à jour demande d’installer la nouvelle application : touchez « Télécharger ».', true); return; }
     let p = majPrete();
     if (!p || p.version !== d.version) p = await preparerMajApk(d, (n, t) => toast('Mise à jour : ' + n + ' fichiers sur ' + t + '…'));
@@ -6470,26 +7289,30 @@ async function demarrer() {
     // Vitesse sur téléphone (18/12/2026) : session, réglages et classements publics demandés en même temps,
     // au lieu de l'un après l'autre (un aller-retour avec Supabase au lieu de trois).
     if (LIEN_MDP === '') RETOUR_LIEN.erreur = 'lien';   // lien abîmé (jeton illisible)
-    // Hors connexion, une connexion expirée ferait patienter la bibliothèque jusqu'à 30 secondes : 4 secondes au plus.
-    const session = navigator.onLine === false
-      ? Promise.race([SB.auth.getSession(), new Promise(ok => setTimeout(() => ok({ data: { session: null } }), 4000))])
-      : SB.auth.getSession();
+    // Copies affichées dès qu'Internet manque (échec), ou après une seconde sans réponse ; une connexion expirée ferait sinon
+    // patienter la bibliothèque jusqu'à 30 secondes. Tout est relu dès qu'une réponse arrive (retourInternet).
     if (DANS_APK) await semerCopiesEmbarquees();
-    const [{ data }] = await Promise.all([
+    const vraieSession = SB.auth.getSession(), session = reponseOuRien(vraieSession, !!sessionGardee(), sessionGardee() && copieLire('parametres') ? delaiReponse() : 8000);
+    const [lue] = await Promise.all([
       session,
       chargerParametres(),
       chargerPublic().catch(e => { console.warn('Classements illisibles :', e); })
     ]);
+    const horsReseau = RESEAU.etat !== 'ok' && 'parametres' in HORS;
+    const { data } = lue || (horsReseau || navigator.onLine === false ? { data: { session: null } } : await vraieSession);
     PRET = true;
     if (RECUP || JETON_MDP || RETOUR_LIEN.erreur) location.hash = '#compte';
     // Hors connexion, connexion expirée : le membre garde la lecture de ses copies (session 5 de l'application).
-    const garde = !data.session && (navigator.onLine === false || 'parametres' in HORS) ? sessionGardee() : null;
-    await majSession(data.session || garde, !!garde);
+    // Le membre garde la lecture de ses copies, que sa connexion soit encore valable ou expirée.
+    const garde = data.session || (horsReseau || navigator.onLine === false ? sessionGardee() : null);
+    await majSession(garde, horsReseau || (!!garde && !data.session));
     if (!MODE_BULLE) apkNotifs();
     if (LIEN_EMAIL !== null) confirmerEmailParLien(LIEN_EMAIL);
   } else PRET = true;
   rendreBandeau();
   router();
+  if (RESEAU.etat === 'ok' && Object.keys(HORS).length) retourInternet();   // réponse arrivée pendant l'ouverture
+  preparerHorsConnexion();
 }
 /* ---------------- Administration : refonte (maquettes du 05/12/2026) ---------------- */
 // Seule l’apparence change : les onglets gardent leur contenu et leurs adresses (#admin-membres…).
@@ -6515,6 +7338,7 @@ const ICO_ADM = {
 };
 const ADM_GRP = [
   { k: 'joueurs', t: 'Joueurs', ico: 'joueur', tabs: ['inscriptions', 'demandes', 'membres', 'disponibilites', 'acces'] },
+  { k: 'clans', t: 'Clans', ico: 'bouclier', tabs: ['clans', 'clans-creations', 'clans-defis', 'clans-reglages'] },
   { k: 'matchs', t: 'Matchs', ico: 'cible', tabs: ['calendrier', 'creneaux', 'matchs', 'litiges', 'sanctions'] },
   { k: 'resultats', t: 'Résultats', ico: 'radar', tabs: ['classements', 'statistiques', 'lots', 'cagnotte'] },
   { k: 'communication', t: 'Communication', ico: 'msg', tabs: ['messages', 'actualites'] },
@@ -6524,6 +7348,10 @@ const ADM_TAB_INFO = {
   inscriptions: ['joueur', 'Dossiers à approuver, demander des précisions ou refuser'],
   demandes: ['dossier', '2e compte, compte actif, pseudo, retrait, effacement'],
   membres: ['joueur', 'Fiches, statuts, hors concours'],
+  clans: ['bouclier', 'Fiches, chefs, effectifs, recrutement, ajout d’un clan'],
+  'clans-creations': ['dossier', 'Dossiers à valider ou refuser'],
+  'clans-defis': ['cible', 'Résultats contestés, en appel devant l’administration'],
+  'clans-reglages': ['engrenage', 'Limites, délais et durées des clans'],
   disponibilites: ['calPlus', 'Sondage permanent : quand les inscrits peuvent jouer'],
   acces: ['cle', 'Lien pour un nouveau mot de passe (Messenger)'],
   calendrier: ['calPlus', 'Matchs de l’administration : carte, code de la salle, report'],
@@ -6590,10 +7418,10 @@ function tableauDeBord() {
     ['matchs', 'photo', 'Matchs à saisir ou valider', 'Captures reçues', ADM.nbMatchs],
     ['litiges', 'info', 'Litiges en cours', 'Décision sous 48 h', ADM.nbDossiers],
     ['messages', 'msg', 'Messages non lus', 'Joueurs', ADM.nbMessages],
-    ['', 'bouclier', 'Créations de clans', 'Dossiers à examiner', ADM.clans?.dossiers, 'examiner-clans'],
-    ['', 'bouclier', 'Défis de clans à trancher', 'Appel d’un camp', ADM.clans?.defis, 'trancher-defis']
+    ['clans-creations', 'bouclier', 'Créations de clans', 'Dossiers à examiner', ADM.clans?.dossiers],
+    ['clans-defis', 'bouclier', 'Défis de clans à trancher', 'Appel d’un camp', ADM.clans?.defis]
   ];
-  if (ADM.clans?.directions) af.push(['#compte-clans', 'bouclier', 'Demandes de direction des clans', 'Succession ou bannissement · ' + ADM.clans.clans, ADM.clans.directions]);
+  if (ADM.clans?.directions) af.push(['clans', 'bouclier', 'Demandes de direction des clans', 'Succession ou bannissement · ' + ADM.clans.clans, ADM.clans.directions]);
   if (ADM.nbDem) af.push(['demandes', 'dossier', 'Demandes des membres', '2e compte, compte actif, pseudo, retrait, effacement', ADM.nbDem]);
   if (ADM.nbContest) af.push(['sanctions', 'bouclier', 'Sanctions contestées', 'Décision sur la contestation', ADM.nbContest]);
   if (ADM.sauvegardeEnRetard) af.push(['sauvegarde', 'disquette', 'Sauvegarde de la semaine à faire', ADM.derniereSauvegarde ? 'Dernière le ' + jourTxt(ADM.derniereSauvegarde) : 'Aucune sauvegarde enregistrée', 1]);
@@ -6871,7 +7699,7 @@ TAB.statistiques = {
     + '<div><label class="lab" for="st-mode">Chiffres</label><select id="st-mode"><option value="moyenne">Moyenne par match</option><option value="total">Total</option></select></div>'
     + '<div><label class="lab" for="st-qui">Joueurs</label><select id="st-qui"><option value="tous">Tous</option><option value="inscrits">Inscrits seulement</option><option value="non">Non inscrits seulement</option></select></div>'
     + '<div><label class="lab" for="st-min">Au moins … match(s) joué(s)</label><input type="number" id="st-min" min="1" step="1" inputmode="numeric"></div>'
-    + '<div><label class="lab" for="st-rech">Rechercher un joueur</label><input type="search" id="st-rech" placeholder="Pseudo, nom de gamer, matricule…"></div></div>'
+    + '<div><label class="lab" for="st-rech">Rechercher un joueur</label><input type="search" id="st-rech" placeholder="Pseudo, alias, matricule…"></div></div>'
     + '<section class="cm-carte" style="margin:12px 0"><div class="cm-corps"><h3 style="margin:0 0 4px">Filtre avancé : excelle à la fois en…</h3><p class="mute small" style="margin:0">Cochez une ou plusieurs statistiques : seuls restent les joueurs qui sont dans les meilleurs X % de <b>chacune</b>. Pour « Morts », le meilleur est celui qui meurt le moins. Les cases en vert montrent les meilleurs X % de chaque colonne.</p>'
     + '<div class="st-ex">' + L.STATS.map(x => '<label class="coche"><input type="checkbox" data-st-ex="' + x.k + '"><span>' + esc(x.k === 'morts' ? 'Moins de morts' : x.label) + '</span></label>').join('') + '</div>'
     + '<div class="row-btns" style="align-items:flex-end"><div style="max-width:200px"><label class="lab" for="st-pct">Meilleurs X % (X =)</label><input type="number" id="st-pct" min="1" max="100" step="1" inputmode="numeric"></div><button class="btn sm ghost" type="button" data-act="st-effacer">Effacer les filtres</button></div></div></section>'
@@ -6921,7 +7749,7 @@ function statsVue() {
   let l = base.filter(j => ST.ex.every(k => top[k][j.cle]));
   if (q) {
     const trouve = RECH.filtreJoueur(q);
-    l = l.filter(j => trouve(j.mat, j.nom_gamer, j.pseudo, ...j.pseudos));
+    l = l.filter(j => trouve(j.mat, j.nom_gamer, j.alias, j.pseudo, ...j.pseudos));
   }
   const v = j => ST.tri === 'joueur' ? nomJ(j).toLowerCase() : ST.tri === 'matchs' ? j.matchs : L.valeurStat(j, ST.tri, ST.mode);
   l.sort((a, b) => {
@@ -6945,7 +7773,7 @@ function afficherStats() {
   z.innerHTML = '<p class="mute small">' + esc(resume) + '</p><div class="scroll"><table class="st-tab"><thead><tr><th class="r">#</th>' + th('joueur', 'Joueur') + th('matchs', 'Matchs', 'r')
     + L.STATS.map(x => th(x.k, x.court, 'r')).join('') + '</tr></thead><tbody>'
     + l.map((j, i) => '<tr><td class="num dim">' + (i + 1) + '</td><td><div class="st-j">' + esc(nomJ(j)) + (j.hc ? ' <span class="badge o">HC</span>' : '') + '</div><div class="dim small">' + (j.inscrit ? esc(j.mat) + ' · inscrit' + (j.avant ? ' · ' + j.avant + ' match(s) joué(s) avant l’inscription' : '') : 'non inscrit') + '</div>'
-      + (j.pseudos.length > 1 ? '<div class="dim small">aussi : ' + esc(j.pseudos.filter(p => p !== j.pseudo).join(', ')) + '</div>' : '') + '</td><td class="num">' + j.matchs + '</td>'
+      + (j.pseudos.some(p => p !== j.pseudo) ? '<div class="dim small">aussi : ' + esc(j.pseudos.filter(p => p !== j.pseudo).join(', ')) + '</div>' : '') + '</td><td class="num">' + j.matchs + '</td>'
       + L.STATS.map(x => '<td class="num' + (top[x.k][j.cle] ? ' st-top' : '') + '">' + fStat(L.valeurStat(j, x.k, ST.mode)) + '</td>').join('') + '</tr>').join('')
     + '</tbody></table></div>' + (base.length < 4 ? '<p class="dim small">Peu de joueurs : les meilleurs ' + ST.pct + ' % ne veulent pas dire grand-chose pour le moment.</p>' : '');
 }
@@ -7008,7 +7836,7 @@ const EQ_CATS = ['Medic', 'Driver', 'Destructeur', 'Assaut Kill', 'Commandant', 
 const EQ_SQ = [{ code: 'Ar', nom: 'rouge', c: '#E53935', t: '#FFFFFF' }, { code: 'Bvi', nom: 'violet', c: '#9B59B6', t: '#FFFFFF' },
   { code: 'Co', nom: 'orange', c: '#F39C12', t: '#1A0E00' }, { code: 'Dv', nom: 'vert', c: '#2E9E4F', t: '#FFFFFF' }, { code: 'Eb', nom: 'bleu', c: '#2D7FF9', t: '#FFFFFF' }];
 const EQ_REMP = { code: 'Remp.', nom: 'remplaçant', c: '#AAB5AF', t: '#04110A' };
-const EQ = { pub: null, moi: null, cmd: null, adm: null, prom: null, err: '', filtre: 'tout', q: '', sel: null, ajout: null, dispos: {} };
+const EQ = { pub: null, moi: null, cmd: null, adm: null, prom: null, err: '', panne: false, filtre: 'tout', q: '', sel: null, ajout: null, dispos: {} };
 const eqSq = code => EQ_SQ.find(q => q.code === code);
 const eqLoc = iso => isoLoc(iso);   // instant → « AAAA-MM-JJTHH:MM » à l'heure de Madagascar
 const eqHeure = iso => { const l = eqLoc(iso); return l ? l.slice(11, 13) + ' h ' + l.slice(14, 16) : ''; };
@@ -7035,8 +7863,8 @@ async function chargerEquipe() {
       moi.connecte ? eqRpc('equipe_mes_chiffres').catch(() => null) : null,
       moi.commandant ? eqRpc('equipe_espace_commandants').catch(() => null) : null,
       moi.admin ? eqRpc('equipe_admin').catch(() => null) : null]);
-    EQ.moi = a; EQ.cmd = b; EQ.adm = c; EQ.err = '';
-  } catch (e) { EQ.err = 'Lecture impossible : ' + e.message; }
+    EQ.moi = a; EQ.cmd = b; EQ.adm = c; EQ.err = ''; EQ.panne = false;
+  } catch (e) { EQ.err = panneInternet(e) ? SANS_INTERNET : 'Lecture impossible : ' + e.message; }
 }
 function eqRecharger() { EQ.pub = null; EQ.prom = null; rendreEquipe(); }
 function rendreEquipe() {
@@ -7046,7 +7874,7 @@ function rendreEquipe() {
     if (PRET && !EQ.prom) EQ.prom = chargerEquipe().then(() => { EQ.prom = null; if (UI.vue === 'equipe') rendreEquipe(); });
     return;
   }
-  if (EQ.err) { z.innerHTML = note(esc(EQ.err), 'r'); EQ.err = ''; return; }
+  if (EQ.err) { z.innerHTML = EQ.err === SANS_INTERNET ? note(SANS_INTERNET) : note(esc(EQ.err), 'r'); EQ.err = ''; EQ.panne = true; return; }
   const s = UI.eqSous || '', id = (s.match(/-(d?\d+)$/) || [])[1] || '';
   let h;
   if (s === 'joueurs') h = eqVueJoueurs();
@@ -7328,11 +8156,11 @@ function eqVueDemandes() {
 const EQ_MB_STATUT = { en_attente: 'inscription en attente', refuse: 'inscription refusée', retire: 'retiré', exclu: 'exclu' };
 function eqChargerMembres() {
   if (EQ.mbr || EQ.mbrProm || !SB) return;
-  EQ.mbrProm = SB.from('membres').select('id, matricule, nom_gamer, statut, comptes_jeu(uid, pseudo, statut)').not('matricule', 'is', null).order('matricule').then(({ data, error }) => {
+  EQ.mbrProm = SB.from('membres').select('id, matricule, nom_gamer, alias, statut, comptes_jeu(uid, pseudo, statut)').not('matricule', 'is', null).order('matricule').then(({ data, error }) => {
     EQ.mbrProm = null; EQ.mbrErr = error ? error.message : '';
     EQ.mbr = (data || []).map(m => {
       const c = (m.comptes_jeu || []).find(x => x.statut === 'actif') || (m.comptes_jeu || []).find(x => x.statut !== 'remplace') || null;
-      return { id: m.id, mat: m.matricule, nom: m.nom_gamer || '', statut: m.statut, pseudo: c ? c.pseudo : '', uid: c ? c.uid : '' };
+      return { id: m.id, mat: m.matricule, nom: m.alias || m.nom_gamer || '', statut: m.statut, pseudo: c ? c.pseudo : '', uid: c ? c.uid : '' };
     });
     eqMbMaj();
   });
@@ -7372,7 +8200,7 @@ function eqMbResultats(mode) {
 function eqMbMaj() { const z = $('#eq-mb-res'); if (z) z.innerHTML = eqMbResultats(z.dataset.mode); }
 function eqMbChamp(mode, lab) {
   eqChargerMembres();
-  return '<label class="lab" for="eq-mb-q">' + esc(lab) + '</label><input id="eq-mb-q" type="search" autocomplete="off" value="' + esc(EQ.mbQ || '') + '" placeholder="Pseudo, nom de gamer, matricule…">'
+  return '<label class="lab" for="eq-mb-q">' + esc(lab) + '</label><input id="eq-mb-q" type="search" autocomplete="off" value="' + esc(EQ.mbQ || '') + '" placeholder="Pseudo, alias, matricule…">'
     + '<div id="eq-mb-res" data-mode="' + mode + '" aria-live="polite">' + eqMbResultats(mode) + '</div>';
 }
 function eqVueAjout(dem) {
@@ -7950,12 +8778,12 @@ async function chargerAgenda() {
   AG.lu = Date.now();
   if (!SB) { AG.err = 'Connexion à la base impossible pour le moment.'; AG.panne = true; return; }
   const vide = Promise.resolve({ data: null, error: null });
-  const [a, b, c] = await Promise.all([SB.rpc('agenda_public'), SESSION ? SB.rpc('prochains_evenements') : vide, SB.rpc('equipe_publique')]);
+  const [a, b, c] = await Promise.all([avecDelai(SB.rpc('agenda_public'), copieLire('agenda')), SESSION ? SB.rpc('prochains_evenements') : vide, SB.rpc('equipe_publique')]);
   if (a.error || !a.data) {
     // Hors connexion : la copie déjà affichée reste ; sinon, celle gardée sur l'appareil (sans rien de personnel).
     const k = copieLire('agenda');
     if (AG.pub || k) {
-      if (!AG.pub) { AG.pub = k.v.pub; AG.eq = k.v.eq; AG.evt = null; }
+      if (!AG.pub) { AG.pub = k.v.pub; AG.eq = k.v.eq; AG.evt = b.error ? null : b.data; }
       AG.err = ''; AG.panne = false; horsConnexion('agenda'); return;
     }
     AG.pub = null; AG.panne = true; AG.err = 'Lecture de l’agenda impossible' + (a.error ? ' : ' + erreurRpc(a.error) : '.'); return;
@@ -8373,14 +9201,14 @@ function diHeure(iso) {
 async function chargerDiscussions() {
   DI.lu = Date.now();
   if (!SB || !SESSION) { DI.liste = null; return; }
-  const [{ data, error }] = SESSION_HORS ? [{ error: { message: SANS_INTERNET } }] : await Promise.all([SB.rpc('discussions_liste'), chargerBriefing()]);
+  const [{ data, error }] = SESSION_HORS ? [{ error: { message: SANS_INTERNET } }] : await Promise.all([avecDelai(SB.rpc('discussions_liste'), persoLire('discussions')), chargerBriefing()]);
   DI.qui = diQui();
   if (error || !data) {
     const c = persoLire('discussions');
     if (c && c.v.liste) { DI.liste = c.v.liste; DI.err = ''; diCopieFils(); horsConnexion('discussions', c.t); return; }
     DI.liste = null; DI.err = 'Lecture des discussions impossible' + (error ? ' : ' + erreurRpc(error) : '.'); return;
   }
-  DI.liste = data; DI.err = ''; diSauver(); connexionRetrouvee('discussions');
+  DI.liste = data; DI.err = ''; diSauver(); connexionRetrouvee('discussions'); bulleListe();
 }
 // Copie des discussions sur l'appareil (session 5 de l'application) : liste et 50 derniers messages de chaque discussion ouverte.
 function diSauver() {
@@ -8398,24 +9226,27 @@ function diCopieFils() {
 // Liste des joueurs (migration 0062, demande de Katana du 20/12/2026) : membres validés, réservée aux membres connectés.
 // UID affiché seulement si le joueur l'a choisi dans Mon compte (« Afficher mon UID aux membres »).
 const LJ = { liste: null, err: '', prom: null, filtre: '' };
+function chargerListeJoueurs() {
+  if (!LJ.prom) LJ.prom = Promise.all([SB.rpc('liste_joueurs'),
+    ADMIN || PARAM.clans_actifs === true ? SB.rpc('logos_clans',{ p_profils:true }) : null
+  ]).then(([{ data, error }, profils]) => {
+    LJ.prom = null;
+    if (error || !Array.isArray(data)) { if (!LJ.liste) LJ.err = 'Lecture de la liste impossible' + (error ? ' : ' + erreurRpc(error) : '.'); }
+    else LJ.liste = data.map(j => ({ ...j, clan:profils?.data?.[matTxt(j.matricule)] }));
+    if (UI.vue === 'discussions' && UI.diSous === 'joueurs' && !saisieDans($('#di-zone'))) rendreListeJoueurs($('#di-zone'));
+  });
+}
 function rendreListeJoueurs(z) {
   const retour = '<a class="cm-retour" href="#discussions">‹ Discussions</a>';
   if (!PRET || !SB) { z.innerHTML = retour + '<p class="mute attente" role="status"><span>Chargement de la liste des joueurs…</span></p>'; return; }
   if (!LJ.liste && !LJ.err) {
     z.innerHTML = retour + '<p class="mute attente" role="status"><span>Chargement de la liste des joueurs…</span></p>';
-    if (!LJ.prom) LJ.prom = Promise.all([SB.rpc('liste_joueurs'),
-      ADMIN || PARAM.clans_actifs === true ? SB.rpc('logos_clans',{ p_profils:true }) : null
-    ]).then(([{ data, error }, profils]) => {
-      LJ.prom = null;
-      if (error || !Array.isArray(data)) LJ.err = 'Lecture de la liste impossible' + (error ? ' : ' + erreurRpc(error) : '.');
-      else LJ.liste = data.map(j => ({ ...j, clan:profils?.data?.[matTxt(j.matricule)] }));
-      if (UI.vue === 'discussions' && UI.diSous === 'joueurs') rendreListeJoueurs($('#di-zone'));
-    });
+    chargerListeJoueurs();
     return;
   }
   if (LJ.err) { z.innerHTML = retour + note(esc(LJ.err), 'r'); LJ.err = ''; return; }
   z.innerHTML = retour + '<div class="eq-tete">' + eqTag('Membres', 'g') + '<h1 class="eq-h1">Liste des joueurs</h1><p class="mute">Les ' + LJ.liste.length + ' membres inscrits, par matricule. Touche « Copier » pour copier le pseudo exact et l’inviter en jeu. L’UID n’apparaît que si le joueur l’a choisi dans Mon compte.</p></div>'
-    + '<input type="search" id="lj-filtre" class="lj-filtre" placeholder="Pseudo, nom de gamer, matricule…" aria-label="Filtrer la liste des joueurs" autocomplete="off" value="' + esc(LJ.filtre) + '">'
+    + '<input type="search" id="lj-filtre" class="lj-filtre" placeholder="Pseudo, alias, matricule…" aria-label="Filtrer la liste des joueurs" autocomplete="off" value="' + esc(LJ.filtre) + '">'
     + '<div id="lj-liste" class="lj-liste"></div>';
   afficherListeJoueurs();
 }
@@ -8423,8 +9254,9 @@ function afficherListeJoueurs() {
   const b = $('#lj-liste'); if (!b || !LJ.liste) return;
   const n = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const f = n(LJ.filtre);
-  const l = LJ.liste.filter(j => !f || n(j.nom).includes(f) || n(matTxt(j.matricule)).includes(f) || String(j.matricule) === f || (j.comptes || []).some(c => n(c.pseudo).includes(f)));
+  const l = LJ.liste.filter(j => !f || n(j.nom).includes(f) || n(j.alias).includes(f) || n(matTxt(j.matricule)).includes(f) || String(j.matricule) === f || (j.comptes || []).some(c => n(c.pseudo).includes(f)));
   b.innerHTML = l.length ? l.map(j => '<article class="lj-joueur"><header><b>' + esc(j.nom) + '</b><span class="puce-mat">' + matTxt(j.matricule) + '</span>' + (j.suspendu ? eqTag('Suspendu', 'r') : '') + '</header>'
+    + (aliasDiff(j.alias, j.nom) ? '<p class="dim small" style="margin:0">Alias : ' + esc(j.alias) + '</p>' : '')
     + ((j.comptes || []).length ? (j.comptes || []).map(c => '<div class="lj-compte"><span>' + logoProfil(j.clan) + '<span class="lj-pseudo">' + esc(c.pseudo) + '</span>' + (c.actif ? '' : ' <span class="dim small">2e compte</span>') + (c.uid ? '<span class="dim small" style="display:block">UID ' + esc(c.uid) + '</span>' : '') + '</span>'
       + '<span class="lj-btns"><button type="button" class="btn sm ghost" data-act="copier" data-v="' + esc(c.pseudo) + '" aria-label="Copier le pseudo ' + esc(c.pseudo) + '">Copier</button>'
       + (c.uid ? '<button type="button" class="btn sm ghost" data-act="copier" data-v="' + esc(c.uid) + '" aria-label="Copier l’UID de ' + esc(c.pseudo) + '">UID</button>' : '') + '</span></div>').join('')
@@ -8481,7 +9313,7 @@ function rendreDiscussions() {
   h += '<a class="eq-carte di-grp di-salon di-joueurs" href="#discussions-joueurs">'
     + '<span class="di-embleme">' + diIcone('joueurs') + '</span><span class="di-info">'
     + '<span class="eq-ligne"><b>Liste des joueurs</b>' + eqTag('Membres') + '</span>'
-    + '<span class="mute small">Noms de gamer et pseudos en jeu des membres, à copier pour les inviter</span></span></a>';
+    + '<span class="mute small">Pseudos en jeu des membres, à copier pour les inviter</span></span></a>';
   ['tous', 'reserve', 'clan', 'temporaire'].forEach(c => {
     const g = (L0.groupes || []).filter(x => x.categorie === c);
     if (!g.length) return;
@@ -8647,6 +9479,8 @@ function diFiltrer() {
   $('#di-total').textContent = q ? n + ' résultat' + (n === 1 ? '' : 's') : '';
   if ($('#di-vide')) $('#di-vide').hidden = !!q;
 }
+// Discussion ouverte depuis l'espace du clan : le lien du haut y ramène.
+const retourDisc = () => CL.disc && CL.disc === UI.diSous ? '<a class="cm-retour" href="#compte-clans">‹ ' + titreEspace() + '</a>' : '<a class="cm-retour" href="#discussions">‹ Discussions</a>';
 function rendreDiscFil(z, cle) {
   if (DI.cle !== cle) {
     diArreter(); DI.cle = cle;
@@ -8656,12 +9490,12 @@ function rendreDiscFil(z, cle) {
     DI.recharge = DI.fil ? cle : '';
   }
   if (!DI.fil) {
-    z.innerHTML = '<a class="cm-retour" href="#discussions">‹ Discussions</a><p class="mute attente" role="status"><span>Chargement des messages…</span></p>';
-    if (!DI.prom) DI.prom = SB.rpc('discussions_lire', { p_cle: cle }).then(({ data, error }) => {
+    z.innerHTML = retourDisc() + '<p class="mute attente" role="status"><span>Chargement des messages…</span></p>';
+    if (!DI.prom) DI.prom = avecDelai(SB.rpc('discussions_lire', { p_cle: cle }), SESSION_HORS).then(({ data, error }) => {
       DI.prom = null;
       if (DI.cle !== cle) return;
-      if (error || !data) { z.innerHTML = '<a class="cm-retour" href="#discussions">‹ Discussions</a>' + note(esc(error ? erreurRpc(error) : 'Discussion introuvable.'), 'r'); return; }
-      DI.fil = data; DI.dernier = diDernier(data); diGarder(cle, data);
+      if (error || !data) { z.innerHTML = retourDisc() + note(esc(error ? erreurRpc(error) : 'Discussion introuvable.'), 'r'); return; }
+      DI.fil = data; DI.dernier = diDernier(data); diGarder(cle, data); bulleLue(cle);
       if (UI.vue === 'discussions' && UI.diSous === cle) rendreDiscFil(z, cle);
     });
     return;
@@ -8669,7 +9503,7 @@ function rendreDiscFil(z, cle) {
   const F = DI.fil, brouillon = $('#di-texte') ? $('#di-texte').value : '';
   const recherche = $('#di-recherche')?.value || '', reponse = $('#di-reponse')?.dataset.id;
   const type = F.categorie === 'temporaire' ? 'agenda' : cle;
-  let h = '<a class="cm-retour" href="#discussions">‹ Discussions</a>'
+  let h = retourDisc()
     + '<div class="di-entete di-' + esc(type) + '"><span class="di-embleme">' + (type === 'general' ? '<img src="icons/logo-entete.webp" alt="">' : diIcone(type)) + '</span><div class="eq-tete"><div class="eq-ligne"><h1 class="eq-h1" style="margin:0">' + esc(F.titre) + '</h1>'
     + (F.categorie === 'temporaire' ? eqTag(F.ferme ? 'Fermé' : 'Temporaire', 'r') : F.categorie === 'reserve' ? eqTag('Réservé', 'g') : '') + '</div>'
     + '<p class="mute" style="margin:2px 0 0">' + esc(texteSysteme(F.sous_titre || '')) + '</p></div>'
@@ -8707,6 +9541,28 @@ function rendreDiscFil(z, cle) {
    « DfmmBulle », app-android/natif/BullePlugin.java), jamais dans la bulle elle-même. La discussion s'ouvre tout de suite
    en bulle si Android le permet ; sinon la notification de la discussion arrive avec son icône de bulle à toucher. */
 const bulleDispo = () => DANS_APK && !MODE_BULLE && !!(window.Capacitor && window.Capacitor.nativePromise) && (window.Capacitor.PluginHeaders || []).some(h => h && h.name === 'DfmmBulle');
+// Pastille rouge de la bulle (22/12/2026) : la discussion est lue, l'application baisse le nombre ou l'enlève (module « lue »,
+// absent des APK plus anciens). Les groupes réservés partagent une seule bulle ; les clans n'en ont pas.
+const bulleReste = (tag, reste) => {
+  if (!DANS_APK || !(window.Capacitor && window.Capacitor.nativePromise)) return;
+  const h = (window.Capacitor.PluginHeaders || []).find(x => x && x.name === 'DfmmBulle');
+  if (h && (h.methods || []).some(m => m.name === 'lue')) window.Capacitor.nativePromise('DfmmBulle', 'lue', { tag, reste }).catch(() => {});
+};
+const diNonLusReserves = () => ((DI.liste && DI.liste.groupes) || []).reduce((n, g) => n + (['tous', 'clan'].includes(g.categorie) || g.ferme ? 0 : g.non_lus || 0), 0);
+function bulleLue(cle) {
+  const g = ((DI.liste && DI.liste.groupes) || []).find(x => x.cle === cle);
+  if (g) g.non_lus = 0;
+  if (cle === 'general' || cle === 'league') bulleReste('disc_' + cle, 0);
+  else if (g && g.categorie !== 'clan') bulleReste('discussions', diNonLusReserves());
+}
+function bulleListe() {   // liste relue : discussions peut-être lues sur un autre appareil
+  for (const g of DI.liste.groupes || []) if (g.cle === 'general' || g.cle === 'league') bulleReste('disc_' + g.cle, g.non_lus || 0);
+  bulleReste('discussions', diNonLusReserves());
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && DI.minuterie) diRelire(); });
+// Nouveau message annoncé alors que la discussion est à l'écran : relue tout de suite (application : DfmmMessagingService ; site : sw.js).
+window.addEventListener('dfmmMessage', () => { if (DI.minuterie) diRelire(); });
+if ('serviceWorker' in navigator && navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'dfmm-message' && DI.minuterie) diRelire(); });
 const BULLE_TEXTES = {
   icone: 'Android demande ton accord une première fois : ouvre la notification « {t} » (glisse du haut de l’écran) et touche sa petite icône de bulle, en bas à droite. Ensuite, « Bulle » l’ouvre directement.',
   refusees: 'Les bulles sont coupées pour l’application. Touche « Autoriser les bulles », choisis « Toutes les conversations peuvent s’afficher en bulle », puis reviens ici.',
@@ -8740,10 +9596,34 @@ function diGarder(cle, fil) {
 async function diRelireTout(cle) {
   const { data, error } = await SB.rpc('discussions_lire', { p_cle: cle });
   if (error || !data || DI.cle !== cle || UI.vue !== 'discussions' || UI.diSous !== cle) return;
+  bulleLue(cle);
   const z = $('#di-zone');
   if (saisieDans(z)) { diRelire(); return; }   // message en cours d'écriture : seulement les nouveaux messages
   DI.fil = data; DI.dernier = diDernier(data); diGarder(cle, data);
   rendreDiscFil(z, cle);
+}
+// Retire d'une discussion affichée les messages qui n'existent plus, sans toucher au message en cours d'écriture.
+function diRetirer(id) {
+  if (DI.fil) DI.fil.messages = DI.fil.messages.filter(x => x.id !== id);
+  const e = document.querySelector('.di-msg[data-mid="' + id + '"]'); if (e) e.remove();
+  if (Number($('#di-reponse')?.dataset.id) === id) diReponse();
+  document.querySelectorAll('#di-fil [data-ref="' + id + '"]').forEach(el => { el.textContent = 'Message supprimé'; });
+}
+async function diSynchroRetraits(cle, retraits) {
+  const fil = DI.fil, premier = fil.messages.length ? fil.messages[0].id : 0, dernier = DI.dernier, vus = new Set();
+  // Pages de 50 messages, jusqu'au plus ancien message affiché.
+  for (let avant = null, i = 0; i < 20; i++) {
+    const { data, error } = await SB.rpc('discussions_lire', avant ? { p_cle: cle, p_avant: avant } : { p_cle: cle });
+    if (error || !data || DI.cle !== cle || DI.fil !== fil) return;   // nouvel essai à la prochaine relecture
+    const l = data.messages || []; l.forEach(x => vus.add(x.id));
+    if (!l.length || !data.plus_anciens || l[0].id <= premier) {
+      fil.messages.filter(x => x.id <= dernier && !vus.has(x.id)).forEach(x => diRetirer(x.id));
+      break;
+    }
+    avant = l[0].id;
+  }
+  fil.retraits = retraits;
+  diFiltrer(); diGarder(cle, fil);
 }
 async function diRelire() {
   if (UI.vue !== 'discussions' || !UI.diSous || UI.diSous !== DI.cle || !DI.fil) { diArreter(); return; }
@@ -8751,6 +9631,7 @@ async function diRelire() {
   const cle = DI.cle;
   const { data, error } = await SB.rpc('discussions_lire', { p_cle: cle, p_apres: DI.dernier });
   if (error || !data || DI.cle !== cle || !DI.fil) return;
+  bulleLue(cle);
   const accesModifie = DI.fil.ecrire !== data.ecrire || DI.fil.ferme !== data.ferme;
   DI.fil.ecrire = data.ecrire; DI.fil.ferme = data.ferme;
   if (accesModifie && UI.vue === 'discussions' && UI.diSous === cle) rendreDiscFil($('#di-zone'), cle);
@@ -8762,6 +9643,9 @@ async function diRelire() {
       if (JSON.stringify(r) !== JSON.stringify(x.reactions || [])) { x.reactions = r; diMajReacs(x); }
     }
   }
+  // Message supprimé ailleurs (migration 0096) : le compteur de la discussion a changé.
+  if (data.retraits != null && data.retraits !== DI.fil.retraits) await diSynchroRetraits(cle, data.retraits);
+  if (DI.cle !== cle || !DI.fil) return;
   const nv = (data.messages || []).filter(x => x.id > DI.dernier);
   if (!nv.length) return;
   const f = $('#di-fil'); if (!f) return;
@@ -8810,13 +9694,10 @@ ACTIONS['di-supprimer'] = b => {
     { label: 'Annuler', cls: 'ghost' },
     { label: 'Supprimer', cls: 'danger', onClick: async () => {
       const { error } = await SB.rpc('discussions_supprimer', { p_id: id, p_motif: autre ? (v('di-motif') || null) : null });
-      if (error) { toast(erreurRpc(error), true); return false; }
-      if (DI.fil) DI.fil.messages = DI.fil.messages.filter(x => x.id !== id);
-      const e = document.querySelector('.di-msg[data-mid="' + id + '"]'); if (e) e.remove();
-      if (Number($('#di-reponse')?.dataset.id) === id) diReponse();
-      document.querySelectorAll('#di-fil [data-ref="' + id + '"]').forEach(el => { el.textContent = 'Message supprimé'; });
-      diFiltrer();
-      toast('Message supprimé.'); return true;
+      const deja = error && /déjà supprimé/.test(error.message || '');   // supprimé ailleurs entre-temps
+      if (error && !deja) { toast(erreurRpc(error), true); return false; }
+      diRetirer(id); diFiltrer();
+      toast(deja ? 'Ce message était déjà supprimé.' : 'Message supprimé.'); return true;
     } }
   ]);
 };
@@ -8869,7 +9750,7 @@ const brArr = x => Math.round(x * 10000) / 10000;
 
 async function chargerBriefing() {
   if (!SB || !SESSION) { BR.liste = null; return; }
-  const { data, error } = await SB.rpc('briefing_liste');
+  const { data, error } = SESSION_HORS ? SANS_REPONSE : await avecDelai(SB.rpc('briefing_liste'), RESEAU.etat !== 'ok');
   if (error || !data) { BR.liste = null; BR.err = 'Lecture de la salle de briefing impossible' + (error ? ' : ' + erreurRpc(error) : '.'); return; }
   BR.liste = data; BR.err = '';
 }
@@ -9039,7 +9920,7 @@ async function brModalInvites(id) {
   $('#modal-b').innerHTML = '<p class="mute small" style="margin-top:0">« Parle » : voix et dessin. « Écoute » : spectateur, voit la carte et entend. ' + parlent + ' parle' + (parlent > 1 ? 'nt' : '') + ' · ' + (inv.length - parlent) + ' écoute' + (inv.length - parlent > 1 ? 'nt' : '') + '. Conseillé : 10 qui parlent au plus.</p>'
     + (inv.length ? '<div class="br-inv">' + inv.map(x => '<div class="br-inv-l"><b>' + esc(x.nom) + '</b><select data-br-role="' + x.membre_id + '" aria-label="Rôle de ' + esc(x.nom) + '"><option value="parle"' + (x.role === 'parle' ? ' selected' : '') + '>Parle</option><option value="ecoute"' + (x.role === 'ecoute' ? ' selected' : '') + '>Écoute</option></select>'
         + '<button type="button" class="btn sm ghost" data-act="br-inv-retirer" data-s="' + id + '" data-m="' + x.membre_id + '">Retirer</button></div>').join('') + '</div>' : '<p>Aucun invité pour le moment.</p>')
-    + '<label class="lbl" for="br-inv-q">Inviter un membre</label><input type="search" id="br-inv-q" placeholder="Pseudo, nom de gamer, matricule…" autocomplete="off">'
+    + '<label class="lbl" for="br-inv-q">Inviter un membre</label><input type="search" id="br-inv-q" placeholder="Pseudo, alias, matricule…" autocomplete="off">'
     + '<select id="br-inv-m" size="6" aria-label="Membres disponibles">' + options + '</select>'
     + '<div class="br-btns"><select id="br-inv-r" aria-label="Rôle"><option value="parle">Parle</option><option value="ecoute">Écoute</option></select><button type="button" class="btn sm" data-act="br-inv-ajouter" data-s="' + id + '">Inviter</button></div>'
     + '<p class="mute small">Le membre invité est prévenu dans « Mon compte ».</p>'

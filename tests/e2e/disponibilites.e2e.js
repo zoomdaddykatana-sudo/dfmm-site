@@ -256,7 +256,7 @@ srv.listen(PORT, async () => {
     await etape('Administration : onglet « Disponibilités » juste après « Membres »', async () => {
       const t = await p.$$eval('#adm-tabs a:not(.adm-grp-t)', a => a.map(x => x.textContent));   // refonte : titres des rubriques à part
       const i = t.indexOf('Disponibilités'); if (i < 0 || t[i - 1] !== 'Membres') throw new Error(t.join(', '));
-      if (t.length !== 22) throw new Error(t.length + ' onglets');   // + Cartes disponibles et Journal (refonte), Statistiques (07/12/2026), Téléphones (20/12/2026)
+      if (t.length !== 26) throw new Error(t.length + ' onglets');   // + Cartes disponibles et Journal (refonte), Statistiques (07/12/2026), Téléphones (20/12/2026), rubrique Clans (22/12/2026)
       if ((await p.textContent('#adm-tabs a.on')) !== 'Disponibilités') throw new Error('onglet non actif');
     });
     await etape('Administration : « 5 inscrits ont répondu sur 8 » (ancien membre non compté), anciens horaires signalés', async () => {
@@ -280,10 +280,10 @@ srv.listen(PORT, async () => {
       const t = (await p.textContent('#dpa-liste')).replace(/\s+/g, ' ');
       if (!/Samedi, 14h–16h · 5 joueurs/.test(t)) throw new Error('case la plus remplie non choisie : ' + t.slice(0, 120));
       const l = await p.$$eval('#dpa-liste tbody tr', r => r.map(x => Array.from(x.cells).map(c => c.textContent).join('|')));
-      if (l.join(' ; ') !== 'DFMM-1|Faux 1|PKL¬Un|Idéal ; DFMM-2|Faux 2|Joueur2|Idéal ; DFMM-6|Faux 6|Joueur6|Idéal ; DFMM-3|Faux 3|Joueur3|Possible ; DFMM-5|Faux 5|Joueur5|Possible') throw new Error(l.join(' ; '));
+      if (l.join(' ; ') !== 'DFMM-1|PKL¬Un|Faux 1|Idéal ; DFMM-2|Joueur2|Faux 2|Idéal ; DFMM-6|Joueur6|Faux 6|Idéal ; DFMM-3|Joueur3|Faux 3|Possible ; DFMM-5|Joueur5|Faux 5|Possible') throw new Error(l.join(' ; '));
       await p.click('#dp-adm [data-k="lun 20-22"]'); await p.waitForTimeout(200);
       const l2 = await p.$$eval('#dpa-liste tbody tr', r => r.map(x => Array.from(x.cells).map(c => c.textContent).join('|')));
-      if (l2.join() !== 'DFMM-3|Faux 3|Joueur3|Possible' || !(await p.getAttribute('#dp-adm [data-k="lun 20-22"]', 'aria-pressed'))) throw new Error(l2.join());
+      if (l2.join() !== 'DFMM-3|Joueur3|Faux 3|Possible' || !(await p.getAttribute('#dp-adm [data-k="lun 20-22"]', 'aria-pressed'))) throw new Error(l2.join());
       await p.click('#dp-adm [data-k="sam 14-16"]'); await p.waitForTimeout(200);
     });
     await etape('Administration : obstacles et délai de préavis, par nombre de réponses', async () => {
@@ -300,7 +300,7 @@ srv.listen(PORT, async () => {
       const t = fs.readFileSync(await dl.path(), 'utf8').replace(/^﻿/, '').split('\r\n');
       const tete = t[0].split(';');
       if (t.length !== 6 || tete.length !== 4 + 35 + 5 || tete[4] !== 'Lun 12h–14h' || tete[38] !== 'Dim 20h–22h') throw new Error(t.length + ' lignes, ' + tete.length + ' colonnes : ' + t[0]);
-      const l2 = t[2].split(';'); if (l2[0] !== 'DFMM-2' || l2[2] !== 'Joueur2' || l2[tete.indexOf('Sam 14h–16h')] !== 'Idéal' || l2[tete.indexOf('Mer 14h–16h')] !== 'Possible' || l2[43] !== 'Le dimanche matin aussi' || l2[39] !== 'Connexion ou forfait, Annonce trop tardive') throw new Error(t[2]);
+      const l2 = t[2].split(';'); if (l2[0] !== 'DFMM-2' || l2[1] !== 'Joueur2' || l2[2] !== 'Faux 2' || l2[tete.indexOf('Sam 14h–16h')] !== 'Idéal' || l2[tete.indexOf('Mer 14h–16h')] !== 'Possible' || l2[43] !== 'Le dimanche matin aussi' || l2[39] !== 'Connexion ou forfait, Annonce trop tardive') throw new Error(t[2]);
     });
     await c.close();
     ({ c, p } = await fenetre(TELEPHONE, 0, '', false));
