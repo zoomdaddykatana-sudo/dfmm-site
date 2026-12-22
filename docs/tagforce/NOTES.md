@@ -13,7 +13,7 @@
 | 2 | Affichage fidèle, couche « icônes » vide, carte pilote **Ascension** | **Faite le 22/12/2026** (PR 359) |
 | 3 | Trainwreck, Fault, Threshold, Shafted, Knife Edge | **Faite le 22/12/2026** (PR 361) |
 | 4 | Monument, Aftershock, Akh Canal, Coliseum, The Mog et Zenith Port (fond ajouté) | **Faite le 22/12/2026** (PR 362) |
-| 5 | Contrôle général de toutes les cartes, « Zones terminées » et plan des icônes | **Faite le 22/12/2026** |
+| 5 | Contrôle général de toutes les cartes, « Zones terminées » et plan des icônes | **Faite le 22/12/2026** (PR 363) |
 | Icônes 1 | Éditeur d'icônes pour Katana (section 12) | **Prochaine**, après les réponses de Katana (section 6) |
 | Icônes 2 à 5 | Types manquants et copie vers PC, puis trois contrôles après les poses de Katana (section 12) | Après l'éditeur |
 
@@ -248,8 +248,9 @@ Aucun point hors du fond. `--verifier` : 0 écart sur les 15 cartes. Les 23 phas
 | Crédit et lien | présents dans le site publié et sur l'image enregistrée |
 | Image enregistrée | fichier ouvert et regardé pour Ascension, Cyclone et Zenith Port, PC et téléphone : 4096 × 4096, zones et crédit corrects |
 | Fichiers d'icônes | 30 sur 30 (`mobile-aurora`, `pc-aurora`), tous vides ; **aucune icône placée** |
-| Essais | en cours, résultat à écrire avant la fusion |
+| Essais | 166 tests sur 166 ; salle de briefing 55 étapes sur 55 ; les 23 autres essais d'écran réussis, dont « clans » à la seconde fois (la première : message « Candidature envoyée. » par-dessus le bouton « Postuler », ordinateur très chargé) |
 
+- Contrôle refait le soir du 22/12/2026 sur le site du jour (après la PR 393) : source, dépôt, site publié, vraie base et mesures des planches, mêmes résultats.
 - Comparaison avec la base : empreinte MD5 par phase, points arrondis à 5 décimales, calculée des deux côtés. Rien de personnel n'est lu.
 - Les 13 phases reprises en premier (Cyclone, Cracked, Trench Lines) gardent dans la base 358 anciens repères automatiques du 16/12/2026. `brcRetirerImport` les cache : rien ne s'affiche. Aucun objet posé avec l'outil « Objets » dans la base.
 - La voix est imitée dans les essais : seul un essai entre deux téléphones vérifie le vrai son.
