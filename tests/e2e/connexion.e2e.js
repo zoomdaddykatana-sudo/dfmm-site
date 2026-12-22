@@ -144,6 +144,17 @@ srv.listen(PORT, async () => {
       if (!nav) throw new Error('bouton caché par le menu du bas');
       await cap(p, 'connexion-2-mon-compte-telephone');
     });
+    await etape('Mon compte rangé par activité : une ligne par sujet, chaque ligne ouvre sa page', async () => {
+      const t = await p.locator('.cm-rub>h2').allTextContents();
+      if (t.filter(x => x !== 'Soutenir').join() !== 'Mon profil,Communauté,LEAGUE UV') throw new Error(t.join());
+      const rouvrir = await p.evaluate(() => { const l = document.querySelector('.cm-rub-r a[href="#compte-matchs-libres"]'); return !!l && !document.querySelector('#mes-matchs-libres'); });
+      if (!rouvrir) throw new Error('matchs libres : une ligne attendue');
+      await p.click('.cm-rub a[href="#compte-matchs-libres"]'); await p.waitForSelector('#mes-matchs-libres');
+      await p.goto(URL0 + '#compte-comptes'); await p.waitForSelector('#mon-dossier .cm-carte, #mon-dossier .note');
+      await p.goto(URL0 + '#compte-demandes'); await p.waitForSelector('#mon-dossier .cm-carte, #mon-dossier .note');
+      await p.goto(URL0 + '#compte-infos'); await p.waitForSelector('[data-act="moi-retrait"]');
+      await p.goto(URL0 + '#compte'); await p.waitForSelector('.cm-rubs');
+    });
     await etape('Toujours connecté après rechargement et dans un nouvel onglet', async () => {
       await p.reload(); await p.waitForSelector('.cm-deco');
       const p2 = await page(c); await p2.goto(URL0 + '#compte'); await p2.waitForSelector('.cm-deco'); await p2.close();

@@ -267,7 +267,7 @@ async function extremes(browser, width, role, logo) {
   // Mon compte puis espace « Mon clan ».
   await p.goto('https://dfmm.test/#compte'); await p.waitForSelector('#cm-clan .clan-logo');
   await largeur(); await logoBon('#cm-clan'); await p.locator('.cm-tete').getByText(LONG + ' ·').waitFor(); await sansCasse(); await photo('compte'); await basAccessible(p, '#compte-zone', 'Mon compte');
-  await p.click('#cm-clan a[href="#compte-clans"]'); await p.waitForSelector('#mc-espace .mc-ligne');
+  await p.click('#cm-clan a'); await p.waitForSelector('#mc-espace .mc-ligne');
   await p.click('.mc-page .clan-aide summary');
   await largeur(); await logoBon('.mc-id'); await sansCasse(); await photo('espace'); await basAccessible(p, '#compte-zone', 'Mon clan');
   const fenetres = ['effectif-clan', 'performances-clan', 'parcours-clan', 'defis-clan', 'annuaire-joueurs', 'recrutement-clan'].concat(chef ? ['clan-modifier'] : ['sortie-clan']);

@@ -671,10 +671,10 @@ async function retrouver(browser, width, cas) {
   const hash = h => p.waitForFunction(x => location.hash === x, h);
   const texte = s => p.innerText(s).then(t => t.replace(/\s+/g,' ').trim());
   const affilie = !['membre','dossier','admin'].includes(cas);
-  // Carte de Mon compte : premier panneau, sous l'identité.
+  // Ligne de Mon compte : première de la rubrique Communauté.
   await p.goto('https://dfmm.test/#compte');
   await p.waitForSelector('#cm-clan:not([aria-busy])');
-  assert.equal(await p.evaluate(() => document.querySelector('.cm-col').firstElementChild.id), 'cm-clan');
+  assert.equal(await p.evaluate(() => document.querySelector('.cm-rub-v .cm-carte').firstElementChild.id), 'cm-clan');
   if (cas === 'panne') {
     assert.match(await texte('#cm-clan'), /Clan indisponible pour le moment/);
     assert.doesNotMatch(await texte('#cm-clan'), /pas encore de clan/);
@@ -685,8 +685,8 @@ async function retrouver(browser, width, cas) {
     await p.click('[data-act="clans-relire"]'); await p.waitForSelector('#mc-espace .mc-ligne');
   } else {
     const attendu = { chef:'Chef', bloque:'Chef', depart:'Chef', vice_chef:'Vice-chef', interim:'Vice-chef', capitaine:'Capitaine', recrue:'Recrue' }[cas] || 'Affilié';
-    if (affilie) { assert.equal(await texte('#cm-clan'), 'Mon clan Clan test ' + attendu + ' Ouvrir mon clan Voir les clans'); assert.equal(await p.locator('#cm-clan .clan-logo img').count(), 1); }
-    else assert.equal(await texte('#cm-clan'), 'Mon clan Tu n’as pas encore de clan. Trouver un clan Mon espace' + (cas === 'dossier' ? ' Suivre ma demande' : ''));
+    if (affilie) { assert.equal(await texte('#cm-clan'), 'Mon clan Clan test · ' + attendu); assert.equal(await p.locator('#cm-clan .clan-logo img').count(), 1); }
+    else assert.equal(await texte('#cm-clan'), 'Mon clan ' + (cas === 'dossier' ? 'Suivre ma demande de création' : 'Tu n’as pas encore de clan'));
     assert.deepEqual(await p.locator('#cm-clan a').evaluateAll(l => l.map(x => [x.textContent, x.offsetHeight]).filter(x => x[1] < 44)), []);
     await largeur(); await photo('carte');
     // Mémoire du téléphone : jamais le clan dans la copie locale.
