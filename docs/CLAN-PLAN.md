@@ -42,7 +42,7 @@ Décision de Katana du 21/12/2026 : Claude Code vérifie le travail **après la 
 | H | Défis et matchs amicaux | 0082 | Fait (PR n° 342) |
 | I | Tableau des performances et fiche chiffrée | 0083 | Fait (PR n° 344) |
 | **Contrôle 3** | Vérification de F à I par Claude Code, avant J | 0084 | Fait (PR n° 346) |
-| J | Lancement : chapitre 13, notifications, accès rapides, activation | 0085 si besoin | À faire |
+| J | Lancement : chapitre 13, notifications, accès rapides, activation | 0085 | Fait (PR n° 347) |
 
 Les numéros de migration se décalent si une autre migration est passée entre-temps : prendre toujours le numéro libre suivant.
 
@@ -77,7 +77,7 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 
 **Mots.** Inscrit = matricule DFMM validé. Visiteur = toute autre personne. Affilié = inscrit d'un clan. Direction = chef, vice-chefs, fondateurs encore affiliés. Gestion = chef et vice-chefs en fonction seulement.
 
-**Interrupteur.** Réglage `clans_actifs` (oui/non, section « Clans »), **à non jusqu'à la session J**. Tant qu'il est à non, les nouveaux écrans ne s'affichent que pour Katana ; les joueurs gardent l'écran actuel des clans, qui doit continuer de marcher.
+**Interrupteur.** Depuis la session J, `clans_actifs` est à oui. Si le réglage repasse à non, seule l’administration conserve les écrans de gestion. L’ancien écran a été retiré.
 
 **Rôles.** Un seul chef ; deux vice-chefs au plus ; capitaines sans limite ; affilié ; recrue (rôle que chaque clan active ou non). Fondateur = titre honorifique, sans pouvoir, cumulable avec tout rôle, gardé après le départ dans l'historique. Un affilié n'a qu'un seul rôle.
 
@@ -87,7 +87,7 @@ Ce résumé suffit pour coder ; le carnet ne sert que pour les passages cités p
 
 **Visibilité.** Visiteurs : seulement les compteurs de l'accueil et le logo du clan à côté du pseudo dans les classements publics. Le reste (fiches, annuaires, profils) : inscrits connectés. La vie interne (discussions, motifs, performances) : selon le rôle, jamais en dehors du clan.
 
-**Réglages (section « Clans », rien en dur).** `clans_actifs` non · `clan_creation_min` 8 · `clan_creation_max_declares` 15 · `clan_creation_jours` 14 · `clan_invitation_jours` 14 · `clan_candidature_jours` 30 · `clan_candidatures_par_jour` 5 · `clan_delai_depart_h` 24 · `clan_delai_exclusion_h` 72 · `clan_dispo_minutes` 30 · `clan_logo_ko` 200.
+**Réglages (section « Clans », rien en dur).** `clans_actifs` oui · `clan_creation_min` 8 · `clan_creation_max_declares` 15 · `clan_creation_jours` 14 · `clan_invitation_jours` 14 · `clan_candidature_jours` 30 · `clan_candidatures_par_jour` 5 · `clan_delai_depart_h` 24 · `clan_delai_exclusion_h` 72 · `clan_dispo_minutes` 30 · `clan_logo_ko` 200.
 
 **Notifications.** Avec `public.notifier` (comme dans 0053), seulement pour les cas de la question 162 du carnet et de la revue (candidature à compléter, demande de bannissement d'un vice-chef, invitation expirée). Jamais pour les messages de discussion ni les petites modifications.
 
@@ -303,6 +303,6 @@ Points ouverts, sans blocage (à trancher plus tard) : la gestion du clan (chef 
 4. Retirer l'ancien écran des clans, mettre `clans_actifs` à oui par une petite migration (`update ... where cle = 'clans_actifs'`), essais e2e complets.
 5. `docs/HISTORIQUE.md` (détail), une ligne dans `CLAUDE.md`, ligne de `docs/A-FAIRE.md` déplacée dans « Fait récemment », journal de liaison. Proposer à Katana un brouillon de publication Facebook (Brouillon seulement).
 
-**Fait.** —
+**Fait.** PR n° 347, migration 0085. Les six blocs du chapitre 13 et de Discussions ont été validés mot pour mot par Katana le 22/12/2026. Accueil (`nombre_clans_reconnus`), Mon compte → Clans (`afficherClans`, quatre accès rapides du chef, aide), recherche et guide à jour. Ancien écran retiré. `clan_effacement` ferme l’affiliation et retire les commentaires de départ. `clan_grade_notifier` prévient le joueur quand son grade change. Activation en dernière instruction avant validation de la transaction.
 
-**Choix faits.** —
+**Choix faits.** Le raccourci de publication ouvre la discussion du clan. Défis et événements donne accès à l’agenda de la communauté. Le fil d’annonces, l’agenda privé et le questionnaire restent prévus pour plus tard. Le compteur des clans reconnus est indépendant des quatre totaux encore en attente. Voir le [journal](HISTORIQUE.md) pour la vérification des notifications et les essais.

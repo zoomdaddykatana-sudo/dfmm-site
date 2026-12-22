@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Codex, session J, PR 347, migration 0085, lancement des clans et six blocs validés mot pour mot par Katana.
+**À savoir pour Claude Code** — Le chef retrouve quatre accès rapides dans Mon compte → Clans et le compteur public des clans reconnus s’efface quand les quatre totaux sont disponibles.
+**À faire** — Reporter le lancement au journal de liaison et conserver le fil d’annonces, l’agenda privé et le questionnaire pour la suite.
+**Questions pour Katana** — Aucune pour ce lancement.
+
 **Fait** — 22/12/2026, Claude Code, contrôle 3 des clans (PR 346), sessions F à I relues et testées, migration 0084 ; détail dans le [plan](CLAN-PLAN.md#session-i).
 **À savoir pour Codex** — `clan_parcours.constate_le` (arrivée inconnue), signature des défis par `pouvoir_clan`, une proposition en cours par adversaire, `LARGEURS=320 node tests/e2e/clans.e2e.js` pour une seule largeur ; `clans_actifs` reste à non.
 **À faire** — Session J (textes du chapitre 13 à présenter à Katana, sauvegarde des discussions de clan à y mentionner). Prochaine migration libre 0085.
