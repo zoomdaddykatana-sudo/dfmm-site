@@ -1,12 +1,12 @@
 # Refonte de l'espace Clans
 
-Demande de Katana du 22/12/2026 : rendre les clans plus visibles, plus accessibles et plus présentables. **ChatGPT fait le plan et le design, Claude Code code.** Rien n'est codé tant que Katana n'a pas rapporté le plan de ChatGPT.
+Demande de Katana du 22/12/2026 : rendre les clans plus visibles, plus accessibles et plus présentables. **ChatGPT fait le plan et le design, Claude Code code.** ChatGPT lit d'abord le code du site, puis écrit son plan dans **`docs/REFONTE-CLAN.md`** (maquettes dans `docs/refonte-clan/`), par une PR. Claude Code part de ce fichier pour coder.
 
 ## Décisions de Katana (22/12/2026)
 
 1. Priorité au joueur qui cherche un clan.
 2. Une vraie page « Clans » (annuaire) et une grande carte « Mon clan » dans Mon compte ; pas de nouvel onglet dans le menu principal.
-3. Les visiteurs voient les cartes de l'annuaire (logo, nom, recrutement) ; la fiche complète reste réservée aux inscrits connectés. Cette décision remplace C27 du [carnet](CLAN-DFMM.md) pour les cartes seulement.
+3. Les visiteurs voient les cartes de l'annuaire (logo, nom, recrutement) ; la fiche complète reste réservée aux inscrits connectés. Cette décision remplace C27 du [carnet](../CLAN-DFMM.md) pour les cartes seulement.
 4. Le chef choisit le logo et une couleur dans une liste ; pas de bannière en image.
 5. Clan incomplet affiché avec un emblème automatique (initiales), après les fiches complètes.
 6. La fiche montre le chef, les vice-chefs et le nombre d'affiliés, pas la liste des affiliés.
@@ -21,7 +21,20 @@ Demande de Katana du 22/12/2026 : rendre les clans plus visibles, plus accessibl
 ## Texte pour ChatGPT
 
 ````text
-Tu es directeur artistique et designer d'interface. Prépare le plan et le design de la refonte de l'espace « Clans » de mon site. Un développeur (Claude Code) codera ensuite ton plan : il doit être précis et directement codable. N'écris pas le code du site. Réponds en français simple, je suis débutant.
+Tu es directeur artistique et designer d'interface. Prépare le plan et le design de la refonte de l'espace « Clans » de mon site. Un développeur (Claude Code) codera ensuite ton plan : il doit être précis et directement codable. Tu ne rends pas le plan dans la conversation : tu l'écris dans un fichier du dépôt GitHub (partie 10). N'écris pas le code du site. Réponds en français simple, je suis débutant.
+
+0. AVANT TOUT : LIS LE SITE ET SON CODE
+Ne propose aucun design avant d'avoir fini cette lecture.
+- Dépôt GitHub (public) : https://github.com/zoomdaddykatana-sudo/dfmm-site, branche main.
+- Site en ligne : https://zoomdaddykatana-sudo.github.io/dfmm-site/ (les écrans des clans demandent une connexion : comprends-les par le code).
+Lis dans cet ordre :
+a) AGENTS.md et CLAUDE.md : les règles du projet et mes décisions.
+b) docs/prompts/refonte-clan.md : mes décisions sur cette refonte. docs/CLAN-PLAN.md, partie « Règles du lancement » : les règles des clans.
+c) index.html : l'en-tête, le menu, l'accueil et les styles. Les couleurs sont dans « :root » (la dernière définition l'emporte) et les styles des clans commencent par « .clan- ».
+d) js/app.js, fichier très long : cherche ces noms au lieu de tout lire. afficherClans (page Clans actuelle), ouvrirAnnuaire (annuaire), voirFicheClan, chiffresClan et amicauxClan (fiche), editerFicheClan (modification), voirEspaceClan (espace du clan), performancesClan (performances), ACTIONS['recrutement-clan'] (candidatures), ACTIONS['effectif-clan'] (effectif), carteCm et SOUS_COMPTE (Mon compte).
+e) supabase/migrations : cherche la version la plus récente de annuaire_clans et de fiche_clan, pour connaître les données réelles.
+f) tests/e2e/clans.e2e.js et tests/e2e/clans-faux.js : les écrans et de faux clans d'exemple.
+Si tu ne peux pas ouvrir un de ces fichiers, dis-le-moi et arrête-toi : ne devine pas son contenu. Si le code contredit ce message sur un fait, signale-le dans le plan. Mes décisions de la partie 3 restent valables.
 
 1. LE PROJET
 DFMM Community (Delta Force Mobile Madagascar) est le site d'une communauté de joueurs. Il s'utilise surtout sur téléphone Android, parfois modeste, avec une connexion limitée. Il existe aussi en application Android avec le même contenu. Le site est en français et tutoie les joueurs.
@@ -72,10 +85,11 @@ Toutes ces actions existent déjà. Range-les clairement, sans en supprimer ni c
 - Aucun classement des clans, aucun « meilleur clan », aucun « meilleur joueur ».
 - Aucune information privée hors du clan : discussions, motifs de départ ou d'exclusion, bannissements, performances individuelles.
 
-9. CE QUE TU DOIS ME RENDRE
+9. LE CONTENU DU PLAN
+Commence par « Ce que j'ai lu et compris » : les fichiers lus, le fonctionnement actuel en 10 lignes, ce que tu gardes et ce que tu changes. Ensuite :
 A. L'idée générale en 5 lignes.
 B. Le parcours : qui touche quoi, et où il arrive, pour un visiteur, un joueur sans clan, un affilié et un chef.
-C. Chaque écran décrit de haut en bas, sur téléphone puis sur ordinateur : page Clans, carte d'un clan, fiche complète, carte « Mon clan » dans Mon compte, espace « Mon clan ». Pour chacun : ordre des blocs, tailles, espacements, couleurs, textes exacts des titres et des boutons.
+C. Chaque écran décrit de haut en bas, sur téléphone puis sur ordinateur : page Clans, carte d'un clan, fiche complète, carte « Mon clan » dans Mon compte, espace « Mon clan ». Pour chacun : fonction actuelle concernée dans js/app.js, ordre des blocs, tailles, espacements, couleurs, textes exacts des titres et des boutons.
 D. Les états : chargement, annuaire vide, aucun résultat, sans logo, fiche incomplète, recrutement fermé, candidature déjà envoyée, visiteur, sans clan, hors connexion.
 E. L'emblème automatique et la liste de 8 à 10 couleurs de clan, avec leurs codes, toutes lisibles sur fond sombre.
 F. L'ordre des cartes dans l'annuaire, avec une règle neutre et équitable.
@@ -83,5 +97,15 @@ G. Une image de maquette sur téléphone pour la page Clans, la fiche complète 
 H. Le découpage en 3 ou 4 étapes de codage, la plus utile d'abord.
 I. Une partie « Plus tard » pour les idées hors sujet.
 
-Si une décision me revient, pose-moi au plus 5 questions, toutes ensemble, avec ton conseil pour chacune, avant de rendre le plan. Sinon, rends directement le plan complet.
+10. OÙ ÉCRIRE LE PLAN
+- Crée le fichier docs/REFONTE-CLAN.md dans le dépôt zoomdaddykatana-sudo/dfmm-site. Il contient tout le plan : Claude Code ne lira pas notre conversation.
+- Range les images de maquette dans le dossier docs/refonte-clan/, en WebP ou PNG de moins de 500 Ko chacune, et affiche-les dans le fichier.
+- Travaille sur une nouvelle branche nommée refonte-clan, puis ouvre une PR vers main intitulée « Refonte clan : plan et design ». Ne la fusionne pas : Claude Code la relira.
+- Ne modifie aucun autre fichier : ni index.html, ni js, ni supabase, ni sw.js.
+- Le dépôt est public : aucun nom réel, pseudo du jeu, UID, adresse e-mail ni mot de passe. Dans les maquettes, utilise des noms inventés comme « Clan Alpha » et « Joueur 1 ».
+- Si tu ne peux pas écrire sur GitHub, ne dis pas que c'est fait : donne-moi le fichier REFONTE-CLAN.md et les images à télécharger.
+
+11. POUR FINIR
+Si une décision me revient, pose-moi au plus 5 questions, toutes ensemble, après ta lecture du code et avant d'écrire le plan, avec ton conseil pour chacune. Sinon, écris directement le plan.
+Dans la conversation, réponds seulement par un résumé de 5 lignes et le lien de la PR.
 ````
