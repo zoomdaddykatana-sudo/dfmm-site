@@ -10,9 +10,9 @@ Dans **Discussions → Salle de briefing**, les cartes sont proposées directeme
 
 Accord écrit du 16 décembre 2026 pour les données JSON de [Warfare](https://tacforcehub.com/warfare.html). Les fichiers du dossier sont des lots DFMM convertis depuis les données [Cyclone](https://tacforcehub.com/data/warfare/cyclone.json), [Cracked](https://tacforcehub.com/data/warfare/cracked.json), [Trench Lines](https://tacforcehub.com/data/warfare/trenchlines.json), [Ascension](https://tacforcehub.com/data/warfare/ascension.json), [Trainwreck](https://tacforcehub.com/data/warfare/trainwreck.json), [Fault](https://tacforcehub.com/data/warfare/fault.json), [Threshold](https://tacforcehub.com/data/warfare/threshold.json), [Shafted](https://tacforcehub.com/data/warfare/shafted.json), [Knife Edge](https://tacforcehub.com/data/warfare/knifeedge.json), [Monument](https://tacforcehub.com/data/warfare/monument.json), [Aftershock](https://tacforcehub.com/data/warfare/aftershock.json), [Akh Canal](https://tacforcehub.com/data/warfare/akhcanal.json), [Coliseum](https://tacforcehub.com/data/warfare/coliseum.json), [The Mog](https://tacforcehub.com/data/warfare/mog.json) et [Zenith Port](https://tacforcehub.com/data/warfare/zenithport.json), avec `outils/tacforcehub.mjs`. Les 308 zones conservent leurs coordonnées divisées par 4096 sur chaque axe. Les lots ne placent aucun objet. Pour les nouveaux fonds intégrés, la référence tfh-…-local.jpg en base désigne le WebP du site, sans copie dans le stockage. Les fonds déjà envoyés restent utilisables.
 
-## Poser un objet
+## Icônes, véhicules et occupation
 
-Choisir la phase, ouvrir **Objets**, toucher une des dix icônes puis son emplacement sur la carte. Régler l’angle avec le curseur ou saisir les degrés dans le sens horaire. Le nom est facultatif (12 caractères). Pour déplacer un objet, le sélectionner puis toucher sa nouvelle position. Utiliser **+ Autre** pour en poser un deuxième, **Retirer** pour supprimer la sélection et **Enregistrer** pour conserver la phase.
+Déjà placés, depuis [`cartes/officiel/`](../officiel/LISEZMOI.md). Sauf pour Zenith Port, une phase « Occupation » s'ajoute de la même façon à chaque carte. L'outil « Objets » a été retiré le 22 décembre 2026.
 
 ## Format des fichiers intégrés
 
@@ -20,6 +20,6 @@ Le lot est un tableau JSON de phases au [format DFMM](../../outils/exemple-phase
 
 - `carte` correspond au nom du fond sans extension, par exemple `cyclone`.
 - `nom` est unique par carte et `ordre` est un entier de 1 à 50.
-- `donnees` contient les polygones `z`, la source `tfh` et une liste `m` vide. Les objets posés dans l’éditeur utilisent les repères `tfh` avec un identifiant `i` préfixé par `pose_`, une position relative au fond, un angle `r` et un nom `n`.
+- `donnees` contient les polygones `z`, la source `tfh` et une liste `m` vide.
 
 Le site vérifie chaque lot avant son enregistrement. Chaque carte peut contenir jusqu’à 30 phases.

@@ -1,13 +1,13 @@
 # Salle de briefing : icônes et données de l'outil de cartes officiel
 
 Demande de Katana du 22/12/2026. Source, choisie par Katana (ne pas rouvrir la question) : **Delta Force Map Tool**, https://www.playdeltaforce.com/events/mapswiki/en/index.html
-**Warfare seulement.** Operations est hors du projet. Sessions 1 et 2 faites : icônes et véhicules visibles en salle de briefing.
+**Warfare seulement.** Operations est hors du projet. **Projet terminé le 22/12/2026** : les trois sessions sont faites. Après une nouvelle version du jeu : section 8.
 
 | Session | Contenu | État |
 |---|---|---|
 | 1. Données | Outil de reprise et fichiers des 15 cartes, rien de visible | **Faite le 22/12/2026**, 0 écart (section 7) |
 | 2. Affichage | Icônes par phase, véhicules à déployer, crédit, en attaque / défense | **Faite le 22/12/2026** (PR 398, section 7), avant les audits, à la demande de Katana |
-| 3. Occupation et fin | Mode occupation, ménage, contrôle général | **Prochaine**, jamais pendant un audit |
+| 3. Occupation et fin | Mode occupation, ménage, contrôle général | **Faite le 22/12/2026** (PR 399, section 7), 0 écart |
 
 ## 1. Lancer une session (Katana)
 
@@ -150,3 +150,37 @@ Si Katana veut plus tard corriger ou ajouter une icône lui-même, l'éditeur de
 - Osprey (Colisée) : ligne sans image, la source n'en a pas.
 - Une ligne de véhicule répétée par la source (Accident de train, quads) est gardée telle quelle.
 - Application Android : fichiers et images compris dans l'APK et dans sa mise à jour, sans changement d'outil. Le briefing lui-même demande toujours Internet (salle, fonds et voix).
+
+### Session 3 (22/12/2026)
+
+**Résultat** : une phase « Occupation » de plus sur 14 cartes (pas Zenith Port), avec ses zones, ses icônes et ses véhicules, Mobile seulement. Outil « Objets », ses dix images et les 15 listes vides de `cartes/icones/` retirés. Sans migration.
+
+**Contrôles, 0 écart**
+- `--verifier` des deux outils : 15 cartes identiques à leurs sources. Comparaison avec le vrai site officiel dans Chromium : 132 vues, 4 662 icônes, 560 véhicules, 350 zones.
+- `tests/e2e/cartes-officielles.e2e.js` : 15 cartes, 56 phases et 14 occupations, téléphone (invité) et ordinateur (hôte) ; chaque icône, chaque contour de zone et chaque véhicule comparés aux fichiers ; visiteur extérieur et image enregistrée aussi.
+- Les 14 occupations passées dans le contrôle de la base (`briefing_calque_propre`, base imitée) : acceptées, zones rendues à l'identique.
+
+**Choix appliqués**
+- La phase est enregistrée dans la base à la première ouverture du briefing par Katana, comme les autres. Le fichier officiel n'est lu que tant qu'elle manque : rien de plus à charger ensuite.
+- Nom exact « Occupation », sans « TFH · » : le rang des phases d'attaque / défense ne change pas. Ni renommée ni supprimée dans le traceur (elle serait recréée) ; « Dupliquer » en fait une copie libre.
+- Zones dans le même style que les autres phases. La base n'accepte que la source « tfh » : celle de l'occupation (« officiel ») est ajoutée à la lecture (`brcNettoyer`). Crédit : « Cartes et données : Delta Force » et « Maps by TacForce Hub ».
+- Véhicules qui dépendent d'un objectif (Ascension, Craqué, Lignes de tranchées) : titre « Objectif C tenu ».
+- « Objets » retiré : dans la vraie base, aucun objet n'avait été posé (seulement les anciens repères automatiques du 16/12, toujours cachés par `brcRetirerImport`).
+
+**Manques de la source (rien d'inventé)**
+- Le Mog : pas de zone autour des objectifs, seulement leurs icônes. Monument : ni zone verte ni zone rouge en Mobile.
+- Canal d'Akh, Tranchant de couteau, Contraint : aucun véhicule affiché en Mobile. Accident de train : défenseurs seulement.
+
+## 8. Mettre à jour après une nouvelle version du jeu
+
+**Katana** : ouvrir une nouvelle session (dépôt et environnement « dfmm-site », mode « Auto ») et envoyer :
+
+```
+Le jeu a une nouvelle version. Mets à jour les cartes officielles en suivant la section 8 de docs/CARTES-OFFICIELLES-PLAN.md, puis fusionne et fais-moi le bilan en français simple.
+```
+
+**Claude Code** :
+1. `node outils/cartes-officielles.mjs --verifier` et `node outils/tacforcehub.mjs --verifier` : disent ce qui a changé, sans rien écrire. Rien de changé : s'arrêter là.
+2. `node outils/cartes-officielles.mjs` (une seule commande réécrit icônes, véhicules et occupation), `node outils/comparer-cartes-officielles.js` (attendu : 0 écart), tests, `VERSION` de `sw.js`, PR.
+3. **Zones** : celles déjà enregistrées dans la base (phases « TFH · » et « Occupation ») ne sont jamais réécrites par le site. Si elles changent, mettre à jour ces lignes de `briefing_calques` à part, après avoir vérifié que Katana ne les a pas retouchées.
+4. Nouvelle carte : fond, vignette et phases d'abord (`docs/tagforce/NOTES.md`, section 4).

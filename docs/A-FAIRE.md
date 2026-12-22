@@ -59,7 +59,6 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Brancher les quatre totaux publics de l’accueil (bloc masqué, nombre de clans reconnus déjà affiché séparément) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
 | Application Android : bulles et notifications des discussions **comme Messenger** (plan en 4 étapes accepté par Katana le 22/12/2026 : apparence et sonnerie, vrai message, rapidité, design) ; étapes 1 à 3 **avant** la publication de l'application | 2 | 2 | 4 | L | CC ou CX | Étape 1 : bulle carrée gardée, sonnerie prête dans le code ; petit rond laissé, pastille rouge codée (0094) ; sonnerie validée ; pastille et sonnerie essayées avec succès ; étape 3 codée (0095, instantané et vibreur), attend l'essai de Katana ; reste l'étape 2 ; textes du chapitre 13 validés le 22/12/2026 | [Plan](BULLE-ANDROID-PLAN.md) |
-| Salle de briefing : **icônes, véhicules et mode occupation de l'outil de cartes officiel** (demande de Katana du 22/12/2026, Warfare seulement) ; remplace l'éditeur d'icônes ; trois sessions sans pause | 2 | 2 | 4 | L | CC | En cours : sessions 1 et 2 faites (données, affichage) ; session 3 (occupation, ménage) à lancer par Katana, jamais pendant un audit | [Plan](CARTES-OFFICIELLES-PLAN.md) |
 | Guide PDF avant la prochaine saison | 2 | 2 | 4 | M | CC | À faire | Avant le 21/01/2027 |
 | Suivre le premier vrai match libre (lecture dans claude.ai, puis validation) | 1 | 3 | 3 | S | CC + K | À faire | Au premier match libre |
 | Essayer avec un vrai joueur l'effacement des données et le changement de pseudo | 1 | 3 | 3 | S | CC + K | À faire | Jamais essayés |
@@ -96,6 +95,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 22/12/2026 | Cartes officielles, session 3 · Phase « Occupation » sur 14 cartes, ménage (outil « Objets », listes vides), contrôle général sans écart : **projet terminé**. Sans migration. | 399 |
 | 22/12/2026 | Cartes officielles, session 2 · Icônes de chaque phase, véhicules à déployer et crédit dans la salle de briefing, sur les 15 cartes. Sans migration. | 398 |
 | 22/12/2026 | Cartes officielles, session 1 · Données des 15 cartes (icônes, véhicules, occupation), 0 écart avec l'outil officiel. Rien de visible. | 396 |
 | 22/12/2026 | Briefing, zones TacForce Hub, session 5 · Contrôle général : 15 cartes et 56 phases sans écart, dans la vraie base aussi, zones terminées et plan des icônes. Notes seulement. | 363 |
