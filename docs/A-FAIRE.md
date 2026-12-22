@@ -96,7 +96,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
-| 22/12/2026 | Hors connexion : tous les onglets affichés tout de suite (21 s avant), contenu téléchargé dès l'ouverture. Sans migration. | PRNUM |
+| 22/12/2026 | Hors connexion : tous les onglets affichés tout de suite (21 s avant), contenu téléchargé dès l'ouverture. Sans migration. | 384 |
 | 22/12/2026 | Tout lisible hors connexion, même les pages jamais ouvertes ; dans l'application, le membre reste toujours connecté. Migration 0093. | 381 |
 | 22/12/2026 | Administration, rubrique « Clans » : liste, créations, défis à trancher et réglages réunis, sortis de « Mon compte » et de Paramètres. Sans migration. | 378, 379 |
 | 22/12/2026 | Bouton « Vérifier le pseudo » sur la fiche d'un membre, compté dans la rotation quotidienne. Migration 0091. | — |
