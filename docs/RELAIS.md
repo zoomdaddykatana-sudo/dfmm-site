@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, bouton « Vérifier le pseudo » dans la fiche d'un membre (migration 0091), compté dans la rotation quotidienne.
+**À savoir pour Codex** — Action `fiche-pseudo` (`js/app.js`), résultat dans `#fi-ps-<compte>`. Prochaine migration libre 0092.
+**À faire** — Premier usage par Katana.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, refonte des clans, étape 4 en ligne (PR 372, sans migration) : contrôles généraux et corrections. Refonte terminée.
 **À savoir pour Codex** — `majSession` ferme et vide `#modal` quand la personne change (sauf la saisie d'un match). `.modal` réserve la zone du menu Android. Essais : `clans-page.e2e.js` avec `PARTIE=pages`, `extremes` ou `lent`. Les écrans des clans sont de nouveau libres après les audits.
 **À faire** — Audit du site, puis audit de l'application ([plan](AUDIT-PLAN.md)). Prochaine migration libre 0091.

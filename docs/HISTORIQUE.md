@@ -822,3 +822,11 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 - Carte « Mon clan » dans Mon compte ; `#compte-clans` devient « Mon clan » (affilié) ou « Mon espace » (sans clan) ; « Gestion » pour le chef et les vice-chefs, « Publier dans « Général » » compris. L'historique privé des amicaux et ses réglages quittent la fiche.
 - Les données de l'espace restent en mémoire et sont effacées de la page dès qu'on la quitte. Compte suspendu : espace lisible, sans fiche, amicaux ni dossiers.
 - Essais : `tests/e2e/clans.e2e.js` accepte `PARTIE=roles` ou `espace` et `CAS=chef,suspendu…` pour lancer une partie seule.
+
+### Bouton « Vérifier le pseudo » (22/12/2026, migration 0091)
+
+- Demande de Katana : vérifier à la main le pseudo d'un membre actif depuis sa fiche (Administration > Membres > Ouvrir), et ne plus le relire dans la rotation automatique en cours.
+- Fonction `pseudo-volsever`, corps `{ verifier_pseudo_manuel: <compte> }`, puis `noter_pseudo_manuel` : pseudo remplacé si besoin, journal « Vérification à la main par l'administration », notification au joueur seulement en cas de changement. Un appel volsever par appui, dans la limite des 45 par 24 h.
+- Rotation : `prive.pseudos_auto.tour` numérote les rotations, `prive.pseudos_manuels` garde celle où le compte est sauté, `pseudos_auto_ordre()` donne l'ordre des prochaines relectures. Le joueur suivant prend la place : toujours 10 comptes par jour.
+- Compte déjà passé dans la rotation en cours : prochain passage sauté seulement s'il est prévu d'ici demain, sinon relu normalement. volsever muet : rien ne change. La vérification avant la publication d'un classement ne compte pas dans la rotation.
+- Tests : SQL 0091 18/18, 0063 19/19, 0034 53/53, node 165/165, écran `lot3a`.
