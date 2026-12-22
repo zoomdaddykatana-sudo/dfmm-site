@@ -166,7 +166,7 @@ srv.listen(PORT, async () => {
     await c.close();
 
     ({ c, p } = await fenetre(TELEPHONE, 'membre'));
-    await p.addInitScript(() => { localStorage.setItem('faux-membre', '1'); window.FAUX_RPC = { pseudos_publies: () => ({ 'DFMM-123': ['Nouveau_pseudo'] }) }; });
+    await p.addInitScript(() => localStorage.setItem('faux-membre', '1'));
     await p.goto(URL0 + '#compte-matchs-libres');
     await etape('Match libre côté membre : pseudo publié, nom visible et choix explicite', async () => {
       await p.click('#mes-matchs-libres details[data-brouillon="match-libre"] summary', { timeout: 6000 });
@@ -198,9 +198,15 @@ srv.listen(PORT, async () => {
       await p.click('#top-cherche');
       const r = await ecrire(p, 'essai etoile');
       if (!r.includes('Faux test · DFMM-123')) throw new Error(r.join());
-      if (!/Nouveau_pseudo/.test(await p.innerText('#cherche-res')) || /Essai_étoile/.test(await p.innerText('#cherche-res'))) throw new Error('classement publié : ancien pseudo encore affiché');
       await p.click('#cherche-res button:has-text("DFMM-123")');
       if (await p.inputValue('#mat-copie') !== 'DFMM-123') throw new Error('Mauvais matricule');
+    });
+    await etape('Pseudo changé depuis la publication : le classement publié montre le nouveau (migration 0097)', async () => {
+      await p.addInitScript(() => { window.FAUX_RPC = { pseudos_publies: () => ({ 'DFMM-123': ['Nouveau_pseudo'] }) }; });
+      await p.reload(); await p.waitForTimeout(1200);
+      await p.click('#top-cherche');
+      const r = await ecrire(p, 'nouveau pseudo'), z = await p.innerText('#cherche-res');
+      if (!r.includes('Faux test · DFMM-123') || !/Nouveau_pseudo/.test(z) || /Essai_étoile/.test(z)) throw new Error(r.join() + ' / ' + z);
     });
     await c.close();
     await etape('Aucune erreur JavaScript', async () => { if (erreurs.length) throw new Error(erreurs.join(' | ')); });
