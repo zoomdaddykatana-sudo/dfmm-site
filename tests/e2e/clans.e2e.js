@@ -414,6 +414,16 @@ async function essai(browser, width, role, actif) {
       await largeur();
       if (process.argv[2] && width !== 320) await p.screenshot({ path:path.join(process.argv[2],'defi-' + width + '.jpg'),quality:75 });
       await p.click('[data-defi="confirmer"]');
+      await p.getByText('Le résultat se déclare après le début du match.').waitFor();
+      assert.equal(await p.locator('[data-defi="declarer"]').count(),0);
+      const relire = async () => { await p.click('#modal-f .btn'); await p.click('[data-act="defis-clan"]'); };
+      await p.evaluate(() => { window.DEFIS[0].date = '2026-11-21T18:30'; });
+      await relire();
+      await p.click('[data-defi="declarer"][data-r="-1"]');
+      await p.getByText(/À confirmer/).waitFor();
+      assert.equal(await p.locator('[data-defi="valider"]').count(),0);
+      await p.evaluate(() => { window.DEFIS[0].declare_a = true; });
+      await relire();
       await p.getByText('Défaite',{exact:true}).waitFor();
       await p.click('[data-defi="valider"]');
       await p.getByText(/Résultat confirmé/).waitFor();
@@ -469,7 +479,8 @@ async function essai(browser, width, role, actif) {
 (async () => {
   const browser = await chromium.launch({ executablePath: fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined });
   try {
-    for (const width of [320, 380, 1280]) {
+    // LARGEURS=320 (ou 380,1280) : une partie seulement, pour lancer les largeurs en parallèle.
+    for (const width of (process.env.LARGEURS || '320,380,1280').split(',').map(Number)) {
       await essai(browser, width, 'visiteur', false);
       await essai(browser, width, 'visiteur', true);
       await essai(browser, width, 'membre', false);

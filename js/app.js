@@ -2023,7 +2023,7 @@ ACTIONS['espace-clan'] = async el => {
 };
 function voirEspaceClan(e) {
   const fin = iso => { const l = isoLoc(iso); return l ? l.slice(11, 16) : ''; };
-  let h = '<div class="clan-detail"><p class="mute">Réservé aux affiliés du clan. Personne d’autre ne lit ces discussions, l’administration comprise.</p><h3>Discussions</h3>';
+  let h = '<div class="clan-detail"><p class="mute">Réservé aux affiliés du clan. L’administration n’a pas accès à ces discussions sur le site. Elles figurent seulement dans sa sauvegarde.</p><h3>Discussions</h3>';
   h += '<div class="row-btns">' + e.groupes.map(g => '<button class="btn sm ghost" data-act="espace-disc" data-cle="' + esc(g.cle) + '">' + esc(g.titre)
     + (g.non_lus > 0 ? ' · ' + g.non_lus + (g.non_lus > 1 ? ' nouveaux' : ' nouveau') : '') + '</button>').join('') + '</div>';
   h += '<h3>Disponible pour jouer maintenant</h3><p class="small mute">Ton clan voit que tu es prêt à jouer pendant ' + e.minutes + ' minutes, puis l’affichage s’arrête tout seul.</p>';
@@ -2124,7 +2124,8 @@ async function voirDefis() {
       actions += btn('modifier','Faire une contre-proposition') + btn('refuser','Refuser ou retirer');
     } else if (d.resultat == null) {
       h += '<p>Match confirmé</p>';
-      if (d.signer) {
+      if (d.date > isoLoc(new Date().toISOString()).slice(0,16)) h += '<p class="small mute">Le résultat se déclare après le début du match.</p>';
+      else if (d.signer) {
         h += '<p>Déclare le résultat de ton camp</p>';
         for (const r of [1,0,-1]) actions += btn('declarer',resultatDefi(r),r);
       }
@@ -2168,6 +2169,7 @@ async function performancesClan(id, partage = null) {
   if (!d) return modal('Performances LEAGUE UV', note('Le classement interne n’est pas accessible.'), boutons);
   let h = '<div class="clan-detail"><h3>' + esc(d.saison || 'Aucune saison active') + '</h3>'
     + '<p class="small mute">MOST Eliminator · Éliminations, puis matchs joués et score. Seuls les matchs joués pour ce clan comptent.</p>';
+  if (d.constate) h += '<p class="small mute">Sans date d’arrivée connue, les matchs d’un affilié comptent depuis le ' + esc(d.constate.split('-').reverse().join('/')) + '.</p>';
   if (d.meilleurs) h += '<p><b>Meilleur joueur du clan</b> · ' + (esc(d.meilleurs.join(', ')) || 'Aucun joueur classé') + '</p>';
   if (d.tableau) {
     h += '<label class="coche"><input id="partage-clan" type="checkbox"' + (d.partage ? ' checked' : '')

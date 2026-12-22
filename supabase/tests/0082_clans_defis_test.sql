@@ -55,6 +55,7 @@ begin
   perform pg_temp.interdit('declarer',(public.mes_defis()->0)||'{"resultat":1}');
   perform pg_temp.qui(1);
   perform public.defi_clan('confirmer',public.mes_defis()->0);
+  update public.clan_defis set rencontre=now()-interval '1 hour' where not termine; -- depuis 0084
   perform public.defi_clan('declarer',(public.mes_defis()->0)||'{"resultat":1}');
   perform pg_temp.interdit('valider',public.mes_defis()->0);
   assert public.fiche_clan(99901)->'amicaux'='[]';
@@ -71,6 +72,7 @@ begin
   perform public.defi_clan('confirmer',public.mes_defis()->0);
   perform pg_temp.qui(8);
   perform public.defi_clan('confirmer',public.mes_defis()->0);
+  update public.clan_defis set rencontre=now()-interval '1 hour' where not termine; -- depuis 0084
   perform public.defi_clan('declarer',(public.mes_defis()->0)||'{"resultat":0}');
   perform pg_temp.qui(6);
   perform public.defi_clan('valider',public.mes_defis()->0);
