@@ -10,11 +10,21 @@ Plan proposé par Claude Code et **accepté par Katana le 22/12/2026** (« Oui t
 4. **Étapes 1 à 3 avant la publication de l'application** (`apk_annonce` reste à non) : elles changent le code natif, donc l'APK à installer.
 
 5. **Apparence, décision plus récente** (22/12/2026, après essai) : la bulle **reste carrée** avec le **logo actuel** (maki) ; remplace la bulle ronde et l'image par discussion (point 3). Reste à enlever le petit rond, si possible.
-6. **Sonnerie des messages** : petite note personnalisée, **générée par Katana**. Fichier à déposer : `app-android/son-message.ogg` (ou `.mp3`, `.wav`), un seul ; code prêt. Nouvelle sonnerie = nouveau canal Android : le choix « importance » du joueur est gardé, mais il peut devoir toucher une fois de plus l'icône de bulle.
+6. **Sonnerie des messages** : petite mélodie (plusieurs notes), **composée par Katana**. Fichier à déposer : `app-android/son-message.ogg` (ou `.mp3`, `.wav`), un seul ; code prêt. Nouvelle sonnerie = nouveau canal Android : le choix « importance » du joueur est gardé, mais il peut devoir toucher une fois de plus l'icône de bulle.
+
+7. **Pastille rouge** (22/12/2026, demande de Katana) : nombre de messages non lus en haut à droite de la bulle (« 9+ » au-delà de 9).
+
+## Pastille rouge (22/12/2026, codée, à essayer sur téléphone)
+
+- Dessinée dans l'image de la bulle (`DfmmMessagingService.icone`) ; Android prend celle du raccourci de conversation, mise à jour en même temps. Nombre calculé par la base (`disc_non_lus`, migration 0094, même calcul que la liste des discussions), envoyé par `rappels` (`nombre`) ; jamais le contenu.
+- Discussion lue dans la bulle ou l'application : `bulleLue` (`js/app.js`) appelle le module `DfmmBulle`, `lue { tag, reste }` ; sans bulle affichée, la notification lue est retirée (partie de l'étape 3).
+- Groupes réservés : une seule bulle, total de ces groupes. Clans : pas de notification de discussion (inchangé).
+- Limite : application en arrière-plan, Android peut freiner les changements d'image après une dizaine de messages ; l'ouverture de l'application remet à zéro.
+- **Essai** : bulle affichée et fermée, faire écrire deux messages : « 1 » puis « 2 » (2 minutes au plus). Ouvrir la bulle, la refermer : la pastille disparaît.
 
 ## Petit rond : vérifié le 22/12/2026
 
-C'est la marque de l'application, posée par Android sur toute bulle de discussion ; aucun réglage public ne l'enlève. Deux contournements, **choix de Katana attendu** : (a) icône générale de l'application transparente (celle de l'écran d'accueil resterait le maki, mais l'icône serait vide dans les Paramètres et à l'installation ; résultat selon la marque, à essayer) ; (b) bulle dessinée par l'application, comme les anciennes de Messenger (forme libre, mais autorisation « Superposition aux autres applications » et session dédiée).
+C'est la marque de l'application, posée par Android sur toute bulle de discussion ; aucun réglage public ne l'enlève. **Décision de Katana (22/12/2026) : laissé pour le moment.** Deux contournements possibles plus tard : (a) icône générale de l'application transparente (celle de l'écran d'accueil resterait le maki, mais l'icône serait vide dans les Paramètres et à l'installation ; résultat selon la marque, à essayer) ; (b) bulle dessinée par l'application, comme les anciennes de Messenger (forme libre, mais autorisation « Superposition aux autres applications » et session dédiée).
 
 ## Constat (code du 22/12/2026)
 
@@ -28,7 +38,7 @@ C'est la marque de l'application, posée par Android sur toute bulle de discussi
 
 | N° | Étape | Contenu | Statut |
 |---|---|---|---|
-| 1 | Apparence et son | Bulle carrée et logo gardés ; petit rond ; sonnerie. Natif seulement, sans migration. | Code de la sonnerie prêt ; attend le fichier son et le choix sur le petit rond |
+| 1 | Apparence et son | Bulle carrée et logo gardés ; petit rond ; sonnerie. Natif seulement, sans migration. | Code de la sonnerie prêt ; pastille rouge codée, à essayer ; attend le fichier son |
 | 2 | Vrai message | Auteur, photo de profil, début du texte, derniers messages non lus ; une bulle par discussion réservée ; case « Afficher le texte des messages » (par appareil) ; version sans texte sur l'écran verrouillé. Migration, fonction `rappels`, natif, chapitre 13. | À faire après l'étape 1 (textes validés) |
 | 3 | Rapidité | Alerte dès l'envoi au lieu d'une fois par minute (la tâche reste en secours, jamais deux fois le même message) ; notification effacée quand la discussion est lue. | À faire |
 | 4 | Intérieur de la bulle | Design d'après les propositions de ChatGPT, messages affichés tout de suite (Realtime). | Attend les propositions |

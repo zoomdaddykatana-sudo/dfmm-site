@@ -52,7 +52,7 @@ function fauxCapacitor(o) {
   const appels = [];
   window.FAUX_BULLE = { appels, etat: o.etat };
   window.Capacitor = {
-    PluginHeaders: o.module ? [{ name: 'DfmmBulle', methods: [{ name: 'ouvrir' }, { name: 'reglages' }] }] : [],
+    PluginHeaders: o.module ? [{ name: 'DfmmBulle', methods: [{ name: 'ouvrir' }, { name: 'reglages' }].concat(o.sansLue ? [] : [{ name: 'lue' }]) }] : [],
     nativePromise: async (plugin, m, opt) => {
       if (plugin !== 'DfmmBulle' || !o.module) throw new Error('module absent');
       appels.push([m, opt]);
@@ -87,7 +87,7 @@ srv.listen(PORT, async () => {
     });
     await etape('Bulle ouverte : clé et titre envoyés au module, aucun message affiché', async () => {
       await p.click('[data-act="di-bulle"]'); await p.waitForTimeout(300);
-      const a = await p.evaluate(() => window.FAUX_BULLE.appels);
+      const a = await p.evaluate(() => window.FAUX_BULLE.appels.filter(x => x[0] !== 'lue'));
       if (a.length !== 1 || a[0][0] !== 'ouvrir' || a[0][1].cle !== 'general' || !a[0][1].titre) throw new Error(JSON.stringify(a));
       if (await info(p)) throw new Error('message affiché : ' + await info(p));
     });
@@ -128,6 +128,21 @@ srv.listen(PORT, async () => {
     await etape('Dans la bulle elle-même : pas de bouton', async () => {
       await ouvrir(p, '?bulle=1#discussions-general');
       if (await p.locator('[data-act="di-bulle"]').count()) throw new Error('bouton dans la bulle');
+    });
+    await etape('Pastille rouge : retirée quand la discussion est lue, dans la bulle aussi', async () => {
+      const lues = () => p.evaluate(() => window.FAUX_BULLE.appels.filter(x => x[0] === 'lue').map(x => x[1]));
+      await p.waitForTimeout(300);
+      if (!(await lues()).some(x => x.tag === 'disc_general' && x.reste === 0)) throw new Error(JSON.stringify(await lues()));
+      const avant = (await lues()).length;
+      await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(300);
+      if ((await lues()).length <= avant) throw new Error('pas de relecture au retour');
+      if ((await lues()).some(x => !['disc_general', 'disc_league', 'discussions'].includes(x.tag) || !(x.reste >= 0))) throw new Error(JSON.stringify(await lues()));
+    });
+    await c.close();
+    ({ c, p } = await fenetre(UA, { module: true, etat: 'ouverte', sansLue: true }));
+    await etape('APK plus ancien (module sans « lue ») : rien demandé', async () => {
+      await ouvrir(p, '#discussions-general'); await p.waitForTimeout(300);
+      if (await p.evaluate(() => window.FAUX_BULLE.appels.length)) throw new Error('appel envoyé');
     });
     await c.close();
 
