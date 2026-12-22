@@ -1,3 +1,5 @@
+> **Relu par Claude Code le 22/12/2026 (PR 366).** Corrections intégrées dans le texte : le chef **et** les vice-chefs changent le logo et la couleur (décision de Katana du 22/12/2026), liste des matchs officiels gardée, rôle ajouté à `mes_clans`, retour après connexion par l’identifiant du clan, lien de l’accueil séparé du compteur.
+
 # Ce que j'ai lu et compris
 
 Lecture de main (a92734a), dans l’ordre demandé. Ce document prépare le travail de Claude Code après les deux audits des 23 et 24 décembre 2026. Aucun changement du site dans cette PR.
@@ -23,7 +25,7 @@ Lecture de main (a92734a), dans l’ordre demandé. Ce document prépare le trav
 
 **À garder.** Les règles côté serveur, les réglages, les formulaires, les textes validés, les liens internes et les fonctions de calcul. Les exemples de test et les anciens nombres du carnet ne décrivent pas les effectifs réels. Ne fixer aucun nombre de clans dans la page.
 
-**À changer.** Séparer découverte, fiche et gestion. Aujourd’hui la modification passe par gestion, y compris le formulaire du logo. Réserver le changement du logo et de la nouvelle couleur au chef, y compris côté serveur. Le vice-chef garde les autres champs autorisés. Préserver l’intérim prévu pour les décisions d’effectif et les exceptions de départ selon les droits retournés. Le raccourci actuel vers Général est dans le bloc chef, le rendre aussi accessible aux vice-chefs habilités.
+**À changer.** Séparer découverte, fiche et gestion. Aujourd’hui la modification passe par gestion, y compris le formulaire du logo. Le chef et les vice-chefs changent le logo et la nouvelle couleur, comme les autres champs de la fiche (décision de Katana du 22/12/2026), avec le contrôle `gestion_clan` déjà en place côté serveur. Préserver l’intérim prévu pour les décisions d’effectif et les exceptions de départ selon les droits retournés. Le raccourci actuel vers Général est dans le bloc chef, le rendre aussi accessible aux vice-chefs habilités.
 
 ## A. Idée générale en cinq lignes
 
@@ -35,16 +37,16 @@ Lecture de main (a92734a), dans l’ordre demandé. Ce document prépare le trav
 
 ## B. Parcours
 
-**Entrées communes.** Dans l’accueil, juste après le compteur de clans de home-clans, ajouter « Voir les clans » avec chevron. Garder le lien si le compteur tarde. Rendre aussi « Clans représentés » cliquable vers la même page, sans changer son calcul. Dans entreesRecherche, « Clans » et « Annuaire des clans » ouvrent #clans. Depuis Mon compte, voir C4. Aucun onglet ajouté. Respecter clans_actifs partout.
+**Entrées communes.** Dans l’accueil, juste après home-clans, ajouter « Voir les clans » avec chevron dans un élément séparé. Ne pas le placer dans home-clans : rendreNombreClans remplace son texte et le cache dès que les quatre totaux s’affichent. Le lien reste visible dans tous les cas où clans_actifs est à oui, même si le compteur tarde ou manque. Rendre aussi « Clans représentés » cliquable vers la même page, sans changer son calcul. Dans entreesRecherche, « Clans » et « Annuaire des clans » ouvrent #clans. Depuis Mon compte, voir C4. Aucun onglet ajouté. Respecter clans_actifs partout.
 
 | Qui | Geste et destination |
 |---|---|
 | Visiteur | « Voir les clans » → carte → « Connecte-toi pour voir cette fiche » → « Se connecter » ou « S’inscrire ». « Annuler » revient à la carte. Après connexion et validation du compte, reprendre la fiche visée. |
-| Inscrit connecté sans clan | #clans → recherche ou filtres → carte → #clans/identifiant → « Postuler » → confirmation → « Suivre ma candidature ». Mon compte → « Mon espace » pour les invitations, la recherche et la création. |
+| Inscrit connecté sans clan | #clans → recherche ou filtres → carte → #clans-identifiant → « Postuler » → confirmation → « Suivre ma candidature ». Mon compte → « Mon espace » pour les invitations, la recherche et la création. |
 | Affilié | Mon compte → « Ouvrir mon clan » → « Discussions » → groupe choisi. Depuis sa fiche, « Ouvrir mon clan » mène au même endroit. |
 | Chef ou vice-chef | Même parcours → « Gestion » → action choisie. Depuis la fiche adverse → « Défier ce clan » si autorisé → formulaire existant. |
 
-Les adresses #clans et #clans/identifiant sont proposées pour le routeur existant. Remplacer identifiant par l’id technique du clan. Garder #compte-clans pour l’espace personnel et les anciens liens. Un accès direct vérifie les mêmes droits. Retour Android et navigateur ferment d’abord le panneau actif, puis restaurent recherche, filtres, défilement et focus sur la carte. Depuis un lien direct, la flèche « Clans » ouvre l’annuaire. Ne conserver en mémoire que la navigation utile de la session.
+Les adresses sont #clans et #clans-identifiant, avec un tiret comme les autres pages du routeur (#equipe-, #agenda-). Remplacer identifiant par l’id technique du clan. Ajouter « clans » à VUES. Garder #compte-clans pour l’espace personnel et les anciens liens. Un accès direct vérifie les mêmes droits. Retour Android et navigateur ferment d’abord le panneau actif, puis restaurent recherche, filtres, défilement et focus sur la carte. Depuis un lien direct, la flèche « Clans » ouvre l’annuaire. Ne conserver en mémoire que la navigation utile de la session.
 
 ## C. Écrans à construire
 
@@ -89,7 +91,7 @@ Reprendre la boucle de filtrage de ouvrirAnnuaire et imageClan avec une taille p
 
 **Téléphone.** Un seul lien couvrant le panneau #16181E, ou un bouton unique pour le visiteur. Hauteur minimale 104 à 320 et 112 à 380. Intérieur 12, écart 10. À gauche, logo de 56 à 320 et 72 à 380. Au centre, empiler avec écart 4 le nom blanc 17/22 gras, « Recrutement ouvert » ou « Recrutement fermé », puis le mode de priorité 1 et la province séparés par un point médian si présents. Pour les inscrits, tag gris 14 à côté du nom si court, sinon dessous. À droite, chevron 16 décoratif.
 
-Nom limité à deux lignes sur carte, tag et province à une chacun avec points de suspension. Nom complet accessible au lecteur d’écran. Autoriser la coupure des chaînes sans espaces. À 320, si le statut manque de place, le laisser sur deux lignes et augmenter la hauteur. Aucune ligne vide. Visiteur limité au logo ou emblème, au nom et au recrutement. Aucun badge de qualité.
+Nom limité à deux lignes sur carte, tag et province à une chacun avec points de suspension. Nom complet accessible au lecteur d’écran. Autoriser la coupure des chaînes sans espaces. À 320, si le statut manque de place, le laisser sur deux lignes et augmenter la hauteur. Aucune ligne vide. Visiteur limité au logo ou emblème, au nom et au recrutement (l’identifiant technique sert seulement au lien). Aucun badge de qualité.
 
 **Ordinateur.** Même ordre, logo 72, intérieur 16, hauteur minimale 120. Égaliser les hauteurs dans chaque rangée. Au survol, fond #1E2129, sans mouvement.
 
@@ -104,7 +106,7 @@ Transformer voirFicheClan en page. Reprendre chiffresClan et amicauxClan en sép
 3. « Modes de jeu ». Une ligne par mode renseigné, numéro de priorité puis nom, dans l’ordre 1 à 3. À égalité garder Guerre, Extraction, Détonation. Finir par les modes explicitement « Non pratiqué ». Ne rien déduire d’une valeur absente.
 4. « Conditions de recrutement » puis « Encadrement ». Chaque rôle à gauche et nom de gamer autorisé à droite, lignes de 44 minimum. « Chef », jusqu’à deux lignes « Vice-chef ». Si le chef manque, « Sans chef actif » lorsque confirmé, sinon omettre la ligne. Jamais de liste d’affiliés, même pour le chef sur cette page.
 5. « Présentation » avec province, « Fondation » en texte libre, « Ancienneté DFMM » en jours selon cree_le, puis description. Ne pas confondre fondation et validation. Omettre une date inconnue. Pour les conditions et la description dépassant quatre lignes, garder quatre lignes puis « Lire la suite » et « Réduire ». « Règlement interne » replié, puis « Liens » avec une ligne par lien autorisé, texte pouvant se couper.
-6. « Résultats officiels » uniquement si officiels contient un match. Trois lignes « Matchs officiels DFMM », « Taux de victoire », « Tournois gagnés ». Conserver les calculs de chiffresClan. Aucune comparaison entre clans.
+6. « Résultats officiels » uniquement si officiels contient un match. Trois lignes « Matchs officiels DFMM », « Taux de victoire », « Tournois gagnés », puis la liste déjà affichée aujourd’hui, une ligne par match avec date, adversaire, résultat et « Finale » s’il y a lieu. Conserver les calculs de chiffresClan. Aucune comparaison entre clans.
 7. « Matchs amicaux ». Garder « Ouvert aux défis » ou « Défis ouverts désactivés ». Montrer les rencontres publiques aux inscrits si amicaux_publics et données disponibles. Date, adversaire et résultat confirmé. Historique privé accessible uniquement depuis l’espace interne. Garder « Relever le défi » selon defis_ouverts et ses contrôles propres. L’ouverture aux défis et le défi direct sont distincts.
 8. Action visible dès l’arrivée. Barre opaque #16181E, ligne supérieure 1, intérieur 8 vertical et marges de page horizontales, bouton 48 pleine largeur. La placer au-dessus de la navigation basse existante et de la zone réservée par Android. Réserver sa hauteur réelle en fin de contenu pour ne rien masquer. Supprimer la barre si aucune action.
 
@@ -122,7 +124,7 @@ Transformer voirFicheClan en page. Reprendre chiffresClan et amicauxClan en sép
 
 ### C4. Carte « Mon clan » dans Mon compte
 
-Remplacer la ligne actuelle de carteCm, conserver les gardes du compte et SOUS_COMPTE.clans. Renommer le titre de la sous-page « Mon clan » pour un affilié et « Mon espace » sinon. Utiliser mes_clans et les données de rôle autorisées. Si le rôle précis manque, afficher « Affilié » pour un membre confirmé, jamais déduire « Vice-chef » du seul droit de gestion.
+Remplacer la ligne actuelle de carteCm, conserver les gardes du compte et SOUS_COMPTE.clans. Renommer le titre de la sous-page « Mon clan » pour un affilié et « Mon espace » sinon. Utiliser mes_clans. Aujourd’hui cette fonction ne renvoie pas le rôle du joueur connecté (etat vaut seulement chef ou membre) : la migration y ajoute son propre rôle et le logo de son clan, sans rien révéler sur les autres. Si le rôle précis manque malgré tout, afficher « Affilié » pour un membre confirmé, jamais déduire « Vice-chef » du seul droit de gestion.
 
 **Téléphone.** Juste après l’identité du compte, avant « Mes matchs libres ». Panneau #16181E, intérieur 16, titre « Mon clan » avec trait rouge. Après 12, logo 56 à 320 ou 64 à 380, nom 18/24 et rôle 14/20 à droite, écart 12. Après 16, « Ouvrir mon clan » vert pleine largeur, puis « Voir les clans » centré sur 44. Ce sont deux liens distincts. Ne déplacer aucune autre fonction du compte.
 
@@ -153,7 +155,7 @@ Réorganiser afficherClans et intégrer voirEspaceClan à la sous-page. Conserve
 
 **Ordinateur.** À partir de 768, titre pleine largeur, deux colonnes avec écart 16. À 1280, 680 à gauche pour discussions et disponibilité, 408 à droite pour identité, gestion, vie du clan et départ. Sans clan, recherche et suivi à gauche, création et autres outils à droite. Administration en dessous sur toute la largeur.
 
-**Modification.** « Modifier la fiche » ouvre editerFicheClan. Dans l’ordre, « Identité » (nom 60, tag 24 sans espaces avec symboles, logo carré centré 256 × 256, couleur, fondation 60), « Modes de jeu », « Recrutement ouvert », « Conditions de recrutement » 1 000, « Devise » 120, « Province ou zone d’origine » 60, « Description » 1 000, « Règlement interne » 5 000, « Liens » cinq HTTPS au plus, sans Messenger. « Enregistrer » et « Annuler ». Garder tags proches et pris, recadrage, limite de poids paramétrée, validation et notifications. Pour un vice-chef, logo et couleur en lecture seule. Conserver les champs propres à la création. Une colonne sur téléphone, largeur maximale 680 sur ordinateur.
+**Modification.** « Modifier la fiche » ouvre editerFicheClan. Dans l’ordre, « Identité » (nom 60, tag 24 sans espaces avec symboles, logo carré centré 256 × 256, couleur, fondation 60), « Modes de jeu », « Recrutement ouvert », « Conditions de recrutement » 1 000, « Devise » 120, « Province ou zone d’origine » 60, « Description » 1 000, « Règlement interne » 5 000, « Liens » cinq HTTPS au plus, sans Messenger. « Enregistrer » et « Annuler ». Garder tags proches et pris, recadrage, limite de poids paramétrée, validation et notifications. Conserver les champs propres à la création. Une colonne sur téléphone, largeur maximale 680 sur ordinateur.
 
 ## D. États et messages
 
@@ -207,8 +209,8 @@ De gauche à droite, un inscrit parcourt cinq clans, un joueur libre consulte un
 
 **Avant publication.** Commencer le codage après les deux audits. Faire valider mot pour mot par le responsable du site les changements du chapitre 13 sur les cartes publiques et les responsables visibles aux inscrits avant toute mise en ligne concernée. Ne pas réécrire les autres textes validés.
 
-1. **Trouver un clan et ouvrir sa fiche.** Construire les deux pages, l’entrée accueil, la recherche, les cartes et le retour. Préparer une migration distincte pour une lecture publique strictement limitée au nom, logo et recrutement. Pour le retour après connexion, utiliser la position de la carte dans la liste publique ordonnée et revérifier son nom après connexion. En cas de doute ou de changement, rouvrir l’annuaire sans sélectionner de clan. Ne jamais envoyer les champs privés pour ensuite les cacher à l’écran. Conserver annuaire_clans pour les inscrits et appliquer F aux deux lectures. Tester le lien direct visiteur et l’absence de requête privée.
-2. **Décider et postuler.** Compléter fiche_clan par les seuls noms de gamer du chef et des vice-chefs en fonction, sans charger effectif_clan pour une fiche. Ajouter la couleur autorisée et les contrôles du chef sur logo et couleur. Vérifier les droits côté serveur même si le formulaire est contourné. Finaliser candidature, résultats, défis et modification. Tester case cochée et décochée, fermeture, expiration, suspension et double touche.
+1. **Trouver un clan et ouvrir sa fiche.** Construire les deux pages, l’entrée accueil, la recherche, les cartes et le retour. Préparer une migration distincte pour une lecture publique strictement limitée à l’identifiant technique, au nom, au logo et au recrutement. L’identifiant n’est pas une donnée privée : il figure déjà dans l’adresse publique des logos. Pour le retour après connexion, garder l’identifiant de la carte touchée et ouvrir #clans-identifiant. Si le clan n’est plus disponible, rouvrir l’annuaire. Ne jamais envoyer les champs privés pour ensuite les cacher à l’écran. Conserver annuaire_clans pour les inscrits et appliquer F aux deux lectures. Tester le lien direct visiteur et l’absence de requête privée.
+2. **Décider et postuler.** Compléter fiche_clan par les seuls noms de gamer du chef et des vice-chefs en fonction, sans charger effectif_clan pour une fiche. Ajouter la couleur, limitée côté serveur aux huit valeurs de E et modifiable par le chef et les vice-chefs. Ajouter aussi le rôle et le logo à mes_clans pour l’étape 3. Vérifier les droits côté serveur même si le formulaire est contourné. Finaliser candidature, résultats, défis et modification. Tester case cochée et décochée, fermeture, expiration, suspension et double touche.
 3. **Retrouver son clan.** Installer C4 et C5, conserver les anciennes destinations, dossiers et outils administratifs. Tester les rôles, l’intérim, le départ du chef, la visibilité des amicaux, l’absence de données internes sur les autres pages et le retour depuis une discussion.
 4. **Vérifier sur téléphone et ordinateur.** Mettre à jour les faux scénarios et assertions de tests/e2e/clans-faux.js et tests/e2e/clans.e2e.js. Remplacer l’ancienne attente d’annuaire invisible au visiteur par le contrôle exact des cartes publiques. Garder les interdictions sur la fiche et les données privées. Tester à 320, 380 et 1280 avec 0, 5 et 50 clans, un nom de 60 caractères sans espaces, un tag de 24 avec symboles, un logo blanc, un noir et un cassé, 5 000 caractères de règlement, réseau lent et déconnexion.
 

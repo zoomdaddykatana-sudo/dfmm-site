@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, plan de la refonte des clans écrit par ChatGPT, relu et corrigé, [le plan](REFONTE-CLAN.md) (PR 366), aucun code.
+**À savoir pour Codex** — Décision de Katana : le chef et les vice-chefs changent le logo et la couleur du clan. Ne pas retoucher les écrans des clans en attendant.
+**À faire** — Codage en 4 étapes par Claude Code, après les audits des 23 et 24/12.
+**Questions pour Katana** — Textes du chapitre 13 à valider pendant le codage.
+
 **Fait** — 22/12/2026, Claude Code, refonte de l'espace Clans : diagnostic, sept décisions de Katana et texte pour ChatGPT, [la fiche](prompts/refonte-clan.md), aucun code.
 **À savoir pour Codex** — Plan et design par ChatGPT, codage par Claude Code : ne pas retoucher les écrans des clans en attendant.
 **À faire** — ChatGPT écrit son plan dans `docs/REFONTE-CLAN.md` par une PR, codage après les audits des 23 et 24/12.
