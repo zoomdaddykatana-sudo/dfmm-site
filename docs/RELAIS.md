@@ -9,6 +9,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 **À faire** — Essai de Katana sur son téléphone avec un vrai match.
 **Questions pour Katana** — Aucune.
 
+**Fait** — 22/12/2026, Claude Code, zones et phases TacForce Hub, session 1 : [inventaire et plan](tagforce/NOTES.md), aucun code.
+**À savoir pour Codex** — Icônes rattachées à la carte et non plus à la phase : ne pas étendre l'outil « Objets » du traceur, il sera remplacé.
+**À faire** — Session 2 (affichage fidèle, carte Ascension), lancée par Katana.
+**Questions pour Katana** — Section 6 du suivi.
+
 **Fait** — 22/12/2026, Claude Code, corrections des clans, session 3 (PR 355), migration 0088 : points 11, 13, 15, 16, 17 et 18.
 **À savoir pour Codex** — `repondre_clan('annuler')` annule une invitation ; `gerer_clan` ne garde que `creer` et `nommer` ; `mes_clans` ne renvoie plus `joueurs` ; plus de `modifier_clan_71`, `creation_clan_74`, `gerer_clan_73` ni `clan_traiter`. Le workflow « Essais des clans » se lance à chaque PR qui touche le site.
 **À faire** — Fiches des chefs, puis annonce Facebook par Katana. Prochaine migration libre 0089.
