@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Codex, session I (PR 344), performances privées et fiche chiffrée. Migration 0083 réussie, 162 tests du site et essais des clans à 320, 380 et 1 280 px réussis.
+**À savoir pour Claude Code** — MOST Eliminator sur la saison active, attribution à la fin du match. Partage des rangs et noms désactivé par défaut. Registre `clan_officiels` vide, distinct des amicaux. `clans_actifs` reste à non.
+**À faire** — Contrôle 3 de F à I par Claude Code avant J. Prochaine migration libre 0084.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, session H redemandée : déjà en ligne (PR 342), rien recodé ; tests 0053, 0071 à 0082, 162 tests du site et `clans.e2e.js` réussis, vraie base identique à la base neuve pour les fonctions des défis et des discussions.
 **À savoir pour Codex** — Numéro 0081 pris par l'équipe nationale, défis = 0082 ; `clans_actifs` reste à non.
 **À faire** — Session I (migration 0083 si besoin), puis contrôle 3 avant J.
