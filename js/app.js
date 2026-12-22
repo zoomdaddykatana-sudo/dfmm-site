@@ -9735,6 +9735,9 @@ const brTfh = c => Object.keys(TFH_CARTES).find(cle =>
 const brCreditTFH = '<a class="br-credit" href="https://tacforcehub.com/" target="_blank" rel="noopener noreferrer">Maps by TacForce Hub</a>';
 // Zones et phases reprises de TacForce Hub : crédit ajouté à celui des fonds, qui reste obligatoire.
 const brCreditZones = brCreditTFH.replace('class="br-credit"', 'class="br-credit br-credit-z"').replace('Maps by', 'Zones et phases : TacForce Hub<br>Maps by');
+// Icônes et véhicules de l'outil de cartes officiel (cartes/officiel/), sauf Zenith Port, reprise de TacForce Hub.
+const BR_OFFICIEL = 'https://www.playdeltaforce.com/events/mapswiki/en/index.html';
+const brCreditOfficiel = '<a class="br-credit br-credit-o" href="' + BR_OFFICIEL + '" target="_blank" rel="noopener noreferrer">Cartes et données : Delta Force</a>';
 const brCreditCarte = c => (c?.nom?.startsWith('TFH - ') || c?.fichier?.startsWith('tfh-')) ? brCreditTFH : '';
 // Références locales compatibles avec le champ fichier (.jpg) de la salle.
 const brFondLocal = f => Object.keys(TFH_CARTES).find(cle => f === 'tfh-' + cle + '-local.jpg');
@@ -9976,11 +9979,11 @@ function brEntrer(z, id) {
     + '<div id="br-voix" class="br-voix"></div></div>'
     + '<label class="br-menu"><input type="checkbox" aria-controls="br-panneau"><span>Outils</span></label>'
     + '<div id="br-panneau"><div id="br-outils" class="br-outils"></div></div>'
-    + '<div class="br-scene" id="br-scene"><canvas id="br-cv" aria-label="Carte partagée"></canvas><span id="br-source"></span><details id="br-couches" hidden></details>'
+    + '<div class="br-scene" id="br-scene"><canvas id="br-cv" aria-label="Carte partagée"></canvas><span id="br-source"></span><details id="br-vehicules" hidden></details><details id="br-couches" hidden></details>'
     + '<div class="br-zoom"><button type="button" data-act="br-zoom" data-k="1.4" aria-label="Zoomer">+</button><button type="button" data-act="br-zoom" data-k="0.7" aria-label="Dézoomer">−</button><button type="button" data-act="br-recadrer" aria-label="Revenir à la vue de départ">' + brPicto('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6M9 12h6M12 9v6') + '</button></div>'
     + '<div id="br-suivre" class="br-suivre"></div><div id="br-msg" class="br-msg" hidden></div></div></div>'
     + '<p class="mute small">Cartes : captures du jeu Delta Force, © son éditeur · DFMM est un projet de fans non officiel. Les dessins sont vus par tous les participants et effacés à la fermeture de la séance. La voix n’est pas enregistrée.</p></div>';
-  brcMasques.clear();
+  brcMasquesDepart();
   const salle = z.querySelector('.br-direct');
   const ouvrir = salle.querySelector('#br-plein'), retour = salle.querySelector('.br-sortie');
   function pleinEcran(actif) {
@@ -10072,7 +10075,7 @@ async function brRecharger() {
     $('#br-t').textContent = data.titre;
     $('#br-role').innerHTML = eqTag(data.role === 'hote' ? 'Hôte' : data.role === 'parle' ? 'Tu parles' : 'Spectateur', data.role === 'ecoute' ? '' : 'g');
     const f = data.carte ? data.carte.fichier : '';
-    if (f !== BR.imgFichier) { brcMasques.clear(); brChargerImage(data.carte); }
+    if (f !== BR.imgFichier) { brcMasquesDepart(); brChargerImage(data.carte); }
     else if (BR.suivre && BR.vueHote && !brHote()) brAppliquerVue(BR.vueHote);
     brcMenu(); brMajOutils(); brMajVoix(); brDessiner();
     // Ne pas perdre les messages reçus pendant le téléchargement de la séance.
@@ -10250,8 +10253,8 @@ function brUp(e) {
   BR.ptrs.delete(e.pointerId);
   if (BR.pinch) { if (BR.ptrs.size < 2) BR.pinch = null; return; }
   if (BR.pan && !BR.pan.bouge && e.type === 'pointerup') {
-    const menu = $('#br-couches');
-    if (menu.open) menu.open = false; else brcInspecter(brPt(e));
+    const menu = $('#br-couches[open],#br-vehicules[open]');
+    if (menu) menu.open = false; else brcInspecter(brPt(e));
   }
   BR.pan = null;
   const appui = BR.appui; BR.appui = null;
@@ -10508,8 +10511,9 @@ async function brExporter() {
   const im = BR.img; if (!im) { toast('Aucune carte affichée.', true); return; }
   const phase = BR.s?.calque;
   try {
-    const cles = new Set([...(phase?.donnees.m || []), ...briVisibles()].map(brcObjet).filter(Boolean));
-    await Promise.all([...cles].map(cle => brcImage(cle).decode()));
+    const cles = new Set((phase?.donnees.m || []).map(brcObjet).filter(Boolean));
+    const icones = new Set(briVisibles().map(m => m.image));
+    await Promise.all([...[...cles].map(brcImage), ...[...icones].map(briImage)].map(i => i.decode()));
   } catch { toast('Impossible de charger les objets de la carte.', true); return; }
   if (BR.img !== im || BR.s?.calque !== phase) return;
   const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
@@ -10519,7 +10523,7 @@ async function brExporter() {
   briPeindre(x, im.naturalWidth, im.naturalHeight, 1 / k);
   [...BR.traits.keys()].sort((a, b) => a - b).forEach(id => brTracer(x, BR.traits.get(id).d, im.naturalWidth, im.naturalHeight, 1 / k));
   if (brCreditCarte(BR.s?.carte) || BR.s?.calque?.donnees.src === 'tfh') {
-    const credit = (BR.s?.calque?.donnees.src === 'tfh' ? 'Zones et phases : TacForce Hub · ' : '') + 'Maps by TacForce Hub · https://tacforcehub.com/';
+    const credit = (briOfficiel() ? 'Cartes et données : Delta Force (playdeltaforce.com) · ' : '') + (BR.s?.calque?.donnees.src === 'tfh' ? 'Zones et phases : TacForce Hub · ' : '') + 'Maps by TacForce Hub · https://tacforcehub.com/';
     x.font = 'bold ' + Math.round(18 * k) + 'px system-ui';
     x.fillStyle = '#151918'; x.fillRect(0, cv.height - 34 * k, x.measureText(credit).width + 20 * k, 34 * k);
     x.fillStyle = '#fff'; x.fillText(credit, 10 * k, cv.height - 10 * k);
@@ -10575,8 +10579,13 @@ function brcRetirerImport(carte, phase) {
 }
 // Affichage personnel, indépendant de la phase choisie par l’hôte.
 const BRC_COUCHES = { zones: 'Zones', contours: 'Frontières', objectif: 'Objectifs', attaque: 'Attaque', defense: 'Défense',
-  vehicule: 'Véhicules', ravitaillement: 'Ravitaillements', autres: 'Autres repères', icones: 'Icônes de la carte' };
+  vehicule: 'Véhicules', ravitaillement: 'Ravitaillements', autres: 'Autres repères' };
 const brcMasques = new Set();
+// Sur téléphone, la carte s'ouvre avec l'essentiel : le reste se coche dans « Couches ».
+function brcMasquesDepart() {
+  brcMasques.clear();
+  if (Math.min(screen.width, screen.height) < 600) for (const f of ['ravitaillement', 'munitions', 'deplacements']) brcMasques.add('bri-' + f);
+}
 function brcType(m) {
   if (m.t !== 'tfh') return m.t;
   const i = brcObjet(m) || m.i;
@@ -10593,74 +10602,129 @@ function brcCouche(m) {
 function brcVisible(m) {
   return !brcMasques.has(Array.isArray(m.p) ? (m.t === 'objectif' ? 'objectif' : 'zones') : brcCouche(m));
 }
-// ----- Icônes de la carte : rattachées à la CARTE, jamais à la phase (docs/tagforce/NOTES.md, section 5) -----
-// Mobile seulement (décision de Katana, 22/12/2026). Une liste par carte et version du jeu : cartes/icones/<clé>/mobile-<version>.json.
-const BRI_VERSIONS = { aurora: 'Aurora' };
-const BRI = { version: 'aurora', fichier: '', liste: [], etat: '' };
-function briLire(d, cle) {
-  if (d.carte !== cle || d.plateforme !== 'mobile' || d.version !== BRI.version || !Array.isArray(d.icones) || d.icones.length > 300) throw Error();
-  return d.icones.map(({ type, x, y, libelle = '' }) => {
-    if (typeof type !== 'string' || !Object.hasOwn(BRC_OBJETS, type) || ![x, y].every(c => Number.isFinite(c) && c >= 0 && c <= 1) || typeof libelle !== 'string') throw Error();
-    return { t: 'tfh', i: 'pose_' + type, c: '#FFFFFF', n: libelle, x, y };
+// ----- Icônes et véhicules de l'outil de cartes officiel (docs/CARTES-OFFICIELLES-PLAN.md), attaque / défense -----
+// Un fichier par carte, cartes/officiel/<clé>.json. Mobile seulement (décision de Katana, 22/12/2026) : la partie « pc » n'est jamais lue.
+const BRI = { cle: '', source: '', nbPhases: 0, icones: [], vehicules: [], etat: '' };
+const BRI_VIDE = { source: '', nbPhases: 0, icones: [], vehicules: [] };
+const BRI_FAMILLES = { objectifs: 'Objectifs et bases', vehicules: 'Véhicules', armes: 'Armes fixes', ravitaillement: 'Ravitaillement', munitions: 'Munitions', deplacements: 'Déplacements' };
+// Ordre de dessin : l'essentiel au-dessus.
+const BRI_ORDRE = ['munitions', 'ravitaillement', 'deplacements', 'armes', 'vehicules', 'objectifs'];
+let briNoms = null;
+async function briJson(f) { const r = await fetch('cartes/officiel/' + f + '.json'); if (!r.ok) throw Error(); return r.json(); }
+function briLire(d, noms, cle) {
+  const A = d.mobile?.attaque;
+  if (d.carte !== cle || !Number.isInteger(d.phases) || !Array.isArray(A?.icones) || !Array.isArray(A.vehicules)) throw Error();
+  const icones = A.icones.map(({ type, x, y, r = 0, cond = '', phases }) => {
+    if (!Object.hasOwn(noms.types, type) || ![x, y, r].every(Number.isFinite) || !Array.isArray(phases)) throw Error();
+    return { bri: true, x, y, r, cond, phases, ...noms.types[type] };
+  }).sort((a, b) => BRI_ORDRE.indexOf(a.famille) - BRI_ORDRE.indexOf(b.famille));
+  const vehicules = A.vehicules.map(v => {
+    if (!Object.hasOwn(noms.vehicules, v.type)) throw Error();
+    return { ...v, ...noms.vehicules[v.type] };
   });
+  return { source: d.source, nbPhases: d.phases, icones, vehicules };
 }
 async function briCharger() {
-  const carte = BR.s?.carte, cle = carte && brTfh(carte);
-  const fichier = cle ? 'cartes/icones/' + cle + '/mobile-' + BRI.version + '.json' : '';
-  if (fichier === BRI.fichier) return;
-  Object.assign(BRI, { fichier, liste: [], etat: 'Chargement…' });
-  if (!fichier) return;
-  let liste = null;
-  try { const r = await fetch(fichier); if (r.ok) liste = briLire(await r.json(), cle); } catch { /* signalé dans le menu */ }
-  if (BRI.fichier !== fichier) return; // Carte ou version changée entre-temps.
-  if (liste) Object.assign(BRI, { liste, etat: liste.length ? '' : 'Aucune icône pour le moment.' });
-  else Object.assign(BRI, { fichier: '', etat: 'Icônes indisponibles.' }); // Nouvel essai à la prochaine synchronisation.
-  const etat = $('#bri-etat'); if (etat) etat.textContent = BRI.etat;
-  brDessiner();
+  const carte = BR.s?.carte, cle = (carte && brTfh(carte)) || '';
+  if (cle === BRI.cle) return;
+  Object.assign(BRI, BRI_VIDE, { cle, etat: cle ? 'Chargement…' : '' });
+  if (!cle) return;
+  for (const [f, im] of briImages) if (im.rate) briImages.delete(f); // Nouvel essai des images manquées.
+  let lu = null;
+  try {
+    const [d, noms] = await Promise.all([briJson(cle), briNoms || briJson('noms')]);
+    lu = briLire(d, noms, cle); briNoms = noms;
+  } catch { /* signalé dans le menu */ }
+  if (BRI.cle !== cle) return; // Carte changée entre-temps.
+  if (lu) Object.assign(BRI, lu, { etat: '' });
+  else Object.assign(BRI, { cle: '', etat: 'Icônes indisponibles.' }); // Nouvel essai à la prochaine synchronisation.
+  brcMenuPeindre(); brDessiner();
 }
-function briMenu() {
-  const choix = (id, nom, liste, actuel) => '<label for="' + id + '">' + nom + '<select id="' + id + '">'
-    + Object.entries(liste).map(([k, t]) => '<option value="' + k + '"' + (k === actuel ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>';
-  return '<div class="bri">' + choix('bri-version', 'Version', BRI_VERSIONS, BRI.version)
-    + '<small id="bri-etat" role="status">' + BRI.etat + '</small></div>';
+const briOfficiel = () => !!BR.s?.carte && BRI.source === 'officiel';
+// Rang de la phase affichée parmi les phases TFH de la carte (1, 2…). 0 : aucune, ou phase personnelle de Katana.
+function briPhase() {
+  const id = BR.s?.calque?.id, tfh = (BR.s?.calques || []).filter(k => k.nom.startsWith('TFH · '));
+  return tfh.length === BRI.nbPhases ? tfh.findIndex(k => k.id === id) + 1 : 0;
 }
-const briVisibles = () => BR.s?.carte && !brcMasques.has('icones') ? BRI.liste : [];
+// Sans phase : seulement les icônes présentes dans toutes les phases.
+function briVisibles() {
+  if (!BR.s?.carte) return [];
+  const n = briPhase();
+  return BRI.icones.filter(m => !brcMasques.has('bri-' + m.famille) && (n ? m.phases.includes(n) : m.phases.length === BRI.nbPhases));
+}
+const briImages = new Map();
+function briImage(f) {
+  if (!briImages.has(f)) {
+    const im = new Image();
+    im.onload = brDessiner;
+    im.onerror = () => { im.rate = true; };
+    im.src = 'cartes/officiel/' + f;
+    briImages.set(f, im);
+  }
+  return briImages.get(f);
+}
 function briPeindre(x, W, H, k) {
-  const taille = Math.max(13, Math.min(24, W * k / 45));
-  for (const m of briVisibles()) brcRepere(x, m, m.x * W, m.y * H, k, taille);
+  const taille = Math.max(18, Math.min(30, W * k / 40)) / k;
+  for (const m of briVisibles()) {
+    const im = briImage(m.image);
+    if (!im.naturalWidth) continue;
+    const s = taille / Math.max(im.naturalWidth, im.naturalHeight), l = im.naturalWidth * s, h = im.naturalHeight * s;
+    x.save(); x.translate(m.x * W, m.y * H); x.rotate(m.r * Math.PI / 180); x.drawImage(im, -l / 2, -h / 2, l, h); x.restore();
+  }
 }
-function brcMenu() {
-  briCharger();
+// Véhicules à déployer de la phase affichée, par camp.
+function briVehicules() {
+  const z = $('#br-vehicules'), n = briPhase(), liste = n ? BRI.vehicules.filter(v => v.phase === n) : [];
+  z.hidden = !liste.length;
+  if (z.hidden) { z.open = false; z.replaceChildren(); return; }
+  z.innerHTML = '<summary>Véhicules à déployer</summary><div>' + [['attaque', 'Attaquants'], ['defense', 'Défenseurs']].map(([camp, nom]) => {
+    const L = liste.filter(v => v.camp === camp);
+    return '<h3 class="' + camp + '">' + nom + '</h3>' + (L.length ? '<ul>' + L.map(v => '<li>' + (v.image ? '<img src="cartes/officiel/' + esc(v.image) + '" alt="">' : '<span></span>')
+      + '<div>' + esc(v.nom) + '<small>' + [v.nombre && 'Nombre : ' + v.nombre, v.delai && 'Délai : ' + v.delai + ' s'].filter(Boolean).join(' · ') + '</small></div></li>').join('') + '</ul>'
+      : '<p class="small">Aucun véhicule.</p>');
+  }).join('') + '</div>';
+}
+function brcMenu() { briCharger(); brcMenuPeindre(); }
+function brcMenuPeindre() {
   const menu = $('#br-couches'), phase = BR.s?.calque, integree = !!(BR.s?.carte && brTfh(BR.s.carte));
-  $('#br-source').innerHTML = phase?.donnees.src === 'tfh' ? brCreditZones : brCreditCarte(BR.s?.carte);
+  if (!menu) return;
+  briVehicules();
+  // Un seul panneau ouvert à la fois.
+  const autre = $('#br-vehicules');
+  menu.ontoggle = () => { if (menu.open) autre.open = false; };
+  autre.ontoggle = () => { if (autre.open) menu.open = false; };
+  $('#br-source').innerHTML = (briOfficiel() ? brCreditOfficiel : '') + (phase?.donnees.src === 'tfh' ? brCreditZones : brCreditCarte(BR.s?.carte));
   menu.hidden = !phase && !integree;
   if (menu.hidden) { menu.open = false; menu.replaceChildren(); return; }
   const d = phase?.donnees || {}, cle = phase ? String(phase.id) : 'carte';
   if (menu.dataset.phase !== cle) menu.open = false;
   menu.dataset.phase = cle;
-  const lignes = Object.entries(BRC_COUCHES).filter(([t]) => t === 'icones' ? integree : phase).map(([t, nom]) => {
-    const actifs = !brcMasques.has(t);
+  const ligne = (t, nom) => '<label><input type="checkbox" value="' + t + '"' + (brcMasques.has(t) ? '' : ' checked') + '>' + nom + '</label>';
+  // Les anciens repères n'ont leur case que si la phase en contient.
+  const utiles = new Set(['zones', 'contours', 'objectif', ...(d.m || []).map(brcCouche), ...(d.v || []).flatMap(v => [v.s, 'vehicule'])]);
+  const lignes = Object.entries(BRC_COUCHES).filter(([t]) => phase && utiles.has(t)).map(([t, nom]) => {
     const parc = t === 'attaque' || t === 'defense' ? (d.v || []).filter(v => v.s === t) : [];
     const liste = parc.map(v => esc(v.n) + (v.cd == null ? '' : ' · ' + v.cd + ' s')).join('<br>');
-    return '<label><input type="checkbox" value="' + t + '"' + (actifs ? ' checked' : '') + '>' + nom + '</label>'
-      + (liste ? '<div class="small" data-parc="' + t + '"' + (actifs && !brcMasques.has('vehicule') ? '' : ' hidden') + '>' + liste + '</div>' : '');
+    return ligne(t, t === 'objectif' && integree ? 'Zones d’objectif' : nom)
+      + (liste ? '<div class="small" data-parc="' + t + '"' + (brcMasques.has(t) || brcMasques.has('vehicule') ? ' hidden' : '') + '>' + liste + '</div>' : '');
   });
-  menu.innerHTML = '<summary>Couches' + (phase ? ' · ' + esc(phase.nom) : '') + '</summary><div><small>Sur mon écran · Touche un repère en mode déplacement pour lire son nom.</small>' + lignes.join('') + (integree ? briMenu() : '')
-    + '<button class="btn sm ghost" type="button" data-act="br-couches">' + (brcMasques.size ? 'Tout afficher' : 'Tout masquer') + '</button></div>';
+  const icones = integree ? '<h3>Icônes</h3>' + Object.entries(BRI_FAMILLES).map(([f, nom]) => ligne('bri-' + f, nom)).join('')
+    + '<small role="status">' + BRI.etat + '</small>' : '';
+  menu.innerHTML = '<summary>Couches' + (phase ? ' · ' + esc(phase.nom) : '') + '</summary><div><small>Sur mon écran · Touche une icône en mode déplacement pour lire son nom.</small>' + icones
+    + (icones && lignes.length ? '<h3>Zones</h3>' : '') + lignes.join('') + '<button class="btn sm ghost" type="button" data-act="br-couches"></button></div>';
+  const bouton = () => { menu.querySelector('button').textContent = menu.querySelector('input:not(:checked)') ? 'Tout afficher' : 'Tout masquer'; };
+  bouton();
   menu.onchange = e => {
-    if (e.target.id === 'bri-version') {
-      BRI.version = e.target.value;
-      briCharger(); $('#bri-etat').textContent = BRI.etat; brDessiner(); return;
-    }
     const t = e.target.value;
     if (e.target.checked) brcMasques.delete(t); else brcMasques.add(t);
     menu.querySelectorAll('[data-parc]').forEach(el => { el.hidden = brcMasques.has(el.dataset.parc) || brcMasques.has('vehicule'); });
-    menu.querySelector('button').textContent = brcMasques.size ? 'Tout afficher' : 'Tout masquer';
+    bouton();
     brDessiner();
   };
 }
 ACTIONS['br-couches'] = () => {
-  if (brcMasques.size) brcMasques.clear(); else Object.keys(BRC_COUCHES).forEach(t => brcMasques.add(t));
+  const cases = $$('#br-couches input'), afficher = cases.some(c => !c.checked);
+  cases.forEach(c => { if (afficher) brcMasques.delete(c.value); else brcMasques.add(c.value); });
   brcMenu(); brDessiner();
   $('#br-couches button').focus();
 };
@@ -10674,6 +10738,7 @@ function brcInspecter(p) {
     if (r <= distance) { cible = m; distance = r; }
   }
   if (cible) {
+    if (cible.bri) { toast([cible.nom, cible.cond].filter(Boolean).join(' · ')); return; }
     const objet = brcObjet(cible);
     if (objet) { toast([cible.n || BRC_OBJETS[objet], (cible.r || 0) + '°'].join(' · ')); return; }
     const t = brcType(cible);

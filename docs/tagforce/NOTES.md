@@ -102,6 +102,7 @@ Tout est dans `js/app.js` (chercher ces noms avec Grep) :
 
 ### Couche « icônes de la carte » (session 2, vide)
 
+- **Remplacé le 22/12/2026** par les données de l'outil officiel ([plan](../CARTES-OFFICIELLES-PLAN.md), session 2) ; la suite de cette section est gardée pour mémoire.
 - `BRI`, `briCharger`, `briPeindre`, `briMenu` dans `js/app.js`. Lit `cartes/icones/<clé>/<plateforme>-<version>.json` de la carte affichée ; changer de phase ne relit rien et ne change rien.
 - **Mobile seulement depuis le 22/12/2026** (décision de Katana : choix « Plateforme » et fichiers PC retirés). Choix « Version » (Aurora) dans le menu « Couches », propres à chaque écran, avec la case « Icônes de la carte ». Le menu apparaît donc aussi sans phase sur ces cartes.
 - Types acceptés : les dix clés de `BRC_OBJETS`. Un fichier mal formé affiche « Icônes indisponibles. » sans bloquer la salle.
