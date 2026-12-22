@@ -119,7 +119,7 @@ Session 3 — corrections des clans. Lis docs/CLAN-CORRECTIONS.md et fais la ses
 - Un chef suspendu ne part que s'il avait déjà proposé un successeur.
 - Les tests 0071 (nombre de réglages) et 0076 (levée par le chef) suivent les nouvelles règles.
 
-**À valider par Katana** : une phrase du chapitre 13 qui nomme la discussion du litige. Les textes actuels couvrent déjà les groupes temporaires d'un match et la confidentialité des litiges.
+**Chapitre 13** : phrase « Litige d'un défi entre clans » validée mot pour mot par Katana le 22/12/2026 et ajoutée à « Qui voit ».
 
 ## Session 3 — Tests, nettoyage et documents
 

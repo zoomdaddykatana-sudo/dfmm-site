@@ -438,6 +438,7 @@ async function essai(browser, width, role, actif) {
       assert.equal(await p.locator('#modal-b a[href="#discussions-d-5"]').count(),1);
       await largeur();
       if (process.argv[2]) await p.screenshot({ path:path.join(process.argv[2],'trancher-' + width + '.jpg'),quality:75 });
+      await p.waitForSelector('#toast',{ state:'hidden',timeout:8000 });   // à 320 px, il couvre le bouton quelques secondes
       await p.click('[data-tranche="sans_resultat"]');
       await p.getByText('Sans résultat. La décision est définitive',{ exact:false }).waitFor();
       await largeur();
