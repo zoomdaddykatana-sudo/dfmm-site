@@ -19,9 +19,28 @@ final class Ecran {
 
     private Ecran() {}
 
-    static void visible(BridgeActivity a) { VISIBLES.add(a); }
+    private static volatile boolean bulle = false;
 
-    static void cachee(BridgeActivity a) { VISIBLES.remove(a); }
+    static boolean bulleOuverte() { return bulle; }
+
+    private static void compter() {
+        boolean b = false;
+        for (BridgeActivity a : VISIBLES) b |= a instanceof BulleActivity;
+        bulle = b;
+    }
+
+    static void visible(BridgeActivity a) { VISIBLES.add(a); compter(); }
+
+    static void cachee(BridgeActivity a) {
+        VISIBLES.remove(a);
+        compter();
+        if (!(a instanceof BulleActivity)) return;
+        // Bulle refermée : pastille rouge des discussions lues, une fois la fermeture finie.
+        final android.content.Context ctx = a.getApplicationContext();
+        new Handler(Looper.getMainLooper()).postDelayed(() -> new Thread(() -> {
+            try { DfmmMessagingService.appliquerLues(ctx); } catch (Exception e) { android.util.Log.e("DFMM", "Pastille de la bulle", e); }
+        }).start(), 700);
+    }
 
     // Appelée par le service Firebase (hors du fil principal). Au moindre doute, faux : la notification est montrée.
     static boolean relireSiAffichee(String page) {

@@ -245,6 +245,23 @@ srv.listen(PORT, async () => {
       absent(await zone(p), ['Rendez-vous ce soir ?']);
       const j = await p.evaluate(() => window.FAUSSE_BASE.journal.filter(x => x.type === 'Discussions').map(x => x.motif)); egal(j, ['Hors sujet'], 'journal');
     });
+    await etape('Message supprimé ailleurs : retiré de la discussion ouverte sans perdre le message en cours d’écriture', async () => {
+      const id = await p.evaluate(() => window.FAUX_RPC.discussions_ecrire({ p_cle: 'general', p_texte: 'À supprimer ailleurs' }));
+      const relire = async () => { await p.evaluate(() => window.dispatchEvent(new Event('dfmmMessage'))); await p.waitForTimeout(500); };
+      await relire(); contient(await zone(p), ['À supprimer ailleurs']);
+      const avant = await p.locator('.di-msg').count();
+      await p.fill('#di-texte', 'Brouillon gardé');
+      await p.evaluate(i => window.FAUX_RPC.discussions_supprimer({ p_id: i }), id);
+      await relire(); absent(await zone(p), ['À supprimer ailleurs']);
+      egal(await p.locator('.di-msg').count(), avant - 1, 'autres messages gardés');
+      egal(await p.inputValue('#di-texte'), 'Brouillon gardé', 'brouillon');
+      await p.fill('#di-texte', '');
+      // Supprimé ailleurs juste avant que l'on touche « Supprimer » : retiré aussi, sans erreur.
+      const id2 = await p.evaluate(() => window.FAUX_RPC.discussions_ecrire({ p_cle: 'general', p_texte: 'Course de suppression' }));
+      await relire(); await clic(p, '.di-msg:has-text("Course de suppression") [data-act="di-supprimer"]');
+      await p.evaluate(i => window.FAUX_RPC.discussions_supprimer({ p_id: i }), id2);
+      await bouton(p, 'Supprimer'); await p.waitForTimeout(300); absent(await zone(p), ['Course de suppression']);
+    });
     await etape('Katana : groupe Commandants (étiquette L’administration sur ses messages) et lien « Groupe du match »', async () => {
       await hash(p, '#discussions-commandants'); await p.waitForTimeout(500);
       const t = await zone(p); contient(t, ['Commandants', 'Réservé', 'Toi', 'L’administration', 'Stratégie · commandants et l’administration', 'Composition jeudi.']);

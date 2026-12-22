@@ -40,6 +40,7 @@ import com.capacitorjs.plugins.pushnotifications.MessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 import java.util.Collections;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class DfmmMessagingService extends MessagingService {
 
@@ -89,24 +90,43 @@ public class DfmmMessagingService extends MessagingService {
 
     // Discussion lue (js/app.js, bulleLue) : la pastille rouge baisse ou disparaît. Sans bulle affichée, la notification
     // d'une discussion entièrement lue est retirée. Ne fait jamais monter le nombre.
+    // Bulle ouverte à l'écran : fait à sa fermeture (Ecran.cachee), car renouveler la bulle la fermerait.
+    private static final Map<String, Integer> LUES = new ConcurrentHashMap<>();
+
     static void lue(Context ctx, String tag, int reste) {
-        NotificationManager nm = ctx.getSystemService(NotificationManager.class);
-        if (nm == null) return;
-        String raccourci = "disc-" + tag;
-        for (StatusBarNotification sbn : nm.getActiveNotifications()) {
-            if (!raccourci.equals(sbn.getTag()) || sbn.getId() != 1) continue;
+        if (Ecran.bulleOuverte()) { LUES.put(tag, reste); return; }
+        LUES.remove(tag);
+        synchronized (DfmmMessagingService.class) {
+            StatusBarNotification sbn = affichee(ctx, "disc-" + tag);
+            if (sbn == null) return;
             Bundle x = sbn.getNotification().extras;
             if (reste >= x.getInt("dfmm_nombre", 0)) return;
-            boolean enBulle = Build.VERSION.SDK_INT >= 29 && (sbn.getNotification().flags & Notification.FLAG_BUBBLE) != 0;
-            String page = x.getString("dfmm_page", "discussions");
-            if (reste > 0 || enBulle) {
-                notifier(ctx, raccourci, titre(tag), page, tag, x.getString("dfmm_texte", "Discussion"), false, reste, true);
+            String raccourci = "disc-" + tag, page = x.getString("dfmm_page", "discussions");
+            if (reste > 0 || enBulle(sbn)) {
+                notifier(ctx, raccourci, titre(tag), page, tag, reste > 0 ? x.getString("dfmm_texte", "Discussion") : "Discussion ouverte en bulle.", false, reste, true);
             } else {
-                nm.cancel(raccourci, 1);
+                ctx.getSystemService(NotificationManager.class).cancel(raccourci, 1);
                 publierRaccourci(ctx, raccourci, titre(tag), page, tag, icone(ctx, 0));
             }
-            return;
         }
+    }
+
+    // Bulle refermée : discussions lues pendant qu'elle était ouverte.
+    static void appliquerLues(Context ctx) {
+        for (Map.Entry<String, Integer> e : LUES.entrySet()) lue(ctx, e.getKey(), e.getValue());
+    }
+
+    private static StatusBarNotification affichee(Context ctx, String raccourci) {
+        NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+        if (nm == null) return null;
+        for (StatusBarNotification sbn : nm.getActiveNotifications()) {
+            if (raccourci.equals(sbn.getTag()) && sbn.getId() == 1) return sbn;
+        }
+        return null;
+    }
+
+    private static boolean enBulle(StatusBarNotification sbn) {
+        return Build.VERSION.SDK_INT >= 29 && (sbn.getNotification().flags & Notification.FLAG_BUBBLE) != 0;
     }
 
     // Maki DFMM (icône adaptative, 256 px au plus pour rester léger), avec la pastille rouge s'il y a des messages non lus.
@@ -212,7 +232,7 @@ public class DfmmMessagingService extends MessagingService {
     // permises pour cette conversation (sinon la notification reste, avec son icône de bulle à toucher).
     // Renvoie faux si l'autorisation des notifications manque (Android 13 et plus).
     // « nombre » : messages non lus (pastille rouge) ; « discret » : simple mise à jour, sans son ni nouvelle alerte.
-    static boolean notifier(Context ctx, String raccourci, String titre, String page, String tag, String texte, boolean auto, int nombre, boolean discret) {
+    static synchronized boolean notifier(Context ctx, String raccourci, String titre, String page, String tag, String texte, boolean auto, int nombre, boolean discret) {
         creerCanal(ctx);
         IconCompat icone = icone(ctx, nombre);
         Person dfmm = dfmm(icone);
@@ -249,6 +269,14 @@ public class DfmmMessagingService extends MessagingService {
         // Android 13 et plus : rien sans l'autorisation des notifications (demandée par « Recevoir les rappels »).
         if (Build.VERSION.SDK_INT >= 33
             && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false;
+        // Android ne dessine l'image d'une bulle qu'à sa création (essayé sur Android 13 et 15) : pour changer la pastille,
+        // la bulle est retirée puis remise au même endroit. Jamais pendant qu'une bulle est ouverte.
+        StatusBarNotification avant = affichee(ctx, raccourci);
+        if (!auto && avant != null && enBulle(avant) && !Ecran.bulleOuverte()
+            && avant.getNotification().extras.getInt("dfmm_nombre", 0) != nombre) {
+            NotificationManagerCompat.from(ctx).cancel(raccourci, 1);
+            try { Thread.sleep(300); } catch (InterruptedException e) { /* on continue */ }
+        }
         NotificationManagerCompat.from(ctx).notify(raccourci, 1, b.build());
         return true;
     }
