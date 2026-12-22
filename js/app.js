@@ -9529,6 +9529,29 @@ async function diRelireTout(cle) {
   DI.fil = data; DI.dernier = diDernier(data); diGarder(cle, data);
   rendreDiscFil(z, cle);
 }
+// Retire d'une discussion affichée les messages qui n'existent plus, sans toucher au message en cours d'écriture.
+function diRetirer(id) {
+  if (DI.fil) DI.fil.messages = DI.fil.messages.filter(x => x.id !== id);
+  const e = document.querySelector('.di-msg[data-mid="' + id + '"]'); if (e) e.remove();
+  if (Number($('#di-reponse')?.dataset.id) === id) diReponse();
+  document.querySelectorAll('#di-fil [data-ref="' + id + '"]').forEach(el => { el.textContent = 'Message supprimé'; });
+}
+async function diSynchroRetraits(cle, retraits) {
+  const fil = DI.fil, premier = fil.messages.length ? fil.messages[0].id : 0, dernier = DI.dernier, vus = new Set();
+  // Pages de 50 messages, jusqu'au plus ancien message affiché.
+  for (let avant = null, i = 0; i < 20; i++) {
+    const { data, error } = await SB.rpc('discussions_lire', avant ? { p_cle: cle, p_avant: avant } : { p_cle: cle });
+    if (error || !data || DI.cle !== cle || DI.fil !== fil) return;   // nouvel essai à la prochaine relecture
+    const l = data.messages || []; l.forEach(x => vus.add(x.id));
+    if (!l.length || !data.plus_anciens || l[0].id <= premier) {
+      fil.messages.filter(x => x.id <= dernier && !vus.has(x.id)).forEach(x => diRetirer(x.id));
+      break;
+    }
+    avant = l[0].id;
+  }
+  fil.retraits = retraits;
+  diFiltrer(); diGarder(cle, fil);
+}
 async function diRelire() {
   if (UI.vue !== 'discussions' || !UI.diSous || UI.diSous !== DI.cle || !DI.fil) { diArreter(); return; }
   if (document.visibilityState === 'hidden') return;
@@ -9547,6 +9570,9 @@ async function diRelire() {
       if (JSON.stringify(r) !== JSON.stringify(x.reactions || [])) { x.reactions = r; diMajReacs(x); }
     }
   }
+  // Message supprimé ailleurs (migration 0096) : le compteur de la discussion a changé.
+  if (data.retraits != null && data.retraits !== DI.fil.retraits) await diSynchroRetraits(cle, data.retraits);
+  if (DI.cle !== cle || !DI.fil) return;
   const nv = (data.messages || []).filter(x => x.id > DI.dernier);
   if (!nv.length) return;
   const f = $('#di-fil'); if (!f) return;
@@ -9595,13 +9621,10 @@ ACTIONS['di-supprimer'] = b => {
     { label: 'Annuler', cls: 'ghost' },
     { label: 'Supprimer', cls: 'danger', onClick: async () => {
       const { error } = await SB.rpc('discussions_supprimer', { p_id: id, p_motif: autre ? (v('di-motif') || null) : null });
-      if (error) { toast(erreurRpc(error), true); return false; }
-      if (DI.fil) DI.fil.messages = DI.fil.messages.filter(x => x.id !== id);
-      const e = document.querySelector('.di-msg[data-mid="' + id + '"]'); if (e) e.remove();
-      if (Number($('#di-reponse')?.dataset.id) === id) diReponse();
-      document.querySelectorAll('#di-fil [data-ref="' + id + '"]').forEach(el => { el.textContent = 'Message supprimé'; });
-      diFiltrer();
-      toast('Message supprimé.'); return true;
+      const deja = error && /déjà supprimé/.test(error.message || '');   // supprimé ailleurs entre-temps
+      if (error && !deja) { toast(erreurRpc(error), true); return false; }
+      diRetirer(id); diFiltrer();
+      toast(deja ? 'Ce message était déjà supprimé.' : 'Message supprimé.'); return true;
     } }
   ]);
 };

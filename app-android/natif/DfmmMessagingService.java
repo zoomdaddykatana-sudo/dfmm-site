@@ -244,7 +244,10 @@ public class DfmmMessagingService extends MessagingService {
         x.putString("dfmm_page", page);
         x.putString("dfmm_texte", texte);
         b.addExtras(x);
-        if (auto || discret) b.setSilent(true);
+        // Mise à jour de la pastille : « une seule alerte », et pas « silencieux », qui range la notification dans un groupe
+        // sans alerte (Android peut alors ne plus tenir compte de la mise à jour de la bulle).
+        if (auto) b.setSilent(true);
+        else if (discret) b.setOnlyAlertOnce(true);
 
         // Android 13 et plus : rien sans l'autorisation des notifications (demandée par « Recevoir les rappels »).
         if (Build.VERSION.SDK_INT >= 33

@@ -5,7 +5,7 @@
 (function () {
   const DB = window.FAUSSE_BASE;
   if (window.ETAT_DISC) Object.assign(DB, window.ETAT_DISC);   // état gardé par le test d'une fenêtre à l'autre
-  let seq = 9000 + (DB.discussions_messages || []).length;
+  let seq = (DB.discussions_messages || []).reduce((a, x) => Math.max(a, x.id), 9000);
   const T = k => (DB[k] = DB[k] || []);
   const role = () => localStorage.getItem('faux-visiteur') ? 'visiteur' : localStorage.getItem('faux-membre') ? 'membre' : 'admin';
   const moi = () => role() === 'membre' ? (window.FAUX_MOI || 1) : 6;   // Katana = faux membre 6
@@ -76,7 +76,7 @@
         avant.forEach(x => { const l = reacs(x.id); if (l.length) r[x.id] = l; });
       }
       return Object.assign({}, g, { ecrire: ecrire(g), admin: adm(), messages: m.map(vue), plus_anciens: plus, maintenant: new Date().toISOString(),
-        reactions: p.p_apres != null ? r : null, reactions_depuis: depuis });
+        reactions: p.p_apres != null ? r : null, reactions_depuis: depuis, retraits: (DB.discussions_retraits || {})[p.p_cle] || 0 });
     },
     discussions_ecrire: p => {
       const g = groupes().find(x => x.cle === p.p_cle); exiger(g, 'Discussion introuvable ou réservée.');
@@ -101,6 +101,7 @@
       const x = T('discussions_messages').find(m => m.id === Number(p.p_id)); exiger(x, 'Message introuvable (déjà supprimé ?).');
       exiger(adm() || x.membre_id === moi(), 'Seul l’auteur du message (ou Katana) peut le supprimer.');
       DB.discussions_messages = T('discussions_messages').filter(m => m !== x);
+      DB.discussions_retraits = DB.discussions_retraits || {}; DB.discussions_retraits[x.cle] = (DB.discussions_retraits[x.cle] || 0) + 1;   // migration 0096
       if (x.membre_id !== moi()) T('journal').push({ type: 'Discussions', objet: x.cle, decision: 'Message supprimé par Katana', motif: p.p_motif || null });
       return null;
     }
