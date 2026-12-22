@@ -365,6 +365,7 @@ async function essai(browser, width, role, actif) {
     assert.equal(await decision('annuler').count(),1);
     await largeur();
     if (width===380 && role==='chef') await capture('invitation-annuler');
+    await p.waitForSelector('#toast',{state:'hidden',timeout:8000});   // « Invitation envoyée. » passe devant le bouton
     await decision('annuler').click();
     await ferme();
     assert.deepEqual(await p.evaluate(() => [window.RECRUTEMENT_TEST.p_action,window.RECRUTEMENT_TEST.p_id,window.RECRUTEMENT_TEST.p_clan]),['annuler',17,71]);
