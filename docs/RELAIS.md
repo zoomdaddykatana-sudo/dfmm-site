@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, tout lisible hors connexion (migration 0093), fiche `docs/appdroid-dfmm.md`, section 10 bis.
+**À savoir pour Codex** — Une nouvelle lecture `SB.rpc` d'une page doit être ajoutée à `LECTURES` (`js/app.js`), et à `lirePourPlusTard` pour être préparée sans ouvrir la page. Prochaine migration libre 0094.
+**À faire** — Essai de Katana en mode avion.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, rubrique Administration > Clans (`#admin-r-clans`, quatre onglets `#admin-clans`, `-creations`, `-defis`, `-reglages`, sans migration), remplace le bloc « Administration » de Mon compte > Mon clan et la section « Clans » de Paramètres.
 **À savoir pour Codex** — `ongletClans`, `chargerClansAdmin`, `examinerClans`, `trancherDefis`, `sectionParams` (`js/app.js`), styles `.adm-clan` (`index.html`). Aucun outil d'administration dans « Mon compte ». Le texte des notifications reste « Mon compte → Clans » en base, corrigé à l'affichage du site (`ALERTE_CLAN_ADMIN`), pas dans l'alerte du téléphone.
 **À faire** — Rien.

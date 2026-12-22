@@ -191,6 +191,17 @@ Réponses de Katana (session 1, 20/12/2026) :
 - **Chapitre 13** : deux lignes ajoutées (« Ce qui est gardé » et « Combien de temps »), **validées mot pour mot par Katana le 20/12/2026**.
 - Essai : `node tests/e2e/hors-ligne.e2e.js` (17 étapes, dont 6 pour cette session).
 
+## 10 bis. Tout lisible hors connexion (22/12/2026, demande de Katana)
+
+- **Cause** : seuls les réglages, les classements, l'agenda, « Mon compte » et les discussions ouvertes étaient copiés. L'équipe restait sur « Chargement » (connexion expirée : réponse au bout de 30 secondes), les clans et le reste étaient en erreur.
+- **Copie générale** : les lectures citées dans `LECTURES` (`js/app.js`) passent par `lectureGardee` : gardées à chaque réussite, resservies avec le bandeau quand Internet manque, ou au bout de 8 secondes si le réseau ne répond pas. Clés `dfmm-copie|l|…` (public, sans rien de personnel) et `dfmm-perso|l|…` (membre, effacées à « Se déconnecter »).
+- **Préparation** : 4 secondes après l'ouverture, puis au retour sur l'application (30 minutes au moins entre deux), les pages jamais ouvertes sont lues une par une (équipe, clans et 30 fiches au plus, agenda, événements, cagnotte, joueurs, messages, sanctions, 10 discussions). Les discussions passent par `discussions_copie` (migration 0093) : rien n'est marqué comme lu.
+- **Images** : affiches et logos des clans gardés dans le cache `dfmm-images` (150 au plus).
+- **Premier lancement sans Internet** : l'APK embarque aussi l'équipe, les cartes des clans et la cagnotte (au prochain APK construit).
+- **Jamais gardés** : l'administration, le code et le mot de passe d'une salle, la salle de briefing (en direct), les captures. Les envois demandent toujours Internet.
+- **Connexion** : dans l'application, le membre reste connecté et ses copies sont gardées, case « Se souvenir de moi » cochée ou non ; la case garde l'e-mail et laisse le téléphone proposer le mot de passe (jamais gardé par le site). Sur le site, la case décide comme avant. Remplace la règle de la section 10 pour l'application, et la ligne « Hors connexion » de `docs/REFONTE-CLAN.md`.
+- Essai : `node tests/e2e/hors-ligne.e2e.js` (24 étapes).
+
 ## 11. Clé et versions (session 6, 20/12/2026)
 
 - **Construction signée** : `.github/workflows/apk.yml`, lancée à la main seulement (GitHub > Actions > « APK DFMM (version signée) » > Run workflow, branche main). Signature par `apksigner` avec la clé définitive (secrets `APK_CLE` en base64 et `APK_CLE_MOT_DE_PASSE`, alias `dfmm`, format PKCS12), jamais dans le dépôt. L'empreinte SHA-256 du certificat s'affiche dans le journal de la construction.

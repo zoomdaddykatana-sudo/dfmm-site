@@ -827,7 +827,12 @@ const RETOUR_LIEN = (() => { const h = new URLSearchParams((location.hash || '')
 const SOUVENIR_CLE = 'dfmm-souvenir', EMAIL_CLE = 'dfmm-email';
 function lireLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function ecrireLS(k, val) { try { if (val === null) localStorage.removeItem(k); else localStorage.setItem(k, val); } catch (e) { /* stockage indisponible : sans conséquence */ } }
-const seSouvenir = () => lireLS(SOUVENIR_CLE) !== 'non';
+const DANS_APK = /\bDFMMAndroid\b/.test(navigator.userAgent);
+// Dans l'application, le membre reste toujours connecté (décision de Katana du 22/12/2026), jusqu'à « Se déconnecter »
+// ou l'effacement des données de l'application dans les réglages du téléphone. Sur le site, la case décide.
+const seSouvenir = () => DANS_APK || garderIdentifiants();
+// La case, sur le site et dans l'application : e-mail déjà écrit et mot de passe proposé par le téléphone après une déconnexion.
+const garderIdentifiants = () => lireLS(SOUVENIR_CLE) !== 'non';
 const STOCKAGE_CONNEXION = {
   getItem: k => { try { const a = localStorage.getItem(k); return a !== null ? a : sessionStorage.getItem(k); } catch (e) { return null; } },
   setItem: (k, val) => { try { const [garde, autre] = seSouvenir() ? [localStorage, sessionStorage] : [sessionStorage, localStorage]; garde.setItem(k, val); autre.removeItem(k); } catch (e) { /* stockage indisponible */ } },
@@ -845,12 +850,15 @@ let MOI = null;
 if (SB) SB.auth.onAuthStateChange((evt, session) => {
   if (evt === 'PASSWORD_RECOVERY') { RECUP = true; if (PRET) location.hash = '#compte'; }
   if (evt === 'SIGNED_OUT') persoEffacer();
+  // Hors connexion, la bibliothèque finit par annoncer « aucune connexion » alors qu'elle est toujours gardée sur l'appareil :
+  // le membre garde la lecture de ses copies.
+  if (!session && evt !== 'SIGNED_OUT' && SESSION_HORS && sessionGardee()) return;
   if (PRET) setTimeout(() => { majSession(session); }, 0);
 });
 
 async function chargerParametres() {
   if (!SB) return;
-  const { data, error } = await SB.from('parametres').select('*').order('section').order('ordre');
+  const { data, error } = await avecDelai(SB.from('parametres').select('*').order('section').order('ordre'), copieLire('parametres'));
   let lignes = data;
   if (error) {
     console.warn('Paramètres illisibles :', error.message);
@@ -923,11 +931,12 @@ function copieGarder(nom, v) { try { ecrireLS(COPIE_PREFIXE + nom, JSON.stringif
 // Premier lancement de l'application sans Internet (session 6, contrainte 10) : l'APK embarque les lectures publiques
 // faites à sa construction (outils/donnees-embarquees.mjs). Elles servent de copie seulement si l'appareil n'en a pas encore.
 async function semerCopiesEmbarquees() {
-  const noms = ['parametres', 'classements', 'agenda', 'telephones'].filter(n => !copieLire(n));
+  const noms = ['parametres', 'classements', 'agenda', 'telephones', 'l|equipe_publique', 'l|equipe_derniere_victoire', 'l|clans_publics', 'l|cagnotte_publique'].filter(n => !copieLire(n));
   if (!noms.length) return;
   try {
     const d = await (await fetch('donnees-embarquees.json')).json();
-    const v = { parametres: d.parametres, classements: d.classements, agenda: d.agenda && { pub: agendaSansPerso(d.agenda.pub), eq: d.agenda.eq }, telephones: d.telephones };
+    const v = { parametres: d.parametres, classements: d.classements, agenda: d.agenda && { pub: agendaSansPerso(d.agenda.pub), eq: d.agenda.eq }, telephones: d.telephones,
+      'l|equipe_publique': d.equipe && LECTURES.equipe_publique.garder(d.equipe), 'l|equipe_derniere_victoire': d.victoire, 'l|clans_publics': d.clans, 'l|cagnotte_publique': d.cagnotte };
     noms.forEach(n => { if (d.t && v[n]) try { ecrireLS(COPIE_PREFIXE + n, JSON.stringify({ t: d.t, v: v[n] })); } catch (e) { /* stockage plein */ } });
   } catch (e) { /* fichier absent (construction d'essai ancienne) : rien à semer */ }
 }
@@ -958,12 +967,13 @@ function retourInternet() {
   if (!Object.keys(HORS).length && !enPanne.length && SESSION && !SESSION_HORS) return null;
   RETOUR.prom = (async () => {
     if ('dossier' in HORS && !$('#mon-dossier')) delete HORS.dossier;   // copie de Mon compte plus affichée
-    const avant = Object.keys(HORS).length;
+    const avant = Object.keys(HORS).length, lectures = Object.keys(HORS).some(k => k.indexOf('l|') === 0);
     const t = [];
-    if ('parametres' in HORS) t.push(chargerParametres().then(() => { if (!('parametres' in HORS)) rendreBandeau(); }));
+    if ('parametres' in HORS || lectures) t.push(chargerParametres().then(() => { if (!('parametres' in HORS)) rendreBandeau(); }));
     if ('classements' in HORS) t.push(chargerPublic().catch(() => {}));
     if ('agenda' in HORS) t.push(chargerAgenda().catch(() => {}));
     await Promise.all(t);
+    if (lectures && !('parametres' in HORS)) oublierLectures();   // les réglages répondent : Internet est revenu
     let relu = avant > Object.keys(HORS).length;
     let sessionReprise = false;
     if ((!SESSION || SESSION_HORS) && (relu || !avant)) {
@@ -986,11 +996,11 @@ function retourInternet() {
       const z = $('.view:not([hidden])');
       if (!saisieDans(z)) { UI.tabRendu = ''; rendre(); }
     }
-  })().catch(() => {}).then(() => { RETOUR.prom = null; });
+  })().catch(() => {}).then(() => { RETOUR.prom = null; if (!Object.keys(HORS).length) preparerHorsConnexion(); });
   return RETOUR.prom;
 }
 window.addEventListener('online', () => { retourInternet(); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Object.keys(HORS).length) retourInternet(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (Object.keys(HORS).length) retourInternet(); else preparerHorsConnexion(); });
 // Agenda gardé sans rien de personnel : ni adresse exacte, ni inscription ou équipe du membre, ni liste des inscrits (Katana).
 function agendaSansPerso(a) {
   if (!a) return a;
@@ -1003,13 +1013,14 @@ function agendaSansPerso(a) {
    Rien n'est gardé si « Se souvenir de moi » est décoché (appareil partagé). Chaque copie porte l'identifiant
    du membre : jamais affichée à une autre personne. Effacée à « Se déconnecter » et quand une autre personne se connecte. */
 const PERSO_PREFIXE = 'dfmm-perso|', PERSO_MSG_MAX = 50;
+let SORTIE = false;         // déconnexion demandée : une lecture encore en cours ne laisse plus aucune copie
 let SESSION_HORS = false;   // connexion gardée sur l'appareil mais illisible faute d'Internet : copies seulement
 const persoQui = () => (SESSION && SESSION.user && SESSION.user.id) || '';
 function persoLire(nom) {
   const q = persoQui(); if (!q) return null;
   try { const o = JSON.parse(lireLS(PERSO_PREFIXE + nom) || 'null'); return o && o.u === q && o.t && o.v ? o : null; } catch (e) { return null; }
 }
-function persoGarder(nom, v) { const q = persoQui(); if (q && seSouvenir()) ecrireLS(PERSO_PREFIXE + nom, JSON.stringify({ t: Date.now(), u: q, v })); }
+function persoGarder(nom, v) { const q = persoQui(); if (q && !SORTIE && seSouvenir()) ecrireLS(PERSO_PREFIXE + nom, JSON.stringify({ t: Date.now(), u: q, v })); }
 // Efface les copies d'une autre personne que « garder » (toutes si « garder » est vide ou si « Se souvenir de moi » est décoché).
 function persoEffacer(garder) {
   try {
@@ -1019,6 +1030,164 @@ function persoEffacer(garder) {
     });
   } catch (e) { /* stockage indisponible */ }
 }
+/* Copie de toutes les pages (demande de Katana du 22/12/2026 : tout lisible hors connexion, selon la dernière connexion).
+   Chaque lecture citée ici est gardée à chaque réussite, puis resservie quand Internet manque, avec le bandeau.
+   « public » : gardée pour tous, sans rien de personnel. Sinon : copie du membre (mêmes règles que « Mon compte » :
+   à son nom, rien si « Se souvenir de moi » est décoché, effacée à « Se déconnecter »).
+   Jamais gardés : l'administration, le code et le mot de passe d'une salle, la salle de briefing (en direct). */
+const LECTURES = {
+  equipe_publique: { public: true, garder: v => Object.assign({}, v, { moi: { connecte: false, admin: false, commandant: false, joueur_id: null } }),
+    relire: v => Object.assign({}, v, { moi: Object.assign({}, v.moi, { connecte: !!SESSION }) }) },
+  equipe_derniere_victoire: { public: true }, nombre_clans_reconnus: { public: true }, clans_publics: { public: true }, cagnotte_publique: { public: true },
+  logos_clans: { public: p => !(p && p.p_profils) },
+  prochains_evenements: { garder: v => Object.assign({}, v, { admin: false, jours: (v.jours || []).map(sansSalle), libres: (v.libres || []).map(sansSalle) }),
+    relire: v => { const reste = x => !x.fin_plage || new Date(x.fin_plage).getTime() > Date.now(); return Object.assign({}, v, { jours: (v.jours || []).filter(reste), libres: (v.libres || []).filter(reste) }); } },
+  equipe_mes_chiffres: {}, liste_joueurs: {}, annuaire_clans: {}, annuaire_joueurs_clan: {}, fiche_clan: {}, mes_clans: {}, mes_dossiers_clan: { si: p => !(p && p.p_admin) },
+  espace_clan: {}, mes_defis: {}, mon_parcours: {}, performances_clan: { si: p => !p || p.p_partage == null }, mes_disponibilites: {}, liste_matchs_libres: {}
+};
+function sansSalle(x) { return Object.assign({}, x, { code: null, mot_de_passe: null, noms: null }); }
+const LECTURE_MAX = 300000;   // une copie trop grosse n'est pas gardée (la place de l'appareil est limitée)
+const panneInternet = e => !!e && (navigator.onLine === false || RE_SANS_INTERNET.test(e.message || '') || e.message === SANS_INTERNET);
+const attendre = (ms, v) => new Promise(ok => setTimeout(() => ok(v), ms));
+const SANS_REPONSE = { data: null, error: { message: SANS_INTERNET } };
+// Connexion présente mais sans réponse (forfait épuisé, réseau coupé) : la copie s'affiche au bout de quelques secondes.
+const delaiReponse = () => navigator.onLine === false ? 1500 : 8000;
+const avecDelai = (promesse, copie) => copie ? Promise.race([Promise.resolve(promesse), attendre(delaiReponse(), SANS_REPONSE)]) : promesse;
+async function lectureGardee(cle, lire, o = {}) {
+  const nom = 'l|' + cle, qui = persoQui();
+  const copie = () => o.public ? copieLire(nom) : persoLire(nom);
+  const secours = c => { horsConnexion(nom, c.t); return { data: o.relire ? o.relire(c.v) : c.v, error: null, copie: true }; };
+  let c = copie();
+  if (SESSION_HORS) return c ? secours(c) : SANS_REPONSE;   // connexion du membre expirée : la base ne répondrait qu'au bout de 30 secondes
+  const vraie = Promise.resolve(lire()).then(r => {
+    if (r.error || qui !== persoQui()) return r;
+    const v = r.data == null ? null : o.garder ? o.garder(r.data) : r.data;
+    if (v === null) { try { localStorage.removeItem((o.public ? COPIE_PREFIXE : PERSO_PREFIXE) + nom); } catch (e) { /* stockage indisponible */ } }
+    else if (!(o.membre && ADMIN) && JSON.stringify(v).length <= LECTURE_MAX) (o.public ? copieGarder : persoGarder)(nom, v);
+    return r;
+  });
+  const r = await (c ? Promise.race([vraie, attendre(delaiReponse(), null)]) : navigator.onLine === false ? Promise.race([vraie, attendre(4000, SANS_REPONSE)]) : vraie);
+  if (r && !r.error) { connexionRetrouvee(nom); return r; }
+  if (qui !== persoQui()) return r || SANS_REPONSE;
+  c = copie();
+  if (c && !r) vraie.then(x => { if (!x.error) retourInternet(); }).catch(() => {});   // réponse arrivée trop tard : pages relues
+  return c && (!r || panneInternet(r.error)) ? secours(c) : r || SANS_REPONSE;
+}
+if (SB) {
+  const rpcDirect = SB.rpc.bind(SB);
+  SB.rpc = (nom, p, options) => {
+    const o = Object.prototype.hasOwnProperty.call(LECTURES, nom) ? LECTURES[nom] : null;
+    if (!o || options || (o.si && !o.si(p))) return rpcDirect(nom, p, options);
+    const pub = typeof o.public === 'function' ? o.public(p) : o.public;
+    return lectureGardee(cleLecture(nom, p), () => rpcDirect(nom, p), Object.assign({}, o, { public: pub }));
+  };
+}
+const cleLecture = (nom, p) => { const q = Object.entries(p || {}).filter(x => x[1] != null); return nom + (q.length ? JSON.stringify(q) : ''); };
+// Internet revenu : les pages affichées depuis ces copies sont oubliées, donc relues.
+function oublierLectures() {
+  Object.keys(HORS).filter(k => k.indexOf('l|') === 0).forEach(k => { delete HORS[k]; });
+  EQ.pub = null; LJ.liste = null; VICT.t = 0; DISPO = null; CL.liste = null; CL.fiche = null; EVT = null;
+  if (UI.vue === 'cagnotte') chargerCagnotte().then(() => { if (UI.vue === 'cagnotte') rendreCagnotte(); });
+  rendreHorsConnexion();
+}
+/* Préparation hors connexion : quelques secondes après l'ouverture (puis au retour sur l'application), les pages que le
+   joueur n'a pas ouvertes sont lues en arrière-plan, une par une, pour être disponibles sans Internet.
+   Une copie de moins de 30 minutes n'est pas relue. */
+const PREPA = { minuterie: 0, prom: null, qui: null, t: 0 }, PREPA_FRAIS = 30 * 60000;
+function preparerHorsConnexion(ms = 4000) {
+  if (!SB || MODE_BULLE || !PRET || SESSION_HORS || estVisiteur()) return;
+  if (PREPA.qui === persoQui() && Date.now() - PREPA.t < PREPA_FRAIS) return;
+  clearTimeout(PREPA.minuterie);
+  PREPA.minuterie = setTimeout(() => {
+    if (PREPA.prom) return preparerHorsConnexion(4000);
+    PREPA.prom = lirePourPlusTard().catch(() => {}).then(() => { PREPA.prom = null; });
+  }, ms);
+}
+async function lirePourPlusTard() {
+  const qui = persoQui(), images = [];
+  const stop = () => qui !== persoQui() || SESSION_HORS || navigator.onLine === false || Object.keys(HORS).length > 0;
+  const lire = async (nom, p) => {
+    if (stop()) throw Error('arrêt');
+    const o = LECTURES[nom], cle = 'l|' + cleLecture(nom, p), pub = typeof o.public === 'function' ? o.public(p) : o.public;
+    const c = pub ? copieLire(cle) : persoLire(cle);
+    if (c && Date.now() - c.t < PREPA_FRAIS) return c.v;
+    return (await SB.rpc(nom, p)).data;
+  };
+  const eq = await lire('equipe_publique');
+  ((eq && eq.matchs) || []).forEach(m => ((m.rencontre && m.rencontre.manches) || []).forEach(x => { if (x.affiche) images.push(agAffiche(x.affiche)); }));
+  await lire('equipe_derniere_victoire'); await lire('cagnotte_publique');
+  if (!AG.pub && !AG.prom) { AG.prom = chargerAgenda().then(() => { AG.prom = null; if (UI.vue === 'agenda') rendreAgenda(); }); await AG.prom; }
+  ((AG.pub && AG.pub.evenements) || []).forEach(e => { if (e.affiche) images.push(agAffiche(e.affiche)); });
+  const clans = clansOuverts();
+  if (clans) {
+    await lire('nombre_clans_reconnus'); await lire('logos_clans');
+    ((await lire('clans_publics')) || []).forEach(c => { if (c.logo) images.push(SB.storage.from('clans').getPublicUrl(c.logo).data.publicUrl); });
+  }
+  if (qui && seSouvenir()) {
+    const dossier = await lireDossier();
+    if (stop()) return;
+    if (dossier.nouveau && !dossier.partiel) persoGarder('dossier', dossier.nouveau);
+    const m = dossier.nouveau && dossier.nouveau.m;
+    if (m && m.matricule && m.statut === 'actif') {
+      await lire('prochains_evenements'); await lire('equipe_mes_chiffres'); await lire('liste_joueurs');
+      await lire('mes_disponibilites'); await lire('liste_matchs_libres', {});
+      if (clans) {
+        await lire('logos_clans', { p_profils: true });
+        const miens = (await lire('mes_clans')) || [], mien = miens.find(c => ['chef', 'membre'].includes(c.etat));
+        await lire('mes_dossiers_clan'); await lire('mes_defis'); await lire('mon_parcours'); await lire('annuaire_joueurs_clan');
+        if (mien) { await lire('espace_clan', { p_clan: mien.id }); await lire('performances_clan', { p_clan: mien.id, p_partage: null }); }
+        for (const c of ((await lire('annuaire_clans')) || []).slice(0, 30)) await lire('fiche_clan', { p_clan: Number(c.id) });
+      }
+      if (!stop()) await preparerDiscussions(stop);
+    }
+    if (stop()) return;
+    await lireActualites();
+    if (m && !ADMIN) { await lireMesSanctions(); await lireMesConvocations(m.id); await lireMesMessages(); }
+  }
+  for (const u of [...new Set(images)].slice(0, 60)) { if (stop()) return; await garderImage(u); }
+  PREPA.qui = qui; PREPA.t = Date.now();
+}
+// Les 10 premières discussions, lues sans les marquer comme lues (fonction « discussions_copie », migration 0093).
+async function preparerDiscussions(stop) {
+  if (!DI.liste && !DI.prom) { DI.prom = chargerDiscussions().then(() => { DI.prom = null; if (UI.vue === 'discussions' && !saisieDans($('#di-zone'))) rendreDiscussions(); }); await DI.prom; }
+  if (!DI.liste) return;
+  diCopieFils();
+  for (const g of (DI.liste.groupes || []).slice(0, 10)) {
+    const f = DI.fils[g.cle], n = f && (f.messages || []).slice(-1)[0];
+    if (g.cle === DI.cle || (f && (g.dernier ? g.dernier.le : null) === (n ? n.le : null))) continue;
+    const { data, error } = await SB.rpc('discussions_copie', { p_cle: g.cle });
+    if (stop()) return;
+    if (!error && data && g.cle !== DI.cle) DI.fils[g.cle] = data;
+  }
+  const cles = Object.keys(DI.fils), garde = new Set(DI.liste.groupes.slice(0, 10).map(g => g.cle));
+  for (const k of cles) if (Object.keys(DI.fils).length > 10 && !garde.has(k) && k !== DI.cle) delete DI.fils[k];
+  diSauver();
+}
+/* Images publiques (affiches, logos des clans) : gardées après leur affichage, resservies hors connexion. */
+const CACHE_IMAGES = 'dfmm-images', IMAGES_MAX = 150, IMAGE_POIDS_MAX = 600000;
+const imagePublique = u => !!CFG && typeof u === 'string' && u.indexOf(CFG.supabaseUrl + '/storage/v1/object/public/') === 0 && u.indexOf('/briefing-cartes/') < 0;
+async function garderImage(u) {
+  try {
+    if (!window.caches || !imagePublique(u)) return;
+    const c = await caches.open(CACHE_IMAGES);
+    if (await c.match(u)) return;
+    const rep = await fetch(u); if (!rep.ok) return;
+    if ((await rep.clone().blob()).size > IMAGE_POIDS_MAX) return;
+    await c.put(u, rep);
+    const cles = await c.keys(); for (const k of cles.slice(0, Math.max(0, cles.length - IMAGES_MAX))) await c.delete(k);
+  } catch (e) { /* image illisible ou stockage plein : sans conséquence */ }
+}
+window.addEventListener('load', e => { const i = e.target; if (i && i.tagName === 'IMG' && !Object.keys(HORS).length) garderImage(i.src); }, true);
+// Avant les autres écoutes de « error » (logo remplacé par un emblème) : la copie d'abord, sinon l'erreur suit son cours.
+window.addEventListener('error', e => {
+  const i = e.target;
+  if (!i || i.tagName !== 'IMG' || i.dataset.copie || !window.caches || !imagePublique(i.src) || (navigator.onLine !== false && !Object.keys(HORS).length)) return;
+  e.stopImmediatePropagation(); i.dataset.copie = '1';
+  caches.open(CACHE_IMAGES).then(c => c.match(i.src)).then(r => r ? r.blob() : null).catch(() => null).then(b => {
+    if (!b) { i.dispatchEvent(new Event('error')); return; }
+    const u = URL.createObjectURL(b); i.addEventListener('load', () => URL.revokeObjectURL(u), { once: true }); i.src = u;
+  });
+}, true);
 // Connexion gardée par la bibliothèque Supabase (jeton expiré, non renouvelable sans Internet) : lue seulement hors connexion.
 function sessionGardee() {
   try {
@@ -1037,7 +1206,8 @@ function rendreBandeau() {
 async function majSession(session, hors = false) {
   const avant = SESSION?.user?.id;
   SESSION = session || null; SESSION_HORS = !!(SESSION && hors);
-  if (SESSION) persoEffacer(SESSION.user.id);
+  if (SESSION) { SORTIE = false; persoEffacer(SESSION.user.id); }
+  else if (avant) persoEffacer();   // une lecture finie pendant la déconnexion ne laisse aucune copie
   if (avant !== SESSION?.user?.id) { DOS = null; AG.pub = null; AG.prom = null; clansOublier(); }   // autre personne : pas de copie de la précédente
   // Fenêtre de la personne précédente, ouverte ou refermée : vidée aussi. Saisie d'un match en cours : laissée à l'écran.
   if (avant && avant !== SESSION?.user?.id && MODE !== 'editeur') { fermerModal(); for (const x of ['t','b','f']) $('#modal-' + x).replaceChildren(); }
@@ -1054,6 +1224,7 @@ async function majSession(session, hors = false) {
   document.body.classList.toggle('connecte', !!SESSION); document.body.classList.toggle('admin', ADMIN);
   await majPastilleCompte();
   UI.tabRendu = '';
+  if (SESSION && avant !== SESSION.user.id) preparerHorsConnexion();
   if (clansReprendre()) return;
   rendre();
 }
@@ -1086,7 +1257,7 @@ function rendreCompte() {
     return;
   }
   z.innerHTML = (lienPerime ? ('<div class="note r cx-perime"><p>Ce lien n’est plus valable : il a déjà servi, ou un lien plus récent l’a remplacé.</p>' + (PARAM.mdp_oubli_actif === true ? '<p>Demande un nouveau lien : il arrive par e-mail en une minute.</p><p class="row-btns"><button type="button" class="btn" data-act="mdp-oublie">Recevoir un nouveau lien</button></p><p class="small">Pas d’e-mail ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + '.</p>' : '<p>' + lienPageDfmm('Demande un nouveau lien à l’administration sur Messenger') + '.</p>') + '</div>') : '') + '<div class="cx-tete"><img src="' + ($('.brand img') || {}).src + '" alt="" width="72" height="79"><h1>Content de te revoir</h1><p class="mute">Connecte-toi à ton espace membre</p></div>'
-    + '<form id="f-connexion" class="cx-form" novalidate><label class="lab" for="c-email">E-mail</label><input type="email" id="c-email" name="email" autocomplete="username" placeholder="ton@email.com" value="' + esc(lireLS(EMAIL_CLE) || '') + '"><label class="lab" for="c-mdp">Mot de passe</label><div class="cx-mdp"><input type="password" id="c-mdp" name="password" autocomplete="current-password" placeholder="8 caractères au moins"><button type="button" class="cx-oeil" data-act="voir-mdp" aria-label="Afficher le mot de passe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><label class="cx-souvenir"><input type="checkbox" id="c-souvenir"' + (seSouvenir() ? ' checked' : '') + '><span><b>Se souvenir de moi sur cet appareil</b><span class="small mute">Tu restes connecté, même dans l’application installée, et ton téléphone propose d’enregistrer ton mot de passe. Décoche sur un appareil partagé.</span></span></label><div id="c-err" class="err" role="alert"></div><button class="btn btn-xl" type="submit">Se connecter</button>' + (PARAM.mdp_oubli_actif === true ? '<p class="cx-oubli"><button type="button" class="lien" data-act="mdp-oublie">Mot de passe oublié ?</button></p>' : '<p class="mute small cx-oubli">Mot de passe oublié ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + ' : elle t’enverra un lien pour en choisir un nouveau.</p>') + '</form>'
+    + '<form id="f-connexion" class="cx-form" novalidate><label class="lab" for="c-email">E-mail</label><input type="email" id="c-email" name="email" autocomplete="username" placeholder="ton@email.com" value="' + esc(lireLS(EMAIL_CLE) || '') + '"><label class="lab" for="c-mdp">Mot de passe</label><div class="cx-mdp"><input type="password" id="c-mdp" name="password" autocomplete="current-password" placeholder="8 caractères au moins"><button type="button" class="cx-oeil" data-act="voir-mdp" aria-label="Afficher le mot de passe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>' + '<label class="cx-souvenir"><input type="checkbox" id="c-souvenir"' + (garderIdentifiants() ? ' checked' : '') + '><span><b>Se souvenir de moi sur cet appareil</b><span class="small mute">' + (DANS_APK ? 'Si tu te déconnectes, ton e-mail reste écrit et ton téléphone peut proposer ton mot de passe.' : 'Tu restes connecté, même dans l’application installée, et ton téléphone propose d’enregistrer ton mot de passe.') + ' Décoche sur un appareil partagé.</span></span></label>' + '<div id="c-err" class="err" role="alert"></div><button class="btn btn-xl" type="submit">Se connecter</button>' + (PARAM.mdp_oubli_actif === true ? '<p class="cx-oubli"><button type="button" class="lien" data-act="mdp-oublie">Mot de passe oublié ?</button></p>' : '<p class="mute small cx-oubli">Mot de passe oublié ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + ' : elle t’enverra un lien pour en choisir un nouveau.</p>') + '</form>'
     + '<div class="cx-pied"><p class="mute">Pas encore membre ?</p><a class="btn-contour" href="#inscription">Rejoindre DFMM Community</a></div>' + (PARAM.inscriptions_ouvertes === true ? '' : note('Les inscriptions à DFMM Community sont fermées pour le moment.'));
 }
 async function seConnecter(e) {
@@ -1183,7 +1354,7 @@ ACTIONS['moi-mdp'] = () => {
       el.disabled = false;
       if (error) { err.textContent = 'Enregistrement impossible : ' + texteSysteme(error.message); return false; }
       toast('Nouveau mot de passe enregistré.');
-      if (seSouvenir() && window.PasswordCredential && navigator.credentials) {
+      if (garderIdentifiants() && window.PasswordCredential && navigator.credentials) {
         try { await navigator.credentials.store(new window.PasswordCredential({ id: email, password: a, name: email })); } catch (x) { /* sans conséquence */ }
       }
       return true;
@@ -1209,14 +1380,14 @@ async function changerMdp(e) {
   RECUP = false; RETOUR_LIEN.erreur = ''; toast('Nouveau mot de passe enregistré. Tu es connecté.');
   // Le téléphone propose d'enregistrer le nouveau mot de passe (Chrome, Android, Edge).
   const adr = SESSION && SESSION.user && SESSION.user.email;
-  if (adr) ecrireLS(EMAIL_CLE, seSouvenir() ? adr : null);
-  if (adr && seSouvenir() && window.PasswordCredential && navigator.credentials) {
+  if (adr) ecrireLS(EMAIL_CLE, garderIdentifiants() ? adr : null);
+  if (adr && garderIdentifiants() && window.PasswordCredential && navigator.credentials) {
     try { await navigator.credentials.store(new window.PasswordCredential({ id: adr, password: a, name: adr })); } catch (x) { /* sans conséquence */ }
   }
   rendreCompte();
 }
 // Déconnecte cet appareil seulement (les autres appareils restent connectés) ; l'e-mail retenu reste proposé.
-async function seDeconnecter() { oublierBrouillonsDe(brQui()); persoEffacer(); await SB.auth.signOut({ scope: 'local' }); persoEffacer(); RECUP = false; toast('Vous êtes déconnecté.'); location.hash = '#accueil'; }
+async function seDeconnecter() { SORTIE = true; oublierBrouillonsDe(brQui()); persoEffacer(); await SB.auth.signOut({ scope: 'local' }); persoEffacer(); RECUP = false; toast('Vous êtes déconnecté.'); location.hash = '#accueil'; }
 
 /* ----- Administration : paramètres ----- */
 function champParam(p) {
@@ -1549,7 +1720,7 @@ async function majPastilleCompte() {
   let n = 0;
   if (SESSION_HORS) { const c = persoLire('dossier'); MOI = c ? c.v.m : null; n = c ? c.v.notif.filter(x => !x.lu).length : 0; }   // hors connexion : la copie
   else {
-  if (SB && !MOI) { const r = await SB.from('membres').select('id, matricule, nom_gamer, statut, hors_concours, comptes_jeu(pseudo, statut)').eq('user_id', SESSION.user.id).maybeSingle(); MOI = (r && r.data) || null; if (MOI && UI.vue === 'classements') rendreClassementsPublic(); }
+  if (SB && !MOI) { const r = await SB.from('membres').select('id, matricule, nom_gamer, statut, hors_concours, comptes_jeu(pseudo, statut)').eq('user_id', SESSION.user.id).maybeSingle(); MOI = (r && r.data) || (panneInternet(r && r.error) && (persoLire('dossier') || { v: {} }).v.m) || null; if (MOI && UI.vue === 'classements') rendreClassementsPublic(); }
   if (SB && !ADMIN) {
     const [r, mg] = await Promise.all([SB.from('notifications').select('id', { count: 'exact', head: true }).eq('lu', false), SB.from('messages').select('id', { count: 'exact', head: true }).eq('de_katana', true).is('lu_le', null)]);
     n = (r.count || 0) + ((mg && mg.count) || 0);
@@ -3193,11 +3364,21 @@ function htmlMesNotifs() {
   const nonLues = DOS.notif.filter(n => !n.lu).length;
   return DOS.notif.length ? '<ul class="taches">' + DOS.notif.map(n => '<li class="' + (n.lu ? '' : 'notif-nouv') + '"><span>' + esc(texteSysteme(n.texte)) + (ADMIN && ALERTE_CLAN_ADMIN.test(n.texte) ? ' <a class="btn sm" href="#admin-clans' + (/^Création/.test(n.texte) ? '-creations' : /^Défi à/.test(n.texte) ? '-defis' : '') + '">Clans</a>' : (ADMIN || PARAM.clans_actifs === true) && n.texte.startsWith('Fondation à confirmer · ') ? ' <a class="btn sm" href="#compte-clans">Répondre</a>' : (ADMIN || PARAM.clans_actifs === true) && /^(Invitation (expirée|à rejoindre) · |Demande refusée par |Tu es membre de |Fin de ton affiliation · )| · (Demande de bannissement|Bannissement confirmé|Bannissement refusé)| demande à rejoindre .*Mon compte → Clans|Mon compte → Clans\.$/.test(n.texte) ? ' <a class="btn sm" href="#compte-clans">Clans</a>' : '') + '</span><span class="dim small nowrap">' + dateLoc(n.cree_le) + '</span></li>').join('') + '</ul>' + (nonLues ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="notif-lues">Tout marquer comme lu</button></div>' : '') : '<p class="mute">Aucune notification.</p>';
 }
+// Toujours filtré sur la fiche de la personne connectée : l'administrateur, lui, a le droit de lire
+// les fiches, demandes et notifications de tous les membres.
+async function lireDossier() {
+  const a = SESSION_HORS ? SANS_REPONSE : await avecDelai(SB.from('membres').select('id, matricule, nom_gamer, statut, decision, dernier_changement_compte, donnees_effacees, photo_profil, hors_concours, uid_public, membres_prives(code_messenger), comptes_jeu(id, uid, pseudo, statut, pseudos_historique(pseudo, debut, fin))').eq('user_id', SESSION.user.id).maybeSingle(), persoLire('dossier'));
+  const m = a.data;
+  if (a.error || !m) return { a };
+  const [b, c] = await Promise.all([
+    ADMIN ? Promise.resolve({ data: [] }) : SB.from('demandes').select('id, type, statut, motif_decision, cree_le, decide_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20),
+    SB.from('notifications').select('id, texte, lu, cree_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20)
+  ]);
+  return { a, nouveau: { m, dem: b.data || [], notif: c.data || [] }, partiel: !!(b.error || c.error) };
+}
 async function chargerMonDossier(fond) {
   const z = $('#mon-dossier'); if (!z || !SB || !SESSION) return;
-  // Toujours filtré sur la fiche de la personne connectée : l'administrateur, lui, a le droit de lire
-  // les fiches, demandes et notifications de tous les membres.
-  const a = SESSION_HORS ? { error: { message: SANS_INTERNET } } : await SB.from('membres').select('id, matricule, nom_gamer, statut, decision, dernier_changement_compte, donnees_effacees, photo_profil, hors_concours, uid_public, membres_prives(code_messenger), comptes_jeu(id, uid, pseudo, statut, pseudos_historique(pseudo, debut, fin))').eq('user_id', SESSION.user.id).maybeSingle();
+  const { a, nouveau, partiel } = await lireDossier();
   if (!z.isConnected) return;
   if (a.error) {
     const c = persoLire('dossier');
@@ -3208,13 +3389,7 @@ async function chargerMonDossier(fond) {
   }
   const m = a.data;
   if (!m) { DOS = null; z.innerHTML = '<div class="panel"><h3>Tu es connecté</h3><p>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</p>' + (ADMIN ? '' : '<p class="mute">Aucune inscription n’est liée à ce compte.</p>') + '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + '</div></div>' + (z.dataset.sous ? '' : BLOC_MAJ_APPLI()) + BOUTON_SORTIE; return; }
-  const [b, c] = await Promise.all([
-    ADMIN ? Promise.resolve({ data: [] }) : SB.from('demandes').select('id, type, statut, motif_decision, cree_le, decide_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20),
-    SB.from('notifications').select('id, texte, lu, cree_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20)
-  ]);
-  if (!z.isConnected) return;
-  const nouveau = { m, dem: b.data || [], notif: c.data || [] };
-  if (!b.error && !c.error) { persoGarder('dossier', nouveau); connexionRetrouvee('dossier'); }
+  if (!partiel) { persoGarder('dossier', nouveau); connexionRetrouvee('dossier'); }
   // Copie déjà affichée et identique : rien à redessiner ; saisie en cours : on ne l'efface pas.
   if (fond && z.dataset.peint && (JSON.stringify(nouveau) === JSON.stringify(DOS) || saisieDans(z))) { DOS = nouveau; return; }
   DOS = nouveau;
@@ -4476,9 +4651,10 @@ function pubDepuisLigne(r) {
 }
 async function chargerPublic() {
   if (!SB) return;
+  const copie = copieLire('classements');
   const [a, b] = await Promise.all([
-    SB.from('publications').select('*').order('publie_le', { ascending: false }),
-    SB.from('saisons').select('*').eq('active', true)
+    avecDelai(SB.from('publications').select('*').order('publie_le', { ascending: false }), copie),
+    avecDelai(SB.from('saisons').select('*').eq('active', true), copie)
   ]);
   let pubs = a.data, saisons = b.data;
   if (a.error || b.error) {
@@ -4817,9 +4993,10 @@ ACTIONS['sa2-trancher'] = b => deciderSanctionUI(b.dataset.id, 'trancher');
 ACTIONS['sa2-lever'] = b => deciderSanctionUI(b.dataset.id, 'lever');
 
 /* Mon compte : mes sanctions et contestation */
+const lireMesSanctions = () => lectureGardee('sanctions', () => SB.from('sanctions').select('id, type, motif, debut, fin, match_id, recours_jusqu, contestation, conteste_le, statut, decision_recours, motif_recours').order('debut', { ascending: false }), { membre: true });
 async function afficherMesSanctions() {
   const z = $('#mes-sanctions'); if (!z || !SB) return;
-  const { data, error } = await SB.from('sanctions').select('id, type, motif, debut, fin, match_id, recours_jusqu, contestation, conteste_le, statut, decision_recours, motif_recours').order('debut', { ascending: false });
+  const { data, error } = await lireMesSanctions();
   if (error || !data || !data.length) { z.innerHTML = ''; return; }
   z.innerHTML = '<h3 style="margin-top:12px">Décisions de l’administration</h3>' + data.map(s => '<div class="card-l"><div class="t"><div><b>' + esc(TYPES_SANC[s.type]) + '</b><div class="small dim">' + periodeSanc(s) + (s.match_id ? ' · match M-' + s.match_id : '') + '</div></div>' + etatRecours(s) + '</div>'
     + '<p class="small">Motif : ' + esc(s.motif) + '</p>' + (s.contestation ? '<p class="small dim">Votre contestation : ' + esc(s.contestation) + '</p>' : '') + (s.motif_recours ? '<p class="small">Réponse : ' + esc(s.motif_recours) + '</p>' : '')
@@ -5027,9 +5204,10 @@ ACTIONS['li-supprimer'] = async () => {
 };
 
 /* Mon compte : mes convocations (discussion confidentielle) */
+const lireMesConvocations = id => lectureGardee('convocations', () => SB.from('convocations').select('*, dossiers(id, match_id, statut, ouvert_le, messages_litige(*))').eq('membre_id', id).order('convoque_le', { ascending: false }), { membre: true });
 async function afficherMesConvocations() {
   const z = $('#mes-convocations'); if (!z || !SB || !DOS || !DOS.m) return;
-  const { data, error } = await SB.from('convocations').select('*, dossiers(id, match_id, statut, ouvert_le, messages_litige(*))').eq('membre_id', DOS.m.id).order('convoque_le', { ascending: false });
+  const { data, error } = await lireMesConvocations(DOS.m.id);
   if (error || !data || !data.length) { z.innerHTML = ''; return; }
   const R = reglesSite();
   z.innerHTML = '<h3 style="margin-top:12px">Mes convocations</h3>' + note('Confidentiel : ne divulguez ni la discussion, ni les témoignages, ni les captures. Vous pouvez dire que vous êtes convoqué et parler de ce qui vous concerne directement.', 'a')
@@ -5383,9 +5561,10 @@ let ACTUS = [], CONV = [];
 const VU_ACTUS = 'dfmm_actus_vues';
 function lireVu() { try { return localStorage.getItem(VU_ACTUS) || ''; } catch (e) { return ''; } }
 function noterVu(d) { try { localStorage.setItem(VU_ACTUS, d); } catch (e) { /* stockage indisponible : sans conséquence */ } }
+const lireActualites = () => lectureGardee('actualites', () => SB.from('actualites').select('*').is('retire_le', null).order('publie_le', { ascending: false }).limit(20));
 async function chargerActualites() {
   if (!SB || !SESSION) { ACTUS = []; return; }
-  const { data, error } = await SB.from('actualites').select('*').is('retire_le', null).order('publie_le', { ascending: false }).limit(20);
+  const { data, error } = await lireActualites();
   ACTUS = error ? [] : (data || []);
 }
 async function afficherActualites() {
@@ -5479,10 +5658,11 @@ ACTIONS['ms-ouvrir'] = b => ouvrirConversation(Number(b.dataset.id));
 ACTIONS['ms-nouveau'] = () => { const id = Number(v('ms-mb')); if (!id) { toast('Choisissez le membre.', true); return; } ouvrirConversation(id); };
 
 /* Mon compte : messages avec Katana */
+const lireMesMessages = () => lectureGardee('messages', () => SB.from('messages').select('*').order('cree_le'), { membre: true });
 async function afficherMesMessages() {
   const z = $('#mes-messages'); if (!z || !SB || !DOS || !DOS.m) return;
-  const { data, error } = await SB.from('messages').select('*').order('cree_le');
-  if (error) { z.innerHTML = ''; return; }
+  const { data, error } = await lireMesMessages();
+  if (error) { z.innerHTML = panneInternet(error) ? note(SANS_INTERNET) : ''; return; }
   const R = reglesSite(), lim = R ? R.reclamation_h * 3600000 : 0;
   const recl = PUBS.filter(p => Date.now() - new Date(p.publie_le_iso || 0).getTime() < lim);
   const pubs = {}; PUBS.forEach(p => { pubs[p.id] = p; });
@@ -6126,7 +6306,6 @@ const estIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator
 const estInstalle = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 // Application Android (session 2 du projet APPDROID, 20/12/2026) : Capacitor ajoute « DFMMAndroid » à l'agent du navigateur.
 // Dans l'APK, pas de service worker ni de Web Push : notifications par Firebase (session 8, plus bas).
-const DANS_APK = /\bDFMMAndroid\b/.test(navigator.userAgent);
 // Bulle de discussion (session 8 bis) : fenêtre BulleActivity de l'application, ouverte sur ?bulle=1#discussions…
 // Seulement la discussion : ni en-tête, ni menu, ni pied de page ; pas de mise à jour ni d'inscription aux notifications
 // (la fenêtre principale s'en charge).
@@ -6585,7 +6764,7 @@ async function mettreAJourAppli() {
   if (APK_MAJ) return mettreAJourApk();
   toast('Mise à jour en cours…');
   try {
-    if (window.caches) { const cles = await caches.keys(); await Promise.all(cles.map(k => caches.delete(k))); }
+    if (window.caches) { const cles = await caches.keys(); await Promise.all(cles.filter(k => k !== CACHE_IMAGES).map(k => caches.delete(k))); }
     const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
     if (reg) {
       await reg.update().catch(() => {});
@@ -6959,15 +7138,15 @@ async function demarrer() {
     // au lieu de l'un après l'autre (un aller-retour avec Supabase au lieu de trois).
     if (LIEN_MDP === '') RETOUR_LIEN.erreur = 'lien';   // lien abîmé (jeton illisible)
     // Hors connexion, une connexion expirée ferait patienter la bibliothèque jusqu'à 30 secondes : 4 secondes au plus.
-    const session = navigator.onLine === false
-      ? Promise.race([SB.auth.getSession(), new Promise(ok => setTimeout(() => ok({ data: { session: null } }), 4000))])
-      : SB.auth.getSession();
+    // Internet annoncé mais sans réponse : 8 secondes, puis les copies si les réglages non plus n'ont pas répondu.
+    const vraieSession = SB.auth.getSession(), session = Promise.race([vraieSession, attendre(navigator.onLine === false ? 4000 : 8000, null)]);
     if (DANS_APK) await semerCopiesEmbarquees();
-    const [{ data }] = await Promise.all([
+    const [lue] = await Promise.all([
       session,
       chargerParametres(),
       chargerPublic().catch(e => { console.warn('Classements illisibles :', e); })
     ]);
+    const { data } = lue || (navigator.onLine === false || 'parametres' in HORS ? { data: { session: null } } : await vraieSession);
     PRET = true;
     if (RECUP || JETON_MDP || RETOUR_LIEN.erreur) location.hash = '#compte';
     // Hors connexion, connexion expirée : le membre garde la lecture de ses copies (session 5 de l'application).
@@ -6978,6 +7157,7 @@ async function demarrer() {
   } else PRET = true;
   rendreBandeau();
   router();
+  preparerHorsConnexion();
 }
 /* ---------------- Administration : refonte (maquettes du 05/12/2026) ---------------- */
 // Seule l’apparence change : les onglets gardent leur contenu et leurs adresses (#admin-membres…).
@@ -8443,12 +8623,12 @@ async function chargerAgenda() {
   AG.lu = Date.now();
   if (!SB) { AG.err = 'Connexion à la base impossible pour le moment.'; AG.panne = true; return; }
   const vide = Promise.resolve({ data: null, error: null });
-  const [a, b, c] = await Promise.all([SB.rpc('agenda_public'), SESSION ? SB.rpc('prochains_evenements') : vide, SB.rpc('equipe_publique')]);
+  const [a, b, c] = await Promise.all([avecDelai(SB.rpc('agenda_public'), copieLire('agenda')), SESSION ? SB.rpc('prochains_evenements') : vide, SB.rpc('equipe_publique')]);
   if (a.error || !a.data) {
     // Hors connexion : la copie déjà affichée reste ; sinon, celle gardée sur l'appareil (sans rien de personnel).
     const k = copieLire('agenda');
     if (AG.pub || k) {
-      if (!AG.pub) { AG.pub = k.v.pub; AG.eq = k.v.eq; AG.evt = null; }
+      if (!AG.pub) { AG.pub = k.v.pub; AG.eq = k.v.eq; AG.evt = b.error ? null : b.data; }
       AG.err = ''; AG.panne = false; horsConnexion('agenda'); return;
     }
     AG.pub = null; AG.panne = true; AG.err = 'Lecture de l’agenda impossible' + (a.error ? ' : ' + erreurRpc(a.error) : '.'); return;

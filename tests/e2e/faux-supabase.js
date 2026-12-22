@@ -299,7 +299,7 @@
     storage: { from: d => ({
       remove: async noms => { (window.FAUX_FICHIERS = window.FAUX_FICHIERS || []).push(...noms.map(n => ({ dossier: d, nom: n, action: 'supprime' }))); return { data: noms.map(n => ({ name: n })), error: null }; },
       upload: async (nom, f) => { (window.FAUX_FICHIERS = window.FAUX_FICHIERS || []).push({ dossier: d, nom, action: 'envoye', octets: f && f.size }); return { data: {}, error: null }; },
-      getPublicUrl: () => ({ data: { publicUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=' } }),
+      getPublicUrl: f => ({ data: { publicUrl: window.FAUX_IMAGES ? window.DFMM_CONFIG.supabaseUrl + '/storage/v1/object/public/' + d + '/' + f : 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=' } }),
       createSignedUrl: async () => ({ data: { signedUrl: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' } }) }) },
     functions: { invoke: async (n, o) => { window.APPELS = (window.APPELS || []).concat([['fonction:' + n, o && o.body]]); return window.FAUX_INVOKE ? window.FAUX_INVOKE(n, o) : { data: null, error: null }; } }
   };

@@ -170,7 +170,7 @@ Réorganiser afficherClans et intégrer voirEspaceClan à la sous-page. Conserve
 | Déjà envoyée | « Candidature déjà envoyée. » puis « Suivre ma candidature ». Ne jamais reproposer l’envoi tant que le blocage existe. |
 | Visiteur ou session expirée | Revenir aux seules données publiques, effacer les contenus privés et demander la connexion avant la fiche. Aucun appel privé en arrière-plan. |
 | Sans clan | Carte C4 et espace C5. Ne pas confondre une réponse en erreur avec une absence de clan. |
-| Hors connexion | « Tu es hors connexion. » puis « Réessayer ». Garder les cartes publiques déjà visibles si disponibles. Suspendre les envois, aucun envoi automatique au retour du réseau. Ne pas ajouter de copie locale des fiches ou des discussions. |
+| Hors connexion | « Tu es hors connexion. » puis « Réessayer ». Garder les cartes publiques déjà visibles si disponibles. Suspendre les envois, aucun envoi automatique au retour du réseau. ~~Ne pas ajouter de copie locale des fiches ou des discussions.~~ Depuis le 22/12/2026 (demande de Katana), les fiches et les cartes sont lisibles hors connexion. |
 | Erreur ou clan retiré | « Annuaire indisponible. » et « Réessayer », ou « Fiche indisponible. » et « Retour aux clans ». |
 | Fonction désactivée | Masquer les entrées ordinaires, appliquer la restriction serveur et garder « Les clans sont momentanément indisponibles. » sur lien direct. Préserver les outils d’administration autorisés. |
 
