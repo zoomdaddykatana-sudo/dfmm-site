@@ -6,7 +6,7 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Fait** — 22/12/2026, Claude Code, pastille rouge avec le nombre de messages non lus sur la bulle Android (migration 0094) ; petit rond d'Android laissé (décision de Katana).
 **À savoir pour Codex** — `bulleLue` et `bulleListe` (`js/app.js`) baissent le nombre : toute nouvelle lecture d'une discussion affichée doit appeler `bulleLue`. Prochaine migration libre 0095.
-**À faire** — Essai de Katana ([plan](BULLE-ANDROID-PLAN.md)), puis sa mélodie.
+**À faire** — Essai de Katana ([plan](BULLE-ANDROID-PLAN.md)), sonnerie comprise (`app-android/son-message.ogg`, validée le 22/12/2026).
 **Questions pour Katana** — Aucune.
 
 **Fait** — 22/12/2026, Claude Code, bulles Android : bulle carrée et logo gardés (décision de Katana), code de la sonnerie des messages prêt (sans migration).
