@@ -51,6 +51,9 @@
       return { saison:'Aurora', ...(direction && { meilleurs:[j.nom] }),
         ...(gestion ? { constate:'2026-12-21', partage:!!window.PARTAGE, tableau:[{ ...j,n:3,elim:12,score:650 }] } : window.PARTAGE && { classement:[j] }) };
     },
+    nombre_clans_reconnus: () => 3,
+    discussions_lire: ({p_cle}) => clan.etat && groupes.some(g => g.cle === p_cle)
+      ? { ...groupes.find(g => g.cle === p_cle), messages:[] } : null,
     mes_defis: () => defis,
     defi_clan: ({p_action:a,p}) => {
       if (a === 'ouverture') clan.defis_ouverts = p.actif;
@@ -123,7 +126,6 @@
       else joueurs.splice(joueurs.findIndex(j=>j.periode===p.p_id),1);
     },
     mes_clans: () => [clan],
-    gerer_clan: p => { if (p.p_action === 'demander') clan.etat = 'demande'; },
     fiche_clan: () => ({ ...clan, effectif:5, officiels:[], blocage:clan.etat ? "Déjà affilié" : null }),
     tags_clans: () => [{ id: 72, tag: 'ABC' }],
     modifier_clan: p => {

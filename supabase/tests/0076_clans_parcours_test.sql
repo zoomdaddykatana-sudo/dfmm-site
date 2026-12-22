@@ -1,5 +1,7 @@
 -- Base locale exclusivement. Les identités sont fictives.
 begin;
+-- Vérifier le parcours avant puis après le lancement dans cette transaction seulement.
+update public.parametres set valeur='false' where cle='clans_actifs';
 insert into auth.users(id,email) select ('00000000-0000-4000-8000-0000000076'||lpad(i::text,2,'0'))::uuid,
   'session-e-'||i||'@test.invalid' from generate_series(1,22) i;
 insert into public.membres(user_id,matricule,nom_gamer,statut)

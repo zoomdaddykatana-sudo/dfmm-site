@@ -1802,6 +1802,10 @@ body.bulle{padding-bottom:0}
 .an-filtres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:8px;margin-bottom:12px}
 .an-filtres select{display:block;width:100%}
 #an-liste{margin-top:14px}
+.clan-rapide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px}
+.clan-rapide .btn{min-height:44px;white-space:normal;text-align:center}
+.clan-aide{margin:14px 0;font-size:14px;overflow-wrap:anywhere}
+.clan-aide summary{font-weight:700;cursor:pointer}
 .clan-fiche{overflow-wrap:anywhere;margin-top:16px}
 .clan-fiche details,.clan-recrutement details{margin:10px 0;padding:10px;border:1px solid var(--line2);border-radius:12px}
 .clan-detail summary{cursor:pointer;font-weight:700}
@@ -2152,6 +2156,7 @@ body.bulle{padding-bottom:0}
   </div>
 
   <div class="band hm-invitation">
+    <p id="home-clans" hidden></p>
     <p>Pour ta première partie ou ta centième, il y a une place pour toi dans l’escouade.</p>
     <a class="btn btn-xl" href="rejoindre-dfmm.html">Rejoindre DFMM</a>
   </div>
@@ -2593,6 +2598,10 @@ body.bulle{padding-bottom:0}
             <li><b>Discussions</b> : vos messages dans les discussions du site (groupes ouverts à tous, groupes réservés, groupes temporaires d’un match), avec leur date, et le nom de gamer de l’auteur.</li>
             <li><b>Agenda</b> : vos inscriptions aux événements de la communauté (Extraction, Détonation, Rencontres), avec votre squad ou votre équipe et les résultats d’un tournoi.</li>
             <li><b>Salle de briefing</b> : les séances auxquelles vous êtes invité (rôle : parle ou écoute) et vos dessins sur la carte pendant la séance. Votre voix passe en direct par LiveKit (service d’appels en ligne) et n’est jamais enregistrée.</li>
+            <li><b>Clans</b> — Vos clans actuels et anciens, vos rôles et leurs changements, votre titre de fondateur, vos dates d’arrivée et de départ, les motifs de départ, d’exclusion ou de bannissement et votre éventuel commentaire de départ.</li>
+            <li>Vos demandes de création de clan, vos candidatures, les invitations reçues, les messages qui les accompagnent, vos réponses et les décisions prises.</li>
+            <li>Vos messages dans les discussions de clan, avec leur date et votre nom de gamer au moment de la publication, vos disponibilités pour jouer, les défis proposés ou reçus, les conditions des rencontres et leurs résultats.</li>
+            <li>Vos performances dans la LEAGUE UV pendant vos périodes d’affiliation à un clan.</li>
           </ul>
           <h3>Pourquoi</h3>
           <ul>
@@ -2600,6 +2609,7 @@ body.bulle{padding-bottom:0}
             <li>Garder les archives de la ligue (résultats et captures des matchs), par exemple pour la présenter un jour à des partenaires.</li>
             <li><span data-sinon="code_email_actif">Aucune vente, aucune publicité, aucun e-mail envoyé aux joueurs.</span><span data-si="code_email_actif" hidden>Aucune vente, aucune publicité. Un seul e-mail peut vous être envoyé : le code de confirmation de votre adresse, à l’inscription sur DFMM Community.</span></li>
             <li>Organiser l’équipe nationale (choisir les joueurs d’un match, prévenir les retenus et les remplaçants, garder les pseudos à jour) et organiser les activités de la communauté dans les discussions.</li>
+            <li>Organiser la vie des clans, gérer les arrivées et les départs, permettre aux joueurs de trouver un clan, organiser les rencontres, suivre les performances et garder l’historique des décisions.</li>
           </ul>
           <h3>Qui peut les voir</h3>
           <ul>
@@ -2613,11 +2623,20 @@ body.bulle{padding-bottom:0}
             <li><b>Tout le monde</b> : les résultats publiés des rencontres de l’équipe nationale (cartes, date, victoire ou défaite) et, pour chaque joueur de Madagascar, son pseudo et ses chiffres de chaque manche (score, éliminations, morts, assistances, contributions médicale, ingénieur, objectifs et tactique). Aucun classement entre les joueurs n’est publié.</li>
             <li><b>Les commandants</b> : les demandes pour rejoindre l’équipe, avec les chiffres de la LEAGUE UV du demandeur (nombre de matchs validés, meilleure statistique), et les propositions de composition.</li>
             <li><b>L’administration seule</b> : les UID des joueurs de l’équipe nationale. L’UID n’est jamais affiché en public.</li>
-            <li><b>Les membres d’une discussion</b> : les messages de cette discussion. L’administration peut lire toutes les discussions, même celles dont elle n’est pas membre.</li>
+            <li><b>Les membres d’une discussion</b> peuvent lire les messages de cette discussion. L’administration peut lire les discussions du site, sauf celles des clans, pour lesquelles elle doit respecter les mêmes conditions d’accès que les autres joueurs.</li>
             <li><b>Tout le monde</b> : le nom de gamer des inscrits dans les squads et les équipes des événements de l’agenda, et le tableau d’un tournoi.</li>
             <li><b>L’administration seule</b> : la liste complète des inscrits d’un événement de l’agenda.</li>
             <li><b>Les participants d’une séance de briefing</b> : les noms de gamer des invités, la carte et les dessins, et la voix des invités qui parlent.</li>
             <li><b>Les services techniques</b> (déjà cités) : volsever reçoit seulement l’UID, pour lire le pseudo, y compris pour les joueurs de l’équipe nationale qui ne sont pas inscrits sur le site.</li>
+            <li><b>Les visiteurs</b> voient le nombre de clans représentés sur l’accueil et le logo du clan à côté du pseudo dans les classements publics.</li>
+            <li><b>Les inscrits connectés</b> voient les fiches et l’annuaire des clans, le clan indiqué sur les profils des joueurs, les résultats officiels des clans et les résultats des matchs amicaux que chaque clan choisit de montrer. Ils voient aussi votre nom de gamer et votre matricule si vous indiquez que vous cherchez un clan.</li>
+            <li><b>Vous</b> pouvez consulter votre parcours dans les clans, vos candidatures et vos invitations. Votre parcours est privé. Si vous donnez votre accord lors d’une candidature, le chef et les vice-chefs du clan concerné peuvent voir vos anciens clans, vos dates d’arrivée et de départ et votre dernier rôle dans chacun de ces clans, seulement pendant l’examen de votre candidature. Les motifs de départ ne sont pas partagés.</li>
+            <li><b>Les affiliés du clan</b> voient l’effectif, les rôles, les fondateurs, les joueurs disponibles pour jouer, les résultats des matchs amicaux et les discussions « Général » et « Compétitions et rencontres ». Si le classement interne est partagé, ils voient seulement les noms et les rangs des joueurs classés.</li>
+            <li><b>La direction du clan</b> comprend le chef, les vice-chefs et les fondateurs encore affiliés. Elle voit aussi la discussion « Dirigeants », les départs, les exclusions, les bannissements, leurs motifs et les éventuels commentaires de départ. Elle peut voir les noms des meilleurs joueurs du clan dans la LEAGUE UV.</li>
+            <li><b>Le chef et les vice-chefs</b> voient aussi les candidatures et les invitations du clan, les bannissements en cours, le détail des performances individuelles et les défis qui concernent leur clan. Ils ont accès à une discussion commune aux chefs et vice-chefs des clans reconnus.</li>
+            <li><b>Le joueur qui propose un défi avec une équipe libre</b> voit les conditions, les réponses et le résultat de ce défi.</li>
+            <li><b>L’administration</b> voit les dossiers de création, les effectifs et les demandes qui nécessitent son intervention. Sur le site, elle n’a pas accès aux discussions d’un autre clan. Elle ne peut pas consulter son tableau interne des performances du seul fait qu’elle est administratrice.</li>
+            <li><b>Sauvegarde</b> — Les discussions des clans, les motifs de départ, d’exclusion et de bannissement, les commentaires, les candidatures et les défis figurent dans la sauvegarde privée de l’administration, même lorsqu’elle ne peut pas les consulter dans les écrans du clan sur le site.</li>
           </ul>
           <h3>Joueurs de l’équipe nationale non inscrits sur le site</h3>
           <ul>
@@ -2641,7 +2660,13 @@ body.bulle{padding-bottom:0}
             <li><b>Discussions</b> : le groupe temporaire d’un match est fermé après le match, puis ses messages sont supprimés <span data-param="discussions_conservation_jours">30</span> jours après. Les messages des autres groupes sont gardés jusqu’à ce que leur auteur les supprime.</li>
             <li><b>Inscriptions à l’agenda</b> : supprimées <span data-param="agenda_conservation_jours">30</span> jours après l’événement, avec les squads, les équipes et le tableau du tournoi. L’événement lui-même (titre, date, carte) est gardé.</li>
             <li><b>Salle de briefing</b> : les dessins sont effacés à la fermeture de la séance ; une séance fermée et sa liste d’invités sont supprimées 30 jours après.</li>
-            <li><b>Effacement des données</b> : à la demande d’effacement, les messages des discussions sont gardés tels quels (avec le nom de gamer), comme les autres messages, pour garder la trace des échanges.</li>
+            <li><b>Parcours dans les clans</b> — Les affiliations, les rôles, les dates, les titres de fondateur, les motifs de départ et les décisions sont gardés sans limite de durée pour conserver l’historique des clans.</li>
+            <li><b>Candidatures et invitations</b> — Une candidature reste valable <span data-param="clan_candidature_jours">30</span> jours et une invitation <span data-param="clan_invitation_jours">14</span> jours, sauf si elle prend fin plus tôt. Une demande terminée ou expirée reste dans l’historique avec son message et la décision prise, sans limite de durée.</li>
+            <li><b>Disponibilité pour jouer</b> — Elle est visible pendant <span data-param="clan_dispo_minutes">30</span> minutes au maximum. Vous pouvez l’arrêter avant.</li>
+            <li><b>Discussions de clan</b> — Les messages sont gardés sans limite de durée, sauf si leur auteur ou l’administration les supprime. Quand vous quittez un clan, vous perdez l’accès à ses discussions. Vos anciens messages restent visibles par les personnes qui y ont accès.</li>
+            <li><b>Défis et rencontres</b> — Un défi refusé ou retiré avant l’accord des deux camps est supprimé. Les autres défis et les résultats des rencontres sont gardés sans limite de durée.</li>
+            <li><b>Performances</b> — Les statistiques des matchs restent dans les archives de la LEAGUE UV. Le tableau interne du clan utilise les matchs de la saison en cours joués pendant votre affiliation, même si vous avez quitté le clan depuis.</li>
+            <li><b>Effacement des données</b> — Les messages des discussions du site sont gardés avec le nom de gamer de leur auteur, sauf dans les discussions des clans et dans la discussion commune aux chefs et vice-chefs. Dans ces discussions, vos messages restent, mais votre nom, votre matricule et votre photo ne sont plus affichés.</li>
           </ul>
           <h3>Cagnotte</h3>
           <ul>
@@ -2655,6 +2680,9 @@ body.bulle{padding-bottom:0}
             <li><b>Si vous ne pouvez plus vous connecter</b> : écrivez à la <a href="https://www.facebook.com/share/1HwLd6ddVX/" target="_blank" rel="noopener">page DFMM</a> par Messenger.</li>
             <li><b>Effacés</b> : nom réel, date de naissance, genre, résidence, langue, e-mail, lien Facebook et captures de profil. Votre accès au site est fermé.</li>
             <li><b>Gardés</b> : matricule, UID, pseudos, clan, statistiques, apparitions dans les classements publiés, messages et empreintes codées.</li>
+            <li><b>Pour les clans</b> — Votre affiliation prend fin et votre période dans le clan est clôturée. Votre commentaire personnel de départ et votre disponibilité pour jouer sont supprimés. Si vous avez proposé un défi avec une équipe libre, la description de cette équipe est remplacée par « Équipe libre ».</li>
+            <li>Votre parcours, vos anciens rôles, vos dates, les motifs de départ, les décisions, les candidatures, les invitations et les résultats des rencontres restent dans les archives. Vous n’apparaissez plus dans le tableau interne des performances.</li>
+            <li>Le contenu de vos anciens messages reste inchangé. Évitez donc d’y écrire des informations personnelles que vous ne souhaitez pas conserver.</li>
             <li>L’effacement est <b>définitif</b>.</li>
           </ul>
         </article>

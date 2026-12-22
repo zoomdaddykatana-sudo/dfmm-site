@@ -46,6 +46,15 @@ async function essai(browser, width, role, actif) {
   const largeur = async () => assert.ok(await p.evaluate(() => [document.documentElement, document.querySelector('#modal-b')]
     .every(z => z.scrollWidth <= z.clientWidth + 1)), 'Débordement ' + width);
   if (role === 'visiteur') {
+    await p.goto('https://dfmm.test/#accueil');
+    if (actif) await p.getByText('3 clans reconnus par DFMM').waitFor();
+    else assert.equal(await p.isVisible('#home-clans'),false);
+    await largeur();
+    await p.goto('https://dfmm.test/#reglement');
+    await p.click('[data-goto="r-donnees"]');
+    await p.waitForSelector('#r-donnees');
+    assert.match(await p.innerText('#r-donnees'),/elles figurent|figurent dans la sauvegarde privée/);
+    await largeur();
     await p.goto('https://dfmm.test/#classements');
     await p.waitForSelector('.cl-tab b');
     if (actif) {
@@ -72,16 +81,30 @@ async function essai(browser, width, role, actif) {
     return;
   }
   await p.goto('https://dfmm.test/#compte-clans');
-  await p.waitForSelector('.clan-fiche');
+  if (actif || role === 'admin') await p.waitForSelector('.clan-fiche');
+  else await p.getByText('Les clans sont momentanément indisponibles.').waitFor();
   await largeur();
   assert.equal(await p.locator('[data-act="defis-clan"]').count(), actif || role === 'admin' ? 1 : 0);
   if (!actif && role !== 'admin') {
     assert.equal(await p.locator('[data-act="fiche-clan"]').count(), 0);
     assert.equal(await p.locator('[data-act="effectif-clan"]').count(), 0);
-    await p.click('[data-action="demander"]');
-    await p.click('#modal-f .btn:not(.ghost)');
-    await p.getByText('Demande en attente').waitFor();
+    assert.equal(await p.locator('[data-action="demander"]').count(),0);
   } else {
+    assert.equal(await p.locator('.clan-rapide > *').count(),role === 'chef' ? 4 : 0);
+    await p.click('.clan-aide summary');
+    await largeur();
+    await p.click('.clan-aide summary');
+    if (role === 'chef') {
+      await p.click('.clan-rapide a');
+      await p.waitForURL('**/#discussions-c-71-general');
+      await p.waitForSelector('#di-texte');
+      await largeur();
+      await p.goto('https://dfmm.test/#compte-clans');
+      await p.click('.clan-rapide [data-act="defis-clan"]');
+      await p.getByText('Aucun défi pour le moment.').waitFor();
+      assert.equal(await p.locator('#modal-b a[href="#agenda"]').count(),1);
+      await p.click('#modal-f .btn');
+    }
     const equipe = p.locator('[data-act="effectif-clan"]');
     if (role === 'membre') assert.equal(await equipe.count(), 0);
     else {
@@ -485,6 +508,7 @@ async function essai(browser, width, role, actif) {
       await essai(browser, width, 'visiteur', true);
       await essai(browser, width, 'membre', false);
       await essai(browser, width, 'admin', false);
+      await essai(browser, width, 'admin', true);
       await essai(browser, width, 'membre', true);
       for (const role of ['chef','vice_chef','capitaine','affilie','recrue']) await essai(browser, width, role, true);
     }

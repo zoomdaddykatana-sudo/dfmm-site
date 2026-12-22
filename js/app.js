@@ -125,9 +125,20 @@ const icoSvg = (d, t) => '<svg width="' + (t || 30) + '" height="' + (t || 30) +
 // Accueil : 6 familles de distinctions ; dès qu'un classement est publié, le joueur en tête de chaque titre.
 function rendreAccueil() {
   rendreChiffresAccueil(PUB && PUB.chiffres);
+  rendreNombreClans();
   rendreAccueilMembre();
   afficherActualites();
   rendreVictoireAccueil();
+}
+async function rendreNombreClans() {
+  const el = $('#home-clans');
+  if (!SB || PARAM.clans_actifs !== true || !$('#home-chiffres').hidden) {
+    el.hidden = true;
+    return;
+  }
+  const { data:n, error } = await SB.rpc('nombre_clans_reconnus');
+  el.hidden = !!error || !Number.isSafeInteger(n) || n < 0 || PARAM.clans_actifs !== true || !$('#home-chiffres').hidden;
+  if (!el.hidden) el.textContent = n + (n === 1 ? ' clan reconnu' : ' clans reconnus') + ' par DFMM';
 }
 // Les quatre totaux doivent provenir ensemble de la source publique.
 function rendreChiffresAccueil(chiffres) {
@@ -513,6 +524,8 @@ const SYN_TAB = {
   parcours: 'historique ancienneté départ quitter exclusion bannir bannissement lever retour',
   annuaire: 'annuaire clans chercher province mode prioritaire guerre extraction détonation recrutement ouvert tag',
   chercheurs: 'annuaire joueurs je cherche un clan invitations',
+  effectif: 'direction chef vice-chef capitaine recrue fondateur nommer succession exclure bannissement',
+  espace: 'discussion dirigeants disponibilité jouer compétitions rencontres publier général événements',
   recrutement: 'postuler inviter candidature invitation partager parcours recrutement conditions retirer refuser accepter',
   inscriptions: 'approuver refuser nouveau joueur nouveaux membres code messenger uv dossier',
   demandes: 'deuxieme compte second compte changement pseudo retrait effacement',
@@ -585,12 +598,13 @@ function entreesRecherche() {
       aj('Annuaire des clans', 'Mon compte › Clans', SYN_TAB.annuaire, { annuaire:'clans' });
       aj('Joueurs qui cherchent un clan', 'Mon compte › Clans', SYN_TAB.chercheurs, { annuaire:'joueurs' });
     }
+    if (ADMIN || PARAM.clans_actifs === true) aj('Effectif et rôles', 'Mon compte › Clans', SYN_TAB.effectif, { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Création de clan', 'Mon compte', 'demander dossier confirmation fondateur remplacer suivi', { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Candidatures et invitations', 'Mon compte › Clans', SYN_TAB.recrutement, { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Mon parcours', 'Mon compte › Clans', SYN_TAB.parcours, { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Performances LEAGUE UV', 'Mon compte › Clans', 'classement interne statistiques affiliés', { hash:'#compte-clans' });
     if (ADMIN || PARAM.clans_actifs === true) aj('Défis et amicaux', 'Mon compte › Clans', 'défi privé ouvert match amical résultats chefs vice-chefs interclans', { hash:'#compte-clans' });
-    if (ADMIN || PARAM.clans_actifs === true) aj('Espace du clan', 'Mon compte › Clans', 'discussion discussions clan dirigeants général compétitions rencontres disponible jouer maintenant', { hash:'#compte-clans' });
+    if (ADMIN || PARAM.clans_actifs === true) aj('Espace du clan', 'Mon compte › Clans', SYN_TAB.espace, { hash:'#compte-clans' });
     Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement' + (ADMIN || PARAM.clans_actifs ? ' fiche logo tag fondation effectif rôles vice-chef capitaine recrue successeur fondateur' : ''), dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil pseudo uid donnees informations mot de passe mdp changer' }[k] || '', { hash: '#compte-' + k }));
   }
   if (ADMIN) {
@@ -1681,9 +1695,7 @@ function htmlMesInfos(m) {
     + '<p class="small"><a href="#reglement" data-act="voir-donnees">Données personnelles</a> : ce qui est gardé, pourquoi, qui peut le voir, combien de temps.</p>' + BOUTON_SORTIE;
   return h;
 }
-const CLAN_ACTIONS = { creer: 'Ajouter un clan', nommer: 'Changer de chef', demander: 'Demander à rejoindre',
-  annuler: 'Annuler ma demande', quitter: 'Quitter le clan', accepter: 'Accepter', refuser: 'Refuser',
-  bannir: 'Bannir', debannir: 'Lever le bannissement' };
+const CLAN_ACTIONS = { creer: 'Ajouter un clan', nommer: 'Changer de chef' };
 
 function imageClan(logo, nom = 'Logo du clan') {
   return logo ? '<img class="clan-mini" width="22" height="22" alt="' + esc(nom) + '" src="'
@@ -1754,18 +1766,35 @@ ACTIONS['annuaire-clans'] = () => ouvrirAnnuaire(false);
 ACTIONS['annuaire-joueurs'] = () => ouvrirAnnuaire(true);
 
 async function afficherClans(z, m) {
+  if (!ADMIN && PARAM.clans_actifs !== true) {
+    z.innerHTML = note('Les clans sont momentanément indisponibles.');
+    return;
+  }
   const { data, error } = await SB.rpc('mes_clans');
   if (!z.isConnected) return;
   if (error) { z.innerHTML = note('Impossible de charger les clans. Réessaie plus tard.', 'r'); return; }
-  const engage = data.some(c => c.etat && c.etat !== 'banni');
-  const bouton = (action, c = {}, j = {}) => '<button class="btn sm' + (['creer','demander','accepter'].includes(action) ? '' : ' ghost')
-    + '" data-act="clan" data-action="' + action + '" data-clan="' + esc(c.id) + '" data-joueur="' + esc(j.id)
-    + '" data-nom="' + esc(j.nom ? j.nom + ' · DFMM-' + j.matricule + ' · ' + c.nom : c.nom) + '">' + CLAN_ACTIONS[action] + '</button>';
-  let h = '<p class="mute">Seuls les clans reconnus par DFMM sont disponibles. Le chef valide ta demande. Tu peux rejoindre un seul clan à la fois.</p>';
-  if ((ADMIN || PARAM.clans_actifs === true) && m.matricule && m.statut === 'actif') {
+  const bouton = (action,c = {}) => '<button class="btn sm ghost" data-act="clan" data-action="' + action
+    + '" data-clan="' + esc(c.id) + '" data-nom="' + esc(c.nom) + '">' + CLAN_ACTIONS[action] + '</button>';
+  const chef = data.find(c => c.etat === 'chef' && c.gestion);
+  let h = '';
+  if (chef) {
+    const cible = ' data-clan="' + esc(chef.id) + '" data-nom="' + esc(chef.nom) + '"';
+    h += '<section class="panel clan-fiche"><h2>' + esc(chef.nom) + ' · Accès rapides</h2><div class="clan-rapide">'
+      + '<button class="btn sm" data-act="recrutement-clan"' + cible + '>Candidatures</button>'
+      + '<a class="btn sm ghost" href="#discussions-c-' + esc(chef.id) + '-general">Publier dans « Général »</a>'
+      + '<button class="btn sm ghost" data-act="defis-clan">Défis et événements</button>'
+      + '<button class="btn sm ghost" data-act="effectif-clan"' + cible + '>Effectif</button></div></section>';
+  }
+  h += '<details class="clan-aide"><summary>Comment utiliser les clans ?</summary>'
+    + '<p>Pour rejoindre un clan, ouvre sa fiche dans l’annuaire et choisis « Postuler ». Tu peux envoyer plusieurs candidatures. Dès que tu rejoins un clan, les autres demandes deviennent inactives.</p>'
+    + '<p>Dans « Candidatures et invitations », suis tes demandes ou indique que tu cherches un clan. Ton parcours reste privé sauf si tu acceptes de le partager pour une candidature.</p>'
+    + '<p>Déjà affilié ? Ouvre « Espace du clan » pour discuter ou signaler ta disponibilité. Consulte les rôles dans l’effectif et les résultats dans « Performances LEAGUE UV ».</p>'
+    + '<p>Pour proposer un défi, ouvre la fiche du clan adverse. Pour organiser une rencontre avec ton clan, utilise « Compétitions et rencontres ».</p></details>';
+  if (m.matricule && m.statut === 'actif') {
     const r = await SB.rpc('mes_dossiers_clan');
     if (!z.isConnected) return;
-    if (r.data) h = '<p class="mute">Tu peux postuler dans plusieurs clans. Dès que tu en rejoins un, les autres demandes deviennent inactives.</p><div class="row-btns"><button class="btn sm" data-act="recrutement-clan">Candidatures et invitations</button><button class="btn sm ghost" data-act="parcours-clan">Mon parcours</button><button class="btn sm ghost" data-act="defis-clan">Défis et amicaux</button></div>';
+    if (r.data) h += '<div class="row-btns"><button class="btn sm" data-act="recrutement-clan">Candidatures et invitations</button><button class="btn sm ghost" data-act="parcours-clan">Mon parcours</button>'
+      + (chef ? '' : '<button class="btn sm ghost" data-act="defis-clan">Défis et amicaux</button>') + '</div>';
     if (r.data) h += '<div class="row-btns"><button class="btn sm ghost" data-act="annuaire-clans">Annuaire des clans</button>'
       + '<button class="btn sm ghost" data-act="annuaire-joueurs">Joueurs qui cherchent un clan</button></div>' + htmlDossiersClan(r.data,false);
     else h += note(erreurRpc(r.error) || 'Recrutement indisponible.');
@@ -1774,32 +1803,22 @@ async function afficherClans(z, m) {
   if (ADMIN) h += '<div class="row-btns">' + bouton('creer') + '</div>';
   if (!data.length) h += note('Aucun clan disponible pour le moment.');
   for (const c of data.sort((a,b) => Number(!!b.etat) - Number(!!a.etat))) {
-    const statut = { chef: 'Tu diriges ce clan', membre: 'Mon clan', demande: 'Demande en attente', banni: 'Accès interdit' }[c.etat];
-    h += '<section class="panel clan-fiche"><h2>' + esc(c.nom) + '</h2><p>' + (c.chef ? 'Chef · ' + esc(c.chef) : (ADMIN || PARAM.clans_actifs ? 'Sans chef actif · Intérim' : 'Sans chef actif · demandes suspendues')) + '</p>';
-    const nouveau = (ADMIN || PARAM.clans_actifs === true) && m.matricule && m.statut === 'actif';
-    if (nouveau) {
+    const statut = { chef: 'Tu diriges ce clan', membre: 'Mon clan', banni: 'Accès interdit' }[c.etat];
+    h += '<section class="panel clan-fiche"><h2>' + esc(c.nom) + '</h2><p>' + (c.chef ? 'Chef · ' + esc(c.chef) : 'Sans chef actif · Intérim') + '</p>';
+    const actif = m.matricule && m.statut === 'actif';
+    if (actif) {
       h += '<button class="btn sm ghost" data-act="fiche-clan" data-clan="' + esc(c.id) + '">Voir la fiche</button> ';
-      if (c.gestion) h += '<button class="btn sm" data-act="recrutement-clan" data-clan="' + c.id + '" data-nom="' + esc(c.nom) + '">Recrutement</button> ';
-      if (ADMIN || ['chef','membre'].includes(c.etat)) h += '<button class="btn sm ghost" data-act="effectif-clan" data-clan="'
+      if (c.gestion && c !== chef) h += '<button class="btn sm" data-act="recrutement-clan" data-clan="' + c.id + '" data-nom="' + esc(c.nom) + '">Recrutement</button> ';
+      if (c !== chef && (ADMIN || ['chef','membre'].includes(c.etat))) h += '<button class="btn sm ghost" data-act="effectif-clan" data-clan="'
         + esc(c.id) + '" data-nom="' + esc(c.nom) + '">' + (ADMIN ? 'Administration et effectif' : 'Effectif et rôles') + '</button> ';
       if (['chef','membre'].includes(c.etat)) h += '<button class="btn sm ghost" data-act="performances-clan" data-clan="' + esc(c.id) + '">Performances LEAGUE UV</button> ';
       if (['chef','membre'].includes(c.etat)) h += '<button class="btn sm" data-act="espace-clan" data-clan="' + esc(c.id) + '">Espace du clan</button> ';
     }
     if (statut) h += badge(statut, c.etat === 'banni' ? 'r' : c.etat === 'demande' ? 'o' : 'g');
-    if (nouveau && c.restriction) h += '<p class="small">' + esc(c.restriction) + '</p>';
-    if (nouveau && c.periode) h += c.depart ? '<div class="row-btns">' + boutonSortie(c.id,c.periode,c.nom,'depart',c.etat === 'chef') + '</div>'
+    if (actif && c.restriction) h += '<p class="small">' + esc(c.restriction) + '</p>';
+    if (actif && c.periode) h += c.depart ? '<div class="row-btns">' + boutonSortie(c.id,c.periode,c.nom,'depart',c.etat === 'chef') + '</div>'
       : '<p class="small">Avant de partir, propose un successeur disponible dans l’effectif.</p>';
-    if (!nouveau && c.etat === 'chef') {
-      for (const [etat, titre, actions] of [['demande','Demandes',['accepter','refuser']], ['membre','Membres',['bannir']], ['banni','Bannis',['debannir']]]) {
-        const liste = (c.joueurs || []).filter(j => j.etat === etat && j.role !== 'vice_chef');
-        if (!liste.length) continue;
-        h += '<h3>' + titre + ' · ' + liste.length + '</h3>' + liste.map(j => '<div class="clan-joueur"><b>' + esc(j.nom)
-          + '</b> <span class="mute small">DFMM-' + esc(j.matricule) + '</span><div class="row-btns">' + actions.map(a => bouton(a,c,j)).join('') + '</div></div>').join('');
-      }
-    }
-    const action = nouveau ? '' : c.etat === 'demande' ? 'annuler' : ['chef','membre'].includes(c.etat) ? 'quitter'
-      : !engage && !c.etat && c.chef && m.statut === 'actif' ? 'demander' : '';
-    if (action || ADMIN) h += '<div class="row-btns">' + (action ? bouton(action,c) : '') + (ADMIN ? bouton('nommer',c) : '') + '</div>';
+    if (ADMIN) h += '<div class="row-btns">' + bouton('nommer',c) + '</div>';
     h += '</section>';
   }
   z.innerHTML = h;
@@ -2109,6 +2128,7 @@ async function voirDefis() {
   const { data,error } = await SB.rpc('mes_defis');
   if (error) return toast(erreurRpc(error),true);
   let h = '<div class="clan-detail"><p class="small mute">Pour lancer un défi, ouvre la fiche du clan.</p>';
+  if (!$('#nav-agenda').hidden) h += '<a class="btn sm ghost" href="#agenda" data-act="fermer-modal-lien">Événements de l’agenda</a>';
   if (!data.length) h += '<p>Aucun défi pour le moment.</p>';
   for (const d of data) {
     const btn = (a,t,r='') => '<button class="btn sm ghost" data-id="' + d.id + '" data-defi="' + a + '" data-r="' + r + '">' + t + '</button>';
@@ -2641,35 +2661,25 @@ ACTIONS['direction-clan'] = b => {
 };
 
 ACTIONS.clan = el => {
-  const { action, clan, joueur, nom } = el.dataset;
-  const direction = action === 'creer' || action === 'nommer';
-  const motif = action === 'quitter' || action === 'bannir';
+  const { action, clan, nom } = el.dataset;
+  if (!ADMIN || !['creer','nommer'].includes(action)) return;
   let h = '<p style="overflow-wrap:anywhere"><b>' + esc(nom) + '</b></p>';
   if (action === 'creer') h += '<label class="lab" for="clan-nom">Nom du clan</label><input type="text" id="clan-nom" maxlength="60" required>';
-  if (direction) h += champJoueur('clan-chef', 'Chef du clan') + '<p class="mute small">Le nouveau chef devient membre dès la nomination. L’ancien chef reste membre.</p>';
-  if (motif) h += '<p>' + (joueur ? 'Le joueur ne pourra plus postuler tant que tu ne lèves pas le bannissement.' : 'Ton départ est immédiat. Ton motif reste privé.')
-    + '</p><label class="lab" for="clan-motif">Motif obligatoire</label><textarea id="clan-motif" maxlength="500" required></textarea>';
+  h += champJoueur('clan-chef', 'Chef du clan') + '<p class="mute small">Le nouveau chef devient membre dès la nomination. L’ancien chef reste membre.</p>';
   modal(CLAN_ACTIONS[action], h + '<div id="clan-erreur" role="alert" class="err"></div>', [
     { label: 'Retour', cls: 'ghost' }, { label: CLAN_ACTIONS[action], onClick: async () => {
       const err = $('#clan-erreur'), p = { p_action: action };
       if (clan) p.p_clan = Number(clan);
-      if (joueur) p.p_joueur = Number(joueur);
-      if (motif) {
-        p.p_motif = $('#clan-motif').value.trim();
-        if (!p.p_motif) { err.textContent = 'Indique un motif.'; return; }
-      }
-      if (direction) {
-        p.p_matricule = Number(RECH.matricule(v('clan-chef')));
-        if (!p.p_matricule) { err.textContent = 'Choisis un chef dans la liste ou saisis son matricule.'; return; }
-        if (!clan && !(p.p_nom = $('#clan-nom').value.trim())) { err.textContent = 'Indique le nom du clan.'; return; }
-      }
+      p.p_matricule = Number(RECH.matricule(v('clan-chef')));
+      if (!p.p_matricule) { err.textContent = 'Choisis un chef dans la liste ou saisis son matricule.'; return; }
+      if (!clan && !(p.p_nom = $('#clan-nom').value.trim())) { err.textContent = 'Indique le nom du clan.'; return; }
       const { error } = await SB.rpc('gerer_clan', p);
       if (error) { err.textContent = erreurRpc(error); return; }
-      toast(action === 'demander' ? 'Demande envoyée au chef.' : 'Modification enregistrée.');
+      toast('Modification enregistrée.');
       if (err.isConnected && UI.compteSous === 'clans') { chargerMonDossier(); return true; }
     } }
   ]);
-  if (direction) proposerJoueurs('clan-chef', joueursPublies());
+  proposerJoueurs('clan-chef', joueursPublies());
 };
 
 function htmlMesNotifs() {
@@ -8256,7 +8266,7 @@ function rendreDiscussions() {
   }
   if (DI.err) { z.innerHTML = note(esc(DI.err), 'r'); DI.err = ''; return; }
   const L0 = DI.liste;
-  let h = '<div class="eq-tete">' + eqTag('Discussions', 'g') + '<h1 class="eq-h1">Discussions</h1><p class="mute">Chaque groupe est lu par ses membres. L’administration peut lire toutes les discussions (règlement, chapitre 13)' + ((L0.groupes || []).some(x => x.categorie === 'clan') ? ', sauf celles des clans, réservées à leurs affiliés' : '') + '.</p></div>';
+  let h = '<div class="eq-tete">' + eqTag('Discussions', 'g') + '<h1 class="eq-h1">Discussions</h1><p class="mute">Chaque discussion est réservée aux personnes qui y ont accès. L’administration peut lire les discussions du site, sauf celles des clans, pour lesquelles les mêmes règles d’accès s’appliquent à tous. Les discussions des clans figurent dans sa sauvegarde privée. Voir le <a href="#reglement" data-act="voir-donnees">chapitre 13</a> du règlement.</p></div>';
   if (!L0.ouvertes) h += note('Discussions en lecture seule pour le moment : seule l’administration peut écrire.', 'a');
   // Salle de briefing (migration 0045) : Katana, et les membres invités à une séance ouverte.
   const brS = BR.liste ? (BR.liste.seances || []).filter(x => BR.liste.admin ? x.statut === 'ouverte' : true) : [];

@@ -2,6 +2,15 @@
 
 Copie complète de l'ancien CLAUDE.md, rangée ici le 29/11/2026 pour alléger le CLAUDE.md lu à chaque session. Rien n'a été retiré : toutes les décisions, tous les lots et les détails techniques sont ici. Le CLAUDE.md du dépôt reste le point d'entrée ; ce fichier sert quand on travaille sur une partie précise (chercher le nom du lot, de la migration ou de la fonction). Les ajouts faits après le 29/11/2026 vont dans le CLAUDE.md ; un lot terminé peut être déplacé ici en une ligne. Depuis le 12/12/2026, le CLAUDE.md ne garde qu'une ligne par décision : le détail va ici (copie complète du CLAUDE.md du 12/12/2026 en annexe, à la fin de ce fichier).
 
+## 22/12/2026 — Lancement des clans (session J, PR 347, migration 0085)
+
+Katana a validé mot pour mot les six blocs proposés pour le chapitre 13 et l’en-tête de Discussions. Les durées affichées suivent les réglages. Les discussions internes, les motifs et les défis figurent dans la sauvegarde privée. L’administration ne peut pas ouvrir les discussions d’un autre clan sur le site.
+
+- À l’effacement, `clan_effacement` retire l’affiliation active. Les déclencheurs de 0076 ferment la période, gardent le dernier rôle et archivent un clan devenu vide. Les commentaires personnels de départ sont supprimés, les motifs restent. Le mécanisme de 0084 continue de masquer l’auteur dans les discussions, de retirer la disponibilité et de remplacer la description d’une équipe libre.
+- Question 162. Vérification de la fondation et des décisions (0074), des changements de nom, tag ou logo (0071), du recrutement, des invitations et de leur expiration (0075), des nominations, exclusions et demandes de bannissement (0073 et 0076), des défis (0084) et des changements d’heure et retraits de l’agenda (0035). La migration 0085 avertit le joueur d’un changement de grade sans doubler la notification du chef. Aucun rappel pour un message ordinaire. Les annonces officielles et les candidatures à compléter dépendent du fil d’annonces et du questionnaire reportés après le lancement.
+- Le chef accède aux candidatures, à « Général », aux défis et événements et à l’effectif. Aide, recherche et guide Rejoindre DFMM mis à jour. L’accueil affiche le nombre de clans reconnus (question 157) sans ouvrir les fiches aux visiteurs. Les quatre totaux restent en attente de décision.
+- Essais sur PostgreSQL 16 local avec les migrations du dépôt, puis Chromium avec des membres fictifs à 320, 380 et 1 280 px. Les anciens tests qui vérifient le fonctionnement avant l’ouverture passent explicitement le réglage à non dans leur transaction annulée. Aucun essai sur les données réelles.
+
 ## 21/12/2026 — Équipe nationale · publication manche par manche (migration 0081)
 
 Demande de Katana avant de publier la rencontre contre 7G : un joueur étranger a joué une manche ; cette manche ne doit pas être publiée.

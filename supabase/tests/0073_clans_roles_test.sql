@@ -1,5 +1,7 @@
 -- Comptes fictifs, tout est annulé à la fin.
 begin;
+-- Rejouer la situation antérieure au lancement dans cette transaction seulement.
+update public.parametres set valeur='false' where cle='clans_actifs';
 insert into auth.users(id,email) select ('00000000-0000-4000-8000-00000000730'||i)::uuid,'clan'||i||'@test.invalid' from generate_series(1,7) i;
 insert into public.membres(user_id,matricule,nom_gamer,statut)
 select ('00000000-0000-4000-8000-00000000730'||i)::uuid,99730+i,'Test clan '||i,'actif' from generate_series(1,7) i;

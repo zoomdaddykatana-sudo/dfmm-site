@@ -1,5 +1,7 @@
 -- Tout est fictif et annulé, y compris l'ouverture simulée.
 begin;
+-- Rejouer la situation antérieure au lancement dans cette transaction seulement.
+update public.parametres set valeur='false' where cle='clans_actifs';
 insert into auth.users(id,email) select md5('annuaire-'||i)::uuid,'annuaire-'||i||'@test.invalid' from generate_series(1,4) i;
 insert into public.membres(user_id,matricule,nom_gamer,statut)
 select md5('annuaire-'||i)::uuid,99800+i,'Essai '||i,'actif' from generate_series(1,3) i;
