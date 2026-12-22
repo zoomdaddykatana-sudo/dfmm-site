@@ -838,7 +838,50 @@ const STOCKAGE_CONNEXION = {
   setItem: (k, val) => { try { const [garde, autre] = seSouvenir() ? [localStorage, sessionStorage] : [sessionStorage, localStorage]; garde.setItem(k, val); autre.removeItem(k); } catch (e) { /* stockage indisponible */ } },
   removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) { /* stockage indisponible */ } }
 };
-const SB = (window.supabase && CFG) ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabasePublishableKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: STOCKAGE_CONNEXION } }) : null;
+/* État du réseau (22/12/2026, « tout afficher immédiatement ») : « attente » à l'ouverture, « ok » dès qu'une réponse arrive,
+   « panne » dès qu'une demande échoue faute d'Internet, « muet » quand rien ne répond. Hors « ok », les pages s'affichent tout de
+   suite depuis leur copie. Avant : la bibliothèque relançait chaque lecture pendant 7 secondes (et la connexion expirée pendant 30)
+   et l'ouverture enchaînait trois lectures, d'où 21 secondes d'attente en mode avion. */
+const RESEAU = { etat: navigator.onLine === false ? 'panne' : 'attente', attentes: new Set(), recent: false };
+const GRACE_RESEAU = 1000;   // à l'ouverture : attente d'une première réponse avant d'afficher les copies
+function reseau(etat) {
+  if (RESEAU.etat === etat || (etat === 'muet' && RESEAU.etat === 'panne')) return;
+  RESEAU.etat = etat;
+  if (etat === 'muet') { RESEAU.recent = true; setTimeout(() => { RESEAU.recent = false; rendreHorsConnexion(); }, 4000); }
+  if (etat !== 'ok') { const l = [...RESEAU.attentes]; RESEAU.attentes.clear(); l.forEach(f => f()); }
+  if (!PRET) return;
+  rendreHorsConnexion();
+  if (etat === 'ok') setTimeout(retourInternet, 0);   // copies affichées : relues
+}
+// Attend une lecture, et rend null dès que le réseau manque : tout de suite si une copie existe, sinon après quelques secondes de plus.
+// « ms » : durée sans réponse à partir de laquelle le réseau est considéré comme muet.
+function reponseOuRien(lecture, copie, ms) {
+  return new Promise((ok, non) => {
+    let minuterie = 0;
+    const absent = () => { clearTimeout(minuterie); if (copie) fin(null); else minuterie = setTimeout(() => fin(null), RESEAU.etat === 'panne' ? 3000 : 8000); };
+    const fin = v => { clearTimeout(minuterie); RESEAU.attentes.delete(absent); ok(v); };
+    lecture.then(fin, e => { fin(null); non(e); });
+    if (RESEAU.etat === 'panne' || RESEAU.etat === 'muet') return absent();
+    RESEAU.attentes.add(absent);
+    minuterie = setTimeout(() => reseau('muet'), ms);
+  });
+}
+// Le renouvellement de la connexion bloque toutes les autres demandes : sans réponse au bout de 15 secondes, il est abandonné puis retenté.
+function echangeSuivi(u, o) {
+  let minuterie = 0, abandon = false;
+  if (String(u).includes('/auth/v1/token')) {
+    const c = new AbortController(); minuterie = setTimeout(() => { abandon = true; c.abort(); }, 15000);
+    o = Object.assign({}, o, { signal: c.signal });
+  }
+  return fetch(u, o).then(r => { clearTimeout(minuterie); reseau('ok'); return r; }, e => {
+    clearTimeout(minuterie);
+    if (abandon) { reseau('muet'); throw new TypeError('Failed to fetch'); }
+    if (!(e && e.name === 'AbortError')) reseau('panne');
+    throw e;
+  });
+}
+window.addEventListener('offline', () => reseau('panne'));
+const SB = (window.supabase && CFG) ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabasePublishableKey, { global: { fetch: echangeSuivi }, auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: STOCKAGE_CONNEXION } }) : null;
 const PARAM = {};
 let PARAMS = [], SESSION = null, RECUP = RETOUR_LIEN.recup;
 // Jeton du lien « Choisir un nouveau mot de passe », gardé jusqu'à l'enregistrement (onglet seulement, jamais utilisé seul).
@@ -853,12 +896,16 @@ if (SB) SB.auth.onAuthStateChange((evt, session) => {
   // Hors connexion, la bibliothèque finit par annoncer « aucune connexion » alors qu'elle est toujours gardée sur l'appareil :
   // le membre garde la lecture de ses copies.
   if (!session && evt !== 'SIGNED_OUT' && SESSION_HORS && sessionGardee()) return;
+  // Sans réseau, même personne : rien à relire, les copies restent ; la connexion est reprise au retour d'Internet.
+  if (session && SESSION && SESSION.user.id === session.user.id && RESEAU.etat !== 'ok') return;
   if (PRET) setTimeout(() => { majSession(session); }, 0);
 });
 
-async function chargerParametres() {
+// « vraiment » : attend la réponse d'Internet (retour de la connexion), sans se contenter de la copie.
+async function chargerParametres(vraiment = false) {
   if (!SB) return;
-  const { data, error } = await avecDelai(SB.from('parametres').select('*').order('section').order('ordre'), copieLire('parametres'));
+  const lire = SB.from('parametres').select('*').order('section').order('ordre');
+  const { data, error } = await (vraiment ? Promise.race([suivre(lire), attendre(8000, SANS_REPONSE)]) : avecDelai(lire, copieLire('parametres')));
   let lignes = data;
   if (error) {
     console.warn('Paramètres illisibles :', error.message);
@@ -949,10 +996,13 @@ function texteDateCopie(ms) {
 // Bandeau : date de la plus ancienne copie affichée (le joueur sait jusqu'à quand les informations sont sûres).
 function rendreHorsConnexion() {
   const b = $('#hors-ligne'); if (!b) return;
+  // Réseau seulement lent (ouverture) : le bandeau attend quelques secondes, le temps d'une réponse.
+  const lent = RESEAU.etat === 'attente' || (RESEAU.etat === 'muet' && RESEAU.recent && navigator.onLine !== false)
+    || (RESEAU.etat === 'ok' && b.hidden);   // réponse arrivée : la page se relit, inutile d'annoncer une coupure
   const t = Object.values(HORS);
-  b.hidden = !t.length;
+  b.hidden = !t.length || lent;
   b.textContent = t.length ? 'Hors connexion · informations du ' + texteDateCopie(Math.min(...t)) : '';
-  document.body.classList.toggle('hors-ligne', !!t.length);
+  document.body.classList.toggle('hors-ligne', !b.hidden);
   if (t.length && !RETOUR.minuterie) RETOUR.minuterie = setInterval(retourInternet, 60000);   // Supabase injoignable sans événement « online »
   if (!t.length && RETOUR.minuterie) { clearInterval(RETOUR.minuterie); RETOUR.minuterie = 0; }
 }
@@ -966,33 +1016,29 @@ function retourInternet() {
   const enPanne = [[AG, 'pub'], [EQ, 'pub'], [DI, 'liste'], [BR, 'liste']].filter(([o]) => o.err || o.panne);
   if (!Object.keys(HORS).length && !enPanne.length && SESSION && !SESSION_HORS) return null;
   RETOUR.prom = (async () => {
+    const lectures = Object.keys(HORS).some(k => k.indexOf('l|') === 0);
+    // Les réglages d'abord, par une vraie lecture : sans réponse, rien ne change à l'écran.
+    if (RESEAU.etat !== 'ok' || lectures || 'parametres' in HORS) { await chargerParametres(true); if (RESEAU.etat !== 'ok' || 'parametres' in HORS) return; rendreBandeau(); }
     if ('dossier' in HORS && !$('#mon-dossier')) delete HORS.dossier;   // copie de Mon compte plus affichée
-    const avant = Object.keys(HORS).length, lectures = Object.keys(HORS).some(k => k.indexOf('l|') === 0);
-    const t = [];
-    if ('parametres' in HORS || lectures) t.push(chargerParametres().then(() => { if (!('parametres' in HORS)) rendreBandeau(); }));
-    if ('classements' in HORS) t.push(chargerPublic().catch(() => {}));
-    if ('agenda' in HORS) t.push(chargerAgenda().catch(() => {}));
-    await Promise.all(t);
-    if (lectures && !('parametres' in HORS)) oublierLectures();   // les réglages répondent : Internet est revenu
-    let relu = avant > Object.keys(HORS).length;
+    if (lectures) oublierLectures();
+    // Connexion du membre reprise avant de relire ses pages.
     let sessionReprise = false;
-    if ((!SESSION || SESSION_HORS) && (relu || !avant)) {
-      const { data } = await SB.auth.getSession().catch(() => ({ data: {} }));
+    if (!SESSION || SESSION_HORS) {
+      const { data, error } = await SB.auth.getSession().catch(e => ({ data: {}, error: e }));
       if (data && data.session) { await majSession(data.session); sessionReprise = true; }
-      else if (SESSION_HORS && relu) { await majSession(null); sessionReprise = true; }   // connexion plus valable : se reconnecter
+      else if (SESSION_HORS) { if (error && RESEAU.etat !== 'ok') return; await majSession(null); sessionReprise = true; }   // connexion plus valable : se reconnecter
     }
-    // Copies du membre (Mon compte, discussions) : relues une fois la connexion du membre valable.
-    if (SESSION && !SESSION_HORS && ('dossier' in HORS || 'discussions' in HORS)) {
-      const n = Object.keys(HORS).length;
-      await Promise.all([
-        'dossier' in HORS ? chargerMonDossier(true).catch(() => {}) : null,
-        'discussions' in HORS ? chargerDiscussions().catch(() => {}) : null
-      ]);
-      if (Object.keys(HORS).length < n) relu = true;
-    }
-    // Onglets restés en erreur (sans copie) : rechargés seulement si Internet répond de nouveau.
-    if (relu || !avant) enPanne.forEach(([o, c]) => { if (!o.prom) { o[c] = null; o.err = ''; if ('panne' in o) o.panne = false; } });
-    if (!sessionReprise && (relu || (!avant && enPanne.length))) {
+    const membre = SESSION && !SESSION_HORS, n = Object.keys(HORS).length;
+    await Promise.all([
+      'classements' in HORS ? chargerPublic().catch(() => {}) : null,
+      'agenda' in HORS ? chargerAgenda().catch(() => {}) : null,
+      membre && 'dossier' in HORS ? chargerMonDossier(true).catch(() => {}) : null,
+      membre && 'discussions' in HORS ? chargerDiscussions().catch(() => {}) : null
+    ]);
+    const relu = lectures || Object.keys(HORS).length < n;
+    // Onglets restés en erreur (sans copie) : rechargés.
+    enPanne.forEach(([o, c]) => { if (!o.prom) { o[c] = null; o.err = ''; if ('panne' in o) o.panne = false; } });
+    if (sessionReprise ? relu && ['agenda', 'classements', 'discussions'].includes(UI.vue) : relu || enPanne.length) {
       const z = $('.view:not([hidden])');
       if (!saisieDans(z)) { UI.tabRendu = ''; rendre(); }
     }
@@ -1051,26 +1097,29 @@ const panneInternet = e => !!e && (navigator.onLine === false || RE_SANS_INTERNE
 const attendre = (ms, v) => new Promise(ok => setTimeout(() => ok(v), ms));
 const SANS_REPONSE = { data: null, error: { message: SANS_INTERNET } };
 // Connexion présente mais sans réponse (forfait épuisé, réseau coupé) : la copie s'affiche au bout de quelques secondes.
-const delaiReponse = () => navigator.onLine === false ? 1500 : 8000;
-const avecDelai = (promesse, copie) => copie ? Promise.race([Promise.resolve(promesse), attendre(delaiReponse(), SANS_REPONSE)]) : promesse;
+// À l'ouverture : une seconde. L'administration et le briefing n'ont pas de copie : ils attendent la réponse.
+const delaiReponse = () => RESEAU.etat === 'attente' && !/^#(admin|briefing)/.test(location.hash) ? GRACE_RESEAU : 8000;
+// Le résultat d'une lecture renseigne l'état du réseau ; une exception devient une erreur ordinaire (la copie prend alors le relais).
+const suivre = p => Promise.resolve(p).catch(e => ({ data: null, error: { message: String((e && e.message) || e) } }))
+  .then(r => { reseau(r && r.error && RE_SANS_INTERNET.test(r.error.message || '') ? 'panne' : 'ok'); return r; });
+const avecDelai = async (promesse, copie) => (await reponseOuRien(suivre(promesse), !!copie, copie ? delaiReponse() : 30000)) || SANS_REPONSE;
 async function lectureGardee(cle, lire, o = {}) {
   const nom = 'l|' + cle, qui = persoQui();
   const copie = () => o.public ? copieLire(nom) : persoLire(nom);
   const secours = c => { horsConnexion(nom, c.t); return { data: o.relire ? o.relire(c.v) : c.v, error: null, copie: true }; };
   let c = copie();
   if (SESSION_HORS) return c ? secours(c) : SANS_REPONSE;   // connexion du membre expirée : la base ne répondrait qu'au bout de 30 secondes
-  const vraie = Promise.resolve(lire()).then(r => {
+  const vraie = suivre(lire()).then(r => {
     if (r.error || qui !== persoQui()) return r;
     const v = r.data == null ? null : o.garder ? o.garder(r.data) : r.data;
     if (v === null) { try { localStorage.removeItem((o.public ? COPIE_PREFIXE : PERSO_PREFIXE) + nom); } catch (e) { /* stockage indisponible */ } }
     else if (!(o.membre && ADMIN) && JSON.stringify(v).length <= LECTURE_MAX) (o.public ? copieGarder : persoGarder)(nom, v);
     return r;
   });
-  const r = await (c ? Promise.race([vraie, attendre(delaiReponse(), null)]) : navigator.onLine === false ? Promise.race([vraie, attendre(4000, SANS_REPONSE)]) : vraie);
+  const r = await reponseOuRien(vraie, !!c, c ? delaiReponse() : 30000);
   if (r && !r.error) { connexionRetrouvee(nom); return r; }
   if (qui !== persoQui()) return r || SANS_REPONSE;
   c = copie();
-  if (c && !r) vraie.then(x => { if (!x.error) retourInternet(); }).catch(() => {});   // réponse arrivée trop tard : pages relues
   return c && (!r || panneInternet(r.error)) ? secours(c) : r || SANS_REPONSE;
 }
 if (SB) {
@@ -1086,66 +1135,93 @@ const cleLecture = (nom, p) => { const q = Object.entries(p || {}).filter(x => x
 // Internet revenu : les pages affichées depuis ces copies sont oubliées, donc relues.
 function oublierLectures() {
   Object.keys(HORS).filter(k => k.indexOf('l|') === 0).forEach(k => { delete HORS[k]; });
-  EQ.pub = null; LJ.liste = null; VICT.t = 0; DISPO = null; CL.liste = null; CL.fiche = null; EVT = null;
+  VICT.t = 0; DISPO = null; CL.perime = true;
+  if (UI.vue !== 'equipe') EQ.pub = null;
+  if (UI.diSous !== 'joueurs') LJ.liste = null;
+  if (!UI.clanId) CL.fiche = null;
+  if (!SESSION_HORS) relireVue();   // sinon : dès que la connexion du membre est reprise (majSession)
   if (UI.vue === 'cagnotte') chargerCagnotte().then(() => { if (UI.vue === 'cagnotte') rendreCagnotte(); });
   rendreHorsConnexion();
 }
-/* Préparation hors connexion : quelques secondes après l'ouverture (puis au retour sur l'application), les pages que le
-   joueur n'a pas ouvertes sont lues en arrière-plan, une par une, pour être disponibles sans Internet.
-   Une copie de moins de 30 minutes n'est pas relue. */
-const PREPA = { minuterie: 0, prom: null, qui: null, t: 0 }, PREPA_FRAIS = 30 * 60000;
-function preparerHorsConnexion(ms = 4000) {
+// Page affichée depuis sa copie : relue sans repasser par « Chargement… ».
+function relireVue() {
+  if (UI.vue === 'equipe') rafraichirEnFond(EQ, 'pub', chargerEquipe, 'equipe', rendreEquipe, '#eq-zone');
+  else if (UI.vue === 'discussions' && UI.diSous === 'joueurs' && LJ.liste) chargerListeJoueurs();
+  else if (UI.vue === 'clans' && UI.clanId && CL.fiche) chargerFicheClan();
+}
+/* Préparation hors connexion : dès l'ouverture (puis au retour sur l'application), les pages que le
+   joueur n'a pas ouvertes sont lues en arrière-plan, quelques-unes à la fois, pour être disponibles sans Internet.
+   À chaque ouverture tout est relu, sauf les copies de moins de 2 minutes. Une lecture ratée n'arrête pas les autres. */
+const PREPA = { minuterie: 0, prom: null, qui: null, t: 0, essais: 0 }, PREPA_FRAIS = 30 * 60000, PREPA_RECENT = 2 * 60000;
+function preparerHorsConnexion(ms = 500) {
   if (!SB || MODE_BULLE || !PRET || SESSION_HORS || estVisiteur()) return;
   if (PREPA.qui === persoQui() && Date.now() - PREPA.t < PREPA_FRAIS) return;
   clearTimeout(PREPA.minuterie);
   PREPA.minuterie = setTimeout(() => {
-    if (PREPA.prom) return preparerHorsConnexion(4000);
-    PREPA.prom = lirePourPlusTard().catch(() => {}).then(() => { PREPA.prom = null; });
+    if (PREPA.prom) return preparerHorsConnexion(2000);
+    PREPA.prom = lirePourPlusTard().catch(() => false).then(complet => {
+      PREPA.prom = null;
+      if (complet) PREPA.essais = 0;
+      else if (++PREPA.essais <= 5) preparerHorsConnexion(20000);   // réseau instable : reprise, seules les pages manquantes sont lues
+    });
   }, ms);
 }
 async function lirePourPlusTard() {
   const qui = persoQui(), images = [];
-  const stop = () => qui !== persoQui() || SESSION_HORS || navigator.onLine === false || Object.keys(HORS).length > 0;
+  let complet = true;
+  const stop = () => qui !== persoQui() || SESSION_HORS || navigator.onLine === false || ['panne', 'muet'].includes(RESEAU.etat);
   const lire = async (nom, p) => {
     if (stop()) throw Error('arrêt');
     const o = LECTURES[nom], cle = 'l|' + cleLecture(nom, p), pub = typeof o.public === 'function' ? o.public(p) : o.public;
     const c = pub ? copieLire(cle) : persoLire(cle);
-    if (c && Date.now() - c.t < PREPA_FRAIS) return c.v;
-    return (await SB.rpc(nom, p)).data;
+    if (c && Date.now() - c.t < PREPA_RECENT) return c.v;
+    const r = await SB.rpc(nom, p);
+    if (r.copie || panneInternet(r.error)) complet = false;
+    return r.data;
   };
-  const eq = await lire('equipe_publique');
-  ((eq && eq.matchs) || []).forEach(m => ((m.rencontre && m.rencontre.manches) || []).forEach(x => { if (x.affiche) images.push(agAffiche(x.affiche)); }));
-  await lire('equipe_derniere_victoire'); await lire('cagnotte_publique');
-  if (!AG.pub && !AG.prom) { AG.prom = chargerAgenda().then(() => { AG.prom = null; if (UI.vue === 'agenda') rendreAgenda(); }); await AG.prom; }
-  ((AG.pub && AG.pub.evenements) || []).forEach(e => { if (e.affiche) images.push(agAffiche(e.affiche)); });
+  const ensemble = l => Promise.all(l.map(f => f().catch(() => { complet = false; })));
   const clans = clansOuverts();
-  if (clans) {
-    await lire('nombre_clans_reconnus'); await lire('logos_clans');
-    ((await lire('clans_publics')) || []).forEach(c => { if (c.logo) images.push(SB.storage.from('clans').getPublicUrl(c.logo).data.publicUrl); });
-  }
-  if (qui && seSouvenir()) {
+  // 1. Pages publiques.
+  await ensemble([
+    async () => { const eq = await lire('equipe_publique'); ((eq && eq.matchs) || []).forEach(m => ((m.rencontre && m.rencontre.manches) || []).forEach(x => { if (x.affiche) images.push(agAffiche(x.affiche)); })); },
+    async () => {
+      if (!AG.pub && !AG.prom) AG.prom = chargerAgenda().then(() => { AG.prom = null; if (UI.vue === 'agenda') rendreAgenda(); });
+      await AG.prom;
+      if (!AG.pub) complet = false;
+      ((AG.pub && AG.pub.evenements) || []).forEach(e => { if (e.affiche) images.push(agAffiche(e.affiche)); });
+    },
+    async () => { await lire('equipe_derniere_victoire'); await lire('cagnotte_publique'); },
+    async () => {
+      if (!clans) return;
+      await lire('nombre_clans_reconnus'); await lire('logos_clans');
+      ((await lire('clans_publics')) || []).forEach(c => { if (c.logo) images.push(SB.storage.from('clans').getPublicUrl(c.logo).data.publicUrl); });
+    }
+  ]);
+  // 2. Pages du membre.
+  if (qui && seSouvenir() && !stop()) {
     const dossier = await lireDossier();
-    if (stop()) return;
-    if (dossier.nouveau && !dossier.partiel) persoGarder('dossier', dossier.nouveau);
-    const m = dossier.nouveau && dossier.nouveau.m;
-    if (m && m.matricule && m.statut === 'actif') {
-      await lire('prochains_evenements'); await lire('equipe_mes_chiffres'); await lire('liste_joueurs');
-      await lire('mes_disponibilites'); await lire('liste_matchs_libres', {});
-      if (clans) {
-        await lire('logos_clans', { p_profils: true });
-        const miens = (await lire('mes_clans')) || [], mien = miens.find(c => ['chef', 'membre'].includes(c.etat));
+    if (stop()) return false;
+    if (dossier.nouveau && !dossier.partiel) persoGarder('dossier', dossier.nouveau); else if (dossier.a.error) complet = false;
+    const m = dossier.nouveau && dossier.nouveau.m, actif = m && m.matricule && m.statut === 'actif';
+    await ensemble([
+      async () => { if (actif) { await lire('prochains_evenements'); await lire('mes_disponibilites'); await lire('liste_matchs_libres', {}); } },
+      async () => { if (actif) { await lire('liste_joueurs'); await lire('equipe_mes_chiffres'); if (clans) await lire('logos_clans', { p_profils: true }); } },
+      async () => { if (actif) await preparerDiscussions(stop); },
+      async () => { await lireActualites(); if (m && !ADMIN) { await lireMesSanctions(); await lireMesConvocations(m.id); await lireMesMessages(); } },
+      async () => {
+        if (!actif || !clans) return;
+        const mien = ((await lire('mes_clans')) || []).find(c => ['chef', 'membre'].includes(c.etat));
         await lire('mes_dossiers_clan'); await lire('mes_defis'); await lire('mon_parcours'); await lire('annuaire_joueurs_clan');
         if (mien) { await lire('espace_clan', { p_clan: mien.id }); await lire('performances_clan', { p_clan: mien.id, p_partage: null }); }
         for (const c of ((await lire('annuaire_clans')) || []).slice(0, 30)) await lire('fiche_clan', { p_clan: Number(c.id) });
       }
-      if (!stop()) await preparerDiscussions(stop);
-    }
-    if (stop()) return;
-    await lireActualites();
-    if (m && !ADMIN) { await lireMesSanctions(); await lireMesConvocations(m.id); await lireMesMessages(); }
+    ]);
   }
-  for (const u of [...new Set(images)].slice(0, 60)) { if (stop()) return; await garderImage(u); }
+  // 3. Affiches et logos.
+  for (const u of [...new Set(images)].slice(0, 60)) { if (stop()) return false; await garderImage(u); }
+  if (stop() || !complet) return false;
   PREPA.qui = qui; PREPA.t = Date.now();
+  return true;
 }
 // Les 10 premières discussions, lues sans les marquer comme lues (fonction « discussions_copie », migration 0093).
 async function preparerDiscussions(stop) {
@@ -1215,7 +1291,9 @@ async function majSession(session, hors = false) {
   MOI = null;
   logosPublics = {};
   DISPO = null; DISPO_PROM = null;
-  EQ.pub = null; EQ.prom = null; EQ.sel = null; EQ.ajout = null;
+  if (avant !== SESSION?.user?.id) { EQ.pub = null; EQ.prom = null; }
+  EQ.sel = null; EQ.ajout = null;
+  const reprise = SESSION && !SESSION_HORS && avant === SESSION.user.id;   // même personne : sa page reste à l'écran et se relit
   let adm = false;
   if (SB && SESSION && !SESSION_HORS) { const { data } = await SB.rpc('est_admin'); adm = data === true; }
   ADMIN = adm;
@@ -1225,6 +1303,7 @@ async function majSession(session, hors = false) {
   await majPastilleCompte();
   UI.tabRendu = '';
   if (SESSION && avant !== SESSION.user.id) preparerHorsConnexion();
+  if (reprise) relireVue();
   if (clansReprendre()) return;
   rendre();
 }
@@ -3368,12 +3447,13 @@ function htmlMesNotifs() {
 // les fiches, demandes et notifications de tous les membres.
 async function lireDossier() {
   const a = SESSION_HORS ? SANS_REPONSE : await avecDelai(SB.from('membres').select('id, matricule, nom_gamer, statut, decision, dernier_changement_compte, donnees_effacees, photo_profil, hors_concours, uid_public, membres_prives(code_messenger), comptes_jeu(id, uid, pseudo, statut, pseudos_historique(pseudo, debut, fin))').eq('user_id', SESSION.user.id).maybeSingle(), persoLire('dossier'));
-  const m = a.data;
+  const m = a.data, k = persoLire('dossier');
   if (a.error || !m) return { a };
   const [b, c] = await Promise.all([
-    ADMIN ? Promise.resolve({ data: [] }) : SB.from('demandes').select('id, type, statut, motif_decision, cree_le, decide_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20),
-    SB.from('notifications').select('id, texte, lu, cree_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20)
+    ADMIN ? Promise.resolve({ data: [] }) : avecDelai(SB.from('demandes').select('id, type, statut, motif_decision, cree_le, decide_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20), k),
+    avecDelai(SB.from('notifications').select('id, texte, lu, cree_le').eq('membre_id', m.id).order('cree_le', { ascending: false }).limit(20), k)
   ]);
+  if (k && (panneInternet(b.error) || panneInternet(c.error))) return { a: SANS_REPONSE };   // Internet perdu en route : la copie entière
   return { a, nouveau: { m, dem: b.data || [], notif: c.data || [] }, partiel: !!(b.error || c.error) };
 }
 async function chargerMonDossier(fond) {
@@ -6406,7 +6486,7 @@ ACTIONS['rap-choix'] = async b => {
 async function majRappels() {
   const compte = UI.vue === 'compte';
   const z = $(compte ? '#cm-rappels' : '#ev-rappels'); if (!z || !SB || !SESSION) return;
-  const { data: r, error } = await SB.rpc('rappels_moi');
+  const { data: r, error } = await avecDelai(SB.rpc('rappels_moi'), RESEAU.etat !== 'ok');
   if (!z.isConnected) return;
   if (error || !r) { z.innerHTML = note('Notifications indisponibles. Réessayez plus tard.'); return; }
   RAP.etat = r;
@@ -7137,26 +7217,29 @@ async function demarrer() {
     // Vitesse sur téléphone (18/12/2026) : session, réglages et classements publics demandés en même temps,
     // au lieu de l'un après l'autre (un aller-retour avec Supabase au lieu de trois).
     if (LIEN_MDP === '') RETOUR_LIEN.erreur = 'lien';   // lien abîmé (jeton illisible)
-    // Hors connexion, une connexion expirée ferait patienter la bibliothèque jusqu'à 30 secondes : 4 secondes au plus.
-    // Internet annoncé mais sans réponse : 8 secondes, puis les copies si les réglages non plus n'ont pas répondu.
-    const vraieSession = SB.auth.getSession(), session = Promise.race([vraieSession, attendre(navigator.onLine === false ? 4000 : 8000, null)]);
+    // Copies affichées dès qu'Internet manque (échec), ou après une seconde sans réponse ; une connexion expirée ferait sinon
+    // patienter la bibliothèque jusqu'à 30 secondes. Tout est relu dès qu'une réponse arrive (retourInternet).
     if (DANS_APK) await semerCopiesEmbarquees();
+    const vraieSession = SB.auth.getSession(), session = reponseOuRien(vraieSession, !!sessionGardee(), sessionGardee() && copieLire('parametres') ? delaiReponse() : 8000);
     const [lue] = await Promise.all([
       session,
       chargerParametres(),
       chargerPublic().catch(e => { console.warn('Classements illisibles :', e); })
     ]);
-    const { data } = lue || (navigator.onLine === false || 'parametres' in HORS ? { data: { session: null } } : await vraieSession);
+    const horsReseau = RESEAU.etat !== 'ok' && 'parametres' in HORS;
+    const { data } = lue || (horsReseau || navigator.onLine === false ? { data: { session: null } } : await vraieSession);
     PRET = true;
     if (RECUP || JETON_MDP || RETOUR_LIEN.erreur) location.hash = '#compte';
     // Hors connexion, connexion expirée : le membre garde la lecture de ses copies (session 5 de l'application).
-    const garde = !data.session && (navigator.onLine === false || 'parametres' in HORS) ? sessionGardee() : null;
-    await majSession(data.session || garde, !!garde);
+    // Le membre garde la lecture de ses copies, que sa connexion soit encore valable ou expirée.
+    const garde = data.session || (horsReseau || navigator.onLine === false ? sessionGardee() : null);
+    await majSession(garde, horsReseau || (!!garde && !data.session));
     if (!MODE_BULLE) apkNotifs();
     if (LIEN_EMAIL !== null) confirmerEmailParLien(LIEN_EMAIL);
   } else PRET = true;
   rendreBandeau();
   router();
+  if (RESEAU.etat === 'ok' && Object.keys(HORS).length) retourInternet();   // réponse arrivée pendant l'ouverture
   preparerHorsConnexion();
 }
 /* ---------------- Administration : refonte (maquettes du 05/12/2026) ---------------- */
@@ -7681,7 +7764,7 @@ const EQ_CATS = ['Medic', 'Driver', 'Destructeur', 'Assaut Kill', 'Commandant', 
 const EQ_SQ = [{ code: 'Ar', nom: 'rouge', c: '#E53935', t: '#FFFFFF' }, { code: 'Bvi', nom: 'violet', c: '#9B59B6', t: '#FFFFFF' },
   { code: 'Co', nom: 'orange', c: '#F39C12', t: '#1A0E00' }, { code: 'Dv', nom: 'vert', c: '#2E9E4F', t: '#FFFFFF' }, { code: 'Eb', nom: 'bleu', c: '#2D7FF9', t: '#FFFFFF' }];
 const EQ_REMP = { code: 'Remp.', nom: 'remplaçant', c: '#AAB5AF', t: '#04110A' };
-const EQ = { pub: null, moi: null, cmd: null, adm: null, prom: null, err: '', filtre: 'tout', q: '', sel: null, ajout: null, dispos: {} };
+const EQ = { pub: null, moi: null, cmd: null, adm: null, prom: null, err: '', panne: false, filtre: 'tout', q: '', sel: null, ajout: null, dispos: {} };
 const eqSq = code => EQ_SQ.find(q => q.code === code);
 const eqLoc = iso => isoLoc(iso);   // instant → « AAAA-MM-JJTHH:MM » à l'heure de Madagascar
 const eqHeure = iso => { const l = eqLoc(iso); return l ? l.slice(11, 13) + ' h ' + l.slice(14, 16) : ''; };
@@ -7708,8 +7791,8 @@ async function chargerEquipe() {
       moi.connecte ? eqRpc('equipe_mes_chiffres').catch(() => null) : null,
       moi.commandant ? eqRpc('equipe_espace_commandants').catch(() => null) : null,
       moi.admin ? eqRpc('equipe_admin').catch(() => null) : null]);
-    EQ.moi = a; EQ.cmd = b; EQ.adm = c; EQ.err = '';
-  } catch (e) { EQ.err = 'Lecture impossible : ' + e.message; }
+    EQ.moi = a; EQ.cmd = b; EQ.adm = c; EQ.err = ''; EQ.panne = false;
+  } catch (e) { EQ.err = panneInternet(e) ? SANS_INTERNET : 'Lecture impossible : ' + e.message; }
 }
 function eqRecharger() { EQ.pub = null; EQ.prom = null; rendreEquipe(); }
 function rendreEquipe() {
@@ -7719,7 +7802,7 @@ function rendreEquipe() {
     if (PRET && !EQ.prom) EQ.prom = chargerEquipe().then(() => { EQ.prom = null; if (UI.vue === 'equipe') rendreEquipe(); });
     return;
   }
-  if (EQ.err) { z.innerHTML = note(esc(EQ.err), 'r'); EQ.err = ''; return; }
+  if (EQ.err) { z.innerHTML = EQ.err === SANS_INTERNET ? note(SANS_INTERNET) : note(esc(EQ.err), 'r'); EQ.err = ''; EQ.panne = true; return; }
   const s = UI.eqSous || '', id = (s.match(/-(d?\d+)$/) || [])[1] || '';
   let h;
   if (s === 'joueurs') h = eqVueJoueurs();
@@ -9046,7 +9129,7 @@ function diHeure(iso) {
 async function chargerDiscussions() {
   DI.lu = Date.now();
   if (!SB || !SESSION) { DI.liste = null; return; }
-  const [{ data, error }] = SESSION_HORS ? [{ error: { message: SANS_INTERNET } }] : await Promise.all([SB.rpc('discussions_liste'), chargerBriefing()]);
+  const [{ data, error }] = SESSION_HORS ? [{ error: { message: SANS_INTERNET } }] : await Promise.all([avecDelai(SB.rpc('discussions_liste'), persoLire('discussions')), chargerBriefing()]);
   DI.qui = diQui();
   if (error || !data) {
     const c = persoLire('discussions');
@@ -9071,19 +9154,22 @@ function diCopieFils() {
 // Liste des joueurs (migration 0062, demande de Katana du 20/12/2026) : membres validés, réservée aux membres connectés.
 // UID affiché seulement si le joueur l'a choisi dans Mon compte (« Afficher mon UID aux membres »).
 const LJ = { liste: null, err: '', prom: null, filtre: '' };
+function chargerListeJoueurs() {
+  if (!LJ.prom) LJ.prom = Promise.all([SB.rpc('liste_joueurs'),
+    ADMIN || PARAM.clans_actifs === true ? SB.rpc('logos_clans',{ p_profils:true }) : null
+  ]).then(([{ data, error }, profils]) => {
+    LJ.prom = null;
+    if (error || !Array.isArray(data)) { if (!LJ.liste) LJ.err = 'Lecture de la liste impossible' + (error ? ' : ' + erreurRpc(error) : '.'); }
+    else LJ.liste = data.map(j => ({ ...j, clan:profils?.data?.[matTxt(j.matricule)] }));
+    if (UI.vue === 'discussions' && UI.diSous === 'joueurs' && !saisieDans($('#di-zone'))) rendreListeJoueurs($('#di-zone'));
+  });
+}
 function rendreListeJoueurs(z) {
   const retour = '<a class="cm-retour" href="#discussions">‹ Discussions</a>';
   if (!PRET || !SB) { z.innerHTML = retour + '<p class="mute attente" role="status"><span>Chargement de la liste des joueurs…</span></p>'; return; }
   if (!LJ.liste && !LJ.err) {
     z.innerHTML = retour + '<p class="mute attente" role="status"><span>Chargement de la liste des joueurs…</span></p>';
-    if (!LJ.prom) LJ.prom = Promise.all([SB.rpc('liste_joueurs'),
-      ADMIN || PARAM.clans_actifs === true ? SB.rpc('logos_clans',{ p_profils:true }) : null
-    ]).then(([{ data, error }, profils]) => {
-      LJ.prom = null;
-      if (error || !Array.isArray(data)) LJ.err = 'Lecture de la liste impossible' + (error ? ' : ' + erreurRpc(error) : '.');
-      else LJ.liste = data.map(j => ({ ...j, clan:profils?.data?.[matTxt(j.matricule)] }));
-      if (UI.vue === 'discussions' && UI.diSous === 'joueurs') rendreListeJoueurs($('#di-zone'));
-    });
+    chargerListeJoueurs();
     return;
   }
   if (LJ.err) { z.innerHTML = retour + note(esc(LJ.err), 'r'); LJ.err = ''; return; }
@@ -9332,7 +9418,7 @@ function rendreDiscFil(z, cle) {
   }
   if (!DI.fil) {
     z.innerHTML = retourDisc() + '<p class="mute attente" role="status"><span>Chargement des messages…</span></p>';
-    if (!DI.prom) DI.prom = SB.rpc('discussions_lire', { p_cle: cle }).then(({ data, error }) => {
+    if (!DI.prom) DI.prom = avecDelai(SB.rpc('discussions_lire', { p_cle: cle }), SESSION_HORS).then(({ data, error }) => {
       DI.prom = null;
       if (DI.cle !== cle) return;
       if (error || !data) { z.innerHTML = retourDisc() + note(esc(error ? erreurRpc(error) : 'Discussion introuvable.'), 'r'); return; }
@@ -9544,7 +9630,7 @@ const brArr = x => Math.round(x * 10000) / 10000;
 
 async function chargerBriefing() {
   if (!SB || !SESSION) { BR.liste = null; return; }
-  const { data, error } = await SB.rpc('briefing_liste');
+  const { data, error } = SESSION_HORS ? SANS_REPONSE : await avecDelai(SB.rpc('briefing_liste'), RESEAU.etat !== 'ok');
   if (error || !data) { BR.liste = null; BR.err = 'Lecture de la salle de briefing impossible' + (error ? ' : ' + erreurRpc(error) : '.'); return; }
   BR.liste = data; BR.err = '';
 }
