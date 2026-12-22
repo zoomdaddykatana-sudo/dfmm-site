@@ -111,7 +111,7 @@ srv.listen(PORT, async () => {
     await aller(p, '#discussions');
     await etape('Membre : groupes pour tous et groupe du rendez-vous, pas les groupes réservés ; 1 nouveau message', async () => {
       const t = await zone(p);
-      contient(t, ['Pour tous', 'Général DFMM', 'LEAGUE UV', 'Groupes temporaires', 'Rendez-vous Extraction (13/12)', '1 nouveau', 'Faux 3', 'Bonjour la communauté', 'L’administration peut lire toutes les discussions']);
+      contient(t, ['Pour tous', 'Général DFMM', 'LEAGUE UV', 'Groupes temporaires', 'Rendez-vous Extraction (13/12)', '1 nouveau', 'Faux 3', 'Bonjour la communauté', 'L’administration peut lire les discussions du site, sauf celles des clans']);
       absent(t, ['Commandants', 'Équipe nationale', 'Réservés']);
       egal(await groupes(p), ['Général DFMM', 'LEAGUE UV', 'Rendez-vous Extraction (13/12)', 'Mini-tournoi 2 contre 2 (17/12)'], 'groupes (inscrit au rendez-vous et au tournoi)');
       await cap(p, 'discussions-2-liste-membre');

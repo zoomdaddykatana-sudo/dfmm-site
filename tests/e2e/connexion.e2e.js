@@ -16,6 +16,7 @@ for (const f of fs.readdirSync(dm).sort()) {
   for (const m of sql.matchAll(/delete from public\.parametres where cle = '([a-z0-9_]+)'/g)) delete PARAMS[m[1]];
 }
 PARAMS.inscriptions_ouvertes.valeur = true; PARAMS.version_test.valeur = false;
+PARAMS.clans_actifs.valeur = true;
 const base = { parametres: Object.values(PARAMS), membres: [], periodes: [], comptes_jeu: [], comptes_periodes: [], pseudos_historique: [],
   saisons: [{ id: 1, nom: 'Aurora', debut: '2026-11-10', fin: '2027-01-21', active: true, statut: 'en_cours' }], sanctions: [], dossiers: [], convocations: [], messages_litige: [], lots: [], actualites: [], messages: [],
   publications: [], matchs: [], matchs_exceptions: [], match_lignes: [], captures: [], registre: [], journal: [], demandes: [], notifications: [], volsever_appels: [], parametres_historique: [], membres_prives: [],
@@ -147,40 +148,28 @@ srv.listen(PORT, async () => {
       await p.reload(); await p.waitForSelector('.cm-deco');
       const p2 = await page(c); await p2.goto(URL0 + '#compte'); await p2.waitForSelector('.cm-deco'); await p2.close();
     });
-    await etape('Clans : demande, gestion, motif obligatoire et largeur', async () => {
+    await etape('Clans après connexion, accès du chef et motif de départ obligatoire', async () => {
       await p.goto(URL0 + '#compte');
       await p.evaluate(() => {
-        const clan = { id: 1, nom: 'Escouade test', chef: 'Chef fictif', joueurs: [] };
-        window.FAUX_RPC = { mes_clans: () => [clan] };
-        window.FAUX_RPC.gerer_clan = a => { if (a.p_action === 'demander') clan.etat = 'demande'; };
+        const clan = { id: 1, nom: 'Escouade test', chef: 'Chef fictif', etat:'chef', gestion:true, periode:1, depart:true };
+        window.FAUX_RPC = { mes_clans: () => [clan], mes_dossiers_clan: () => ({ dossiers:[] }), sortie_clan: () => null };
       });
       await p.click('a[href="#compte-clans"]');
-      await p.click('[data-action="demander"]');
-      await p.click('#modal-f button:last-child');
-      await p.waitForSelector('[data-action="annuler"]');
-      await p.evaluate(() => {
-        window.FAUX_RPC.mes_clans = () => [{ id: 1, nom: 'Escouade test', chef: 'Chef fictif', etat: 'chef',
-          joueurs: ['demande','membre','banni'].map((etat,i) => ({ id:i+2, matricule:99002+i, nom:'Joueur fictif '+i, etat })) }];
-      });
-      await p.goto(URL0 + '#compte'); await p.click('a[href="#compte-clans"]');
-      await p.waitForSelector('[data-action="bannir"]');
-      await p.waitForSelector("#toast", { state: "hidden" });
+      await p.waitForSelector('.clan-rapide [data-act="recrutement-clan"]');
+      await p.waitForSelector('.clan-rapide [data-act="effectif-clan"]');
       for (const width of [320,380,1280]) {
         await p.setViewportSize({ width, height: 1100 });
         if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('Débordement à ' + width);
         if (width !== 380) await cap(p,'clans-' + width);
       }
       await p.setViewportSize(TELEPHONE.viewport);
-      for (const action of ['bannir','quitter']) {
-        await p.click('[data-action="' + action + '"]');
-        await p.fill('#clan-motif', '   ');
-        await p.click('#modal-f button:last-child');
-        await p.waitForSelector('#clan-erreur:not(:empty)');
-        await p.fill('#clan-motif', 'Motif fictif');
-        await p.click('#modal-f button:last-child');
-        await p.waitForSelector('#modal', {state:'hidden'});
-        if (!await p.evaluate(a => window.APPELS.some(([n,x]) => n === 'gerer_clan' && x.p_action === a && x.p_motif === 'Motif fictif'), action)) throw Error(action);
-      }
+      await p.click('[data-action="depart"]');
+      await p.click('#modal-f button:last-child');
+      await p.waitForSelector('#cs-err:not(:empty)');
+      await p.selectOption('#cs-motif','Raison personnelle');
+      await p.click('#modal-f button:last-child');
+      await p.waitForSelector('#modal', {state:'hidden'});
+      if (!await p.evaluate(() => window.APPELS.some(([n,x]) => n === 'sortie_clan' && x.p_action === 'depart' && x.p_motif === 'Raison personnelle'))) throw Error('Départ');
     });
     await etape('« Mes informations » : même bouton en bas', async () => {
       await p.goto(URL0 + '#compte-infos'); await p.waitForSelector('#mon-dossier .cm-deco');
