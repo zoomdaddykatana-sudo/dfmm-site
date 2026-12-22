@@ -9732,6 +9732,13 @@ const TFH_CARTES = { cyclone: 'Cyclone', trenchlines: 'Trench Lines', cracked: '
   monument: 'Monument', aftershock: 'Aftershock', akhcanal: 'Akh Canal', coliseum: 'Coliseum', mog: 'The Mog', zenithport: 'Zenith Port' };
 const brTfh = c => Object.keys(TFH_CARTES).find(cle =>
   c.nom.toLowerCase() === ('TFH - ' + TFH_CARTES[cle]).toLowerCase() || c.fichier?.startsWith('tfh-' + cle + '-'));
+// Mode occupation : une phase de plus par carte, zones et icônes de l'outil officiel. Zenith Port n'en a pas.
+// Son nom ne commence pas par « TFH · » : le rang des phases d'attaque / défense ne change pas.
+const BR_OCCUPATION = 'Occupation';
+const brAOccupation = cle => !!cle && cle !== 'zenithport';
+const brOccupation = (carte, phase) => !!carte && phase?.nom === BR_OCCUPATION && brAOccupation(brTfh(carte));
+// Phase fournie par le site : ni renommée ni supprimée dans le traceur (elle serait recréée).
+const brIntegree = (carte, phase) => !!carte && !!brTfh(carte) && !!phase && (phase.nom.startsWith('TFH · ') || brOccupation(carte, phase));
 const brCreditTFH = '<a class="br-credit" href="https://tacforcehub.com/" target="_blank" rel="noopener noreferrer">Maps by TacForce Hub</a>';
 // Zones et phases reprises de TacForce Hub : crédit ajouté à celui des fonds, qui reste obligatoire.
 const brCreditZones = brCreditTFH.replace('class="br-credit"', 'class="br-credit br-credit-z"').replace('Maps by', 'Zones et phases : TacForce Hub<br>Maps by');
@@ -9858,7 +9865,14 @@ async function brPreparerCartes(liste) {
       if (!phases.length) throw Error();
       const { data, error } = fond ? await SB.rpc('briefing_calques', { p_carte: fond.id }) : { data: [] };
       if (error) throw Error();
-      const manque = phases.filter(p => !data.some(k => k.nom.trim().toLowerCase() === p.nom.toLowerCase()));
+      const absente = nom => !data.some(k => k.nom.trim().toLowerCase() === nom.toLowerCase());
+      // Fichier officiel lu seulement tant que la phase « Occupation » n'est pas enregistrée.
+      if (brAOccupation(cle) && absente(BR_OCCUPATION)) {
+        const d = await briJson(cle);
+        if (d.carte !== cle) throw Error();
+        phases.push(tqPhase({ nom: BR_OCCUPATION, ordre: phases.length + 1, donnees: { z: d.mobile.occupation.zones } }));
+      }
+      const manque = phases.filter(p => absente(p.nom));
       if (data.length + manque.length > 30) throw Error('limite de 30 phases');
       if (BR.qui !== qui) return;
       let id = fond?.id;
@@ -10068,7 +10082,7 @@ async function brRecharger() {
     }
     brMsg(suivi.direct ? '' : 'Connexion au direct perdue : nouvelle tentative…');
     if (!BR.s || BR.s.depuis !== data.depuis || BR.s.moi !== data.moi) brViderHistorique(data);
-    brcRetirerImport(data.carte, data.calque);
+    brcNettoyer(data.carte, data.calque);
     BR.s = data;
     BR.traits = new Map((data.traits || []).map(t => [t.id, { membre_id: t.membre_id, d: t.d }]));
     BR.vueHote = data.vue || null;
@@ -10511,10 +10525,9 @@ async function brExporter() {
   const im = BR.img; if (!im) { toast('Aucune carte affichée.', true); return; }
   const phase = BR.s?.calque;
   try {
-    const cles = new Set((phase?.donnees.m || []).map(brcObjet).filter(Boolean));
     const icones = new Set(briVisibles().map(m => m.image));
-    await Promise.all([...[...cles].map(brcImage), ...[...icones].map(briImage)].map(i => i.decode()));
-  } catch { toast('Impossible de charger les objets de la carte.', true); return; }
+    await Promise.all([...icones].map(f => briImage(f).decode()));
+  } catch { toast('Impossible de charger les icônes de la carte.', true); return; }
   if (BR.img !== im || BR.s?.calque !== phase) return;
   const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
   const x = cv.getContext('2d'), k = Math.max(0.35, Math.min(2, im.naturalWidth / 1400));
@@ -10540,32 +10553,15 @@ async function brExporter() {
 // donnees = { z: [{ t: 'verte'|'rouge'|'grise'|'objectif', n, p: [[x, y], …] }], m: [{ t, c, n, x, y }] } (fractions de la carte).
 const BRC_ZONES = { verte: ['Zone verte', '#35D66F', 'rgba(53,214,111,.16)'], rouge: ['Zone rouge', '#E53935', 'rgba(229,57,53,.16)'],
   grise: ['Zone grise (les deux camps)', '#C9CED6', 'rgba(201,206,214,.10)'], objectif: ['Zone d’objectif', '#FFFFFF', 'rgba(255,255,255,.20)'] };
-// Phases TacForce Hub (src « tfh ») : couleurs, épaisseurs et ordre de dessin de leur page Warfare, sans ombre.
+// Phases TacForce Hub (src « tfh ») et occupation (« officiel ») : couleurs, épaisseurs et ordre de dessin de leur page Warfare, sans ombre.
 // Les types restent dans leur ordre : neutre, attaque, défense, objectif. [trait, fond, épaisseur, ordre]
 const TFH_ZONES = { grise: ['rgba(237,234,224,.55)', null, .4, 0], verte: ['#5FC27E', 'rgba(95,194,126,.1)', .4, 1],
   rouge: ['#E0503C', 'rgba(224,80,60,.1)', .4, 2], objectif: ['rgba(237,234,224,.6)', 'rgba(237,234,224,.16)', .2, 3] };
 const BRC_VEHICULES = { auto_assaut: 'Assault Vehicle', bateau: 'Assault Boat' };
 const BRC_REPERES = Object.assign({ lettre: 'Lettre (A, D1…)' }, BR_ICONES, { ravitaillement: 'Ravitaillement',
   station: 'Ravitaillement des véhicules', tourelle: 'Mitrailleuse fixe', antiaerien: 'Canon antiaérien', artillerie: 'Artillerie côtière' });
-// Découpes de la capture fournie. Le préfixe distingue les poses des anciens repères automatiques.
-const BRC_OBJETS = { objectif: 'Objective A', attaque: 'Attacker …', defense: 'Defender …',
-  auto_assaut: 'Assault Vehicle', bateau: 'Assault Boat', station: 'Vehicle Supply Stati…',
-  ravitaillement: 'Fixed Ammo Crate', artillerie: 'Coastal A…', antiaerien: 'FixedAAG…', tourelle: 'Fixed Ma…' };
-function brcObjet(m) {
-  const cle = m.t === 'tfh' && m.i?.startsWith('pose_') && m.i.slice(5);
-  return Object.hasOwn(BRC_OBJETS, cle) ? cle : null;
-}
-const brcImages = new Map();
-function brcImage(cle) {
-  if (!brcImages.has(cle)) {
-    const im = new Image();
-    im.onload = () => { tqDessiner(); brDessiner(); };
-    im.onerror = () => { brcImages.delete(cle); toast('Icône indisponible.', true); };
-    im.src = 'icons/briefing/' + cle + '.png';
-    brcImages.set(cle, im);
-  }
-  return brcImages.get(cle);
-}
+// Anciens repères automatiques des 13 premières phases (16/12/2026), encore dans la base.
+const BRC_ANCIENS = new Set(['objectif', 'attaque', 'defense', 'auto_assaut', 'bateau', 'station', 'ravitaillement', 'artillerie', 'antiaerien', 'tourelle']);
 // Nettoyer aussi les phases déjà enregistrées, sans réécrire la base à l’ouverture.
 function brcRetirerImport(carte, phase) {
   if (!carte || !brTfh(carte) || phase?.donnees.src !== 'tfh' || !phase.nom.startsWith('TFH · ')) return;
@@ -10573,9 +10569,14 @@ function brcRetirerImport(carte, phase) {
   const objectifs = phase.nom.slice('TFH · '.length).split(' / ');
   d.m = (d.m || []).filter(m => {
     if (m.t === 'lettre') return !objectifs.includes(m.n);
-    return m.t !== 'tfh' || !Object.hasOwn(BRC_OBJETS, m.i) || !!m.n;
+    return m.t !== 'tfh' || !BRC_ANCIENS.has(m.i) || !!m.n;
   });
   delete d.v;
+}
+function brcNettoyer(carte, phase) {
+  brcRetirerImport(carte, phase);
+  // La base ne garde que la source « tfh » : celle de l'occupation est remise à la lecture, pour le style des zones.
+  if (brOccupation(carte, phase)) phase.donnees.src = 'officiel';
 }
 // Affichage personnel, indépendant de la phase choisie par l’hôte.
 const BRC_COUCHES = { zones: 'Zones', contours: 'Frontières', objectif: 'Objectifs', attaque: 'Attaque', defense: 'Défense',
@@ -10588,7 +10589,7 @@ function brcMasquesDepart() {
 }
 function brcType(m) {
   if (m.t !== 'tfh') return m.t;
-  const i = brcObjet(m) || m.i;
+  const i = m.i;
   if (Object.hasOwn(BRC_VEHICULES, i)) return 'vehicule';
   return ({ __proto__: null, vehicle: 'vehicule', supply: 'ravitaillement', resupply: 'ravitaillement',
     objective: 'objectif', attack: 'attaque', defense: 'defense' })[i] || i;
@@ -10602,27 +10603,31 @@ function brcCouche(m) {
 function brcVisible(m) {
   return !brcMasques.has(Array.isArray(m.p) ? (m.t === 'objectif' ? 'objectif' : 'zones') : brcCouche(m));
 }
-// ----- Icônes et véhicules de l'outil de cartes officiel (docs/CARTES-OFFICIELLES-PLAN.md), attaque / défense -----
+// ----- Icônes et véhicules de l'outil de cartes officiel (docs/CARTES-OFFICIELLES-PLAN.md) -----
 // Un fichier par carte, cartes/officiel/<clé>.json. Mobile seulement (décision de Katana, 22/12/2026) : la partie « pc » n'est jamais lue.
-const BRI = { cle: '', source: '', nbPhases: 0, icones: [], vehicules: [], etat: '' };
-const BRI_VIDE = { source: '', nbPhases: 0, icones: [], vehicules: [] };
+// icones et vehicules : attaque / défense, par phase. occupation : { icones, vehicules }, ou null.
+const BRI_VIDE = { source: '', nbPhases: 0, icones: [], vehicules: [], occupation: null };
+const BRI = { ...BRI_VIDE, cle: '', etat: '' };
 const BRI_FAMILLES = { objectifs: 'Objectifs et bases', vehicules: 'Véhicules', armes: 'Armes fixes', ravitaillement: 'Ravitaillement', munitions: 'Munitions', deplacements: 'Déplacements' };
 // Ordre de dessin : l'essentiel au-dessus.
 const BRI_ORDRE = ['munitions', 'ravitaillement', 'deplacements', 'armes', 'vehicules', 'objectifs'];
 let briNoms = null;
 async function briJson(f) { const r = await fetch('cartes/officiel/' + f + '.json'); if (!r.ok) throw Error(); return r.json(); }
 function briLire(d, noms, cle) {
-  const A = d.mobile?.attaque;
-  if (d.carte !== cle || !Number.isInteger(d.phases) || !Array.isArray(A?.icones) || !Array.isArray(A.vehicules)) throw Error();
-  const icones = A.icones.map(({ type, x, y, r = 0, cond = '', phases }) => {
-    if (!Object.hasOwn(noms.types, type) || ![x, y, r].every(Number.isFinite) || !Array.isArray(phases)) throw Error();
-    return { bri: true, x, y, r, cond, phases, ...noms.types[type] };
-  }).sort((a, b) => BRI_ORDRE.indexOf(a.famille) - BRI_ORDRE.indexOf(b.famille));
-  const vehicules = A.vehicules.map(v => {
-    if (!Object.hasOwn(noms.vehicules, v.type)) throw Error();
-    return { ...v, ...noms.vehicules[v.type] };
-  });
-  return { source: d.source, nbPhases: d.phases, icones, vehicules };
+  const lireMode = (M, parPhase) => {
+    if (!Array.isArray(M?.icones) || !Array.isArray(M.vehicules)) throw Error();
+    const icones = M.icones.map(({ type, x, y, r = 0, cond = '', phases }) => {
+      if (!Object.hasOwn(noms.types, type) || ![x, y, r].every(Number.isFinite) || (parPhase && !Array.isArray(phases))) throw Error();
+      return { bri: true, x, y, r, cond, phases, ...noms.types[type] };
+    }).sort((a, b) => BRI_ORDRE.indexOf(a.famille) - BRI_ORDRE.indexOf(b.famille));
+    const vehicules = M.vehicules.map(v => {
+      if (!Object.hasOwn(noms.vehicules, v.type)) throw Error();
+      return { ...v, ...noms.vehicules[v.type] };
+    });
+    return { icones, vehicules };
+  };
+  if (d.carte !== cle || !Number.isInteger(d.phases)) throw Error();
+  return { source: d.source, nbPhases: d.phases, ...lireMode(d.mobile?.attaque, true), occupation: d.mobile.occupation ? lireMode(d.mobile.occupation) : null };
 }
 async function briCharger() {
   const carte = BR.s?.carte, cle = (carte && brTfh(carte)) || '';
@@ -10649,8 +10654,10 @@ function briPhase() {
 // Sans phase : seulement les icônes présentes dans toutes les phases.
 function briVisibles() {
   if (!BR.s?.carte) return [];
+  const visible = m => !brcMasques.has('bri-' + m.famille);
+  if (brOccupation(BR.s.carte, BR.s.calque)) return (BRI.occupation?.icones || []).filter(visible);
   const n = briPhase();
-  return BRI.icones.filter(m => !brcMasques.has('bri-' + m.famille) && (n ? m.phases.includes(n) : m.phases.length === BRI.nbPhases));
+  return BRI.icones.filter(m => visible(m) && (n ? m.phases.includes(n) : m.phases.length === BRI.nbPhases));
 }
 const briImages = new Map();
 function briImage(f) {
@@ -10674,12 +10681,15 @@ function briPeindre(x, W, H, k) {
 }
 // Véhicules à déployer de la phase affichée, par camp.
 function briVehicules() {
-  const z = $('#br-vehicules'), n = briPhase(), liste = n ? BRI.vehicules.filter(v => v.phase === n) : [];
+  const z = $('#br-vehicules'), n = briPhase();
+  const liste = brOccupation(BR.s?.carte, BR.s?.calque) ? BRI.occupation?.vehicules || [] : n ? BRI.vehicules.filter(v => v.phase === n) : [];
   z.hidden = !liste.length;
   if (z.hidden) { z.open = false; z.replaceChildren(); return; }
-  z.innerHTML = '<summary>Véhicules à déployer</summary><div>' + [['attaque', 'Attaquants'], ['defense', 'Défenseurs']].map(([camp, nom]) => {
-    const L = liste.filter(v => v.camp === camp);
-    return '<h3 class="' + camp + '">' + nom + '</h3>' + (L.length ? '<ul>' + L.map(v => '<li>' + (v.image ? '<img src="cartes/officiel/' + esc(v.image) + '" alt="">' : '<span></span>')
+  z.innerHTML = '<summary>Véhicules à déployer</summary><div>' + [['attaque', 'Attaquants'], ['defense', 'Défenseurs'],
+    // Occupation : certains véhicules vont au camp qui tient un objectif.
+    ...[...new Set(liste.map(v => v.objectif).filter(Boolean))].sort().map(o => [o, 'Objectif ' + o + ' tenu'])].map(([camp, nom]) => {
+    const L = liste.filter(v => (v.camp || v.objectif) === camp);
+    return '<h3 class="' + esc(camp) + '">' + esc(nom) + '</h3>' + (L.length ? '<ul>' + L.map(v => '<li>' + (v.image ? '<img src="cartes/officiel/' + esc(v.image) + '" alt="">' : '<span></span>')
       + '<div>' + esc(v.nom) + '<small>' + [v.nombre && 'Nombre : ' + v.nombre, v.delai && 'Délai : ' + v.delai + ' s'].filter(Boolean).join(' · ') + '</small></div></li>').join('') + '</ul>'
       : '<p class="small">Aucun véhicule.</p>');
   }).join('') + '</div>';
@@ -10739,8 +10749,6 @@ function brcInspecter(p) {
   }
   if (cible) {
     if (cible.bri) { toast([cible.nom, cible.cond].filter(Boolean).join(' · ')); return; }
-    const objet = brcObjet(cible);
-    if (objet) { toast([cible.n || BRC_OBJETS[objet], (cible.r || 0) + '°'].join(' · ')); return; }
     const t = brcType(cible);
     const nom = t === 'lettre' ? 'Objectif' : (Object.hasOwn(BRC_REPERES, t) ? BRC_REPERES[t] : t);
     const libelle = Object.hasOwn(BRC_VEHICULES, cible.i) ? BRC_VEHICULES[cible.i] : cible.n;
@@ -10768,7 +10776,7 @@ function brcContour(points, W, H) {
 // ajuste = zoom de la carte entière : chez TacForce Hub, l'épaisseur vaut 0,4 pixel à ce zoom et grossit avec lui.
 function brcPeindre(x, d, W, H, k, salle, ajuste) {
   if (!d) return;
-  const tfh = d.src === 'tfh', rang = z => tfh ? (TFH_ZONES[z.t] || TFH_ZONES.grise)[3] : Number(z.t === 'objectif');
+  const tfh = d.src === 'tfh' || d.src === 'officiel', rang = z => tfh ? (TFH_ZONES[z.t] || TFH_ZONES.grise)[3] : Number(z.t === 'objectif');
   const Z = (d.z || []).slice().sort((a, b) => rang(a) - rang(b));
   Z.forEach(z => {
     if (!z.p || z.p.length < 3) return;
@@ -10803,15 +10811,6 @@ function brcPeindre(x, d, W, H, k, salle, ajuste) {
   for (const m of reperes) if (m.t === 'lettre') brcRepere(x, m, m.x * W, m.y * H, k, taille);
 }
 function brcRepere(x, m, cx, cy, k, taille) {
-  const objet = brcObjet(m);
-  if (objet) {
-    const im = brcImage(objet);
-    if (!im.naturalWidth) return;
-    const s = Math.max(22, taille) / (k * Math.max(im.naturalWidth, im.naturalHeight));
-    x.save(); x.translate(cx, cy); x.rotate((m.r || 0) * Math.PI / 180);
-    x.scale(s, s); x.drawImage(im, -im.naturalWidth / 2, -im.naturalHeight / 2); x.restore();
-    return;
-  }
   const type = brcType(m);
   if (type !== 'lettre') {
     x.save(); x.translate(cx, cy); x.rotate((m.r || 0) * Math.PI / 180);
@@ -10837,8 +10836,8 @@ function brMajPhase() {
 
 // ----- Traceur des phases (Katana) : adresse #briefing-t<n° de carte> -----
 const TQ = { carte: null, calques: [], id: null, nom: '', ordre: 1, z: [], m: [], hist: [], modif: false, outil: 'main', zt: 'verte', zn: '', enCours: null,
-  objet: 'artillerie', choix: null, libelle: '', mt: 'lettre', mc: '#FFFFFF', mn: 'A', ref: null, refOp: 0.5, img: null, v: { s: 1, tx: 0, ty: 0 }, place: false, ptrs: new Map(), pan: null, pinch: null, obs: null, raf: 0, err: '' };
-const TQ_OUTILS = [['main', BR_MAIN, 'Déplacer et zoomer'], ['zone', brPicto('M4 7l10-4 7 8-4 10-14-3ZM3 6h2v2H3ZM16 20h2v2h-2Z'), 'Zone : touche chaque coin de la frontière, puis « Fermer la zone »'], ['objet', 'Objets', 'Objets'], ['repere', BR_POINT, 'Repère : touche l’endroit'],
+  libelle: '', mt: 'lettre', mc: '#FFFFFF', mn: 'A', ref: null, refOp: 0.5, img: null, v: { s: 1, tx: 0, ty: 0 }, place: false, ptrs: new Map(), pan: null, pinch: null, obs: null, raf: 0, err: '' };
+const TQ_OUTILS = [['main', BR_MAIN, 'Déplacer et zoomer'], ['zone', brPicto('M4 7l10-4 7 8-4 10-14-3ZM3 6h2v2H3ZM16 20h2v2h-2Z'), 'Zone : touche chaque coin de la frontière, puis « Fermer la zone »'], ['repere', BR_POINT, 'Repère : touche l’endroit'],
   ['gomme', BR_GOMME, 'Gomme : touche un repère ou une zone'], ['ajuster', brPicto('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6M8 8h8v8H8Z'), 'Ajuster la capture : la faire glisser et la mettre à l’échelle']];
 async function rendreTraceur(z, carteId) {
   brQuitterSalle();
@@ -10851,10 +10850,10 @@ async function rendreTraceur(z, carteId) {
   const c = (BR.liste.cartes || []).find(x => x.id === carteId);
   if (!c) { z.innerHTML = '<a class="cm-retour" href="#briefing-cartes">‹ Cartes et phases</a>' + note('Carte introuvable.', 'r'); return; }
   if (TQ.carte && TQ.carte.id === carteId && $('#tq-cv')) return;
-  Object.assign(TQ, { carte: c, choix: null, libelle: '', extra: {}, calques: [], id: null, nom: 'Phase A', ordre: 1, z: [], m: [], hist: [], modif: false, outil: 'main', enCours: null, ref: null, img: null, place: false });
+  Object.assign(TQ, { carte: c, libelle: '', extra: {}, calques: [], id: null, nom: 'Phase A', ordre: 1, z: [], m: [], hist: [], modif: false, outil: 'main', enCours: null, ref: null, img: null, place: false });
   z.innerHTML = '<div class="br-salle"><a class="cm-retour" href="#briefing-cartes">‹ Cartes et phases</a>'
     + '<h1 class="eq-h1" style="margin:0">Tracer les phases — ' + esc(c.nom) + '</h1>'
-    + '<p class="mute small" style="margin:0">Choisis une phase puis « Objets » pour placer et orienter tes icônes. Enregistre la phase pour la partager en briefing.</p>'
+    + '<p class="mute small" style="margin:0">Choisis une phase, trace ses zones, puis enregistre-la pour la partager en briefing. Sur les phases intégrées, les icônes sont déjà placées : elles s’affichent dans la salle.</p>'
     + '<div id="tq-barre" class="br-outils"></div>'
     + '<div class="br-scene" id="tq-scene"><canvas id="tq-cv" aria-label="Carte à tracer"></canvas><span id="tq-source">' + brCreditCarte(c) + '</span>'
     + '<div class="br-zoom"><button type="button" data-act="tq-zoom" data-k="1.4" aria-label="Zoomer">+</button><button type="button" data-act="tq-zoom" data-k="0.7" aria-label="Dézoomer">−</button><button type="button" data-act="tq-recadrer" aria-label="Revenir à la vue de départ">⟲</button></div>'
@@ -10883,15 +10882,14 @@ async function rendreTraceur(z, carteId) {
 function tqMsg(t) { const m = $('#tq-msg'); if (!m) return; m.hidden = !t; m.textContent = t || ''; }
 function tqOuvrir(id) {
   const k = TQ.calques.find(x => x.id === id);
-  TQ.choix = null;
-  brcRetirerImport(TQ.carte, k);
+  brcNettoyer(TQ.carte, k);
   TQ.extra = k ? { v: k.donnees.v, src: k.donnees.src } : {};
   if (k) Object.assign(TQ, { id: k.id, nom: k.nom, ordre: k.ordre, z: JSON.parse(JSON.stringify(k.donnees.z || [])), m: JSON.parse(JSON.stringify(k.donnees.m || [])) });
   else {
     const n = TQ.calques.length, L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.min(25, n)];
     Object.assign(TQ, { id: null, nom: 'Phase ' + L, ordre: Math.min(50, n + 1), z: [], m: [] });
   }
-  if (TQ.outil === 'repere' && brTfh(TQ.carte) && k?.nom.startsWith('TFH · ')) TQ.outil = 'objet';
+  if (TQ.outil === 'repere' && brIntegree(TQ.carte, k)) TQ.outil = 'main';
   TQ.hist = []; TQ.modif = false; TQ.enCours = null; tqBarre(); tqDessiner();
 }
 // Avant de quitter une phase modifiée : demander.
@@ -10934,40 +10932,10 @@ function tqPhase({ nom, ordre, donnees }) {
   return { nom: nom.trim(), ordre, donnees: { z: zones, m: reperes, v: parc, src: src ?? undefined } };
 }
 
-function tqObjets() {
-  const m = TQ.choix, cle = TQ.objet;
-  return '<div class="tq-objets" role="group" aria-label="Objets de la carte">' + Object.entries(BRC_OBJETS).map(([id, nom]) =>
-    '<button type="button" class="br-i' + (id === cle ? ' on' : '') + '" data-act="tq-objet" data-t="' + id + '" aria-pressed="' + (id === cle) + '" title="' + esc(nom) + '">'
-    + '<img src="icons/briefing/' + id + '.png" alt=""><span>' + esc(nom) + '</span></button>').join('') + '</div>'
-    + '<div class="br-ligne tq-reglage"><strong>' + esc(BRC_OBJETS[cle]) + '</strong>'
-    + (m ? '<label>Nom <input type="text" id="tq-objet-nom" maxlength="12" placeholder="Facultatif" value="' + esc(m.n) + '"></label>'
-      + '<div class="tq-angle"><label for="tq-angle">Angle</label> <input type="range" id="tq-angle" min="0" max="359" value="' + m.r + '"><input id="tq-degres" type="number" min="0" max="359" inputmode="numeric" aria-label="Angle en degrés" value="' + m.r + '">°</div>'
-      + '<button type="button" class="btn sm ghost" data-act="tq-objet" data-t="' + cle + '">+ Autre</button>'
-      + '<button type="button" class="btn sm danger" data-act="tq-retirer">Retirer</button>' : '') + '</div>'
-    + '<div class="small mute">' + (m ? 'Touche ailleurs pour déplacer cet objet ou choisis une icône pour en poser un autre.'
-      : 'Touche la carte pour poser l’objet ou touche un objet existant pour le modifier.') + '</div>';
-}
-function tqReglerObjet() {
-  const m = TQ.choix;
-  for (const [id, champ] of [['tq-angle', 'r'], ['tq-degres', 'r'], ['tq-objet-nom', 'n']]) {
-    const el = $('#' + id);
-    let debut = true;
-    el.oninput = () => {
-      if (debut) { tqHist(); debut = false; $('[data-act="tq-annuler"]').disabled = false; }
-      if (champ === 'n') m.n = el.value.trim();
-      else {
-        m.r = Math.max(0, Math.min(359, Math.round(Number(el.value))));
-        $(id === 'tq-angle' ? '#tq-degres' : '#tq-angle').value = m.r;
-      }
-      tqModifie();
-    };
-    el.onchange = () => { debut = true; el.value = m[champ]; };
-  }
-}
 function tqBarre() {
   const z = $('#tq-barre'); if (!z) return;
-  $('#tq-source').innerHTML = TQ.extra.src === 'tfh' ? brCreditZones : brCreditCarte(TQ.carte);
-  const integree = brTfh(TQ.carte) && TQ.calques.some(k => k.id === TQ.id && k.nom.startsWith('TFH · '));
+  $('#tq-source').innerHTML = (TQ.extra.src === 'officiel' ? brCreditOfficiel : '') + (TQ.extra.src === 'tfh' ? brCreditZones : brCreditCarte(TQ.carte));
+  const integree = brIntegree(TQ.carte, TQ.calques.find(k => k.id === TQ.id));
   const opts = TQ.calques.map(k => '<option value="' + k.id + '"' + (k.id === TQ.id ? ' selected' : '') + '>' + esc(k.nom) + '</option>').join('')
     + '<option value=""' + (TQ.id === null ? ' selected' : '') + '>+ Nouvelle phase</option>';
   let h = '<div class="br-ligne"><label class="small" for="tq-phase">Phase</label><select id="tq-phase">' + opts + '</select>'
@@ -10989,7 +10957,6 @@ function tqBarre() {
     h += '<div class="br-ligne">' + (TQ.enCours ? '<span class="small">' + TQ.enCours.length + ' point' + (TQ.enCours.length > 1 ? 's' : '') + '</span><button type="button" class="btn sm" data-act="tq-zone-fermer"' + (TQ.enCours.length >= 3 ? '' : ' disabled') + '>Fermer la zone</button><button type="button" class="btn sm ghost" data-act="tq-zone-point">Retirer le dernier point</button><button type="button" class="btn sm ghost" data-act="tq-zone-annuler">Annuler la zone</button>'
       : '<span class="small mute">Touche le premier coin de la frontière, puis les suivants dans l’ordre. Touche le premier point (ou « Fermer la zone ») pour finir.</span>') + '</div>';
   }
-  if (TQ.outil === 'objet') h += tqObjets();
   if (TQ.outil === 'repere') {
     h += '<div class="br-ligne">' + Object.keys(BRC_REPERES).map(k => '<button type="button" class="br-i' + (TQ.mt === k ? ' on' : '') + '" aria-pressed="' + (TQ.mt === k) + '" data-act="tq-mt" data-t="' + k + '" title="' + esc(BRC_REPERES[k]) + '">' + (k === 'lettre' ? '<b style="font-size:14px">A</b>' : '<canvas width="90" height="90" aria-hidden="true" data-ico="' + k + '"></canvas>') + '<span>' + esc(BRC_REPERES[k]) + '</span></button>').join('') + '</div>'
       + '<div class="br-ligne">' + BR_COULEURS.map(c => '<button type="button" class="br-c' + (TQ.mc === c ? ' on' : '') + '" aria-pressed="' + (TQ.mc === c) + '" data-act="tq-mc" data-c="' + c + '" style="background:' + c + '" aria-label="Couleur ' + c + '"></button>').join('')
@@ -10997,7 +10964,6 @@ function tqBarre() {
         : '<label class="small" for="tq-libelle">Nom facultatif</label><input id="tq-libelle" maxlength="12" style="width:120px" value="' + esc(TQ.libelle) + '">') + '</div>';
   }
   z.innerHTML = h;
-  if (TQ.outil === 'objet' && TQ.choix) tqReglerObjet();
   const ph = $('#tq-phase'); if (ph) ph.addEventListener('change', () => { const val = ph.value ? Number(ph.value) : null; ph.value = TQ.id === null ? '' : String(TQ.id); tqSiEnregistre(() => tqOuvrir(val)); });
   const nm = $('#tq-nom'); if (nm) nm.addEventListener('input', () => { TQ.nom = nm.value; tqModifie(false); });
   const od = $('#tq-ordre'); if (od) od.addEventListener('input', () => { TQ.ordre = Math.min(50, Math.max(1, Number(od.value) || 1)); tqModifie(false); });
@@ -11014,16 +10980,11 @@ function tqModifie(snap) {
   const b = $('[data-act="tq-enregistrer"]'); if (b) b.textContent = 'Enregistrer';
 }
 function tqHist() { TQ.hist.push(JSON.stringify({ z: TQ.z, m: TQ.m })); if (TQ.hist.length > 80) TQ.hist.shift(); }
-ACTIONS['tq-outil'] = b => { if (TQ.enCours && b.dataset.o !== 'zone') TQ.enCours = null; TQ.choix = null; TQ.outil = b.dataset.o; tqBarre(); tqDessiner(); };
+ACTIONS['tq-outil'] = b => { if (TQ.enCours && b.dataset.o !== 'zone') TQ.enCours = null; TQ.outil = b.dataset.o; tqBarre(); tqDessiner(); };
 ACTIONS['tq-zt'] = b => { TQ.zt = b.dataset.t; tqBarre(); };
 ACTIONS['tq-mt'] = b => { TQ.mt = b.dataset.t; TQ.libelle = ''; tqBarre(); };
 ACTIONS['tq-mc'] = b => { TQ.mc = b.dataset.c; tqBarre(); };
-ACTIONS['tq-annuler'] = () => { const h = TQ.hist.pop(); if (!h) return; const o = JSON.parse(h); TQ.z = o.z; TQ.m = o.m; TQ.choix = null; TQ.modif = true; tqBarre(); tqDessiner(); };
-ACTIONS['tq-objet'] = b => { TQ.objet = b.dataset.t; TQ.choix = null; tqBarre(); tqDessiner(); };
-ACTIONS['tq-retirer'] = () => {
-  if (!TQ.choix) return;
-  tqHist(); TQ.m = TQ.m.filter(m => m !== TQ.choix); TQ.choix = null; tqModifie(); tqBarre();
-};
+ACTIONS['tq-annuler'] = () => { const h = TQ.hist.pop(); if (!h) return; const o = JSON.parse(h); TQ.z = o.z; TQ.m = o.m; TQ.modif = true; tqBarre(); tqDessiner(); };
 ACTIONS['tq-zone-fermer'] = () => tqFermerZone();
 ACTIONS['tq-zone-point'] = () => { if (TQ.enCours) { TQ.enCours.pop(); if (!TQ.enCours.length) TQ.enCours = null; tqBarre(); tqDessiner(); } };
 ACTIONS['tq-zone-annuler'] = () => { TQ.enCours = null; tqBarre(); tqDessiner(); };
@@ -11036,7 +10997,7 @@ ACTIONS['tq-enregistrer'] = async b => {
   if (TQ.enCours) { toast('Ferme ou annule d’abord la zone en cours.', true); return; }
   const nom = String(TQ.nom || '').trim(); if (!nom) { toast('Donne un nom à la phase.', true); return; }
   b.disabled = true;
-  const { data, error } = await SB.rpc('briefing_calque_enregistrer', { p_carte: TQ.carte.id, p_id: TQ.id, p_nom: nom, p_ordre: TQ.ordre, p_donnees: { ...TQ.extra, z: TQ.z, m: TQ.m } });
+  const { data, error } = await SB.rpc('briefing_calque_enregistrer', { p_carte: TQ.carte.id, p_id: TQ.id, p_nom: nom, p_ordre: TQ.ordre, p_donnees: { ...TQ.extra, src: TQ.extra.src === 'tfh' ? 'tfh' : undefined, z: TQ.z, m: TQ.m } });
   b.disabled = false;
   if (error) { toast(erreurRpc(error), true); return; }
   const r = await SB.rpc('briefing_calques', { p_carte: TQ.carte.id });
@@ -11047,7 +11008,8 @@ ACTIONS['tq-enregistrer'] = async b => {
 ACTIONS['tq-dupliquer'] = () => tqSiEnregistre(() => {
   const n = TQ.calques.length, L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.min(25, n)];
   TQ.id = null; TQ.nom = 'Phase ' + L; TQ.ordre = Math.min(50, n + 1); TQ.hist = []; TQ.modif = true;
-  tqBarre(); toast('Copie prête : modifie-la, puis « Enregistrer ».');
+  if (TQ.extra.src === 'officiel') TQ.extra = {}; // Copie : tracés de Katana, comme après enregistrement.
+  tqBarre(); tqDessiner(); toast('Copie prête : modifie-la, puis « Enregistrer ».');
 });
 ACTIONS['tq-supprimer'] = () => {
   if (TQ.id === null) return;
@@ -11067,7 +11029,7 @@ function tqPoserRef(f) {
     if (!TQ.img) { toast('Attends que la carte soit chargée.', true); return; }
     const s = TQ.img.naturalWidth / im.naturalWidth;
     TQ.ref = { img: im, x: 0, y: (TQ.img.naturalHeight - im.naturalHeight * s) / 2, s };
-    TQ.choix = null; TQ.outil = 'ajuster'; tqBarre(); tqDessiner();
+    TQ.outil = 'ajuster'; tqBarre(); tqDessiner();
     toast('Capture posée. Fais-la glisser pour l’aligner sur la carte (⊕ ⊖ pour la taille), puis choisis l’outil Zone.');
   };
   im.onerror = () => toast('Image illisible.', true);
@@ -11159,7 +11121,6 @@ function tqUp(e) {
   const t = TQ.tap; TQ.tap = null; if (!t || !TQ.img) return;
   if (e.type === 'pointercancel') return;
   const c = tqCarteDe(t), o = TQ.outil;
-  if (o === 'objet') return tqPoserObjet(t, c);
   if (o === 'zone') { TQ.enCours = TQ.enCours || []; if (TQ.enCours.length < 600) TQ.enCours.push(c); tqBarre(); tqDessiner(); }
   else if (o === 'repere') {
     if (TQ.mt === 'lettre' && !TQ.mn) { toast('Écris le texte de la lettre (ex. : D1).', true); return; }
@@ -11174,25 +11135,10 @@ function tqLettreSuivante(n) {
   if (/^[A-Y]$/.test(n)) return String.fromCharCode(n.charCodeAt(0) + 1);
   return n;
 }
-function tqPoserObjet(p, [x, y]) {
-  const cible = TQ.m[tqProche(p, true)];
-  if (cible && cible !== TQ.choix) {
-    TQ.choix = cible; TQ.objet = brcObjet(cible); tqBarre(); tqDessiner(); return;
-  }
-  if (x < 0 || y < 0 || x > 1 || y > 1) { toast('Touche l’intérieur de la carte.', true); return; }
-  if (!TQ.choix && TQ.m.length >= 300) { toast('Limite de 300 repères atteinte.', true); return; }
-  tqHist();
-  if (TQ.choix) Object.assign(TQ.choix, { x, y });
-  else {
-    TQ.choix = { t: 'tfh', i: 'pose_' + TQ.objet, c: '#FFFFFF', n: '', x, y, r: 0 };
-    TQ.m.push(TQ.choix);
-  }
-  tqModifie(); tqBarre();
-}
-function tqProche(p, objets = false) {
+function tqProche(p) {
   const im = TQ.img, W = im.naturalWidth, H = im.naturalHeight, ecran = q => [q[0] * W * TQ.v.s + TQ.v.tx, q[1] * H * TQ.v.s + TQ.v.ty];
   let best = -1, bd = 18;
-  TQ.m.forEach((m, i) => { if (objets && !brcObjet(m)) return; const s = ecran([m.x, m.y]), d = Math.hypot(s[0] - p.x, s[1] - p.y); if (d < bd) { bd = d; best = i; } });
+  TQ.m.forEach((m, i) => { const s = ecran([m.x, m.y]), d = Math.hypot(s[0] - p.x, s[1] - p.y); if (d < bd) { bd = d; best = i; } });
   return best;
 }
 function tqGommer(p) {
@@ -11217,10 +11163,6 @@ function tqPeindre() {
   x.drawImage(im, 0, 0);
   if (TQ.ref) { x.save(); x.globalAlpha = TQ.refOp; x.drawImage(TQ.ref.img, TQ.ref.x, TQ.ref.y, TQ.ref.img.naturalWidth * TQ.ref.s, TQ.ref.img.naturalHeight * TQ.ref.s); x.restore(); }
   brcPeindre(x, { z: TQ.z, m: TQ.m, src: TQ.extra.src }, W, H, k, false, Math.min(cv.clientWidth / W, cv.clientHeight / H) || 1);
-  if (TQ.outil === 'objet' && TQ.choix) {
-    x.save(); x.beginPath(); x.arc(TQ.choix.x * W, TQ.choix.y * H, 18 / k, 0, 2 * Math.PI);
-    x.strokeStyle = '#fff'; x.lineWidth = 1.5 / k; x.stroke(); x.restore();
-  }
   const E = TQ.enCours;
   if (E && E.length) {
     const st = BRC_ZONES[TQ.zt];

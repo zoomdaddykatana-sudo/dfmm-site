@@ -3,7 +3,7 @@
 À relire **en entier** au début de chaque session de ce projet, à mettre à jour à la fin.
 « TagForce » dans les demandes de Katana désigne **TacForce Hub** : https://tacforcehub.com/ (page des cartes : https://tacforcehub.com/warfare.html). Accord de reprise réglé, confirmé par Katana le 22/12/2026 : ne pas le revérifier.
 
-> **Suite changée par Katana le 22/12/2026** : les icônes viennent de l'outil officiel, déjà placées. Voir le [plan](../CARTES-OFFICIELLES-PLAN.md). Les sessions « Icônes 1 à 5 », les questions de la section 6 et la section 12 ci-dessous ne sont plus à suivre.
+> **Suite changée par Katana le 22/12/2026** : les icônes viennent de l'outil officiel, déjà placées. Voir le [plan](../CARTES-OFFICIELLES-PLAN.md). **Tout est en ligne, occupation comprise, et l'outil « Objets » est retiré.** Les sessions « Icônes 1 à 5 », les questions de la section 6 et la section 12 ci-dessous ne sont plus à suivre.
 
 ## 1. État
 
@@ -84,7 +84,7 @@ Ordre de dessin : neutral, attack, defend, objective. Épaisseur écrite dans le
 
 Tout est dans `js/app.js` (chercher ces noms avec Grep) :
 
-- `TFH_CARTES` : liste des cartes intégrées (15 aujourd'hui, toutes celles de TacForce Hub). **Ajouter une carte = une entrée ici, `cartes/tacforcehub/<clé>.json`, les deux fichiers d'icônes et la vignette.** `brFondLocal` et `brUrlCarte` trouvent alors seuls le fond WebP.
+- `TFH_CARTES` : liste des cartes intégrées (15 aujourd'hui, toutes celles de TacForce Hub). **Ajouter une carte = une entrée ici, `cartes/tacforcehub/<clé>.json`, `cartes/officiel/<clé>.json` et la vignette.** `brFondLocal` et `brUrlCarte` trouvent alors seuls le fond WebP.
 - `brPreparerCartes` : à la première ouverture par Katana, enregistre dans la base les cartes et phases absentes. **Les phases déjà présentes (même nom) ne sont jamais réécrites** : ne pas renommer une phase en ligne, sinon elle serait créée en double. Un fichier est lu par carte : mesures en section 9.
 - `BRC_ZONES` (couleurs), `brcPeindre` (dessin), `brcMenu` (couches), `#br-phase-s` (**sélecteur de phase, déjà là**, réservé à l'hôte, reçu en direct par tous).
 - Ordre d'affichage actuel : fond, zones, puis dessins des joueurs **au-dessus**. Le même ordre sert à l'image enregistrée.

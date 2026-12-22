@@ -11,6 +11,8 @@ Source : [outil de cartes officiel Delta Force](https://www.playdeltaforce.com/e
 3. `node outils/comparer-cartes-officielles.js` : compare avec le vrai site ouvert dans Chromium (environ 15 s). Attendu : 0 écart.
 4. `node --test tests/cartes-officielles.test.js`, puis PR.
 
+Les **zones d'occupation déjà enregistrées** dans la base ne changent pas toutes seules : [plan, section 8](../../docs/CARTES-OFFICIELLES-PLAN.md).
+
 ## Format
 
 `<clé>.json` : `carte`, `source` (`officiel` ou `tfh`), `phases` (nombre), puis `mobile` et `pc`, chacun avec :

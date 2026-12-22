@@ -1,11 +1,11 @@
 // Zones et phases TacForce Hub (Warfare) → format de la salle de briefing. Suivi : docs/tagforce/NOTES.md.
 //   node outils/tacforcehub.mjs <clé> [<clé>…]               convertit, écrit puis vérifie
 //   node outils/tacforcehub.mjs --verifier [<clé>…]          compare seulement (sans clé : toutes les cartes du dépôt)
-// Écrit cartes/tacforcehub/<clé>.json et, s'ils manquent, les fichiers d'icônes VIDES cartes/icones/<clé>/.
+// Écrit cartes/tacforcehub/<clé>.json. Icônes, véhicules et occupation : outils/cartes-officielles.mjs.
 // Rien n'est corrigé : l'ordre, les doublons et les points hors du fond sont gardés. Type inconnu, taille ou fond
 // différent = arrêt sans rien écrire. Les icônes de TacForce Hub (markers, vehicles) ne sont jamais reprises.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,7 +13,6 @@ const SOURCE = 'https://tacforcehub.com/';
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..', 'cartes');
 const TAILLE = 4096;
 const TYPES = { attack: 'verte', defend: 'rouge', neutral: 'grise', objective: 'objectif' };
-const PLATEFORMES = ['mobile'], VERSION_JEU = 'aurora';
 
 const fichierZones = cle => join(RACINE, 'tacforcehub', cle + '.json');
 // Arrondi à 5 décimales sur la valeur exacte ; pile à mi-chemin, vers le chiffre pair (comme la première reprise, 16/12/2026).
@@ -78,11 +77,6 @@ async function traiter(cle, verifier) {
   if (!verifier) {
     const phases = convertir(cle, source);
     writeFileSync(fichierZones(cle), '[\n' + phases.map(p => JSON.stringify(p)).join(',\n') + '\n]\n');
-    mkdirSync(join(RACINE, 'icones', cle), { recursive: true });
-    for (const plateforme of PLATEFORMES) {
-      const f = join(RACINE, 'icones', cle, plateforme + '-' + VERSION_JEU + '.json');
-      if (!existsSync(f)) writeFileSync(f, JSON.stringify({ carte: cle, plateforme, version: VERSION_JEU, icones: [] }, null, 2) + '\n');
-    }
   }
   const phases = JSON.parse(readFileSync(fichierZones(cle), 'utf8')), E = ecarts(phases, source);
   const zones = phases.flatMap(p => p.donnees.z), points = zones.flatMap(z => z.p);

@@ -1,5 +1,5 @@
-// Icônes et véhicules des 15 cartes dans la vraie salle de briefing (docs/CARTES-OFFICIELLES-PLAN.md, session 2) :
-// chaque phase comparée aux fichiers de cartes/officiel/, planches de contrôle, invité, image enregistrée, panne du réseau.
+// Icônes et véhicules des 15 cartes dans la vraie salle de briefing (docs/CARTES-OFFICIELLES-PLAN.md, sessions 2 et 3) :
+// chaque phase et l'occupation comparées aux fichiers de cartes/ (icônes, véhicules, zones), planches de contrôle, invité, image enregistrée, panne du réseau.
 // Fausse base en mémoire, aucune donnée réelle. Quatre pages à la fois.
 // Lancer : node tests/e2e/cartes-officielles.e2e.js [dossier des captures]   (Playwright et Chromium requis)
 //   DFMM_SITE=https://… : mêmes contrôles sur les fichiers du site publié (scripts, cartes et icônes lus en ligne).
@@ -22,6 +22,8 @@ cles.forEach((cle, i) => {
   const carte_id = i + 1;
   base.briefing_cartes.push({ id: carte_id, nom: 'Essai', fichier: 'tfh-' + cle + '-local.jpg', largeur: 4096, hauteur: 4096 });
   lire('tacforcehub/' + cle + '.json').forEach((p, n) => base.briefing_calques.push({ id: carte_id * 100 + n + 1, carte_id, nom: p.nom, ordre: n + 1, donnees: p.donnees }));
+  const O = lire('officiel/' + cle + '.json').mobile.occupation;
+  if (O) base.briefing_calques.push({ id: carte_id * 100 + 50, carte_id, nom: 'Occupation', ordre: 6, donnees: { z: O.zones, m: [] } });
   base.briefing_calques.push({ id: carte_id * 100 + 99, carte_id, nom: 'Plan de Katana', ordre: 1.5, donnees: { z: [], m: [] } });
   base.briefing_seances.push({ id: carte_id, titre: cle, carte_id, calque_id: carte_id * 100 + 1, statut: 'ouverte', dessin_invites: true, ouvert_le: '2026-12-14T15:00:00Z' });
   base.briefing_invites.push({ seance_id: carte_id, membre_id: 1, role: 'ecoute' });
@@ -51,28 +53,36 @@ srv.listen(PORT, async () => {
   const b = await chromium.launch();
   async function ouvrir(opts, role, id, avant) {
     const c = await b.newContext({ ...opts, serviceWorkers: 'block' });
-    await c.addInitScript(role => { if (role === 'membre') localStorage.setItem('faux-membre', '1'); window.FAUX_ROLE = role; window.FAUX_MOI = role === 'membre' ? 1 : 6;
+    await c.addInitScript(role => { const invite = role !== 'admin'; if (invite) localStorage.setItem('faux-membre', '1'); if (role === 'visiteur') window.FAUX_VISITEUR_BR = true; window.FAUX_ROLE = invite ? 'membre' : role; window.FAUX_MOI = invite ? 1 : 6;
       // Relevé du vrai dessin : icônes de la dernière image peinte, en fractions du fond. Autres canevas = image enregistrée.
       window.VUES = []; window.EXPORT = { n: 0, texte: '' };
       const D = CanvasRenderingContext2D.prototype, image = D.drawImage, texte = D.fillText; let fond = null;
       D.drawImage = function (im) {
         const f = im.src?.split('/cartes/officiel/')[1], t = this.getTransform();
         if (this.canvas.id !== 'br-cv') { if (f) window.EXPORT.n++; }
-        else if (im.src?.includes('/cartes/tacforcehub/')) { fond = { t, l: im.naturalWidth }; window.VUES = []; }
+        else if (im.src?.includes('/cartes/tacforcehub/')) { fond = { t, l: im.naturalWidth }; window.VUES = []; window.ZONES = []; }
         else if (f && fond) window.VUES.push([f, ((t.e - fond.t.e) / fond.t.a / fond.l).toFixed(4), ((t.f - fond.t.f) / fond.t.a / fond.l).toFixed(4),
           Math.round(Math.atan2(t.b, t.a) * 180 / Math.PI + 360) % 360].join());
         return image.apply(this, arguments);
       };
+      // Zones : contours réellement tracés, avec leur couleur et leurs points en fractions du fond.
+      const P = Path2D.prototype, contour = D.stroke;
+      for (const f of ['moveTo', 'lineTo']) { const o = P[f]; P[f] = function (x, y) { (this.pts = this.pts || []).push([x, y]); return o.call(this, x, y); }; }
+      window.ZONES = [];
+      D.stroke = function (c) { if (this.canvas.id === 'br-cv' && fond && c?.pts?.length > 2) window.ZONES.push([this.strokeStyle, ...c.pts.flat().map(v => (v / fond.l).toFixed(5))].join()); return contour.apply(this, arguments); };
       D.fillText = function (t) { if (this.canvas.id !== 'br-cv') window.EXPORT.texte += t; return texte.apply(this, arguments); };
     }, role);
     const p = await c.newPage();
     p.on('pageerror', e => erreurs.push(e.message));
     if (avant) await avant(p);
     await p.goto(URL0 + '#briefing-' + id);
+    // Un visiteur extérieur arrive toujours sur la liste de ses séances.
+    if (role === 'visiteur') await p.waitForSelector('#br-zone :text("Guest access")').then(() => p.click('#br-zone a[href="#briefing-' + id + '"]'));
     await p.waitForFunction(() => window.FAUX_SEANCE_LUE && document.querySelector('#br-couches:not([hidden])'));
     return { c, p };
   }
-  const attendues = (d, n, familles) => d.mobile.attaque.icones.filter(i => (n ? i.phases.includes(n) : i.phases.length === d.phases) && familles.includes(noms.types[i.type].famille))
+  // n : rang de la phase, 0 sans phase, 'occ' pour l'occupation.
+  const attendues = (d, n, familles) => (n === 'occ' ? d.mobile.occupation : d.mobile.attaque).icones.filter(i => (n === 'occ' || (n ? i.phases.includes(n) : i.phases.length === d.phases)) && familles.includes(noms.types[i.type].famille))
     .map(i => [noms.types[i.type].image, i.x.toFixed(4), i.y.toFixed(4), Math.round(i.r || 0) % 360].join()).sort();
   // Écart d'un arrondi toléré : comparer icône par icône.
   const comparer = (vues, att, ou) => {
@@ -91,6 +101,11 @@ srv.listen(PORT, async () => {
     await p.waitForTimeout(120);
     return comparer(await p.evaluate(() => window.VUES), att, ou);
   };
+  const TRAITS = { grise: 'rgba(237, 234, 224, 0.55)', verte: '#5fc27e', rouge: '#e0503c', objectif: 'rgba(237, 234, 224, 0.6)' };
+  const verifierZones = async (p, Z, ou) => {
+    const att = Z.map(z => [TRAITS[z.t], ...z.p.flat().map(v => v.toFixed(5))].join()).sort(), lues = (await p.evaluate(() => window.ZONES)).sort();
+    if (lues.join('|') !== att.join('|')) throw Error(ou + ' : zones différentes (' + lues.length + ' / ' + att.length + ')');
+  };
   // Changement de phase reçu en direct, comme quand Katana la choisit.
   const phase = async (p, id, calque) => {
     await p.evaluate(([id, calque]) => {
@@ -106,14 +121,22 @@ srv.listen(PORT, async () => {
       const { c, p } = await ouvrir(tel ? TELEPHONE : ORDINATEUR, tel ? 'membre' : 'admin', id);
       try {
         const familles = tel ? DEPART : TOUTES; let total = 0;
-        for (let n = 1; n <= d.phases; n++) {
-          await phase(p, id, id * 100 + n);
+        const zones = lire('tacforcehub/' + cle + '.json').map(x => x.donnees.z), O = d.mobile.occupation;
+        for (const n of [...zones.keys()].map(i => i + 1).concat(O ? 'occ' : [])) {
+          await phase(p, id, id * 100 + (n === 'occ' ? 50 : n));
           total += await verifier(p, attendues(d, n, familles), cle + ' phase ' + n);
-          const V = d.mobile.attaque.vehicules.filter(v => v.phase === n);
+          await verifierZones(p, n === 'occ' ? O.zones : zones[n - 1], cle + ' phase ' + n);
+          const V = n === 'occ' ? O.vehicules : d.mobile.attaque.vehicules.filter(v => v.phase === n);
           const lus = await p.locator('#br-vehicules li').evaluateAll(l => l.map(e => e.textContent).sort());
           const att = V.map(v => noms.vehicules[v.type].nom + [v.nombre && 'Nombre : ' + v.nombre, v.delai && 'Délai : ' + v.delai + ' s'].filter(Boolean).join(' · ')).sort();
           if (lus.join() !== att.join()) throw Error(cle + ' phase ' + n + ', véhicules : ' + lus);
           if (await p.isVisible('#br-vehicules') !== V.length > 0) throw Error('panneau des véhicules, phase ' + n);
+          if (n === 'occ') {
+            const titres = await p.locator('#br-vehicules h3').evaluateAll(l => l.map(e => e.textContent)), tenus = [...new Set(V.map(v => v.objectif).filter(Boolean))].sort();
+            if (V.length && titres.join() !== ['Attaquants', 'Défenseurs', ...tenus.map(o => 'Objectif ' + o + ' tenu')].join()) throw Error('titres : ' + titres);
+            const credit = await p.innerText('#br-source');
+            if (!credit.includes('Cartes et données : Delta Force') || !credit.includes('Maps by TacForce Hub') || credit.includes('Zones et phases')) throw Error('crédit occupation : ' + credit);
+          }
           const capture = async () => images[appareil].push([cle + ' ' + n, (await p.locator('#br-scene').screenshot({ type: 'jpeg', quality: 80 })).toString('base64')]);
           await capture();
         }
@@ -140,6 +163,35 @@ srv.listen(PORT, async () => {
       await dl.saveAs(path.join(CAPTURES, 'image-enregistree.jpg'));
       const e = await p.evaluate(() => window.EXPORT);
       if (e.n !== att.length || !e.texte.includes('Cartes et données : Delta Force')) throw Error(e.n + ' / ' + att.length + ' ' + e.texte);
+    } finally { await c.close(); }
+  });
+  await etape('Occupation : image enregistrée, icônes masquées et nom au toucher', async () => {
+    const id = cles.indexOf('ascension') + 1, d = lire('officiel/ascension.json'), { c, p } = await ouvrir(ORDINATEUR, 'admin', id);
+    try {
+      await phase(p, id, id * 100 + 50);
+      const att = attendues(d, 'occ', TOUTES);
+      await verifier(p, att, 'occupation');
+      const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="br-image"]')]);
+      await dl.saveAs(path.join(CAPTURES, 'image-occupation.jpg'));
+      const e = await p.evaluate(() => window.EXPORT);
+      if (e.n !== att.length || !e.texte.includes('Cartes et données : Delta Force') || e.texte.includes('Zones et phases')) throw Error(e.n + ' / ' + att.length + ' ' + e.texte);
+      await p.click('#br-vehicules summary');
+      await p.locator('#br-scene').screenshot({ path: path.join(CAPTURES, 'occupation-vehicules.png') });
+      await p.click('#br-vehicules summary');
+      await p.click('#br-couches summary'); await p.uncheck('#br-couches input[value="bri-munitions"]');
+      await verifier(p, attendues(d, 'occ', TOUTES.filter(f => f !== 'munitions')), 'munitions masquées');
+      await p.click('#br-couches summary');
+      await p.click('[data-act="br-outil"][data-o="main"]');
+      const b = d.mobile.occupation.icones.find(i => i.type === 'objectif_c'), r = await p.locator('#br-cv').boundingBox(), t = Math.min(r.width, r.height);
+      await p.mouse.click(r.x + (r.width - t) / 2 + b.x * t, r.y + (r.height - t) / 2 + b.y * t);
+      if (!(await p.textContent('#toast')).includes('Objectif C')) throw Error(await p.textContent('#toast'));
+    } finally { await c.close(); }
+  });
+  await etape('Visiteur extérieur : occupation affichée', async () => {
+    const id = cles.indexOf('cyclone') + 1, { c, p } = await ouvrir(TELEPHONE, 'visiteur', id);
+    try {
+      await phase(p, id, id * 100 + 50);
+      await verifier(p, attendues(lire('officiel/cyclone.json'), 'occ', DEPART), 'visiteur');
     } finally { await c.close(); }
   });
   await etape('Panne du réseau : message dans le menu, puis reprise à la synchronisation suivante', async () => {

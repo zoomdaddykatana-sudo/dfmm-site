@@ -65,12 +65,12 @@ test('cartes TacForce Hub : fond, zones et phases présents, jamais d’icône d
   }
 });
 
-test('icônes : Mobile seulement, une liste par carte et version, jamais rattachée à une phase', () => {
-  for (const cle of cartesTfh) {
-    const d = lireJson('icones/' + cle + '/mobile-aurora.json');
-    assert.deepEqual([d.carte, d.plateforme, d.version], [cle, 'mobile', 'aurora']);
-    for (const i of d.icones) assert.deepEqual(Object.keys(i).filter(k => !['id', 'type', 'x', 'y', 'libelle'].includes(k)), []);
-  }
+test('ménage du 22/12/2026 : outil « Objets » et listes d’icônes vides retirés, occupation sans rang TFH', () => {
+  for (const d of ['cartes/icones', 'icons/briefing']) assert.ok(!fs.existsSync(path.join(racine, d)), d);
+  assert.doesNotMatch(app, /BRC_OBJETS|tqPoserObjet|data-act="tq-objet"/);
+  assert.match(app, /const BR_OCCUPATION = 'Occupation';/);
+  // La partie PC des fichiers officiels n'est jamais lue (décision de Katana).
+  assert.doesNotMatch(app, /\bd\.pc\b/);
 });
 
 test('outil TacForce Hub : ordre et doublons gardés, type inconnu refusé, écart détecté', async () => {

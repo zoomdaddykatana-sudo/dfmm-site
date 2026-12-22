@@ -86,6 +86,7 @@
       exiger(adm(), 'Réservé à l\'administrateur.'); const d = p.p_donnees || {};
       exiger(String(p.p_nom || '').trim(), 'Donne un nom à la phase (30 caractères au plus).');
       exiger((d.z || []).every(z => ['verte', 'rouge', 'grise', 'objectif'].includes(z.t) && z.p.length >= 3 && z.p.every(q => typeof q[0] === 'number' && q[0] >= -0.1 && q[0] <= 1.1 && q[1] >= -0.1 && q[1] <= 1.1)), 'Calque refusé : zone mal formée.');
+      exiger([undefined, null, '', 'tfh'].includes(d.src), 'Calque refusé : source inconnue.');
       exiger((d.m || []).every(m => /^#[0-9A-Fa-f]{6}$/.test(m.c) && typeof m.x === 'number'), 'Calque refusé : repère mal formé.');
       exiger(!T('briefing_calques').some(k => k.carte_id === p.p_carte && k.nom.toLowerCase() === p.p_nom.trim().toLowerCase() && k.id !== p.p_id), 'Une phase porte déjà ce nom sur cette carte.');
       const donnees = { src: d.src, v: d.v, z: (d.z || []).map(z => ({ t: z.t, n: z.n || '', p: z.p })), m: (d.m || []).map(m => ({ t: m.t, i: m.i, r: m.r, c: m.c.toUpperCase(), n: m.n || '', x: m.x, y: m.y })) };
