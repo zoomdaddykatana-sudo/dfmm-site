@@ -4,7 +4,7 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
-**Fait** — 22/12/2026, Claude Code, administration, priorités 5 à 8 (PR PRNUM), la liste des huit priorités du 17/12 est terminée. Aucune règle ni contrôle modifié, sans migration.
+**Fait** — 22/12/2026, Claude Code, administration, priorités 5 à 8 (PR 357), la liste des huit priorités du 17/12 est terminée. Aucune règle ni contrôle modifié, sans migration.
 **À savoir pour Codex** — Tableau de bord : `urgencesAdmin` (code de la salle du jour, échéance des litiges, sauvegarde), `ADM.matchs` et `ADM.dossiers`, « Cette semaine » visible aussi sur téléphone. Classements : `htmlControleCl`, aperçu recalculé à la fermeture de l'éditeur (`editeurFerme`). Journal : tout l'historique lu par pages de 1000, `#j-per`, `#j-du`, `#j-au`. Éditeur : `#ed-cmp`, actions `ed-cmp-…` (`ed-comparer` est déjà pris par les deux lectures d'un match libre) ; « Conforme » n'est pas enregistré. Un seul essai : `ESSAI='Journal' node tests/e2e/administration.e2e.js`.
 **À faire** — Essai de Katana sur son téléphone avec un vrai match.
 **Questions pour Katana** — Aucune.

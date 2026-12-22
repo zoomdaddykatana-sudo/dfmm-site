@@ -93,7 +93,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
-| 22/12/2026 | Administration, priorités 5 à 8 (fin de la liste de Katana du 17/12) · urgences et semaine sur téléphone, anomalies des classements, recherche et périodes du journal, comparaison ligne par ligne avec la capture. Sans migration. | PRNUM |
+| 22/12/2026 | Administration, priorités 5 à 8 (fin de la liste de Katana du 17/12) · urgences et semaine sur téléphone, anomalies des classements, recherche et périodes du journal, comparaison ligne par ligne avec la capture. Sans migration. | 357 |
 | 22/12/2026 | Clans, corrections de l'audit final, session 3 · Annulation d'une invitation et alerte à l'acceptation, limites par 24 h, fonctions regroupées, essais d'écran lancés par GitHub. Migration 0088. | 355 |
 | 22/12/2026 | Clans, corrections de l'audit final, session 2 · Annulation d'un défi, discussion du litige et appel, départ pendant une suspension, bannissements de l'administration. Migration 0087. | 352 |
 | 22/12/2026 | Clans, corrections de l'audit final, session 1 · Alertes à Katana, retrait et annulation d'une création, 8 joueurs disponibles exigés, défis passés, durées en jours. Migration 0086. | 351 |
