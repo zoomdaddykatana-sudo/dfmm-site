@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, bouton « Vérifier le pseudo » dans la fiche d'un membre (migration 0091), compté dans la rotation quotidienne.
+**À savoir pour Codex** — Action `fiche-pseudo` (`js/app.js`), résultat dans `#fi-ps-<compte>`. Prochaine migration libre 0093.
+**À faire** — Premier usage par Katana.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, Mon compte rangé par activité (PR 374, sans migration).
 **À savoir pour Codex** — `rubriqueCm` et `ligneRub` (`js/app.js`), styles `.cm-rub` (`index.html`). La carte « Mon clan » de Mon compte est devenue une ligne. Nouveau sujet = une ligne dans la rubrique de son activité, jamais un formulaire sur la page principale.
 Deux dons séparés (PR 376, migration 0092) : `DONS_POUR` et `donChoix` (`js/app.js`). Le montant d'un don à la communauté n'est jamais envoyé au public par la base : ne pas l'ajouter à un écran public.

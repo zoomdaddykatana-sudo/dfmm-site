@@ -95,6 +95,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 22/12/2026 | Bouton « Vérifier le pseudo » sur la fiche d'un membre, compté dans la rotation quotidienne. Migration 0091. | — |
 | 22/12/2026 | Deux dons séparés : LEAGUE UV (lots) et communauté (utilisation libre par l'administration, noms publics sans montants). Migration 0092. | 376 |
 | 22/12/2026 | Mon compte rangé par activité (Mon profil, Communauté, LEAGUE UV, Soutenir), une ligne par sujet ; les matchs libres ont leur page `#compte-matchs-libres`. Sans migration. | 374 |
 | 22/12/2026 | [Refonte des clans](REFONTE-CLAN.md), étape 4 et dernière · Contrôles à 320, 380 et 1 280 px, fenêtre vidée à la déconnexion, titres longs, menu Android, logos illisibles. Sans migration. | 372 |

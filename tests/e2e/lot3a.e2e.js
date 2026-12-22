@@ -328,6 +328,21 @@ srv.listen(8765, async () => {
       await p.click('[data-act="fiche-lien-mdp"]'); await p.waitForSelector('#fi-lien-mdp #l-lien');
       if (!/Appuie sur le lien[\s\S]*Enregistrer/.test(await p.inputValue('#l-lien'))) throw new Error('message Messenger incomplet');
       await p.evaluate(() => { window.FAUX_INVOKE = window.FAUX_INVOKE_AVANT; });
+      // Bouton « Vérifier le pseudo » (migration 0091) : changement affiché dans la fiche, puis volsever muet.
+      await p.evaluate(() => { const c = window.FAUSSE_BASE.comptes_jeu.find(x => x.membre_id === 8 && x.statut === 'actif'); window.PS_AVANT = c.pseudo; window.PS_REP = 'trouve';
+        window.FAUX_INVOKE = (n, o) => { const id = o.body.verifier_pseudo_manuel; if (n !== 'pseudo-volsever' || id !== c.id) return { data: { erreur: 'mauvais appel' }, error: null };
+          if (window.PS_REP !== 'trouve') return { data: { pseudo_manuel: { compte: id, resultat: window.PS_REP, avant: c.pseudo, apres: c.pseudo, change: false, attend_rotation: false } }, error: null };
+          const avant = c.pseudo, ch = avant !== 'Essai¬Manuel'; c.pseudo = 'Essai¬Manuel';
+          return { data: { pseudo_manuel: { compte: id, resultat: 'trouve', avant, apres: c.pseudo, change: ch, attend_rotation: true } }, error: null }; }; });
+      const ps = async () => { await p.click('[data-act="fiche-pseudo"]'); await p.waitForTimeout(700); return p.textContent('[id^="fi-ps-"]'); };
+      { const t = await ps(); if (!/mis à jour : .* → Essai¬Manuel.*rotation suivante/.test(t)) throw new Error('pseudo changé : ' + t); }
+      if (!/Essai¬Manuel/.test(await p.textContent('.fi-compte')) || !/Essai¬Manuel/.test(await p.textContent('#mb2-liste'))) throw new Error('fiche ou liste pas à jour');
+      if (process.env.CAP_PSEUDO) await p.screenshot({ path: process.env.CAP_PSEUDO });
+      { const t = await ps(); if (!/aucun changement/.test(t)) throw new Error('pseudo identique : ' + t); }
+      await p.evaluate(() => { window.PS_REP = 'quota'; });
+      { const t = await ps(); if (!/non vérifié : limite d’appels atteinte/.test(t)) throw new Error('quota : ' + t); }
+      if (await p.isDisabled('[data-act="fiche-pseudo"]')) throw new Error('bouton resté bloqué');
+      await p.evaluate(() => { window.FAUSSE_BASE.comptes_jeu.find(x => x.membre_id === 8 && x.statut === 'actif').pseudo = window.PS_AVANT; window.FAUX_INVOKE = window.FAUX_INVOKE_AVANT; });
       await p.check('#fi-hc'); await p.click('[data-act="fiche-hc"]'); await p.waitForTimeout(300);
       if (!/motif est obligatoire/.test(await p.textContent('#fi-hc-err'))) throw new Error('motif non exigé');
       await p.fill('#fi-hc-motif', 'Administrateur joueur'); await p.click('[data-act="fiche-hc"]'); await p.waitForTimeout(600);

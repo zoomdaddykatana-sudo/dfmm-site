@@ -3336,6 +3336,7 @@ async function ouvrirFiche(id) {
     '<dl class="kv fi-compte"><dt>Pseudo</dt><dd><b>' + esc(x.pseudo) + '</b></dd>'
     + '<dt>UID</dt><dd>' + esc(x.uid) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_CPT[x.statut] || x.statut) + '</dd>'
     + '<dt>Anciens pseudos</dt><dd class="small">' + historiquePseudos(x) + '</dd></dl>'
+    + (m.statut === 'actif' && x.statut !== 'remplace' ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="fiche-pseudo" data-id="' + x.id + '" data-membre="' + m.id + '">Vérifier le pseudo</button></div><div id="fi-ps-' + x.id + '" class="small" role="status"></div>' : '')
   ).join('') || '<p class="mute">Aucun compte de jeu.</p>') + '</section></div>';
   if (typeof m.hors_concours === 'boolean' && m.statut === 'actif') {
     h += '<section><h3>Hors concours</h3><p class="mute small">Un membre hors concours (par exemple l’administrateur) figure au classement à titre indicatif, avec « HC » à la place du rang. Il ne reçoit ni titre ni lot, et ses statistiques n’entrent pas dans le calcul du seuil BEST ni du Q1. Ses matchs comptent normalement pour les contrôles des matchs.</p>'
@@ -3363,6 +3364,27 @@ ACTIONS['moi-retrait'] = () => moiRetrait();
 ACTIONS['notif-lues'] = () => notifLues();
 ACTIONS['dem-decider'] = b => deciderDemandeSB(b);
 ACTIONS['fiche-ouvrir'] = b => ouvrirFiche(Number(b.dataset.id));
+// Pseudo relu chez volsever à la demande (migration 0091) : la relecture quotidienne en tient compte.
+ACTIONS['fiche-pseudo'] = async b => {
+  const id = Number(b.dataset.id), z = $('#fi-ps-' + id);
+  z.className = 'small'; z.textContent = '';
+  b.disabled = true; b.textContent = 'Vérification…';
+  const { data, error } = await SB.functions.invoke('pseudo-volsever', { body: { verifier_pseudo_manuel: id } });
+  const r = data && data.pseudo_manuel;
+  let txt, rate = true;
+  if (error || !r) txt = await erreurFonction(data, error, 'Vérification impossible pour le moment.');
+  else if (r.resultat === 'trouve' || r.resultat === 'introuvable') {
+    rate = r.resultat === 'introuvable';
+    txt = (rate ? 'UID introuvable chez volsever, pseudo inchangé.' : r.change ? 'Pseudo mis à jour : ' + r.avant + ' → ' + r.apres + '. Le joueur est averti.' : 'Pseudo vérifié, aucun changement.')
+      + (r.attend_rotation ? ' Prochaine vérification automatique à la rotation suivante.' : '');
+  } else txt = 'Pseudo non vérifié : ' + (RAISON_VS[r.resultat] || r.resultat) + '. Réessaie plus tard.';
+  if (r && r.change && $('#mb2-liste')) chargerMembres();
+  if (!b.isConnected) { toast(txt, rate); return; }   // fiche fermée pendant la vérification
+  if (r && r.change) await ouvrirFiche(Number(b.dataset.membre));
+  else { b.disabled = false; b.textContent = 'Vérifier le pseudo'; }
+  const f = $('#fi-ps-' + id);
+  if (f) { f.className = rate ? 'err' : 'small'; f.textContent = txt; }
+};
 ACTIONS['fiche-hc'] = async b => {
   const err = $('#fi-hc-err'), val = coche('fi-hc'), motif = v('fi-hc-motif');
   err.textContent = '';
