@@ -4,9 +4,9 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
-**Fait** — 22/12/2026, Claude Code, refonte de l'espace Clans : diagnostic, sept décisions de Katana et texte pour ChatGPT, [la fiche](CLAN-REFONTE.md), aucun code.
+**Fait** — 22/12/2026, Claude Code, refonte de l'espace Clans : diagnostic, sept décisions de Katana et texte pour ChatGPT, [la fiche](prompts/refonte-clan.md), aucun code.
 **À savoir pour Codex** — Plan et design par ChatGPT, codage par Claude Code : ne pas retoucher les écrans des clans en attendant.
-**À faire** — Katana rapporte le plan de ChatGPT, codage après les audits des 23 et 24/12.
+**À faire** — ChatGPT écrit son plan dans `docs/REFONTE-CLAN.md` par une PR, codage après les audits des 23 et 24/12.
 **Questions pour Katana** — Textes du chapitre 13 à valider pendant le codage.
 
 **Fait** — 22/12/2026, Claude Code, zones et phases TacForce Hub, session 4 : Monument, Aftershock, Akh Canal, Coliseum, The Mog et Zenith Port (fond et vignette ajoutés), 15 cartes et 56 phases au total, [mesures](tagforce/NOTES.md).
