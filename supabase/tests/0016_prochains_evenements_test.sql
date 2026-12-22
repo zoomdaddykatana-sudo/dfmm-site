@@ -152,7 +152,7 @@ begin
   perform public.noter_salle(jsonb_build_object('jour_id', j1, 'code', '4242', 'mot_de_passe', 'uv'));
   r := public.prochains_evenements();
   insert into resultats (test, ok, detail) values ('Katana : code saisi et noms des participants visibles',
-    r->'jours'->0->>'code' = '4242' and r->'jours'->0->'noms'->0->>'nom_gamer' = 'Faux 16A', left((r->'jours'->0)::text, 200));
+    r->'jours'->0->>'code' = '4242' and r->'jours'->0->'noms'->0->>'nom_gamer' = 'Seize A', left((r->'jours'->0)::text, 200));
   perform public.decider_jour(j2, 'reporter');
   select string_agg(statut || ' ' || coalesce(carte, '-'), ', ' order by jour) into v from public.jours_match where debut > clock_timestamp();
   insert into resultats (test, ok, detail) values ('Date reportée : la date suivante garde sa carte, la rotation reprend après',

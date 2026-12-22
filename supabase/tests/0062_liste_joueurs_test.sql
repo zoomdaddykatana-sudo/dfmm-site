@@ -22,7 +22,7 @@ begin
   perform set_config('request.jwt.claim.sub',v::text,true);
   l := public.liste_joueurs();
   e := (select y from jsonb_array_elements(l) y where (y->>'matricule')::int=9962001);
-  assert e->>'nom'='Faux 62 a', l::text;
+  assert e->>'nom'='FauxA1' and e->>'alias'='Faux 62 a', l::text;
   assert jsonb_array_length(e->'comptes')=2, e::text;
   assert e->'comptes'->0->>'pseudo'='FauxA1' and (e->'comptes'->0->>'actif')::boolean;
   assert e->'comptes'->0->'uid'='null'::jsonb, e::text;

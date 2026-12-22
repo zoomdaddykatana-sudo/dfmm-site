@@ -41,7 +41,11 @@ const [parametres, pubs, saisons, agenda, equipe, puces, exigences, reglages, vi
   lire('rpc/pseudos_publies', {}).catch(() => null)
 ]);
 // Pseudos actuels dans les classements publiés (migration 0097), comme pseudosActuels de js/app.js.
-(pubs || []).forEach(p => ((p.contenu && p.contenu.categories) || []).forEach(c => (c.lignes || []).forEach(l => { if (pseudos && pseudos[l.mat]) l.pseudos = pseudos[l.mat]; })));
+(pubs || []).forEach(p => ((p.contenu && p.contenu.categories) || []).forEach(c => [...(c.lignes || []), ...(c.laureats || [])].forEach(l => {
+  const ps = (pseudos && pseudos[l.mat]) || l.pseudos; if (!ps || !ps.length) return;
+  if (!l.alias) l.alias = l.nom;
+  l.nom = ps[0]; if (l.pseudos) l.pseudos = ps;
+})));
 if (!Array.isArray(parametres) || !parametres.length) throw Error('Aucun réglage lu');
 const donnees = {
   t: Date.now(),

@@ -199,7 +199,7 @@ begin
     exists (select 1 from public.notifications where membre_id = (select id from ids where nom = 'C') and texte like '%nouvelle demande%'), 'notification');
   j := public.equipe_espace_commandants();
   insert into resultats (test, ok, detail) values ('C : voit la demande avec les chiffres du joueur', jsonb_array_length(j -> 'demandes') = 1
-    and (j -> 'demandes' -> 0 #>> '{chiffres_demande,matchs}')::int = 5 and j -> 'demandes' -> 0 ->> 'nom_gamer' = 'Faux 34A', j -> 'demandes' -> 0 ->> 'statut');
+    and (j -> 'demandes' -> 0 #>> '{chiffres_demande,matchs}')::int = 5 and j -> 'demandes' -> 0 ->> 'nom_gamer' = 'Pseudo34A', j -> 'demandes' -> 0 ->> 'statut');
   insert into resultats (test, ok, detail) values ('C : jamais d''UID dans son espace', j::text not like '%99340%', 'texte');
   perform public.equipe_proposer_demande((select id from ids where nom = 'DA'));
   insert into resultats (test, ok, detail) values ('C : « Proposer à Katana »', (select statut from public.equipe_demandes where id = (select id from ids where nom = 'DA')) = 'proposee', 'statut');

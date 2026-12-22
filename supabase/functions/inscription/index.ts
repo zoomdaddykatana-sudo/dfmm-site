@@ -46,7 +46,7 @@ function dateReelle(t) {
   return !isNaN(x.getTime()) && x.toISOString().slice(0, 10) === t && t >= '1900-01-01' && t < new Date().toISOString().slice(0, 10);
 }
 // Longueurs maximales (décision 3 du 22/11/2026, réglables : longueur_max_court et longueur_max_long).
-const CHAMPS_COURTS = { nom_reel: 'nom réel', nom_gamer: 'nom de gamer', email: 'e-mail', pseudo: 'pseudo', clan: 'clan', pays: 'pays' };
+const CHAMPS_COURTS = { nom_reel: 'nom réel', nom_gamer: 'alias', email: 'e-mail', pseudo: 'pseudo', clan: 'clan', pays: 'pays' };
 const CHAMPS_LONGS = { facebook: 'lien Facebook' };
 function verifierDonnees(d, lim) {
   const err = [];

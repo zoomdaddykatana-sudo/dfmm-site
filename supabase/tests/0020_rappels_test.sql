@@ -248,7 +248,7 @@ begin
   insert into resultats (test, ok, detail) values ('Choix 3a : le code et le mot de passe ne sont JAMAIS dans une notification', n = 0, n || '');
   select texte into v from public.rappels_dus() where cle = 'c' || c1 || ':matin';
   insert into resultats (test, ok, detail) values ('Match libre : rappel du jour (heure, organisateur)',
-    case when meme_jour then v like 'Début à % · organisé par Faux 20A%' else true end, coalesce(v, 'absent') || case when meme_jour then '' else ' (après 23 h 20 : non vérifié)' end);
+    case when meme_jour then v like 'Début à % · organisé par Vingt A%' else true end, coalesce(v, 'absent') || case when meme_jour then '' else ' (après 23 h 20 : non vérifié)' end);
   select count(*) into n from public.rappels_dus() where cle like 'c' || c1 || ':code:%' and cible = 'code';
   insert into resultats (test, ok, detail) values ('Match libre : avis « code disponible »', n = 1, n || '');
   insert into resultats (test, ok, detail) values ('Match libre annulé après un rappel : avis', tous like '%c' || c2 || ':annule%', tous);

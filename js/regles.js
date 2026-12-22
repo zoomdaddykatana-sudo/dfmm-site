@@ -805,7 +805,7 @@ var L = (function () {
         var j = parCle[cle];
         if (!j) {
           var mb = mat && ctx && ctx.membres ? ctx.membres[mat] : null;
-          j = parCle[cle] = { cle: cle, mat: mat, inscrit: !!mat, hc: !!(mb && mb.hc), nom_gamer: (mb && mb.nom_gamer) || '',
+          j = parCle[cle] = { cle: cle, mat: mat, inscrit: !!mat, hc: !!(mb && mb.hc), nom_gamer: (mb && mb.nom_gamer) || '', alias: (mb && mb.alias) || '',
             pseudo: pseudo, pseudos: [], dernier: '', matchs: 0, avant: 0, total: {}, n: {} };
           STATS.forEach(function (s) { j.total[s.k] = 0; j.n[s.k] = 0; });
           liste.push(j);

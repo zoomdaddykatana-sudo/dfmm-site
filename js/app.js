@@ -220,6 +220,9 @@ function defCat(c, p) {
   if (c.kind === 'BEST') return 'Moyenne par match · au moins ' + p.seuil + ' match(s)';
   return 'Morts par match · au moins ' + p.seuil + ' match(s) et score moyen ≥ ' + fN(p.q1, 2);
 }
+// Pseudo affiché partout (décision du 22/12/2026) : l'alias choisi par le joueur suit en petit, seulement s'il est différent.
+const aliasDiff = (alias, nom) => alias && L.normPseudo(alias) !== L.normPseudo(nom) ? alias : '';
+const sousNoms = l => (l.pseudos || []).filter(x => x && x !== l.nom).concat(aliasDiff(l.alias, l.nom) ? ['alias ' + l.alias] : []);
 function carteCl(c, p, toutes) {
   const lignes = toutes ? c.lignes : c.lignes.slice(0, 10);
   const nbL = (c.laureats || []).length;
@@ -228,7 +231,7 @@ function carteCl(c, p, toutes) {
   if (!lignes.length) return h + '<div class="vide-cl">' + tete + '</div></div>';
   h += (tete ? '<div style="padding:8px 14px">' + tete + '</div>' : '') + '<div class="scroll"><table><thead><tr><th>Rang</th><th>Joueur</th><th class="r">' + (c.kind === 'MOST' ? 'Total' : 'Moyenne') + '</th><th class="r">Matchs</th></tr></thead><tbody>';
   lignes.forEach(l => {
-    const ps = (l.pseudos || []).filter(x => x && x !== l.nom);
+    const ps = sousNoms(l);
     const rk = l.hc ? '<span class="rk hc" title="Hors concours : figure à titre indicatif, sans titre ni lot">HC</span>' : '<span class="rk">' + l.rang + (l.egal ? '=' : '') + '</span>';
     h += '<tr class="' + (l.hc ? 'hc' : l.rang === 1 && nbL ? 'lead1' : '') + '"><td>' + rk + '</td><td><b>' + esc(l.nom) + '</b><div class="dim small">' + esc(l.mat) + (l.hc ? ' · hors concours' : '') + (ps.length ? ' · ' + esc(ps.join(', ')) : '') + '</div></td><td class="num">' + fV(c.kind, l.val) + '</td><td class="num">' + l.n + '</td></tr>';
   });
@@ -257,7 +260,7 @@ function accCl(c, p, mat) {
   h += '<p class="cl-def">' + esc(defCat(c, p)) + (info ? ' · ' + esc(info) : '') + '</p>';
   if (lignes.length) {
     const ligneTr = (l, cls) => {
-      const ps = (l.pseudos || []).filter(x => x && x !== l.nom);
+      const ps = sousNoms(l);
       const rk = l.hc ? '<span class="rk hc" title="Hors concours : figure à titre indicatif, sans titre ni lot">HC</span>' : '<span class="rk">' + rangTxt(l) + '</span>';
       return '<tr class="' + [l.hc ? 'hc' : l.rang === 1 && nbL ? 'lead1' : '', cls, mat && l.mat === mat ? 'cl-moi-l' : ''].join(' ').trim() + '"><td>' + rk + '</td><td><b>' + nomClasse(l) + '</b><div class="dim small">' + esc(l.mat) + ' · ' + l.n + ' match(s)' + (l.hc ? ' · hors concours' : '') + (ps.length ? ' · ' + esc(ps.join(', ')) : '') + '</div></td><td class="num">' + fV(c.kind, l.val) + '<div class="dim small">' + (c.kind === 'MOST' ? 'total' : c.kind === 'SURV' ? 'morts/match' : 'moyenne') + '</div></td></tr>';
     };
@@ -290,7 +293,7 @@ function rendreClassementsPublic() {
 const DEM = {
   inscription: { lab: 'Inscription', sous: 'Rejoindre DFMM Community', intro: 'Toutes les informations sont obligatoires. Tu pourras rejoindre un clan après validation de ton inscription. Préparez aussi une capture de votre profil de jeu montrant votre pseudo et votre UID. Votre UID et votre adresse e-mail sont vérifiés automatiquement ; après l’envoi, vous recevrez un code à envoyer à la page DFMM sur Messenger depuis le compte Facebook indiqué.', rappel: 'Joignez à votre message une capture de votre profil de jeu montrant clairement votre pseudo et votre UID.', champs: [
     { k: 'nom_reel', lab: 'Nom et prénom (réels)', t: 'text', req: 1, court: 'Nom et prénom' },
-    { k: 'nom_gamer', lab: 'Nom de gamer dans la communauté', t: 'text', req: 1, court: 'Nom de gamer' },
+    { k: 'nom_gamer', lab: 'Alias dans la communauté', t: 'text', req: 1, court: 'Alias' },
     { k: 'email', lab: 'E-mail', t: 'email', req: 1, court: 'E-mail' },
     { k: 'date_naissance', lab: 'Date de naissance', t: 'date', req: 1, court: 'Date de naissance' },
     { k: 'genre', lab: 'Genre', t: 'radio', opts: ['Homme', 'Femme', 'Préfère ne pas le dire'], req: 1, court: 'Genre' },
@@ -538,7 +541,7 @@ const SYN_TAB = {
   recrutement: 'postuler inviter candidature invitation partager parcours recrutement conditions retirer refuser accepter',
   inscriptions: 'approuver refuser nouveau joueur nouveaux membres code messenger uv dossier',
   demandes: 'deuxieme compte second compte changement pseudo retrait effacement',
-  membres: 'chercher joueur joueurs pseudo nom gamer fiche matricule dfmm statut hors concours liste suspendu',
+  membres: 'chercher joueur joueurs pseudo alias nom gamer fiche matricule dfmm statut hors concours liste suspendu',
   disponibilites: 'sondage horaires heures dispo disponibilite quand jouer',
   acces: 'mot de passe oublie mdp reinitialiser lien volsever connexion',
   calendrier: 'annuler match date reporter report carte rotation code salle mercredi samedi administration heure 16h',
@@ -591,7 +594,7 @@ function entreesRecherche() {
   if (!$('#nav-agenda').hidden) aj('Agenda', 'Site', 'agenda evenement evenements tournoi squad extraction detonation inscription', { hash: '#agenda' });
   if (!$('#nav-agenda').hidden) aj('Rencontres', 'Agenda', 'rencontre rencontres fete soiree en vrai presentiel lieu sortie', { hash: '#agenda-f-rencontre' });
   if (!$('#nav-discussions').hidden) aj('Discussions', 'Site', 'discussion discussions chat groupe message messages', { hash: '#discussions' });
-  if (co) aj('Liste des joueurs', 'Discussions', 'liste joueurs membres inscrits pseudo pseudos copier nom gamer uid inviter ami amis', { hash: '#discussions-joueurs' });
+  if (co) aj('Liste des joueurs', 'Discussions', 'liste joueurs membres inscrits pseudo pseudos copier alias nom gamer uid inviter ami amis', { hash: '#discussions-joueurs' });
   if (co) aj('Salle de briefing', 'Discussions', 'briefing brief reunion meeting vocal voix appel audio carte strategie strat commandants capitaines dessin phase phases calque calques tracer tracage zones frontieres', { hash: '#briefing' });
   aj('Équipe nationale', 'Site', 'equipe nationale selection match 7g', { hash: '#equipe' });
   aj('Joueurs de l’équipe nationale', 'Équipe nationale', 'chercher joueur joueurs pseudo equipe fiches', { hash: '#equipe-joueurs' });
@@ -655,8 +658,8 @@ function rendreRecherche() {
   } else {
     const pages = RECH.chercher(q, CH.E, 8);
     const trouve = RECH.filtreJoueur(q);
-    const joueurs = CH.joueurs.filter(m => trouve(m.mat, m.nom, ...m.pseudos)).slice(0, 4)
-      .map(m => ({ titre: m.nom + ' · ' + matTxt(m.mat), chemin: 'Classements publiés', sous: m.pseudos.join(', '), joueur: m }));
+    const joueurs = CH.joueurs.filter(m => trouve(m.mat, m.nom, m.alias, ...m.pseudos)).slice(0, 4)
+      .map(m => ({ titre: m.nom + ' · ' + matTxt(m.mat), chemin: 'Classements publiés', sous: sousNoms(m).join(', '), joueur: m }));
     CH.res = pages.slice(0, 8 - joueurs.length).concat(joueurs);
   }
   CH.sel = Math.min(CH.sel, Math.max(0, CH.res.length - 1));
@@ -670,7 +673,7 @@ function allerRecherche(e) {
   if (e.annuaire) return ouvrirAnnuaireJoueurs();
   if (e.joueur) {
     const m = e.joueur;
-    modal('Joueur des classements publiés', '<p><b><span data-profil-clan="' + matTxt(m.mat) + '"></span>' + esc(m.nom) + '</b> · ' + esc(m.pseudos.join(' · '))
+    modal('Joueur des classements publiés', '<p><b><span data-profil-clan="' + matTxt(m.mat) + '"></span>' + esc(m.nom) + '</b>' + (sousNoms(m).length ? ' · ' + esc(sousNoms(m).join(' · ')) : '')
       + '</p><input readonly id="mat-copie" aria-label="Matricule" value="' + esc(matTxt(m.mat)) + '">',
       [{ label: 'Fermer', cls: 'ghost' }, { label: 'Copier le matricule', onClick: () => copier($('#mat-copie')) }]);
     afficherClansProfils($('#modal-b'));
@@ -1685,7 +1688,7 @@ function insAller(n) {
 function insRecap() {
   const o = lireChamps(DEM.inscription.champs, 'i-'), z = $('#ins-recap'); if (!z) return;
   const res = o.residence === 'Madagascar' ? [o.province, o.zone].filter(Boolean).join(', ') || 'Madagascar' : o.residence === 'Étranger' ? 'Étranger' + (o.pays ? ' (' + o.pays + ')' : '') : '—';
-  z.innerHTML = '<div class="surtitre">RÉCAPITULATIF</div><dl class="kv"><dt>Nom de gamer</dt><dd>' + esc(o.nom_gamer || '—') + '</dd><dt>Pseudo · UID</dt><dd>' + esc((o.pseudo || '—') + ' · ' + (L.normUid(o.uid || '') || '—')) + '</dd><dt>Résidence</dt><dd>' + esc(res) + '</dd></dl><button type="button" class="lien" data-act="ins-page" data-p="1">Modifier</button>';
+  z.innerHTML = '<div class="surtitre">RÉCAPITULATIF</div><dl class="kv"><dt>Alias</dt><dd>' + esc(o.nom_gamer || '—') + '</dd><dt>Pseudo · UID</dt><dd>' + esc((o.pseudo || '—') + ' · ' + (L.normUid(o.uid || '') || '—')) + '</dd><dt>Résidence</dt><dd>' + esc(res) + '</dd></dl><button type="button" class="lien" data-act="ins-page" data-p="1">Modifier</button>';
 }
 // Contrôle d'une page avant « Continuer » : champs obligatoires de la page, puis les mêmes vérifications qu'à l'envoi.
 function insVerifierPage(n) {
@@ -2002,7 +2005,7 @@ const BOUTON_SORTIE = '<div class="cm-sortie"><button class="btn cm-deco" type="
 
 // Sous-écran « Mes informations » : fiche, connexion, effacement des données.
 function htmlMesInfos(m) {
-  let h = carteCm('Mon dossier', '<div class="cm-corps"><dl class="kv"><dt>Nom de gamer</dt><dd>' + esc(m.nom_gamer) + '</dd><dt>Matricule</dt><dd>' + matTxt(m.matricule) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_MB[m.statut] || m.statut) + '</dd>' + (m.hors_concours === true ? '<dt>Classement</dt><dd>Hors concours : « HC » à la place du rang, ni titre ni lot.</dd>' : '') + '<dt>Connexion</dt><dd>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</dd></dl></div>');
+  let h = carteCm('Mon dossier', '<div class="cm-corps"><dl class="kv"><dt>Pseudo affiché</dt><dd>' + esc(m.nom_gamer) + '</dd><dt>Alias</dt><dd>' + esc(m.alias || '—') + '</dd><dt>Matricule</dt><dd>' + matTxt(m.matricule) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_MB[m.statut] || m.statut) + '</dd>' + (m.hors_concours === true ? '<dt>Classement</dt><dd>Hors concours : « HC » à la place du rang, ni titre ni lot.</dd>' : '') + '<dt>Connexion</dt><dd>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</dd></dl></div>');
   h += '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + ''
     + '<button class="btn ghost" type="button" data-act="moi-mdp">Changer mon mot de passe</button>'
     + (m.statut === 'actif' && !ADMIN ? '<button class="btn ghost" type="button" data-act="moi-retrait">Demander mon retrait</button>' : '')
@@ -2544,7 +2547,7 @@ function joueursPublies() {
   const liste = new Map();
   for (const p of PUBS) for (const c of p.categories || []) for (const l of c.lignes || []) {
     const mat = RECH.matricule(l.mat);
-    if (mat && !liste.has(mat)) liste.set(mat, { mat, nom: l.nom, pseudos: l.pseudos || [] });
+    if (mat && !liste.has(mat)) liste.set(mat, { mat, nom: l.nom, alias: l.alias || '', pseudos: l.pseudos || [] });
   }
   return liste;
 }
@@ -2560,8 +2563,8 @@ function filtrerChoixMembre(sel, membres, champ) {
     champ.type = 'search';
     champ.id = sel.id + '-q';
     champ.autocomplete = 'off';
-    champ.placeholder = 'Pseudo, nom de gamer, matricule…';
-    champ.setAttribute('aria-label', 'Filtrer les membres par pseudo, nom de gamer ou matricule');
+    champ.placeholder = 'Pseudo, alias, matricule…';
+    champ.setAttribute('aria-label', 'Filtrer les membres par pseudo, alias ou matricule');
     sel.before(champ);
   }
   champ.addEventListener('input', async () => {
@@ -2573,11 +2576,11 @@ function filtrerChoixMembre(sel, membres, champ) {
       if (EQ.mbrProm) await EQ.mbrProm;
       if (!champ.isConnected || champ.value !== q || !ADMIN) return;
     }
-    const pseudos = new Map((ADMIN && EQ.mbr || []).map(m => [String(m.id), m.pseudo]));
+    const pseudos = new Map((ADMIN && EQ.mbr || []).map(m => [String(m.id), [m.pseudo, m.nom]]));
     const trouve = RECH.filtreJoueur(q);
     const visibles = options.filter(o => {
       const m = parId.get(o.value);
-      return trouve(m.matricule, m.nom || m.nom_gamer, pseudos.get(o.value));
+      return trouve(m.matricule, m.nom || m.nom_gamer, ...(pseudos.get(o.value) || []));
     });
     sel.replaceChildren(...(choix ? [choix] : []), ...visibles);
     sel.value = '';
@@ -2586,7 +2589,7 @@ function filtrerChoixMembre(sel, membres, champ) {
 }
 function champJoueur(id, titre, valeur = '') {
   return '<label class="lab" for="' + id + '">' + titre + '</label><input type="search" id="' + id
-    + '" value="' + esc(valeur) + '" autocomplete="off" placeholder="Pseudo, nom de gamer, matricule…" aria-controls="' + id + '-liste">'
+    + '" value="' + esc(valeur) + '" autocomplete="off" placeholder="Pseudo, alias, matricule…" aria-controls="' + id + '-liste">'
     + '<div id="' + id + '-liste" aria-live="polite"></div>';
 }
 function proposerJoueurs(id, joueurs) {
@@ -2608,7 +2611,7 @@ function proposerJoueurs(id, joueurs) {
     const trouve = RECH.filtreJoueur(q);
     const liste = ADMIN && EQ.mbr && !EQ.mbrErr
       ? eqMbTrouver(q).filter(m => m.statut === 'actif')
-      : [...joueurs.values()].filter(m => trouve(m.mat, m.nom, ...m.pseudos));
+      : [...joueurs.values()].filter(m => trouve(m.mat, m.nom, m.alias, ...m.pseudos));
     zone.replaceChildren();
     if (!liste.length) {
       zone.textContent = 'Aucun résultat dans la liste disponible. Tu peux saisir le matricule complet.';
@@ -2618,7 +2621,7 @@ function proposerJoueurs(id, joueurs) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'eq-mb';
-      b.textContent = [...new Set([m.nom, ...(m.pseudos || [m.pseudo]), matTxt(m.mat)].filter(Boolean))].join(' · ');
+      b.textContent = [...new Set([...(m.pseudos ? [m.nom, ...m.pseudos] : [m.pseudo, m.nom]), matTxt(m.mat)].filter(Boolean))].join(' · ');
       b.addEventListener('click', () => {
         champ.value = matTxt(m.mat);
         zone.textContent = b.textContent;
@@ -2691,12 +2694,12 @@ ACTIONS['recrutement-clan'] = async el => {
   if (!el.isConnected) return;
   if (error || !data) return toast(erreurRpc(error) || 'Recrutement indisponible.',true);
   let h = '<div class="clan-detail clan-recrutement">';
-  if (id) h += '<h3>Inviter un joueur</h3><label class="lab" for="cr-nom">Matricule DFMM ou nom de gamer</label>'
+  if (id) h += '<h3>Inviter un joueur</h3><label class="lab" for="cr-nom">Matricule, pseudo ou alias</label>'
     + '<input id="cr-nom" type="search" maxlength="60" autocomplete="off"><div class="row-btns" id="cr-liste" aria-live="polite"></div>'
     + '<label class="lab" for="cr-message">Message facultatif · 200 caractères</label>'
     + '<textarea id="cr-message" rows="2" maxlength="200"></textarea><button class="btn sm" id="cr-inviter" disabled>Envoyer l’invitation</button>';
   else if (choix.data) h += '<label class="coche"><input id="cr-cherche" type="checkbox"' + (choix.data.cherche ? ' checked' : '')
-    + '> Je cherche un clan</label><p class="small mute">' + (choix.data.libre ? 'Ton nom de gamer et ton matricule apparaîtront dans l’annuaire des inscrits. Décoche une option avant de choisir l’autre.' : 'La recherche est réservée aux joueurs libres.') + '</p>'
+    + '> Je cherche un clan</label><p class="small mute">' + (choix.data.libre ? 'Ton pseudo et ton matricule apparaîtront dans l’annuaire des inscrits. Décoche une option avant de choisir l’autre.' : 'La recherche est réservée aux joueurs libres.') + '</p>'
     + '<label class="coche"><input id="cr-refus" type="checkbox"' + (data.refus ? ' checked' : '')
     + '> Je ne veux pas recevoir d’invitations</label>';
   else h += note('Préférences indisponibles.');
@@ -3096,7 +3099,7 @@ ACTIONS['dossier-clan'] = async el => {
 const majCompteursAdmin = () => chargerCompteursAdmin().then(() => { redessinerOnglets(); if (clansAdmin()) TAB[UI.tab].charger?.(); });
 function choixConstitutifs() {
   return '<div class="clan-detail"><p>Coche uniquement les véritables fondateurs.</p><div id="cc-liste"></div>'
-    + '<label class="lab" for="cc-nom">Matricule ou nom de gamer</label><input id="cc-nom" type="search" maxlength="60">'
+    + '<label class="lab" for="cc-nom">Matricule, pseudo ou alias</label><input id="cc-nom" type="search" maxlength="60">'
     + '<div id="cc-resultats" aria-live="polite"></div></div>';
 }
 function selectionClan(liste, max) {
@@ -3446,7 +3449,7 @@ function htmlMesNotifs() {
 // Toujours filtré sur la fiche de la personne connectée : l'administrateur, lui, a le droit de lire
 // les fiches, demandes et notifications de tous les membres.
 async function lireDossier() {
-  const a = SESSION_HORS ? SANS_REPONSE : await avecDelai(SB.from('membres').select('id, matricule, nom_gamer, statut, decision, dernier_changement_compte, donnees_effacees, photo_profil, hors_concours, uid_public, membres_prives(code_messenger), comptes_jeu(id, uid, pseudo, statut, pseudos_historique(pseudo, debut, fin))').eq('user_id', SESSION.user.id).maybeSingle(), persoLire('dossier'));
+  const a = SESSION_HORS ? SANS_REPONSE : await avecDelai(SB.from('membres').select('id, matricule, nom_gamer, alias, statut, decision, dernier_changement_compte, donnees_effacees, photo_profil, hors_concours, uid_public, membres_prives(code_messenger), comptes_jeu(id, uid, pseudo, statut, pseudos_historique(pseudo, debut, fin))').eq('user_id', SESSION.user.id).maybeSingle(), persoLire('dossier'));
   const m = a.data, k = persoLire('dossier');
   if (a.error || !m) return { a };
   const [b, c] = await Promise.all([
@@ -3629,7 +3632,7 @@ async function ouvrirFiche(id) {
   const { data: m, error } = await SB.from('membres').select('*, membres_prives(*), comptes_jeu(id, uid, pseudo, statut, ajoute_le, pseudos_historique(pseudo, debut, fin)), periodes(debut, fin), demandes(type, statut, cree_le, motif_decision)').eq('id', id).single();
   if (error) { toast('Lecture impossible : ' + error.message, true); return; }
   const p = un(m.membres_prives) || {}, cpts = m.comptes_jeu || [];
-  let h = '<div class="fi-profil"><section><h3>Informations du membre</h3><dl class="kv"><dt>Statut</dt><dd>' + badgeStatut(STATUTS_MB[m.statut]) + '</dd><dt>Nom réel</dt><dd>' + esc(p.nom_reel || '—') + '</dd><dt>E-mail</dt><dd>' + esc(p.email || '—') + (p.email && m.statut !== 'en_attente' ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="fiche-lien-mdp" data-email="' + esc(p.email) + '">Lien de nouveau mot de passe</button></div><div id="fi-lien-mdp" aria-live="polite"></div>' : '') + '</dd><dt>Facebook</dt><dd>' + lienFb(p.facebook) + '</dd><dt>Approuvé le</dt><dd>' + (m.date_approbation ? fDc(L.versLocal(m.date_approbation)) : '—') + '</dd><dt>Dernier changement de compte</dt><dd>' + dateLoc(m.dernier_changement_compte) + '</dd><dt>Périodes actives</dt><dd>' + ((m.periodes || []).sort((a, b) => String(a.debut).localeCompare(String(b.debut))).map(x => 'du ' + dateLoc(x.debut) + (x.fin ? ' au ' + dateLoc(x.fin) : ' à aujourd’hui')).join('<br>') || '—') + '</dd></dl>';
+  let h = '<div class="fi-profil"><section><h3>Informations du membre</h3><dl class="kv"><dt>Statut</dt><dd>' + badgeStatut(STATUTS_MB[m.statut]) + '</dd><dt>Alias</dt><dd>' + esc(m.alias || '—') + '</dd><dt>Nom réel</dt><dd>' + esc(p.nom_reel || '—') + '</dd><dt>E-mail</dt><dd>' + esc(p.email || '—') + (p.email && m.statut !== 'en_attente' ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="fiche-lien-mdp" data-email="' + esc(p.email) + '">Lien de nouveau mot de passe</button></div><div id="fi-lien-mdp" aria-live="polite"></div>' : '') + '</dd><dt>Facebook</dt><dd>' + lienFb(p.facebook) + '</dd><dt>Approuvé le</dt><dd>' + (m.date_approbation ? fDc(L.versLocal(m.date_approbation)) : '—') + '</dd><dt>Dernier changement de compte</dt><dd>' + dateLoc(m.dernier_changement_compte) + '</dd><dt>Périodes actives</dt><dd>' + ((m.periodes || []).sort((a, b) => String(a.debut).localeCompare(String(b.debut))).map(x => 'du ' + dateLoc(x.debut) + (x.fin ? ' au ' + dateLoc(x.fin) : ' à aujourd’hui')).join('<br>') || '—') + '</dd></dl>';
   h += '</section><section><h3>Comptes de jeu</h3>' + (cpts.map(x =>
     '<dl class="kv fi-compte"><dt>Pseudo</dt><dd><b>' + esc(x.pseudo) + '</b></dd>'
     + '<dt>UID</dt><dd>' + esc(x.uid) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_CPT[x.statut] || x.statut) + '</dd>'
@@ -3811,7 +3814,7 @@ TAB.inscriptions = {
 async function chargerInscriptions() {
   const z = $('#ins-liste'); if (!z) return;
   const [a, b] = await Promise.all([
-    SB.from('membres').select('id, nom_gamer, statut, cree_le, decision, membres_prives(*), comptes_jeu(uid, pseudo, statut)').in('statut', ['en_attente', 'precisions']).order('cree_le'),
+    SB.from('membres').select('id, nom_gamer, alias, statut, cree_le, decision, membres_prives(*), comptes_jeu(uid, pseudo, statut)').in('statut', ['en_attente', 'precisions']).order('cree_le'),
     SB.from('matricules_anciens').select('*').is('repris_par', null).order('matricule')
   ]);
   if (!$('#ins-liste')) return;
@@ -3881,8 +3884,8 @@ function lienFb(u) { u = String(u || '').trim(); if (!u) return '—'; const h =
 function carteInscription(c) {
   const p = un(c.membres_prives) || {}, cpt = (c.comptes_jeu || [])[0] || {}, id = c.id;
   const age = p.date_naissance ? Math.floor((Date.now() - new Date(p.date_naissance).getTime()) / 31557600000) + ' ans' : '';
-  const kv = [['Nom réel', esc(p.nom_reel)], ['E-mail', esc(p.email)], ['Naissance', p.date_naissance ? fDc(p.date_naissance) + ' (' + age + ')' : '—'], ['Genre', esc(p.genre)], ['Facebook', lienFb(p.facebook)], ['Pseudo en jeu', esc(cpt.pseudo)], ['UID', esc(cpt.uid) + (L.uidValide(cpt.uid || '') ? '' : ' <span class="err">format inhabituel</span>')], ['Résidence', p.residence === 'Étranger' ? 'Étranger, ' + esc(p.pays) : 'Madagascar, ' + esc(p.province) + ', ' + esc(p.zone)], ['Comprend le malgache', p.comprend_mg ? 'Oui' : 'Non'], ['Parle le malgache', p.parle_mg ? 'Oui' : 'Non (information seulement)'], ['Origine malgache déclarée', p.origine_mg ? 'Oui' : 'Non'], ['Reçue le', fDT(L.versLocal(c.cree_le))]];
-  const sugg = INS.anciens.filter(x => x.nom_gamer && L.normPseudo(x.nom_gamer) === L.normPseudo(c.nom_gamer));
+  const kv = [['Alias', esc(c.alias || '—')], ['Nom réel', esc(p.nom_reel)], ['E-mail', esc(p.email)], ['Naissance', p.date_naissance ? fDc(p.date_naissance) + ' (' + age + ')' : '—'], ['Genre', esc(p.genre)], ['Facebook', lienFb(p.facebook)], ['Pseudo en jeu', esc(cpt.pseudo)], ['UID', esc(cpt.uid) + (L.uidValide(cpt.uid || '') ? '' : ' <span class="err">format inhabituel</span>')], ['Résidence', p.residence === 'Étranger' ? 'Étranger, ' + esc(p.pays) : 'Madagascar, ' + esc(p.province) + ', ' + esc(p.zone)], ['Comprend le malgache', p.comprend_mg ? 'Oui' : 'Non'], ['Parle le malgache', p.parle_mg ? 'Oui' : 'Non (information seulement)'], ['Origine malgache déclarée', p.origine_mg ? 'Oui' : 'Non'], ['Reçue le', fDT(L.versLocal(c.cree_le))]];
+  const sugg = INS.anciens.filter(x => x.nom_gamer && L.normPseudo(x.nom_gamer) === L.normPseudo(c.alias || c.nom_gamer));
   const autres = INS.anciens.filter(x => sugg.indexOf(x) < 0);
   const opt = x => '<option value="' + x.matricule + '">DFMM-' + x.matricule + ' · ' + esc(x.nom_gamer || '') + ' · approuvé le ' + fDc(x.date_approbation) + '</option>';
   return '<details class="card-l ins-dossier" data-id="' + id + '"' + (INS_OUVERTS.has(String(id)) ? ' open' : '') + '><summary class="t"><span class="ins-titre"><b>' + esc(c.nom_gamer) + '</b><span class="mute small">Reçue le ' + fDT(L.versLocal(c.cree_le)) + '</span></span><span class="ins-pastilles">' + badgeStatut(STATUTS_MB[c.statut]) + ' ' + resumeInscription(c) + '</span></summary>'
@@ -3896,7 +3899,7 @@ function carteInscription(c) {
     + '</section></div></div>'
     + '<section class="ins-decision"><h3 id="decision-' + id + '">Décision pour ' + esc(c.nom_gamer) + '</h3>'
     + '<div class="choix" role="radiogroup" aria-labelledby="decision-' + id + '"><label><input type="radio" name="dec-' + id + '" value="approuver"> Approuver</label><label><input type="radio" name="dec-' + id + '" value="precisions"> Demander des précisions</label><label><input type="radio" name="dec-' + id + '" value="refuser"> Refuser</label></div>'
-    + '<label class="lab" for="ma-' + id + '">Matricule (si vous approuvez)</label><select id="ma-' + id + '" aria-describedby="aide-ma-' + id + '"><option value="">Nouveau matricule</option>' + (sugg.length ? '<optgroup label="Même nom de gamer">' + sugg.map(opt).join('') + '</optgroup>' : '') + (autres.length ? '<optgroup label="Autres anciens matricules">' + autres.map(opt).join('') + '</optgroup>' : '') + '</select>'
+    + '<label class="lab" for="ma-' + id + '">Matricule (si vous approuvez)</label><select id="ma-' + id + '" aria-describedby="aide-ma-' + id + '"><option value="">Nouveau matricule</option>' + (sugg.length ? '<optgroup label="Même alias">' + sugg.map(opt).join('') + '</optgroup>' : '') + (autres.length ? '<optgroup label="Autres anciens matricules">' + autres.map(opt).join('') + '</optgroup>' : '') + '</select>'
     + '<div class="small mute" id="aide-ma-' + id + '">Pour un nouveau matricule, le site attribue le numéro suivant à partir de DFMM-26.</div>'
     + '<label class="lab" for="mo-' + id + '">Motif ou commentaire (obligatoire pour refuser ou demander des précisions)</label><textarea id="mo-' + id + '" rows="2"></textarea><div id="er-' + id + '" class="err" role="alert"></div>'
     + '<div class="row-btns"><button class="btn" type="button" data-act="ins-decider" data-id="' + id + '">Enregistrer la décision</button></div></section></details>';
@@ -3939,7 +3942,7 @@ async function chargerMembres() {
 function afficherMembres() {
   const z = $('#mb2-liste'); if (!z) return;
   const trouve = RECH.filtreJoueur(v('mb2-rech'));
-  const l = MB.filter(m => trouve(m.matricule, m.nom_gamer, ...(m.comptes_jeu || []).flatMap(c => [c.pseudo, c.uid])));
+  const l = MB.filter(m => trouve(m.matricule, m.nom_gamer, m.alias, ...(m.comptes_jeu || []).flatMap(c => [c.pseudo, c.uid])));
   if (!MB.length) { z.innerHTML = note('Aucun membre pour le moment. Les membres apparaissent ici une fois leur inscription approuvée.'); return; }
   if (!l.length) { z.innerHTML = note('Aucun membre ne correspond.'); return; }
   z.innerHTML = '<p class="mute small" role="status">' + l.length + (l.length > 1 ? ' membres' : ' membre') + '</p>'
@@ -3947,6 +3950,7 @@ function afficherMembres() {
       const c = (m.comptes_jeu || []).find(x => x.statut === 'actif');
       return '<li><div class="mb-entete"><b>' + matTxt(m.matricule) + '</b>' + badgeStatut(STATUTS_MB[m.statut]) + '</div>'
         + '<h3>' + esc(m.nom_gamer) + (m.hors_concours ? ' ' + badge('Hors concours', 'o') : '') + '</h3>'
+        + (aliasDiff(m.alias, m.nom_gamer) ? '<p class="mute small" style="margin:0">Alias : ' + esc(m.alias) + '</p>' : '')
         + '<div class="mb-compte"><span class="mute small">Compte actif</span>'
         + (c ? '<b>' + esc(c.pseudo) + '</b><span class="mute small">UID ' + esc(c.uid) + '</span>' : '—') + '</div>'
         + '<div class="mb-pied"><span class="small mute">Approuvé le<br>' + (m.date_approbation ? fDc(L.versLocal(m.date_approbation)) : '—') + '</span>'
@@ -4119,7 +4123,7 @@ ACTIONS['sa-activer'] = b => activerSaisonSB(b.dataset.id);
 /* Contexte des règles : membres, comptes et matchs de la saison, en heure de Madagascar */
 // Membres pour le calcul. Repli sans « hors_concours » tant que la migration 0021 n'est pas exécutée.
 async function lireMembresCalcul() {
-  const r = await SB.from('membres').select('id, matricule, nom_gamer, statut, hors_concours, periodes(debut, fin)').not('matricule', 'is', null);
+  const r = await SB.from('membres').select('id, matricule, nom_gamer, alias, statut, hors_concours, periodes(debut, fin)').not('matricule', 'is', null);
   if (!r.error || !/hors_concours/.test(r.error.message || '')) return r;
   return SB.from('membres').select('id, matricule, nom_gamer, statut, periodes(debut, fin)').not('matricule', 'is', null);
 }
@@ -4136,7 +4140,7 @@ async function chargerContexte(saisonId) {
   const err = a.error || b.error || c.error; if (err) throw new Error(err.message);
   const per = l => (l || []).map(p => ({ debut: isoLoc(p.debut), fin: p.fin ? isoLoc(p.fin) : '' }));
   const membres = {}, parId = {}, comptes = {};
-  (a.data || []).forEach(m => { const mat = matTxt(m.matricule); parId[m.id] = mat; membres[mat] = { matricule: mat, id: m.id, nom_gamer: m.nom_gamer, statut: STATUTS_MB[m.statut] || m.statut, hc: m.hors_concours === true, periodes: per(m.periodes), suspensions: [] }; });
+  (a.data || []).forEach(m => { const mat = matTxt(m.matricule); parId[m.id] = mat; membres[mat] = { matricule: mat, id: m.id, nom_gamer: m.nom_gamer, alias: m.alias || '', statut: STATUTS_MB[m.statut] || m.statut, hc: m.hors_concours === true, periodes: per(m.periodes), suspensions: [] }; });
   (b.data || []).forEach(x => { if (!parId[x.membre_id]) return; comptes[String(x.id)] = { id: String(x.id), matricule: parId[x.membre_id], uid: x.uid, pseudo: x.pseudo, statut: x.statut, periodes: per(x.comptes_periodes), pseudos: (x.pseudos_historique || []).map(p => ({ pseudo: p.pseudo, debut: isoLoc(p.debut), fin: p.fin ? isoLoc(p.fin) : '' })) }; });
   CX = { membres, comptes, parId, comptesList: Object.values(comptes), creneaux: {}, matchsList: [] };
   // Sanctions (lot 4A) : suspensions (matchs de la période non comptés) et statistiques retirées dans un match.
@@ -4730,8 +4734,13 @@ function pubDepuisLigne(r) {
   return Object.assign({}, c, { id: r.id, saison_id: r.saison_id, type: r.type === 'final' ? 'Final' : 'Provisoire', numero: r.numero, publie_le: isoLoc(r.publie_le), publie_le_iso: r.publie_le, coupure: isoLoc(r.coupure) });
 }
 // Règle de Katana du 22/12/2026 (migration 0097) : le classement publié reste figé, mais il montre les pseudos actuels.
+// Le nom affiché est le pseudo du compte actif ; dans les classements publiés avant le 22/12/2026, « nom » était l'alias.
 function pseudosActuels(pubs, actuels) {
-  if (actuels) (pubs || []).forEach(p => ((p.contenu && p.contenu.categories) || []).forEach(c => (c.lignes || []).forEach(l => { if (actuels[l.mat]) l.pseudos = actuels[l.mat]; })));
+  (pubs || []).forEach(p => ((p.contenu && p.contenu.categories) || []).forEach(c => [...(c.lignes || []), ...(c.laureats || [])].forEach(l => {
+    const ps = (actuels && actuels[l.mat]) || l.pseudos; if (!ps || !ps.length) return;
+    if (!l.alias) l.alias = l.nom;
+    l.nom = ps[0]; if (l.pseudos) l.pseudos = ps;
+  })));
   return pubs;
 }
 async function chargerPublic() {
@@ -4904,7 +4913,7 @@ async function calculerClassement() {
   let h = '<div class="kpis">' + [[agg.nbMatchs, 'matchs comptés'], [cl.pop.length + (cl.hc && cl.hc.length ? ' + ' + cl.hc.length + ' HC' : ''), 'joueurs classés' + (cl.hc && cl.hc.length ? ' + hors concours' : '')], [cl.seuil, 'seuil BEST (matchs)'], [fN(cl.q1, 2), 'Q1 du score moyen']].map(([a, b]) => '<div class="kpi"><b>' + a + '</b><span>' + b + '</span></div>').join('') + '</div>';
   h += '<p class="mute">Aperçu du classement ' + (P.type === 'Final' ? 'final' : 'provisoire n° ' + numero) + ' de ' + esc(P.s.nom) + '.</p>';
   h += '<div class="panel"><h3>Contrôle avant publication</h3>' + htmlControleCl(ctl)
-    + '<h3 style="margin-top:12px">Vérifications manuelles</h3><label class="coche"><input type="checkbox" id="cl-v1"><span>Les captures des matchs comptés ont été vérifiées.</span></label><label class="coche"><input type="checkbox" id="cl-v2"><span>Les réclamations en cours ont été traitées ou n’affectent pas ce classement.</span></label><label class="coche"><input type="checkbox" id="cl-v3"><span>La publication ne contient aucune donnée personnelle (seulement noms de gamer, pseudos, matricules et statistiques).</span></label>'
+    + '<h3 style="margin-top:12px">Vérifications manuelles</h3><label class="coche"><input type="checkbox" id="cl-v1"><span>Les captures des matchs comptés ont été vérifiées.</span></label><label class="coche"><input type="checkbox" id="cl-v2"><span>Les réclamations en cours ont été traitées ou n’affectent pas ce classement.</span></label><label class="coche"><input type="checkbox" id="cl-v3"><span>La publication ne contient aucune donnée personnelle (seulement pseudos, alias, matricules et statistiques).</span></label>'
     + '<div class="row-btns">' + (matsEnTete(cl).length ? '<button class="btn ghost" type="button" data-act="cl-pseudos">Vérifier les pseudos (volsever)</button>' : '') + '<button class="btn" type="button" data-act="cl-publier"' + (ctl.some(([ok]) => ok === false) ? ' disabled' : '') + '>Publier ce classement</button><button class="btn ghost" type="button" data-act="cl-facebook">Texte pour Facebook</button></div></div>';
   const apercu = { type: P.type, seuil: cl.seuil, q1: cl.q1 };
   h += '<div class="cl-grid">' + contenuClassement(P, agg, cl).categories.map(c => carteCl(c, apercu, true)).join('') + '</div>';
@@ -4917,7 +4926,7 @@ function contenuClassement(P, agg, cl) {
     nb_matchs: agg.nbMatchs, nb_joueurs: cl.pop.length, nb_hc: (cl.hc || []).length, seuil: cl.seuil, q1: cl.q1,
     categories: cl.cats.map(c => ({ key: c.key, label: c.label, kind: c.kind, statut: c.statut,
       laureats: c.laureats.map(j => ({ mat: j.mat, nom: nomMat(j.mat), val: c.lignes.find(l => l.j === j).val })),
-      lignes: c.lignes.map(l => Object.assign({ rang: l.rang, egal: l.egal, mat: l.j.mat, nom: nomMat(l.j.mat), pseudos: pseudosMat(l.j.mat), val: l.val, n: l.j.n }, l.hc ? { hc: true } : {})) }))
+      lignes: c.lignes.map(l => Object.assign({ rang: l.rang, egal: l.egal, mat: l.j.mat, nom: nomMat(l.j.mat), alias: (CX.membres[l.j.mat] || {}).alias || '', pseudos: pseudosMat(l.j.mat), val: l.val, n: l.j.n }, l.hc ? { hc: true } : {})) }))
   };
 }
 // Version du site chargée (audit de décembre 2026, n° 15) : le classement est calculé par le code de la page ouverte.
@@ -5341,6 +5350,7 @@ async function afficherLots() {
   const pub = (b.data || [])[0] || null, sj = saisonJS(saisonSB(UI.lotSaison)), R = reglesSite();
   let cl, noms = {}, source;
   if (pub) {
+    const ps = await SB.rpc('pseudos_publies'); pseudosActuels([pub], !ps.error && ps.data);
     cl = L.classementDepuisPublication(pub.contenu);
     (pub.contenu.categories || []).forEach(c => (c.lignes || []).forEach(l => { noms[l.mat] = l.nom; }));
     source = 'Classement final publié le ' + dateLoc(pub.publie_le) + '.';
@@ -6199,13 +6209,13 @@ async function afficherDisposAdmin() {
   const z = $('#dp-adm'); if (!z || !SB) return;
   const [a, b] = await Promise.all([
     SB.from('disponibilites').select('membre_id, cases, obstacles, obstacles_autre, preavis, preavis_choix, preavis_autre, commentaire, maj_le'),
-    SB.from('membres').select('id, matricule, nom_gamer, statut, comptes_jeu(pseudo, statut)').eq('statut', 'actif')
+    SB.from('membres').select('id, matricule, nom_gamer, alias, statut, comptes_jeu(pseudo, statut)').eq('statut', 'actif')
   ]);
   if (!z.isConnected) return;
   if (a.error) { z.innerHTML = note(/exist|schema cache|introuvable/i.test(a.error.message) ? 'Disponibilités : la migration 0032 n’a pas encore été exécutée dans Supabase.' : 'Lecture impossible : ' + esc(a.error.message), 'r'); return; }
   if (b.error) { z.innerHTML = note('Lecture impossible : ' + esc(b.error.message), 'r'); return; }
   const actifs = {};
-  (b.data || []).forEach(m => { const c = (m.comptes_jeu || []).find(x => x.statut === 'actif') || (m.comptes_jeu || []).find(x => x.statut !== 'remplace') || null; actifs[m.id] = { mat: m.matricule, nom: m.nom_gamer, pseudo: c ? c.pseudo : '' }; });
+  (b.data || []).forEach(m => { const c = (m.comptes_jeu || []).find(x => x.statut === 'actif') || (m.comptes_jeu || []).find(x => x.statut !== 'remplace') || null; actifs[m.id] = { mat: m.matricule, nom: m.alias || m.nom_gamer, pseudo: c ? c.pseudo : '' }; });
   const toutes = (a.data || []).map(d => Object.assign({}, d, { anciens: dispoAnciens(d), cases: (d.cases || []).filter(dispoConnue) }));
   const lignes = toutes.filter(d => actifs[d.membre_id]).map(d => Object.assign({ m: actifs[d.membre_id] }, d)).sort((x, y) => (x.m.mat || 0) - (y.m.mat || 0));
   DPA = { lignes, nbActifs: Object.keys(actifs).length, ignorees: toutes.length - lignes.length, anciens: lignes.filter(d => d.anciens).length, sel: DPA && DPA.sel };
@@ -6252,8 +6262,8 @@ function htmlListeDispo() {
   if (!k) return '<p class="mute small" style="margin-top:12px">' + (DPA.lignes.length ? 'Touchez une case pour voir la liste des joueurs.' : 'Aucune réponse pour le moment.') + '</p>';
   const ls = DPA.lignes.map(d => ({ d, n: ((d.cases || []).find(c => c.jour + ' ' + c.creneau === k) || {}).niveau })).filter(x => x.n).sort((x, y) => (x.n === 'ideal' ? 0 : 1) - (y.n === 'ideal' ? 0 : 1) || (x.d.m.mat || 0) - (y.d.m.mat || 0));
   return '<h3 id="dpa-selection">' + esc(dispoCase(k)) + ' · ' + ls.length + ' joueur' + (ls.length > 1 ? 's' : '') + '</h3>'
-    + (ls.length ? '<div class="scroll"><table aria-labelledby="dpa-selection"><thead><tr><th>Matricule</th><th>Nom de gamer</th><th>Pseudo</th><th>Statut</th></tr></thead><tbody>'
-      + ls.map(x => '<tr><td class="nowrap">' + matTxt(x.d.m.mat) + '</td><td data-label="Nom de gamer">' + esc(x.d.m.nom) + '</td><td data-label="Pseudo">' + esc(x.d.m.pseudo || '—') + '</td><td>' + badge(DISPO_NIV[x.n], x.n === 'ideal' ? 'g' : 'o') + '</td></tr>').join('') + '</tbody></table></div>'
+    + (ls.length ? '<div class="scroll"><table aria-labelledby="dpa-selection"><thead><tr><th>Matricule</th><th>Pseudo</th><th>Alias</th><th>Statut</th></tr></thead><tbody>'
+      + ls.map(x => '<tr><td class="nowrap">' + matTxt(x.d.m.mat) + '</td><td data-label="Pseudo">' + esc(x.d.m.pseudo || '—') + '</td><td data-label="Alias">' + esc(x.d.m.nom) + '</td><td>' + badge(DISPO_NIV[x.n], x.n === 'ideal' ? 'g' : 'o') + '</td></tr>').join('') + '</tbody></table></div>'
       : '<p class="mute small">Personne n’est disponible sur ce créneau.</p>');
 }
 ACTIONS['dispo-adm-case'] = b => {
@@ -6263,11 +6273,11 @@ ACTIONS['dispo-adm-case'] = b => {
 };
 ACTIONS['dispo-csv'] = () => {
   if (!DPA || !DPA.lignes.length) return;
-  const cols = ['matricule', 'nom_gamer', 'pseudo', 'mis_a_jour'], tete = ['Matricule', 'Nom de gamer', 'Pseudo', 'Mis à jour le'];
+  const cols = ['matricule', 'pseudo', 'alias', 'mis_a_jour'], tete = ['Matricule', 'Pseudo', 'Alias', 'Mis à jour le'];
   DISPO_JOURS.forEach(j => DISPO_CRENEAUX.forEach(c => { cols.push(j[0] + ' ' + c[0]); tete.push(j[1] + ' ' + c[1]); }));
   cols.push('obstacles', 'obstacles_autre', 'preavis', 'preavis_autre', 'commentaire'); tete.push('Ce qui empêche de jouer', 'Ce qui empêche de jouer (autre réponse)', 'Prévenu avant', 'Prévenu avant (autre réponse)', 'Commentaire');
   const rows = DPA.lignes.map(d => {
-    const r = { matricule: matTxt(d.m.mat), nom_gamer: d.m.nom, pseudo: d.m.pseudo, mis_a_jour: dateLoc(d.maj_le),
+    const r = { matricule: matTxt(d.m.mat), alias: d.m.nom, pseudo: d.m.pseudo, mis_a_jour: dateLoc(d.maj_le),
       obstacles: (d.obstacles || []).map(o => dispoLib(DISPO_OBSTACLES, o)).join(', '), obstacles_autre: d.obstacles_autre || '', preavis: dispoPreavis(d).map(o => dispoLib(DISPO_PREAVIS, o)).join(', '), preavis_autre: d.preavis_autre || '', commentaire: d.commentaire || '' };
     (d.cases || []).forEach(c => { r[c.jour + ' ' + c.creneau] = DISPO_NIV[c.niveau] || ''; });
     return r;
@@ -7633,7 +7643,7 @@ TAB.statistiques = {
     + '<div><label class="lab" for="st-mode">Chiffres</label><select id="st-mode"><option value="moyenne">Moyenne par match</option><option value="total">Total</option></select></div>'
     + '<div><label class="lab" for="st-qui">Joueurs</label><select id="st-qui"><option value="tous">Tous</option><option value="inscrits">Inscrits seulement</option><option value="non">Non inscrits seulement</option></select></div>'
     + '<div><label class="lab" for="st-min">Au moins … match(s) joué(s)</label><input type="number" id="st-min" min="1" step="1" inputmode="numeric"></div>'
-    + '<div><label class="lab" for="st-rech">Rechercher un joueur</label><input type="search" id="st-rech" placeholder="Pseudo, nom de gamer, matricule…"></div></div>'
+    + '<div><label class="lab" for="st-rech">Rechercher un joueur</label><input type="search" id="st-rech" placeholder="Pseudo, alias, matricule…"></div></div>'
     + '<section class="cm-carte" style="margin:12px 0"><div class="cm-corps"><h3 style="margin:0 0 4px">Filtre avancé : excelle à la fois en…</h3><p class="mute small" style="margin:0">Cochez une ou plusieurs statistiques : seuls restent les joueurs qui sont dans les meilleurs X % de <b>chacune</b>. Pour « Morts », le meilleur est celui qui meurt le moins. Les cases en vert montrent les meilleurs X % de chaque colonne.</p>'
     + '<div class="st-ex">' + L.STATS.map(x => '<label class="coche"><input type="checkbox" data-st-ex="' + x.k + '"><span>' + esc(x.k === 'morts' ? 'Moins de morts' : x.label) + '</span></label>').join('') + '</div>'
     + '<div class="row-btns" style="align-items:flex-end"><div style="max-width:200px"><label class="lab" for="st-pct">Meilleurs X % (X =)</label><input type="number" id="st-pct" min="1" max="100" step="1" inputmode="numeric"></div><button class="btn sm ghost" type="button" data-act="st-effacer">Effacer les filtres</button></div></div></section>'
@@ -7683,7 +7693,7 @@ function statsVue() {
   let l = base.filter(j => ST.ex.every(k => top[k][j.cle]));
   if (q) {
     const trouve = RECH.filtreJoueur(q);
-    l = l.filter(j => trouve(j.mat, j.nom_gamer, j.pseudo, ...j.pseudos));
+    l = l.filter(j => trouve(j.mat, j.nom_gamer, j.alias, j.pseudo, ...j.pseudos));
   }
   const v = j => ST.tri === 'joueur' ? nomJ(j).toLowerCase() : ST.tri === 'matchs' ? j.matchs : L.valeurStat(j, ST.tri, ST.mode);
   l.sort((a, b) => {
@@ -8090,11 +8100,11 @@ function eqVueDemandes() {
 const EQ_MB_STATUT = { en_attente: 'inscription en attente', refuse: 'inscription refusée', retire: 'retiré', exclu: 'exclu' };
 function eqChargerMembres() {
   if (EQ.mbr || EQ.mbrProm || !SB) return;
-  EQ.mbrProm = SB.from('membres').select('id, matricule, nom_gamer, statut, comptes_jeu(uid, pseudo, statut)').not('matricule', 'is', null).order('matricule').then(({ data, error }) => {
+  EQ.mbrProm = SB.from('membres').select('id, matricule, nom_gamer, alias, statut, comptes_jeu(uid, pseudo, statut)').not('matricule', 'is', null).order('matricule').then(({ data, error }) => {
     EQ.mbrProm = null; EQ.mbrErr = error ? error.message : '';
     EQ.mbr = (data || []).map(m => {
       const c = (m.comptes_jeu || []).find(x => x.statut === 'actif') || (m.comptes_jeu || []).find(x => x.statut !== 'remplace') || null;
-      return { id: m.id, mat: m.matricule, nom: m.nom_gamer || '', statut: m.statut, pseudo: c ? c.pseudo : '', uid: c ? c.uid : '' };
+      return { id: m.id, mat: m.matricule, nom: m.alias || m.nom_gamer || '', statut: m.statut, pseudo: c ? c.pseudo : '', uid: c ? c.uid : '' };
     });
     eqMbMaj();
   });
@@ -8134,7 +8144,7 @@ function eqMbResultats(mode) {
 function eqMbMaj() { const z = $('#eq-mb-res'); if (z) z.innerHTML = eqMbResultats(z.dataset.mode); }
 function eqMbChamp(mode, lab) {
   eqChargerMembres();
-  return '<label class="lab" for="eq-mb-q">' + esc(lab) + '</label><input id="eq-mb-q" type="search" autocomplete="off" value="' + esc(EQ.mbQ || '') + '" placeholder="Pseudo, nom de gamer, matricule…">'
+  return '<label class="lab" for="eq-mb-q">' + esc(lab) + '</label><input id="eq-mb-q" type="search" autocomplete="off" value="' + esc(EQ.mbQ || '') + '" placeholder="Pseudo, alias, matricule…">'
     + '<div id="eq-mb-res" data-mode="' + mode + '" aria-live="polite">' + eqMbResultats(mode) + '</div>';
 }
 function eqVueAjout(dem) {
@@ -9180,7 +9190,7 @@ function rendreListeJoueurs(z) {
   }
   if (LJ.err) { z.innerHTML = retour + note(esc(LJ.err), 'r'); LJ.err = ''; return; }
   z.innerHTML = retour + '<div class="eq-tete">' + eqTag('Membres', 'g') + '<h1 class="eq-h1">Liste des joueurs</h1><p class="mute">Les ' + LJ.liste.length + ' membres inscrits, par matricule. Touche « Copier » pour copier le pseudo exact et l’inviter en jeu. L’UID n’apparaît que si le joueur l’a choisi dans Mon compte.</p></div>'
-    + '<input type="search" id="lj-filtre" class="lj-filtre" placeholder="Pseudo, nom de gamer, matricule…" aria-label="Filtrer la liste des joueurs" autocomplete="off" value="' + esc(LJ.filtre) + '">'
+    + '<input type="search" id="lj-filtre" class="lj-filtre" placeholder="Pseudo, alias, matricule…" aria-label="Filtrer la liste des joueurs" autocomplete="off" value="' + esc(LJ.filtre) + '">'
     + '<div id="lj-liste" class="lj-liste"></div>';
   afficherListeJoueurs();
 }
@@ -9188,8 +9198,9 @@ function afficherListeJoueurs() {
   const b = $('#lj-liste'); if (!b || !LJ.liste) return;
   const n = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const f = n(LJ.filtre);
-  const l = LJ.liste.filter(j => !f || n(j.nom).includes(f) || n(matTxt(j.matricule)).includes(f) || String(j.matricule) === f || (j.comptes || []).some(c => n(c.pseudo).includes(f)));
+  const l = LJ.liste.filter(j => !f || n(j.nom).includes(f) || n(j.alias).includes(f) || n(matTxt(j.matricule)).includes(f) || String(j.matricule) === f || (j.comptes || []).some(c => n(c.pseudo).includes(f)));
   b.innerHTML = l.length ? l.map(j => '<article class="lj-joueur"><header><b>' + esc(j.nom) + '</b><span class="puce-mat">' + matTxt(j.matricule) + '</span>' + (j.suspendu ? eqTag('Suspendu', 'r') : '') + '</header>'
+    + (aliasDiff(j.alias, j.nom) ? '<p class="dim small" style="margin:0">Alias : ' + esc(j.alias) + '</p>' : '')
     + ((j.comptes || []).length ? (j.comptes || []).map(c => '<div class="lj-compte"><span>' + logoProfil(j.clan) + '<span class="lj-pseudo">' + esc(c.pseudo) + '</span>' + (c.actif ? '' : ' <span class="dim small">2e compte</span>') + (c.uid ? '<span class="dim small" style="display:block">UID ' + esc(c.uid) + '</span>' : '') + '</span>'
       + '<span class="lj-btns"><button type="button" class="btn sm ghost" data-act="copier" data-v="' + esc(c.pseudo) + '" aria-label="Copier le pseudo ' + esc(c.pseudo) + '">Copier</button>'
       + (c.uid ? '<button type="button" class="btn sm ghost" data-act="copier" data-v="' + esc(c.uid) + '" aria-label="Copier l’UID de ' + esc(c.pseudo) + '">UID</button>' : '') + '</span></div>').join('')
@@ -9246,7 +9257,7 @@ function rendreDiscussions() {
   h += '<a class="eq-carte di-grp di-salon di-joueurs" href="#discussions-joueurs">'
     + '<span class="di-embleme">' + diIcone('joueurs') + '</span><span class="di-info">'
     + '<span class="eq-ligne"><b>Liste des joueurs</b>' + eqTag('Membres') + '</span>'
-    + '<span class="mute small">Noms de gamer et pseudos en jeu des membres, à copier pour les inviter</span></span></a>';
+    + '<span class="mute small">Pseudos en jeu des membres, à copier pour les inviter</span></span></a>';
   ['tous', 'reserve', 'clan', 'temporaire'].forEach(c => {
     const g = (L0.groupes || []).filter(x => x.categorie === c);
     if (!g.length) return;
@@ -9853,7 +9864,7 @@ async function brModalInvites(id) {
   $('#modal-b').innerHTML = '<p class="mute small" style="margin-top:0">« Parle » : voix et dessin. « Écoute » : spectateur, voit la carte et entend. ' + parlent + ' parle' + (parlent > 1 ? 'nt' : '') + ' · ' + (inv.length - parlent) + ' écoute' + (inv.length - parlent > 1 ? 'nt' : '') + '. Conseillé : 10 qui parlent au plus.</p>'
     + (inv.length ? '<div class="br-inv">' + inv.map(x => '<div class="br-inv-l"><b>' + esc(x.nom) + '</b><select data-br-role="' + x.membre_id + '" aria-label="Rôle de ' + esc(x.nom) + '"><option value="parle"' + (x.role === 'parle' ? ' selected' : '') + '>Parle</option><option value="ecoute"' + (x.role === 'ecoute' ? ' selected' : '') + '>Écoute</option></select>'
         + '<button type="button" class="btn sm ghost" data-act="br-inv-retirer" data-s="' + id + '" data-m="' + x.membre_id + '">Retirer</button></div>').join('') + '</div>' : '<p>Aucun invité pour le moment.</p>')
-    + '<label class="lbl" for="br-inv-q">Inviter un membre</label><input type="search" id="br-inv-q" placeholder="Pseudo, nom de gamer, matricule…" autocomplete="off">'
+    + '<label class="lbl" for="br-inv-q">Inviter un membre</label><input type="search" id="br-inv-q" placeholder="Pseudo, alias, matricule…" autocomplete="off">'
     + '<select id="br-inv-m" size="6" aria-label="Membres disponibles">' + options + '</select>'
     + '<div class="br-btns"><select id="br-inv-r" aria-label="Rôle"><option value="parle">Parle</option><option value="ecoute">Écoute</option></select><button type="button" class="btn sm" data-act="br-inv-ajouter" data-s="' + id + '">Inviter</button></div>'
     + '<p class="mute small">Le membre invité est prévenu dans « Mon compte ».</p>'

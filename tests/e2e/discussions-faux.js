@@ -44,7 +44,7 @@
     liste_joueurs: () => {
       exiger(role() !== 'visiteur', 'Liste réservée aux membres inscrits.');
       return T('membres').filter(m => m.statut === 'actif' && m.matricule && !m.donnees_effacees).sort((a, b) => a.matricule - b.matricule)
-        .map(m => ({ matricule: m.matricule, nom: m.nom_gamer, suspendu: window.FAUX_SUSPENDU === m.id,
+        .map(m => ({ matricule: m.matricule, nom: m.nom_gamer, alias: m.alias, suspendu: window.FAUX_SUSPENDU === m.id,
           comptes: T('comptes_jeu').filter(c => c.membre_id === m.id && c.statut !== 'remplace').sort((a, b) => (b.statut === 'actif') - (a.statut === 'actif'))
             .map(c => ({ pseudo: c.pseudo, actif: c.statut === 'actif', uid: m.uid_public ? c.uid : null })) }));
     },
