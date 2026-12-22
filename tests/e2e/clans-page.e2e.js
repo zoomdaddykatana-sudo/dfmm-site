@@ -158,6 +158,7 @@ async function essai(browser, width, role, n) {
     assert.ok(Math.abs(await p.evaluate(() => scrollY) - y) <= 2, 'place perdue');
     if (width >= 1080) await p.click('#cla-raz'); else { await p.click('#cla-bouton'); await p.click('.cla-filtres [data-act="clans-raz"]'); }
     await compte(n + ' clans');
+    await p.waitForFunction(() => !history.state?.couche);   // retour d'historique terminé avant de changer de page
     // Fiches : la première avec résultats, la troisième avec un nom et un règlement très longs.
     for (const i of [71, 73]) {
       await p.evaluate(x => { location.hash = '#clans-' + x; }, i);
