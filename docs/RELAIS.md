@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, [prompt pour ChatGPT](prompts/refonte-briefing.md) : plan de la refonte de la salle de briefing, avec 10 captures de l'état actuel. Aucun code.
+**À savoir pour Codex** — Ne pas refaire l'interface de la salle avant le plan `docs/REFONTE-BRIEFING.md`.
+**À faire** — Katana envoie le prompt ; Claude Code relit ensuite la PR du plan.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, page « Modifier les icônes » des cartes du briefing (demande de Katana, migration 0101).
 **À savoir pour Codex** — Même scène que le traceur, avec `TQ.ic` en plus (fonctions `ic…`, `js/app.js`). Les fichiers de `cartes/officiel/` ne changent pas : corrections dans `briefing_icones`, posées par `briCorriger`. Prochaine migration libre 0102.
 **À faire** — Katana ajoute les artilleries manquantes.
