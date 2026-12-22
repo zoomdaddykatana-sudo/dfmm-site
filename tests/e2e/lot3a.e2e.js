@@ -467,7 +467,7 @@ srv.listen(8765, async () => {
           x.saisons.push({ id: 1, nom: 'Aurora', active: true }); x.creneaux = []; v = x; } });
       });
       const q = await c2.newPage(); q.on('pageerror', e => erreurs.push('page (membre) : ' + e.message));
-      await q.goto('http://localhost:8765/#compte'); await q.waitForTimeout(1200);
+      await q.goto('http://localhost:8765/#compte-matchs-libres'); await q.waitForTimeout(1200);
       if (!(await q.$('#ml-carte'))) throw new Error('formulaire absent : ' + ((await q.textContent('main')) || '').replace(/\s+/g, ' ').slice(0, 400));
       await q.click('#mes-matchs-libres details[data-brouillon="match-libre"] summary');
       await q.fill('#ml-debut', '2027-01-10T18:00'); await q.fill('#ml-g', '3');
@@ -543,7 +543,7 @@ srv.listen(8765, async () => {
       const lus = await q.evaluate(() => window.FAUSSE_BASE.notifications.filter(n => n.id === 961 || n.id === 962).map(n => n.lu));
       if (lus[0] !== true || lus[1] !== false) throw new Error('« Tout marquer comme lu » : ' + JSON.stringify(lus));
       if (await q.$('#nav-compte .cpt')) throw new Error('pastille restée après lecture');
-      await q.goto('http://localhost:8765/#compte'); await q.waitForTimeout(1200);
+      await q.goto('http://localhost:8765/#compte-matchs-libres'); await q.waitForTimeout(1200);
       if (!(await q.$('#ml-carte'))) throw new Error('formulaire de match libre absent');
       await q.click('#mes-matchs-libres details[data-brouillon="match-libre"] summary');
       if ((await q.inputValue('#ml-h')) !== '6') throw new Error('responsable HAAVK proposé : ' + (await q.inputValue('#ml-h')));
