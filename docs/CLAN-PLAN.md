@@ -41,8 +41,8 @@ Décision de Katana du 21/12/2026 : Claude Code vérifie le travail **après la 
 | G | Espace privé : trois discussions et « Disponible maintenant » | 0080 | Fait (PR n° 338) |
 | H | Défis et matchs amicaux | 0082 | Fait (PR n° 342) |
 | I | Tableau des performances et fiche chiffrée | 0083 | Fait (PR n° 344) |
-| **Contrôle 3** | Vérification de F à I par Claude Code, avant J | — | À faire |
-| J | Lancement : chapitre 13, notifications, accès rapides, activation | 0084 si besoin | À faire |
+| **Contrôle 3** | Vérification de F à I par Claude Code, avant J | 0084 | Fait (PR n° 346) |
+| J | Lancement : chapitre 13, notifications, accès rapides, activation | 0085 si besoin | À faire |
 
 Les numéros de migration se décalent si une autre migration est passée entre-temps : prendre toujours le numéro libre suivant.
 
@@ -281,6 +281,14 @@ Points ouverts, sans blocage (à trancher plus tard) : la gestion du clan (chef 
 **Fait.** PR n° 344, migration 0083 [testée et exécutée](https://github.com/zoomdaddykatana-sudo/dfmm-site/actions/runs/50957052268). Mon compte → Clans → Performances LEAGUE UV (`performancesClan`, `performances_clan`). Le chef et les vice-chefs voient les totaux et règlent `clans.classement_interne` (non par défaut). La direction voit les meilleurs, les affiliés ne reçoivent que les rangs et noms si le partage est activé. Fiche (`fiche_clan`, `chiffresClan`) avec effectif, ancienneté DFMM et résultats collectifs de la table sauvegardée `clan_officiels`. Aucun chiffre individuel dans la fiche.
 
 **Choix faits.** La LEAGUE UV a plusieurs catégories. On prend la première de la saison active, MOST Eliminator (éliminations positives, puis nombre de matchs, puis score, égalités conservées). Fin du match comprise entre l’arrivée incluse et le départ exclu, sans attribuer de match avant une arrivée inconnue. Les anciens affiliés conservent leurs contributions. Ancienneté depuis la validation DFMM, date inconnue signalée pour les anciens clans. Les équipes de l’agenda ne sont pas liées aux clans. Le registre officiel reste vide en attendant les rencontres homologuées, une finale gagnée vaut un tournoi. Aucun écran de saisie des résultats officiels dans cette session.
+
+**Contrôle 3 (Claude Code, 22/12/2026, PR n° 346).** Relu : migrations 0079, 0080, 0082 et 0083, leurs tests, les écrans et les essais. Vraie base vérifiée : aucune table de clan lisible par un visiteur ni modifiable directement par un compte, tableau des performances refusé hors du clan, administration comprise. Tests SQL des clans et des discussions, 162 tests du site, `clans.e2e.js` à 320, 380 et 1 280 px (`LARGEURS=320` pour une seule largeur), `discussions.e2e.js`, `recherche.e2e.js` réussis. Trois essais à deux connexions sur les défis (double envoi, accord contre modification, retrait contre accord) : un seul gagnant. Corrigé par la migration 0084 et les écrans :
+- performances : une arrivée inconnue ne comptait **aucun** match (cas des 5 affiliations existantes) ; ces matchs comptent depuis la date constatée (`clan_parcours.constate_le`, 21/12/2026), l'arrivée reste inconnue et la date est indiquée au chef et aux vice-chefs ;
+- défis : les vice-chefs confirment à la place d'un chef absent ou suspendu (`pouvoir_clan`) ; une seule proposition en cours par adversaire ; date passée et défi à son propre clan refusés ; résultat déclaré seulement après le début du match ;
+- un affilié suspendu n'est plus annoncé disponible ; à l'effacement d'un compte, la description libre de son équipe est retirée des défis ;
+- texte de l'espace du clan rendu exact (les discussions figurent dans la sauvegarde), espacement des titres sous les boutons.
+
+À traiter en J : dire dans le chapitre 13 que les discussions, motifs et défis des clans figurent dans la sauvegarde de Katana ; points ouverts du contrôle 2. Sans blocage : un défi accepté par les deux camps ne peut plus être annulé (forfaits hors périmètre) ; proposer puis retirer un défi en boucle renvoie une notification à chaque fois ; les résultats officiels n'ont pas encore d'écran de saisie. Prochaine migration libre : **0085**.
 
 <a id="session-j"></a>
 

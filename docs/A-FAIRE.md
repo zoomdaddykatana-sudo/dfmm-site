@@ -51,7 +51,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 | Mettre à jour les textes des notifications (écrits fin novembre, quand elles ne servaient qu'à la LEAGUE UV) : essai en « DFMM Community — essai », revoir les titres des autres sujets (rappels de match, discussions, Mon compte) selon le nom officiel | 2 | 2 | 4 | S | CC | À faire (demande de Katana du 21/12/2026) | Fonction `rappels_matchs_dus` (dernière version : migration 0025), sujets de 0054 et 0057 ; une migration |
 | Renouveler la connexion Facebook de Make (dernier renouvellement le 21/12/2026) | 1 | 3 | 3 | S | K | À faire | Vers le 15/02/2027 (environ 60 jours) |
 | Code à 6 chiffres dans l'e-mail « Mot de passe oublié » (en plus du bouton), à taper dans le site ou l'application sans changer d'appli : script Gmail à recoller par Katana (Deploy > Manage deployments > Edit > New version) | 1 | 2 | 2 | S | CC + K | À faire (proposé le 20/12/2026) | — |
-| Clans : lancement en 10 sessions de codage (A à J), interrupteur `clans_actifs` à non jusqu'à J | 2 | 2 | 4 | L | CX | En cours | [Plan](CLAN-PLAN.md) · A faite (PR 316), contrôle 1 fait (PR 318), B faite (PR 319), C faite (PR 321), D faite (PR 324), E faite (PR 327), contrôle 2 fait (PR 331, migration 0077), F faite (PR 334), G faite (PR 338, Claude Code), H faite (PR 342), I faite (PR 344), contrôle 3 avant J · Katana valide les textes du chapitre 13 en session J |
+| Clans : lancement en 10 sessions de codage (A à J), interrupteur `clans_actifs` à non jusqu'à J | 2 | 2 | 4 | L | CX | En cours | [Plan](CLAN-PLAN.md) · A faite (PR 316), contrôle 1 fait (PR 318), B faite (PR 319), C faite (PR 321), D faite (PR 324), E faite (PR 327), contrôle 2 fait (PR 331, migration 0077), F faite (PR 334), G faite (PR 338, Claude Code), H faite (PR 342), I faite (PR 344), contrôle 3 fait (PR 346, migration 0084), reste J · Katana valide les textes du chapitre 13 en session J |
 | Brancher les quatre totaux publics de l'accueil (bloc masqué en attendant) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
 | Priorité 5 de Codex : prochains matchs sur téléphone et accès direct aux tâches urgentes du tableau de bord | 2 | 2 | 4 | M | CX | À faire | `RELAIS.md` |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
@@ -92,6 +92,7 @@ Dernier classement : 20/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 22/12/2026 | Clans, contrôle 3 de F à I par Claude Code · matchs des affiliés sans date d'arrivée, relais du chef et garde-fous des défis. Migration 0084. | 346 |
 | 22/12/2026 | Clans, session I · Performances privées et fiche chiffrée. Migration 0083. | 344 |
 | 21/12/2026 | Clans, session H · Défis, amicaux et discussion commune des chefs et vice-chefs. Migration 0082. | 342 |
 | 21/12/2026 | Équipe nationale : case « Publier cette manche » et total des manches gagnées (migration 0081) | — |
