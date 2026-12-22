@@ -859,6 +859,16 @@ Constat de Katana : l'effectif de l'équipe nationale montrait l'ancien pseudo d
 - **Statistiques** : pseudo du compte actif, anciens pseudos sous « aussi ».
 - **Volontairement inchangés** : pseudos des feuilles de match (preuve de la capture), journal et notifications déjà envoyées.
 
+<a id="alias-ticket-20261222"></a>
+## 22/12/2026 — Un ticket pour changer son alias (migration 0100)
+
+Décision de Katana : après l'inscription, chaque inscrit a 1 ticket pour changer son alias une fois ; ensuite, il fait une demande à l'administration.
+
+- **Ticket** : utilisable dès que l'inscription est validée, changement immédiat (`utiliser_ticket_alias`), mêmes contrôles de disponibilité ; un essai refusé n'utilise pas le ticket ; il ne revient jamais. Les membres déjà inscrits l'ont aussi. Trace dans le journal et les anciens alias.
+- **Explications** (rédigées à la demande de Katana) : encadré « Choisis bien ton alias » à l'inscription ; règles, conséquences et case à cocher dans la fenêtre « Changer mon alias » ; état du ticket dans Mon compte > Mes informations.
+- **Chapitre 13** : phrase sur les anciens alias ajoutée à « Combien de temps », validée mot pour mot par Katana.
+- La notification du même jour (28 membres) parle maintenant du ticket.
+
 <a id="alias-stable-20261222"></a>
 ## 22/12/2026 — Alias stable (migration 0099)
 

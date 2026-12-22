@@ -292,6 +292,8 @@ function rendreClassementsPublic() {
 /* ---------------- Formulaire d’inscription ---------------- */
 // Alias stable (décisions de Katana du 22/12/2026, migration 0099) : texte validé par Katana, ne pas le changer sans lui.
 const AIDE_ALIAS = 'Le nom sous lequel la communauté te connaît, même si tu changes de pseudo dans le jeu. Ne mets ni ton pseudo de jeu actuel, ni ton vrai nom complet.';
+// Règles de l'alias expliquées au joueur (demande de Katana du 22/12/2026, ticket : migration 0100) : à l'inscription, puis au moment de changer.
+const POURQUOI_ALIAS = '<li>Dans le jeu, chacun peut changer de pseudo. L’alias, lui, reste : c’est lui qui permet de te reconnaître.</li><li>Si tout le monde changeait souvent d’alias, on ne saurait plus qui est qui.</li><li>Deux alias qui se ressemblent sont interdits : personne ne peut se faire passer pour toi.</li>';
 const ALIAS_PRIS = 'Cet alias n’est pas disponible : il est déjà pris ou ressemble trop à celui d’un autre membre. Choisis-en un autre.';
 const DEM = {
   inscription: { lab: 'Inscription', sous: 'Rejoindre DFMM Community', intro: 'Toutes les informations sont obligatoires. Tu pourras rejoindre un clan après validation de ton inscription. Préparez aussi une capture de votre profil de jeu montrant votre pseudo et votre UID. Votre UID et votre adresse e-mail sont vérifiés automatiquement ; après l’envoi, vous recevrez un code à envoyer à la page DFMM sur Messenger depuis le compte Facebook indiqué.', rappel: 'Joignez à votre message une capture de votre profil de jeu montrant clairement votre pseudo et votre UID.', champs: [
@@ -1661,13 +1663,14 @@ function redessinerOnglets() { dessinerOnglets(); if (UI.vue === 'admin' && ADMI
 /* ----- Formulaire public d'inscription ----- */
 // Inscription en 4 étapes (refonte du 06/12/2026) : un seul formulaire, découpé en pages ; l'envoi et les contrôles restent les mêmes.
 const INS_PAGES = [
-  { t: 'Identité', h: 'Qui es-tu ?', p: 'Toutes les informations sont obligatoires.', k: ['nom_reel', 'nom_gamer', 'email', '*mdp', 'date_naissance', 'genre', 'facebook'] },
+  { t: 'Identité', h: 'Qui es-tu ?', p: 'Toutes les informations sont obligatoires.', k: ['nom_reel', 'nom_gamer', '*alias-aide', 'email', '*mdp', 'date_naissance', 'genre', 'facebook'] },
   { t: 'Compte de jeu', h: 'Ton compte de jeu', p: 'On en a besoin pour relier tes matchs à ton matricule.', k: ['pseudo', 'uid', '*uid-aide', '*capture', '*compte2'] },
   { t: 'Origine', h: 'Origine et langue', p: 'DFMM Community est réservée aux joueurs malgaches, à Madagascar ou à l’étranger.', k: ['residence', 'province', 'zone', 'pays', 'comprend_mg', 'parle_mg', 'origine_mg'] },
   { t: 'Règlement', h: 'Dernière étape', p: 'Vérifie et accepte le règlement.', k: ['*recap', 'acc_dfmm', 'acc_uv', 'acc_donnees', 'acc_approbation'] }
 ];
 const INS_EXTRA = {
   mdp: '<div class="fld"><label class="lab" for="i-mdp">Mot de passe <span class="dim">*</span></label><input type="password" id="i-mdp" autocomplete="new-password" placeholder="8 caractères au moins"></div><div class="fld"><label class="lab" for="i-mdp2">Confirmer le mot de passe <span class="dim">*</span></label><input type="password" id="i-mdp2" autocomplete="new-password" placeholder="Le même"></div>',
+  'alias-aide': '<div class="fld full"><div class="carte-coins ins-aide"><b>Choisis bien ton alias</b><ol class="small">' + POURQUOI_ALIAS + '<li>Après ton inscription, tu pourras le changer toi-même <b>une seule fois</b>. Ensuite, il faudra l’accord de l’administration.</li></ol></div></div>',
   'uid-aide': '<div class="fld full"><div class="carte-coins ins-aide"><b>Où trouver mon UID ?</b><ol class="small"><li>Ouvre ton profil dans le jeu.</li><li>L’UID est sous ton pseudo.</li><li>Fais une capture de cet écran.</li></ol></div></div>',
   capture: '<div class="fld full"><label class="lab" for="i-capture">Capture du profil <span class="dim">*</span></label><label class="ins-fichier" for="i-capture"><span>' + '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>' + '</span><b id="i-capture-nom">Ajouter la capture</b><span class="small mute">Pseudo et UID bien visibles</span></label><input type="file" id="i-capture" accept="image/*" class="ins-fichier-in"></div>',
   compte2: '<div class="fld full"><p class="small mute ins-note">Tu pourras ajouter un 2e compte plus tard, depuis ton espace membre.</p></div>',
@@ -2022,10 +2025,11 @@ const BOUTON_SORTIE = '<div class="cm-sortie"><button class="btn cm-deco" type="
 // Sous-écran « Mes informations » : fiche, connexion, effacement des données.
 function htmlMesInfos(m) {
   const aliasEnCours = DOS.dem.find(d => d.type === 'alias' && (d.statut === 'en_attente' || d.statut === 'precisions'));
-  let h = carteCm('Mon dossier', '<div class="cm-corps"><dl class="kv"><dt>Pseudo affiché</dt><dd>' + esc(m.nom_gamer) + '</dd><dt>Alias</dt><dd>' + esc(m.alias || '—') + (aliasEnCours ? '<span class="dim small" style="display:block">Demandé : ' + esc((aliasEnCours.details || {}).alias || '') + ' (en attente de l’administration)</span>' : '') + '</dd><dt>Matricule</dt><dd>' + matTxt(m.matricule) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_MB[m.statut] || m.statut) + '</dd>' + (m.hors_concours === true ? '<dt>Classement</dt><dd>Hors concours : « HC » à la place du rang, ni titre ni lot.</dd>' : '') + '<dt>Connexion</dt><dd>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</dd></dl></div>');
+  const aliasTicket = m.statut === 'actif' && !m.donnees_effacees && !m.alias_ticket_le;
+  let h = carteCm('Mon dossier', '<div class="cm-corps"><dl class="kv"><dt>Pseudo affiché</dt><dd>' + esc(m.nom_gamer) + '</dd><dt>Alias</dt><dd>' + esc(m.alias || '—') + (aliasEnCours ? '<span class="dim small" style="display:block">Demandé : ' + esc((aliasEnCours.details || {}).alias || '') + ' (en attente de l’administration)</span>' : m.statut === 'actif' && !m.donnees_effacees ? '<span class="dim small" style="display:block">' + (aliasTicket ? '1 ticket : tu peux le changer une fois' : 'Ticket utilisé le ' + fDc(L.versLocal(m.alias_ticket_le))) + '</span>' : '') + '</dd><dt>Matricule</dt><dd>' + matTxt(m.matricule) + '</dd><dt>Statut</dt><dd>' + esc(STATUTS_MB[m.statut] || m.statut) + '</dd>' + (m.hors_concours === true ? '<dt>Classement</dt><dd>Hors concours : « HC » à la place du rang, ni titre ni lot.</dd>' : '') + '<dt>Connexion</dt><dd>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</dd></dl></div>');
   h += '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + ''
     + '<button class="btn ghost" type="button" data-act="moi-mdp">Changer mon mot de passe</button>'
-    + (m.statut === 'actif' && !ADMIN && !m.donnees_effacees && !aliasEnCours ? '<button class="btn ghost" type="button" data-act="moi-alias">Proposer un nouvel alias</button>' : '')
+    + (aliasTicket || (m.statut === 'actif' && !ADMIN && !m.donnees_effacees && !aliasEnCours) ? '<button class="btn ghost" type="button" data-act="moi-alias">' + (aliasTicket ? 'Changer mon alias' : 'Demander un autre alias') + '</button>' : '')
     + (m.statut === 'actif' && !ADMIN ? '<button class="btn ghost" type="button" data-act="moi-retrait">Demander mon retrait</button>' : '')
     + (!ADMIN && !m.donnees_effacees && !DOS.dem.some(d => d.type === 'effacement' && (d.statut === 'en_attente' || d.statut === 'precisions')) ? '<button class="btn ghost" type="button" data-act="moi-effacement">Demander l’effacement de mes données</button>' : '') + '</div>'
     + '<p class="small"><a href="#reglement" data-act="voir-donnees">Données personnelles</a> : ce qui est gardé, pourquoi, qui peut le voir, combien de temps.</p>' + BOUTON_SORTIE;
@@ -3467,7 +3471,7 @@ function htmlMesNotifs() {
 // Toujours filtré sur la fiche de la personne connectée : l'administrateur, lui, a le droit de lire
 // les fiches, demandes et notifications de tous les membres.
 async function lireDossier() {
-  const a = SESSION_HORS ? SANS_REPONSE : await avecDelai(SB.from('membres').select('id, matricule, nom_gamer, alias, statut, decision, dernier_changement_compte, donnees_effacees, photo_profil, hors_concours, uid_public, membres_prives(code_messenger), comptes_jeu(id, uid, pseudo, statut, pseudos_historique(pseudo, debut, fin))').eq('user_id', SESSION.user.id).maybeSingle(), persoLire('dossier'));
+  const a = SESSION_HORS ? SANS_REPONSE : await avecDelai(SB.from('membres').select('id, matricule, nom_gamer, alias, alias_ticket_le, statut, decision, dernier_changement_compte, donnees_effacees, photo_profil, hors_concours, uid_public, membres_prives(code_messenger), comptes_jeu(id, uid, pseudo, statut, pseudos_historique(pseudo, debut, fin))').eq('user_id', SESSION.user.id).maybeSingle(), persoLire('dossier'));
   const m = a.data, k = persoLire('dossier');
   if (a.error || !m) return { a };
   const [b, c] = await Promise.all([
@@ -3571,14 +3575,24 @@ function moiActif() {
       oublierBrouillon('compte-actif'); toast('Demande envoyée à l’administration.'); chargerMonDossier(); return true;
     } }]);
 }
+// Avec le ticket : changement immédiat, une seule fois. Sans ticket : demande à l'administration.
 function moiAlias() {
-  modal('Proposer un nouvel alias', '<p class="mute small">' + AIDE_ALIAS + '</p><p class="small">Alias actuel : <b>' + esc((DOS && DOS.m && DOS.m.alias) || '—') + '</b>. L’administration accepte ou refuse le changement.</p><label class="lab" for="d-alias">Nouvel alias</label><input id="d-alias" type="text" maxlength="100" autocomplete="off"><div id="d-err" class="err" role="alert"></div>',
-    [{ label: 'Annuler', cls: 'ghost' }, { label: 'Envoyer la demande', onClick: async () => {
+  const m = (DOS && DOS.m) || {}, ticket = !m.alias_ticket_le;
+  modal(ticket ? 'Changer mon alias' : 'Demander un autre alias',
+    '<p>' + (ticket ? 'Tu as <b>1 ticket</b> : tu peux changer ton alias toi-même, <b>une seule fois</b>.' : 'Ton ticket est déjà utilisé. L’administration doit accepter ce changement.') + '</p>'
+    + '<p class="small">Alias actuel : <b>' + esc(m.alias || '—') + '</b></p><label class="lab" for="d-alias">Nouvel alias</label><input id="d-alias" type="text" maxlength="100" autocomplete="off"><p class="mute small">' + AIDE_ALIAS + '</p>'
+    + '<h3>Ce qui se passe après</h3><ul class="small"><li>' + (ticket ? 'Ton nouvel alias est visible tout de suite, et ton ticket est utilisé. Il ne revient pas, même pour une faute de frappe.' : 'Ton alias ne change pas tant que l’administration n’a pas accepté.') + '</li>'
+    + (ticket ? '<li>Pour changer encore, tu devras faire une demande. L’administration peut la refuser.</li>' : '')
+    + '<li>Les autres joueurs peuvent ne plus te reconnaître au début : préviens-les.</li><li>Ton ancien alias devient libre : un autre joueur peut le prendre. L’administration garde la trace que c’était le tien.</li><li>Ton pseudo, ton matricule et tes statistiques ne changent pas.</li></ul>'
+    + '<h3>Pourquoi ces règles ?</h3><ul class="small">' + POURQUOI_ALIAS + '</ul>'
+    + (ticket ? '<label class="coche"><input type="checkbox" id="d-ok"><span>J’ai bien vérifié mon nouvel alias. Je sais que mon ticket sera utilisé.</span></label>' : '') + '<div id="d-err" class="err" role="alert"></div>',
+    [{ label: 'Annuler', cls: 'ghost' }, { label: ticket ? 'Utiliser mon ticket' : 'Envoyer la demande', onClick: async () => {
       const err = $('#d-err'), a = v('d-alias'); err.textContent = '';
       if (!a) { err.textContent = 'Écris ton nouvel alias.'; return false; }
-      const { error } = await SB.rpc('demander_alias', { p_alias: a });
-      if (error) { err.textContent = erreurRpc(error); return false; }
-      toast('Demande envoyée à l’administration.'); chargerMonDossier(); return true;
+      if (ticket && !coche('d-ok')) { err.textContent = 'Coche la case pour confirmer.'; err.scrollIntoView({ block: 'nearest' }); return false; }
+      const { error } = await SB.rpc(ticket ? 'utiliser_ticket_alias' : 'demander_alias', { p_alias: a });
+      if (error) { err.textContent = erreurRpc(error); err.scrollIntoView({ block: 'nearest' }); return false; }
+      toast(ticket ? 'Ton alias est changé.' : 'Demande envoyée à l’administration.'); chargerMonDossier(); return true;
     } }]);
 }
 function moiRetrait() {
