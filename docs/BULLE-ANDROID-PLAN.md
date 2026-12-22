@@ -10,7 +10,7 @@ Plan proposé par Claude Code et **accepté par Katana le 22/12/2026** (« Oui t
 4. **Étapes 1 à 3 avant la publication de l'application** (`apk_annonce` reste à non) : elles changent le code natif, donc l'APK à installer.
 
 5. **Apparence, décision plus récente** (22/12/2026, après essai) : la bulle **reste carrée** avec le **logo actuel** (maki) ; remplace la bulle ronde et l'image par discussion (point 3). Reste à enlever le petit rond, si possible.
-6. **Sonnerie des messages** : petite mélodie (plusieurs notes), **composée par Katana**. Fichier à déposer : `app-android/son-message.ogg` (ou `.mp3`, `.wav`), un seul ; code prêt. Nouvelle sonnerie = nouveau canal Android : le choix « importance » du joueur est gardé, mais il peut devoir toucher une fois de plus l'icône de bulle.
+6. **Sonnerie des messages** : petite mélodie (plusieurs notes), **composée par Katana**. Fichier : `app-android/son-message.ogg` (ou `.mp3`, `.wav`), un seul. **Validée le 22/12/2026** : air fredonné par Katana (d'après l'emote « Victory Dance » du jeu), rejoué avec un son de synthèse, sans l'enregistrement du jeu ; Fa, Ré#, Do, Ré#, Do, une note toutes les 0,13 s, 1,1 s en tout. À remplacer si l'air pose un problème de droits. Nouvelle sonnerie = nouveau canal Android : le choix « importance » du joueur est gardé, mais il peut devoir toucher une fois de plus l'icône de bulle.
 
 7. **Pastille rouge** (22/12/2026, demande de Katana) : nombre de messages non lus en haut à droite de la bulle (« 9+ » au-delà de 9).
 
@@ -38,7 +38,7 @@ C'est la marque de l'application, posée par Android sur toute bulle de discussi
 
 | N° | Étape | Contenu | Statut |
 |---|---|---|---|
-| 1 | Apparence et son | Bulle carrée et logo gardés ; petit rond ; sonnerie. Natif seulement, sans migration. | Code de la sonnerie prêt ; pastille rouge codée, à essayer ; attend le fichier son |
+| 1 | Apparence et son | Bulle carrée et logo gardés ; petit rond ; sonnerie. Natif seulement, sans migration. | Code de la sonnerie prêt ; pastille rouge et sonnerie à essayer sur téléphone |
 | 2 | Vrai message | Auteur, photo de profil, début du texte, derniers messages non lus ; une bulle par discussion réservée ; case « Afficher le texte des messages » (par appareil) ; version sans texte sur l'écran verrouillé. Migration, fonction `rappels`, natif, chapitre 13. | À faire après l'étape 1 (textes validés) |
 | 3 | Rapidité | Alerte dès l'envoi au lieu d'une fois par minute (la tâche reste en secours, jamais deux fois le même message) ; notification effacée quand la discussion est lue. | À faire |
 | 4 | Intérieur de la bulle | Design d'après les propositions de ChatGPT, messages affichés tout de suite (Realtime). | Attend les propositions |
