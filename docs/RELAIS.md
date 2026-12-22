@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 22/12/2026, Claude Code, onglet Administration > Clans (`#admin-clans`, sans migration), remplace le bloc « Administration » de Mon compte > Mon clan.
+**À savoir pour Codex** — `TAB.clans`, `chargerClansAdmin` (`js/app.js`), styles `.adm-clan` (`index.html`). Aucun outil d'administration dans « Mon compte ». Le texte des notifications reste « Mon compte → Clans » en base, corrigé à l'affichage du site (`ALERTE_CLAN_ADMIN`), pas dans l'alerte du téléphone.
+**À faire** — Rien.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, bouton « Vérifier le pseudo » dans la fiche d'un membre (migration 0091), compté dans la rotation quotidienne.
 **À savoir pour Codex** — Action `fiche-pseudo` (`js/app.js`), résultat dans `#fi-ps-<compte>`. Prochaine migration libre 0093.
 **À faire** — Premier usage par Katana.

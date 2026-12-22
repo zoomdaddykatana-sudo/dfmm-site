@@ -841,3 +841,7 @@ Demande de Katana : Mon compte prenait trop de place et tournait autour de la LE
 - Textes des chapitres 13 et 14 validés mot pour mot par Katana.
 
 Migration 0092 : colonne `contributions.pour` (`ligue` par défaut, `communaute`), contrainte « communauté = toujours hors lots », fonctions `declarer_don`, `confirmer_don`, `ajouter_don` et `cagnotte_publique`. Les dons déjà reçus restent à la LEAGUE UV. Le don à la communauté reste possible après la clôture et entre deux saisons.
+
+## 22/12/2026 — Administration > Clans
+
+Katana s'est étonné de voir encore le bloc « Administration » dans Mon compte > Mon clan (point 6 du plan de la refonte) et a accepté de le déplacer. Remplace ce point du plan. Nouvel onglet dans la rubrique Joueurs : « Créations de clans », « Défis à trancher » (avec nombres), « Ajouter un clan », puis une ligne par clan à ouvrir (fiche, gestion et effectif, changement de chef), « À décider » quand une demande de direction attend. Mêmes fonctions serveur, aucun droit changé.
