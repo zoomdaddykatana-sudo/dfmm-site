@@ -50,7 +50,8 @@ const NATIF = {
   'Filesystem.writeFile': o => { const f = dansData(o.path); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, o.encoding ? o.data : Buffer.from(o.data, 'base64')); return { uri: 'file://' + f }; },
   'Filesystem.rmdir': o => { const f = dansData(o.path); if (!fs.existsSync(f)) throw Error('absent'); fs.rmSync(f, { recursive: true }); return {}; },
   'Filesystem.stat': o => { const f = dansData(o.path); if (!fs.existsSync(f)) throw Error('absent'); return { size: fs.statSync(f).size }; },
-  'Filesystem.getUri': o => ({ uri: 'file://' + dansData(o.path) })
+  // Comme le vrai module (ionfilesystem 2.0.0, resolveAsLocalFile) : barre oblique à la fin pour un dossier (22/12/2026).
+  'Filesystem.getUri': o => { const f = dansData(o.path); return { uri: 'file://' + f + (fs.existsSync(f) && fs.statSync(f).isDirectory() ? '/' : '') }; }
 };
 const PORT = 8782, URL0 = 'http://localhost:' + PORT + '/dfmm-site/index.html';
 const srv = http.createServer((q, r) => {
@@ -159,6 +160,22 @@ srv.listen(PORT, async () => {
       await p.click('.cm-appli [data-act=maj-appli]');
       await attendre(async () => /déjà à jour/.test(await p.textContent('#toast')));
       if (ETAT.telecharges.length) throw Error('téléchargement inutile');
+    });
+    await etape('Adresse avec une barre à la fin (préparée par un ancien APK) : dossier utilisé gardé', async () => {
+      ETAT.garde = path.join(DATA, 'maj-b') + '/';
+      await ouvrir(); await p.waitForTimeout(500);
+      if (!fs.existsSync(path.join(DATA, 'maj-b/dfmm-site/index.html'))) throw Error('dossier utilisé effacé');
+      ETAT.garde = path.join(DATA, 'maj-b');
+    });
+    await etape('Liste en ligne plus ancienne (cache de GitHub) : pas de retour en arrière', async () => {
+      const f = path.join(EN_LIGNE, 'version-appli.json'), bon = fs.readFileSync(f), m = manifeste(EN_LIGNE);
+      m.version = 'ancienne'; m.date = '2026-01-01T00:00:00Z'; fs.writeFileSync(f, JSON.stringify(m));
+      ETAT.telecharges = [];
+      await verifier();
+      if (await p.isVisible('#maj') || fs.existsSync(path.join(DATA, 'maj-a'))) throw Error('ancienne version préparée');
+      await p.click('.cm-appli [data-act=maj-appli]');
+      await attendre(async () => /déjà à jour/.test(await p.textContent('#toast')));
+      fs.writeFileSync(f, bon);
     });
     await etape('APK trop ancien pour la version en ligne : lien de la nouvelle application', async () => {
       const m = manifeste(EN_LIGNE); m.version = 'essai-apk-min'; m.apk_min = APK_NUMERO + 1;
