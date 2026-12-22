@@ -40,7 +40,7 @@ Décision de Katana du 21/12/2026 : Claude Code vérifie le travail **après la 
 | F | Annuaires et logo dans les classements | 0079 | Fait (PR n° 334) |
 | G | Espace privé : trois discussions et « Disponible maintenant » | 0080 | Fait (PR n° 338) |
 | H | Défis et matchs amicaux | 0082 | Fait (PR n° 342) |
-| I | Tableau des performances et fiche chiffrée | 0083 si besoin | En cours |
+| I | Tableau des performances et fiche chiffrée | 0083 | Fait (PR n° 344) |
 | **Contrôle 3** | Vérification de F à I par Claude Code, avant J | — | À faire |
 | J | Lancement : chapitre 13, notifications, accès rapides, activation | 0084 si besoin | À faire |
 
@@ -278,9 +278,9 @@ Points ouverts, sans blocage (à trancher plus tard) : la gestion du clan (chef 
 - Rien de ce tableau en public (règle « jamais qui est le meilleur »).
 - Essais SQL et e2e.
 
-**Fait.** —
+**Fait.** PR n° 344, migration 0083 [testée et exécutée](https://github.com/zoomdaddykatana-sudo/dfmm-site/actions/runs/50957052268). Mon compte → Clans → Performances LEAGUE UV (`performancesClan`, `performances_clan`). Le chef et les vice-chefs voient les totaux et règlent `clans.classement_interne` (non par défaut). La direction voit les meilleurs, les affiliés ne reçoivent que les rangs et noms si le partage est activé. Fiche (`fiche_clan`, `chiffresClan`) avec effectif, ancienneté DFMM et résultats collectifs de la table sauvegardée `clan_officiels`. Aucun chiffre individuel dans la fiche.
 
-**Choix faits.** —
+**Choix faits.** La LEAGUE UV a plusieurs catégories. On prend la première de la saison active, MOST Eliminator (éliminations positives, puis nombre de matchs, puis score, égalités conservées). Fin du match comprise entre l’arrivée incluse et le départ exclu, sans attribuer de match avant une arrivée inconnue. Les anciens affiliés conservent leurs contributions. Ancienneté depuis la validation DFMM, date inconnue signalée pour les anciens clans. Les équipes de l’agenda ne sont pas liées aux clans. Le registre officiel reste vide en attendant les rencontres homologuées, une finale gagnée vaut un tournoi. Aucun écran de saisie des résultats officiels dans cette session.
 
 <a id="session-j"></a>
 
