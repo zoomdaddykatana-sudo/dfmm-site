@@ -134,6 +134,9 @@ select public.briefing_envoyer(pg_temp.id('s'), 'carte', jsonb_build_object('car
 insert into resultats (test, ok, detail)
   select 'Changement de carte : la phase affichée est retirée', calque_id is null, coalesce(calque_id::text, 'aucune') from public.briefing_seances where id = pg_temp.id('s');
 select public.briefing_envoyer(pg_temp.id('s'), 'calque', jsonb_build_object('calque_id', pg_temp.id('kF')));
+-- Depuis 0102 : refusé tant que la phase est affichée.
+select pg_temp.essai('Phase affichée : suppression refusée', $q$select public.briefing_calque_supprimer(pg_temp.id('kF'))$q$, false);
+select public.briefing_envoyer(pg_temp.id('s'), 'calque', '{"calque_id":null}'::jsonb);
 select public.briefing_calque_supprimer(pg_temp.id('kF'));
 insert into resultats (test, ok, detail)
   select 'Phase supprimée : la séance n''en affiche plus', calque_id is null, coalesce(calque_id::text, 'aucune') from public.briefing_seances where id = pg_temp.id('s');

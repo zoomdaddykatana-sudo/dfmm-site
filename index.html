@@ -1033,9 +1033,9 @@ body:has([data-view="briefing"]:not([hidden]) .br-direct){overflow:hidden;& .top
 #br-actif:not(:empty){padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:8px;background:#16181EF2;pointer-events:auto}
 #br-actif span{margin-right:auto}
 #br-actif .br-b span{margin:0}
-#br-msg:not(:empty){display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;box-sizing:border-box;padding:0 0 0 12px;border:1px solid var(--line);border-radius:8px;background:#16181EF7;pointer-events:auto}
+#br-msg:not(:empty){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;min-height:44px;box-sizing:border-box;padding:0 0 0 12px;border:1px solid var(--line);border-radius:8px;background:#16181EF7;pointer-events:auto}
 #br-msg.err:not(:empty){border-color:#E53935}
-#br-msg p{color:#fff;padding:8px 12px 8px 0;overflow-wrap:anywhere}
+#br-msg p{flex:1 1 130px;color:#fff;padding:8px 12px 8px 0;overflow-wrap:anywhere}
 #br-msg .br-b{flex:none;margin:4px}
 #br-volet{grid-area:volet;display:flex;flex-direction:column;box-sizing:border-box;min-height:0;background:var(--panel);border-top:1px solid var(--line)}
 [data-f="P"] #br-volet{max-height:42vh;max-height:42dvh}

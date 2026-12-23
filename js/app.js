@@ -9713,7 +9713,9 @@ const BR = { liste: null, err: '', prom: null, qui: '', id: 0, s: null, sProm: n
   outil: 'main', couleur: '#E53935', ep: 4, icone: 'objectif', route: null, enCours: null, ptrs: new Map(), pan: null, pinch: null, raf: 0,
   membres: null, lk: null, voix: '', voixSeance: 0, voixTitre: '', parle: false, micro: false, actifs: new Set(),
   // Présentation de la salle : format d'écran, dernier outil de dessin, panneau ouvert, colonne repliée, plein écran, ligne de message.
-  f: 'P', dernier: 'stylo', volet: '', replie: false, plein: false, alerte: null, alerteT: null, coupure: '', fin: false, sansFond: false, marque: false, recul: false };
+  f: 'P', dernier: 'stylo', volet: '', replie: false, plein: false, alerte: null, alerteT: null, coupure: '', fin: false, sansFond: false, marque: false, recul: false,
+  // Historique par phase, envois en attente (un seul fichier par séance), dernier événement reçu, place déjà signalée.
+  hist: new Map(), historique: null, file: null, vu: 0, placeDite: false };
 // Noms lisibles, à l'écran seulement : les noms enregistrés servent à reconnaître les cartes et les phases fournies.
 const brNomCarte = nom => String(nom || '').replace(/^TFH - /, '');
 const brNomPhase = nom => !nom ? 'Sans phase' : nom.startsWith('TFH · ') ? 'Phase ' + nom.slice('TFH · '.length) : nom;
@@ -9735,6 +9737,16 @@ const LK_SRI = 'sha384-g+JnYDMRw2v8aUuqGfwPsYxX6Zm+G0OyBebeLZJV60vNdvpbiNvrywpMO
 const TFH_CARTES = { cyclone: 'Cyclone', trenchlines: 'Trench Lines', cracked: 'Cracked', ascension: 'Ascension',
   trainwreck: 'Trainwreck', fault: 'Fault', threshold: 'Threshold', shafted: 'Shafted', knifeedge: 'Knife Edge',
   monument: 'Monument', aftershock: 'Aftershock', akhcanal: 'Akh Canal', coliseum: 'Coliseum', mog: 'The Mog', zenithport: 'Zenith Port' };
+// Phases d'attaque / défense dans l'ordre officiel : leur rang choisit les icônes, quel que soit l'ordre d'affichage.
+// Même liste que briefing_phases_fournies (migration 0102) ; tests/briefing.test.js la compare aux fichiers des cartes.
+const TFH_PHASES = {
+  cyclone: 'A | B1 | C | D1 / D2 | E1 / E2', trenchlines: 'A | B1 / B2 | C1 | D1 / D2 | E',
+  cracked: 'A | B1 / B2 | C1 / C2', ascension: 'A | B1 / B2 | C1 / C2 | D', trainwreck: 'A | B1 | C1 / C2 | D1 / D2',
+  fault: 'A1 | B1 / B2 | C1 / C2', threshold: 'A | B1 / B2 | C1 / C2', shafted: 'A | B1 / B2 | C',
+  knifeedge: 'A | B1 / B2 | C1 / C2', monument: 'A | B1 | C1 / C2 | D1 / D2', aftershock: 'A | B1 / B2 | C1 / C2 | D1',
+  akhcanal: 'A | B1 / B2 | C1 | D1 / D2', coliseum: 'A | B1 / B2 / B3 | C1 / C2 | D1 / D2 / D3',
+  mog: 'A | B1 / B2 / B3 | C1 / C2', zenithport: 'A1 | A1 / A | B1 / B2 | C1 / C2 / C3' };
+const brRang = (carte, phase) => !carte || !phase?.nom.startsWith('TFH · ') ? 0 : (TFH_PHASES[brTfh(carte)] || '').split(' | ').indexOf(phase.nom.slice('TFH · '.length)) + 1;
 const brTfh = c => Object.keys(TFH_CARTES).find(cle =>
   c.nom.toLowerCase() === ('TFH - ' + TFH_CARTES[cle]).toLowerCase() || c.fichier?.startsWith('tfh-' + cle + '-'));
 // Mode occupation : une phase de plus par carte, zones et icônes de l'outil officiel. Zenith Port n'en a pas.
@@ -9789,7 +9801,7 @@ async function chargerBriefing() {
 function estVisiteur() { return SESSION?.user?.app_metadata?.dfmm_role === 'visiteur'; }
 function rendreBriefing() {
   const z = $('#br-zone'); if (!z) return;
-  if (BR.qui !== diQui()) { BR.liste = null; BR.membres = null; BR.qui = diQui(); BR.preparation = null; BR.avertissement = null; brFond = null; brQuitterSalle(); brQuitterVoix(); }
+  if (BR.qui !== diQui()) { BR.liste = null; BR.membres = null; BR.qui = diQui(); BR.preparation = null; BR.avertissement = null; brFond = null; brFiles.clear(); BR.file = null; brQuitterSalle(); brQuitterVoix(); }
   const tete = estVisiteur() ? '<h1>Salle de briefing</h1><p>Guest access · Listen only</p><button class="btn sm ghost" data-act="deconnexion">Sign out</button>' : '<div class="eq-tete">' + eqTag('Réservé', 'g') + '<h1 class="eq-h1">Salle de briefing</h1><p class="mute">Voix, carte du jeu et dessins en direct, pour les commandants et les briefings de stratégie. Sur invitation de l’administration.</p></div>';
   if (!SESSION) { z.innerHTML = tete + '<div class="eq-carte"><p style="margin:0">La salle de briefing est réservée aux membres connectés et invités par l’administration.</p><div class="eq-2btn"><a class="btn" href="#compte">Se connecter</a></div></div>'; return; }
   if (/^[ti]\d+$/.test(UI.brSous)) return rendreTraceur(z, Number(UI.brSous.slice(1)), UI.brSous[0] === 'i');
@@ -10021,7 +10033,9 @@ const brT = (fr, en) => estVisiteur() ? en : fr;
 function brEntrer(z, id) {
   brQuitterSalle();
   BR.id = id; BR.dim = null; BR.s = null; BR.traits = new Map(); BR.vueHote = null; BR.suivre = true; BR.place = false; BR.route = null; BR.enCours = null;
-  BR.coupure = ''; BR.fin = false; BR.sansFond = false;
+  BR.coupure = ''; BR.fin = false; BR.sansFond = false; BR.hist = new Map(); BR.vu = 0; BR.placeDite = false;
+  BR.file = brFiles.get(id) || { id, ops: [], enVol: false, panne: '' };
+  brFiles.set(id, BR.file); BR.file.panne = '';
   const rond = (act, nom, ic, d) => '<button type="button" class="br-b br-rond" data-act="' + act + '"' + d + ' aria-label="' + nom + '" title="' + nom + '">' + ic + '</button>';
   z.innerHTML = '<div class="br-salle br-direct" data-f="P">'
     + '<header class="br-haut"><a class="br-b br-rond" href="#briefing" aria-label="' + brT('Retour aux séances', 'Back') + '" title="' + brT('Retour aux séances', 'Back') + '">' + BR_RETOUR + '</a>'
@@ -10072,6 +10086,7 @@ function brEntrer(z, id) {
   document.addEventListener('visibilitychange', brRetourSalle);
   window.addEventListener('online', brRetourSalle);
   window.addEventListener('popstate', brRetourArriere);
+  window.addEventListener('beforeunload', brAvantDepart);
   document.addEventListener('keydown', brClavier, true);   // avant la fermeture des fenêtres : Échap ne ferme qu'une chose à la fois
 }
 function brRetourSalle() {
@@ -10081,7 +10096,7 @@ async function brVerifierSeance() {
   const suivi = BR.suivi;
   if (!suivi || document.hidden || suivi.lecture || suivi.verification) return;
   // Les droits restent vérifiés à chaque tour. En direct, relire les dessins et les phases tous les quatre tours.
-  if (!suivi.direct || !BR.s || BR.coupure || (BR.s.carte && !BR.imgFichier) || ++suivi.tours >= 4) return brRecharger();
+  if (!suivi.direct || !BR.s || BR.coupure || BR.file?.panne || (BR.s.carte && !BR.imgFichier) || ++suivi.tours >= 4) return brRecharger();
   suivi.verification = true;
   try {
     const { data, error } = await SB.rpc('briefing_role', { p_seance: BR.id });
@@ -10093,13 +10108,16 @@ function brQuitterSalle() {
   document.removeEventListener('visibilitychange', brRetourSalle);
   window.removeEventListener('online', brRetourSalle);
   window.removeEventListener('popstate', brRetourArriere);
+  window.removeEventListener('beforeunload', brAvantDepart);
   document.removeEventListener('keydown', brClavier, true);
   brArreterDirect();
   clearTimeout(BR.alerteT); BR.alerte = null; BR.volet = ''; BR.plein = false; BR.marque = false; BR.recul = false;
   if (BR.obs) { BR.obs.disconnect(); BR.obs = null; }
   BR.historique = null; BR.appui = null;
   BR.img = null; BR.imgFichier = '';
+  const F = BR.file; BR.file = null;
   BR.id = 0; BR.ptrs.clear(); BR.pan = null; BR.pinch = null;
+  if (F && (F.panne || F.ops.length > 1)) toast(brNonConfirmes(F) + '. Reviens dans la salle pour l’envoyer.', true);
 }
 function brArreterDirect() {
   if (BR.suivi) clearTimeout(BR.suivi.depart);
@@ -10114,6 +10132,7 @@ function brTerminer() {
   brArreterDirect();
   BR.fin = true; BR.coupure = ''; BR.sansFond = false; BR.s = null; BR.img = null; BR.imgFichier = ''; BR.traits.clear();
   BR.vueHote = null; BR.route = null; BR.enCours = null; BR.pan = null; BR.historique = null; BR.alerte = null; BR.volet = '';
+  brFiles.delete(id); BR.file = null; BR.hist.clear();
   if (BR.essaiVoix === id || (BR.lk && BR.voixSeance === id)) brQuitterVoix();
   brcMenu(); brMajVoix(); brDessiner();
 }
@@ -10123,6 +10142,7 @@ const brRefus = error => ['P0001', '42501'].includes(error?.code);
 function brMessage() {
   if (BR.fin) return { t: brT('Séance terminée ou accès retiré.', 'Invitation expired.'), err: true, lien: brT('Retour aux séances', 'Back') };
   if (BR.alerte) return BR.alerte;
+  if (BR.file?.panne) return { t: (BR.coupure ? BR.coupure + ' · ' : '') + brNonConfirmes(BR.file) + (BR.file.panne === '…' ? '' : ' · ' + BR.file.panne), err: true, act: 'br-reessayer', nom: 'Réessayer', act2: 'br-abandonner', nom2: 'Abandonner' };
   if (BR.coupure) return { t: BR.coupure, err: true, act: 'br-reessayer', nom: brT('Réessayer', 'Retry') };
   if (BR.sansFond) return { t: brT('Image de la carte introuvable.', 'Map image not found.'), err: true, act: 'br-reessayer', nom: brT('Réessayer la carte', 'Retry') };
   if (BR.s && BR.suivi?.interrompu) return { t: brT('Direct interrompu · actualisation en cours', 'Live updates interrupted · refreshing') };
@@ -10134,6 +10154,7 @@ function brMajMsg() {
   const m = brMessage();
   z.className = m?.err ? 'err' : '';
   brPoser(z, !m ? '' : '<p>' + esc(m.t) + '</p>' + (m.lien ? '<a class="br-b" href="#briefing">' + esc(m.lien) + '</a>' : m.act ? '<button type="button" class="br-b" data-act="' + m.act + '">' + esc(m.nom) + '</button>' : '')
+    + (m.act2 ? '<button type="button" class="br-b" data-act="' + m.act2 + '">' + esc(m.nom2) + '</button>' : '')
     + (m.fermer ? '<button type="button" class="br-b br-rond" data-act="br-msg-fermer" aria-label="' + brT('Fermer', 'Close') + '" title="' + brT('Fermer', 'Close') + '">' + BR_CROIX + '</button>' : ''));
 }
 // Dans la salle, les messages du site prennent cette ligne : ils ne couvrent jamais le milieu de la carte.
@@ -10180,9 +10201,14 @@ async function brRecharger() {
       return;
     }
     BR.coupure = '';
-    if (!BR.s || BR.s.depuis !== data.depuis || BR.s.moi !== data.moi) brViderHistorique(data);
+    const avant = BR.s && { cle: brCleCtx(brCtx()), carte: BR.s.carte?.id, moi: BR.s.moi };
     brcNettoyer(data.carte, data.calque);
-    BR.s = data;
+    BR.s = data; BR.vu = Math.max(BR.vu, data.dernier || 0);
+    if (avant && avant.moi !== data.moi) { BR.hist.clear(); BR.file.ops = []; }
+    if (avant && avant.cle !== brCleCtx(brCtx())) brCouperGeste(avant.carte !== data.carte?.id);
+    // Chaque phase garde son historique, tant qu'elle n'a pas été effacée.
+    const vide = data.vide ?? data.depuis, h = BR.hist.get(brCleCtx(brCtx()));
+    if (h?.vide === vide) { BR.historique = h; brMajHistorique(); } else brViderHistorique(vide, data);
     BR.traits = new Map((data.traits || []).map(t => [t.id, { membre_id: t.membre_id, d: t.d }]));
     BR.vueHote = data.vue || null;
     brDroits();
@@ -10191,7 +10217,9 @@ async function brRecharger() {
     else if (BR.suivre && BR.vueHote && !brHote()) brAppliquerVue(BR.vueHote);
     brcMenu(); brMajVoix(); brDessiner();
     // Ne pas perdre les messages reçus pendant le téléchargement de la séance.
-    for (const r of pendant) if (r.id > data.dernier) brIntegrer(r);
+    for (const r of pendant) brIntegrer(r);
+    brPlace();
+    if (BR.file) { BR.file.panne = ''; brMajMsg(); brPomper(BR.file); }
   } finally {
     suivi.lecture = null;
     if (BR.suivi === suivi && suivi.relire) { suivi.relire = false; brRecharger(); }
@@ -10237,19 +10265,24 @@ function brAppliquer(r) {
   // Le retour de l'envoi et son écho en direct portent le même identifiant.
   suivi.recus.add(r.id);
   if (suivi.recus.size > 256) suivi.recus.delete(suivi.recus.values().next().value);
+  // L'écho d'un envoi dont la réponse s'est perdue le confirme aussi.
+  const F = BR.file, op = r.cle && F?.ops.find(o => o.cle === r.cle);
+  if (op) { if (F.enVol) op.recu?.({ data: r.id }); else { F.panne = ''; brConfirmer(F, op, r.id); brMajMsg(); brPomper(F); } }
   if (suivi.lecture) { suivi.lecture.push(r); return; }
   if (BR.s) brIntegrer(r);
 }
 function brIntegrer(r) {
   const d = r.donnees || {};
-  if (r.type === 'vide' || r.type === 'carte') brViderHistorique();
-  if (r.type === 'trait') { if (r.id > (BR.s.depuis || 0)) BR.traits.set(r.id, { membre_id: r.membre_id, d }); }
+  // Déjà compris dans la dernière lecture, ou d'une autre carte ou phase : rien à changer à l'écran.
+  if (r.id <= (BR.s.dernier || 0)) return;
+  BR.vu = Math.max(BR.vu, r.id);
+  const memeCarte = r.carte_id == null || r.carte_id === BR.s.carte?.id, ici = memeCarte && (r.carte_id == null || (r.calque_id || null) === brCtx().calque);
+  if (r.type === 'trait') { if (ici) BR.traits.set(r.id, { membre_id: r.membre_id, d }); }
   else if (r.type === 'efface') BR.traits.delete(Number(d.id));
-  else if (r.type === 'vide') { BR.traits.clear(); BR.s.depuis = r.id; }
-  else if (r.type === 'carte') { BR.traits.clear(); BR.s.depuis = r.id; brRecharger(); }
+  else if (r.type === 'vide') { if (d.portee === 'phase' ? ici : memeCarte) { BR.traits.clear(); BR.s.vide = r.id; brViderHistorique(r.id); } }
+  else if (r.type === 'carte' || r.type === 'calque') brRecharger();
   else if (r.type === 'dessin') { BR.s.dessin_invites = !!d.invites; brDroits(); brMajOutils(); if (BR.s.role === 'parle') toast(d.invites ? 'L’administration te permet de dessiner.' : 'L’administration a retiré le droit de dessiner. Tu peux regarder et parler.'); }
-  else if (r.type === 'calque') brRecharger();
-  else if (r.type === 'vue') { BR.vueHote = d; if (!brHote() && BR.suivre) brAppliquerVue(d); }
+  else if (r.type === 'vue' && memeCarte) { BR.vueHote = d; if (!brHote() && BR.suivre) brAppliquerVue(d); }
   brDessiner();
 }
 
@@ -10331,6 +10364,7 @@ function brDown(e) {
   if (BR.ptrs.size > 2) return;
   const o = BR.outil;
   if (o === 'main' || !brPeutDessiner()) { BR.pan = { x: p.x, y: p.y, tx: BR.v.tx, ty: BR.v.ty }; return; }
+  if (brFilePleine()) { toast(BR_ATTENDS, true); return; }
   const c = brCarteDe(p);
   if (o === 'stylo') BR.enCours = { o: 'stylo', c: BR.couleur, e: BR.ep, p: [c], dernier: p };
   else if (o === 'rectangle') BR.enCours = { o, c: BR.couleur, e: BR.ep, p: [c, c] };
@@ -10341,9 +10375,9 @@ function brDown(e) {
 }
 function brPointer(o, p, c) {
   if (o === 'route') { BR.route = BR.route || { o: 'route', c: BR.couleur, e: BR.ep, p: [] }; BR.route.p.push(c); brMajOutils(); brDessiner(); }
-  else if (o === 'icone') brEnvoyer('trait', { o: 'icone', c: BR.couleur, e: BR.ep, i: BR.icone, p: [c] });
+  else if (o === 'icone') brAjouter('trait', { o: 'icone', c: BR.couleur, e: BR.ep, i: BR.icone, p: [c] });
   else if (o === 'texte') brDemanderTexte(c);
-  else if (o === 'gomme') { const id = brToucher(p); if (id) brEnvoyer('efface', { id }); else toast('Touche un dessin pour le gommer.'); }
+  else if (o === 'gomme') { const id = brToucher(p); if (id) brAjouter('efface', { id }); else toast('Touche un dessin pour le gommer.'); }
 }
 function brMove(e) {
   if (!BR.ptrs.has(e.pointerId)) return;
@@ -10359,7 +10393,7 @@ function brMove(e) {
     if (!BR.pan.bouge && Math.hypot(p.x - BR.pan.x, p.y - BR.pan.y) < 5) return;
     BR.pan.bouge = true; BR.v.tx = BR.pan.tx + p.x - BR.pan.x; BR.v.ty = BR.pan.ty + p.y - BR.pan.y; brVueBougee(); return; }
   const E = BR.enCours; if (!E) return;
-  if (E.o === 'stylo') { if (Math.hypot(p.x - E.dernier.x, p.y - E.dernier.y) >= 3 && E.p.length < 3000) { E.p.push(brCarteDe(p)); E.dernier = p; } }
+  if (E.o === 'stylo') { if (Math.hypot(p.x - E.dernier.x, p.y - E.dernier.y) >= 3 && E.p.length < 2100) { E.p.push(brCarteDe(p)); E.dernier = p; } }
   else if (E.o === 'rectangle') E.p[1] = brCarteDe(p);
   else if (E.o === 'cercle') E.r = brArr(Math.hypot(p.x - E.depart.x, p.y - E.depart.y) / BR.v.s / BR.img.naturalWidth);
   brDessiner();
@@ -10374,32 +10408,38 @@ function brUp(e) {
   if (appui && brPeutDessiner()) brPointer(appui.o, appui.p, appui.c);
   const E = BR.enCours; if (!E) return;
   BR.enCours = null;
-  if (E.o === 'stylo') { if (E.p.length === 1) E.p.push(E.p[0]); brEnvoyer('trait', { o: 'stylo', c: E.c, e: E.e, p: E.p }); }
+  if (E.o === 'stylo') { if (E.p.length === 1) E.p.push(E.p[0]); brAjouter('trait', { o: 'stylo', c: E.c, e: E.e, p: E.p }); }
   else if (E.o === 'rectangle') {
     const [a, b] = E.p, im = BR.img;
     if (Math.min(Math.abs(b[0] - a[0]) * im.naturalWidth, Math.abs(b[1] - a[1]) * im.naturalHeight) * BR.v.s < 6) return brDessiner();
     // Un seul trait fermé pour le direct, la gomme et les anciennes versions.
-    brEnvoyer('trait', { o: 'stylo', forme: 'rectangle', c: E.c, e: E.e, p: [a, [b[0], a[1]], b, [a[0], b[1]], a] });
+    brAjouter('trait', { o: 'stylo', forme: 'rectangle', c: E.c, e: E.e, p: [a, [b[0], a[1]], b, [a[0], b[1]], a] });
   }
-  else if (E.o === 'cercle') { if (E.r * BR.img.naturalWidth * BR.v.s >= 6) brEnvoyer('trait', { o: 'cercle', c: E.c, e: E.e, p: E.p, r: E.r }); else brDessiner(); }
+  else if (E.o === 'cercle') { if (E.r * BR.img.naturalWidth * BR.v.s >= 6) brAjouter('trait', { o: 'cercle', c: E.c, e: E.e, p: E.p, r: E.r }); else brDessiner(); }
 }
 function brFinirRoute() {
   const R = BR.route; BR.route = null; brMajOutils();
-  if (R && R.p.length >= 2) brEnvoyer('trait', { o: 'route', c: R.c, e: R.e, p: R.p }); else brDessiner();
+  if (R && R.p.length >= 2) brAjouter('trait', { o: 'route', c: R.c, e: R.e, p: R.p }); else brDessiner();
 }
 ACTIONS['br-route-fin'] = () => brFinirRoute();
 ACTIONS['br-route-annuler'] = () => { BR.route = null; brMajOutils(); brDessiner(); };
 function brDemanderTexte(c) {
+  // Le texte va là où le doigt s'est posé, même si l'hôte change de phase pendant la saisie.
+  const ctx = brCtx(), F = BR.file;
   modal('Texte sur la carte', '<label class="lbl" for="br-txt">Texte (60 caractères au plus)</label><input id="br-txt" maxlength="60" placeholder="Ex. : Point A, rush B">', [
     { label: 'Annuler', cls: 'ghost' },
-    { label: 'Placer', onClick: async () => { const t = v('br-txt'); if (!t) return false; brEnvoyer('trait', { o: 'texte', c: BR.couleur, e: BR.ep, t, p: [c] }); return true; } }
+    { label: 'Placer', onClick: async () => { const t = v('br-txt'); if (!t) return false;
+      if (BR.file !== F || !brPeutDessiner()) { toast('Texte non placé : tu ne peux plus dessiner dans cette séance.', true); return true; }
+      brAjouter('trait', { o: 'texte', c: BR.couleur, e: BR.ep, t, p: [c] }, ctx);
+      if (!brIci(ctx)) toast('Texte gardé dans la phase où tu l’as placé.');
+      return true; } }
   ]);
   setTimeout(() => { const i = $('#br-txt'); if (i) i.focus(); }, 50);
 }
 // Dessin touché (gomme) : le plus récent sous le doigt parmi ceux que l'on peut gommer.
 function brToucher(p) {
   const im = BR.img, k = BR.v.s, tol = 12 / k, mx = (p.x - BR.v.tx) / k, my = (p.y - BR.v.ty) / k;
-  const ids = [...BR.traits.keys()].sort((a, b) => b - a);
+  const ids = [...BR.traits.keys()].filter(id => !brGommes().has(id)).sort((a, b) => b - a);
   for (const id of ids) {
     const t = BR.traits.get(id), d = t.d;
     if (!brHote() && t.membre_id !== BR.s.moi) continue;
@@ -10415,30 +10455,118 @@ function brToucher(p) {
   }
   return 0;
 }
-function brEnvoyer(type, d) {
-  if (type !== 'trait' && type !== 'efface') return brTransmettre(type, d);
-  return brEnChaine(async h => {
-    const gomme = type === 'efface';
-    const cible = gomme && BR.traits.get(d.id);
-    if (gomme && !cible) return;
-    // L’ajout et la gomme partagent le même dessin, même si le serveur lui redonne un autre id.
-    const dessin = gomme ? h.dessins.get(d.id) || { id: d.id, d: cible.d } : { d };
-    const id = await brTransmettre(type, d);
-    if (!id || BR.historique !== h) return;
-    if (gomme) h.dessins.delete(d.id);
-    else { dessin.id = id; h.dessins.set(id, dessin); }
-    h.annuler.push({ gomme, dessin });
-    h.retablir.length = 0;
-  });
-}
-async function brTransmettre(type, d) {
-  const id = BR.id, suivi = BR.suivi;
-  const { data, error } = await SB.rpc('briefing_envoyer', { p_seance: id, p_type: type, p_donnees: d });
+// Carte et phase affichées : chaque dessin y reste rangé, même si l'hôte passe ensuite ailleurs.
+const brCtx = () => ({ carte: BR.s?.carte?.id || null, calque: BR.s?.calque?.id || null });
+const brCleCtx = c => c.carte + '/' + c.calque;
+const brIci = c => brCleCtx(c) === brCleCtx(brCtx());
+// Commandes de l'hôte (carte, phase, vue, droit de dessiner) : tout de suite, sans file.
+async function brEnvoyer(type, d) {
+  const id = BR.id, suivi = BR.suivi, ctx = brCtx();
+  const { data, error } = await SB.rpc('briefing_envoyer', { p_seance: id, p_type: type, p_donnees: type === 'vue' ? { ...d, op: ctx } : d });
   if (BR.suivi !== suivi) return;
   if (error) { toast(erreurRpc(error), true); brDessiner(); return; }
-  // La première réponse reçue (envoi ou direct) suffit.
-  brAppliquer({ id: data, seance_id: id, membre_id: BR.s ? BR.s.moi : null, type, donnees: type === 'efface' ? { id: d.id } : d });
+  // La première réponse reçue (envoi ou direct) suffit. Une vue partie trop tard n'a pas de numéro.
+  if (data) brAppliquer({ id: data, seance_id: id, type, donnees: d, carte_id: type === 'vue' ? ctx.carte : null });
   return data;
+}
+// ----- File des dessins : un envoi à la fois, dans l'ordre des gestes -----
+// Chaque envoi porte une clé : la base ne l'écrit qu'une fois, même renvoyé après une coupure.
+// { cle, type, d, ctx, vu } ; type : trait, efface, vide, annuler, retablir. La file reste en mémoire, jamais sur l'appareil.
+const brFiles = new Map();
+const BR_FILE_MAX = 10, BR_FILE_OCTETS = 256 * 1024, BR_ATTENDS = 'Attends que tes derniers dessins soient confirmés.';
+const brFilePleine = () => !BR.file || BR.file.ops.length >= BR_FILE_MAX || BR.file.ops.reduce((n, o) => n + o.poids, 0) > BR_FILE_OCTETS - 40000;
+const brGommes = () => new Set((BR.file?.ops || []).filter(o => o.type === 'efface').map(o => o.d.id));
+function brNonConfirmes(F) {
+  const n = F.ops.length, dessins = F.ops.every(o => o.type === 'trait');
+  return n === 1 ? (dessins ? 'Dessin non confirmé' : 'Action non confirmée') : n + (dessins ? ' dessins non confirmés' : ' actions non confirmées');
+}
+function brAjouter(type, d = {}, ctx = brCtx()) {
+  if (!BR.file || !brPeutDessiner()) return;
+  if (brFilePleine()) { toast(BR_ATTENDS, true); brDessiner(); return; }
+  const op = { type, d, ctx, vu: BR.vu, poids: JSON.stringify(d).length, cle: [...crypto.getRandomValues(new Uint8Array(16))].map(o => o.toString(16).padStart(2, '0')).join('') };
+  if (type === 'efface') { const t = BR.traits.get(d.id); if (!t) return; op.dessin = { id: d.id, d: t.d, m: t.membre_id }; }
+  BR.file.ops.push(op);
+  brDessiner(); brMajMsg(); brPomper(BR.file);
+}
+async function brPomper(F) {
+  while (F.ops.length && !F.enVol && !F.panne && BR.file === F && BR.suivi && BR.s) {
+    const op = F.ops[0];
+    if (!op.envoi && !brPreparer(op)) { F.ops.shift(); brMajHistorique(); continue; }
+    F.enVol = true;
+    const op_ = { cle: op.cle, ...op.ctx, vu: op.vu, ...(op.envoi.de ? { de: op.envoi.de } : {}) };
+    const { data, error } = await Promise.race([new Promise(ok => { op.recu = ok; }),
+      avecDelai(SB.rpc('briefing_envoyer', { p_seance: F.id, p_type: op.envoi.type, p_donnees: { ...op.envoi.d, op: op_ } }))]);
+    F.enVol = false;
+    if (F.ops[0] !== op) continue;   // abandonné entre-temps
+    if (!error && data) brConfirmer(F, op, data);
+    else if (error && brRefus(error)) brRefuser(F, op, error);
+    else brPanne(F, op, error);
+  }
+}
+// Annuler et rétablir se décident à leur tour : le dessin d'avant est alors confirmé.
+function brPreparer(op) {
+  if (op.type === 'trait' || op.type === 'efface' || op.type === 'vide') { op.envoi = { type: op.type, d: op.d }; return true; }
+  const h = brHist(op.ctx), retablir = op.type === 'retablir', source = retablir ? h.retablir : h.annuler;
+  while (source.length) {
+    const action = source[source.length - 1], effacer = retablir === action.gomme;
+    // Un autre participant a pu gommer ce dessin entre-temps.
+    if (effacer && brIci(op.ctx) && !BR.traits.has(action.dessin.id)) { source.pop(); continue; }
+    op.action = action; op.dessin = action.dessin;
+    // Remettre un dessin : la base recopie l'original.
+    op.envoi = effacer ? { type: 'efface', d: { id: action.dessin.id } } : { type: 'trait', d: {}, de: action.dessin.id };
+    return true;
+  }
+  if (!retablir) toast('Rien à annuler.');
+  return false;
+}
+function brConfirmer(F, op, id) {
+  F.ops.splice(F.ops.indexOf(op), 1);
+  if (BR.file !== F) return;
+  if (!op.envoi) op.envoi = { type: op.type, d: op.d };
+  const type = op.envoi.type, dessin = op.dessin || { d: op.d, m: BR.s?.moi ?? null };
+  // Les gestes faits après son propre effacement ne sont pas concernés par lui.
+  if (type === 'vide') F.ops.forEach(o => { o.vu = Math.max(o.vu, id); });
+  brAppliquer({ id, seance_id: F.id, type, membre_id: dessin.m, donnees: type === 'trait' ? dessin.d : op.envoi.d, carte_id: op.ctx.carte, calque_id: op.ctx.calque });
+  if (type !== 'vide') {
+    const h = brHist(op.ctx), source = op.type === 'retablir' ? h.retablir : h.annuler, avant = dessin.id;
+    // Un dessin remis garde sa place dans l'historique, avec son nouveau numéro.
+    const connu = type === 'efface' ? h.dessins.get(avant) || dessin : dessin;
+    if (type === 'efface') h.dessins.delete(avant);
+    const deja = type === 'trait' && h.dessins.has(id);
+    if (type === 'trait') { connu.id = id; if (!deja) h.dessins.set(id, connu); }
+    if (op.action) { if (source[source.length - 1] === op.action) (op.type === 'retablir' ? h.annuler : h.retablir).push(source.pop()); }
+    else { if (!deja) h.annuler.push({ gomme: type === 'efface', dessin: connu }); h.retablir.length = 0; }
+  }
+  brMajHistorique(); brMajMsg(); brDessiner();
+}
+// Refus de la base : cet envoi ne passera jamais. Les suivants continuent, et la salle est relue.
+function brRefuser(F, op, error) {
+  F.ops.shift();
+  if (BR.file !== F) return;
+  if (op.action) { const h = brHist(op.ctx); for (const l of [h.annuler, h.retablir]) if (l[l.length - 1] === op.action) l.pop(); }
+  // Dessin déjà gommé par quelqu'un d'autre : le résultat voulu est là.
+  if (op.envoi.type !== 'efface' || !/introuvable/.test(error.message || '')) toast(erreurRpc(error), true);
+  brMajHistorique(); brDessiner(); brRecharger();
+}
+// Pas de réponse sûre : l'envoi est gardé, avec sa clé. Une relecture seule, puis au retour d'Internet ou sur « Réessayer ».
+function brPanne(F, op, error) {
+  F.panne = error?.code === '53400' ? erreurRpc(error) : '…';
+  if (BR.file !== F) { toast(brNonConfirmes(F) + '. Reviens dans la salle pour l’envoyer.', true); return; }
+  if (!op.retente) { op.retente = true; setTimeout(() => { if (BR.file === F && F.panne) brRecharger(); }, 1500); }
+  brMajMsg(); brDessiner();
+}
+function brAvantDepart(e) { if (BR.file?.ops.length) { e.preventDefault(); e.returnValue = ''; } }
+ACTIONS['br-abandonner'] = () => {
+  const F = BR.file; if (!F?.ops.length) return;
+  modal('Abandonner', '<p>' + esc(brNonConfirmes(F)) + '. Ce qui n’est pas encore arrivé dans la salle sera perdu.</p>', [
+    { label: 'Annuler', cls: 'ghost' }, { label: 'Abandonner', cls: 'danger', onClick: async () => { F.ops = []; F.panne = ''; brMajMsg(); brDessiner(); brRecharger(); return true; } }]);
+};
+// Dessins d'une séance : la place est limitée, prévenir l'hôte une fois.
+function brPlace() {
+  const p = BR.s?.place;
+  if (!brHote() || !(p >= 80) || BR.placeDite) return;
+  BR.placeDite = true;
+  toast('Place des dessins utilisée à ' + Math.min(100, p) + ' %. Fermer la séance puis la rouvrir la remet à zéro, avec des cartes vides.', true);
 }
 // Outil choisi : « Déplacer » mis à part, il devient le raccourci de la barre. Sur téléphone, le panneau se referme.
 function brOutil(o) {
@@ -10451,6 +10579,7 @@ ACTIONS['br-outil'] = b => brOutil(b.dataset.o);
 ACTIONS['br-outil-bascule'] = () => brOutil(BR.outil === 'main' ? BR.dernier : 'main');
 ACTIONS['br-phase'] = b => {
   const id = Number(b.dataset.id) || null;
+  if ((BR.s?.calque?.id || null) !== id && BR.route) brFinirRoute();   // l'itinéraire commencé reste dans sa phase
   if ((BR.s?.calque?.id || null) !== id) brEnvoyer('calque', { calque_id: id });
   if (BR.f === 'P') brFermerVolet();
 };
@@ -10459,56 +10588,42 @@ ACTIONS['br-icone'] = b => { BR.icone = b.dataset.i; BR.outil = BR.dernier = 'ic
 function brMajHistorique() {
   $$('[data-act="br-retablir"]').forEach(b => { b.disabled = !BR.historique?.retablir.length; });
 }
-function brViderHistorique(seance) {
-  const h = BR.historique = { annuler: [], retablir: [], dessins: new Map(), file: Promise.resolve() };
+// Historique d'une phase. vide : dernier effacement connu ; s'il change, l'historique repart de zéro.
+function brHist(ctx) {
+  const cle = brCleCtx(ctx);
+  if (!BR.hist.has(cle)) BR.hist.set(cle, { annuler: [], retablir: [], dessins: new Map(), vide: null });
+  return BR.hist.get(cle);
+}
+function brViderHistorique(vide, seance) {
+  BR.hist.delete(brCleCtx(brCtx()));
+  const h = BR.historique = brHist(brCtx()); h.vide = vide;
   // En rejoignant la salle, on peut encore annuler ses propres dessins visibles.
   for (const t of (seance?.traits || []).filter(t => t.membre_id === seance.moi).sort((a, b) => a.id - b.id)) {
-    const dessin = { id: t.id, d: t.d };
+    const dessin = { id: t.id, d: t.d, m: t.membre_id };
     h.dessins.set(t.id, dessin);
     h.annuler.push({ gomme: false, dessin });
   }
   brMajHistorique();
 }
-// Respecter l’ordre des appuis même quand le réseau tarde à confirmer un dessin.
-function brEnChaine(action) {
-  const h = BR.historique;
-  if (!h) return;
-  h.file = h.file.then(async () => {
-    if (h !== BR.historique || !brPeutDessiner()) return;
-    await action(h);
-    brMajHistorique();
-  }).catch(e => toast(erreurRpc(e), true));
-  return h.file;
+ACTIONS['br-annuler'] = () => brAjouter('annuler');
+ACTIONS['br-retablir'] = () => brAjouter('retablir');
+ACTIONS['br-vider'] = b => {
+  const phase = b.dataset.p === 'phase', ctx = brCtx(), carte = esc(brNomCarte(BR.s?.carte?.nom));
+  if (!ctx.carte) return;
+  modal(phase ? 'Effacer cette phase' : 'Tout effacer', '<p>' + (phase ? 'Les dessins de « ' + esc(brNomPhase(BR.s.calque?.nom)) + ' » (' + carte + ') sont effacés pour tout le monde. Les autres phases ne changent pas.'
+    : 'Tous les dessins de la carte ' + carte + ' sont effacés pour tout le monde, dans toutes ses phases. Les autres cartes ne changent pas.') + '</p>', [
+    { label: 'Annuler', cls: 'ghost' }, { label: phase ? 'Effacer cette phase' : 'Tout effacer', cls: 'danger', onClick: async () => { brAjouter('vide', { portee: phase ? 'phase' : 'carte' }, ctx); return true; } }]);
+};
+async function brChangerCarte(id) {
+  if (BR.route) brFinirRoute();
+  const nom = brNomCarte(BR.s?.carte?.nom), n = BR.traits.size + (BR.file?.ops.length || 0);
+  if (await brEnvoyer('carte', { carte_id: id }) && n) toast('Les dessins de ' + nom + ' restent disponibles jusqu’à la fermeture de la séance.');
 }
-function brHistorique(retablir) {
-  return brEnChaine(async h => {
-    const source = retablir ? h.retablir : h.annuler;
-    const destination = retablir ? h.annuler : h.retablir;
-    while (source.length) {
-      const action = source[source.length - 1], dessin = action.dessin;
-      const effacer = retablir === action.gomme;
-      // Un autre participant a pu gommer ce dessin entre-temps.
-      if (effacer && !BR.traits.has(dessin.id)) { source.pop(); continue; }
-      const id = effacer ? await brTransmettre('efface', { id: dessin.id }) : await brTransmettre('trait', dessin.d);
-      if (!id || BR.historique !== h) return;
-      if (effacer) h.dessins.delete(dessin.id);
-      else { dessin.id = id; h.dessins.set(id, dessin); }
-      destination.push(source.pop());
-      return;
-    }
-    if (!retablir) toast('Rien à annuler.');
-  });
-}
-ACTIONS['br-annuler'] = () => brHistorique(false);
-ACTIONS['br-retablir'] = () => brHistorique(true);
-ACTIONS['br-vider'] = () => modal('Tout effacer', '<p>Tous les dessins de la carte ' + esc(brNomCarte(BR.s?.carte?.nom)) + ' sont effacés pour tout le monde, dans toutes ses phases.</p>', [
-  { label: 'Annuler', cls: 'ghost' }, { label: 'Tout effacer', cls: 'danger', onClick: async () => { await brEnvoyer('vide', {}); return true; } }]);
-// Changer de carte retire encore les dessins de l'écran de tous : prévenir avant.
-function brChangerCarte(id) {
-  const nom = brNomCarte((BR.s?.cartes || []).find(c => c.id === id)?.nom), n = BR.traits.size + (BR.route ? 1 : 0);
-  if (!n || !BR.s?.carte) { brEnvoyer('carte', { carte_id: id }); return; }
-  modal('Changer de carte', '<p>' + (n > 1 ? 'Les ' + n + ' dessins' : 'Le dessin') + ' de la carte ' + esc(brNomCarte(BR.s?.carte?.nom)) + ' ne ' + (n > 1 ? 'seront' : 'sera') + ' plus visible' + (n > 1 ? 's' : '') + ', pour tout le monde, même en revenant sur cette carte.</p>', [
-    { label: 'Annuler', cls: 'ghost' }, { label: 'Afficher ' + nom, cls: 'danger', onClick: async () => { BR.route = null; await brEnvoyer('carte', { carte_id: id }); return true; } }]);
+// La phase ou la carte change pendant un geste : il n'est jamais placé sur la nouvelle.
+function brCouperGeste(carte) {
+  const n = BR.enCours || BR.route || BR.appui;
+  BR.enCours = null; BR.route = null; BR.appui = null;
+  if (n) toast('La ' + (carte ? 'carte' : 'phase') + ' a changé : recommence ton dessin.');
 }
 ACTIONS['br-dessin-invites'] = () => { if (BR.s) brEnvoyer('dessin', { invites: !BR.s.dessin_invites }); };
 ACTIONS['br-image'] = () => brExporter();
@@ -10519,7 +10634,9 @@ function brDroits() {
     if (BR.microEnCours || BR.reglage) brQuitterVoix(); else if (BR.micro) brMicro(false);
     BR.parle = false; toast('Tu écoutes seulement : ton micro est coupé.');
   }
-  if (brPeutDessiner() || BR.outil === 'main') return;
+  if (brPeutDessiner()) return;
+  if (BR.file?.ops.length) { BR.file.ops = []; BR.file.panne = ''; toast('Tu ne peux plus dessiner : tes dessins non confirmés sont abandonnés.', true); }
+  if (BR.outil === 'main') return;
   BR.outil = 'main'; BR.route = null; BR.enCours = null; BR.appui = null;
   if (BR.volet === 'outils') BR.volet = '';
 }
@@ -10630,7 +10747,7 @@ function brConduite(avecInvites = true) {
     + brB('br-dessin-invites', invites ? 'Les invités dessinent' : 'Toi seul dessines', { on: invites, d: ' aria-pressed="' + invites + '" aria-describedby="br-d2"' })
     + '<p class="br-aide" id="br-d2">' + (invites ? 'Touche pour leur retirer le dessin.' : 'Touche pour les laisser dessiner.') + '</p>'
     + (avecInvites ? brB('br-invites', 'Invités', { d: ' data-id="' + BR.id + '"' }) : '') + (s.carte ? brB('br-image', 'Enregistrer l’image') : '')
-    + '<div class="br-danger">' + brB('br-vider', 'Tout effacer') + (s.statut === 'ouverte' ? brB('br-fermer', 'Fermer la séance', { d: ' data-id="' + BR.id + '"' }) : '') + '</div>';
+    + '<div class="br-danger">' + (s.carte ? brB('br-vider', 'Effacer cette phase', { d: ' data-p="phase"' }) + brB('br-vider', 'Tout effacer', { d: ' data-p="carte"' }) : '') + (s.statut === 'ouverte' ? brB('br-fermer', 'Fermer la séance', { d: ' data-id="' + BR.id + '"' }) : '') + '</div>';
 }
 function brVoletOutils() {
   let h = '<div class="br-grille" role="toolbar" aria-label="Outils de dessin">' + BR_OUTILS.map(([k]) => brBOutil(k)).join('') + '</div>';
@@ -10752,7 +10869,7 @@ function brClavier(e) {
   if (UI.vue !== 'briefing' || !$('#modal').hidden || !$('#cherche').hidden) return;
   const touche = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && !e.altKey && (touche === 'z' || touche === 'y') && !e.target.closest?.('input:not([type="range"]), textarea, select')) {
-    if (brPeutDessiner()) { e.preventDefault(); brHistorique(touche === 'y' || e.shiftKey); }
+    if (brPeutDessiner()) { e.preventDefault(); brAjouter(touche === 'y' || e.shiftKey ? 'retablir' : 'annuler'); }
     return;
   }
   if (e.key !== 'Escape') return;
@@ -10779,21 +10896,25 @@ function brPeindre() {
   x.drawImage(im, 0, 0);
   if (BR.s && BR.s.calque) brcPeindre(x, BR.s.calque.donnees, im.naturalWidth, im.naturalHeight, k, true, brAjuste());
   briPeindre(x, im.naturalWidth, im.naturalHeight, k);
-  [...BR.traits.keys()].sort((a, b) => a - b).forEach(id => brTracer(x, BR.traits.get(id).d, im.naturalWidth, im.naturalHeight, k));
+  const gommes = brGommes();
+  [...BR.traits.keys()].sort((a, b) => a - b).forEach(id => brTracer(x, BR.traits.get(id).d, im.naturalWidth, im.naturalHeight, k, gommes.has(id) ? 0.25 : 1));
+  for (const o of BR.file?.ops || []) if (o.type === 'trait' && brIci(o.ctx)) brTracer(x, o.d, im.naturalWidth, im.naturalHeight, k, 0.55, !!BR.file.panne);
   if (BR.enCours) brTracer(x, BR.enCours, im.naturalWidth, im.naturalHeight, k);
   if (BR.route) { brTracer(x, BR.route, im.naturalWidth, im.naturalHeight, k); BR.route.p.forEach(q => { x.beginPath(); x.arc(q[0] * im.naturalWidth, q[1] * im.naturalHeight, 5 / k, 0, 7); x.fillStyle = BR.route.c; x.fill(); }); }
 }
 // Un dessin. k = pixels d'écran par pixel de la carte : épaisseurs, icônes et textes gardent la même taille à l'écran.
-function brTracer(x, d, W, H, k) {
+// voile : transparence d'un dessin pas encore confirmé ; tirets : connexion coupée.
+function brTracer(x, d, W, H, k, voile = 1, tirets = false) {
   const P = (d.p || []).map(q => [q[0] * W, q[1] * H]); if (!P.length) return;
   const c = /^#[0-9A-Fa-f]{6}$/.test(d.c || '') ? d.c : '#E53935', e = Math.min(12, Math.max(1, Number(d.e) || 4)) / k;
-  x.save(); x.strokeStyle = c; x.fillStyle = c; x.lineWidth = e; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.save(); x.strokeStyle = c; x.fillStyle = c; x.lineWidth = e; x.lineCap = 'round'; x.lineJoin = 'round'; x.globalAlpha = voile;
+  if (tirets) x.setLineDash([e * 1.2, e * 2]);
   const coin = d.o === 'rectangle' ? P[1] : d.o === 'stylo' && d.forme === 'rectangle' && P[2];
   if (d.o === 'cercle' || coin) {
     x.beginPath();
     if (coin) x.rect(P[0][0], P[0][1], coin[0] - P[0][0], coin[1] - P[0][1]);
     else x.arc(P[0][0], P[0][1], (Number(d.r) || 0) * W, 0, Math.PI * 2);
-    x.globalAlpha = 0.16; x.fill(); x.globalAlpha = 1;
+    x.globalAlpha = 0.16 * voile; x.fill(); x.globalAlpha = voile;
     x.setLineDash([Math.max(6 / k, e * 2.5), Math.max(5 / k, e * 1.8)]); x.stroke();
   } else if (d.o === 'stylo' || d.o === 'route') {
     x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 3;
@@ -11010,8 +11131,8 @@ async function briCharger() {
 const briOfficiel = () => !!BR.s?.carte && BRI.source === 'officiel';
 // Rang de la phase affichée parmi les phases TFH de la carte (1, 2…). 0 : aucune, ou phase personnelle de Katana.
 function briPhase() {
-  const id = BR.s?.calque?.id, tfh = (BR.s?.calques || []).filter(k => k.nom.startsWith('TFH · '));
-  return tfh.length === BRI.nbPhases ? tfh.findIndex(k => k.id === id) + 1 : 0;
+  const n = brRang(BR.s?.carte, BR.s?.calque);
+  return n <= BRI.nbPhases ? n : 0;
 }
 // Sans phase : seulement les icônes présentes dans toutes les phases.
 function briVisibles() {
@@ -11559,7 +11680,7 @@ async function icCharger(ic, carte) {
 }
 // Phases de la carte : { n, nom }, n = 0 pour l'occupation.
 const icPhases = () => {
-  const l = TQ.calques.filter(k => k.nom.startsWith('TFH · ')).map((k, i) => ({ id: k.id, n: i + 1, nom: k.nom.slice('TFH · '.length) }));
+  const l = TQ.calques.map(k => ({ id: k.id, n: brRang(TQ.carte, k), nom: k.nom.slice('TFH · '.length) })).filter(p => p.n).sort((a, b) => a.n - b.n);
   const o = TQ.ic.lu.occupation && TQ.calques.find(k => brOccupation(TQ.carte, k));
   return o ? l.concat({ id: o.id, n: 0, nom: BR_OCCUPATION }) : l;
 };

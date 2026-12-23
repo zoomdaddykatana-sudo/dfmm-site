@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 23/12/2026, Claude Code, [refonte du briefing](REFONTE-BRIEFING.md), session 3 (PR 409, migration 0102) : dessins gardés par phase et par carte, envoi perdu renvoyé sans doublon.
+**À savoir pour Codex** — Tout dessin passe par `brAjouter` (file), jamais par `brEnvoyer` (commandes de l'hôte). Ligne de message à deux boutons : « Réessayer » et « Abandonner ». Prochaine migration libre 0103.
+**À faire** — Session 4 (plans préparés à l'avance), lancée par Katana.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 22/12/2026, Claude Code, [refonte du briefing](REFONTE-BRIEFING.md), session 2 (PR 408) : couches, véhicules, crédits, participants, voix et pastille.
 **À savoir pour Codex** — Nouveaux panneaux `couches` et `vehicules` dans `BR_CONTENU` (`js/app.js`) ; les `<details>` et la fenêtre de la voix n'existent plus. Crédits affichés par `brCreditsScene`, toujours visibles. Prochaine migration libre 0102.
 **À faire** — Session 3 (dessins gardés par phase, avec migration), lancée par Katana.

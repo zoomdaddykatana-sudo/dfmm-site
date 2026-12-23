@@ -1,5 +1,5 @@
 // Essai de la salle de briefing refaite (docs/REFONTE-BRIEFING.md, session 1) : place de la carte et des commandes sur sept
-// tailles d'écran, un seul panneau, messages hors de la carte, coupure du réseau, accès retiré, changement de carte annulé,
+// tailles d'écran, un seul panneau, messages hors de la carte, coupure du réseau, accès retiré, dessins par phase et par carte, envois perdus puis renvoyés sans doublon (session 3),
 // couches, véhicules, sources, participants, voix et pastille (session 2), Échap et Retour d'Android, centre gardé à la rotation, geste interrompu, visiteur extérieur.
 // Fausse base en mémoire (faux-supabase.js + briefing-faux.js) : faux membres, aucune donnée réelle.
 // Lancer : node tests/e2e/briefing-salle.e2e.js [dossier des captures]   (Playwright et Chromium requis)
@@ -24,6 +24,7 @@ const srv = http.createServer((q, r) => {
   fs.readFile(/^\/(faux-supabase|discussions-faux|briefing-faux)\.js$/.test(u) ? path.join(__dirname, u) : path.join(SITE, u), (e, d) => {
     if (e) { r.writeHead(404); r.end(); return; }
     if (u === '/index.html') d = d.toString().replace(/<script src="js\/vendor\/supabase-[^>]*><\/script>/, ['base', 'faux-supabase', 'discussions-faux', 'briefing-faux'].map(f => '<script src="' + f + '.js"></script>').join(''));
+    if (u === '/js/app.js') d = d.toString().replace(/\ndemarrer\(\);\n/, '\nObject.assign(window, { BR, brMajSalle });$&');   // état de la salle, lisible par l'essai seulement
     r.writeHead(200, { 'Content-Type': TYPES[path.extname(u)] || 'application/octet-stream' }); r.end(d);
   });
 });
@@ -116,13 +117,96 @@ srv.listen(PORT, async () => {
     await volet(p, 'phase');
     vrai((await p.innerText('#br-volet-c')).split('Tracée par DFMM').length === 2, await p.innerText('#br-volet-c'));
   });
-  essai('Changer de carte : prévenu, annulé sans rien changer, puis confirmé', ORDINATEUR, 6, async p => {
-    await p.selectOption('#br-carte-s', '401');
-    vrai((await p.textContent('#modal-b')).includes('de la carte Essai'), 'avertissement');
-    await p.click('#modal-f button:has-text("Annuler")'); await p.waitForTimeout(200);
-    vrai(await p.inputValue('#br-carte-s') === '400' && await flux(p, 'carte') === 0 && await peint(p) > 100, 'annulation');
-    await p.selectOption('#br-carte-s', '401'); await p.click('#modal-f button:has-text("Afficher")'); await p.waitForTimeout(500);
-    vrai(await p.textContent('#br-lieu') === 'Autre carte', 'carte non changée');
+  // ----- Dessins par phase, réessai sans doublon (session 3) -----
+  const traits = p => p.evaluate(() => window.FAUSSE_BASE.briefing_flux.filter(f => f.type === 'trait' && f.id > 450).map(f => [f.carte_id, f.calque_id, f.membre_id].join('/')).join(' '));
+  const rose = p => p.evaluate(() => { const v = document.querySelector('#br-cv'), d = v.getContext('2d').getImageData(0, 0, v.width, v.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 2] > d[i] + 70 && d[i + 2] > d[i + 1] + 30) n++; return n; });
+  const poser = async (p, x = 0.5, y = 0.6) => { const r = await boite(p, '#br-cv'); await p.mouse.click(r.x + r.width * x, r.y + r.height * y); await p.waitForTimeout(150); };
+  const icone = p => p.evaluate(() => { BR.outil = BR.dernier = 'icone'; BR.couleur = '#2F80ED'; brMajSalle(); });
+  const phase = async (p, t) => { if (!await p.locator('[data-act="br-phase"]').count()) await volet(p, 'phase'); await p.locator('[data-act="br-phase"]').filter({ hasText: t }).first().click(); await p.waitForTimeout(350); };
+  // L'hôte change de phase depuis un autre appareil.
+  const phaseHote = (p, id) => p.evaluate(id => { const s = window.FAUSSE_BASE.briefing_seances[0], avant = s.calque_id; s.calque_id = id; window.FAUX_DIRECT({ type: 'calque', carte_id: 400, calque_id: avant, acteur: 0, membre_id: 6, donnees: { calque_id: id } }); }, id);
+  const vider = async (p, portee) => { if (await p.locator('[data-act="br-volet-fermer"]:visible').count()) await p.click('[data-act="br-volet-fermer"]'); await p.locator('[data-act="br-vider"][data-p="' + portee + '"]').click(); };
+  essai('Changer de carte sans avertissement : les dessins reviennent avec la carte', ORDINATEUR, 6, async p => {
+    const avant = await peint(p); vrai(avant > 100, 'dessin absent');
+    await p.selectOption('#br-carte-s', '401'); await p.waitForTimeout(500);
+    vrai(await p.locator('#modal').isHidden() && await p.textContent('#br-lieu') === 'Autre carte', 'carte non changée');
+    vrai((await msg(p)).includes('restent disponibles jusqu’à la fermeture'), await msg(p));
+    vrai(await peint(p) < 50, 'dessin de l’autre carte affiché');
+    await p.selectOption('#br-carte-s', '400'); await p.waitForTimeout(400); vrai(await peint(p) < 50, '« Sans phase » montre le dessin de la phase A');
+    await phase(p, /^Phase A$/); vrai(await peint(p) === avant, 'dessin non retrouvé');
+  });
+  essai('Un dessin par phase : affichage, historique, deux effacements', ORDINATEUR, 6, async p => {
+    await icone(p); await poser(p); const un = await rose(p); vrai(un > 50, 'icône absente');
+    await phase(p, 'D1 / D2'); vrai(await rose(p) === 0 && await peint(p) < 50, 'dessins de la phase A en D');
+    await poser(p, 0.4); await poser(p, 0.6); vrai(await rose(p) > un, 'icônes de D absentes');
+    await p.click('.br-direct [data-act="br-annuler"]:visible'); await p.waitForTimeout(200);
+    await phase(p, /^Phase A$/); vrai(await rose(p) === un, 'phase A changée');
+    vrai(await p.locator('[data-act="br-retablir"]:visible').first().isDisabled(), 'historique de D en A');
+    await phase(p, 'D1 / D2'); await p.locator('[data-act="br-retablir"]:visible').first().click(); await p.waitForTimeout(200);
+    vrai(await traits(p) === '400/410/6 400/411/6 400/411/6 400/411/6', await traits(p));
+    await phase(p, 'Sans phase'); await poser(p); vrai((await traits(p)).endsWith('400//6'), await traits(p));
+    await phase(p, 'D1 / D2');
+    await vider(p, 'phase');
+    vrai((await p.textContent('#modal-b')).includes('« Phase D1 / D2 » (Essai)') && await p.locator('#modal-f button').first().textContent() === 'Annuler', await p.textContent('#modal-b'));
+    await cap(p, 'effacer-phase');
+    await p.click('#modal-f button:has-text("Effacer cette phase")'); await p.waitForTimeout(250); vrai(await rose(p) === 0, 'phase non effacée');
+    await phase(p, /^Phase A$/); vrai(await rose(p) === un, 'phase A effacée aussi');
+    await vider(p, 'carte'); await p.click('#modal-f button:has-text("Tout effacer")'); await p.waitForTimeout(250);
+    vrai(await rose(p) === 0, 'A non effacée'); await phase(p, 'Sans phase'); vrai(await rose(p) === 0, 'Sans phase non effacée');
+  });
+  essai('Envoi perdu avant la base : gardé, renvoyé, un seul dessin', TELEPHONE, 2, async p => {
+    await icone(p); await p.evaluate(() => { window.FAUX_PERTE = 'avant'; }); await poser(p);
+    await p.waitForSelector('#br-msg :text("Dessin non confirmé")'); vrai(await rose(p) > 0, 'aperçu absent'); await cap(p, 'non-confirme');
+    await p.evaluate(() => window.FAUX_STATUT('CHANNEL_ERROR')); await taille(p, 320, 568); vrai(!(await defauts(p)).length, '320 : ' + (await defauts(p)).join(' ; ')); await cap(p, 'non-confirme-320'); await taille(p, 380, 800); await p.evaluate(() => window.FAUX_STATUT('SUBSCRIBED')); await p.waitForTimeout(200);
+    vrai(!(await defauts(p)).length, (await defauts(p)).join(' ; '));
+    await p.waitForTimeout(1900); vrai(await traits(p) === '', await traits(p)); await poser(p, 0.3);
+    await p.waitForSelector('#br-msg :text("2 dessins non confirmés")');
+    await p.click('[data-act="br-abandonner"]'); await p.click('#modal-f button:has-text("Annuler")');
+    await p.evaluate(() => { window.FAUX_PERTE = ''; }); await p.click('#br-msg [data-act="br-reessayer"]');
+    await p.waitForFunction(() => !document.querySelector('#br-msg').textContent); vrai(await traits(p) === '400/410/2 400/410/2', await traits(p));
+    await p.evaluate(() => { window.FAUX_PERTE = 'avant'; }); await poser(p, 0.7); await p.waitForSelector('[data-act="br-abandonner"]');
+    await p.click('[data-act="br-abandonner"]'); await p.click('#modal-f button:has-text("Abandonner")'); await p.waitForFunction(() => !document.querySelector('#br-msg').textContent);
+    await p.evaluate(() => { window.FAUX_PERTE = ''; window.FAUX_TOUR(); }); await p.waitForTimeout(300); vrai((await traits(p)).split(' ').length === 2, 'dessin abandonné envoyé');
+  });
+  essai('Réponse perdue après l’écriture : un seul dessin, annulable', TELEPHONE, 2, async p => {
+    await icone(p); await p.evaluate(() => { window.FAUX_PERTE = 'apres'; window.FAUX_SANS_ECHO = true; }); await poser(p);
+    await p.waitForSelector('#br-msg :text("Dessin non confirmé")'); vrai(await traits(p) === '400/410/2', await traits(p));
+    await p.evaluate(() => { window.FAUX_PERTE = ''; }); await p.waitForFunction(() => !document.querySelector('#br-msg').textContent);
+    vrai(await traits(p) === '400/410/2' && await p.evaluate(() => BR.traits.size) === 2, 'doublon : ' + await traits(p));
+    await p.click('.br-direct [data-act="br-annuler"]:visible'); await p.waitForTimeout(250); vrai(await rose(p) === 0 && await flux(p, 'efface') === 1, 'non annulé');
+  });
+  essai('Réponse perdue, écho du direct reçu : confirmé tout seul', TELEPHONE, 2, async p => {
+    await icone(p); await p.evaluate(() => { window.FAUX_PERTE = 'apres'; }); await poser(p); await p.waitForTimeout(300);
+    vrai(await msg(p) === '' && await traits(p) === '400/410/2' && await p.evaluate(() => BR.traits.size) === 2, await msg(p));
+  });
+  essai('Phase changée par l’hôte : geste arrêté, dessin en attente et texte gardés dans leur phase', TELEPHONE, 2, async p => {
+    await icone(p); await p.evaluate(() => { window.FAUX_PERTE = 'avant'; }); await poser(p); await p.waitForSelector('[data-act="br-abandonner"]');
+    await p.evaluate(() => { BR.outil = 'stylo'; }); const r = await boite(p, '#br-cv');
+    await p.mouse.move(r.x + 60, r.y + 300); await p.mouse.down(); await p.mouse.move(r.x + 160, r.y + 340, { steps: 4 });
+    await p.evaluate(() => { window.FAUX_PERTE = ''; }); await phaseHote(p, 411); await p.waitForTimeout(400);
+    vrai((await msg(p)).includes('La phase a changé'), await msg(p)); await p.mouse.move(r.x + 200, r.y + 360); await p.mouse.up(); await p.waitForTimeout(200);
+    vrai(await traits(p) === '400/410/2' && await rose(p) === 0, await traits(p));
+    await p.evaluate(() => { BR.outil = 'texte'; }); await poser(p, 0.4, 0.4); await p.fill('#br-txt', 'Point B'); await phaseHote(p, 410); await p.waitForTimeout(300);
+    await p.click('#modal-f button:has-text("Placer")'); await p.waitForTimeout(300); vrai(await traits(p) === '400/410/2 400/411/2', await traits(p));
+    vrai((await msg(p)).includes('Texte gardé'), await msg(p));
+  });
+  essai('File pleine, puis droit de dessiner retiré', TELEPHONE, 2, async p => {
+    await icone(p); await p.evaluate(() => { window.FAUX_PERTE = 'avant'; }); for (let i = 0; i < 11; i++) await poser(p, 0.2 + i * 0.05);
+    vrai((await msg(p)).includes('Attends que tes derniers dessins') && await p.evaluate(() => BR.file.ops.length) === 10, await msg(p));
+    await p.evaluate(() => { window.FAUSSE_BASE.briefing_seances[0].dessin_invites = false; window.FAUX_DIRECT({ type: 'dessin', donnees: { invites: false } }); window.FAUX_PERTE = ''; window.FAUX_TOUR(); }); await p.waitForTimeout(400);
+    vrai(await p.evaluate(() => BR.file.ops.length) === 0 && await traits(p) === '' && await rose(p) === 0, 'dessins envoyés sans le droit');
+  });
+  essai('Phase effacée par l’hôte pendant une coupure : dessin refusé et retiré', TELEPHONE, 2, async p => {
+    await icone(p); await p.evaluate(() => { window.FAUX_PERTE = 'avant'; }); await poser(p); await p.waitForSelector('[data-act="br-abandonner"]');
+    await p.evaluate(() => { window.FAUX_DIRECT({ type: 'vide', membre_id: 6, donnees: { portee: 'phase' } }); window.FAUX_PERTE = ''; window.FAUX_TOUR(); });
+    await p.waitForSelector('#br-msg :text("effacée entre-temps")'); vrai(await traits(p) === '' && await rose(p) === 0, await traits(p));
+  });
+  essai('Hôte : dessin d’un invité gommé puis remis à son nom, place presque pleine', ORDINATEUR, 6, async p => {
+    await p.evaluate(() => window.FAUX_DIRECT({ type: 'trait', membre_id: 2, donnees: { o: 'icone', i: 'objectif', c: '#2F80ED', e: 4, p: [[0.5, 0.6]] } })); await p.waitForTimeout(200);
+    const c = await p.evaluate(() => { const r = document.querySelector('#br-cv').getBoundingClientRect(), i = BR.img; BR.outil = 'gomme'; return [r.x + BR.v.tx + 0.5 * i.naturalWidth * BR.v.s, r.y + BR.v.ty + 0.6 * i.naturalHeight * BR.v.s]; });
+    await p.mouse.click(...c); await p.waitForTimeout(250); vrai(await rose(p) === 0, 'non gommé');
+    await p.keyboard.press('Control+z'); await p.waitForTimeout(250); vrai(await traits(p) === '400/410/2 400/410/2' && await rose(p) > 0, await traits(p));
+    await p.evaluate(() => { window.FAUX_PLACE = 85; window.FAUX_STATUT('SUBSCRIBED'); }); await p.waitForSelector('#br-msg :text("85 %")');
   });
   essai('Coupure du réseau : carte et dessins gardés, puis reprise', TELEPHONE, 3, async p => {
     const avant = await peint(p); vrai(avant > 100, 'dessin absent');
