@@ -99,7 +99,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
-| 23/12/2026 | [Joueurs malagasy](STATISTIQUES-JOUEURS-API.md) · Statistiques Guerre du jeu par UID, administration seule. Migration 0107. | 418 |
+| 23/12/2026 | [Joueurs malagasy](STATISTIQUES-JOUEURS-API.md) · Statistiques Guerre du jeu par UID, administration seule. Migration 0107. | 419 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-8), session 8 · Séances programmées, invitations par lot, contrôle général : refonte terminée. Migration 0106. | 415 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-7), session 7 · « Modifier les icônes » en plein écran, recherche, réglages à côté de la carte, travail protégé. Sans migration. | 413 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-5), session 5 · Main levée des spectateurs, droits de la voix appliqués pendant l'appel. Migration 0104. | 411 |
