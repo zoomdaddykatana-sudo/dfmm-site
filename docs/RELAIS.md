@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 23/12/2026, Claude Code, [refonte du briefing](REFONTE-BRIEFING.md), session 6 (PR 412, migration 0105) : recherche dans « Cartes et phases », traceur des phases en plein écran.
+**À savoir pour Codex** — Traceur : `tqBarre` (`js/app.js`) et le bloc « Traceur des phases » du CSS, dans le cadre `.br-direct` de la salle ; ses messages passent par `toast`, écrits dans `#br-msg`. Liste : `bcPage`, `bcMaj`. Prochaine migration libre 0106.
+**À faire** — Session 7 (icônes), lancée par Katana.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 23/12/2026, Claude Code, [refonte du briefing](REFONTE-BRIEFING.md), session 5 (PR 411, migration 0104) : main levée, parole accordée ou retirée par l'hôte, voix coupée dès qu'un droit est perdu.
 **À savoir pour Codex** — Parler et dessiner sont deux droits : `brPeutParler` et `brPeutDessiner` (`js/app.js`). Bouton de la main : `brBMain` ; demandes chez l'hôte : `brBlocDemandes`. La pastille repousse le message du site au-dessus d'elle. Prochaine migration libre 0105.
 **À faire** — Session 6, lancée par Katana.

@@ -634,7 +634,7 @@ function entreesRecherche() {
     Object.keys(SOUS_COMPTE).forEach(k => aj(SOUS_COMPTE[k], 'Mon compte', { clans: 'clan chef adhésion rejoindre bannissement' + (ADMIN || PARAM.clans_actifs ? ' fiche logo tag fondation effectif rôles vice-chef capitaine recrue successeur fondateur' : ''), comptes: 'pseudo uid deuxieme compte actif changer', demandes: 'suivi demarche attente', 'matchs-libres': 'declarer organiser match capture envoyer league', dispos: 'sondage horaires dispo disponibilite', messages: 'ecrire administration message', notifs: 'alertes cloche notification', 'notifs-reglages': 'push téléphone alertes rappels préférences', infos: 'profil donnees informations mot de passe mdp changer retrait quitter effacement' }[k] || '', { hash: '#compte-' + k }));
   }
   if (ADMIN) {
-    aj('Cartes et phases', 'Salle de briefing', 'tfh cyclone cracked craqué trench lines lignes tranchées tracer icônes objets artillerie modifier ajouter', { hash: '#briefing-cartes' });
+    aj('Cartes et phases', 'Salle de briefing', 'tfh cyclone cracked craqué trench lines lignes tranchées tracer icônes objets artillerie modifier ajouter rechercher carte zone repère capture', { hash: '#briefing-cartes' });
     aj('Plans de briefing', 'Salle de briefing', 'plan plans prive prives preparer avance dessins strategie phase', { hash: '#briefing-plans' });
     aj('Tableau de bord', 'Administration', 'admin accueil a faire rappels', { hash: '#admin' }, 2);
     ADM_GRP.forEach(g => aj(g.t, 'Administration › rubrique', g.tabs.map(libTab).join(' '), { hash: '#admin-r-' + g.k }));
@@ -719,6 +719,7 @@ document.addEventListener('keydown', e => {
 const VUES = ['accueil', 'activites', 'league-uv', 'agenda', 'clans', 'discussions', 'briefing', 'classements', 'cagnotte', 'reglement', 'processus', 'evenements', 'equipe', 'inscription', 'compte', 'admin', 'telephone', 'appli', 'avis-appli'];
 function router() {
   const h = (location.hash || '').slice(1);
+  if (tqRetenir(h)) return;   // traceur : travail non enregistré
   let vue = h, t = '';
   if (h.indexOf('admin-') === 0) { vue = 'admin'; t = h.slice(6); }
   UI.compteSous = '';
@@ -756,6 +757,7 @@ function router() {
   if (chg && vue === 'equipe' && UI.vue !== 'equipe') rafraichirEnFond(EQ, 'pub', chargerEquipe, 'equipe', rendreEquipe, '#eq-zone');
   if (chg && vue === 'discussions' && !UI.diSous) rafraichirEnFond(DI, 'liste', chargerDiscussions, 'discussions', rendreDiscussions, '#di-zone');
   if (!(vue === 'briefing' && brEnSalle(UI.brSous)) && BR.id) brQuitterSalle();   // salle de briefing quittée : plus de direct (la voix continue)
+  if (vue !== 'briefing' || 'briefing-' + UI.brSous !== TQ.adresse) tqQuitter();
   if (chg && vue === 'briefing' && UI.brSous === 'plans') { BR.plans = null; BR.plansErr = ''; }
   if (chg && vue === 'briefing' && brListe(UI.brSous) && !BR.prom && BR.preparation !== 'en cours') {
     // Préparation des cartes à reprendre : liste relue d'abord, comme avant. Sinon : copie affichée tout de suite.
@@ -775,6 +777,7 @@ function router() {
   VUES.forEach(x => document.body.classList.toggle('vue-' + x, x === vue));
   rendre();
   if (chg) window.scrollTo(0, 0);
+  if (chg && vue === 'briefing' && UI.brSous === 'cartes' && /^[ti]\d+$/.test(brAvant)) bcReprendre();
   if (chg && vue === 'clans') clansPlacer(clAvant);
   // Page Inscription : relit les réglages à chaque ouverture (jamais de copie périmée).
   if (chg && vue === 'inscription' && SB && PRET) chargerParametres().then(() => { rendreBandeau(); if (UI.vue === 'inscription') rendreInscription(); });
@@ -9721,13 +9724,15 @@ const BR = { liste: null, err: '', prom: null, qui: '', id: 0, s: null, sProm: n
   // Parole (migration 0104) : rang de la dernière lecture, action en cours, séance dont la coupure n'est pas confirmée, reconnexions récentes.
   nParole: 0, paroleT: null, mainEnCours: false, aConfirmer: 0, coupeT: null, reprises: [], veille: null,
   // Plans privés de l'hôte (migration 0103) : liste lue, plan ouvert dans l'éditeur, brouillons non enregistrés, plan choisi par séance.
-  plans: null, plansErr: '', plansProm: null, plan: null, planLu: 0, brouillons: new Map(), applis: new Map() };
+  plans: null, plansErr: '', plansProm: null, plan: null, planLu: 0, brouillons: new Map(), applis: new Map(),
+  // « Cartes et phases » : recherche, carte dépliée, position dans la page.
+  cat: { q: '', ouvert: 0, y: 0 } };
 // Adresses : liste (séances, plans, cartes) ; la salle elle-même, ou l'éditeur d'un plan (p + numéro).
 const brListe = s => ['', 'plans', 'cartes'].includes(s || ''), brEnSalle = s => /^p?\d+$/.test(s || '');
 // Noms lisibles, à l'écran seulement : les noms enregistrés servent à reconnaître les cartes et les phases fournies.
 const brNomCarte = nom => String(nom || '').replace(/^TFH - /, '');
 const brNomPhase = nom => !nom ? 'Sans phase' : nom.startsWith('TFH · ') ? 'Phase ' + nom.slice('TFH · '.length) : nom;
-const BR_COULEURS = ['#E53935', '#FFFFFF', '#FFC107', '#35D66F', '#2F80ED', '#B06CFF', '#FF7A1A', '#111111'];
+const BR_COULEURS = ['#E53935', '#FFFFFF', '#FFC107', '#35D66F', '#2F80ED', '#B06CFF', '#FF7A1A', '#111111'], BR_NOMS_COULEURS = ['Rouge', 'Blanc', 'Jaune', 'Vert', 'Bleu', 'Violet', 'Orange', 'Noir'];
 const BR_ICONES = { objectif: 'Objectif', attaque: 'Attaque', defense: 'Défense', ennemi: 'Ennemi', danger: 'Danger', tireur: 'Tireur', vehicule: 'Véhicule', soin: 'Soin', apparition: 'Apparition' };
 // Tracés des commandes de la carte, sur une grille de 24 unités.
 function brPicto(d) {
@@ -9783,9 +9788,11 @@ function brSources() {
 }
 // Sur la carte, plein écran compris : deux liens courts, toujours visibles. Le détail est dans « Sources ».
 function brCreditsScene() {
-  if (!BR.s?.carte) return '';
+  return BR.s?.carte ? brLiensScene(BR.s.carte, BR.s.calque?.donnees.src) : '';
+}
+function brLiensScene(carte, src) {
   const lien = (cle, url, t) => '<a class="br-credit" data-cle="' + cle + '" href="' + url + '" target="_blank" rel="noopener noreferrer">' + t + '</a>';
-  return lien('c-df', BR_OFFICIEL, 'Delta Force') + (BR.s.calque?.donnees.src === 'tfh' || brCreditCarte(BR.s.carte) ? lien('c-tfh', 'https://tacforcehub.com/', 'Maps by TacForce Hub') : '');
+  return lien('c-df', BR_OFFICIEL, 'Delta Force') + (src === 'tfh' || brCreditCarte(carte) ? lien('c-tfh', 'https://tacforcehub.com/', 'Maps by TacForce Hub') : '');
 }
 const brCreditCarte = c => (c?.nom?.startsWith('TFH - ') || c?.fichier?.startsWith('tfh-')) ? brCreditTFH : '';
 // Références locales compatibles avec le champ fichier (.jpg) de la salle.
@@ -9812,7 +9819,7 @@ async function chargerBriefing() {
 function estVisiteur() { return SESSION?.user?.app_metadata?.dfmm_role === 'visiteur'; }
 function rendreBriefing() {
   const z = $('#br-zone'); if (!z) return;
-  if (BR.qui !== diQui()) { BR.liste = null; BR.membres = null; BR.qui = diQui(); BR.preparation = null; BR.avertissement = null; brFond = null; brFiles.clear(); BR.file = null; brQuitterSalle(); brQuitterVoix(); BR.plans = null; BR.plansErr = ''; BR.brouillons.clear(); BR.applis.clear(); }
+  if (BR.qui !== diQui()) { BR.liste = null; BR.membres = null; BR.qui = diQui(); BR.preparation = null; BR.avertissement = null; brFond = null; brFiles.clear(); BR.file = null; brQuitterSalle(); brQuitterVoix(); BR.plans = null; BR.plansErr = ''; BR.brouillons.clear(); BR.applis.clear(); BR.cat = { q: '', ouvert: 0, y: 0 }; tqQuitter(); }
   const tete = estVisiteur() ? '<h1>Salle de briefing</h1><p>Guest access · Listen only</p><button class="btn sm ghost" data-act="deconnexion">Sign out</button>' : '<div class="eq-tete">' + eqTag('Réservé', 'g') + '<h1 class="eq-h1">Salle de briefing</h1><p class="mute">Voix, carte du jeu et dessins en direct, pour les commandants et les briefings de stratégie. Sur invitation de l’administration.</p></div>';
   if (!SESSION) { z.innerHTML = tete + '<div class="eq-carte"><p style="margin:0">La salle de briefing est réservée aux membres connectés et invités par l’administration.</p><div class="eq-2btn"><a class="btn" href="#compte">Se connecter</a></div></div>'; return; }
   if (/^[ti]\d+$/.test(UI.brSous)) return rendreTraceur(z, Number(UI.brSous.slice(1)), UI.brSous[0] === 'i');
@@ -9856,11 +9863,8 @@ function rendreBriefing() {
   if (BR.avertissement) h += note(esc(BR.avertissement), 'r');
   if (plans) { z.innerHTML = h + brPlansPage(); return; }
   if (catalogue) {
-    const cartes = L0.cartes || [];
-    z.innerHTML = h + '<div class="br-cartes">' + cartes.map(c =>
-      '<div class="br-carte-b"><a class="br-carte-l" href="#briefing-t' + c.id + '"><span class="br-apercu"><img decoding="async" loading="lazy" src="' + esc(brVignette(c)) + '" alt=""></span>'
-      + '<span><b>' + esc(c.nom.replace(/^TFH - /, '')) + '</b><small>Tracer les phases</small></span>'
-      + '<span aria-hidden="true">›</span></a>' + (brTfh(c) ? '<a class="btn sm ghost" href="#briefing-i' + c.id + '">Modifier les icônes</a>' : '') + '</div>').join('') + '</div>' + brCreditZones;
+    if (!$('#bc-corps')) z.brHtml = null;   // autre page affichée avant
+    brPoser(z, h + bcPage()); bcMaj();   // relecture en arrière-plan : rien ne bouge si rien n'a changé
     return;
   }
   if (!L0.ouvert) h += note('Salle fermée aux invités (réglage « Salle de briefing ouverte aux invités » à non) : toi seul peux entrer.', 'a');
@@ -9895,6 +9899,46 @@ ACTIONS['br-creer'] = async b => {
   rendreBriefing();
 };
 // Les séances partagées exigent les identifiants du serveur. Ne compléter que les phases absentes.
+// ----- Cartes et phases : recherche et fiche dépliée, en mémoire seulement -----
+// Toutes les lignes sont posées une fois ; la recherche les cache ou les montre, sans recharger une seule image.
+const BC_LARGE = window.matchMedia('(min-width:1024px) and (min-height:501px)');
+const bcCartes = () => [...(BR.liste?.cartes || [])].sort((a, b) => brNomCarte(a.nom).localeCompare(brNomCarte(b.nom), 'fr'));
+const bcBoutons = c => '<a class="btn sm" href="#briefing-t' + c.id + '" aria-label="Tracer les phases de ' + esc(brNomCarte(c.nom)) + '">Tracer les phases</a>'
+  + (brTfh(c) ? '<a class="btn sm ghost" href="#briefing-i' + c.id + '" aria-label="Modifier les icônes de ' + esc(brNomCarte(c.nom)) + '">Modifier les icônes</a>' : '');
+function bcPage() {
+  return '<div id="bc-corps"><div class="bc-cherche"><label class="lbl" for="bc-q">Rechercher une carte</label><input type="search" id="bc-q" autocomplete="off" enterkeyhint="search" value="' + esc(BR.cat.q) + '"><p class="mute small" id="bc-n" role="status"></p></div>'
+    + '<div class="bc-deux"><div class="br-cartes">' + bcCartes().map(c => '<div class="br-carte-b" data-c="' + c.id + '"><button type="button" class="br-carte-l" data-act="bc-ouvrir" data-id="' + c.id + '" aria-controls="bc-f' + c.id + '">'
+      + '<span class="br-apercu"><img decoding="async" loading="lazy" src="' + esc(brVignette(c)) + '" alt=""></span><b>' + esc(brNomCarte(c.nom)) + '</b><span class="bc-chevron" aria-hidden="true">›</span></button>'
+      + '<div class="bc-actions" id="bc-f' + c.id + '">' + bcBoutons(c) + '</div></div>').join('')
+    + '<div id="bc-vide" hidden><p>Aucune carte trouvée.</p><button type="button" class="btn ghost" data-act="bc-effacer">Effacer la recherche</button></div></div>'
+    + '<div id="bc-fiche" aria-live="polite"></div></div>'
+    + '<p class="bc-sources">' + brCreditZones + brCreditOfficiel + '</p></div>';
+}
+// Après chaque dessin de la page, chaque lettre tapée et chaque fiche ouverte.
+function bcMaj() {
+  if (!$('#bc-corps')) return;
+  const passe = RECH.filtreTexte(BR.cat.q), cartes = bcCartes(), D = BC_LARGE.matches;
+  const vues = cartes.filter(c => !BR.cat.q.trim() || passe(brNomCarte(c.nom))), ouverte = vues.find(c => c.id === BR.cat.ouvert);
+  $$('#bc-corps .br-carte-b').forEach(l => {
+    const id = Number(l.dataset.c), on = ouverte?.id === id, b = l.querySelector('.br-carte-l');
+    l.hidden = !vues.some(c => c.id === id); l.classList.toggle('on', on);
+    b.disabled = D; if (D) b.removeAttribute('aria-expanded'); else b.setAttribute('aria-expanded', on);
+  });
+  $('#bc-n').textContent = vues.length + ' carte' + (vues.length > 1 ? 's' : '');
+  $('#bc-vide').hidden = !!vues.length;
+  brPoser($('#bc-fiche'), ouverte ? '<b>' + esc(brNomCarte(ouverte.nom)) + '</b>' + bcBoutons(ouverte) : vues.length ? '<p class="mute">Touche une carte pour voir ses outils.</p>' : '');
+}
+BC_LARGE.addEventListener('change', bcMaj);
+document.addEventListener('input', e => { if (e.target.id === 'bc-q') { BR.cat.q = e.target.value; bcMaj(); } });
+ACTIONS['bc-ouvrir'] = b => { const id = Number(b.dataset.id); BR.cat.ouvert = BR.cat.ouvert === id ? 0 : id; bcMaj(); };
+ACTIONS['bc-effacer'] = () => { BR.cat.q = $('#bc-q').value = ''; bcMaj(); $('#bc-q').focus(); };
+// Retour d'un éditeur : même place dans la liste, sur la carte que l'on vient de quitter.
+function bcReprendre() {
+  const l = $('#bc-corps .br-carte-b[data-c="' + BR.cat.ouvert + '"]'); if (!l) return;
+  window.scrollTo(0, BR.cat.y);
+  [...l.querySelectorAll('button:not(:disabled), a')].find(e => e.offsetWidth)?.focus({ preventScroll: true });
+}
+
 async function brPreparerCartes(liste) {
   const qui = BR.qui;
   const erreurs = [];
@@ -10560,16 +10604,18 @@ function brMessage() {
   if (brPlanDisponible()) return { t: 'Plan disponible', act: 'bp-montrer', nom: 'Montrer', act2: 'bp-plus-tard', nom2: 'Plus tard' };
   return null;
 }
+const brMsgHtml = (m, fermer) => !m ? '' : '<p>' + esc(m.t) + '</p>' + (m.lien ? '<a class="br-b" href="#briefing">' + esc(m.lien) + '</a>' : m.act ? '<button type="button" class="br-b" data-act="' + m.act + '">' + esc(m.nom) + '</button>' : '')
+    + (m.act2 ? '<button type="button" class="br-b" data-act="' + m.act2 + '">' + esc(m.nom2) + '</button>' : '')
+    + (m.fermer ? '<button type="button" class="br-b br-rond" data-act="' + fermer + '" aria-label="' + brT('Fermer', 'Close') + '" title="' + brT('Fermer', 'Close') + '">' + BR_CROIX + '</button>' : '');
 function brMajMsg() {
-  const z = $('#br-msg'); if (!z) return;
+  const z = $('#br-msg'); if (!z || !BR.id) return;
   const m = brMessage();
   z.className = m?.err ? 'err' : '';
-  brPoser(z, !m ? '' : '<p>' + esc(m.t) + '</p>' + (m.lien ? '<a class="br-b" href="#briefing">' + esc(m.lien) + '</a>' : m.act ? '<button type="button" class="br-b" data-act="' + m.act + '">' + esc(m.nom) + '</button>' : '')
-    + (m.act2 ? '<button type="button" class="br-b" data-act="' + m.act2 + '">' + esc(m.nom2) + '</button>' : '')
-    + (m.fermer ? '<button type="button" class="br-b br-rond" data-act="br-msg-fermer" aria-label="' + brT('Fermer', 'Close') + '" title="' + brT('Fermer', 'Close') + '">' + BR_CROIX + '</button>' : ''));
+  brPoser(z, brMsgHtml(m, 'br-msg-fermer'));
 }
 // Dans la salle, les messages du site prennent cette ligne : ils ne couvrent jamais le milieu de la carte.
 function brAnnoncer(msg, err) {
+  if (tqAnnoncer(msg, err)) return true;
   if (!BR.id || UI.vue !== 'briefing' || !$('#br-msg') || !$('#modal').hidden) return false;
   clearTimeout(BR.alerteT);
   BR.alerte = err ? { t: texteSysteme(String(msg)), err: true, act: 'br-msg-fermer', nom: brT('Fermer', 'Close') } : { t: msg };
@@ -11254,8 +11300,7 @@ function brConduite(avecInvites = true) {
 function brVoletOutils() {
   let h = '<div class="br-grille" role="toolbar" aria-label="Outils de dessin">' + BR_OUTILS.map(([k]) => brBOutil(k)).join('') + '</div>';
   if (BR.outil === 'icone') h += '<div class="br-grille br-choix">' + Object.keys(BR_ICONES).map(k => '<button type="button" class="br-b' + (BR.icone === k ? ' on' : '') + '" aria-pressed="' + (BR.icone === k) + '" data-act="br-icone" data-i="' + k + '"><canvas width="90" height="90" aria-hidden="true" data-ico="' + k + '" data-c="' + BR.couleur + '"></canvas><span>' + esc(BR_ICONES[k]) + '</span></button>').join('') + '</div>';
-  const noms = ['Rouge', 'Blanc', 'Jaune', 'Vert', 'Bleu', 'Violet', 'Orange', 'Noir'];
-  return h + '<div class="br-couleurs" role="group" aria-label="Couleur">' + BR_COULEURS.map((c, i) => '<button type="button" class="br-c' + (BR.couleur === c ? ' on' : '') + '" aria-pressed="' + (BR.couleur === c) + '" data-act="br-couleur" data-c="' + c + '" style="--c:' + c + '" aria-label="' + noms[i] + '" title="' + noms[i] + '"></button>').join('') + '</div>'
+  return h + '<div class="br-couleurs" role="group" aria-label="Couleur">' + BR_COULEURS.map((c, i) => '<button type="button" class="br-c' + (BR.couleur === c ? ' on' : '') + '" aria-pressed="' + (BR.couleur === c) + '" data-act="br-couleur" data-c="' + c + '" style="--c:' + c + '" aria-label="' + BR_NOMS_COULEURS[i] + '" title="' + BR_NOMS_COULEURS[i] + '"></button>').join('') + '</div>'
     + '<label class="br-epais">Épaisseur <input type="range" id="br-ep" min="2" max="12" step="1" value="' + BR.ep + '"></label>'
     + '<div class="br-duo">' + brBAnnuler() + brBRetablir() + '</div>';
 }
@@ -11813,12 +11858,19 @@ function brcRepere(x, m, cx, cy, k, taille) {
 const brcDedans = (pt, P) => { let a = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const xi = P[i][0], yi = P[i][1], xj = P[j][0], yj = P[j][1]; if (((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi)) a = !a; } return a; };
 
 // ----- Traceur des phases (Katana) : adresse #briefing-t<n° de carte> -----
-const TQ = { carte: null, calques: [], id: null, nom: '', ordre: 1, z: [], m: [], hist: [], modif: false, outil: 'main', zt: 'verte', zn: '', enCours: null,
-  libelle: '', mt: 'lettre', mc: '#FFFFFF', mn: 'A', ref: null, refOp: 0.5, img: null, v: { s: 1, tx: 0, ty: 0 }, place: false, ptrs: new Map(), pan: null, pinch: null, obs: null, raf: 0, err: '' };
-const TQ_OUTILS = [['main', BR_MAIN, 'Déplacer et zoomer'], ['zone', brPicto('M4 7l10-4 7 8-4 10-14-3ZM3 6h2v2H3ZM16 20h2v2h-2Z'), 'Zone : touche chaque coin de la frontière, puis « Fermer la zone »'], ['repere', BR_POINT, 'Repère : touche l’endroit'],
-  ['gomme', BR_GOMME, 'Gomme : touche un repère ou une zone'], ['ajuster', brPicto('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6M8 8h8v8H8Z'), 'Ajuster la capture : la faire glisser et la mettre à l’échelle']];
+// Même présentation que la salle (.br-direct) : f = P, L ou D, un seul panneau à la fois (volet). ouv = phase ouverte telle qu'en base :
+// { id, version (modifie_le lu), sauve (texte enregistré), tente (envoi sans réponse) }. ic : page des icônes, qui partage la scène.
+const TQ = { carte: null, adresse: '', qui: '', calques: [], id: null, nom: '', ordre: 1, z: [], m: [], hist: [], outil: 'main', zt: 'verte', enCours: null, extra: {},
+  libelle: '', mt: 'lettre', mc: '#FFFFFF', mn: 'A', ref: null, refOp: 0.5, img: null, v: { s: 1, tx: 0, ty: 0 }, place: false, dim: null, ptrs: new Map(), pan: null, pinch: null, tap: null, obs: null, raf: 0,
+  f: 'P', volet: '', replie: false, marque: false, recul: false, pret: false, ouv: null, envoi: null, verif: false, msg: null, msgT: null, sansFond: false, ic: null };
+// Mêmes limites que briefing_calque_propre (0048).
+const TQ_MAX = { zones: 80, points: 600, total: 12000, reperes: 300, texte: 400000 };
+const TQ_OUTILS = [['main', BR_MAIN, 'Déplacer et zoomer', 'Déplacer'], ['zone', brPicto('M4 7l10-4 7 8-4 10-14-3ZM3 6h2v2H3ZM16 20h2v2h-2Z'), 'Zone : touche chaque coin de la frontière', 'Zone'], ['repere', BR_POINT, 'Repère : touche l’endroit', 'Repère'],
+  ['gomme', BR_GOMME, 'Gomme : touche un repère ou une zone', 'Gomme']];
+const TQ_PLUS = brPicto('M12 5v14M5 12h14'), TQ_MOINS = brPicto('M5 12h14');
 async function rendreTraceur(z, carteId, icones) {
-  brQuitterSalle();
+  if (TQ.adresse && TQ.qui === BR.qui && TQ.carte.id === carteId && !!TQ.ic === !!icones && $('#tq-cv')) return;
+  tqQuitter(); brQuitterSalle();
   if (!BR.liste || !BR.liste.admin) {
     z.innerHTML = '<p class="mute attente" role="status"><span>Chargement…</span></p>';
     if (!BR.liste && !BR.prom) BR.prom = chargerBriefing().then(() => { BR.prom = null; if (UI.vue === 'briefing' && UI.brSous === (icones ? 'i' : 't') + carteId) rendreBriefing(); });
@@ -11827,195 +11879,448 @@ async function rendreTraceur(z, carteId, icones) {
   }
   const c = (BR.liste.cartes || []).find(x => x.id === carteId);
   if (!c || (icones && !brTfh(c))) { z.innerHTML = '<a class="cm-retour" href="#briefing-cartes">‹ Cartes et phases</a>' + note('Carte introuvable.', 'r'); return; }
-  if (TQ.carte && TQ.carte.id === carteId && !!TQ.ic === !!icones && $('#tq-cv')) return;
-  Object.assign(TQ, { carte: c, libelle: '', extra: {}, calques: [], id: null, nom: 'Phase A', ordre: 1, z: [], m: [], hist: [], modif: false, outil: 'main', enCours: null, ref: null, img: null, place: false, ic: icones ? icVide() : null });
-  TQ.ptrs.clear(); TQ.pan = TQ.pinch = TQ.tap = null;
-  z.innerHTML = '<div class="br-salle"><a class="cm-retour" href="#briefing-cartes">‹ Cartes et phases</a>'
-    + (icones ? '<h1 class="eq-h1" style="margin:0">Icônes — ' + esc(c.nom.replace(/^TFH - /, '')) + '</h1>'
-      + '<p class="mute small" style="margin:0">Touche une icône pour la déplacer, la tourner ou la retirer. Pour en ajouter une, choisis-la sous la carte. « Enregistrer » la montre à tous dans la salle.</p>'
-    : '<h1 class="eq-h1" style="margin:0">Tracer les phases — ' + esc(c.nom) + '</h1>'
-    + '<p class="mute small" style="margin:0">Choisis une phase, trace ses zones, puis enregistre-la pour la partager en briefing.' + (brTfh(c) ? ' Pour les icônes : <a href="#briefing-i' + c.id + '">Modifier les icônes</a>.' : '') + '</p>')
+  // Au retour, la liste des cartes revient à la même ligne.
+  if ($('#bc-corps')) BR.cat.y = window.scrollY;
+  BR.cat.ouvert = c.id;
+  Object.assign(TQ, { carte: c, adresse: 'briefing-' + (icones ? 'i' : 't') + c.id, qui: BR.qui, libelle: '', calques: [], outil: 'main', ic: icones ? icVide() : null });
+  if (icones) z.innerHTML = '<div class="br-salle"><a class="cm-retour" href="#briefing-cartes">‹ Cartes et phases</a>'
+    + '<h1 class="eq-h1" style="margin:0">Icônes — ' + esc(brNomCarte(c.nom)) + '</h1>'
+    + '<p class="mute small" style="margin:0">Touche une icône pour la déplacer, la tourner ou la retirer. Pour en ajouter une, choisis-la sous la carte. « Enregistrer » la montre à tous dans la salle.</p>'
     + '<div id="tq-barre" class="br-outils"></div>'
     + '<div class="br-scene" id="tq-scene"><canvas id="tq-cv" aria-label="Carte à tracer"></canvas><span id="tq-source">' + brCreditCarte(c) + '</span>'
     + '<div class="br-zoom"><button type="button" data-act="tq-zoom" data-k="1.4" aria-label="Zoomer">+</button><button type="button" data-act="tq-zoom" data-k="0.7" aria-label="Dézoomer">−</button><button type="button" data-act="tq-recadrer" aria-label="Revenir à la vue de départ">⟲</button></div>'
-    + '<div id="tq-msg" class="br-msg" hidden></div></div>'
-    + (icones ? '<div id="ic-panneau" class="br-outils"></div>' : '')
-    + '<p class="mute small">' + (icones ? '' : 'La capture posée en transparence reste sur ton appareil : elle n’est pas envoyée. ') + 'Cartes : captures du jeu Delta Force, © son éditeur · DFMM est un projet de fans non officiel.</p></div>';
+    + '<div id="tq-msg" class="br-msg" hidden></div></div><div id="ic-panneau" class="br-outils"></div>'
+    + '<p class="mute small">Cartes : captures du jeu Delta Force, © son éditeur · DFMM est un projet de fans non officiel.</p></div>';
+  else tqMonter(z);
   const cv = $('#tq-cv');
   cv.addEventListener('pointerdown', tqDown); cv.addEventListener('pointermove', tqMove);
   cv.addEventListener('pointerup', tqUp); cv.addEventListener('pointercancel', tqUp);
   cv.addEventListener('wheel', tqRoue, { passive: false });
-  cv.addEventListener('dblclick', () => { if (TQ.outil === 'zone') tqFermerZone(); });
+  if (!icones) cv.addEventListener('dblclick', () => { if (TQ.outil === 'zone' && TQ.enCours?.length >= 3) tqFermerZone(); });
+  TQ.obs = new ResizeObserver(() => { if ($('#tq')) tqFormat(); tqTaille(); }); TQ.obs.observe($('#tq-scene'));
+  if (!icones) TQ.obs.observe($('#tq'));
+  tqFond(); tqOuvrir(null); tqTaille(); tqLire();
+}
+function tqMonter(z) {
+  const c = TQ.carte;
+  z.innerHTML = '<div class="br-salle br-direct" id="tq" data-f="P"><header class="br-haut">'
+    + '<a class="br-b br-rond" id="tq-retour" href="#briefing-cartes" aria-label="Retour à Cartes et phases" title="Retour à Cartes et phases">' + BR_RETOUR + '<span>Cartes et phases</span></a>'
+    + '<h1 class="br-titres"><button type="button" class="br-b" id="tq-titre" data-act="tq-volet" data-v="phase" aria-controls="br-volet"><b>' + esc(brNomCarte(c.nom)) + '</b><small id="tq-p"></small></button></h1>'
+    + (brTfh(c) ? '<a class="br-b" id="tq-icones" href="#briefing-i' + c.id + '">Modifier les icônes</a>' : '')
+    + '<button type="button" class="br-b" id="tq-montrer" data-act="tq-volet-montrer" hidden>Afficher le panneau</button><span id="tq-sauver"></span></header>'
+    + '<nav id="tq-rail" aria-label="Outils de traçage"></nav>'
+    + '<div class="br-scene" id="tq-scene"><canvas id="tq-cv" aria-label="Carte à tracer"></canvas><div id="br-cote"></div>'
+    + '<div class="br-dessous"><div class="br-rang"><div class="br-gauche"><span id="tq-source"></span></div></div><div id="br-msg" role="status"></div></div></div>'
+    + '<section id="br-volet" aria-labelledby="br-volet-t" hidden><div class="br-volet-h"><h2 id="br-volet-t" tabindex="-1"></h2><small id="tq-compte"></small><button type="button" class="br-b" data-act="tq-volet-fermer"></button></div>'
+    + '<div id="tq-onglets"></div><div id="br-volet-c"></div><div id="tq-pied"></div></section>'
+    + '<div id="tq-bande"></div><div id="br-bas"></div><input type="file" id="tq-ref" accept="image/*" hidden></div>';
+  const s = $('#tq');
+  s.addEventListener('input', tqSaisie); s.addEventListener('change', tqChoix);
+  // Un lien touché avec un travail non enregistré : demander avant de partir. Le retour du téléphone passe par tqRetenir.
+  s.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]'); if (!a || !tqSale()) return;
+    e.preventDefault(); const vers = a.getAttribute('href'); tqSiEnregistre(() => { location.hash = vers; });
+  });
+  document.addEventListener('keydown', tqClavier, true);
+  window.addEventListener('popstate', tqRetourArriere);
+  window.addEventListener('beforeunload', tqAvantDepart);
+  $('#toast').hidden = true;
+  tqFormat();
+}
+// Page quittée : la capture de référence et le travail en mémoire partent avec elle.
+function tqQuitter() {
+  if (!TQ.adresse) return;
+  document.removeEventListener('keydown', tqClavier, true);
+  window.removeEventListener('popstate', tqRetourArriere);
+  window.removeEventListener('beforeunload', tqAvantDepart);
   if (TQ.obs) TQ.obs.disconnect();
-  TQ.obs = new ResizeObserver(() => tqTaille()); TQ.obs.observe($('#tq-scene'));
-  brLireFond(c.fichier).then(im => {
-    if (cv !== $('#tq-cv')) return;
-    TQ.img = im; tqTaille();
-  }, () => { if (cv === $('#tq-cv')) tqMsg('Image de la carte introuvable.'); });
-  tqBarre(); tqTaille();
-  const [{ data, error }, erreurIc] = await Promise.all([SB.rpc('briefing_calques', { p_carte: carteId }), icones ? icCharger(TQ.ic, c) : '']);
-  if (cv !== $('#tq-cv')) return;
-  if (error || erreurIc) { tqMsg(error ? erreurRpc(error) : erreurIc); return; }
-  TQ.calques = (data || []).filter(k => !icones || brIntegree(c, k));
+  clearTimeout(TQ.msgT); TQ.ptrs.clear();
+  Object.assign(TQ, { carte: null, adresse: '', calques: [], id: null, ouv: null, z: [], m: [], hist: [], enCours: null, ref: null, img: null, ic: null, obs: null, place: false, dim: null, pan: null, pinch: null, tap: null,
+    volet: '', replie: false, marque: false, recul: false, pret: false, verif: false, msg: null, sansFond: false });
+}
+function tqFond() {
+  const cv = $('#tq-cv'); TQ.sansFond = false;
+  brLireFond(TQ.carte.fichier).then(im => { if (cv === $('#tq-cv') && TQ.carte) { TQ.img = im; TQ.place = false; tqRecadrer(); tqMajMsg(); tqDessiner(); } },
+    () => { if (cv !== $('#tq-cv') || !TQ.carte) return; if (TQ.ic) tqMsg('Image de la carte introuvable.'); else { TQ.sansFond = true; tqMajMsg(); } });
+}
+// Rien ne s'enregistre avant cette lecture : une phase inconnue pourrait être remplacée.
+async function tqLire() {
+  const cv = $('#tq-cv'), c = TQ.carte, ic = TQ.ic;
+  const [{ data, error }, erreurIc] = await Promise.all([avecDelai(SB.rpc('briefing_calques', { p_carte: c.id })), ic ? icCharger(ic, c) : '']);
+  if (cv !== $('#tq-cv') || !TQ.carte) return;
+  if (!data || erreurIc) {
+    if (ic) tqMsg(data ? erreurIc : erreurRpc(error)); else tqDire(brRefus(error) ? erreurRpc(error) : 'Phases non lues. Vérifie ta connexion.', 'tq-relire', 'Réessayer');
+    return;
+  }
+  TQ.calques = data.filter(k => !ic || brIntegree(c, k)); TQ.pret = true; TQ.msg = null;
   // L’ancienne Phase A de Cyclone ne contient que les zones.
   const initiale = (brTfh(c) && TQ.calques.find(k => k.nom === 'TFH · A')) || TQ.calques[0];
-  if (initiale) tqOuvrir(initiale.id); else { TQ.ordre = 1; tqBarre(); }
+  tqOuvrir(initiale ? initiale.id : null);
 }
+ACTIONS['tq-relire'] = () => { TQ.msg = null; tqMajMsg(); tqLire(); };
+ACTIONS['tq-fond'] = () => { tqFond(); tqMajMsg(); };
+// ----- Messages : ligne au bord bas de la carte, comme dans la salle -----
 function tqMsg(t) { const m = $('#tq-msg'); if (!m) return; m.hidden = !t; m.textContent = t || ''; }
+function tqMajMsg() {
+  const z = $('#tq #br-msg'); if (!z) return;
+  const m = TQ.verif ? { t: 'Vérification de la sauvegarde…' } : TQ.msg || (TQ.sansFond ? { t: 'Image de la carte introuvable.', err: true, act: 'tq-fond', nom: 'Réessayer la carte' } : null);
+  z.className = m?.err ? 'err' : ''; brPoser(z, brMsgHtml(m, 'tq-msg-fermer'));
+}
+// Erreur qui reste, avec une action.
+function tqDire(t, act, nom) {
+  if (!$('#tq')) { toast(t, true); return false; }
+  clearTimeout(TQ.msgT); TQ.msg = { t, err: true, act, nom, fermer: true }; tqMajMsg(); return false;
+}
+function tqAnnoncer(msg, err) {
+  if (!$('#tq') || !TQ.adresse || UI.vue !== 'briefing' || !$('#modal').hidden) return false;
+  clearTimeout(TQ.msgT);
+  TQ.msg = err ? { t: texteSysteme(String(msg)), err: true, act: 'tq-msg-fermer', nom: 'Fermer' } : { t: msg };
+  if (!err) TQ.msgT = setTimeout(() => { TQ.msg = null; tqMajMsg(); }, 4000);
+  tqMajMsg(); return true;
+}
+ACTIONS['tq-msg-fermer'] = () => { TQ.msg = null; tqMajMsg(); };
+
+// ----- Phase ouverte -----
+const tqEtat = () => JSON.stringify([TQ.nom, TQ.ordre, TQ.z, TQ.m]);
+const tqSale = () => !!$('#tq') && !!TQ.ouv && (!!TQ.enCours || tqEtat() !== TQ.ouv.sauve);
+const tqCalque = () => TQ.calques.find(k => k.id === TQ.id);
+const tqIntegree = () => brIntegree(TQ.carte, tqCalque());
+// « Phase A », « Phase B »… : la première lettre libre sur cette carte.
+function tqNomLibre() {
+  const pris = new Set(TQ.calques.flatMap(k => [k.nom.trim(), brNomPhase(k.nom)]).map(n => n.toLowerCase()));
+  for (const l of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') if (!pris.has('phase ' + l.toLowerCase())) return 'Phase ' + l;
+  let n = 1; while (pris.has('phase ' + n)) n++;
+  return 'Phase ' + n;
+}
+const tqOrdreLibre = () => Math.min(50, Math.max(0, ...TQ.calques.map(k => k.ordre)) + 1);
 function tqOuvrir(id) {
   const k = TQ.calques.find(x => x.id === id);
   brcNettoyer(TQ.carte, k);
   TQ.extra = k ? { v: k.donnees.v, src: k.donnees.src } : {};
-  if (k) Object.assign(TQ, { id: k.id, nom: k.nom, ordre: k.ordre, z: JSON.parse(JSON.stringify(k.donnees.z || [])), m: JSON.parse(JSON.stringify(k.donnees.m || [])) });
-  else {
-    const n = TQ.calques.length, L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.min(25, n)];
-    Object.assign(TQ, { id: null, nom: 'Phase ' + L, ordre: Math.min(50, n + 1), z: [], m: [] });
-  }
-  if (TQ.outil === 'repere' && brIntegree(TQ.carte, k)) TQ.outil = 'main';
-  TQ.hist = []; TQ.modif = false; TQ.enCours = null; tqBarre(); tqDessiner();
+  Object.assign(TQ, k ? { id: k.id, nom: k.nom, ordre: k.ordre, z: JSON.parse(JSON.stringify(k.donnees.z || [])), m: JSON.parse(JSON.stringify(k.donnees.m || [])) }
+    : { id: null, nom: tqNomLibre(), ordre: tqOrdreLibre(), z: [], m: [] });
+  TQ.hist = []; TQ.enCours = null; TQ.ouv = { id: TQ.id, version: k?.modifie_le ?? null, sauve: tqEtat(), tente: null };
+  if (TQ.outil === 'repere' && tqIntegree()) TQ.outil = 'main';
+  tqBarre(); tqDessiner();
 }
-// Avant de quitter une phase modifiée : demander.
+// Copie indépendante de ce qui est à l'écran, sous un nom libre. Rien n'est publié avant « Enregistrer ».
+function tqCopier() {
+  TQ.id = null; TQ.nom = tqNomLibre(); TQ.ordre = tqOrdreLibre(); TQ.hist = []; TQ.ouv = { id: null, version: null, sauve: '', tente: null };
+  if (TQ.extra.src === 'officiel') TQ.extra = {}; // Copie : tracés de Katana, comme après enregistrement.
+  tqBarre(); tqDessiner(); toast('Copie prête. Modifie-la, puis enregistre-la.');
+}
+// Avant de quitter une phase modifiée, même d'un seul point : demander.
 function tqSiEnregistre(suite) {
-  if (!TQ.modif) { suite(); return; }
-  modal('Changements non enregistrés', '<p>La phase « ' + esc(TQ.nom) + ' » a des changements non enregistrés.</p>', [
+  if (!tqSale()) { suite(); return; }
+  const O = TQ.ouv;
+  modal('Changements non enregistrés', '<p>La phase « ' + esc(brNomPhase(TQ.nom)) + ' » a des changements non enregistrés.</p>' + (TQ.enCours ? '<p>Une zone n’est pas finie : ferme-la avant d’enregistrer.</p>' : ''), [
     { label: 'Rester', cls: 'ghost' },
-    { label: 'Abandonner les changements', cls: 'danger', onClick: () => { TQ.modif = false; suite(); return true; } }]);
+    { label: 'Abandonner les changements', cls: 'danger', onClick: () => { if (TQ.ouv === O) tqOuvrir(TQ.id); suite(); return true; } }]
+    .concat(TQ.enCours ? [] : [{ label: 'Enregistrer', onClick: async () => { fermerModal(); if (await tqEnregistrer() && TQ.ouv === O) suite(); return false; } }]));
 }
-// Même validation pour le traceur et les lots Warfare.
-function tqPhase({ nom, ordre, donnees }) {
-  const coord = x => Number.isFinite(x) && x >= -.1 && x <= 1.1;
-  const texte = (s, n) => typeof s === 'string' && s.length <= n;
-  const { z = [], m = [], v = [], src } = donnees;
-  if (!texte(nom, 30) || !nom.trim() || (ordre != null && (!Number.isInteger(ordre) || ordre < 1 || ordre > 50))
-      || ![z, m, v].every(Array.isArray) || z.length > 80 || m.length > 300 || v.length > 40
-      || !(z.length + m.length + v.length) || (src != null && src !== 'tfh')) throw Error();
-  let points = 0;
-  for (const a of z) {
-    if (typeof a.t !== 'string' || !Object.hasOwn(BRC_ZONES, a.t) || !texte(a.n ?? '', 4) || !Array.isArray(a.p) || a.p.length < 3 || a.p.length > 600
-        || !a.p.every(p => Array.isArray(p) && p.length === 2 && p.every(coord))) throw Error();
-    points += a.p.length;
-  }
-  if (points > 12000) throw Error();
-  for (const a of m) {
-    if (typeof a.t !== 'string' || !coord(a.x) || !coord(a.y) || !texte(a.c, 7) || !/^#[a-f0-9]{6}$/i.test(a.c)
-        || !texte(a.n ?? '', 12) || (a.t === 'lettre' && !a.n?.trim())) throw Error();
-    if (a.t === 'tfh') {
-      if (!texte(a.i, 24) || !/^[a-z0-9_]+$/.test(a.i) || ('r' in a && (!Number.isFinite(a.r) || Math.abs(a.r) > 1000))) throw Error();
-    } else if (a.t !== 'lettre' && !Object.hasOwn(BR_ICONES, a.t)) throw Error();
-  }
-  for (const a of v) {
-    if (!['attaque', 'defense'].includes(a.s) || !texte(a.n, 40) || !a.n.trim()
-        || (a.cd != null && (!Number.isFinite(a.cd) || a.cd < 0 || a.cd > 3600))) throw Error();
-  }
-  // Le fichier ne doit pas pouvoir ajouter de champs au dessin ou aux données enregistrées.
-  const zones = z.map(({ t, n, p }) => ({ t, n, p }));
-  const reperes = m.map(({ t, n, x, y, c, i, r }) => ({ t, n, x, y, c, ...(t === 'tfh' ? { i, r } : {}) }));
-  const parc = v.map(({ s, n, cd }) => ({ s, n, cd }));
-  return { nom: nom.trim(), ordre, donnees: { z: zones, m: reperes, v: parc, src: src ?? undefined } };
+// Retour du téléphone ou lien du site : l'adresse du traceur est remise, puis la question posée.
+function tqRetenir(vers) {
+  if (!TQ.adresse || TQ.ic || vers === TQ.adresse || !tqSale() || UI.vue !== 'briefing') return false;
+  history.pushState(null, '', '#' + TQ.adresse);
+  tqSiEnregistre(() => { location.hash = '#' + (vers || 'accueil'); });
+  return true;
+}
+function tqAvantDepart(e) { if (tqSale()) { e.preventDefault(); e.returnValue = ''; } }
+// Contour ouvert : changer de type ou d'outil le perdrait.
+function tqSiContour(suite) {
+  if (!TQ.enCours) { suite(); return; }
+  modal('Zone non finie', '<p>La zone en cours a ' + TQ.enCours.length + ' point' + (TQ.enCours.length > 1 ? 's' : '') + '.</p>', [
+    { label: 'Continuer le tracé', cls: 'ghost' },
+    { label: 'Abandonner la zone', cls: 'danger', onClick: () => { TQ.enCours = null; suite(); tqDessiner(); return true; } }]);
 }
 
+// ----- Commandes : bandes et panneaux -----
+function tqFormat() {
+  const s = $('#tq'), f = brFormat(s.clientWidth, s.clientHeight);
+  if (!s.clientWidth || (TQ.f === f && s.dataset.f === f)) return;
+  TQ.f = s.dataset.f = f; tqBarre();
+}
+const TQ_VOLETS = { phase: 'Phase', zone: 'Zone', repere: 'Repère', capture: 'Capture', plus: 'Plus', sources: 'Sources', aide: 'Aide' };
+// Colonne (L et D) : la rubrique choisie, sinon celle de l'outil.
+const tqVolet = () => TQ.f === 'P' ? TQ.volet : TQ.replie ? '' : TQ.volet || ({ zone: 'zone', repere: 'repere', ajuster: 'capture' }[TQ.outil] || 'phase');
+const tqBV = (v, libelle, o = {}) => brB('tq-volet', libelle, { ...o, d: ' data-v="' + v + '" aria-expanded="' + (tqVolet() === v) + '" aria-controls="br-volet"' });
+const tqBOutils = () => TQ_OUTILS.filter(([k]) => k !== 'repere' || !tqIntegree()).map(([k, ic, nom, court]) => brB('tq-outil', court, { ic, nom, on: TQ.outil === k, d: ' data-o="' + k + '" aria-pressed="' + (TQ.outil === k) + '"' }));
+// « 3 zones », puis « 76 / 80 zones » quand la limite approche.
+const tqNombre = (n, max, nom) => n + (n >= max * 0.9 ? ' / ' + max : '') + ' ' + nom + (n > 1 ? 's' : '');
+function tqCompte() {
+  if (TQ.enCours) return tqNombre(TQ.enCours.length, TQ_MAX.points, 'point');
+  const total = tqPoints();
+  return tqNombre(TQ.z.length, TQ_MAX.zones, 'zone') + ' · ' + tqNombre(TQ.m.length, TQ_MAX.reperes, 'repère') + (total >= TQ_MAX.total * 0.9 ? ' · ' + tqNombre(total, TQ_MAX.total, 'point') : '');
+}
+const tqPoints = () => TQ.z.reduce((n, z) => n + z.p.length, 0);
+const tqPastille = t => '<i class="tq-pastille" style="background:' + BRC_ZONES[t][1] + '"></i>';
+// Ligne de l'outil en cours : tout ce qu'il faut pour continuer et finir, sans défiler. seule : aucun panneau ouvert à côté.
+function tqBande(seule) {
+  const compte = '<span class="tq-n">' + tqCompte() + '</span>', rond = 'br-rond';
+  if (TQ.enCours) return compte + brB('tq-zone-point', 'Retirer le dernier point', { ic: BR_ANNULER, cls: rond }) + brB('tq-zone-annuler', 'Annuler la zone', { ic: BR_CROIX, cls: rond })
+    + brB('tq-zone-fermer', 'Fermer la zone', { cls: 'vert', d: tqDistincts(TQ.enCours) >= 3 ? '' : ' disabled' });
+  if (TQ.outil === 'ajuster') return '<span class="tq-n">Capture</span>' + brB('tq-ref-taille', 'Réduire la capture', { ic: TQ_MOINS, cls: rond, d: ' data-k="0.99"' }) + brB('tq-ref-taille', 'Agrandir la capture', { ic: TQ_PLUS, cls: rond, d: ' data-k="1.01"' }) + brB('tq-outil', 'Terminé', { cls: 'vert', d: ' data-o="main"' });
+  const annuler = brB('tq-annuler', 'Annuler', { ic: BR_ANNULER, cls: rond, nom: 'Annuler la dernière modification', d: TQ.hist.length ? '' : ' disabled' });
+  if (TQ.outil === 'zone') return (seule ? tqBV('zone', BRC_ZONES[TQ.zt][0].replace(/ \(.*/, ''), { ic: tqPastille(TQ.zt), cls: 'tq-type' }) : '') + compte + annuler;
+  if (TQ.outil === 'repere') {
+    const lettre = TQ.mt === 'lettre', nom = lettre ? 'Texte' : 'Nom facultatif';
+    return tqBV('repere', lettre ? 'A' : BRC_REPERES[TQ.mt], { nom: 'Repère choisi : ' + BRC_REPERES[TQ.mt], ic: lettre ? '' : '<canvas width="90" height="90" aria-hidden="true" data-ico="' + TQ.mt + '"></canvas>', cls: 'br-rond tq-mt' })
+      + '<input type="text" id="' + (lettre ? 'tq-mn' : 'tq-libelle') + '" maxlength="12" autocomplete="off" aria-label="' + nom + '" placeholder="' + nom + '" value="' + esc(lettre ? TQ.mn : TQ.libelle) + '">' + compte + annuler;
+  }
+  return compte + annuler;
+}
+const TQ_CONTENU = {
+  phase: () => {
+    const integree = tqIntegree();
+    return '<label class="br-champ">Phase<select id="tq-phase">' + TQ.calques.map(k => '<option value="' + k.id + '"' + (k.id === TQ.id ? ' selected' : '') + '>' + esc(brNomPhaseDe(TQ.carte.nom, k.nom)) + '</option>').join('')
+      + (TQ.id === null ? '<option value="" selected>' + esc(TQ.nom || 'Sans nom') + ' (nouvelle)</option>' : '') + '</select></label>'
+      + '<div class="tq-champs' + (integree ? ' fixe' : '') + '">' + (integree ? '' : '<label class="br-champ">Nom<input type="text" id="tq-nom" maxlength="30" autocomplete="off" value="' + esc(TQ.nom) + '"></label>')
+      + '<label class="br-champ">Ordre<input id="tq-ordre" type="number" inputmode="numeric" min="1" max="50" value="' + TQ.ordre + '"></label></div>'
+      + (integree ? '<p class="br-aide">Phase fournie par le site : ni renommée ni supprimée. Pour une variante, touche « Dupliquer ».</p>' : '')
+      + '<div class="br-duo">' + brB('tq-nouvelle', 'Nouvelle phase') + (TQ.id !== null ? brB('tq-dupliquer', 'Dupliquer', { nom: 'Dupliquer : nouvelle phase qui part des tracés de celle-ci' }) : '') + '</div>'
+      + (TQ.id !== null && !integree ? '<div class="br-danger">' + brB('tq-supprimer', 'Supprimer') + '</div>' : '');
+  },
+  zone: () => '<div class="br-duo">' + Object.keys(BRC_ZONES).map(k => brB('tq-zt', BRC_ZONES[k][0], { ic: tqPastille(k), on: TQ.zt === k, d: ' data-t="' + k + '" aria-pressed="' + (TQ.zt === k) + '"' })).join('') + '</div>'
+    + '<p class="br-aide">Touche chaque coin de la frontière dans l’ordre. Pour finir, touche le point 1 ou « Fermer la zone ».</p>',
+  repere: () => '<div class="br-couleurs" role="group" aria-label="Couleur">' + BR_COULEURS.map((c, i) => '<button type="button" class="br-c' + (TQ.mc === c ? ' on' : '') + '" aria-pressed="' + (TQ.mc === c) + '" data-act="tq-mc" data-c="' + c + '" style="--c:' + c + '" aria-label="' + BR_NOMS_COULEURS[i] + '" title="' + BR_NOMS_COULEURS[i] + '"></button>').join('') + '</div>'
+    + '<div class="br-grille br-choix tq-types">' + Object.keys(BRC_REPERES).map(k => brB('tq-mt', BRC_REPERES[k], { ic: k === 'lettre' ? '<b>A</b>' : '<canvas width="90" height="90" aria-hidden="true" data-ico="' + k + '"></canvas>', on: TQ.mt === k, d: ' data-t="' + k + '" aria-pressed="' + (TQ.mt === k) + '"' })).join('') + '</div>',
+  capture: () => TQ.ref ? '<label class="br-epais">Transparence <input type="range" id="tq-op" min="0" max="100" step="5" value="' + Math.round(100 - TQ.refOp * 100) + '"><output id="tq-op-v">' + Math.round(100 - TQ.refOp * 100) + ' %</output></label>'
+      + brB('tq-outil', 'Ajuster la capture', { on: TQ.outil === 'ajuster', d: ' data-o="ajuster" aria-pressed="' + (TQ.outil === 'ajuster') + '"' })
+      + '<div class="br-duo">' + brB('tq-ref-choisir', 'Changer la capture') + brB('tq-ref-retirer', 'Retirer la capture') + '</div><p class="br-aide">Ajuster : un doigt la fait glisser, deux doigts changent sa taille.</p>'
+    : brB('tq-ref-choisir', 'Poser la capture de la phase') + '<p class="br-aide">Elle sert de modèle sous tes tracés. Elle reste sur ton appareil et disparaît quand tu quittes la page.</p>',
+  plus: () => '<div class="br-duo">' + (TQ.f === 'D' ? '' : tqBV('phase', 'Phase') + tqBV('capture', 'Capture')
+      + (brTfh(TQ.carte) ? '<a class="br-b" href="#briefing-i' + TQ.carte.id + '">Modifier les icônes</a>' : '') + brB('tq-zoom', 'Zoom avant', { d: ' data-k="1.4"' }) + brB('tq-zoom', 'Zoom arrière', { d: ' data-k="0.7"' }))
+    + tqBV('sources', 'Sources') + tqBV('aide', 'Aide') + '</div>',
+  sources: () => tqSources().map(([url, t]) => '<p><a href="' + url + '" target="_blank" rel="noopener noreferrer">' + esc(t) + '</a></p>').join('') + '<p class="br-aide">Cartes : captures du jeu Delta Force, © son éditeur. DFMM est un projet de fans non officiel.</p>',
+  aide: () => '<p>Un doigt qui glisse déplace la carte, deux doigts zooment, même pendant un tracé.</p><p>Avec « Zone », touche chaque coin, puis le point 1 pour finir. Avec « Repère », touche l’endroit.</p><p>« Enregistrer » rend la phase disponible en briefing.</p>'
+};
+function tqSources() {
+  const src = TQ.extra.src, TFH = 'https://tacforcehub.com/', L = [[BR_OFFICIEL, src === 'officiel' ? 'Cartes et données : Delta Force' : 'Jeu : Delta Force']];
+  if (src === 'tfh') L.push([TFH, 'Zones et phases : TacForce Hub']);
+  if (brCreditCarte(TQ.carte)) L.push([TFH, 'Maps by TacForce Hub']);
+  return L;
+}
+// Toutes les commandes, d'après l'état. Le canevas n'est jamais remplacé.
 function tqBarre() {
   if (TQ.ic) { icBarre(); return; }
-  const z = $('#tq-barre'); if (!z) return;
-  $('#tq-source').innerHTML = (TQ.extra.src === 'officiel' ? brCreditOfficiel : '') + (TQ.extra.src === 'tfh' ? brCreditZones : brCreditCarte(TQ.carte));
-  const integree = brIntegree(TQ.carte, TQ.calques.find(k => k.id === TQ.id));
-  const opts = TQ.calques.map(k => '<option value="' + k.id + '"' + (k.id === TQ.id ? ' selected' : '') + '>' + esc(k.nom) + '</option>').join('')
-    + '<option value=""' + (TQ.id === null ? ' selected' : '') + '>+ Nouvelle phase</option>';
-  let h = '<div class="br-ligne"><label class="small" for="tq-phase">Phase</label><select id="tq-phase">' + opts + '</select>'
-    + '<label class="small" for="tq-nom">Nom</label><input id="tq-nom"' + (integree ? ' readonly' : '') + ' maxlength="30" style="width:110px" value="' + esc(TQ.nom) + '">'
-    + '<label class="small" for="tq-ordre">Ordre</label><input id="tq-ordre" type="number" min="1" max="50" style="width:64px" value="' + TQ.ordre + '">'
-    + '<button type="button" class="btn sm" data-act="tq-enregistrer">' + (TQ.modif || TQ.id === null ? 'Enregistrer' : 'Enregistré ✓') + '</button>'
-    + (TQ.id !== null ? '<button type="button" class="btn sm ghost" data-act="tq-dupliquer" title="Nouvelle phase qui part des tracés de celle-ci">Dupliquer</button>' : '')
-    + (TQ.id !== null && !integree ? '<button type="button" class="btn sm danger" data-act="tq-supprimer">Supprimer</button>' : '')
-    + '</div>';
-  h += '<div class="br-ligne"><label class="btn sm ghost" style="cursor:pointer">📷 ' + (TQ.ref ? 'Changer la capture' : 'Poser la capture de la phase') + '<input type="file" id="tq-ref" accept="image/*" hidden></label>'
-    + (TQ.ref ? '<label class="br-ep small">Transparence <input type="range" id="tq-op" min="0" max="100" step="5" value="' + Math.round(TQ.refOp * 100) + '"></label>'
-      + '<button type="button" class="btn sm ghost" data-act="tq-ref-taille" data-k="1.01" title="Agrandir la capture">⊕</button><button type="button" class="btn sm ghost" data-act="tq-ref-taille" data-k="0.99" title="Réduire la capture">⊖</button>'
-      + '<button type="button" class="btn sm ghost" data-act="tq-ref-retirer">Retirer la capture</button>' : '') + '</div>';
-  h += '<div class="br-ligne" role="toolbar" aria-label="Outils de traçage">' + TQ_OUTILS.map(([k, ic, t]) => ((k === 'ajuster' && !TQ.ref) || (k === 'repere' && integree)) ? '' : '<button type="button" class="br-o' + (TQ.outil === k ? ' on' : '') + '" data-act="tq-outil" data-o="' + k + '" title="' + esc(t) + '" aria-label="' + esc(t) + '" aria-pressed="' + (TQ.outil === k) + '">' + ic + '</button>').join('')
-    + '<button type="button" class="btn sm ghost" data-act="tq-annuler"' + (TQ.hist.length ? '' : ' disabled') + '>Annuler</button>'
-    + '<span class="small mute">' + TQ.z.length + ' zone' + (TQ.z.length > 1 ? 's' : '') + ' · ' + TQ.m.length + ' repère' + (TQ.m.length > 1 ? 's' : '') + '</span></div>';
-  if (TQ.outil === 'zone') {
-    h += '<div class="br-ligne">' + Object.keys(BRC_ZONES).map(k => '<button type="button" class="btn sm ' + (TQ.zt === k ? '' : 'ghost') + '" data-act="tq-zt" data-t="' + k + '" aria-pressed="' + (TQ.zt === k) + '"><span class="tq-pastille" style="background:' + BRC_ZONES[k][1] + '"></span>' + esc(BRC_ZONES[k][0]) + '</button>').join('') + '</div>';
-    h += '<div class="br-ligne">' + (TQ.enCours ? '<span class="small">' + TQ.enCours.length + ' point' + (TQ.enCours.length > 1 ? 's' : '') + '</span><button type="button" class="btn sm" data-act="tq-zone-fermer"' + (TQ.enCours.length >= 3 ? '' : ' disabled') + '>Fermer la zone</button><button type="button" class="btn sm ghost" data-act="tq-zone-point">Retirer le dernier point</button><button type="button" class="btn sm ghost" data-act="tq-zone-annuler">Annuler la zone</button>'
-      : '<span class="small mute">Touche le premier coin de la frontière, puis les suivants dans l’ordre. Touche le premier point (ou « Fermer la zone ») pour finir.</span>') + '</div>';
+  const s = $('#tq'); if (!s || !TQ.ouv) return;
+  const P = TQ.f === 'P', L = TQ.f === 'L', D = TQ.f === 'D';
+  if (tqVolet() === 'repere' && tqIntegree()) TQ.volet = '';
+  const v = tqVolet();
+  s.dataset.volet = v;
+  tqTete();
+  $('#tq-montrer').hidden = P || !TQ.replie;
+  brPoser($('#tq-source'), brLiensScene(TQ.carte, TQ.extra.src));
+  brPoser($('#br-cote'), (P ? '' : brB('tq-zoom', 'Zoom avant', { ic: TQ_PLUS, d: ' data-k="1.4"' }) + brB('tq-zoom', 'Zoom arrière', { ic: TQ_MOINS, d: ' data-k="0.7"' })) + brB('tq-recadrer', 'Recadrer', { ic: BR_CADRE }));
+  brPoser($('#tq-rail'), D ? tqBOutils().join('') + brB('tq-annuler', 'Annuler', { ic: BR_ANNULER, nom: TQ.enCours ? 'Retirer le dernier point' : 'Annuler la dernière modification', d: ' data-cle="rail"' + (TQ.enCours || TQ.hist.length ? '' : ' disabled') }) + tqBV('plus', 'Plus', { ic: BR_PLUS }) : '');
+  brPoser($('#br-bas'), P ? '<div class="br-r2">' + tqBOutils().join('') + tqBV('plus', 'Plus') + '</div>' : '');
+  // Panneau ouvert sur téléphone : il remplace la ligne, sauf pendant un contour.
+  brPoser($('#tq-bande'), P ? (!v || TQ.enCours ? tqBande(true) : '') : v ? '' : tqBande(true));
+  brPoser($('#tq-pied'), P || !v ? '' : tqBande());
+  brPoser($('#tq-onglets'), P || !v ? '' : L ? tqBOutils().join('') + tqBV('plus', 'Plus', { ic: BR_PLUS })
+    : ['phase', 'zone', 'repere', 'capture'].filter(k => k !== 'repere' || !tqIntegree()).map(k => brB('tq-volet', TQ_VOLETS[k], { on: v === k, d: ' data-v="' + k + '" aria-pressed="' + (v === k) + '"' })).join(''));
+  const z = $('#br-volet'), corps = $('#br-volet-c'), fermer = $('#br-volet [data-act="tq-volet-fermer"]'), nom = P ? 'Fermer' : 'Masquer le panneau';
+  if (z.dataset.v !== v) corps.scrollTop = 0;
+  z.dataset.v = v; z.hidden = !v;
+  if (v) {
+    $('#br-volet-t').textContent = TQ_VOLETS[v]; $('#tq-compte').textContent = L ? tqCompte() : '';
+    brPoser(fermer, L ? BR_CROIX : nom); fermer.setAttribute('aria-label', nom); fermer.title = nom; fermer.classList.toggle('br-rond', L);
   }
-  if (TQ.outil === 'repere') {
-    h += '<div class="br-ligne">' + Object.keys(BRC_REPERES).map(k => '<button type="button" class="br-i' + (TQ.mt === k ? ' on' : '') + '" aria-pressed="' + (TQ.mt === k) + '" data-act="tq-mt" data-t="' + k + '" title="' + esc(BRC_REPERES[k]) + '">' + (k === 'lettre' ? '<b style="font-size:14px">A</b>' : '<canvas width="90" height="90" aria-hidden="true" data-ico="' + k + '"></canvas>') + '<span>' + esc(BRC_REPERES[k]) + '</span></button>').join('') + '</div>'
-      + '<div class="br-ligne">' + BR_COULEURS.map(c => '<button type="button" class="br-c' + (TQ.mc === c ? ' on' : '') + '" aria-pressed="' + (TQ.mc === c) + '" data-act="tq-mc" data-c="' + c + '" style="background:' + c + '" aria-label="Couleur ' + c + '"></button>').join('')
-      + (TQ.mt === 'lettre' ? '<label class="small" for="tq-mn">Texte</label><input id="tq-mn" maxlength="12" style="width:90px" value="' + esc(TQ.mn) + '">'
-        : '<label class="small" for="tq-libelle">Nom facultatif</label><input id="tq-libelle" maxlength="12" style="width:120px" value="' + esc(TQ.libelle) + '">') + '</div>';
-  }
-  z.innerHTML = h;
-  const ph = $('#tq-phase'); if (ph) ph.addEventListener('change', () => { const val = ph.value ? Number(ph.value) : null; ph.value = TQ.id === null ? '' : String(TQ.id); tqSiEnregistre(() => tqOuvrir(val)); });
-  const nm = $('#tq-nom'); if (nm) nm.addEventListener('input', () => { TQ.nom = nm.value; tqModifie(false); });
-  const od = $('#tq-ordre'); if (od) od.addEventListener('input', () => { TQ.ordre = Math.min(50, Math.max(1, Number(od.value) || 1)); tqModifie(false); });
-  const op = $('#tq-op'); if (op) op.addEventListener('input', () => { TQ.refOp = Number(op.value) / 100; tqDessiner(); });
-  const lib = $('#tq-libelle'); if (lib) lib.addEventListener('input', () => { TQ.libelle = lib.value.trim(); });
-  const mn = $('#tq-mn'); if (mn) mn.addEventListener('input', () => { TQ.mn = mn.value.trim(); });
-  const rf = $('#tq-ref'); if (rf) rf.addEventListener('change', () => { if (rf.files && rf.files[0]) tqPoserRef(rf.files[0]); });
-  $$('#tq-barre canvas[data-ico]').forEach(c => brIcone(c.getContext('2d'), c.dataset.ico, 45, 45, 81, TQ.mc));
+  brPoser(corps, v ? TQ_CONTENU[v]() : '');
+  $$('#tq canvas[data-ico]').forEach(c => { const x = c.getContext('2d'); x.clearRect(0, 0, 90, 90); brIcone(x, c.dataset.ico, 45, 45, 81, TQ.mc); });
+  tqMajMsg(); tqSuivreRetour();
 }
-// Le bouton « Enregistrer » montre s'il reste des changements (sans redessiner toute la barre pendant la saisie).
-function tqModifie(snap) {
-  if (snap !== false) tqDessiner();
-  TQ.modif = true;
-  const b = $('[data-act="tq-enregistrer"]'); if (b) b.textContent = 'Enregistrer';
+// Nom de la phase et bouton « Enregistrer », seuls à changer pendant la saisie.
+function tqTete() {
+  $('#tq-p').textContent = TQ.pret ? TQ.nom.trim() ? brNomPhase(TQ.nom) : 'Phase sans nom' : 'Chargement…';
+  const sale = TQ.id === null || tqSale(), inerte = !TQ.pret || !!TQ.envoi || !sale;
+  $('#tq-titre').setAttribute('aria-label', 'Changer de phase. ' + brNomCarte(TQ.carte.nom) + ', ' + $('#tq-p').textContent); $('#tq-titre').setAttribute('aria-expanded', tqVolet() === 'phase');
+  brPoser($('#tq-sauver'), brB('tq-enregistrer', TQ.verif ? 'Vérification…' : TQ.envoi ? 'Envoi…' : sale ? 'Enregistrer' : 'Enregistré ✓', { cls: inerte ? '' : 'vert', d: ' data-cle="sauver"' + (inerte ? ' aria-disabled="true"' : '') }));
 }
-function tqHist() { TQ.hist.push(JSON.stringify({ z: TQ.z, m: TQ.m })); if (TQ.hist.length > 80) TQ.hist.shift(); }
-ACTIONS['tq-outil'] = b => { if (TQ.enCours && b.dataset.o !== 'zone') TQ.enCours = null; TQ.outil = b.dataset.o; tqBarre(); tqDessiner(); };
-ACTIONS['tq-zt'] = b => { TQ.zt = b.dataset.t; tqBarre(); };
-ACTIONS['tq-mt'] = b => { TQ.mt = b.dataset.t; TQ.libelle = ''; tqBarre(); };
+function tqSaisie(e) {
+  const c = e.target, t = c.value;
+  if (c.id === 'tq-nom') TQ.nom = t;
+  else if (c.id === 'tq-ordre') TQ.ordre = Math.min(50, Math.max(1, Math.round(Number(t)) || 1));
+  else if (c.id === 'tq-op') { TQ.refOp = 1 - Number(t) / 100; $('#tq-op-v').textContent = t + ' %'; tqDessiner(); }
+  else if (c.id === 'tq-mn') TQ.mn = t.trim();
+  else if (c.id === 'tq-libelle') TQ.libelle = t.trim();
+  else return;
+  // La valeur tapée n'est pas dans le texte posé : le prochain dessin du panneau doit la remplacer.
+  const boite = c.closest('#br-volet-c, #tq-pied, #tq-bande'); if (boite) boite.brHtml = null;
+  if (c.id === 'tq-nom' || c.id === 'tq-ordre') tqTete();
+}
+function tqChoix(e) {
+  const c = e.target;
+  if (c.id === 'tq-ordre') { tqBarre(); return; }
+  if (c.id === 'tq-ref') { const f = c.files?.[0]; if (f) tqPoserRef(f); c.value = ''; return; }
+  if (c.id !== 'tq-phase') return;
+  const id = c.value ? Number(c.value) : null;
+  c.value = TQ.id === null ? '' : String(TQ.id);   // la liste suit la phase ouverte, pas la demande
+  tqSiEnregistre(() => { if (TQ.f === 'P') TQ.volet = ''; tqOuvrir(id); });
+}
+function tqOuvrirVolet(v) {
+  if (TQ.f === 'P' && TQ.volet === v) { tqFermerVolet(); return; }
+  TQ.volet = v; TQ.replie = false; tqBarre(); $('#br-volet-t').focus({ preventScroll: true });
+}
+function tqFermerVolet() {
+  const v = tqVolet(); if (!v) return;
+  if (TQ.f !== 'P') TQ.replie = true;
+  TQ.volet = ''; tqBarre();
+  (TQ.f !== 'P' ? $('#tq-montrer') : $$('#tq [data-act="tq-volet"][data-v="' + v + '"]').concat($$('#br-bas [data-v="plus"]')).find(e => e.offsetWidth))?.focus({ preventScroll: true });
+}
+ACTIONS['tq-volet'] = b => tqOuvrirVolet(b.dataset.v);
+ACTIONS['tq-volet-fermer'] = () => tqFermerVolet();
+ACTIONS['tq-volet-montrer'] = () => { TQ.replie = false; tqBarre(); $('#br-volet-t').focus({ preventScroll: true }); };
+// Retour d'Android : ferme d'abord la feuille (même règle que la salle, brSuivreRetour).
+function tqSuivreRetour() {
+  const besoin = TQ.f === 'P' && !!TQ.volet;
+  if (besoin && !TQ.marque) { history.pushState({ br: 1 }, ''); TQ.marque = true; }
+  else if (!besoin && TQ.marque && !TQ.recul) { TQ.recul = true; history.back(); }
+}
+function tqRetourArriere() {
+  if (!TQ.marque) return;
+  TQ.marque = false;
+  if (TQ.recul) TQ.recul = false; else TQ.volet = '';
+  tqBarre();
+}
+function tqClavier(e) {
+  if (UI.vue !== 'briefing' || !$('#tq') || !$('#modal').hidden || !$('#cherche').hidden) return;
+  const saisie = e.target.closest?.('input:not([type="range"]), textarea, select');
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z' && !saisie) { e.preventDefault(); ACTIONS['tq-annuler'](); }
+  else if (e.key === 'Enter' && TQ.enCours && !saisie && !e.target.closest?.('button, a')) { e.preventDefault(); tqFermerZone(); }
+  else if (e.key === 'Escape') { e.stopPropagation(); if (TQ.f === 'P' && TQ.volet) tqFermerVolet(); else tqSiEnregistre(() => { location.hash = '#briefing-cartes'; }); }
+}
+ACTIONS['tq-outil'] = b => {
+  const o = b.dataset.o, garde = o === 'main' || o === 'zone';
+  const aller = () => {
+    const ouvert = TQ.volet === o;
+    if (!TQ.msg?.err) TQ.msg = null;   // consigne de l'outil précédent
+    TQ.outil = o; TQ.volet = TQ.f === 'P' && !ouvert && !TQ.enCours && (o === 'zone' || o === 'repere') ? o : '';
+    tqBarre(); tqDessiner();
+  };
+  if (garde) aller(); else tqSiContour(aller);   // « Déplacer » suspend le contour, « Zone » le reprend
+};
+ACTIONS['tq-zt'] = b => {
+  const aller = () => { TQ.zt = b.dataset.t; TQ.outil = 'zone'; TQ.volet = ''; tqBarre(); if (!TQ.enCours) toast('Touche chaque coin de la zone.'); };
+  if (b.dataset.t === TQ.zt) aller(); else tqSiContour(aller);
+};
+ACTIONS['tq-mt'] = b => tqSiContour(() => { TQ.mt = b.dataset.t; TQ.libelle = ''; TQ.outil = 'repere'; TQ.volet = ''; tqBarre(); toast(TQ.mt === 'lettre' ? 'Écris le texte, puis touche la carte.' : 'Touche la carte à l’endroit voulu.'); });
 ACTIONS['tq-mc'] = b => { TQ.mc = b.dataset.c; tqBarre(); };
-ACTIONS['tq-annuler'] = () => { const h = TQ.hist.pop(); if (!h) return; const o = JSON.parse(h); TQ.z = o.z; TQ.m = o.m; TQ.modif = true; tqBarre(); tqDessiner(); };
+ACTIONS['tq-annuler'] = () => {
+  if (TQ.enCours) { ACTIONS['tq-zone-point'](); return; }
+  const h = TQ.hist.pop(); if (!h) return;
+  const o = JSON.parse(h); TQ.z = o.z; TQ.m = o.m; tqBarre(); tqDessiner();
+};
 ACTIONS['tq-zone-fermer'] = () => tqFermerZone();
 ACTIONS['tq-zone-point'] = () => { if (TQ.enCours) { TQ.enCours.pop(); if (!TQ.enCours.length) TQ.enCours = null; tqBarre(); tqDessiner(); } };
 ACTIONS['tq-zone-annuler'] = () => { TQ.enCours = null; tqBarre(); tqDessiner(); };
+function tqHist() { TQ.hist.push(JSON.stringify({ z: TQ.z, m: TQ.m })); if (TQ.hist.length > 80) TQ.hist.shift(); }
+const tqDistincts = P => new Set(P.map(String)).size;
 function tqFermerZone() {
-  if (!TQ.enCours || TQ.enCours.length < 3) { toast('Une zone a au moins 3 coins.', true); return; }
-  tqHist(); TQ.z.push({ t: TQ.zt, n: '', p: TQ.enCours }); TQ.enCours = null; TQ.modif = true; tqBarre(); tqDessiner();
+  if (!TQ.enCours || tqDistincts(TQ.enCours) < 3) { toast('Une zone a au moins 3 coins.', true); return; }
+  tqHist(); TQ.z.push({ t: TQ.zt, n: '', p: TQ.enCours }); TQ.enCours = null; tqBarre(); tqDessiner();
 }
-ACTIONS['tq-enregistrer'] = async b => {
-  if (!TQ.carte) return;
-  if (TQ.enCours) { toast('Ferme ou annule d’abord la zone en cours.', true); return; }
-  const nom = String(TQ.nom || '').trim(); if (!nom) { toast('Donne un nom à la phase.', true); return; }
-  b.disabled = true;
-  const { data, error } = await SB.rpc('briefing_calque_enregistrer', { p_carte: TQ.carte.id, p_id: TQ.id, p_nom: nom, p_ordre: TQ.ordre, p_donnees: { ...TQ.extra, src: TQ.extra.src === 'tfh' ? 'tfh' : undefined, z: TQ.z, m: TQ.m } });
-  b.disabled = false;
-  if (error) { toast(erreurRpc(error), true); return; }
-  const r = await SB.rpc('briefing_calques', { p_carte: TQ.carte.id });
-  if (!r.error) TQ.calques = r.data || [];
-  TQ.id = data; TQ.nom = nom; TQ.modif = false; tqBarre();
-  toast('Phase « ' + nom + ' » enregistrée.');
-};
-ACTIONS['tq-dupliquer'] = () => tqSiEnregistre(() => {
-  const n = TQ.calques.length, L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.min(25, n)];
-  TQ.id = null; TQ.nom = 'Phase ' + L; TQ.ordre = Math.min(50, n + 1); TQ.hist = []; TQ.modif = true;
-  if (TQ.extra.src === 'officiel') TQ.extra = {}; // Copie : tracés de Katana, comme après enregistrement.
-  tqBarre(); tqDessiner(); toast('Copie prête : modifie-la, puis « Enregistrer ».');
-});
-ACTIONS['tq-supprimer'] = () => {
-  if (TQ.id === null) return;
-  modal('Supprimer la phase', '<p>La phase « ' + esc(TQ.nom) + ' » et ses tracés sont supprimés. Une séance qui l’affiche n’affiche plus de phase.</p>', [
+
+// ----- Enregistrer, dupliquer, supprimer -----
+ACTIONS['tq-nouvelle'] = () => tqSiEnregistre(() => { if (TQ.f === 'P') TQ.volet = ''; tqOuvrir(null); toast('Nouvelle phase. Trace-la, puis enregistre-la.'); });
+ACTIONS['tq-dupliquer'] = () => tqSiEnregistre(() => { if (TQ.f === 'P') TQ.volet = ''; tqCopier(); });
+ACTIONS['tq-enregistrer'] = () => tqEnregistrer();
+const tqDonnees = () => JSON.parse(JSON.stringify({ ...TQ.extra, src: TQ.extra.src === 'tfh' ? 'tfh' : undefined, z: TQ.z, m: TQ.m }));
+// Contenu remis en forme comme la base le garde (briefing_calque_propre) : reconnaît notre envoi dans une relecture.
+function tqEmpreinte(nom, ordre, d) {
+  const r = (x, n = 5) => Number(Number(x).toFixed(n)), t = x => String(x ?? '').trim();
+  return JSON.stringify([t(nom), ordre, (d.z || []).map(z => [z.t, t(z.n), z.p.map(p => [r(p[0]), r(p[1])])]),
+    (d.m || []).map(m => [m.t, t(m.n), m.c.toUpperCase(), r(m.x), r(m.y)].concat(m.t === 'tfh' ? [m.i, m.r == null ? null : r(m.r, 1)] : [])),
+    (d.v || []).map(v => [v.s, t(v.n), v.cd == null ? null : Math.round(v.cd)]), d.src === 'tfh']);
+}
+// Vrai seulement si tout ce qui est à l'écran est en base.
+async function tqEnregistrer() {
+  while (TQ.envoi) await TQ.envoi;
+  const O = TQ.ouv; if (!O || !TQ.pret) return false;
+  if (TQ.enCours) { toast('Ferme ou annule d’abord la zone en cours.', true); return false; }
+  if (!TQ.nom.trim()) { if (tqVolet() !== 'phase') tqOuvrirVolet('phase'); $('#tq-nom')?.focus(); toast('Donne un nom à la phase.', true); return false; }
+  if (O.id !== null && !tqSale()) return true;
+  // La base compte aussi les espaces de son écriture.
+  const texte = JSON.stringify(tqDonnees()), n = texte.length + (texte.match(/[,:]/g) || []).length;
+  if (n > TQ_MAX.texte) { toast('Phase trop lourde : ' + n.toLocaleString('fr-FR') + ' caractères sur ' + TQ_MAX.texte.toLocaleString('fr-FR') + '. Retire des zones ou des repères.', true); return false; }
+  TQ.msg = null; TQ.envoi = tqEnvoyer(O); tqBarre();
+  try { return await TQ.envoi; } finally { TQ.envoi = null; TQ.verif = false; tqBarre(); }
+}
+async function tqEnvoyer(O, encore = true) {
+  const carte = TQ.carte, p = { p_carte: carte.id, p_id: O.id, p_nom: TQ.nom.trim(), p_ordre: TQ.ordre, p_donnees: tqDonnees(), p_version: O.version };
+  const envoi = { etat: tqEtat(), nom: p.p_nom, ordre: p.p_ordre, donnees: p.p_donnees, empreinte: tqEmpreinte(p.p_nom, p.p_ordre, p.p_donnees) };
+  const ici = () => TQ.ouv === O, dire = (t, act, nom) => ici() ? tqDire(t, act, nom) : (toast(t, true), false);
+  const adopter = (e, id, version) => {
+    Object.assign(O, { id, version, sauve: e.etat, tente: null });
+    if (!ici()) return;
+    TQ.id = id;
+    TQ.calques = TQ.calques.filter(k => k.id !== id).concat({ id, nom: e.nom, ordre: e.ordre, donnees: e.donnees, modifie_le: version }).sort((a, b) => a.ordre - b.ordre || a.nom.localeCompare(b.nom));
+  };
+  // Le travail continue pendant l'envoi : ce qui a changé depuis reste « à enregistrer ».
+  const fini = (id, version) => { adopter(envoi, id, version); toast('Phase « ' + brNomPhase(envoi.nom) + ' » enregistrée.'); return ici() && !tqSale(); };
+  const { data, error } = await avecDelai(SB.rpc('briefing_calque_garder', p));
+  if (data) return fini(data.id, data.modifie_le);
+  if (brRefus(error) && !/autre version|autre appareil|porte déjà ce nom/.test(error.message)) return dire(erreurRpc(error) + ' Rien n’a été remplacé.', 'tq-enregistrer', 'Réessayer');
+  // Pas de réponse, ou phase changée ailleurs : relire avant de récrire. C'est peut-être notre propre envoi qui est passé.
+  TQ.verif = true; if (ici()) tqBarre();
+  const lu = await avecDelai(SB.rpc('briefing_calques', { p_carte: carte.id }));
+  TQ.verif = false;
+  if (!lu.data) { O.tente = O.tente || envoi; return dire('Enregistrement non confirmé. Ton tracé reste ici.', 'tq-enregistrer', 'Réessayer'); }
+  const k = lu.data.find(x => O.id !== null ? x.id === O.id : x.nom.trim().toLowerCase() === envoi.nom.toLowerCase());
+  if (k) brcNettoyer(carte, k);
+  const pareil = e => !!e && !!k && tqEmpreinte(k.nom, k.ordre, k.donnees) === e.empreinte;
+  if (ici()) TQ.calques = lu.data;
+  if (pareil(envoi)) return fini(k.id, k.modifie_le);
+  if (pareil(O.tente) && encore && ici()) { adopter(O.tente, k.id, k.modifie_le); return tqSale() ? tqEnvoyer(O, false) : true; }
+  if (O.id === null && k) return dire('Une phase porte déjà ce nom sur cette carte. Change le nom.', 'tq-volet-phase', 'Changer');
+  if (O.id !== null && (!k || k.modifie_le !== O.version)) { if (ici()) tqConflit(O, !k); else toast('Phase « ' + brNomPhase(envoi.nom) + ' » non enregistrée : une autre version existe.', true); return false; }
+  O.tente = envoi;
+  return dire('Enregistrement non confirmé. Ton tracé reste ici.', 'tq-enregistrer', 'Réessayer');
+}
+ACTIONS['tq-volet-phase'] = () => { TQ.msg = null; if (tqVolet() !== 'phase') tqOuvrirVolet('phase'); $('#tq-nom')?.focus(); };
+function tqConflit(O, supprimee) {
+  modal(supprimee ? 'Cette phase n’existe plus' : 'Une autre version existe', '<p>' + (supprimee ? 'Elle a été supprimée sur un autre appareil.' : 'Cette phase a changé sur un autre appareil. Rien n’a été remplacé.') + '</p><p>« Dupliquer » garde ton travail dans une nouvelle phase.' + (supprimee ? '' : ' « Recharger » abandonne tes changements et ouvre l’autre version.') + '</p>', [
+    { label: 'Retour', cls: 'ghost' }]
+    .concat(supprimee ? [] : [{ label: 'Recharger', cls: 'danger', onClick: () => { if (TQ.ouv === O) tqOuvrir(O.id); return true; } }])
+    .concat([{ label: 'Dupliquer', onClick: () => { fermerModal(); if (TQ.ouv === O) tqCopier(); return false; } }]));
+}
+// Avant de supprimer : dire où la phase sert. Une séance ouverte ou un plan l'empêche (la base refuse aussi).
+ACTIONS['tq-supprimer'] = async () => {
+  const id = TQ.id, O = TQ.ouv, nom = brNomPhase(TQ.nom); if (id === null) return;
+  const { data: u, error } = await avecDelai(SB.rpc('briefing_calque_usages', { p_id: id }));
+  if (TQ.ouv !== O) return;
+  if (!u) { toast(erreurRpc(error), true); return; }
+  const liste = (t, l) => l.length ? '<p>' + t + ' : ' + l.map(x => '« ' + esc(x) + ' »').join(', ') + '.</p>' : '';
+  if (u.ouvertes.length || u.plans.length) {
+    modal('Phase utilisée', '<p>La phase « ' + esc(nom) + ' » ne peut pas être supprimée pour le moment.</p>' + liste('Séance ouverte', u.ouvertes) + liste('Plan', u.plans) + '<p>Ferme la séance, ou efface cette phase dans le plan.</p>', [{ label: 'Fermer', cls: 'ghost' }]);
+    return;
+  }
+  modal('Supprimer la phase', '<p>La phase « ' + esc(nom) + ' » et ses tracés sont supprimés.' + (u.fermees ? ' ' + (u.fermees > 1 ? u.fermees + ' séances fermées l’affichaient : rouvertes, elles seront' : 'Une séance fermée l’affichait : rouverte, elle sera') + ' « Sans phase ».' : '') + ' Aucun plan ne l’utilise.</p>', [
     { label: 'Annuler', cls: 'ghost' },
     { label: 'Supprimer', cls: 'danger', onClick: async () => {
-      const { error } = await SB.rpc('briefing_calque_supprimer', { p_id: TQ.id });
-      if (error) { toast(erreurRpc(error), true); return false; }
-      TQ.calques = TQ.calques.filter(k => k.id !== TQ.id); TQ.modif = false;
-      tqOuvrir(TQ.calques.length ? TQ.calques[0].id : null); toast('Phase supprimée.'); return true;
+      const { error } = await avecDelai(SB.rpc('briefing_calque_supprimer', { p_id: id }));
+      if (error) {
+        const lu = brRefus(error) ? {} : await avecDelai(SB.rpc('briefing_calques', { p_carte: TQ.carte?.id }));   // réponse perdue ?
+        if (!lu.data || lu.data.some(k => k.id === id)) { toast(brRefus(error) ? erreurRpc(error) : 'Suppression non confirmée. Réessaie.', true); return false; }
+      }
+      if (TQ.ouv === O) { TQ.calques = TQ.calques.filter(k => k.id !== id); tqOuvrir(TQ.calques.length ? TQ.calques[0].id : null); }
+      toast('Phase supprimée.'); return true;
     } }]);
 };
-// Capture de référence : lue sur l'appareil, jamais envoyée ; posée à la largeur de la carte, puis ajustable.
+
+// ----- Capture de référence : lue sur l'appareil, jamais envoyée ; posée à la largeur de la carte, puis ajustable -----
+ACTIONS['tq-ref-choisir'] = () => $('#tq-ref').click();
 function tqPoserRef(f) {
-  const u = URL.createObjectURL(f), im = new Image();
+  const u = URL.createObjectURL(f), im = new Image(), cv = $('#tq-cv');
   im.onload = () => {
+    URL.revokeObjectURL(u); if (cv !== $('#tq-cv')) return;
     if (!TQ.img) { toast('Attends que la carte soit chargée.', true); return; }
     const s = TQ.img.naturalWidth / im.naturalWidth;
     TQ.ref = { img: im, x: 0, y: (TQ.img.naturalHeight - im.naturalHeight * s) / 2, s };
-    TQ.outil = 'ajuster'; tqBarre(); tqDessiner();
-    toast('Capture posée. Fais-la glisser pour l’aligner sur la carte (⊕ ⊖ pour la taille), puis choisis l’outil Zone.');
+    TQ.volet = ''; if (!TQ.enCours) TQ.outil = 'ajuster';
+    tqBarre(); tqDessiner(); toast('Capture posée. Aligne-la sur la carte, puis touche « Terminé ».');
   };
-  im.onerror = () => toast('Image illisible.', true);
+  im.onerror = () => { URL.revokeObjectURL(u); toast('Image illisible.', true); };
   im.src = u;
 }
 ACTIONS['tq-ref-retirer'] = () => { TQ.ref = null; if (TQ.outil === 'ajuster') TQ.outil = 'main'; tqBarre(); tqDessiner(); };
@@ -12024,13 +12329,16 @@ ACTIONS['tq-ref-taille'] = b => {
   const k = Number(b.dataset.k), cx = TQ.img.naturalWidth / 2, cy = TQ.img.naturalHeight / 2;
   R.x = cx - (cx - R.x) * k; R.y = cy - (cy - R.y) * k; R.s *= k; tqDessiner();
 };
-// Vue : mêmes règles que la salle (zoom jusqu'à 16 fois).
+// Vue : mêmes règles que la salle (zoom jusqu'à 16 fois ; même point au centre quand la place change).
 function tqTaille() {
   const sc = $('#tq-scene'), cv = $('#tq-cv'); if (!sc || !cv) return;
-  const dpr = window.devicePixelRatio || 1;
-  cv.width = Math.round(sc.clientWidth * dpr); cv.height = Math.round(sc.clientHeight * dpr); cv.style.width = sc.clientWidth + 'px'; cv.style.height = sc.clientHeight + 'px';
-  if (!TQ.place) tqRecadrer();
-  tqDessiner();
+  const dpr = window.devicePixelRatio || 1, W = sc.clientWidth, H = sc.clientHeight, avant = TQ.dim;
+  if (!W || !H || (avant && avant.W === W && avant.H === H)) return;
+  const im = TQ.img, v = TQ.v, entiere = avant && im && Math.abs(v.s / (Math.min(avant.W / im.naturalWidth, avant.H / im.naturalHeight)) - 1) < 0.01 && Math.abs(v.tx + im.naturalWidth * v.s / 2 - avant.W / 2) < 2 && Math.abs(v.ty + im.naturalHeight * v.s / 2 - avant.H / 2) < 2;
+  TQ.dim = { W, H }; TQ.pan = TQ.pinch = TQ.tap = null;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  if (!TQ.place || !avant || entiere) tqRecadrer(); else { v.tx += (W - avant.W) / 2; v.ty += (H - avant.H) / 2; }
+  tqPeindre();   // tout de suite : changer la taille du canevas l'efface
 }
 function tqAjuste() { const sc = $('#tq-scene'), im = TQ.img; if (!sc || !im) return 1; return Math.min(sc.clientWidth / im.naturalWidth, sc.clientHeight / im.naturalHeight) || 1; }
 function tqRecadrer() {
@@ -12063,18 +12371,11 @@ function tqDown(e) {
     return;
   }
   if (TQ.ptrs.size > 2) return;
-  const o = TQ.outil, im = TQ.img;
+  const o = TQ.outil;
   if (TQ.ic) { icAppui(p); return; }
   if (o === 'main') { TQ.pan = { x: p.x, y: p.y, tx: TQ.v.tx, ty: TQ.v.ty }; return; }
   if (o === 'ajuster') { if (TQ.ref) TQ.pan = { x: p.x, y: p.y, rx: TQ.ref.x, ry: TQ.ref.y, ref: true }; return; }
   TQ.tap = { x: p.x, y: p.y };
-  if (o === 'zone') {
-    // Toucher le premier point ferme la zone.
-    if (TQ.enCours && TQ.enCours.length >= 3) {
-      const q = TQ.enCours[0], sx = q[0] * im.naturalWidth * TQ.v.s + TQ.v.tx, sy = q[1] * im.naturalHeight * TQ.v.s + TQ.v.ty;
-      if (Math.hypot(sx - p.x, sy - p.y) < 16) { TQ.tap = null; tqFermerZone(); return; }
-    }
-  }
 }
 function tqMove(e) {
   if (!TQ.ptrs.has(e.pointerId)) return;
@@ -12107,14 +12408,29 @@ function tqUp(e) {
   const t = TQ.tap; TQ.tap = null; if (!t || !TQ.img) return;
   if (e.type === 'pointercancel') return;
   if (TQ.ic) { icToucher(t); return; }
-  const c = tqCarteDe(t), o = TQ.outil;
-  if (o === 'zone') { TQ.enCours = TQ.enCours || []; if (TQ.enCours.length < 600) TQ.enCours.push(c); tqBarre(); tqDessiner(); }
-  else if (o === 'repere') {
-    if (TQ.mt === 'lettre' && !TQ.mn) { toast('Écris le texte de la lettre (ex. : D1).', true); return; }
-    tqHist(); TQ.m.push({ ...(TQ.mt === 'ravitaillement' ? { t: 'tfh', i: TQ.mt } : { t: TQ.mt }), c: TQ.mc, n: TQ.mt === 'lettre' ? TQ.mn.slice(0, 12) : TQ.libelle, x: c[0], y: c[1] });
-    if (TQ.mt === 'lettre') TQ.mn = tqLettreSuivante(TQ.mn);
-    tqModifie(); tqBarre();
-  } else if (o === 'gomme') tqGommer(t);
+  const o = TQ.outil;
+  if (o === 'zone') tqPoint(t); else if (o === 'repere') tqReperePoser(t); else if (o === 'gomme') tqGommer(t);
+}
+// Coin d'une zone, ramené au bord si l'on touche juste à côté de la carte (la base refuse un point trop loin).
+function tqPoint(t) {
+  const E = TQ.enCours || [], c = tqCarteDe(t).map(v => Math.min(1, Math.max(0, v)));
+  const ecart = q => { const e = tqEcran(q); return Math.hypot(e[0] - t.x, e[1] - t.y); };
+  if (tqDistincts(E) >= 3 && ecart(E[0]) < 16) { tqFermerZone(); return; }   // toucher le premier point ferme la zone
+  if (E.length && ecart(E[E.length - 1]) < 4) return;   // double appui
+  if (!E.length && TQ.z.length >= TQ_MAX.zones) { toast(TQ_MAX.zones + ' zones au plus par phase.', true); return; }
+  if (E.length >= TQ_MAX.points) { toast(TQ_MAX.points + ' points au plus par zone. Ferme-la.', true); return; }
+  if (tqPoints() + E.length >= TQ_MAX.total) { toast(TQ_MAX.total.toLocaleString('fr-FR') + ' points au plus par phase.', true); return; }
+  E.push(c); TQ.enCours = E; TQ.volet = TQ.f === 'P' ? '' : TQ.volet; tqBarre(); tqDessiner();
+}
+function tqReperePoser(t) {
+  const [x, y] = tqCarteDe(t), lettre = TQ.mt === 'lettre';
+  if (x < 0 || x > 1 || y < 0 || y > 1) { toast('Touche l’intérieur de la carte.', true); return; }
+  if (lettre && !TQ.mn) { toast('Écris le texte du repère (ex. : D1).', true); return; }
+  if (TQ.m.length >= TQ_MAX.reperes) { toast(TQ_MAX.reperes + ' repères au plus par phase.', true); return; }
+  // La base connaît les neuf symboles ; les autres sont des icônes « tfh ».
+  tqHist(); TQ.m.push({ ...(lettre || Object.hasOwn(BR_ICONES, TQ.mt) ? { t: TQ.mt } : { t: 'tfh', i: TQ.mt }), c: TQ.mc, n: lettre ? TQ.mn.slice(0, 12) : TQ.libelle, x, y });
+  if (lettre) TQ.mn = tqLettreSuivante(TQ.mn);
+  tqBarre(); tqDessiner();
 }
 // A -> B, D1 -> D2 : la lettre suivante est prête après chaque pose.
 function tqLettreSuivante(n) {
@@ -12122,28 +12438,28 @@ function tqLettreSuivante(n) {
   if (/^[A-Y]$/.test(n)) return String.fromCharCode(n.charCodeAt(0) + 1);
   return n;
 }
+const tqEcran = q => [q[0] * TQ.img.naturalWidth * TQ.v.s + TQ.v.tx, q[1] * TQ.img.naturalHeight * TQ.v.s + TQ.v.ty];
 function tqProche(p) {
-  const im = TQ.img, W = im.naturalWidth, H = im.naturalHeight, ecran = q => [q[0] * W * TQ.v.s + TQ.v.tx, q[1] * H * TQ.v.s + TQ.v.ty];
   let best = -1, bd = 18;
-  TQ.m.forEach((m, i) => { const s = ecran([m.x, m.y]), d = Math.hypot(s[0] - p.x, s[1] - p.y); if (d < bd) { bd = d; best = i; } });
+  TQ.m.forEach((m, i) => { const s = tqEcran([m.x, m.y]), d = Math.hypot(s[0] - p.x, s[1] - p.y); if (d < bd) { bd = d; best = i; } });
   return best;
 }
 function tqGommer(p) {
   const best = tqProche(p);
-  if (best >= 0) { tqHist(); TQ.m.splice(best, 1); tqModifie(); tqBarre(); return; }
+  if (best >= 0) { tqHist(); TQ.m.splice(best, 1); tqBarre(); tqDessiner(); return; }
   const c = tqCarteDe(p);
   // Zone touchée : d'abord les objectifs (dessinés au-dessus), puis la plus récente.
   const ordre = TQ.z.map((z, i) => i).sort((a, b) => ((TQ.z[b].t === 'objectif') - (TQ.z[a].t === 'objectif')) || (b - a));
   const i = ordre.find(k => brcDedans(c, TQ.z[k].p));
   if (i == null) { toast('Touche un repère ou l’intérieur d’une zone pour l’effacer.'); return; }
-  tqHist(); TQ.z.splice(i, 1); tqModifie(); tqBarre();
+  tqHist(); TQ.z.splice(i, 1); tqBarre(); tqDessiner();
 }
 function tqDessiner() { if (!TQ.raf) TQ.raf = requestAnimationFrame(() => { TQ.raf = 0; tqPeindre(); }); }
 function tqPeindre() {
   const cv = $('#tq-cv'); if (!cv) return;
   const x = cv.getContext('2d'), dpr = window.devicePixelRatio || 1;
   x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#0B0C10'; x.fillRect(0, 0, cv.width, cv.height);
-  if (!TQ.img) { x.fillStyle = '#AAB5AF'; x.font = (15 * dpr) + 'px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('Chargement de la carte…', cv.width / 2, cv.height / 2); return; }
+  if (!TQ.img) { x.fillStyle = '#AAB5AF'; x.font = (15 * dpr) + 'px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText(TQ.sansFond ? '' : 'Chargement de la carte…', cv.width / 2, cv.height / 2); return; }
   const im = TQ.img, k = TQ.v.s, W = im.naturalWidth, H = im.naturalHeight;
   x.setTransform(dpr * k, 0, 0, dpr * k, dpr * TQ.v.tx, dpr * TQ.v.ty);
   x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
@@ -12156,9 +12472,43 @@ function tqPeindre() {
     const st = BRC_ZONES[TQ.zt];
     x.save(); x.strokeStyle = st[1]; x.lineWidth = 2 / k; x.setLineDash([6 / k, 4 / k]);
     x.beginPath(); x.moveTo(E[0][0] * W, E[0][1] * H); E.slice(1).forEach(q => x.lineTo(q[0] * W, q[1] * H)); x.stroke(); x.setLineDash([]);
-    E.forEach((q, i) => { x.beginPath(); x.arc(q[0] * W, q[1] * H, (i === 0 ? 7 : 4) / k, 0, 7); x.fillStyle = i === 0 ? '#FFFFFF' : st[1]; x.fill(); x.lineWidth = 1.5 / k; x.strokeStyle = '#000'; x.stroke(); });
+    E.forEach((q, i) => { x.beginPath(); x.arc(q[0] * W, q[1] * H, (i === 0 ? 10 : 4) / k, 0, 7); x.fillStyle = i === 0 ? '#FFFFFF' : st[1]; x.fill(); x.lineWidth = 1.5 / k; x.strokeStyle = '#000'; x.stroke(); });
+    x.fillStyle = '#0B0C10'; x.font = '700 ' + 13 / k + 'px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('1', E[0][0] * W, E[0][1] * H);
     x.restore();
   }
+}
+
+// Lots Warfare (cartes/tacforcehub, cartes/officiel) : mêmes contrôles que la base.
+function tqPhase({ nom, ordre, donnees }) {
+  const coord = x => Number.isFinite(x) && x >= -.1 && x <= 1.1;
+  const texte = (s, n) => typeof s === 'string' && s.length <= n;
+  const { z = [], m = [], v = [], src } = donnees;
+  if (!texte(nom, 30) || !nom.trim() || (ordre != null && (!Number.isInteger(ordre) || ordre < 1 || ordre > 50))
+      || ![z, m, v].every(Array.isArray) || z.length > 80 || m.length > 300 || v.length > 40
+      || !(z.length + m.length + v.length) || (src != null && src !== 'tfh')) throw Error();
+  let points = 0;
+  for (const a of z) {
+    if (typeof a.t !== 'string' || !Object.hasOwn(BRC_ZONES, a.t) || !texte(a.n ?? '', 4) || !Array.isArray(a.p) || a.p.length < 3 || a.p.length > 600
+        || !a.p.every(p => Array.isArray(p) && p.length === 2 && p.every(coord))) throw Error();
+    points += a.p.length;
+  }
+  if (points > 12000) throw Error();
+  for (const a of m) {
+    if (typeof a.t !== 'string' || !coord(a.x) || !coord(a.y) || !texte(a.c, 7) || !/^#[a-f0-9]{6}$/i.test(a.c)
+        || !texte(a.n ?? '', 12) || (a.t === 'lettre' && !a.n?.trim())) throw Error();
+    if (a.t === 'tfh') {
+      if (!texte(a.i, 24) || !/^[a-z0-9_]+$/.test(a.i) || ('r' in a && (!Number.isFinite(a.r) || Math.abs(a.r) > 1000))) throw Error();
+    } else if (a.t !== 'lettre' && !Object.hasOwn(BR_ICONES, a.t)) throw Error();
+  }
+  for (const a of v) {
+    if (!['attaque', 'defense'].includes(a.s) || !texte(a.n, 40) || !a.n.trim()
+        || (a.cd != null && (!Number.isFinite(a.cd) || a.cd < 0 || a.cd > 3600))) throw Error();
+  }
+  // Le fichier ne doit pas pouvoir ajouter de champs au dessin ou aux données enregistrées.
+  const zones = z.map(({ t, n, p }) => ({ t, n, p }));
+  const reperes = m.map(({ t, n, x, y, c, i, r }) => ({ t, n, x, y, c, ...(t === 'tfh' ? { i, r } : {}) }));
+  const parc = v.map(({ s, n, cd }) => ({ s, n, cd }));
+  return { nom: nom.trim(), ordre, donnees: { z: zones, m: reperes, v: parc, src: src ?? undefined } };
 }
 
 // ----- Icônes d'une carte (Katana) : adresse #briefing-i<n° de carte> -----

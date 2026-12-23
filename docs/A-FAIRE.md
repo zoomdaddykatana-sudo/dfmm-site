@@ -64,7 +64,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Essayer avec un vrai joueur l'effacement des données et le changement de pseudo | 1 | 3 | 3 | S | CC + K | À faire | Jamais essayés |
 | Rencontres en vrai : règle pour les mineurs | 1 | 3 | 3 | S | K | Attend Katana | Avant la première rencontre en vrai |
 | Priorité Facebook 3 : vérification automatique des codes d'inscription envoyés par Messenger | 1 | 3 | 3 | L | CC | À faire | Autorisations Meta à vérifier d'abord |
-| **Refonte de la salle de briefing** (demande de Katana du 22/12/2026) : plan de ChatGPT relu et corrigé, codage en 8 sessions, **avant les audits** (décision de Katana du 22/12/2026) | 3 | 2 | 6 | L | CC | Sessions 1 à 5 faites (PR 407 à 411) ; essai de la main levée à deux appareils, puis session 6 à lancer par Katana | [Plan et sessions](REFONTE-BRIEFING.md) ; 3 textes du chapitre 13 validés par Katana le 22/12/2026 (F5) |
+| **Refonte de la salle de briefing** (demande de Katana du 22/12/2026) : plan de ChatGPT relu et corrigé, codage en 8 sessions, **avant les audits** (décision de Katana du 22/12/2026) | 3 | 2 | 6 | L | CC | Sessions 1 à 6 faites (PR 407 à 412) ; essais de la main levée à deux appareils et du traceur sur téléphone, puis session 7 à lancer par Katana | [Plan et sessions](REFONTE-BRIEFING.md) ; 3 textes du chapitre 13 validés par Katana le 22/12/2026 (F5) |
 | Briefing : ajouter les artilleries et autres icônes manquantes (Cartes et phases > « Modifier les icônes ») | 2 | 2 | 4 | S | K | À faire, à son rythme | [Plan](CARTES-OFFICIELLES-PLAN.md), section 9 |
 
 ## P3 — plus tard

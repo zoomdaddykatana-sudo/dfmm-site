@@ -180,19 +180,22 @@ srv.listen(PORT, async () => {
           if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('débordement à ' + width);
           if (width !== 320) await page.locator('#br-zone').screenshot({ path: path.join(CAPTURES, 'cartes-' + width + '.png'), scale: 'css' });
         }
-        await clic(page, '.br-carte-l:has-text("Cyclone")');
-        await page.waitForSelector('#tq-phase option:has-text("TFH · A")', { state: 'attached' });
+        await clic(page, '.br-carte-b:has-text("Cyclone") a:has-text("Tracer")');
+        await page.waitForSelector('#tq-phase option:has-text("Phase A (tracée par DFMM)")', { state: 'attached' });
         absent(await zone(page), ['Importer']);
-        if (await page.inputValue('#tq-nom') !== 'TFH · A' || !await page.locator('#tq-phase option[value="777"]').count()) throw Error('phase initiale ou ancien tracé');
-        if (!await page.locator('#tq-nom').evaluate(e => e.readOnly)) throw Error('nom intégré modifiable');
+        const affichee = () => page.$eval('#tq-phase', e => e.selectedOptions[0].textContent);
+        if (await affichee() !== 'Phase A' || !await page.locator('#tq-phase option[value="777"]').count()) throw Error('phase initiale ou ancien tracé');
+        if (await page.locator('#tq-nom').count()) throw Error('nom intégré modifiable');
         contient(await zone(page), ['4 zones', '0 repère']);
         if (await page.locator('[data-o="objet"], [data-o="repere"]').count()) throw Error('pose d’icônes encore proposée');
         // Occupation : intégrée comme les autres (ni renommée ni supprimée), modifiable, source jamais envoyée à la base.
         const occ = page.locator('#tq-phase option', { hasText: /^Occupation$/ });
         const id = await occ.getAttribute('value');
         await page.selectOption('#tq-phase', id);
-        if (!await page.locator('#tq-nom').evaluate(e => e.readOnly) || await page.locator('[data-act="tq-supprimer"]').count()) throw Error('occupation non protégée');
-        contient(await zone(page), ['16 zones', '0 repère', 'Cartes et données : Delta Force']);
+        if (await affichee() !== 'Occupation' || await page.locator('#tq-nom').count() || await page.locator('[data-act="tq-supprimer"]').count()) throw Error('occupation non protégée');
+        contient(await zone(page), ['16 zones', '0 repère']);
+        await page.click('[data-act="tq-volet"][data-v="plus"]'); await page.click('[data-act="tq-volet"][data-v="sources"]'); contient(await zone(page), ['Cartes et données : Delta Force']);
+        await page.click('#tq-onglets [data-v="phase"]'); await page.fill('#tq-ordre', '9');
         await clic(page, '[data-act="tq-enregistrer"]');
         await page.waitForTimeout(200);
         const d = await page.evaluate(id => window.FAUSSE_BASE.briefing_calques.find(k => k.id === Number(id)).donnees, id);
@@ -201,10 +204,11 @@ srv.listen(PORT, async () => {
           await page.setViewportSize({ width, height: 820 });
           await clic(page, '[data-act="tq-recadrer"]');
           if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('traceur trop large à ' + width);
-          await page.locator('#br-zone .br-salle').screenshot({ path: path.join(CAPTURES, 'traceur-occupation-' + width + '.png'), scale: 'css' });
+          await page.screenshot({ path: path.join(CAPTURES, 'traceur-occupation-' + width + '.png'), scale: 'css' });
         }
+        await page.setViewportSize({ width: 1280, height: 820 });
         await clic(page, '[data-act="tq-dupliquer"]');
-        if (await page.locator('#tq-nom').evaluate(e => e.readOnly)) throw Error('copie non modifiable');
+        if (!await page.locator('#tq-nom').isEditable()) throw Error('copie non modifiable');
       } finally { await essai.c.close(); }
     });
     await etape('Phase invalide : les autres cartes restent disponibles, reprise à la prochaine ouverture', async () => {
@@ -690,7 +694,7 @@ srv.listen(PORT, async () => {
       if (!(await visible(p, 'a[href="#briefing-t' + carteId + '"]'))) throw new Error('bouton absent');
       await clic(p, 'a[href="#briefing-t' + carteId + '"]'); await p.waitForTimeout(800);
       if (!(await visible(p, '#tq-scene .br-credit'))) throw new Error('crédit absent');
-      contient(await zone(p), ['Tracer les phases — TFH - Essai', 'Poser la capture de la phase', '0 zone', '0 repère']);
+      contient(await zone(p), ['Essai', 'Phase A', '0 zone', '0 repère']);
       if ((await p.inputValue('#tq-nom')) !== 'Phase A') throw new Error('nom proposé : ' + (await p.inputValue('#tq-nom')));
     });
     const tqScene = () => p.$eval('#tq-cv', e => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
@@ -717,7 +721,7 @@ srv.listen(PORT, async () => {
     await etape('Traceur : un glissé avec l’outil Zone déplace la carte sans poser de point', async () => {
       const R = await tqScene();
       await glisser(p, [[R.x + R.w * 0.8, R.y + R.h * 0.8], [R.x + R.w * 0.7, R.y + R.h * 0.7]]);
-      contient(await zone(p), ['Touche le premier coin']);
+      contient(await zone(p), ['1 zone', 'Touche chaque coin de la frontière']);
       await clic(p, 'button[data-act="tq-recadrer"]');
     });
     await etape('Traceur : zone rouge (bouton « Fermer la zone »), lettres D1 puis D2', async () => {
@@ -739,7 +743,7 @@ srv.listen(PORT, async () => {
       const R = await tqScene();
       await p.mouse.click(R.x + R.w * 0.7, R.y + R.h * 0.35); await p.waitForTimeout(200);
       contient(await zone(p), ['1 repère']);
-      await clic(p, 'button[data-act="tq-annuler"]');
+      await clic(p, '#tq-rail button[data-act="tq-annuler"]');
       contient(await zone(p), ['2 repères']);
     });
     await etape('Traceur : « Enregistrer » garde la phase A (2 zones, 2 repères)', async () => {
@@ -751,7 +755,7 @@ srv.listen(PORT, async () => {
       contient(await zone(p), ['Enregistré ✓']);
     });
     await etape('Traceur : « Dupliquer » prépare la phase B avec les mêmes tracés', async () => {
-      await clic(p, 'button[data-act="tq-dupliquer"]');
+      await clic(p, '#tq-onglets [data-v="phase"]'); await clic(p, 'button[data-act="tq-dupliquer"]');
       if ((await p.inputValue('#tq-nom')) !== 'Phase B') throw new Error('nom : ' + (await p.inputValue('#tq-nom')));
       await clic(p, 'button[data-act="tq-enregistrer"]'); await p.waitForTimeout(400);
       const k = await p.evaluate(() => window.FAUSSE_BASE.briefing_calques.filter(k => k.carte_id === 400).map(x => x.nom + ':' + x.donnees.z.length));
@@ -774,7 +778,7 @@ srv.listen(PORT, async () => {
       }, require('../../outils/exemple-phase-dfmm.json').donnees);
       await hash(p, '#briefing-cartes');
       await hash(p, '#briefing-t400');
-      await p.selectOption('#tq-phase', '9002');
+      await clic(p, '#tq-onglets [data-v="phase"]'); await p.selectOption('#tq-phase', '9002');
       await clic(p, '[data-act="tq-outil"][data-o="repere"]');
       await clic(p, '[data-act="tq-mt"][data-t="ravitaillement"]');
       await p.fill('#tq-libelle', 'Dépôt');
