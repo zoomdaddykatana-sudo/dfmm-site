@@ -23,7 +23,8 @@ Essai avec le seul compte de Katana (compte mobile), comparé à ses captures du
 | Guerre, Aperçu, saison et toutes saisons | `GetPlayerWarfareStats` | **Tout est identique** : matchs, temps de jeu, points, radar, victoires, captures, éliminations, précision, tirs à la tête, véhicules |
 | Score/min et éliminations/min | à calculer (score ou éliminations ÷ temps de jeu) | Identique |
 | « Sauvetages » (Guerre) | champ `assists` | Identique, malgré le nom du champ |
-| Opérations, Aperçu, saison et toutes saisons | `GetPlayerOperationStats` | Identique, sauf « Gains/Échecs », absent |
+| Opérations, Aperçu, saison et toutes saisons | `GetPlayerOperationStats` | Identique |
+| « Gains/Échecs » (Opérations) | à calculer : `extractedAssets` ÷ `totalDeaths` | Identique sur les deux captures (saison et toutes saisons) |
 | Guerre, **Unité des victorieux** | pas de total par mode | **Absent**, sauf le score de commandant (actuel et record), identique |
 | Courbe « 10 derniers matchs » | — | Absente |
 | Nom et image du rang | points seulement | À déduire des points |
