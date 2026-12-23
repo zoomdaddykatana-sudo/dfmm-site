@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: audit-emulateur
+  group: audit-emulateur-2
   cancel-in-progress: true
 jobs:
   construire:
@@ -58,9 +58,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 26, arch: x86, cible: default }
-          - { api: 30, arch: x86_64, cible: google_apis }
-          - { api: 36, arch: x86_64, cible: google_apis }
+          - { api: 26, arch: x86, cible: google_apis }
+          - { api: 29, arch: x86, cible: google_apis }
     steps:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
@@ -129,7 +128,7 @@ jobs:
             log('installation essai', adb('install', '-r', '-g', 'apk/essai.apk'));
             log('démarrage à froid 1', lancer()); await dodo(1200); photo('01-demarrage'); await dodo(9000); photo('02-accueil');
             log('branché', await brancher());
-            log('environnement', await js("return {ua:navigator.userAgent,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,cap:!!window.Capacitor,modules:(window.Capacitor?.PluginHeaders||[]).map(x=>x.name),app:typeof PRET==='undefined'?'app.js absent':PRET,apk:document.body.className,hash:location.hash,texte:document.body.innerText.slice(0,150)}"));
+            log('environnement', await js("return {ua:navigator.userAgent,cap:!!window.Capacitor,L:typeof L,PRET:typeof PRET,html:document.body.innerHTML.length,texte:document.body.innerText.slice(0,150)}")); log('erreurs au chargement', (await cdp('Page.enable'), await cdp('Page.reload'), await dodo(6000), consoleJs.slice(0, 6))); log('journal web', sh('logcat -d | grep -iE "chromium|Capacitor" | grep -iE "error|uncaught|unexpected|refused" | tail -8')); photo('02b-accueil');
             if (!ws) log('journal web', sh('logcat -d | grep -iE "chromium|Capacitor/Console" | tail -8'));
             if (!ws) return;
             log('connexion', await js("localStorage.removeItem('faux-visiteur');setTimeout(()=>location.reload(),100);return 1")); await dodo(6000); await brancher();
