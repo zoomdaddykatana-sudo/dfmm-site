@@ -63,6 +63,19 @@
     const P = { id: ++seq, nom, carte_id, version: 1, modifie_le: iso(), phases: [] }; T('briefing_plans').push(P); return P; };
   const ecrirePlan = (P, L) => { exiger(JSON.stringify(L).length < 256 * 1024, 'Espace insuffisant pour ce plan. Réduis ses dessins.');
     L.forEach(f => { P.phases = P.phases.filter(x => x.calque !== f.calque); if (f.traits.length) P.phases.push(copie(f)); }); };
+  // Enregistrement d'une phase : ancienne fonction (0046) et version protégée (0105).
+  const garderCalque = p => {
+      exiger(adm(), 'Réservé à l\'administrateur.'); const d = p.p_donnees || {};
+      exiger(String(p.p_nom || '').trim(), 'Donne un nom à la phase (30 caractères au plus).');
+      exiger((d.z || []).every(z => ['verte', 'rouge', 'grise', 'objectif'].includes(z.t) && z.p.length >= 3 && z.p.every(q => typeof q[0] === 'number' && q[0] >= -0.1 && q[0] <= 1.1 && q[1] >= -0.1 && q[1] <= 1.1)), 'Calque refusé : zone mal formée.');
+      exiger([undefined, null, '', 'tfh'].includes(d.src), 'Calque refusé : source inconnue.');
+      exiger((d.m || []).every(m => /^#[0-9A-Fa-f]{6}$/.test(m.c) && typeof m.x === 'number' && (['lettre', 'tfh', 'objectif', 'attaque', 'defense', 'ennemi', 'danger', 'tireur', 'vehicule', 'soin', 'apparition'].includes(m.t))), 'Calque refusé : repère mal formé.');
+      exiger(!T('briefing_calques').some(k => k.carte_id === p.p_carte && k.nom.toLowerCase() === p.p_nom.trim().toLowerCase() && k.id !== p.p_id), 'Une phase porte déjà ce nom sur cette carte.');
+      const donnees = { src: d.src, v: d.v, z: (d.z || []).map(z => ({ t: z.t, n: z.n || '', p: z.p })), m: (d.m || []).map(m => ({ t: m.t, i: m.i, r: m.r, c: m.c.toUpperCase(), n: m.n || '', x: m.x, y: m.y })) };
+      if (p.p_id == null) { const k = { id: ++seq, carte_id: p.p_carte, nom: p.p_nom.trim(), ordre: p.p_ordre, donnees, modifie_le: 'v' + ++seq }; T('briefing_calques').push(k); return k.id; }
+      const k = T('briefing_calques').find(x => x.id === p.p_id && x.carte_id === p.p_carte); exiger(k, 'Phase introuvable.');
+      Object.assign(k, { nom: p.p_nom.trim(), ordre: p.p_ordre, donnees, modifie_le: 'v' + ++seq }); return k.id;
+    };
   window.FAUX_RPC = Object.assign(window.FAUX_RPC || {}, {
     briefing_liste: () => {
       exiger(role() !== 'visiteur', 'permission denied for function briefing_liste');
@@ -139,18 +152,17 @@
       exiger(!T('briefing_seances').some(s => s.carte_id === c.id && s.statut === 'ouverte'), 'Carte affichée dans une séance ouverte : change de carte ou ferme la séance d\'abord.');
       DB.briefing_cartes = T('briefing_cartes').filter(x => x !== c); return c.fichier; },
     briefing_calques: p => { exiger(adm(), 'Réservé à l\'administrateur.'); return T('briefing_calques').filter(k => k.carte_id === p.p_carte).sort((a, b) => a.ordre - b.ordre).map(k => JSON.parse(JSON.stringify(k))); },
-    briefing_calque_enregistrer: p => {
-      exiger(adm(), 'Réservé à l\'administrateur.'); const d = p.p_donnees || {};
-      exiger(String(p.p_nom || '').trim(), 'Donne un nom à la phase (30 caractères au plus).');
-      exiger((d.z || []).every(z => ['verte', 'rouge', 'grise', 'objectif'].includes(z.t) && z.p.length >= 3 && z.p.every(q => typeof q[0] === 'number' && q[0] >= -0.1 && q[0] <= 1.1 && q[1] >= -0.1 && q[1] <= 1.1)), 'Calque refusé : zone mal formée.');
-      exiger([undefined, null, '', 'tfh'].includes(d.src), 'Calque refusé : source inconnue.');
-      exiger((d.m || []).every(m => /^#[0-9A-Fa-f]{6}$/.test(m.c) && typeof m.x === 'number'), 'Calque refusé : repère mal formé.');
-      exiger(!T('briefing_calques').some(k => k.carte_id === p.p_carte && k.nom.toLowerCase() === p.p_nom.trim().toLowerCase() && k.id !== p.p_id), 'Une phase porte déjà ce nom sur cette carte.');
-      const donnees = { src: d.src, v: d.v, z: (d.z || []).map(z => ({ t: z.t, n: z.n || '', p: z.p })), m: (d.m || []).map(m => ({ t: m.t, i: m.i, r: m.r, c: m.c.toUpperCase(), n: m.n || '', x: m.x, y: m.y })) };
-      if (p.p_id == null) { const k = { id: ++seq, carte_id: p.p_carte, nom: p.p_nom.trim(), ordre: p.p_ordre, donnees }; T('briefing_calques').push(k); return k.id; }
-      const k = T('briefing_calques').find(x => x.id === p.p_id && x.carte_id === p.p_carte); exiger(k, 'Phase introuvable.');
-      Object.assign(k, { nom: p.p_nom.trim(), ordre: p.p_ordre, donnees }); return k.id;
+    briefing_calque_enregistrer: garderCalque,
+    briefing_calque_garder: p => {
+      exiger(adm(), 'Réservé à l\'administrateur.');
+      if (p.p_id != null) { const k = T('briefing_calques').find(x => x.id === p.p_id); exiger(k, 'Phase introuvable, elle a été supprimée sur un autre appareil.');
+        exiger((k.modifie_le ?? null) === (p.p_version ?? null), 'Une autre version de cette phase existe, enregistrée sur un autre appareil.'); }
+      const id = garderCalque(p); return { id, modifie_le: T('briefing_calques').find(k => k.id === id).modifie_le };
     },
+    briefing_calque_usages: p => { exiger(adm(), 'Réservé à l\'administrateur.'); const k = T('briefing_calques').find(x => x.id === p.p_id); exiger(k, 'Phase introuvable.');
+      return { ouvertes: T('briefing_seances').filter(s => s.statut === 'ouverte' && (s.calque_id === k.id || visibles(s.id, k.carte_id, k.id).length)).map(s => s.titre),
+        fermees: T('briefing_seances').filter(s => s.statut === 'fermee' && s.calque_id === k.id).length,
+        plans: T('briefing_plans').filter(x => x.phases.some(f => f.calque === k.id)).map(x => x.nom) }; },
     briefing_icones: p => { exiger(adm(), 'Réservé à l\'administrateur.'); const i = T('briefing_icones').find(x => x.carte_id === p.p_carte);
       return i ? JSON.parse(JSON.stringify({ version: i.version, donnees: i.donnees })) : { version: 0, donnees: { a: [], r: [] } }; },
     briefing_icones_enregistrer: p => { exiger(adm(), 'Réservé à l\'administrateur.'); let i = T('briefing_icones').find(x => x.carte_id === p.p_carte);

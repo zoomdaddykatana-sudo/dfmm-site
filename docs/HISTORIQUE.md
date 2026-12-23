@@ -831,6 +831,20 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 - Compte déjà passé dans la rotation en cours : prochain passage sauté seulement s'il est prévu d'ici demain, sinon relu normalement. volsever muet : rien ne change. La vérification avant la publication d'un classement ne compte pas dans la rotation.
 - Tests : SQL 0091 18/18, 0063 19/19, 0034 53/53, node 165/165, écran `lot3a`.
 
+<a id="briefing-refonte-6"></a>
+## 23/12/2026 — Refonte du briefing, session 6 : liste des cartes et traceur (PR 412, migration 0105)
+
+Demande de Katana, [plan](REFONTE-BRIEFING.md), travaux 9 et 10. Aucun texte du chapitre 13.
+
+- **Cartes et phases** : recherche sans accents, ordre alphabétique, une seule fiche ouverte (téléphone), fiche à droite (téléphone couché), grille de trois colonnes (ordinateur). Les lignes sont posées une fois puis cachées ou montrées (`bcMaj`) : aucune vignette rechargée. Recherche, carte ouverte et position restent en mémoire (`BR.cat`), jamais sur l'appareil.
+- **Traceur** (`#briefing-t<n°>`) : plein écran avec le cadre de la salle (`.br-direct`, `data-f` P, L ou D). `tqBarre` redessine les commandes, le canevas n'est jamais remplacé. La page des icônes garde son ancien cadre jusqu'à la session 7 et partage la scène (`TQ.ic`).
+- **Contour** : premier point numéroté 1, zone fermée au relâchement (un pincement ne ferme plus par erreur), double appui ignoré, point juste à côté de la carte ramené au bord. « Déplacer » suspend le contour ; changer de type, poser un repère ou gommer demande.
+- **Enregistrer** : `briefing_calque_garder` compare la version lue (`modifie_le`). Sans réponse, la phase est relue avant toute nouvelle écriture. Autre version : « Recharger » ou « Dupliquer ». L'ancienne fonction `briefing_calque_enregistrer` reste, pour la préparation des cartes et les pages déjà ouvertes.
+- **Supprimer** : `briefing_calque_usages` dit où la phase sert. Séance ouverte ou plan : refus expliqué ; séance fermée : nombre annoncé.
+- **Quitter** : bouton, lien, retour du téléphone, Échap, changement de phase et fermeture de la page demandent si le travail n'est pas enregistré, même pour un seul point (`tqRetenir`, appelé en premier par `router`).
+- **Défauts corrigés** : quatre repères (ravitaillement des véhicules, mitrailleuse, canon antiaérien, artillerie) étaient refusés par la base ; le curseur « Transparence » marchait à l'envers ; la capture de référence n'était pas libérée à la sortie.
+- **Essais** : SQL 0105 22/22 (0045, 0046, 0048, 0102 à 0104 aussi), node 174/174, nouvel écran `briefing-traceur` (24 essais, de 320 × 568 à 1280 × 800), `briefing`, `briefing-salle`, `briefing-plans`, `cartes-officielles`, `icones-carte`, `recherche`. Vrai téléphone : à essayer par Katana.
+
 <a id="briefing-refonte-5"></a>
 ## 23/12/2026 — Refonte du briefing, session 5 : main levée, droits de la voix (PR 411, migration 0104)
 
