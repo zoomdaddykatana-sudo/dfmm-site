@@ -944,16 +944,6 @@ input[type=password]{width:100%;min-height:44px;background:#090D0C;border:1px so
   .br-carte-l .br-apercu{width:72px}
 }
 .br-carte-b{display:flex;flex-direction:column;gap:6px}
-#ic-panneau{padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-#ic-panneau h2{margin:0;font-size:16px}
-#ic-panneau select,#ic-panneau input[type=text]{width:100%}
-.ic-choix{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;max-height:320px;overflow:auto;overscroll-behavior:contain}
-.ic-choix button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:74px;padding:6px 4px;background:#222e34;border:1px solid #39474e;border-radius:8px;color:#edf4f6;font:600 11px/1.2 system-ui;cursor:pointer;overflow-wrap:anywhere}
-.ic-choix button.on{border-color:#E53935;box-shadow:inset 0 -3px #E53935}
-.ic-choix img{width:34px;height:34px;object-fit:contain}
-.ic-fleches button{width:44px;height:44px;padding:0;justify-content:center}
-.ic-phases label{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;cursor:pointer}
-.ic-phases input{width:18px;height:18px;margin:0;accent-color:#E53935}
 .br-apercu{flex:none;width:48px;aspect-ratio:1;overflow:hidden;border-radius:7px;background:#000}
 .br-apercu img{width:100%;height:100%;object-fit:cover;transform:scale(1.45);filter:brightness(1.7)}
 .br-carte-l b{display:block;overflow-wrap:anywhere}
@@ -969,11 +959,9 @@ label[for=br-inv-q]{display:block;font-weight:600;margin:14px 0 6px}
 #br-inv-m option:checked{background:#196044;color:#fff}
 #br-inv-m + .br-btns{justify-content:flex-end}
 .br-salle{display:flex;flex-direction:column;gap:10px}
-.br-outils{display:flex;flex-direction:column;gap:8px}
 .br-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .br-ligne select{max-width:200px}
 .br-c{cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.br-outils button:focus-visible{outline:2px solid white;outline-offset:1px}
 .br-c{min-width:28px;width:28px;height:28px;padding:0;border-radius:50%;border:2px solid #151d21;box-shadow:0 0 0 1px #536068}
 .br-c.on{box-shadow:0 0 0 2px white}
 .br-c.on:after{content:"";width:10px;height:5px;border:solid white;border-width:0 0 3px 3px;transform:translateY(-1px) rotate(-45deg);filter:drop-shadow(0 1px 1px black)}
@@ -982,9 +970,6 @@ label[for=br-inv-q]{display:block;font-weight:600;margin:14px 0 6px}
 .br-credit{display:inline-block;color:#fff;background:#151918;padding:5px 8px;font:600 12px/1.4 system-ui;text-decoration:underline;border-radius:5px}
 #tq-source{position:absolute;bottom:max(6px,env(safe-area-inset-bottom));left:max(6px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .br-scene canvas{display:block;touch-action:none;cursor:crosshair}
-.br-zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
-.br-zoom button{width:40px;height:40px;font-size:20px;background:rgba(15,21,19,.92);color:#fff;border:1px solid var(--line2);cursor:pointer}
-.br-msg{position:absolute;left:8px;right:56px;top:8px;background:rgba(229,57,53,.92);color:#fff;padding:8px 10px;font-size:14px}
 /* La salle (refonte du 22/12/2026) : la carte occupe l'écran. data-f = P (debout), L (couché ou très bas), D (ordinateur). */
 body:has([data-view="briefing"]:not([hidden]) .br-direct){overflow:hidden;& .top,& .foot,& .nav,& .inst{display:none}}
 .br-direct{--bg:#0B0C10;--panel:#16181E;--panel2:#1E2129;--line:#2A2D36;--g:env(safe-area-inset-left);--d:env(safe-area-inset-right);--h:env(safe-area-inset-top);--b:env(safe-area-inset-bottom);
@@ -1182,6 +1167,31 @@ body:has([data-view="briefing"]:not([hidden]) .br-direct){overflow:hidden;& .top
 #tq[data-f="L"] #tq-onglets .br-b span{display:none}
 #tq #tq-compte{flex:1;min-width:0;color:#C2C7D1;font:500 12px/15px var(--text);text-align:right}
 #tq #br-volet-c .tq-types .br-b[data-t="ravitaillement"]{font-size:11px;letter-spacing:-.2px}
+/* Icônes d'une carte : même écran, avec le catalogue ou la fiche de l'icône choisie. */
+#tq.ic[data-f="D"]{grid-template-columns:86px minmax(0,1fr) auto}
+#tq.ic[data-f="P"][data-volet="catalogue"] #br-volet{max-height:60vh;max-height:60dvh}
+#ic-histo{display:flex;flex:none;gap:4px}
+#ic-histo:empty{display:none}
+#tq.ic #tq-onglets{flex-direction:column;gap:6px}
+.ic-rang{display:flex;gap:6px;min-width:0}
+#tq.ic .ic-rang .ic-t{flex:1 1 auto}
+#tq.ic[data-f="L"] #tq-onglets .ic-t span{display:inline}
+#tq.ic :is(#br-volet,#br-bas,#ic-histo) .br-rond span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#tq.ic :is(#tq-pied,#tq-bande) .br-rond{flex:none}
+#tq.ic #br-bas .br-rond svg{display:block}
+#tq.ic #br-volet .ic-rang .br-rond{flex:0 0 44px;font-size:14px}
+#ic-q{flex:3 1 0;min-width:0;width:0;height:48px;padding:0 10px;font-size:16px}
+#ic-famille{flex:2 1 0;min-width:0;width:0;height:48px;font-size:16px}
+.ic-choix{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+#tq .ic-choix .br-b{flex-direction:column;gap:4px;min-height:74px;padding:6px 4px;font-size:12px;line-height:14px;overflow-wrap:anywhere}
+.ic-choix img,:is(#tq-pied,#tq-bande)>img{flex:none;width:34px;height:34px;object-fit:contain;pointer-events:none}
+#tq.ic #br-volet h3{margin-top:4px}
+.ic-retiree{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ic-retiree small{display:block;color:#C2C7D1;font:500 12px/16px var(--text)}
+.ic-retiree .br-b{flex:none}
+/* Téléphone debout : flèches et « Terminé » à la place du titre, qui reste lu à voix haute. */
+#tq.ic[data-f="P"][data-volet="sel"] .br-volet-h{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+#tq.ic[data-f="P"][data-volet="sel"] #tq-onglets{padding-top:8px}
 body:has(#tq[data-f="P"]) .br-pastille{bottom:calc(128px + env(safe-area-inset-bottom))}
 .br-pastille{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:6px;align-items:center;box-sizing:border-box;max-width:min(420px,calc(100vw - 16px));padding:6px;border:1px solid #2A2D36;border-radius:12px;background:#16181E;color:#fff;box-shadow:0 2px 10px #000A;font-size:14px;line-height:18px}
 .br-pastille a{display:flex;flex-direction:column;justify-content:center;flex:1;min-width:0;min-height:44px;padding:0 8px;color:#fff;text-decoration:none}

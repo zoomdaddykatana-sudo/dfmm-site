@@ -831,6 +831,21 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 - Compte déjà passé dans la rotation en cours : prochain passage sauté seulement s'il est prévu d'ici demain, sinon relu normalement. volsever muet : rien ne change. La vérification avant la publication d'un classement ne compte pas dans la rotation.
 - Tests : SQL 0091 18/18, 0063 19/19, 0034 53/53, node 165/165, écran `lot3a`.
 
+<a id="briefing-refonte-7"></a>
+## 23/12/2026 — Refonte du briefing, session 7 : modifier les icônes (PR 413, sans migration)
+
+Demande de Katana, [plan](REFONTE-BRIEFING.md), travail 11. Aucun texte du chapitre 13.
+
+- **Écran** (`#briefing-i<n°>`) : cadre du traceur (`#tq`, classe `ic`), monté une fois par `tqMonter`. `icBarre` redessine les commandes ; `tqCadre` et `tqPoserVolet` sont communs aux deux éditeurs. L'ancienne page défilante et ses styles sont retirés.
+- **Ajouter** : recherche sans accents, familles, 39 types et 16 véhicules. Pose : la feuille se replie, « Changer » ou annuler ; hors de la carte, la pose continue.
+- **Fiche** : cercle blanc et nom sur la carte ; flèches et « Terminé » toujours visibles, onglets Position, Phases, Note (tout d'un coup sur ordinateur). Sur un écran couché de moins de 360 px de haut, les flèches passent dans Position. Si la place diminue (feuille, clavier), `icVoir` ramène l'icône choisie dans la vue.
+- **Annuler** : un seul état par geste ou par saisie (`icModifier`) ; l'icône reste choisie si seul un réglage change.
+- **Limites** : 300 ajouts et 300 retraits vérifiés avant de convertir une icône officielle, variantes comprises (`icPlace`).
+- **Enregistrer** : sans réponse, la version publiée est relue avant toute nouvelle écriture ; notre propre envoi est reconnu (`icEmpreinte`, `tentes`). Autre version : rien n'est remplacé, le travail reste, « Recharger la version publiée » après accord.
+- **Brouillon** : gardé sur l'appareil, effacé quand il n'y a plus rien à enregistrer. Un brouillon plus ancien que la version publiée est montré, mais ne peut plus rien remplacer. Stockage refusé : « Brouillon local indisponible ».
+- **Quitter** : la question est posée (Rester, Quitter, Enregistrer), aussi au retour du téléphone et avec Échap.
+- **Essais** : `icones-carte` refait (28 essais, de 320 × 568 à 1280 × 800 ; `SEUL=mot` n'en lance qu'une partie), node 174/174, `briefing`, `briefing-salle`, `briefing-plans`, `briefing-traceur`, `cartes-officielles`, `recherche`. Vrai téléphone : à essayer par Katana.
+
 <a id="briefing-refonte-6"></a>
 ## 23/12/2026 — Refonte du briefing, session 6 : liste des cartes et traceur (PR 412, migration 0105)
 
