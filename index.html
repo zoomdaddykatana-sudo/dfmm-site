@@ -1451,6 +1451,11 @@ button.di-citation{display:block;width:100%;max-width:100%;text-align:left;font-
 .nav a{text-decoration:none;color:var(--mute);font-weight:600;position:relative}
 .nav a:hover{color:var(--ink)}
 .nav a .cpt{position:absolute;top:4px;left:calc(50% + 6px);margin:0}
+/* Pastilles rouges « nouveau » (23/12/2026) : nombre pour les discussions, simple point ailleurs. */
+.cpt.pt,.nav a .cpt.pt{display:inline-block;flex:none;width:10px;height:10px;min-width:0;padding:0;border-radius:50%;background:var(--red);vertical-align:middle}
+.nav a .cpt.pt{top:8px;left:calc(50% + 9px)}
+.di-grp .cpt{flex:none;padding:2px 8px;border-radius:10px;background:var(--red);color:var(--bg);font-size:12px;font-weight:700;white-space:nowrap}
+.act-carte{position:relative}.act-carte>.cpt.pt{position:absolute;top:10px;right:10px;z-index:1}
 .top-droite .btn{min-height:40px;padding:8px 14px;font-size:14px;white-space:nowrap}
 .top-moi .ico{width:18px;height:18px}
 .top-cloche{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line2);color:var(--ink)}
@@ -1510,7 +1515,8 @@ body:not(.admin) .top-admin{display:none!important}
   .nav a.on{color:var(--ink);border-bottom-color:var(--green)}
   .nav a.adm{color:var(--green)}
   .nav a[data-nav="compte"]{display:none}
-  .nav a .cpt{position:static;margin-left:6px}
+  .nav a .cpt,.nav a .cpt.pt{position:static;margin-left:6px}
+  .nav a .cpt.tel{display:none}   /* ordinateur : l’onglet Classements a son propre point */
   .brand small{display:none}
   .top-droite{flex-wrap:nowrap}
   body.vue-accueil:not(.connecte) .don-btn{display:none!important}
@@ -2511,7 +2517,7 @@ h2+.cf-ligne{border-top:0}
     <div class="wrap">
       <div class="hm-titre"><h2 class="hm-h2" style="margin:0">Nos activités</h2><a href="#activites">Tout voir</a></div>
       <div class="act-grille hm-activites">
-        <a class="act-carte" data-ag="ligue" href="#league-uv">
+        <a class="act-carte" data-ag="ligue" data-nouv="classement" href="#league-uv">
           <img src="icons/accueil/league-uv-480.webp" srcset="icons/accueil/league-uv-480.webp 480w, icons/accueil/league-uv-800.webp 800w, icons/accueil/league-uv-1280.webp 1280w" sizes="(min-width:1200px) min(52vw, 692px), 92vw" width="480" height="218" alt="" loading="lazy" decoding="async">
           <div class="hm-legende"><b>LEAGUE UV</b><small>Rivaux le temps d’un match, coéquipiers dès le suivant.</small></div>
         </a>
@@ -2596,7 +2602,7 @@ h2+.cf-ligne{border-top:0}
         <span class="mute small" id="lg-rdv-d"></span>
       </div>
       <div class="act-grille act-mini" style="margin-top:14px">
-        <a class="act-carte" href="#classements"><b>Classements</b><span>Provisoire et final</span></a>
+        <a class="act-carte" data-nouv="classement" href="#classements"><b>Classements</b><span>Provisoire et final</span></a>
         <a class="act-carte" href="#cagnotte" id="lg-cagnotte" hidden><b>Cagnotte</b><span>Lots débloqués</span></a>
         <a class="act-carte" href="#evenements"><b>Événements</b><span>Matchs à venir</span></a>
         <a class="act-carte" href="#compte-matchs-libres"><b>Matchs libres</b><span>Déclarer, envoyer une capture</span></a>

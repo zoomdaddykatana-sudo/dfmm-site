@@ -109,6 +109,7 @@ function rendre() {
   if (UI.vue === 'telephone') rendreTelephone();
   if (UI.vue === 'avis-appli') rendreAvisAppli();
   brMajPastille();
+  nouvEcran();
 }
 function rendreChip() {
   const s = (ADMIN && saisonActiveSB()) || (PUB && PUB.saison);
@@ -1126,6 +1127,7 @@ async function lectureGardee(cle, lire, o = {}) {
   if (SESSION_HORS) return c ? secours(c) : SANS_REPONSE;   // connexion du membre expirée : la base ne répondrait qu'au bout de 30 secondes
   const vraie = suivre(lire()).then(r => {
     if (r.error || qui !== persoQui()) return r;
+    nouvLecture(cle, r.data);
     const v = r.data == null ? null : o.garder ? o.garder(r.data) : r.data;
     if (v === null) { try { localStorage.removeItem((o.public ? COPIE_PREFIXE : PERSO_PREFIXE) + nom); } catch (e) { /* stockage indisponible */ } }
     else if (!(o.membre && ADMIN) && JSON.stringify(v).length <= LECTURE_MAX) (o.public ? copieGarder : persoGarder)(nom, v);
@@ -1189,7 +1191,7 @@ async function lirePourPlusTard() {
     if (stop()) throw Error('arrêt');
     const o = LECTURES[nom], cle = 'l|' + cleLecture(nom, p), pub = typeof o.public === 'function' ? o.public(p) : o.public;
     const c = pub ? copieLire(cle) : persoLire(cle);
-    if (c && Date.now() - c.t < PREPA_RECENT) return c.v;
+    if (c && Date.now() - c.t < PREPA_RECENT) { nouvLecture(nom, c.v); return c.v; }
     const r = await SB.rpc(nom, p);
     if (r.copie || panneInternet(r.error)) complet = false;
     return r.data;
@@ -1200,6 +1202,8 @@ async function lirePourPlusTard() {
   await ensemble([
     async () => { const eq = await lire('equipe_publique'); ((eq && eq.matchs) || []).forEach(m => ((m.rencontre && m.rencontre.manches) || []).forEach(x => { if (x.affiche) images.push(agAffiche(x.affiche)); })); },
     async () => {
+      // Retour sur l'application après 30 minutes : agenda relu pour sa pastille (jamais sous les yeux du membre).
+      if (AG.pub && !AG.prom && UI.vue !== 'agenda' && Date.now() - AG.lu > PREPA_FRAIS) AG.prom = chargerAgenda().then(() => { AG.prom = null; });
       if (!AG.pub && !AG.prom) AG.prom = chargerAgenda().then(() => { AG.prom = null; if (UI.vue === 'agenda') rendreAgenda(); });
       await AG.prom;
       if (!AG.pub) complet = false;
@@ -1317,6 +1321,7 @@ async function majSession(session, hors = false) {
   document.body.classList.toggle('connecte', !!SESSION); document.body.classList.toggle('admin', ADMIN);
   await majPastilleCompte();
   UI.tabRendu = '';
+  diPouls();
   if (SESSION && avant !== SESSION.user.id) preparerHorsConnexion();
   if (reprise) relireVue();
   if (clansReprendre()) return;
@@ -1824,14 +1829,15 @@ const dateLoc = iso => iso ? fDT(L.versLocal(iso)) : '—';
 async function majPastilleCompte() {
   const lien = $('#nav-compte');
   if (UI.vue !== 'accueil') chargerActualites().then(majPastilleActus);
+  majNouveautes();
   if (!SESSION) { MOI = null; etiquetteNav(lien, 'Mon compte', 0); return; }
-  let n = 0;
+  let n = 0, cloche = null;
   if (SESSION_HORS) { const c = persoLire('dossier'); MOI = c ? c.v.m : null; n = c ? c.v.notif.filter(x => !x.lu).length : 0; }   // hors connexion : la copie
   else {
   if (SB && !MOI) { const r = await SB.from('membres').select('id, matricule, nom_gamer, statut, hors_concours, comptes_jeu(pseudo, statut)').eq('user_id', SESSION.user.id).maybeSingle(); MOI = (r && r.data) || (panneInternet(r && r.error) && (persoLire('dossier') || { v: {} }).v.m) || null; if (MOI && UI.vue === 'classements') rendreClassementsPublic(); }
   if (SB && !ADMIN) {
     const [r, mg] = await Promise.all([SB.from('notifications').select('id', { count: 'exact', head: true }).eq('lu', false), SB.from('messages').select('id', { count: 'exact', head: true }).eq('de_katana', true).is('lu_le', null)]);
-    n = (r.count || 0) + ((mg && mg.count) || 0);
+    cloche = r.count || 0; n = cloche + ((mg && mg.count) || 0);
   } else if (SB && ADMIN) {
     // Administrateur relié à une fiche de joueur (DFMM-6) : seulement les notifications non lues de cette fiche.
     const { data: moi } = await SB.from('membres').select('id').eq('user_id', SESSION.user.id).maybeSingle();
@@ -1840,7 +1846,8 @@ async function majPastilleCompte() {
   }
   etiquetteNav(lien, 'Mon compte', n, 'notification(s) non lue(s)');
   etiquetteNav($('#top-moi'), pseudoMoi() || 'Mon compte', n, 'notification(s) non lue(s)');
-  const cl = $('#top-cloche'); if (cl) { cl.querySelector('.pt').hidden = !n; cl.setAttribute('aria-label', 'Notifications' + (n ? ' : ' + n + ' non lue(s)' : '')); }
+  if (cloche == null) cloche = n;   // cloche : les notifications seules ; un message de l'administration se voit sur sa ligne
+  const cl = $('#top-cloche'); if (cl) { cl.querySelector('.pt').hidden = !cloche; cl.setAttribute('aria-label', 'Notifications' + (cloche ? ' : ' + cloche + ' non lue(s)' : '')); }
 }
 function pseudoMoi() {
   if (!MOI) return '';
@@ -1851,8 +1858,66 @@ function pseudoMoi() {
 function etiquetteNav(a, texte, n, quoi) {
   if (!a) return;
   const lb = a.querySelector('.lb'); if (lb) lb.textContent = texte; else a.textContent = texte;
-  const old = a.querySelector('.cpt'); if (old) old.remove();
-  if (n) a.insertAdjacentHTML('beforeend', '<span class="cpt" aria-label="' + n + ' ' + esc(quoi || '') + '">' + n + '</span>');
+  pastille(a, n, n + ' ' + (quoi || ''));
+}
+/* Pastilles rouges « nouveau » (demande de Katana du 23/12/2026, docs/PASTILLES-PLAN.md) : un nombre pour les discussions,
+   un simple point pour l'Agenda, l'Équipe et les Classements. La pastille d'un onglet reste tant qu'un de ses éléments n'a pas
+   été ouvert. « Déjà vu » est retenu sur cet appareil seulement (numéros des éléments publics, rien de personnel) ;
+   à la première lecture, tout ce qui existe est considéré comme déjà vu. */
+const htmlPoint = quoi => '<span class="cpt pt" role="img" aria-label="' + esc(quoi || 'Nouveau') + '"></span>';
+// n : un nombre, « true » pour un simple point, 0 ou false pour rien.
+function pastille(el, n, quoi) {
+  if (!el) return;
+  const old = el.querySelector(':scope > .cpt'); if (old) old.remove();
+  if (n === true) el.insertAdjacentHTML('beforeend', htmlPoint(quoi));
+  else if (n) el.insertAdjacentHTML('beforeend', '<span class="cpt" aria-label="' + esc(quoi || '') + '">' + (n > 99 ? '99+' : n) + '</span>');
+}
+const CLE_VUS = 'dfmm-vus';
+const NOUV = { agenda: null, commu: null, equipe: null, classement: null };   // dernière vraie lecture : numéro -> version (jamais une copie hors connexion)
+function vusLire() { try { return JSON.parse(lireLS(CLE_VUS) || '{}') || {}; } catch (e) { return {}; } }
+function nouvRecu(partie, items) {
+  const vus = vusLire(), avant = JSON.stringify(vus[partie]);
+  if (!vus[partie]) vus[partie] = items;
+  else vus[partie] = Object.fromEntries(Object.entries(vus[partie]).filter(([k]) => k in items));   // élément retiré : oublié
+  if (JSON.stringify(vus[partie]) !== avant) ecrireLS(CLE_VUS, JSON.stringify(vus));
+  NOUV[partie] = items;
+  nouvEcran();
+  majNouveautes();
+}
+const nouvDates = (l, fin) => Object.fromEntries((l || []).map(e => [String(e.id), String(e.debut) + (fin && e.fin ? '>' + e.fin : '') + (e.retire_le ? '|annulé' : '')]));
+// Lectures réussies des fonctions citées dans LECTURES.
+function nouvLecture(nom, v) {
+  if (!v) return;
+  if (nom === 'equipe_publique') nouvRecu('equipe', Object.fromEntries((v.matchs || []).filter(m => m.rencontre && m.statut !== 'annule').map(m => [String(m.id), '1'])));
+  if (nom === 'prochains_evenements') nouvRecu('commu', nouvDates(v.evenements, true));
+}
+function estNouveau(partie, id, vus = vusLire()) {
+  const l = NOUV[partie], k = String(id);
+  if (!SESSION || !l || !(k in l) || !vus[partie] || vus[partie][k] === l[k]) return false;
+  return partie !== 'agenda' || new Date(l[k].split('|')[0]).getTime() > Date.now() - 6 * 3600000;   // rendez-vous passé : plus rien à voir
+}
+const nouveautes = partie => { const vus = vusLire(); return Object.keys(NOUV[partie] || {}).some(k => estNouveau(partie, k, vus)); };
+function nouvVu(partie, id) {
+  const l = NOUV[partie], k = String(id), vus = vusLire();
+  if (!l || !(k in l) || !vus[partie] || vus[partie][k] === l[k]) return;
+  vus[partie][k] = l[k]; ecrireLS(CLE_VUS, JSON.stringify(vus)); majNouveautes();
+}
+// Élément affiché à l'écran : vu.
+function nouvEcran() {
+  if (!PRET) return;
+  const id = t => (String(t || '').match(/^(?:e|match)-(\d+)$/) || [])[1];
+  if (UI.vue === 'agenda' && id(UI.agSous)) nouvVu('agenda', id(UI.agSous));
+  if (UI.vue === 'equipe' && id(UI.eqSous)) nouvVu('equipe', id(UI.eqSous));
+  if (UI.vue === 'classements' && !UI.archive && PUB && PUB.pub) nouvVu('classement', PUB.pub.id);
+}
+function majNouveautes() {
+  const cl = nouveautes('classement');
+  pastille($('#nav-agenda'), nouveautes('agenda') || nouveautes('commu'), 'Nouveau dans l’agenda');
+  pastille($('#nav [data-nav="equipe"]'), nouveautes('equipe'), 'Nouveaux résultats de l’équipe nationale');
+  pastille($('#nav [data-nav="classements"]'), cl, 'Nouveau classement');
+  $$('[data-nouv="classement"]').forEach(e => pastille(e, cl, 'Nouveau classement'));
+  majPastilleActus();
+  majPastilleDisc();
 }
 function historiquePseudos(c) {
   const anciens = (c.pseudos_historique || []).filter(h => h.fin).sort((a, b) => String(b.fin).localeCompare(String(a.fin)));
@@ -4824,6 +4889,7 @@ async function chargerPublic() {
   PUBS = (pubs || []).map(pubDepuisLigne);
   const s = (saisons || [])[0] || null;
   PUB = { saison: s ? saisonJS(s) : null, pub: (s && PUBS.find(p => String(p.saison_id) === String(s.id))) || PUBS[0] || null };
+  if (!a.error && !b.error) nouvRecu('classement', PUB.pub ? { [String(PUB.pub.id)]: '1' } : {});
 }
 function nomMat(mat) { const m = CX && CX.membres[mat]; return (m && m.nom_gamer) || mat; }
 function pseudosMat(mat) { return CX ? CX.comptesList.filter(c => c.matricule === mat && c.statut !== 'remplace').map(c => c.pseudo) : []; }
@@ -5740,6 +5806,8 @@ function majPastilleActus() {
   const l = document.querySelector('[data-nav="accueil"]'); if (!l) return;
   const n = UI.vue === 'accueil' ? 0 : ACTUS.filter(a => a.publie_le > lireVu()).length;
   etiquetteNav(l, 'Accueil', n, 'actualité(s) nouvelle(s)');
+  // Téléphone : les Classements ne sont pas dans la barre du bas, le point se met sur l'Accueil.
+  if (!n && nouveautes('classement')) { pastille(l, true, 'Nouveau classement'); l.querySelector('.cpt').classList.add('tel'); }
 }
 
 /* Administration : actualités */
@@ -6422,7 +6490,7 @@ function htmlEvenements(d) {
   });
   (d.evenements || []).forEach(e => {
     items.push({ cle: 'e' + (e.id || e.titre), t: new Date(e.debut).getTime(), type: 'communaute',
-      tete: blocDate(e.debut, true) + '<span class="ev-tx"><span class="badge contour blanc">COMMUNAUTÉ</span><b>' + esc(e.titre) + '</b><span class="mute small">' + esc(jourTxt(e.debut)) + (e.fin ? ' → ' + esc(jourTxt(e.fin)) : '') + '</span></span>',
+      tete: blocDate(e.debut, true) + '<span class="ev-tx"><span class="badge contour blanc">COMMUNAUTÉ</span><b>' + esc(e.titre) + (e.id && estNouveau('commu', e.id) ? ' ' + htmlPoint() : '') + '</b><span class="mute small">' + esc(jourTxt(e.debut)) + (e.fin ? ' → ' + esc(jourTxt(e.fin)) : '') + '</span></span>',
       corps: e.description ? '<p style="white-space:pre-line;margin:0">' + esc(e.description) + '</p>' : '<p class="mute small" style="margin:0">Pas de description.</p>' });
   });
   items.sort((x, y) => x.t - y.t);
@@ -6441,7 +6509,7 @@ function htmlEvenements(d) {
   h += '<div class="panel" id="ev-rappels">' + (RAP.html || '<p class="mute attente" role="status"><span>Chargement…</span></p>') + '</div></aside></div>';
   return h;
 }
-ACTIONS['ev-ouvrir'] = b => { const k = b.dataset.cle; UI.evOuvert[k] = !UI.evOuvert[k]; const c = b.closest('.ev-carte'); c.classList.toggle('ouvert', UI.evOuvert[k]); b.setAttribute('aria-expanded', UI.evOuvert[k]); };
+ACTIONS['ev-ouvrir'] = b => { const k = b.dataset.cle; UI.evOuvert[k] = !UI.evOuvert[k]; const c = b.closest('.ev-carte'); c.classList.toggle('ouvert', UI.evOuvert[k]); b.setAttribute('aria-expanded', UI.evOuvert[k]); if (/^e\d+$/.test(k)) { nouvVu('commu', k.slice(1)); const pt = b.querySelector('.cpt'); if (pt) pt.remove(); } };
 ACTIONS['ev-filtre'] = b => { UI.evF = b.dataset.f; if (EVT) { const z = $('#ev-zone'); z.innerHTML = htmlEvenements(EVT); majRappels(); } };
 ACTIONS['copier'] = async b => { try { await copierTexte(b.dataset.v); toast('Copié.'); } catch (e) { toast('Copie impossible : recopie-le à la main.', true); } };
 ACTIONS['ev-participer'] = async b => {
@@ -8472,7 +8540,7 @@ function eqBlocRencontre(m) {
 function eqCarteRencontre(m) {
   const r = m.rencontre, j = eqManchesJouees(r), aff = j.find(x => x.affiche);
   return '<a class="eq-carte eq-tap eq-renc" href="#equipe-match-' + m.id + '">' + (aff ? '<img src="' + esc(agAffiche(aff.affiche)) + '" alt="" width="1200" height="630" loading="lazy">' : '')
-    + '<span class="eq-ligne"><b>' + esc(eqTitre(m)) + '</b>' + (r.resultat ? eqTag(EQ_RES[r.resultat], r.resultat === 'victoire' ? 'g' : '') : '') + '</span>'
+    + '<span class="eq-ligne"><b>' + esc(eqTitre(m)) + (estNouveau('equipe', m.id) ? ' ' + htmlPoint() : '') + '</b>' + (r.resultat ? eqTag(EQ_RES[r.resultat], r.resultat === 'victoire' ? 'g' : '') : '') + '</span>'
     + '<span class="mute small">' + esc(fDc(eqLoc(m.debut))) + (m.type === 'scrim' ? ' · scrim' : '') + '</span>'
     + '<span class="mute small">' + esc(j.map(x => x.carte).filter(Boolean).join(' · ')) + '</span></a>';
 }
@@ -8839,6 +8907,7 @@ async function chargerAgenda() {
   AG.pub = a.data; AG.evt = b.error ? null : b.data; AG.eq = c.error ? null : c.data; AG.err = ''; AG.panne = false;
   copieGarder('agenda', { pub: agendaSansPerso(a.data), eq: c.error || !c.data ? null : { maintenant: c.data.maintenant, matchs: c.data.matchs || [] } });
   connexionRetrouvee('agenda');
+  nouvRecu('agenda', nouvDates(a.data.evenements));
   if (AG.evt) EVT = AG.evt;
 }
 function agRecharger() { AG.pub = null; AG.prom = null; rendreAgenda(); }
@@ -8866,7 +8935,7 @@ function agItems() {
       titre: 'Match de la ligue', det: j.statut === 'annule' ? 'Annulé' + (j.motif ? ' · ' + j.motif : '') : 'Carte ' + (j.carte || 'à confirmer') + (j.moi ? ' · tu participes' : ''), href: '#evenements' }));
     (E.libres || []).forEach(c => items.push({ t: new Date(c.debut).getTime(), iso: c.debut, f: 'ligue', tag: eqTag('Match libre', 'g'),
       titre: 'Match libre', det: 'Carte prévue : ' + (c.carte_prevue || 'au choix') + (c.organisateur ? ' · organisé par ' + c.organisateur.nom_gamer : ''), href: '#evenements' }));
-    (E.evenements || []).forEach(e => items.push({ t: new Date(e.debut).getTime(), iso: e.debut, f: 'communaute', tag: eqTag('Communauté'),
+    (E.evenements || []).forEach(e => items.push({ t: new Date(e.debut).getTime(), iso: e.debut, f: 'communaute', tag: eqTag('Communauté'), nv: estNouveau('commu', e.id),
       titre: e.titre, det: e.fin ? 'Jusqu’au ' + jourTxt(e.fin) : '', href: '#evenements' }));
   }
   ((AG.eq && AG.eq.matchs) || []).filter(m => m.statut === 'prevu' && new Date(m.debut).getTime() + 4 * 3600000 > Date.now()).forEach(m => items.push({
@@ -8879,13 +8948,13 @@ function agItems() {
       : e.type === 'rencontre' ? [e.lieu, e.participation, e.inscriptions ? agNb(n, 'inscrit', 'inscrits') + (e.places ? ' sur ' + e.places : '') : ''].filter(Boolean).join(' · ')
       : [e.carte, e.inscriptions ? agNb(n, 'inscrit', 'inscrits') : '', e.type === 'rendez_vous' && nq ? agNb(nq, 'squad', 'squads') : ''].filter(Boolean).join(' · ');
     items.push({ t, iso: e.debut, f: e.activite, passe: t < tmin, tag: eqTag(AG_TAG[e.activite] || e.activite, e.retire_le ? 'r' : '') + (e.moi_inscrit ? eqTag('Inscrit', 'g') : ''),
-      titre: e.titre, det, href: '#agenda-e-' + e.id });
+      titre: e.titre, det, href: '#agenda-e-' + e.id, nv: estNouveau('agenda', e.id) });
   });
   return items.sort((x, y) => x.t - y.t);
 }
 function agLigne(x, avecJour) {
   return '<a class="eq-carte eq-tap ag-li" data-ag="' + esc(x.f) + '" href="' + x.href + '"><span class="ag-h">' + esc(agHeure(x.iso)) + '</span><span class="ag-tx">'
-    + (avecJour ? '<span class="mute small">' + esc(agJourTitre((isoLoc(x.iso) || '').slice(0, 10))) + '</span>' : '') + '<span class="ag-tags">' + x.tag + '</span><b>' + esc(x.titre) + '</b>'
+    + (avecJour ? '<span class="mute small">' + esc(agJourTitre((isoLoc(x.iso) || '').slice(0, 10))) + '</span>' : '') + '<span class="ag-tags">' + x.tag + (x.nv ? htmlPoint() : '') + '</span><b>' + esc(x.titre) + '</b>'
     + (x.det ? '<span class="mute small">' + esc(x.det) + '</span>' : '') + '</span></a>';
 }
 function agParJour(l) {
@@ -9238,7 +9307,7 @@ ACTIONS['ag-enregistrer'] = async b => {
 // Discussions (DFMM Community, étape 4, migration 0037)
 // Groupes pour tous, réservés et temporaires ; messages relus toutes les 8 secondes tant que la discussion est ouverte.
 // =====================================================================
-const DI = { liste: null, err: '', prom: null, qui: '', fil: null, cle: '', dernier: 0, minuterie: null, envoi: false, lu: 0, fils: {}, recharge: '' };
+const DI = { liste: null, err: '', prom: null, qui: '', fil: null, cle: '', dernier: 0, minuterie: null, envoi: false, lu: 0, fils: {}, recharge: '', lues: {} };
 const DI_CAT = { tous: 'Pour tous', reserve: 'Réservés', clan: 'Mon clan', temporaire: 'Groupes temporaires' };
 const diQui = () => (SESSION && SESSION.user && SESSION.user.id) || '';
 function diHeure(iso) {
@@ -9246,8 +9315,36 @@ function diHeure(iso) {
   const auj = isoLoc(new Date().toISOString()).slice(0, 10);
   return (l.slice(0, 10) === auj ? '' : l.slice(8, 10) + '/' + l.slice(5, 7) + ' ') + l.slice(11, 16);
 }
+// Liste relue : une discussion ouverte pendant la lecture, ou affichée en ce moment, est déjà lue.
+function diSansLues(liste, debut) {
+  const ecran = UI.vue === 'discussions' && UI.diSous && DI.fil && DI.cle === UI.diSous && document.visibilityState !== 'hidden' ? DI.cle : '';
+  (liste.groupes || []).forEach(g => { if (g.cle === ecran || DI.lues[g.cle] >= debut) g.non_lus = 0; });
+  return liste;
+}
+function majPastilleDisc() {
+  const n = SESSION && DI.liste && DI.qui === diQui() ? (DI.liste.groupes || []).reduce((t, g) => t + (Number(g.non_lus) || 0), 0) : 0;
+  pastille($('#nav-discussions'), n, n + (n > 1 ? ' messages non lus' : ' message non lu'));
+}
+// Nombre de messages non lus tenu à jour : à la connexion, au retour sur le site, puis chaque minute tant qu'il est à l'écran.
+async function diPouls() {
+  if (!SB || !PRET || !SESSION || SESSION_HORS || MODE_BULLE || estVisiteur() || DI.pouls || DI.prom || document.visibilityState === 'hidden' || navigator.onLine === false) return;
+  if (!ADMIN && !(MOI && MOI.statut === 'actif')) return;
+  const qui = diQui(), debut = Date.now();
+  DI.pouls = true;
+  const { data, error } = await suivre(SB.rpc('discussions_liste'));
+  DI.pouls = false;
+  if (error || !data || qui !== diQui() || DI.prom) return;
+  if (DI.qui !== qui) { DI.fil = null; DI.fils = {}; DI.lues = {}; DI.qui = qui; }
+  const etat = () => JSON.stringify(((DI.liste && DI.liste.groupes) || []).map(g => [g.cle, g.non_lus, g.dernier, g.ferme])), avant = etat();
+  DI.liste = diSansLues(data, debut);
+  if (etat() === avant) return;
+  diSauver(); bulleListe(); majPastilleDisc();
+  if (UI.vue === 'discussions' && !UI.diSous && !saisieDans($('#di-zone'))) rendreDiscussions();
+}
+setInterval(diPouls, 60000);
+document.addEventListener('visibilitychange', diPouls);
 async function chargerDiscussions() {
-  DI.lu = Date.now();
+  const debut = DI.lu = Date.now();
   if (!SB || !SESSION) { DI.liste = null; return; }
   const [{ data, error }] = SESSION_HORS ? [{ error: { message: SANS_INTERNET } }] : await Promise.all([avecDelai(SB.rpc('discussions_liste'), persoLire('discussions')), chargerBriefing()]);
   DI.qui = diQui();
@@ -9256,7 +9353,7 @@ async function chargerDiscussions() {
     if (c && c.v.liste) { DI.liste = c.v.liste; DI.err = ''; diCopieFils(); horsConnexion('discussions', c.t); return; }
     DI.liste = null; DI.err = 'Lecture des discussions impossible' + (error ? ' : ' + erreurRpc(error) : '.'); return;
   }
-  DI.liste = data; DI.err = ''; diSauver(); connexionRetrouvee('discussions'); bulleListe();
+  DI.liste = diSansLues(data, debut); DI.err = ''; diSauver(); connexionRetrouvee('discussions'); bulleListe(); majPastilleDisc();
 }
 // Copie des discussions sur l'appareil (session 5 de l'application) : liste et 50 derniers messages de chaque discussion ouverte.
 function diSauver() {
@@ -9325,7 +9422,7 @@ document.addEventListener('change', async e => {
 function diArreter() { if (DI.minuterie) { clearInterval(DI.minuterie); DI.minuterie = null; } }
 function rendreDiscussions() {
   const z = $('#di-zone'); if (!z) return;
-  if (DI.qui !== diQui()) { DI.liste = null; DI.fil = null; DI.fils = {}; DI.qui = diQui(); LJ.liste = null; LJ.filtre = ''; }
+  if (DI.qui !== diQui()) { DI.liste = null; DI.fil = null; DI.fils = {}; DI.lues = {}; DI.qui = diQui(); LJ.liste = null; LJ.filtre = ''; }
   if (!SESSION) {
     diArreter();
     z.innerHTML = '<div class="eq-tete">' + eqTag('Discussions', 'g') + '<h1 class="eq-h1">Discussions</h1><p class="mute">Les groupes de messages de la communauté : pour tous, réservés, ou temporaires pour un match ou un rendez-vous.</p></div>'
@@ -9393,7 +9490,7 @@ function diCarteGroupe(g, accueil = false) {
     : accueil && g.categorie === 'reserve' ? eqTag('Réservé')
     : accueil && g.categorie === 'temporaire' ? eqTag('Temporaire', 'r') : '';
   const image = type === 'general' ? '<img src="icons/logo-entete.webp" alt="">' : diIcone(type);
-  const tag = g.non_lus > 0 ? eqTag(g.non_lus + (g.non_lus > 1 ? ' nouveaux' : ' nouveau'), 'g') : '';
+  const tag = g.non_lus > 0 ? '<span class="cpt">' + g.non_lus + (g.non_lus > 1 ? ' nouveaux' : ' nouveau') + '</span>' : '';
   return '<a class="eq-carte di-grp di-salon di-' + esc(type) + (tag ? ' di-nouveau' : '') + '" href="#discussions-' + esc(g.cle) + '">'
     + '<span class="di-embleme">' + image + '</span><span class="di-info">'
     + '<span class="eq-ligne"><b>' + esc(g.titre) + '</b>' + statut + tag + '</span>'
@@ -9601,6 +9698,8 @@ const diNonLusReserves = () => ((DI.liste && DI.liste.groupes) || []).reduce((n,
 function bulleLue(cle) {
   const g = ((DI.liste && DI.liste.groupes) || []).find(x => x.cle === cle);
   if (g) g.non_lus = 0;
+  DI.lues[cle] = Date.now();
+  majPastilleDisc();
   if (cle === 'general' || cle === 'league') bulleReste('disc_' + cle, 0);
   else if (g && g.categorie !== 'clan') bulleReste('discussions', diNonLusReserves());
 }

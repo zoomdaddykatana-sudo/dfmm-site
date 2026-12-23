@@ -59,7 +59,6 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Brancher les quatre totaux publics de l’accueil (bloc masqué, nombre de clans reconnus déjà affiché séparément) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
 | Application Android : bulles et notifications des discussions **comme Messenger** (plan en 4 étapes accepté par Katana le 22/12/2026 : apparence et sonnerie, vrai message, rapidité, design) ; étapes 1 à 3 **avant** la publication de l'application | 2 | 2 | 4 | L | CC ou CX | Étape 1 : bulle carrée gardée, sonnerie prête dans le code ; petit rond laissé, pastille rouge codée (0094) ; sonnerie validée ; pastille et sonnerie essayées avec succès ; étape 3 codée (0095, instantané et vibreur), attend l'essai de Katana ; reste l'étape 2 ; textes du chapitre 13 validés le 22/12/2026 | [Plan](BULLE-ANDROID-PLAN.md) |
-| **Pastilles rouges « nouveau »** sur les onglets du bas, puis sur l'élément concerné (chaque groupe de discussion, événement de l'agenda, etc.) ; la pastille d'un élément disparaît quand on l'ouvre, celles des autres restent (demande de Katana du 23/12/2026) | 2 | 2 | 4 | M | CC | Projet noté ; ne rien coder avant que Katana le dise | [Plan](PASTILLES-PLAN.md) |
 | Guide PDF avant la prochaine saison | 2 | 2 | 4 | M | CC | À faire | Avant le 21/01/2027 |
 | Suivre le premier vrai match libre (lecture dans claude.ai, puis validation) | 1 | 3 | 3 | S | CC + K | À faire | Au premier match libre |
 | Essayer avec un vrai joueur l'effacement des données et le changement de pseudo | 1 | 3 | 3 | S | CC + K | À faire | Jamais essayés |
@@ -98,6 +97,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
+| 23/12/2026 | [Pastilles rouges « nouveau »](PASTILLES-PLAN.md) sur les onglets et leurs éléments (Discussions, Agenda, Équipe, Classements). Sans migration. | 418 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-8), session 8 · Séances programmées, invitations par lot, contrôle général : refonte terminée. Migration 0106. | 415 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-7), session 7 · « Modifier les icônes » en plein écran, recherche, réglages à côté de la carte, travail protégé. Sans migration. | 413 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-5), session 5 · Main levée des spectateurs, droits de la voix appliqués pendant l'appel. Migration 0104. | 411 |
