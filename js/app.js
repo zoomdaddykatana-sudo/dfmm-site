@@ -9718,6 +9718,8 @@ const BR = { liste: null, err: '', prom: null, qui: '', id: 0, s: null, sProm: n
   f: 'P', dernier: 'stylo', volet: '', replie: false, plein: false, alerte: null, alerteT: null, coupure: '', fin: false, sansFond: false, marque: false, recul: false,
   // Historique par phase, envois en attente (un seul fichier par séance), dernier événement reçu, place déjà signalée.
   hist: new Map(), historique: null, file: null, vu: 0, placeDite: false,
+  // Parole (migration 0104) : rang de la dernière lecture, action en cours, séance dont la coupure n'est pas confirmée, reconnexions récentes.
+  nParole: 0, paroleT: null, mainEnCours: false, aConfirmer: 0, coupeT: null, reprises: [], veille: null,
   // Plans privés de l'hôte (migration 0103) : liste lue, plan ouvert dans l'éditeur, brouillons non enregistrés, plan choisi par séance.
   plans: null, plansErr: '', plansProm: null, plan: null, planLu: 0, brouillons: new Map(), applis: new Map() };
 // Adresses : liste (séances, plans, cartes) ; la salle elle-même, ou l'éditeur d'un plan (p + numéro).
@@ -9795,6 +9797,9 @@ const BR_FONDS = DANS_APK ? 'https://raw.githubusercontent.com/zoomdaddykatana-s
 const brVignette = c => brTfh(c) ? BR_FONDS + 'cartes/tacforcehub/' + brTfh(c) + '-vignette.webp' : brUrlCarte(c.fichier);
 const brUrlCarte = f => brFondLocal(f) ? BR_FONDS + 'cartes/tacforcehub/' + brFondLocal(f) + '.webp' : SB.storage.from('briefing-cartes').getPublicUrl(f).data.publicUrl;
 const brHote = () => !!(BR.s && BR.s.role === 'hote');
+// Le micro est à part du rôle : un spectateur à qui l'hôte accorde la parole parle, sans jamais dessiner.
+const brPeutParler = () => !!BR.s && (BR.s.role !== 'ecoute' || BR.s.parole?.etat === 'accordee');
+const brPeutDemander = () => BR.s?.role === 'ecoute' && BR.s.statut === 'ouverte' && !estVisiteur();
 const brPeutDessiner = () => !!(BR.s && BR.s.statut === 'ouverte' && (BR.s.role === 'hote' || (BR.s.role === 'parle' && BR.s.dessin_invites)));
 const brArr = x => Math.round(x * 10000) / 10000;
 
@@ -9944,6 +9949,7 @@ async function brAction(fn, id, msg) {
   BR.liste = null;
   if (fn !== 'briefing_rouvrir') BR.applis.delete(id);
   if (fn === 'briefing_fermer' && (BR.essaiVoix === id || (BR.lk && BR.voixSeance === id))) brQuitterVoix();
+  if (fn === 'briefing_fermer') brVerifierCoupure(id);
   if (fn === 'briefing_fermer' && BR.id === id) location.hash = '#briefing'; else rendreBriefing();
   toast(msg); return true;
 }
@@ -9966,6 +9972,7 @@ ACTIONS['br-guest'] = async b => {
       ? await SB.functions.invoke('briefing-visiteur', { body: { email, password } })
       : await SB.rpc('briefing_visiteur', { p_email: email, p_seance: Number(b.dataset.id), p_inviter: mode === '1' });
     if (r.error || (mode === '0' && !r.data?.ok)) throw new Error();
+    if (mode === '2') brVerifierCoupure(Number(b.dataset.id));
     sortie.textContent = ['Compte créé. Invite-le pour ouvrir l’accès.', 'Invitation active pour deux heures au maximum.', 'Accès retiré pour cette séance.'][mode];
   } catch { sortie.textContent = 'Action impossible. Vérifie le compte, la séance et la configuration.'; }
   finally { b.disabled = false; }
@@ -9998,7 +10005,7 @@ async function brModalInvites(id) {
   filtrerChoixMembre(sel, disponibles, q);
   $$('#modal-b select[data-br-role]').forEach(s => s.addEventListener('change', async () => {
     const { error } = await SB.rpc('briefing_inviter', { p_seance: id, p_membre: Number(s.dataset.brRole), p_role: s.value });
-    if (error) toast(erreurRpc(error), true); else { toast('Rôle changé.'); BR.liste = null; brModalInvites(id); if (UI.vue === 'briefing' && !UI.brSous) rendreBriefing(); }
+    if (error) toast(erreurRpc(error), true); else { toast('Rôle changé.'); if (s.value === 'ecoute') brVerifierCoupure(id); BR.liste = null; brModalInvites(id); if (UI.vue === 'briefing' && !UI.brSous) rendreBriefing(); else if (BR.id === id) brRecharger(); }
   }));
 }
 ACTIONS['br-invites'] = b => brModalInvites(Number(b.dataset.id));
@@ -10016,7 +10023,7 @@ ACTIONS['br-inv-retirer'] = async b => {
   const s = Number(b.dataset.s);
   const { error } = await SB.rpc('briefing_retirer', { p_seance: s, p_membre: Number(b.dataset.m) });
   if (error) { toast(erreurRpc(error), true); return; }
-  toast('Invité retiré.'); BR.liste = null; brModalInvites(s);
+  toast('Invité retiré.'); brVerifierCoupure(s); BR.liste = null; brModalInvites(s);
   if (UI.vue === 'briefing' && !UI.brSous) rendreBriefing();
   if (UI.vue === 'briefing' && Number(UI.brSous) === s) brRecharger();
 };
@@ -10468,6 +10475,10 @@ function brSuivreDirect(id) {
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'briefing_flux', filter: 'seance_id=eq.' + id }, p => {
       if (BR.suivi === suivi) brAppliquer(p.new);
     })
+    // Demandes de parole : l'annonce fait relire l'état, jamais son contenu.
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'briefing_parole', filter: 'seance_id=eq.' + id }, () => {
+      if (BR.suivi === suivi) brLireParoles();
+    })
     .subscribe(st => {
       if (BR.suivi !== suivi) return;
       clearTimeout(suivi.depart);
@@ -10490,8 +10501,10 @@ async function brVerifierSeance() {
   if (!suivi.direct || !BR.s || BR.coupure || BR.file?.panne || (BR.s.carte && !BR.imgFichier) || ++suivi.tours >= 4) return brRecharger();
   suivi.verification = true;
   try {
-    const { data, error } = await SB.rpc('briefing_role', { p_seance: BR.id });
-    if (BR.suivi === suivi && !suivi.lecture && (error || data !== BR.s?.role)) return brRecharger();
+    const n = ++BR.nParole, { data, error } = await SB.rpc('briefing_paroles', { p_seance: BR.id });
+    if (BR.suivi !== suivi || suivi.lecture) return;
+    if (error || data?.role !== BR.s?.role) return brRecharger();
+    if (n === BR.nParole && !BR.mainEnCours) brAppliquerParole(data);
   } finally { suivi.verification = false; }
 }
 function brQuitterSalle() {
@@ -10514,6 +10527,7 @@ function brQuitterSalle() {
 }
 function brArreterDirect() {
   if (BR.suivi) clearTimeout(BR.suivi.depart);
+  clearTimeout(BR.paroleT);
   BR.suivi = null;
   if (BR.canal) { SB.removeChannel(BR.canal); BR.canal = null; }
   if (BR.minuterie) { clearInterval(BR.minuterie); BR.minuterie = null; }
@@ -10540,6 +10554,9 @@ function brMessage() {
   if (BR.sansFond) return { t: brT('Image de la carte introuvable.', 'Map image not found.'), err: true, act: 'br-reessayer', nom: brT('Réessayer la carte', 'Retry') };
   if (BR.s && BR.suivi?.interrompu) return { t: brT('Direct interrompu · actualisation en cours', 'Live updates interrupted · refreshing') };
   if (BR.lk && BR.voixSeance === BR.id && !BR.lk.canPlaybackAudio) return { t: brT('Le son est bloqué par l’appareil.', 'Sound is blocked on this device.'), act: 'br-son', nom: brT('Activer le son', 'Enable sound') };
+  if (BR.aConfirmer === BR.id) return { t: 'Coupure de la voix à confirmer. Nouvel essai chaque minute.', err: true };
+  const D = brDemandes('demande');
+  if (D.length && !['gens', 'seance'].includes(brVolet())) return { t: D.length > 1 ? D.length + ' membres demandent la parole' : D[0].nom + ' demande la parole', act: 'br-demandes', nom: 'Voir' };
   if (brPlanDisponible()) return { t: 'Plan disponible', act: 'bp-montrer', nom: 'Montrer', act2: 'bp-plus-tard', nom2: 'Plus tard' };
   return null;
 }
@@ -10574,6 +10591,11 @@ function brErreurVoix(seance, t, act, nom) {
 }
 function brOublierErreurVoix() { if (BR.alerte?.fermer) { BR.alerte = null; brMajMsg(); } }
 ACTIONS['br-voix-reessayer'] = () => ACTIONS['br-voix']();
+ACTIONS['br-demandes'] = () => {
+  if (BR.f === 'D' && !BR.plein) { BR.volet = ''; BR.replie = false; brMajSalle(); $('#br-volet-t').focus({ preventScroll: true }); }
+  else if (brVolet() !== 'gens') brOuvrirVolet('gens');
+  $('#br-volet-c').scrollTop = 0;
+};
 ACTIONS['br-micro-reessayer'] = () => { brOublierErreurVoix(); brMicro(true); };
 ACTIONS['br-msg-fermer'] = () => { BR.alerte = null; brMajMsg(); };
 ACTIONS['br-reessayer'] = () => brRecharger();
@@ -10585,6 +10607,7 @@ async function brRecharger() {
   if (suivi.lecture) { suivi.relire = true; return; }
   const pendant = suivi.lecture = [];
   suivi.tours = 0;
+  const nParole = BR.nParole;
   try {
     const { data, error } = await avecDelai(SB.rpc('briefing_seance', { p_seance: id }));
     if (BR.suivi !== suivi) return;
@@ -10598,7 +10621,12 @@ async function brRecharger() {
     BR.coupure = '';
     const avant = BR.s && { cle: brCleCtx(brCtx()), carte: BR.s.carte?.id, moi: BR.s.moi };
     brcNettoyer(data.carte, data.calque);
+    const S = BR.s;
+    if (S && nParole !== BR.nParole && S.role === data.role) data.parole = S.parole;   // la parole a été lue plus tard que la séance
     BR.s = data; BR.vu = Math.max(BR.vu, data.dernier || 0);
+    if (S && S.role === data.role) brDireParole(S.parole?.etat, data.parole?.etat);
+    else if (S && data.role === 'ecoute') toast(brDansVoix() && BR.parle ? 'Tu écoutes seulement : ton micro est coupé.' : 'Tu écoutes seulement.');
+    else if (S && data.role === 'parle') toast('Tu peux maintenant parler et dessiner.');
     if (avant && avant.moi !== data.moi) { BR.hist.clear(); BR.file.ops = []; }
     if (avant && avant.cle !== brCleCtx(brCtx())) brCouperGeste(avant.carte !== data.carte?.id);
     // Chaque phase garde son historique, tant qu'elle n'a pas été effacée.
@@ -11033,16 +11061,82 @@ ACTIONS['br-dessin-invites'] = () => { if (BR.s) brEnvoyer('dessin', { invites: 
 ACTIONS['br-image'] = () => brExporter();
 // Droit de dessiner perdu : retour à « Déplacer », geste et itinéraire abandonnés.
 function brDroits() {
-  // Passé de « Parle » à « Écoute » pendant l'appel : le micro se coupe tout de suite.
-  if (brDansVoix() && BR.parle && BR.s?.role === 'ecoute') {
-    if (BR.microEnCours || BR.reglage) brQuitterVoix(); else if (BR.micro) brMicro(false);
-    BR.parle = false; toast('Tu écoutes seulement : ton micro est coupé.');
-  }
+  if (brDansVoix() && BR.s) brVoixDroit(brPeutParler());
   if (brPeutDessiner()) return;
   if (BR.file?.ops.length) { BR.file.ops = []; BR.file.panne = ''; toast('Tu ne peux plus dessiner : tes dessins non confirmés sont abandonnés.', true); }
   if (BR.outil === 'main') return;
   BR.outil = 'main'; BR.route = null; BR.enCours = null; BR.appui = null;
   if (BR.volet === 'outils') BR.volet = '';
+}
+
+// ----- Parole : main levée, accord, retrait (migration 0104) -----
+// L'hôte lit toutes les demandes, un spectateur la sienne seulement. Rien n'est gardé après la séance.
+const brDemandes = etat => (brHote() && !BR.plan && BR.s.parole?.demandes || []).filter(d => d.etat === etat);
+function brLireParoles() {
+  clearTimeout(BR.paroleT);
+  const suivi = BR.suivi, id = BR.id;
+  BR.paroleT = setTimeout(async () => {
+    if (!suivi || BR.suivi !== suivi || !BR.s) return;
+    if (BR.mainEnCours) { brLireParoles(); return; }   // la réponse de l'action en cours dira la suite
+    const n = ++BR.nParole, { data, error } = await SB.rpc('briefing_paroles', { p_seance: id });
+    if (BR.suivi !== suivi || error || n !== BR.nParole) return;
+    if (data?.role !== BR.s?.role) brRecharger(); else brAppliquerParole(data);
+  }, 150);
+}
+function brAppliquerParole(p, moi) {
+  if (!BR.s) return;
+  const avant = BR.s.parole?.etat;
+  BR.s.parole = p;
+  if (!moi) brDireParole(avant, p.etat);
+  brDroits(); brMajVoix();
+}
+// Réponse de l'hôte, dite au spectateur. Son micro n'est jamais ouvert à sa place.
+function brDireParole(avant, apres) {
+  if (avant === apres || BR.s?.role !== 'ecoute') return;
+  if (apres === 'accordee') toast(brDansVoix() ? 'Tu peux ouvrir ton micro.' : 'Tu as la parole : rejoins la voix, puis ouvre ton micro.');
+  else if (!apres && avant) toast(avant === 'accordee' ? 'L’hôte a repris la parole : ton micro est coupé.' : 'L’hôte n’a pas accordé la parole cette fois.');
+}
+async function brParoleAction(fn, params, apres) {
+  if (BR.mainEnCours || !BR.s) return;
+  const suivi = BR.suivi, id = BR.id;
+  BR.mainEnCours = true; BR.nParole++;
+  let r;
+  try { r = await avecDelai(SB.rpc(fn, { p_seance: id, ...params })); } finally { BR.mainEnCours = false; }
+  if (BR.suivi !== suivi) return;
+  if (r.error || !r.data) { toast(brRefus(r.error) ? erreurRpc(r.error) : 'Envoi impossible. Vérifie ta connexion, puis réessaie.', true); brLireParoles(); return; }
+  if (r.data.role !== BR.s?.role) { brRecharger(); return; }
+  brAppliquerParole(r.data, true); apres?.(id);
+}
+ACTIONS['br-main'] = () => {
+  const etat = BR.s?.parole?.etat, lever = !etat;
+  return brParoleAction('briefing_main', { p_lever: lever }, () => toast(lever ? 'Main levée : l’hôte voit ta demande.' : etat === 'accordee' ? 'Tu as rendu la parole.' : 'Main baissée.'));
+};
+ACTIONS['br-parole'] = b => brParoleAction('briefing_parole_decider', { p_membre: Number(b.dataset.m), p_decision: b.dataset.d }, id => {
+  if (!$('.br-direct').contains(document.activeElement)) $('#br-volet-t').focus({ preventScroll: true });   // la ligne touchée a disparu
+  if (b.dataset.d === 'retirer') brVerifierCoupure(id);
+});
+const BR_LEVER = brPicto('M8 13V5.5a1.5 1.5 0 0 1 3 0V11V3.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v7V8a1.5 1.5 0 0 1 3 0v6c0 4-2.5 7-6.5 7-3 0-4.7-1.3-6.2-3.7L4 13.5a1.5 1.5 0 0 1 2.5-1.6L8 14');
+function brBMain() {
+  const etat = BR.s.parole?.etat, t = !etat ? 'Lever la main' : etat === 'accordee' ? 'Rendre la parole' : 'Baisser la main';
+  return brB('br-main', t, { ic: BR_LEVER, on: etat === 'demande', nom: etat ? t : 'Lever la main pour demander la parole', d: ' data-cle="main"' });
+}
+// En tête des participants, chez l'hôte seulement.
+function brBlocDemandes() {
+  const L = brDemandes('demande'), P = brDemandes('accordee');
+  const b = (d, x, t, cls) => brB('br-parole', t, { cls, nom: t + ' : ' + x.nom, d: ' data-m="' + x.membre_id + '" data-d="' + d + '"' });
+  return (L.length ? '<h3>Demandes de parole · ' + L.length + '</h3><ul class="br-dem">' + L.map(x => '<li><b>' + esc(x.nom) + '</b><div class="br-duo">' + b('accorder', x, 'Accorder la parole', 'vert') + b('refuser', x, 'Refuser') + '</div></li>').join('') + '</ul>' : '')
+    + (P.length ? '<h3>Parole accordée · ' + P.length + '</h3><ul class="br-dem">' + P.map(x => '<li><b>' + esc(x.nom) + ' <small>parle, sans dessin</small></b>' + b('retirer', x, 'Retirer la parole') + '</li>').join('') + '</ul>' : '');
+}
+// Après un retrait, le serveur dit si LiveKit l'a appliqué. Silence si tout va bien, message tant que ce n'est pas confirmé.
+function brVerifierCoupure(id, delai = 12000, essais = 0) {
+  clearTimeout(BR.coupeT);
+  BR.coupeT = setTimeout(async () => {
+    const { data, error } = await avecDelai(SB.rpc('briefing_coupure', { p_seance: id }));
+    if (brRefus(error) || essais > 40) { BR.aConfirmer = 0; brMajMsg(); return; }
+    if (data === true && BR.aConfirmer !== id) { BR.aConfirmer = id; if (BR.id !== id) toast('Coupure de la voix à confirmer. Nouvel essai chaque minute.', true); }
+    else if (data === false) { if (BR.aConfirmer === id) { BR.aConfirmer = 0; brMajMsg(); toast('Coupure de la voix confirmée.'); } return; }
+    brMajMsg(); brVerifierCoupure(id, 45000, essais + 1);
+  }, delai);
 }
 
 // ----- Commandes de la salle -----
@@ -11079,7 +11173,7 @@ function brBVoix(entier) {
   if (brDansVoix()) return BR.parle
     ? brB('br-micro', BR.micro ? 'Micro actif' : 'Micro coupé', { nom: BR.micro ? 'Couper le micro' : 'Ouvrir le micro', ic: brMicPicto(BR.micro), cls: 'br-mic ' + (BR.micro ? 'vert' : 'rouge'), d: ' data-cle="voix" aria-pressed="' + BR.micro + '"' })
     : brBV('voix', brT('Voix', 'Voice'), { ic: BR_CASQUE });
-  const attente = BR.voix === 'connexion', ecoute = BR.s.role === 'ecoute';
+  const attente = BR.voix === 'connexion', ecoute = !brPeutParler();
   return brB('br-voix', attente ? brT('Connexion…', 'Connecting…') : ecoute ? brT('Écouter la voix', 'Listen') : entier ? 'Rejoindre la voix' : 'Rejoindre',
     { nom: attente ? brT('Connexion à la voix…', 'Connecting…') : ecoute ? brT('Écouter la voix', 'Listen') : 'Rejoindre la voix', ic: BR_CASQUE, cls: 'br-mic vert', d: ' data-cle="voix"' + (attente ? ' aria-disabled="true"' : '') });
 }
@@ -11093,7 +11187,7 @@ function brBarre() {
     if (D) r1.push(brBAnnuler(), brBRetablir());
   }
   if (BR.plan) r2.push(brBPlan(), ...(L ? [] : [brB('bp-seance', 'Utiliser en séance')]));
-  else if (BR.s.role === 'ecoute') r2.push(brBVoix(), brBV('plus', brT('Plus', 'More')));
+  else if (BR.s.role === 'ecoute') r2.push(brBVoix(), ...(brPeutDemander() ? [brBMain()] : []), brBV('plus', brT('Plus', 'More'), { cls: 'br-court' }));
   else {
     if (!D && !(L && dessine)) r2.push(brBV('gens', 'Participants'));
     if (!(L && dessine)) r2.push(brBV('voix', 'Voix'));
@@ -11110,7 +11204,7 @@ function brCoin() {
 function brFlot() {
   if (!BR.s) return '';
   const [, ic, , court] = BR_OUTILS.find(x => x[0] === BR.dernier), actif = BR.outil !== 'main';
-  return (brPeutDessiner() ? brB('br-outil-bascule', court, { ic, on: actif, nom: court + (actif ? ' : toucher pour déplacer la carte' : ''), d: ' aria-pressed="' + actif + '"' }) : '') + (BR.plan ? brBPlan() : brBVoix());
+  return (brPeutDessiner() ? brB('br-outil-bascule', court, { ic, on: actif, nom: court + (actif ? ' : toucher pour déplacer la carte' : ''), d: ' aria-pressed="' + actif + '"' }) : '') + (BR.plan ? brBPlan() : (brPeutDemander() ? brBMain() : '') + brBVoix());
 }
 
 // ----- Panneau : feuille sous la carte (P), colonne à droite (L et D) -----
@@ -11119,9 +11213,10 @@ const BR_VOLETS = { plus: ['Plus', 'More'], phase: ['Phase'], outils: ['Outils']
 const brVolet = () => BR.fin ? '' : BR.volet || (BR.f === 'D' && !BR.plein && !BR.replie ? 'seance' : '');
 // Invités et présence dans la voix sont deux choses : la présence n'est connue qu'une fois dans l'appel.
 function brGens() {
-  const ici = brDansVoix(), s = BR.s;
+  const ici = brDansVoix(), s = BR.s, accordes = new Set(brDemandes('accordee').map(d => d.membre_id));
+  if (s.parole?.etat === 'accordee') accordes.add(s.moi);
   const gens = [{ id: 'hote', nom: brT('L’administration', 'Host'), role: brT('Hôte', 'Host'), moi: brHote() }]
-    .concat((s.invites || []).map(x => ({ id: 'm' + x.membre_id, nom: x.nom, role: x.role === 'parle' ? brT('Peut parler', 'Can speak') : brT('Écoute seule', 'Listen only'), moi: !brHote() && x.membre_id === s.moi })));
+    .concat((s.invites || []).map(x => ({ id: 'm' + x.membre_id, nom: x.nom, role: x.role === 'parle' ? brT('Peut parler', 'Can speak') : accordes.has(x.membre_id) ? 'Parle, sans dessin' : brT('Écoute seule', 'Listen only'), moi: !brHote() && x.membre_id === s.moi })));
   const presents = ici ? [BR.lk.localParticipant, ...BR.lk.remoteParticipants.values()] : [], enLigne = new Set(presents.map(p => p.identity));
   // Présents sans invitation de membre : visiteurs extérieurs, ou invité retiré pendant l'appel.
   for (const p of presents) if (!gens.some(g => g.id === p.identity)) {
@@ -11130,7 +11225,7 @@ function brGens() {
   }
   const liste = (titre, l) => !l.length ? '' : '<h3>' + titre + ' · ' + l.length + '</h3><ul class="br-gens">' + l.map(g => '<li data-voix="' + esc(g.id) + '" class="br-p' + (enLigne.has(g.id) ? ' la' : '') + '"><b>' + esc(g.nom) + (g.moi ? ' <small>' + brT('(toi)', '(you)') + '</small>' : '')
     + '</b><span data-role="' + esc(g.role) + '">' + esc(g.role) + '</span></li>').join('') + '</ul>';
-  return (ici ? liste(brT('Dans la voix', 'In the voice call'), gens.filter(g => enLigne.has(g.id))) + liste(brT('Pas dans la voix', 'Not in the voice call'), gens.filter(g => !enLigne.has(g.id)))
+  return brBlocDemandes() + (ici ? liste(brT('Dans la voix', 'In the voice call'), gens.filter(g => enLigne.has(g.id))) + liste(brT('Pas dans la voix', 'Not in the voice call'), gens.filter(g => !enLigne.has(g.id)))
     : liste(brT('Invités à la séance', 'Invited to the session'), gens) + '<p class="br-aide">' + brT('Rejoins la voix pour voir qui y est.', 'Join the voice call to see who is there.') + '</p>')
     + (brHote() ? brB('br-invites', 'Invités', { d: ' data-id="' + BR.id + '"', nom: 'Inviter ou retirer des participants' }) : '');
 }
@@ -11174,7 +11269,7 @@ function brVoletVoix() {
     h += '<div class="br-duo">' + (BR.parle ? brB('br-micro', BR.micro ? 'Couper le micro' : 'Ouvrir le micro', { ic: brMicPicto(BR.micro), cls: BR.micro ? 'vert' : 'rouge', d: ' data-cle="micro"' }) : '')
       + brB('br-voix-quitter', brT('Quitter la voix', 'Leave voice')) + '</div>';
   }
-  if (ici ? BR.parle : BR.s.role !== 'ecoute') h += '<h3 id="br-q">Qualité de ta voix</h3><div class="br-trio" role="group" aria-labelledby="br-q">' + BR_MODES.map(m =>
+  if (ici ? BR.parle : brPeutParler()) h += '<h3 id="br-q">Qualité de ta voix</h3><div class="br-trio" role="group" aria-labelledby="br-q">' + BR_MODES.map(m =>
     '<button type="button" class="br-b' + (m === actuel ? ' on' : '') + '" data-act="br-mode" data-debit="' + m.debit + '" aria-pressed="' + (m === actuel) + '"' + (occupe ? ' aria-disabled="true"' : '') + '><span>' + m.nom + '</span><small>' + m.debit + ' kb/s</small></button>').join('') + '</div>'
     + '<p class="br-aide">Pour ta voix seulement : le son reçu et la carte ne changent pas.</p>';
   if (ici) h += brBlocStats();
@@ -11182,8 +11277,8 @@ function brVoletVoix() {
 }
 function brVoletPlus() {
   const spectateur = BR.s.role === 'ecoute';
-  return (BR.plan ? '' : '<p class="br-aide">' + brT('Ton rôle : ' + (brHote() ? 'hôte' : spectateur ? 'spectateur' : 'tu parles'), 'Listen only') + '</p>') + '<div class="br-duo">'
-    + (BR.plan ? '' : brBV('gens', 'Participants')) + (BR.plan ? '' : brDansVoix() || !spectateur ? brBV('voix', brT('Voix', 'Voice')) : '') + (BR.s.carte ? brBV('vehicules', brT('Véhicules à déployer', 'Vehicles to deploy')) : '')
+  return (BR.plan ? '' : '<p class="br-aide">' + brT('Ton rôle : ' + (brHote() ? 'hôte' : spectateur ? brPeutParler() ? 'spectateur, tu as la parole' : 'spectateur' : 'tu parles'), 'Listen only') + '</p>') + '<div class="br-duo">'
+    + (BR.plan ? '' : brBV('gens', 'Participants')) + (BR.plan ? '' : brDansVoix() || brPeutParler() ? brBV('voix', brT('Voix', 'Voice')) : '') + (BR.s.carte ? brBV('vehicules', brT('Véhicules à déployer', 'Vehicles to deploy')) : '')
     + brB('br-zoom', brT('Zoom avant', 'Zoom in'), { d: ' data-k="1.4"' }) + brB('br-zoom', brT('Zoom arrière', 'Zoom out'), { d: ' data-k="0.7"' })
     + brBRecadrer() + brBV('sources', 'Sources') + brBV('aide', brT('Aide', 'Help'))
     + (estVisiteur() ? brB('deconnexion', 'Sign out') : '') + '</div>'
@@ -11199,7 +11294,7 @@ const BR_CONTENU = {
   }).join('') + '</div>' : '<p class="br-aide">Aucune phase pour cette carte.</p>',
   sources: () => brSources().map(([url, t]) => '<p><a href="' + url + '" target="_blank" rel="noopener noreferrer">' + esc(t) + '</a></p>').join('')
     + '<p class="br-aide">' + brT('Cartes : captures du jeu Delta Force, © son éditeur. DFMM est un projet de fans non officiel.', 'Maps: Delta Force game captures, © its publisher. DFMM is an unofficial fan project.') + '</p>',
-  aide: () => BR.plan ? '<p>Un doigt déplace la carte ou trace, deux doigts zooment. Avec « Déplacer », touche une icône pour lire son nom.</p><p>Toi seul vois ce plan. Dessine phase par phase, puis touche « Enregistrer le plan ».</p>' : brT('<p>Un doigt déplace la carte ou trace, deux doigts zooment. Avec « Déplacer », touche une icône pour lire son nom.</p><p>Les dessins sont vus par tous les participants et effacés à la fermeture de la séance. La voix n’est pas enregistrée.</p>',
+  aide: () => BR.plan ? '<p>Un doigt déplace la carte ou trace, deux doigts zooment. Avec « Déplacer », touche une icône pour lire son nom.</p><p>Toi seul vois ce plan. Dessine phase par phase, puis touche « Enregistrer le plan ».</p>' : brT('<p>Un doigt déplace la carte ou trace, deux doigts zooment. Avec « Déplacer », touche une icône pour lire son nom.</p><p>Les dessins sont vus par tous les participants et effacés à la fermeture de la séance. La voix n’est pas enregistrée.</p>' + (brPeutDemander() ? '<p>Pour parler, touche « Lever la main ». L’hôte accorde ou refuse la parole, puis tu ouvres ton micro toi-même.</p>' : ''),
     '<p>Drag with one finger to move the map, pinch to zoom. Tap an icon to read its name.</p><p>Drawings are erased when the session closes. The voice is not recorded.</p>')
 };
 function brMajVolet() {
@@ -11221,7 +11316,7 @@ function brMajSalle() {
   salle.classList.toggle('br-plein', BR.plein); salle.dataset.volet = v;
   if (s) {
     $('#br-t').textContent = s.titre;
-    $('#br-role').innerHTML = eqTag(BR.plan ? 'Plan privé' : brHote() ? 'Hôte' : s.role === 'parle' ? 'Tu parles' : brT('Spectateur', 'Listen only'), s.role === 'ecoute' ? '' : 'g');
+    $('#br-role').innerHTML = eqTag(BR.plan ? 'Plan privé' : brHote() ? 'Hôte' : s.role === 'parle' ? 'Tu parles' : brPeutParler() ? 'Tu as la parole' : brT('Spectateur', 'Listen only'), brPeutParler() ? 'g' : '');
   }
   $('#br-lieu').textContent = s?.carte ? brNomCarte(s.carte.nom) + (s.calque ? ' / ' + brNomPhase(s.calque.nom) : '') : '';
   $('#br-montrer').hidden = BR.f !== 'D' || !BR.replie || !!v || BR.fin;
@@ -12354,12 +12449,17 @@ ACTIONS['br-mode'] = async b => {
   brMajVoix();
   if (lireLS(cle) !== String(mode.debit)) toast('Choix conservé uniquement pour cette session.');
 };
-ACTIONS['br-voix'] = async () => {
+ACTIONS['br-voix'] = () => {
   if (!BR.s || BR.voix === 'connexion' || brDansVoix()) return;
+  if (BR.s.statut !== 'ouverte') { toast('Rouvre la séance pour utiliser la voix.', true); return; }
+  return brRejoindreVoix(BR.id, BR.s.titre);
+};
+// reprise : nouvelle entrée après un changement de droit ou une coupure du serveur, micro toujours fermé.
+async function brRejoindreVoix(id, titre, reprise) {
   if (BR.lk) brQuitterVoix();   // une seule voix : celle de l'autre séance s'arrête
   brOublierErreurVoix();
   // Quitter la voix, fermer la séance ou perdre l'accès pendant la connexion l'abandonne.
-  const id = BR.id, n = BR.nVoix = (BR.nVoix || 0) + 1, abandon = () => BR.nVoix !== n;
+  const n = BR.nVoix = (BR.nVoix || 0) + 1, abandon = () => BR.nVoix !== n;
   BR.essaiVoix = id; BR.voix = 'connexion'; brMajVoix();
   const echec = () => { if (abandon()) return; BR.essaiVoix = 0; BR.voix = ''; brMajVoix(); brErreurVoix(id, brT('Voix indisponible. La carte reste utilisable.', 'Voice unavailable. The map still works.'), 'br-voix-reessayer'); };
   try { await brChargerLK(); } catch (x) { return echec(); }
@@ -12369,8 +12469,12 @@ ACTIONS['br-voix'] = async () => {
   if (abandon()) return;
   const { data, error } = rep;
   if (error || !data || !data.jeton) {
-    if (error?.context?.status === 403 && BR.id === id) brRecharger();   // accès refusé : la salle vérifie si la séance est finie
-    return echec();
+    if (error?.context?.status !== 403) return echec();
+    // Accès refusé : la salle vérifie si la séance est finie.
+    if (BR.id === id) { await brRecharger(); if (abandon()) return; if (!brHote()) return echec(); }
+    BR.essaiVoix = 0; BR.voix = ''; brMajVoix();
+    toast(BR.id === id ? 'Rouvre la séance pour utiliser la voix.' : 'Séance terminée ou accès retiré.', true);
+    return;
   }
   const LK = window.LivekitClient;
   const room = new LK.Room({
@@ -12418,18 +12522,47 @@ ACTIONS['br-voix'] = async () => {
       cancelAnimationFrame(raf);
       for (const t of pistes.keys()) retirer(t);
       if (BR.lk !== room) return;   // sortie demandée
-      BR.lk = null; BR.voix = ''; BR.micro = false; BR.voixSeance = 0; BR.actifs = new Set(); brMajVoix();
-      const ailleurs = LK.DisconnectReason && raison === LK.DisconnectReason.DUPLICATE_IDENTITY;
+      clearInterval(BR.veille); BR.lk = null; BR.voix = ''; BR.micro = false; BR.voixSeance = 0; BR.actifs = new Set(); brMajVoix();
+      const R = LK.DisconnectReason || {}, ailleurs = raison != null && raison === R.DUPLICATE_IDENTITY;
+      // Retiré par le serveur : ses droits ont changé. Un nouveau laissez-passer dit s'il peut encore écouter ou parler.
+      if (raison != null && [R.PARTICIPANT_REMOVED, R.ROOM_DELETED].includes(raison) && brReprise()) { brRejoindreVoix(id, titre, true); return; }
       brErreurVoix(id, ailleurs ? brT('Voix ouverte sur un autre appareil.', 'Voice opened on another device.') : brT('La voix s’est coupée.', 'The voice call was cut.'), 'br-voix-reessayer', brT('Rejoindre', 'Rejoin'));
     });
   try { await room.connect(data.url, data.jeton); } catch (x) { return echec(); }
   if (abandon()) { room.disconnect(); return; }
-  BR.essaiVoix = 0; BR.lk = room; BR.voix = 'ok'; BR.voixSeance = id; BR.voixTitre = (BR.s && BR.s.titre) || ''; BR.parle = !!data.parle;
+  BR.essaiVoix = 0; BR.lk = room; BR.voix = 'ok'; BR.voixSeance = id; BR.voixTitre = titre || ''; BR.parle = !!data.parle;
+  clearInterval(BR.veille); BR.veille = setInterval(brVeillerVoix, 40000);
   brCompteur(room, pistes);
   try { await room.startAudio(); } catch (x) { /* le bouton « Activer le son » s'affiche */ }
-  if (BR.lk === room && data.role === 'hote') await brMicro(true);
+  if (BR.lk === room && data.role === 'hote' && !reprise) await brMicro(true);
   brMajVoix();
-};
+  if (brDansVoix() && BR.s && BR.parle !== brPeutParler()) brLireParoles();   // droit changé pendant la connexion
+}
+// Trois reprises par minute au plus : au-delà, le message « Rejoindre » reprend la main.
+function brReprise() {
+  const t = Date.now();
+  BR.reprises = BR.reprises.filter(x => t - x < 60000);
+  return BR.reprises.length < 3 && !!BR.reprises.push(t);
+}
+// Droit au micro changé pendant l'appel : l'ancienne connexion part, micro compris, puis on revient avec le nouveau droit.
+function brVoixDroit(parle) {
+  if (!BR.lk || BR.parle === parle) return;
+  const id = BR.voixSeance, titre = BR.voixTitre;
+  if (brReprise()) { brRejoindreVoix(id, titre, true); return; }
+  brQuitterVoix();
+  brErreurVoix(id, 'Tes droits ont changé. Rejoins la voix.', 'br-voix-reessayer', 'Rejoindre');
+}
+// Voix gardée hors de la salle ou page en arrière-plan : la salle ne vérifie plus les droits, cette veille le fait.
+async function brVeillerVoix() {
+  const id = BR.voixSeance, room = BR.lk;
+  if (!room || (BR.id === id && BR.suivi && !document.hidden)) return;
+  const { data, error } = await avecDelai(SB.rpc('briefing_paroles', { p_seance: id }));
+  if (BR.lk !== room || error) return;   // réseau absent : la voix décide seule si elle tient
+  if (!data) { brQuitterVoix(); toast(brT('Séance terminée ou accès retiré.', 'Invitation expired.'), true); if (BR.id === id) brRecharger(); return; }
+  if (data.parle === BR.parle) return;
+  brVoixDroit(data.parle);
+  toast(data.parle ? 'Tu peux ouvrir ton micro.' : 'Tu écoutes seulement : ton micro est coupé.');
+}
 async function brMicro(on) {
   const room = BR.lk;
   if (!room || !BR.parle || BR.microEnCours) return;
@@ -12449,6 +12582,7 @@ async function brMicro(on) {
   brMajVoix();
 }
 function brQuitterVoix() {
+  clearInterval(BR.veille);
   const r = BR.lk; BR.lk = null; BR.voix = ''; BR.micro = false; BR.voixSeance = 0; BR.actifs = new Set();
   BR.nVoix = (BR.nVoix || 0) + 1; BR.essaiVoix = 0; brOublierErreurVoix();
   if (r) { brArreterCompteur(r); r.disconnect(); }

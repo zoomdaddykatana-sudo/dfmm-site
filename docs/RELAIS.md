@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 23/12/2026, Claude Code, [refonte du briefing](REFONTE-BRIEFING.md), session 5 (PR 411, migration 0104) : main levée, parole accordée ou retirée par l'hôte, voix coupée dès qu'un droit est perdu.
+**À savoir pour Codex** — Parler et dessiner sont deux droits : `brPeutParler` et `brPeutDessiner` (`js/app.js`). Bouton de la main : `brBMain` ; demandes chez l'hôte : `brBlocDemandes`. La pastille repousse le message du site au-dessus d'elle. Prochaine migration libre 0105.
+**À faire** — Session 6, lancée par Katana.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 23/12/2026, Claude Code, [refonte du briefing](REFONTE-BRIEFING.md), session 4 (PR 410, migration 0103) : plans privés de l'hôte, montrés phase par phase en séance.
 **À savoir pour Codex** — L'éditeur d'un plan est la salle elle-même (`BR.plan` présent, `BR.id` négatif, aucun abonnement) : toute nouvelle commande de la salle doit être cachée ou adaptée dans ce cas. Fenêtre de fermeture : « Retour », « Enregistrer le plan », « Fermer sans enregistrer ». Prochaine migration libre 0104.
 **À faire** — Session 5 (droits de la voix, main levée), lancée par Katana.

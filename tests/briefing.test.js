@@ -31,14 +31,38 @@ test('la bibliothèque LiveKit vient de jsDelivr, version fixée, avec son empre
 test('« briefing-voix » : micro seulement, spectateurs sans micro, adresse LiveKit contrôlée', () => {
   assert.match(fn, /canPublish: p\.parle, canPublishSources: p\.parle \? \['microphone'\] : \[\]/);
   assert.match(fn, /canPublishData: false/);
-  assert.match(fn, /const parle = a\.role === 'hote' \|\| a\.role === 'parle';/);
+  assert.match(fn, /: a\.parle === true, duree = Math\.min\(60,/);
+  assert.match(fn, /exp: maintenant \+ p\.duree/);
   assert.match(fn, /\^wss:\\\/\\\/\[a-z0-9-\]\+\\\.livekit\\\.cloud\$/);
   assert.match(fn, /briefing_voix_acces/);
 });
 
 test('« briefing-voix » garde « Verify JWT » activé (joueur connecté)', () => {
-  assert.match(wf, /inscription\|rappels\|equipe-pseudos\|mdp-oublie\) option="--no-verify-jwt"/);
+  assert.match(wf, /inscription\|rappels\|equipe-pseudos\|mdp-oublie\|briefing-coupure\) option="--no-verify-jwt"/);
   assert.doesNotMatch(wf, /briefing-voix\)[^\n]*no-verify-jwt/);
+});
+
+// « briefing-coupure » (migration 0104) : appelée par la base seule, elle ne retire que ceux qui ont un droit en trop.
+const coupure = fs.readFileSync(path.join(racine, 'supabase', 'functions', 'briefing-coupure', 'index.ts'), 'utf8');
+const { egal, aRetirer } = new Function(coupure.split('// DEBUT-AIDES')[1].split('// FIN-AIDES')[0].replace(/^.*\n/, '') + 'return { egal, aRetirer };')();
+
+test('« briefing-coupure » : retirer seulement les droits en trop', () => {
+  const permis = { hote: true, m1: true, m2: false, 'v-a': false };
+  const p = (identity, micro, plus) => ({ identity, state: 'ACTIVE', permission: { can_publish: micro }, ...plus });
+  assert.deepEqual(aRetirer([p('hote', true), p('m1', true), p('m2', false), p('v-a', false)], permis), []);
+  assert.deepEqual(aRetirer([p('m2', true), p('m3', false), p('v-b', false)], permis), ['m2', 'm3', 'v-b']);
+  assert.deepEqual(aRetirer([p('m1', false)], permis), [], 'un droit en plus ne coupe personne');
+  assert.deepEqual(aRetirer([{ identity: 'm2', state: 'ACTIVE', permission: { canPublish: true } }], permis), ['m2'], 'autre écriture de LiveKit');
+  assert.deepEqual(aRetirer([p('m3', true, { state: 'DISCONNECTED' })], permis), [], 'déjà parti');
+  assert.deepEqual(aRetirer([p('constructor', true)], permis), ['constructor']);
+  assert.deepEqual(aRetirer(undefined, permis), []);
+});
+
+test('« briefing-coupure » : mot de passe vérifié avant tout, réponse sans nom ni numéro', () => {
+  assert.ok(egal('abc', 'abc')); assert.ok(!egal('abc', 'abd')); assert.ok(!egal('', '')); assert.ok(!egal(null, 'a'));
+  assert.ok(coupure.indexOf("reponse({ erreur: 'refusé' }, 401)") < coupure.indexOf("Deno.env.get('LIVEKIT_URL')"));
+  assert.doesNotMatch(coupure, /Access-Control-Allow-Origin/);
+  assert.match(coupure, /return reponse\(\{ ok: !bilan\.echecs, \.\.\.bilan \}\)/);
 });
 
 test('la salle est dans la recherche rapide', () => {

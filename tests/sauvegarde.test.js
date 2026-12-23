@@ -11,8 +11,10 @@ const liste = html.match(/const TABLES_SAUVEGARDE = \[([^\]]*)\]/);
 const sauvegardees = liste ? [...liste[1].matchAll(/'([a-z_]+)'/g)].map(m => m[1]) : [];
 
 const dossier = path.join(racine, 'supabase', 'migrations');
+// Table de passage, volontairement hors sauvegarde : demandes de parole d'un briefing, effacées à la fermeture (migration 0104).
+const passage = ['briefing_parole'];
 const creees = fs.readdirSync(dossier).filter(f => f.endsWith('.sql')).sort()
-  .flatMap(f => [...fs.readFileSync(path.join(dossier, f), 'utf8').matchAll(/create table (?:if not exists )?public\.([a-z_]+)/gi)].map(m => m[1]));
+  .flatMap(f => [...fs.readFileSync(path.join(dossier, f), 'utf8').matchAll(/create table (?:if not exists )?public\.([a-z_]+)/gi)].map(m => m[1])).filter(t => !passage.includes(t));
 
 test('la liste des tables sauvegardées est lisible', () => {
   assert.ok(sauvegardees.length > 0);

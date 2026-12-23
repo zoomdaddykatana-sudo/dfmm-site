@@ -43,7 +43,8 @@ puis tu fais un essai réel : ouvre une séance, rejoins la voix depuis ton tél
 
 - Sur téléphone, garde la page de la salle ouverte : si l'écran se verrouille ou si tu passes à une autre appli,
   le navigateur peut couper le micro ou le son. Sur Android, le site installé (application) tient mieux.
-- Les spectateurs (« Écoute ») ne peuvent pas parler : le serveur LiveKit refuse leur micro.
+- Les spectateurs (« Écoute ») ne peuvent pas parler : le serveur LiveKit refuse leur micro, sauf si tu leur accordes la parole.
+- Retirer un invité, sa parole ou fermer la séance coupe aussi sa voix chez LiveKit (fonction « briefing-coupure », mêmes secrets).
 - Consommation : un briefing d'une heure avec 10 personnes compte environ 600 « minutes de participant » chez LiveKit.
   Le tableau de bord LiveKit (**Usage**) montre ce qui reste dans l'offre gratuite du mois.
 - Si un jour tu crées une nouvelle clé, remplace `LIVEKIT_API_KEY` et `LIVEKIT_API_SECRET` dans Supabase.

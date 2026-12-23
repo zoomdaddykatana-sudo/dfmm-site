@@ -2,9 +2,11 @@
 // Salle de briefing (migration 0045, demande de Katana du 14/12/2026) : donne au participant d'une séance
 // son laissez-passer pour le salon vocal LiveKit Cloud, avec le droit qui va avec son rôle :
 //   - hôte (Katana) et invités « parle » : micro permis (micro seulement : ni caméra ni partage d'écran) ;
-//   - invités « écoute » (spectateurs) : écoute seulement, le serveur LiveKit refuse leur micro.
+//   - invités « écoute » (spectateurs) : écoute seulement, le serveur LiveKit refuse leur micro,
+//     sauf si l'hôte leur a accordé la parole (migration 0104) : micro permis, jamais le dessin.
 // Le rôle est décidé par la base (briefing_voix_acces) : séance ouverte, membre actif non suspendu, invité.
-// Rien n'est enregistré. Laissez-passer valable 2 heures (au-delà, le site en redemande un).
+// Rien n'est enregistré. Laissez-passer valable 60 secondes au plus, le temps d'entrer (LiveKit garde ensuite la connexion) ;
+// une perte de droit pendant l'appel est appliquée par la fonction « briefing-coupure ».
 // Secrets placés par Katana : LIVEKIT_URL (wss://….livekit.cloud), LIVEKIT_API_KEY, LIVEKIT_API_SECRET.
 import { createClient } from 'npm:@supabase/supabase-js@2.117.3';
 
@@ -21,10 +23,10 @@ const b64url = (o: Uint8Array) => btoa(String.fromCharCode(...o)).replace(/\+/g,
 const texteB64url = (s: string) => b64url(new TextEncoder().encode(s));
 
 // Laissez-passer LiveKit : jeton JWT signé HS256 avec le secret de l'API (format documenté par LiveKit).
-async function laissezPasser(cle: string, secret: string, p: { identite: string; nom: string; salle: string; parle: boolean }, maintenant = Math.floor(Date.now() / 1000)): Promise<string> {
+async function laissezPasser(cle: string, secret: string, p: { identite: string; nom: string; salle: string; parle: boolean; duree: number }, maintenant = Math.floor(Date.now() / 1000)): Promise<string> {
   const entete = { alg: 'HS256', typ: 'JWT' };
   const corps = {
-    iss: cle, sub: p.identite, name: p.nom, nbf: maintenant - 10, exp: maintenant + 2 * 3600,
+    iss: cle, sub: p.identite, name: p.nom, nbf: maintenant - 10, exp: maintenant + p.duree,
     video: {
       room: p.salle, roomJoin: true, canSubscribe: true, canPublishData: false,
       canPublish: p.parle, canPublishSources: p.parle ? ['microphone'] : [],
@@ -57,8 +59,9 @@ Deno.serve(async (req) => {
     const { data: a, error: ea } = await sb.rpc('briefing_voix_acces', { p_user: u.user.id, p_seance: seance });
     if (ea) { console.error('briefing-voix : accès', ea.message); return reponse({ erreur: 'Lecture de la séance impossible.' }, 500); }
     if (!a) return reponse({ erreur: 'Séance fermée ou réservée aux invités.' }, 403);
-    const parle = a.role === 'hote' || a.role === 'parle';
-    const lp = await laissezPasser(lkCle, lkSecret, { identite: String(a.identite), nom: String(a.nom), salle: String(a.salle), parle });
+    // Sans la migration 0104 (mise en ligne en cours), le rôle décide seul, comme avant.
+    const parle = a.parle === undefined ? a.role === 'hote' || a.role === 'parle' : a.parle === true, duree = Math.min(60, Math.max(1, Math.floor(Number(a.duree) || 60)));
+    const lp = await laissezPasser(lkCle, lkSecret, { identite: String(a.identite), nom: String(a.nom), salle: String(a.salle), parle, duree });
     return reponse({ url: lkUrl, jeton: lp, role: a.role, parle });
   } catch (e) {
     console.error('briefing-voix :', e instanceof Error ? e.message : String(e));

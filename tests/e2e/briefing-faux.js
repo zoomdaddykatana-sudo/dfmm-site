@@ -24,7 +24,24 @@
     return i ? i.role : null;
   };
   const canaux = [];
-  const diffuser = r => canaux.forEach(c => { if (!c.filtre || c.filtre === 'seance_id=eq.' + r.seance_id) setTimeout(() => c.cb({ new: JSON.parse(JSON.stringify(r)) }), 30); });
+  const annoncer = (table, r) => canaux.forEach(c => c.ecoutes.forEach(e => { if (e.table === table && (!e.filtre || e.filtre === 'seance_id=eq.' + r.seance_id)) setTimeout(() => e.cb({ new: JSON.parse(JSON.stringify(r)) }), 30); }));
+  const diffuser = r => annoncer('briefing_flux', r);
+  // Parole (migration 0104) : demandes en cours, une par spectateur. FAUX_PAROLE(m, etat) imite un autre appareil (etat nul : ligne supprimée).
+  const parole = (s, m) => T('briefing_parole').find(x => x.seance_id === s && x.membre_id === m);
+  const peutParler = (s, m, r) => r === 'hote' || r === 'parle' || (r === 'ecoute' && (parole(s, m) || {}).etat === 'accordee');
+  const mettreParole = (s, m, etat) => {
+    const l = parole(s, m);
+    if (!etat) DB.briefing_parole = T('briefing_parole').filter(x => x !== l); else if (l) l.etat = etat; else T('briefing_parole').push({ seance_id: s, membre_id: m, etat });
+    if (!window.FAUX_PAROLE_MUETTE) annoncer('briefing_parole', { seance_id: s });
+  };
+  window.FAUX_PAROLE = (m, etat) => mettreParole(1, m, etat);
+  const paroles = s => { const r = roleDans(s); if (!r) return null;
+    if (r === 'hote') return { role: r, parle: true, demandes: T('briefing_parole').filter(x => x.seance_id === s).map(x => ({ membre_id: x.membre_id, nom: nom(x.membre_id), etat: x.etat })) };
+    return { role: r, parle: peutParler(s, moi(), r), etat: (parole(s, moi()) || {}).etat || null }; };
+  // Laissez-passer imité, d'après les droits de la base.
+  window.FAUX_LAISSEZ_PASSER = s => { const r = roleDans(s), S = T('briefing_seances').find(x => x.id === s);
+    if (!r || S.statut !== 'ouverte') return { data: null, error: { message: 'x', context: { status: 403, json: async () => ({ erreur: 'Séance fermée ou réservée aux invités.' }) } } };
+    return { data: { url: 'wss://essai.livekit.cloud', jeton: (r === 'hote' ? 'hote' : window.FAUX_VISITEUR_BR ? 'v9' : 'm' + moi()) + '|x', role: r, parle: peutParler(s, moi(), r) }, error: null }; };
   // Dessins par carte et par phase (migration 0102). Une ligne sans carte prend celles affichées dans la séance.
   const ranger = f => {
     const s = T('briefing_seances').find(x => x.id === f.seance_id);
@@ -59,6 +76,13 @@
         carte: (T('briefing_cartes').find(c => c.id === s.carte_id) || {}).nom || null })) };
     },
     briefing_role: p => roleDans(p.p_seance),
+    briefing_paroles: p => paroles(p.p_seance),
+    briefing_main: p => { exiger(roleDans(p.p_seance), 'Séance fermée ou réservée aux invités.'); exiger(roleDans(p.p_seance) === 'ecoute' && !window.FAUX_VISITEUR_BR, 'Réservé aux membres invités.');
+      mettreParole(p.p_seance, moi(), p.p_lever ? (parole(p.p_seance, moi()) || {}).etat || 'demande' : null); return paroles(p.p_seance); },
+    briefing_parole_decider: p => { exiger(adm(), 'Réservé à l\'administrateur.'); const l = parole(p.p_seance, p.p_membre);
+      if (p.p_decision === 'accorder') { exiger(l, 'Cette demande a été retirée.'); mettreParole(p.p_seance, p.p_membre, 'accordee'); } else mettreParole(p.p_seance, p.p_membre, null);
+      return paroles(p.p_seance); },
+    briefing_coupure: () => { exiger(adm(), 'Réservé à l\'administrateur.'); return !!window.FAUX_COUPURE; },
     briefing_seance: p => {
       const r = roleDans(p.p_seance); exiger(r, 'Séance fermée ou réservée aux invités.');
       const s = T('briefing_seances').find(x => x.id === p.p_seance), F = T('briefing_flux').filter(f => f.seance_id === s.id);
@@ -66,7 +90,7 @@
       const dep = F.filter(f => f.type === 'carte' || (f.type === 'calque' && f.acteur != null)).reduce((a, f) => Math.max(a, f.id), vide);
       const vues = F.filter(f => f.type === 'vue' && f.carte_id === s.carte_id);
       const c = T('briefing_cartes').find(x => x.id === s.carte_id);
-      return window.FAUX_SEANCE_LUE = { id: s.id, titre: s.titre, statut: s.statut, role: r, moi: moi(), dessin_invites: s.dessin_invites !== false, depuis: dep, vide, place: r === 'hote' ? window.FAUX_PLACE || 0 : null,
+      return window.FAUX_SEANCE_LUE = { id: s.id, titre: s.titre, statut: s.statut, role: r, moi: moi(), dessin_invites: s.dessin_invites !== false, parole: paroles(s.id), depuis: dep, vide, place: r === 'hote' ? window.FAUX_PLACE || 0 : null,
         carte: c ? { id: c.id, nom: c.nom, fichier: c.fichier, largeur: c.largeur, hauteur: c.hauteur, icones: (T('briefing_icones').find(i => i.carte_id === c.id) || {}).donnees || null } : null,
         cartes: r === 'hote' ? T('briefing_cartes').map(x => ({ id: x.id, nom: x.nom })) : null,
         invites: T('briefing_invites').filter(i => i.seance_id === s.id).map(i => ({ membre_id: i.membre_id, nom: nom(i.membre_id), role: i.role })),
@@ -169,11 +193,11 @@
     briefing_creer: p => { exiger(adm(), 'Réservé à l\'administrateur.'); const s = { id: T('briefing_seances').length + 1, titre: p.p_titre, carte_id: p.p_carte, statut: 'ouverte', dessin_invites: true, ouvert_le: iso(), ferme_le: null }; T('briefing_seances').push(s); return s.id; },
     briefing_membres: () => { exiger(adm(), 'Réservé à l\'administrateur.'); return T('membres').filter(m => m.statut === 'actif').map(m => ({ id: m.id, nom: m.nom_gamer, matricule: m.matricule })); },
     briefing_inviter: p => { exiger(adm(), 'Réservé à l\'administrateur.'); const i = T('briefing_invites').find(x => x.seance_id === p.p_seance && x.membre_id === p.p_membre);
-      if (i) i.role = p.p_role; else { T('briefing_invites').push({ seance_id: p.p_seance, membre_id: p.p_membre, role: p.p_role }); T('notifications').push({ id: ++seq, membre_id: p.p_membre, texte: 'Katana t’invite à la séance de briefing', cree_le: iso(), lu: false }); }
+      if (i) { if (i.role !== p.p_role) mettreParole(p.p_seance, p.p_membre, null); i.role = p.p_role; } else { T('briefing_invites').push({ seance_id: p.p_seance, membre_id: p.p_membre, role: p.p_role }); T('notifications').push({ id: ++seq, membre_id: p.p_membre, texte: 'Katana t’invite à la séance de briefing', cree_le: iso(), lu: false }); }
       return null; },
     briefing_retirer: p => { exiger(adm(), 'Réservé à l\'administrateur.'); DB.briefing_invites = T('briefing_invites').filter(x => !(x.seance_id === p.p_seance && x.membre_id === p.p_membre)); return null; },
     briefing_fermer: p => { exiger(adm(), 'Réservé à l\'administrateur.'); const s = T('briefing_seances').find(x => x.id === p.p_seance); exiger(s && s.statut === 'ouverte', 'Séance introuvable ou déjà fermée.');
-      s.statut = 'fermee'; s.ferme_le = iso(); DB.briefing_flux = T('briefing_flux').filter(f => f.seance_id !== s.id); return null; },
+      s.statut = 'fermee'; s.ferme_le = iso(); DB.briefing_flux = T('briefing_flux').filter(f => f.seance_id !== s.id); DB.briefing_parole = T('briefing_parole').filter(x => x.seance_id !== s.id); return null; },
     briefing_rouvrir: p => { exiger(adm(), 'Réservé à l\'administrateur.'); const s = T('briefing_seances').find(x => x.id === p.p_seance); s.statut = 'ouverte'; s.ferme_le = null; return null; },
     briefing_supprimer: p => { exiger(adm(), 'Réservé à l\'administrateur.'); DB.briefing_seances = T('briefing_seances').filter(x => x.id !== p.p_seance); return null; }
   });
@@ -190,6 +214,7 @@
   const intervalle = window.setInterval;
   window.setInterval = (fn, ms, ...args) => {
     if (ms === 45000) window.FAUX_TOUR = fn;
+    if (ms === 40000) window.FAUX_VEILLE = fn;   // droits de la voix, hors de la salle
     return intervalle(fn, ms, ...args);
   };
   const rpc = client.rpc.bind(client);
@@ -211,8 +236,8 @@
     o.getPublicUrl = () => ({ data: { publicUrl: CARTE } });
   } return o; };
   client.channel = nomCanal => {
-    const c = { nom: nomCanal, cb: null, filtre: '' };
-    return { on(type, opt, cb) { c.cb = cb; c.filtre = opt && opt.filter; canaux.push(c); return this; }, subscribe(f) { c.statut = f; setTimeout(() => f && f('SUBSCRIBED'), 20); c.objet = this; return this; }, _c: c };
+    const c = { nom: nomCanal, ecoutes: [] };
+    return { on(type, opt, cb) { c.ecoutes.push({ table: opt && opt.table, filtre: opt && opt.filter, cb }); if (!canaux.includes(c)) canaux.push(c); return this; }, subscribe(f) { c.statut = f; setTimeout(() => f && f('SUBSCRIBED'), 20); c.objet = this; return this; }, _c: c };
   };
   client.removeChannel = ch => { const i = canaux.indexOf(ch && ch._c); if (i >= 0) canaux.splice(i, 1); return Promise.resolve('ok'); };
   window.FAUX_STATUT = st => canaux.forEach(c => c.statut(st));
@@ -222,7 +247,7 @@
   const V = window.FAUX_VOIX = { appels: [], micro: false, connecte: false };
   class Room {
     constructor(options) {
-      V.options = options; V.events = this.h = {}; this.canPlaybackAudio = true; this.remoteParticipants = new Map();
+      V.options = options; V.salon = this; V.events = this.h = {}; this.canPlaybackAudio = true; this.remoteParticipants = new Map();
       let piste;
       this.localParticipant = {
         identity: '', connectionQuality: 'good',
@@ -256,9 +281,10 @@
     }
     on(ev, f) { this.h[ev] = f; return this; }
     async connect(url, jeton) { V.appels.push('connect:' + url); V.connecte = true; this.localParticipant.identity = jeton.split('|')[0]; this.remoteParticipants.set('m2', { identity: 'm2' }); }
+    exclure(raison) { V.connecte = false; V.micro = false; V.appels.push('exclu:' + raison); this.h.Disconnected(raison); }   // retiré par le serveur
     async startAudio() { V.appels.push('startAudio'); }
-    disconnect() { V.connecte = false; V.appels.push('disconnect'); if (this.h.Disconnected) this.h.Disconnected(); }
+    disconnect() { V.connecte = false; V.micro = false; V.appels.push('disconnect'); if (this.h.Disconnected) this.h.Disconnected(); }
   }
-  window.LivekitClient = { Room, Track: { Source: { Microphone: 'microphone' } }, RoomEvent: { TrackSubscribed: 'TrackSubscribed', TrackUnsubscribed: 'TrackUnsubscribed', ActiveSpeakersChanged: 'ActiveSpeakersChanged',
+  window.LivekitClient = { Room, DisconnectReason: { DUPLICATE_IDENTITY: 2, PARTICIPANT_REMOVED: 4, ROOM_DELETED: 5 }, Track: { Source: { Microphone: 'microphone' } }, RoomEvent: { TrackSubscribed: 'TrackSubscribed', TrackUnsubscribed: 'TrackUnsubscribed', ActiveSpeakersChanged: 'ActiveSpeakersChanged',
     ParticipantConnected: 'ParticipantConnected', ParticipantDisconnected: 'ParticipantDisconnected', AudioPlaybackStatusChanged: 'AudioPlaybackStatusChanged', Disconnected: 'Disconnected' } };
 })();
