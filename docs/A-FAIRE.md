@@ -2,7 +2,7 @@
 
 Registre unique des tâches, problèmes, projets et envies de Katana. **Partagé par Claude Code et Codex** : le dépôt est notre seul lieu commun, puisque Codex ne lit pas le Drive. Il n'y a donc **pas de copie sur le Drive** : une seule liste, jamais deux versions qui se contredisent.
 
-Dernier classement : 22/12/2026, par Claude Code.
+Dernier classement : 23/12/2026, par Claude Code.
 
 ## Consigne (Claude Code et Codex)
 
@@ -40,6 +40,9 @@ Dernier classement : 22/12/2026, par Claude Code.
 | **Essai en mode avion** de l'affichage immédiat hors connexion | 3 | 3 | 9 | S | K | Attend Katana | [Fiche](appdroid-dfmm.md), section 10 bis |
 | **Audit complet du site**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | Refonte du briefing terminée : à lancer par Katana (message à copier dans le plan) | Date à refixer selon l'avancement. [Plan](AUDIT-PLAN.md), section 4 |
 | **Audit complet de l'application Android**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | À lancer par Katana après l'audit du site | Date à refixer selon l'avancement. [Plan](AUDIT-PLAN.md), section 5 |
+| **Briefing, essais sur téléphone après la refonte** : séance programmée pour demain puis heure modifiée, vue depuis un second appareil ; trois membres invités en deux recherches ; main levée à deux appareils ; traceur et icônes | 3 | 2 | 6 | S | K | À faire | [Détail](HISTORIQUE.md#briefing-refonte-8) |
+| **Classement provisoire du 27/12/2026** (coupure le samedi 26/12 à 16 h) : publication sur le site, puis texte de la ligne 24 de « File de publication » à compléter | 3 | 2 | 6 | S | K + CC | À faire | 27/12/2026 |
+| Supprimer la publication Facebook du 23/12 à 12 h (ancienne affiche, 16 h 00), si ce n'est pas déjà fait : la correction est en ligne | 3 | 2 | 6 | S | K | À faire | Dès que possible |
 | Clans : chaque chef complète sa fiche (tag, logo, date de fondation), puis annonce Facebook | 3 | 2 | 6 | S | K | À faire | Corrections de la session 1 en ligne, [la fiche](CLAN-CORRECTIONS.md) |
 | Lien du site ouvert dans Facebook Lite : alerte « site non sécurisé » sans bouton pour continuer (le site est bien en HTTPS) | 3 | 2 | 6 | S | K | Attend Katana | Essai dans Chrome, puis capture de l'alerte et modèle du téléphone |
 | Publier les résultats de la rencontre contre 7G (décocher d'abord « Publier cette manche » pour la manche jouée avec un étranger, puis « Publier les résultats »), puis, si voulu, brouillon Facebook avec l'affiche | 3 | 2 | 6 | S | K | À faire | Chemin de clics : PR 308 |
@@ -57,6 +60,9 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Renouveler la connexion Facebook de Make (dernier renouvellement le 21/12/2026) | 1 | 3 | 3 | S | K | À faire | Vers le 15/02/2027 (environ 60 jours) |
 | Code à 6 chiffres dans l'e-mail « Mot de passe oublié » (en plus du bouton), à taper dans le site ou l'application sans changer d'appli : script Gmail à recoller par Katana (Deploy > Manage deployments > Edit > New version) | 1 | 2 | 2 | S | CC + K | À faire (proposé le 20/12/2026) | — |
 | Brancher les quatre totaux publics de l’accueil (bloc masqué, nombre de clans reconnus déjà affiché séparément) | 2 | 2 | 4 | S | CC | Attend Katana | Quels statuts et quelles activités compter ? [Fiche](ACCUEIL-DFMM.md) |
+| Pastilles rouges « nouveau » : essai sur téléphone | 2 | 2 | 4 | S | K | À faire | [Plan](PASTILLES-PLAN.md) |
+| Rappels Facebook des matchs du 06/01 au 20/01/2027 à ajouter dans la file : affiches prêtes (Ascension, Lignes de tranchées, Accident de train, Faille, Craqué), carte à vérifier quand la date apparaît dans le calendrier du site | 2 | 2 | 4 | S | CC | À faire | Avant le 05/01/2027 |
+| Essai `bulle-apk` : l'étape « Première fois : explication de l'icône de bulle » échoue (11 étapes sur 12, relancé le 23/12/2026), déjà avant les pastilles ; trouver si c'est l'essai ou l'application | 2 | 2 | 4 | S | CC | À faire, au plus tard pendant l'audit de l'application | `tests/e2e/bulle-apk.e2e.js` |
 | Vérifier la réception des notifications sur un vrai téléphone (« Envoyer un essai ») | 2 | 2 | 4 | S | K | À faire | |
 | Application Android : bulles et notifications des discussions **comme Messenger** (plan en 4 étapes accepté par Katana le 22/12/2026 : apparence et sonnerie, vrai message, rapidité, design) ; étapes 1 à 3 **avant** la publication de l'application | 2 | 2 | 4 | L | CC ou CX | Étape 1 : bulle carrée gardée, sonnerie prête dans le code ; petit rond laissé, pastille rouge codée (0094) ; sonnerie validée ; pastille et sonnerie essayées avec succès ; étape 3 codée (0095, instantané et vibreur), attend l'essai de Katana ; reste l'étape 2 ; textes du chapitre 13 validés le 22/12/2026 | [Plan](BULLE-ANDROID-PLAN.md) |
 | Guide PDF avant la prochaine saison | 2 | 2 | 4 | M | CC | À faire | Avant le 21/01/2027 |
@@ -64,7 +70,6 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Essayer avec un vrai joueur l'effacement des données et le changement de pseudo | 1 | 3 | 3 | S | CC + K | À faire | Jamais essayés |
 | Rencontres en vrai : règle pour les mineurs | 1 | 3 | 3 | S | K | Attend Katana | Avant la première rencontre en vrai |
 | Priorité Facebook 3 : vérification automatique des codes d'inscription envoyés par Messenger | 1 | 3 | 3 | L | CC | À faire | Autorisations Meta à vérifier d'abord |
-| **Briefing, essais sur téléphone après la refonte** : séance programmée pour demain puis heure modifiée, vue depuis un second appareil ; trois membres invités en deux recherches ; main levée à deux appareils ; traceur et icônes | 3 | 2 | 6 | S | K | À faire | [Détail](HISTORIQUE.md#briefing-refonte-8) |
 | Briefing : ajouter les artilleries et autres icônes manquantes (Cartes et phases > « Modifier les icônes ») | 2 | 2 | 4 | S | K | À faire, à son rythme | [Plan](CARTES-OFFICIELLES-PLAN.md), section 9 |
 
 ## P3 — plus tard
@@ -100,6 +105,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 | 23/12/2026 | [Pastilles rouges « nouveau »](PASTILLES-PLAN.md) sur les onglets et leurs éléments (Discussions, Agenda, Équipe, Classements). Sans migration. | 418 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-8), session 8 · Séances programmées, invitations par lot, contrôle général : refonte terminée. Migration 0106. | 415 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-7), session 7 · « Modifier les icônes » en plein écran, recherche, réglages à côté de la carte, travail protégé. Sans migration. | 413 |
+| 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-6), session 6 · Recherche dans « Cartes et phases », traceur des phases en plein écran, travail protégé. Migration 0105. | 412 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-5), session 5 · Main levée des spectateurs, droits de la voix appliqués pendant l'appel. Migration 0104. | 411 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-4), session 4 · Plans privés préparés à l'avance, montrés phase par phase, dessins de l'hôte gardés avant la fermeture. Migration 0103. | 410 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-3), session 3 · Dessins gardés par phase et par carte, deux effacements, envoi perdu renvoyé sans doublon. Migration 0102. | 409 |
@@ -135,7 +141,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 | 22/12/2026 | Clans, session I · Performances privées et fiche chiffrée. Migration 0083. | 344 |
 | 21/12/2026 | Clans, session H · Défis, amicaux et discussion commune des chefs et vice-chefs. Migration 0082. | 342 |
 | 21/12/2026 | Équipe nationale : case « Publier cette manche » et total des manches gagnées (migration 0081) | — |
-| 21/12/2026 | Connexion Facebook de Make renouvelée par Katana (prochaine échéance vers fin février 2027) | — |
+| 21/12/2026 | Connexion Facebook de Make renouvelée par Katana (à refaire vers le 15/02/2027) | — |
 | 21/12/2026 | Application Android : « Ouvrir en bulle » (bouton « Bulle » en haut d'une discussion, module natif `DfmmBulle`), idée de Katana. Sans migration. | — |
 | 21/12/2026 | Notifications des discussions : une alerte à chaque nouveau message (plus de pause de 15 minutes), demande de Katana pendant l'essai des bulles. Migration 0078 (exécutée par le workflow à la fusion). | — |
 | 21/12/2026 | Clans, session G · Espace privé : trois discussions par clan, « Disponible pour jouer maintenant ». Migration 0080. | 338 |
