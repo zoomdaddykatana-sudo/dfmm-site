@@ -1,6 +1,6 @@
 # Pastilles rouges « nouveau » — plan
 
-Demande de Katana du 23/12/2026. **En ligne depuis le 23/12/2026 (PR PRNUM, sans migration)**, code lancé par Katana le même jour.
+Demande de Katana du 23/12/2026. **En ligne depuis le 23/12/2026 (PR 418, sans migration)**, code lancé par Katana le même jour.
 
 ## Principe demandé
 

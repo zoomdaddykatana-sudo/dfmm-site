@@ -98,7 +98,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
-| 23/12/2026 | [Pastilles rouges « nouveau »](PASTILLES-PLAN.md) sur les onglets et leurs éléments (Discussions, Agenda, Équipe, Classements). Sans migration. | PRNUM |
+| 23/12/2026 | [Pastilles rouges « nouveau »](PASTILLES-PLAN.md) sur les onglets et leurs éléments (Discussions, Agenda, Équipe, Classements). Sans migration. | 418 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-8), session 8 · Séances programmées, invitations par lot, contrôle général : refonte terminée. Migration 0106. | 415 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-7), session 7 · « Modifier les icônes » en plein écran, recherche, réglages à côté de la carte, travail protégé. Sans migration. | 413 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-5), session 5 · Main levée des spectateurs, droits de la voix appliqués pendant l'appel. Migration 0104. | 411 |
