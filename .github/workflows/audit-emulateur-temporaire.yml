@@ -1,0 +1,230 @@
+# TEMPORAIRE (audit de l'application, bloc A9) : essai sur émulateur. Retiré avant la PR. Ne publie rien, aucun secret.
+name: Audit émulateur (temporaire)
+on:
+  push:
+    branches: [claude/zen-cori-f3e3wo]
+    paths: ['.github/workflows/audit-emulateur-temporaire.yml']
+permissions:
+  contents: read
+concurrency:
+  group: audit-emulateur
+  cancel-in-progress: true
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Projet Android avec la fausse base (sans Firebase)
+        env: { TERSER_VERSION: '5.44.1' }
+        run: |
+          cd app-android && npm ci --no-audit --no-fund && bash preparer.sh > /dev/null
+          A=android/app/src/main/assets
+          cat > /tmp/faux.js <<'JS'
+          const fs = require('fs'), path = require('path'), S = process.cwd() + '/..', W = process.argv[2] + '/public/dfmm-site';
+          // Reprend la fausse base de l'essai bulle-apk (faux membres, aucune donnée réelle).
+          const src = fs.readFileSync(S + '/tests/e2e/bulle-apk.e2e.js', 'utf8');
+          const bloc = src.slice(src.indexOf('const PARAMS = {};'), src.indexOf("fs.writeFileSync(path.join(WWW, 'base.js')"));
+          const base = new Function('fs', 'path', 'SITE', bloc + '; return base;')(fs, path, S);
+          fs.writeFileSync(W + '/base.js', "if(!localStorage.getItem('audit-ok')){localStorage.setItem('audit-ok','1');localStorage.setItem('faux-membre','1');localStorage.setItem('faux-visiteur','1');}window.FAUX_ROLE='membre';window.FAUX_MOI=2;window.FAUX_SUSPENDU=5;window.FAUSSE_BASE=" + JSON.stringify(base) + ";window.FAUSSE_BASE.membres.find(m=>m.id===2).user_id='admin-faux';");
+          const js = ['faux-supabase.js', 'equipe-faux.js', 'agenda-faux.js', 'discussions-faux.js'];
+          js.forEach(f => fs.copyFileSync(S + '/tests/e2e/' + f, W + '/' + f));
+          let h = fs.readFileSync(W + '/index.html', 'utf8');
+          const n = h.replace(/<script src="js\/vendor\/supabase-[^>]*><\/script>/, ['base.js', ...js].map(f => '<script src="' + f + '"></script>').join(''));
+          if (n === h) throw Error('bibliothèque introuvable');
+          fs.writeFileSync(W + '/index.html', n);
+          const c = JSON.parse(fs.readFileSync(process.argv[2] + '/capacitor.config.json')); c.android.webContentsDebuggingEnabled = true;
+          fs.writeFileSync(process.argv[2] + '/capacitor.config.json', JSON.stringify(c));
+          JS
+          node /tmp/faux.js "$A"
+          echo '--- MANIFESTE'; cat android/app/src/main/AndroidManifest.xml
+          cd android && chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug
+          mkdir -p /tmp/s && cp app/build/outputs/apk/debug/app-debug.apk /tmp/s/essai.apk
+          curl -sSL -o /tmp/s/officiel.apk https://github.com/zoomdaddykatana-sudo/dfmm-site/releases/download/android-1.0.666/DFMM-Community.apk
+          B="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          for f in essai officiel; do echo "--- $f"; ls -l /tmp/s/$f.apk; "$B/apksigner" verify --min-sdk-version 26 --verbose /tmp/s/$f.apk | head -12; "$B/aapt2" dump badging /tmp/s/$f.apk | grep -E "package|sdkVersion|targetSdk|permission|debuggable"; done
+          echo '--- MANIFESTE OFFICIEL'; "$B/aapt2" dump xmltree --file AndroidManifest.xml /tmp/s/officiel.apk | grep -E 'E: (activity|service|receiver|provider|application)|:name|exported|allowBackup|debuggable|cleartext|dataExtraction|networkSecurity|permission' | cut -c1-170
+      - uses: actions/upload-artifact@v4
+        with: { name: audit-apk, path: /tmp/s, retention-days: 1 }
+  essai:
+    needs: construire
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 26, arch: x86, cible: default }
+          - { api: 30, arch: x86_64, cible: google_apis }
+          - { api: 36, arch: x86_64, cible: google_apis }
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        with: { name: audit-apk, path: apk }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          sudo apt-get install -y -qq imagemagick > /dev/null
+      - name: Script
+        run: |
+          cat > essai.mjs <<'JS'
+          import { execFileSync } from 'node:child_process';
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const P = 'mg.dfmm.community', API = +process.env.API;
+          const adb = (...a) => { try { return execFileSync('adb', a, { timeout: 60000, maxBuffer: 5e7, stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim(); } catch (e) { return 'ERR ' + String(e.stdout || '') + String(e.stderr || e.message).slice(0, 400); } };
+          const sh = c => adb('shell', c), dodo = ms => new Promise(r => setTimeout(r, ms));
+          const log = (n, v) => console.log('@@ ' + n + ' :: ' + (typeof v === 'string' ? v : JSON.stringify(v)).replace(/\s*\n\s*/g, ' | ').slice(0, 1500));
+          function photo(n) {
+            try {
+              writeFileSync('/tmp/p.png', execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7, timeout: 30000 }));
+              execFileSync('convert', ['/tmp/p.png', '-resize', '400x', '-quality', '55', '/tmp/p.jpg']);
+              const b = readFileSync('/tmp/p.jpg').toString('base64');
+              for (let i = 0; i * 4000 < b.length; i++) console.log('##IMG ' + n + ' ' + i + ' ' + b.slice(i * 4000, i * 4000 + 4000));
+            } catch (e) { log('photo ' + n, 'ratée ' + e.message.slice(0, 200)); }
+          }
+          const focus = () => (sh('dumpsys window | grep -E "mCurrentFocus|mFocusedApp" | head -3'));
+          const plantage = n => log(n + ' plantages', sh('logcat -d -b crash | tail -25') || 'aucun');
+          let ws = null, num = 0; const att = new Map(); let consoleJs = [];
+          async function brancher(filtre) {
+            if (ws) try { ws.close(); } catch {}
+            ws = null;
+            for (let i = 0; i < 20; i++) {
+              const s = sh('cat /proc/net/unix | grep -o "webview_devtools_remote_[0-9]*" | sort -u').split(/\s+/).filter(x => /^webview/.test(x)).pop();
+              if (s) {
+                adb('forward', '--remove-all'); adb('forward', 'tcp:9333', 'localabstract:' + s);
+                try {
+                  const l = await (await fetch('http://127.0.0.1:9333/json')).json(), c = l.filter(x => x.type === 'page' && (!filtre || x.url.includes(filtre)))[0];
+                  if (c) {
+                    ws = new WebSocket(c.webSocketDebuggerUrl.replace(/ws:\/\/[^/]*/, 'ws://127.0.0.1:9333'));
+                    await new Promise((o, k) => { ws.onopen = o; ws.onerror = () => k(Error('ws')); });
+                    ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && att.has(d.id)) { att.get(d.id)(d); att.delete(d.id); }
+                      if (d.method === 'Runtime.exceptionThrown') consoleJs.push('EXC ' + JSON.stringify(d.params.exceptionDetails).slice(0, 300));
+                      if (d.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(d.params.type)) consoleJs.push(d.params.type + ' ' + JSON.stringify(d.params.args.map(a => a.value || a.description)).slice(0, 200)); };
+                    await cdp('Runtime.enable'); return c.url;
+                  }
+                } catch (e) { /* encore */ }
+              }
+              await dodo(1500);
+            }
+            return 'non branché';
+          }
+          const cdp = (m, p = {}) => new Promise((o, k) => { const id = ++num; att.set(id, o); ws.send(JSON.stringify({ id, method: m, params: p })); setTimeout(() => k(Error('délai ' + m)), 25000); });
+          async function js(e, geste = false) {
+            try { const r = await cdp('Runtime.evaluate', { expression: '(async()=>{' + e + '})()', awaitPromise: true, returnByValue: true, userGesture: geste });
+              return r.result.exceptionDetails ? 'EXC ' + JSON.stringify(r.result.exceptionDetails.exception?.description || r.result.exceptionDetails).slice(0, 400) : r.result.result.value; }
+            catch (x) { return 'ERR ' + x.message; }
+          }
+          const lancer = () => sh('am start -W -n ' + P + '/.MainActivity -a android.intent.action.MAIN -c android.intent.category.LAUNCHER');
+          const bloc = async (n, f) => { try { await f(); } catch (e) { log(n, 'ÉCHEC ' + e.message); } };
+          adb('root'); await dodo(4000); adb('wait-for-device');
+          log('appareil', sh('getprop ro.build.version.release; getprop ro.build.version.sdk; dumpsys webviewupdate | grep -i "current webview"; dumpsys package com.google.android.webview com.android.webview | grep versionName | head -2; wm size; wm density'));
+          sh('settings put global window_animation_scale 0'); sh('logcat -c'); sh('logcat -b crash -c');
+
+          await bloc('essai', async () => {
+            log('installation essai', adb('install', '-r', '-g', 'apk/essai.apk'));
+            log('démarrage à froid 1', lancer()); await dodo(1200); photo('01-demarrage'); await dodo(9000); photo('02-accueil');
+            log('branché', await brancher());
+            log('environnement', await js("return {ua:navigator.userAgent,w:innerWidth,h:innerHeight,dpr:devicePixelRatio,cap:!!window.Capacitor,modules:(window.Capacitor?.PluginHeaders||[]).map(x=>x.name),app:typeof PRET==='undefined'?'app.js absent':PRET,apk:document.body.className,hash:location.hash,texte:document.body.innerText.slice(0,150)}"));
+            if (!ws) log('journal web', sh('logcat -d | grep -iE "chromium|Capacitor/Console" | tail -8'));
+            if (!ws) return;
+            log('connexion', await js("localStorage.removeItem('faux-visiteur');setTimeout(()=>location.reload(),100);return 1")); await dodo(6000); await brancher();
+            log('membre connecté', await js("location.hash='#compte';await new Promise(r=>setTimeout(r,2500));return {session:!!SESSION,vue:UI.vue,t:document.querySelector('main,#app').innerText.slice(0,200)}")); photo('03-compte');
+            log('mémoire', sh('dumpsys meminfo ' + P + ' | grep -E "TOTAL|TOTAL PSS" | head -2'));
+            log('démarrages à froid', [1, 2, 3].map(() => { sh('am force-stop ' + P); return (lancer().match(/TotalTime: (\d+)/) || [])[1]; }).join(' ms, ') + ' ms'); await dodo(7000); await brancher();
+            log('temps page', await js("const n=performance.getEntriesByType('navigation')[0],p=performance.getEntriesByType('paint');return {dcl:Math.round(n.domContentLoadedEventEnd),paint:p.map(x=>x.name+':'+Math.round(x.startTime))}"));
+            // Bouton Retour
+            await js("location.hash='#agenda';await new Promise(r=>setTimeout(r,1200));location.hash='#classements';await new Promise(r=>setTimeout(r,1200))");
+            log('avant Retour', focus()); sh('input keyevent 4'); await dodo(2500);
+            log('après Retour (3 pages ouvertes)', focus()); log('page après Retour', await js('return location.hash')); photo('04-apres-retour');
+            lancer(); await dodo(5000); await brancher(); log('page à la réouverture', await js('return location.hash'));
+            // Fenêtre ouverte puis Retour
+            log('recherche ouverte', await js("location.hash='#agenda';await new Promise(r=>setTimeout(r,900));document.querySelector('[data-act*=cherche],[data-act*=recherche]')?.click();await new Promise(r=>setTimeout(r,500));return !!document.querySelector('.cherche:not([hidden])')", true)); await dodo(800); photo('05-recherche-clavier');
+            sh('input keyevent 4'); await dodo(1200); sh('input keyevent 4'); await dodo(1500); log('Retour deux fois (clavier puis recherche)', focus());
+            lancer(); await dodo(4000); await brancher();
+            // Téléchargements
+            sh('rm -rf /sdcard/Download/*'); sh('logcat -c');
+            log('fichier agenda', await js("const n=[];const t=window.toast||toast;ACTIONS['rap-agenda']();await new Promise(r=>setTimeout(r,2500));return {url:location.href.slice(0,80),toast:document.querySelector('.toast')?.innerText}", true)); await dodo(3000);
+            log('dossier Download', sh('ls -la /sdcard/Download') || 'vide'); photo('06-agenda-ics'); log('focus après téléchargement', focus());
+            // Liens externes
+            log('lien Facebook', await js("const a=document.createElement('a');a.href='https://www.facebook.com/';a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();return location.href", true)); await dodo(3000); log('focus lien externe', focus()); photo('07-lien-externe');
+            sh('input keyevent 3'); lancer(); await dodo(3500); await brancher(); log('page conservée', await js('return location.href'));
+            // Choix d'image
+            await js("const i=document.createElement('input');i.type='file';i.accept='image/*';i.id='zz';document.body.append(i);i.click();return 1", true); await dodo(3000); log('choix d’image', focus()); photo('08-choix-image'); sh('input keyevent 4'); await dodo(1500);
+            lancer(); await dodo(2000); await brancher();
+            // Micro
+            sh('pm revoke ' + P + ' android.permission.RECORD_AUDIO'); await dodo(2000); lancer(); await dodo(6000); await brancher();
+            js("window.MIC='attente';navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{window.MIC='ok';s.getTracks().forEach(t=>t.stop())},e=>{window.MIC=e.name})", true); await dodo(3500); log('micro, fenêtre d’autorisation', focus()); photo('09-micro'); sh('input keyevent 4'); await dodo(1500); log('micro refusé', await js('return window.MIC'));
+            lancer(); await dodo(2000); await brancher();
+            // Mon téléphone
+            log('Mon téléphone', await js("return await Capacitor.nativePromise('DfmmTelephone','lire',{})")); await js("location.hash='#telephone'"); await dodo(3000); photo('10-telephone');
+            // Bulles
+            if (API >= 33) sh('pm grant ' + P + ' android.permission.POST_NOTIFICATIONS');
+            await js("location.hash='#discussions-general';await new Promise(r=>setTimeout(r,2500))"); photo('11-discussion');
+            log('bulle, premier essai', await js("return await Capacitor.nativePromise('DfmmBulle','ouvrir',{cle:'general',titre:'Général DFMM'})", true)); await dodo(1500); photo('12-bulle-1');
+            log('notification', sh('dumpsys notification --noredact | grep -A25 "pkg=' + P + '" | grep -E "tag=|channel=|flags=|shortcut" | head -8'));
+            sh('cmd statusbar expand-notifications'); await dodo(2000); photo('13-volet'); sh('cmd statusbar collapse'); await dodo(800);
+            if (API >= 30) {
+              log('bulles permises', sh('cmd notification set_bubbles ' + P + ' 1') + sh('settings put global notification_bubbles 1') + sh('settings put secure notification_bubbles 1')); await dodo(1000); await brancher();
+              log('bulle, autorisée', await js("return await Capacitor.nativePromise('DfmmBulle','ouvrir',{cle:'general',titre:'Général DFMM'})", true)); await dodo(7000); photo('14-bulle-ouverte'); log('focus bulle', focus());
+              log('page de la bulle', await brancher('bulle=1')); log('bulle', await js("return {cls:document.body.className,h:location.href,t:document.body.innerText.slice(0,150)}"));
+              sh('input keyevent 4'); await dodo(1500); log('bulle, après Retour', focus()); photo('15-bulle-fermee');
+            }
+            plantage('essai');
+            // Lancement avec une vieille notification, processus tué, reprise
+            await dodo(500); sh('am force-stop ' + P);
+            sh("am start -n " + P + "/.MainActivity -a android.intent.action.VIEW --es google.message_id x --es url './#agenda'"); await dodo(7000); log('notification touchée, page', (await brancher('index.html#'), await js('return location.hash')));
+            await js("location.hash='#classements'"); await dodo(800); sh('input keyevent 3'); await dodo(1500); sh('am kill ' + P); await dodo(1500); log('processus tué', sh('pidof ' + P) || 'oui');
+            lancer(); await dodo(7000); await brancher(); log('reprise après une notification ancienne', await js('return location.hash')); 
+            // Rotation, police, sombre
+            await js("location.hash='#compte'"); sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); await dodo(2500); photo('16-paysage'); sh('settings put system user_rotation 0'); await dodo(1500);
+            sh('settings put system font_scale 1.3'); await dodo(3000); lancer(); await dodo(3500); photo('17-police-130'); 
+            sh('settings put system font_scale 2.0'); await dodo(3000); lancer(); await dodo(3500); photo('18-police-200'); sh('settings put system font_scale 1.0');
+            sh('cmd uimode night yes'); await dodo(2500); lancer(); await dodo(3000); photo('19-sombre'); sh('cmd uimode night no'); await dodo(1500);
+            sh('wm density 480'); sh('wm size 720x1280'); await dodo(2500); lancer(); await dodo(6000); photo('20-petit-ecran'); sh('wm density reset'); sh('wm size reset');
+            log('erreurs JavaScript', consoleJs.slice(0, 15)); plantage('fin essai');
+          });
+          await bloc('officiel', async () => {
+            sh('settings put system font_scale 1.0'); log('désinstaller', adb('uninstall', P)); sh('logcat -b crash -c');
+            // Premier lancement sans Internet
+            sh('svc wifi disable'); sh('svc data disable'); await dodo(4000);
+            log('installation officiel', adb('install', '-r', 'apk/officiel.apk'));
+            log('démarrage', lancer()); await dodo(9000); photo('30-officiel-sans-internet'); log('focus', focus());
+            sh('svc wifi enable'); sh('svc data enable'); await dodo(12000); photo('31-officiel-internet-revenu');
+            const D = '/data/data/' + P;
+            const etat = () => sh('ls ' + D + '/files; for d in maj-a maj-b; do [ -d ' + D + '/files/$d ] && echo $d $(find ' + D + '/files/$d -type f | wc -l) $(du -sk ' + D + '/files/$d | cut -f1)Ko; done; cat ' + D + '/shared_prefs/CapWebViewSettings.xml');
+            for (let i = 0; i < 6; i++) { await dodo(10000); if (/maj-a \d+/.test(etat())) break; }
+            await dodo(25000); log('après préparation de la mise à jour', etat());
+            log('journal mise à jour', sh('logcat -d | grep -E "Mise à jour|Mise .* jour" | tail -5'));
+            sh('am force-stop ' + P); lancer(); await dodo(12000); photo('32-officiel-a-jour'); log('après la deuxième ouverture', etat());
+            sh('am force-stop ' + P); lancer(); await dodo(9000); const e3 = etat(); log('après la troisième ouverture', e3);
+            const m = (/serverBasePath">([^<]*maj-[ab])/.exec(e3) || [])[1];
+            log('dossier utilisé', m || 'copie de l’APK');
+            if (m) {
+              sh('am force-stop ' + P); sh('cp ' + m + '/dfmm-site/js/app.js /data/local/tmp/app.js; rm ' + m + '/dfmm-site/js/app.js'); lancer(); await dodo(10000); photo('33-app-js-absent'); log('app.js absent : dossier', etat());
+              sh('am force-stop ' + P); lancer(); await dodo(9000); photo('34-app-js-absent-2e'); log('app.js absent, 2e ouverture', etat());
+              const m2 = (/serverBasePath">([^<]*maj-[ab])/.exec(etat()) || [])[1];
+              if (m2) { sh('am force-stop ' + P); sh('rm ' + m2 + '/dfmm-site/index.html'); lancer(); await dodo(10000); photo('35-index-absent'); log('index absent (Secours)', etat()); }
+            }
+            plantage('officiel');
+          });
+          process.exit(0);
+          JS
+      - uses: reactivecircus/android-emulator-runner@v2
+        env: { API: '${{ matrix.api }}' }
+        with:
+          api-level: ${{ matrix.api }}
+          arch: ${{ matrix.arch }}
+          target: ${{ matrix.cible }}
+          profile: pixel_4
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6000M
+          force-avd-creation: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: node essai.mjs
