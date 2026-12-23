@@ -28,7 +28,7 @@ Huit sessions, dans cet ordre. Chacune va jusqu'au bout : code, essais, PR fusio
 | 5 | Droits de la voix en direct, main levée · **faite le 23/12/2026** (PR 411) | 5, 14 | Migration 0104, `briefing-voix`, `briefing-coupure` | Texte 2, en ligne |
 | 6 | Liste des cartes et traceur · **faite le 23/12/2026** (PR 412) | 9, 10 | Migration 0105 | — |
 | 7 | Modifier les icônes · **faite le 23/12/2026** (PR 413) | 11 | Non | — |
-| 8 | Séances programmées, invitations par lot, contrôle général | 12, 13, 15 | Migration | Texte 3 |
+| 8 | Séances programmées, invitations par lot, contrôle général · **faite le 23/12/2026** (PR 415) : refonte terminée | 12, 13, 15 | Migration 0106 | Texte 3, en ligne |
 
 - Mesures de départ du travail 15 : au début de la session 1. Faites, avec les mesures d'après : [historique](HISTORIQUE.md#briefing-refonte-1).
 - Session 1 : le changement de carte efface encore les dessins, donc avertir. La session 3 retire cet avertissement.

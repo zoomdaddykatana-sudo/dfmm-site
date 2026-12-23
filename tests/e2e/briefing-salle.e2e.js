@@ -1,6 +1,6 @@
 // Essai de la salle de briefing refaite (docs/REFONTE-BRIEFING.md, session 1) : place de la carte et des commandes sur sept
 // tailles d'écran, un seul panneau, messages hors de la carte, coupure du réseau, accès retiré, dessins par phase et par carte, envois perdus puis renvoyés sans doublon (session 3),
-// couches, véhicules, sources, participants, voix et pastille (session 2), main levée et droits de la voix (session 5), Échap et Retour d'Android, centre gardé à la rotation, geste interrompu, visiteur extérieur.
+// couches, véhicules, sources, participants, voix et pastille (session 2), main levée et droits de la voix (session 5), mémoire et échanges (session 8), Échap et Retour d'Android, centre gardé à la rotation, geste interrompu, visiteur extérieur.
 // Fausse base en mémoire (faux-supabase.js + briefing-faux.js) : faux membres, aucune donnée réelle.
 // Lancer : node tests/e2e/briefing-salle.e2e.js [dossier des captures]   (Playwright et Chromium requis)
 const { chromium } = require('playwright');
@@ -38,7 +38,7 @@ srv.listen(PORT, async () => {
     await c.addInitScript(([moi, extra]) => { if (moi !== 6) { localStorage.setItem('faux-membre', '1'); window.FAUX_MOI = moi; } Object.assign(window, extra); }, [moi, extra || {}]);
     const p = await c.newPage(); p.setDefaultTimeout(5000);
     p.on('pageerror', e => erreurs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load/.test(m.text())) erreurs.push(m.text()); });
-    await p.clock.setFixedTime(new Date('2026-12-14T15:00:00Z'));
+    if (extra?.HORLOGE) await p.clock.install({ time: new Date('2026-12-14T15:00:00Z') }); else await p.clock.setFixedTime(new Date('2026-12-14T15:00:00Z'));
     await p.goto(URL0 + '#briefing'); await p.waitForSelector('#br-zone a[href="#briefing-1"]');
     await p.click('#br-zone a[href="#briefing-1"]'); await p.waitForSelector('#br-bas .br-b'); await p.waitForTimeout(400);
     return { c, p };
@@ -46,6 +46,7 @@ srv.listen(PORT, async () => {
   // Une fenêtre par essai, trois à la fois : aucun essai ne dépend d'un autre.
   const essais = [];
   const essai = (nom, opts, moi, fn, extra) => essais.push(async () => {
+    if (process.env.SEUL && !nom.includes(process.env.SEUL)) return;
     let c;
     try { const o = await ouvrir(opts, moi, extra); c = o.c; await fn(o.p); console.log('OK  ' + nom); }
     catch (e) { echecs++; console.log('ÉCHEC ' + nom + ' : ' + e.message.split('\n').slice(0, 3).join(' ')); }
@@ -522,6 +523,20 @@ srv.listen(PORT, async () => {
     vrai((await msg(p)).includes('Envoi impossible') && (await barre(p)).includes('Lever la main'), await msg(p));
     await p.evaluate(() => { window.FAUX_PERTE = 'apres'; }); await p.click('#br-bas [data-act="br-main"]'); await p.waitForTimeout(600); vrai((await barre(p)).includes('Baisser la main'), 'réponse perdue : état non relu');
   });
+
+  // Contrôle général (session 8) : mémoire et échanges.
+  essai('Dix rotations : même canevas, ni éléments ni mémoire qui montent', TELEPHONE, 6, async p => {
+    const cdp = await p.context().newCDPSession(p), lire = async () => { await cdp.send('HeapProfiler.collectGarbage'); const m = await cdp.send('Memory.getDOMCounters'), h = await cdp.send('Runtime.getHeapUsage'); return { noeuds: m.nodes, ecoutes: m.jsEventListeners, Mo: h.usedSize / 1048576 }; };
+    const tour = async () => { await taille(p, 800, 380); await taille(p, 380, 800); };
+    await p.evaluate(() => { document.querySelector('#br-cv').marque = 1; }); await tour(); const d = await lire(); for (let i = 0; i < 5; i++) await tour(); const f = await lire();
+    console.log('    ' + JSON.stringify({ avant: d, apres: f }));
+    vrai(await p.evaluate(() => document.querySelector('#br-cv').marque === 1), 'canevas remplacé'); vrai(f.noeuds < d.noeuds + 200 && f.ecoutes <= d.ecoutes + 5 && f.Mo < d.Mo + 2, 'montée : ' + JSON.stringify([d, f]));
+  });
+  essai('40 contrôles de 45 s : 30 légers, 10 lectures complètes, plans jamais lus', TELEPHONE, 3, async p => {
+    const n = nom => p.evaluate(k => (window.APPELS || []).filter(x => x[0] === k).length, nom), avant = [await n('briefing_paroles'), await n('briefing_seance')];
+    for (let i = 0; i < 40; i++) { await p.clock.runFor(45000); await p.waitForTimeout(30); }
+    const L = [await n('briefing_paroles') - avant[0], await n('briefing_seance') - avant[1]]; vrai(L.join() === '30,10' && !await n('briefing_plans'), 'légers, complets : ' + L);
+  }, { HORLOGE: true });
 
   await Promise.all([1, 2, 3].map(async () => { while (essais.length) await essais.shift()(); }));
   await b.close(); srv.close();

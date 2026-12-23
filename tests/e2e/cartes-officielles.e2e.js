@@ -77,7 +77,7 @@ srv.listen(PORT, async () => {
     if (avant) await avant(p);
     await p.goto(URL0 + '#briefing-' + id);
     // Un visiteur extérieur arrive toujours sur la liste de ses séances.
-    if (role === 'visiteur') await p.waitForSelector('#br-zone :text("Guest access")').then(() => p.click('#br-zone a[href="#briefing-' + id + '"]'));
+    if (role === 'visiteur') await p.waitForSelector('#br-zone :text("Guest access")').then(() => p.evaluate(i => { location.hash = '#briefing-' + i; }, id));
     await p.waitForFunction(() => window.FAUX_SEANCE_LUE && document.querySelector('#br-cote [data-v="couches"]'));
     return { c, p };
   }

@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 23/12/2026, Claude Code, [refonte du briefing](REFONTE-BRIEFING.md), session 8 (PR 415, migration 0106) : séances programmées, invitations par lot, contrôle général. Refonte terminée.
+**À savoir pour Codex** — Page des séances : `brSeancesPage` et `brSeancesMembre` (`js/app.js`), bloc « Séances » du CSS ; fenêtre des invités : `brModalInvites`, `.modal[data-mode=br-inv]`. Elles se redessinent par morceaux (`brPoser`) : ne jamais vider `#br-zone` pendant une saisie. Essai : `briefing-seances`. Prochaine migration libre 0107.
+**À faire** — Audit du site, puis audit de l'application, lancés par Katana ([plan](AUDIT-PLAN.md)).
+**Questions pour Katana** — Aucune.
+
 **Fait** — 23/12/2026, Claude Code, [refonte du briefing](REFONTE-BRIEFING.md), session 7 (PR 413, sans migration) : « Modifier les icônes » en plein écran, dans le cadre du traceur.
 **À savoir pour Codex** — Commandes des icônes : `icBarre` (`js/app.js`) et le bloc « Icônes d'une carte » du CSS (`#tq.ic`). `tqCadre` et `tqPoserVolet` servent aux deux éditeurs : essayer `briefing-traceur` et `icones-carte` après tout changement. Prochaine migration libre 0106.
 **À faire** — Session 8 (séances programmées, invitations par lot, contrôle général), lancée par Katana.
