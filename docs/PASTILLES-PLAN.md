@@ -1,6 +1,6 @@
 # Pastilles rouges « nouveau » — plan
 
-Demande de Katana du 23/12/2026. **Projet noté, aucun code écrit : attendre que Katana dise de commencer.**
+Demande de Katana du 23/12/2026. **En ligne depuis le 23/12/2026 (PR PRNUM, sans migration)**, code lancé par Katana le même jour.
 
 ## Principe demandé
 
@@ -14,9 +14,9 @@ Demande de Katana du 23/12/2026. **Projet noté, aucun code écrit : attendre qu
 |---|---|---|
 | Accueil | Nombre d'actualités nouvelles | Gardé ; un point en plus pour un nouveau classement publié |
 | Équipe | Rien | Point quand les résultats d'une rencontre sont publiés, effacé à l'ouverture de cette rencontre |
-| Agenda | Rien | Point pour un événement nouveau, annulé ou dont la date change, effacé à son ouverture |
+| Agenda | Rien | Point pour un événement nouveau ou dont la date change, effacé à son ouverture |
 | Discussions | « 2 nouveaux » dans la liste, rien sur l'onglet | Nombre sur l'onglet et sur chaque groupe non lu |
-| Mon compte | Nombre de notifications et messages non lus | Gardé, avec la pastille sur la ligne concernée |
+| Mon compte | Nombre de notifications et messages non lus | Gardé ; la cloche ne compte plus que les notifications, un message de l'administration se voit sur sa ligne |
 
 Rien sur le Règlement ni la Cagnotte, rien pour les visiteurs sans compte.
 
@@ -32,7 +32,19 @@ Conseils de Claude Code, présentés à Katana en sept questions le 23/12/2026. 
 6. Agenda, Équipe et Classements : « déjà vu » retenu sur chaque appareil seulement, rien dans la base.
 7. Au lancement, ces trois parties partent de zéro : rien d'ancien ne s'allume.
 
-## Repères pour le code
+## Limite connue
+
+Un événement annulé n'a pas de point : le site le retire de l'agenda des joueurs dès l'annulation (`agenda_public`, règle d'avant ce projet), les inscrits sont prévenus par notification.
+
+## Fonctionnement
+
+- `NOUV`, `nouvRecu`, `nouvVu`, `nouvEcran`, `majNouveautes` (`js/app.js`) : éléments nouveaux de l'Agenda, de l'Équipe et des Classements ; « déjà vu » dans `dfmm-vus` (stockage de l'appareil : numéros et dates d'éléments publiés, rien sur le joueur).
+- `diPouls` relit les nombres de messages non lus à la connexion, au retour sur le site, puis chaque minute quand il est à l'écran ; `diSansLues` évite qu'une relecture en cours rallume une discussion qu'on vient d'ouvrir.
+- Nouvel élément à signaler : l'envoyer à `nouvRecu`, afficher `htmlPoint()` si `estNouveau`, appeler `nouvVu` à l'ouverture.
+- Téléphone : point du classement sur l'Accueil, puis la carte LEAGUE UV, puis Classements ; ordinateur : sur l'onglet Classements.
+- Essai : `node tests/e2e/pastilles.e2e.js`.
+
+## Repères d'avant le code
 
 - `etiquetteNav`, `majPastilleCompte`, `majPastilleActus` (`js/app.js`) : pastilles existantes des onglets.
 - `discussions_liste` donne déjà `non_lus` par groupe ; `diCarteGroupe` l'affiche ; `bulleLue` le remet à zéro.

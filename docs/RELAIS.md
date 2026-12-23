@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 23/12/2026, Claude Code, [pastilles rouges « nouveau »](PASTILLES-PLAN.md) (PR PRNUM, sans migration) : Discussions, Agenda, Équipe, Classements.
+**À savoir pour Codex** — Style : `.cpt` (nombre) et `.cpt.pt` (point) dans `index.html`. Une carte `data-nouv="classement"` reçoit le point du classement. Essai : `tests/e2e/pastilles.e2e.js`.
+**À faire** — Essai de Katana sur son téléphone.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 23/12/2026, Claude Code, [refonte du briefing](REFONTE-BRIEFING.md), session 8 (PR 415, migration 0106) : séances programmées, invitations par lot, contrôle général. Refonte terminée.
 **À savoir pour Codex** — Page des séances : `brSeancesPage` et `brSeancesMembre` (`js/app.js`), bloc « Séances » du CSS ; fenêtre des invités : `brModalInvites`, `.modal[data-mode=br-inv]`. Elles se redessinent par morceaux (`brPoser`) : ne jamais vider `#br-zone` pendant une saisie. Essai : `briefing-seances`. Prochaine migration libre 0107.
 **À faire** — Audit du site, puis audit de l'application, lancés par Katana ([plan](AUDIT-PLAN.md)).
