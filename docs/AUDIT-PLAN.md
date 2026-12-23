@@ -4,12 +4,12 @@ Demande de Katana du 22/12/2026 : deux audits complets, méthodiques, **sans arr
 
 | Audit | Quand | Rapport à écrire | Statut |
 |---|---|---|---|
-| 1. Site | Après la refonte du briefing (prévu le 23/12/2026) | `docs/AUDIT-SITE.md` | À lancer par Katana |
+| 1. Site | Refonte du briefing terminée le 23/12/2026 | `docs/AUDIT-SITE.md` | À lancer par Katana |
 | 2. Application Android | Quand l'audit 1 est fusionné (prévu le 24/12/2026) | `docs/AUDIT-APPLI.md` | À lancer par Katana |
 
 **Ordre changé par Katana le 22/12/2026** : la [refonte des clans](REFONTE-CLAN.md) passe avant les audits ; elle est terminée (PR 367, 369, 371 et 372). L'audit du site contrôle donc aussi la page « Clans » (`#clans`), la fiche (`#clans-<id>`), l'espace « Mon clan » (`#compte-clans`) et les migrations 0089 et 0090.
 
-**Deuxième changement de Katana, le 22/12/2026** : la [refonte du briefing](REFONTE-BRIEFING.md) (8 sessions) passe aussi avant les audits. La date du 25/12 est à refixer selon l'avancement. L'audit du site contrôle donc aussi la nouvelle salle de briefing et ses migrations (à partir de 0102).
+**Deuxième changement de Katana, le 22/12/2026** : la [refonte du briefing](REFONTE-BRIEFING.md) (8 sessions) passe aussi avant les audits. La date du 25/12 est à refixer selon l'avancement. L'audit du site contrôle donc aussi la nouvelle salle de briefing et ses migrations (0102 à 0106).
 
 Une session par audit, l'une après l'autre : les deux touchent `js/app.js`.
 

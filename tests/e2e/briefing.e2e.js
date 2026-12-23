@@ -123,8 +123,8 @@ srv.listen(PORT, async () => {
     await c.addInitScript(() => { window.FAUX_VISITEUR_BR = true; });
     await aller(p, '#compte');
     await etape('Visiteur externe : redirection, attente et déconnexion', async () => {
-      await p.waitForSelector('#br-zone [data-act="br-refresh-guest"]', { timeout: 5000 });
-      await clic(p, '[data-act="br-refresh-guest"]');
+      await p.waitForSelector('#br-zone [data-act="br-relire"]', { timeout: 5000 });
+      await clic(p, '[data-act="br-relire"]');
       await p.evaluate(() => { location.hash = '#admin'; });
       await p.waitForTimeout(300);
       contient(await zone(p), ['Guest access', 'Sign out', 'No invitation yet']);
@@ -139,7 +139,7 @@ srv.listen(PORT, async () => {
     await aller(p, '#briefing');
     await etape('Séances : quinze cartes, 56 phases et 14 occupations automatiques, sans import ni galerie', async () => {
       await p.waitForSelector('#br-carte');
-      contient(await zone(p), ['Ouvrir une séance', 'Aucune séance pour le moment', 'Cyclone', 'Cracked', 'Trench Lines', 'Ascension', 'Trainwreck', 'Fault', 'Threshold', 'Shafted', 'Knife Edge', 'Monument', 'Aftershock', 'Akh Canal', 'Coliseum', 'The Mog', 'Zenith Port']);
+      contient(await zone(p), ['Nouvelle séance', 'Aucune séance ouverte', 'Cyclone', 'Cracked', 'Trench Lines', 'Ascension', 'Trainwreck', 'Fault', 'Threshold', 'Shafted', 'Knife Edge', 'Monument', 'Aftershock', 'Akh Canal', 'Coliseum', 'The Mog', 'Zenith Port']);
       absent(await zone(p), ['Importer', 'Tracer les phases']);
       const total = await p.evaluate(() => {
         const { briefing_cartes: c, briefing_calques: k } = window.FAUSSE_BASE;
@@ -308,19 +308,19 @@ srv.listen(PORT, async () => {
       await p.fill('#br-titre', 'Briefing contre 7G');
       await p.selectOption('#br-carte', { label: 'Essai' });
       await clic(p, 'button[data-act="br-creer"]'); await p.waitForTimeout(500);
-      contient((await p.textContent('#modal-b')).replace(/\s+/g, ' '), ['Aucun invité pour le moment', 'Inviter un membre']);
+      contient((await p.textContent('#modal-b')).replace(/\s+/g, ' '), ['Aucun invité pour le moment', 'Inviter des membres']);
     });
     await etape('Katana : invite Faux 2 (parle) et Faux 3 (écoute), recherche par nom', async () => {
-      await p.fill('#br-inv-q', 'faux 2');
-      const vis = await p.$$eval('#br-inv-m option', o => o.filter(x => !x.hidden).map(x => x.textContent));
+      await p.fill('#br-inv-q', 'faux 2'); await p.waitForTimeout(100);
+      const vis = await p.locator('#bi-choix label:visible').allTextContents();
       if (vis.length !== 1 || vis[0].indexOf('Faux 2') < 0) throw new Error(JSON.stringify(vis));
-      await p.selectOption('#br-inv-m', '2'); await p.selectOption('#br-inv-r', 'parle'); await clic(p, 'button[data-act="br-inv-ajouter"]'); await p.waitForTimeout(400);
-      await p.selectOption('#br-inv-m', '3'); await p.selectOption('#br-inv-r', 'ecoute'); await clic(p, 'button[data-act="br-inv-ajouter"]'); await p.waitForTimeout(400);
+      await p.check('#bi-choix input[value="2"]'); await clic(p, '#bi-envoyer'); await p.waitForTimeout(400);
+      await p.fill('#br-inv-q', ''); await p.check('#bi-choix input[value="3"]'); await p.locator('#modal-f label', { hasText: 'Écoute' }).click(); await clic(p, '#bi-envoyer'); await p.waitForTimeout(400);
       const inv = await p.evaluate(() => window.FAUSSE_BASE.briefing_invites.map(i => i.membre_id + ':' + i.role));
       if (inv.join() !== '2:parle,3:ecoute') throw new Error(inv.join());
       contient((await p.textContent('#modal-b')).replace(/\s+/g, ' '), ['Faux 2', 'Faux 3', '1 parle · 1 écoute']);
       await cap(p, 'briefing-1-invites');
-      await bouton(p, 'Fermer');
+      await p.click('.modal-x');
       contient(await zone(p), ['Briefing contre 7G', 'Ouverte', '1 parle', '1 écoute']);
       await cap(p, 'briefing-2-liste-katana', true);
     });
@@ -907,7 +907,7 @@ srv.listen(PORT, async () => {
     ({ c, p } = await fenetre(TELEPHONE, 'membre', 4));
     await aller(p, '#briefing');
     await etape('Faux 4 (non invité) : aucune séance, pas de carte dans Discussions', async () => {
-      contient(await zone(p), ['Aucune séance ouverte pour toi']);
+      contient(await zone(p), ['Aucune invitation en cours']);
       await aller(p, '#discussions');
       if (await visible(p, '#di-zone a[href="#briefing"]')) throw new Error('carte visible');
     });

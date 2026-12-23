@@ -42,7 +42,7 @@ function texteSysteme(texte) {
 }
 function toast(msg, err) { if (brAnnoncer(msg, err)) return; const t = $('#toast'); t.textContent = err ? texteSysteme(String(msg)) : msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, err ? 7000 : 4000); }
 function modal(titre, html, boutons, opts) {
-  opts = opts || {}; MODE = opts.mode || '';
+  opts = opts || {}; MODE = opts.mode || ''; brGarderFocus();
   const m = $('#modal'); m.dataset.mode = MODE; m.classList.toggle('large', !!opts.large); m.classList.toggle('don', opts.cls === 'don');
   $('#modal-t').textContent = titre; $('#modal-b').innerHTML = html;
   if (clanPage()) clanCouche();
@@ -58,10 +58,11 @@ function modal(titre, html, boutons, opts) {
     f.appendChild(el);
   });
   m.hidden = false; document.body.classList.add('modal-open'); $('#modal-b').scrollTop = 0;
+  if (UI.vue === 'briefing') $('#modal-t').focus({ preventScroll: true });
 }
 // Croix ou Échap pendant la comparaison avec la capture : retour à la saisie, sans perdre les corrections.
 function croixModal() { if (ED && ED.cmp) ACTIONS['ed-cmp-fin'](); else fermerModal(); }
-function fermerModal() { if (MODE === 'editeur') editeurFerme(); if (MODE === 'performances-clan') $('#modal-b').replaceChildren(); $('#modal').hidden = true; document.body.classList.remove('modal-open'); MODE = ''; ED = null; if (clanPage()) clanCoucheFin(); brReprendreMessage(); }
+function fermerModal() { if (MODE === 'editeur') editeurFerme(); if (MODE === 'performances-clan' || MODE === 'br-inv') $('#modal-b').replaceChildren(); if (MODE === 'br-inv') BR.inv = null; $('#modal').hidden = true; document.body.classList.remove('modal-open'); MODE = ''; ED = null; if (clanPage()) clanCoucheFin(); brReprendreMessage(); brRendreFocus(); }
 /* Copie dans le presse-papiers : l'API moderne, sinon l'ancienne méthode (refusée dans l'application Android, 21/12/2026). */
 async function copierTexte(t) {
   try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(t); return; } } catch (e) { /* ancienne méthode */ }
@@ -635,6 +636,7 @@ function entreesRecherche() {
   }
   if (ADMIN) {
     aj('Cartes et phases', 'Salle de briefing', 'tfh cyclone cracked craqué trench lines lignes tranchées tracer icônes objets artillerie modifier ajouter rechercher carte zone repère capture', { hash: '#briefing-cartes' });
+    aj('Nouvelle séance de briefing', 'Salle de briefing', 'programmer prevoir ouvrir seance reunion heure date inviter invites calendrier avance', { hash: '#briefing' });
     aj('Plans de briefing', 'Salle de briefing', 'plan plans prive prives preparer avance dessins strategie phase', { hash: '#briefing-plans' });
     aj('Tableau de bord', 'Administration', 'admin accueil a faire rappels', { hash: '#admin' }, 2);
     ADM_GRP.forEach(g => aj(g.t, 'Administration › rubrique', g.tabs.map(libTab).join(' '), { hash: '#admin-r-' + g.k }));
@@ -9308,8 +9310,9 @@ function rendreDiscussions() {
   if (!L0.ouvertes) h += note('Discussions en lecture seule pour le moment : seule l’administration peut écrire.', 'a');
   // Salle de briefing (migration 0045) : Katana, et les membres invités à une séance ouverte.
   const brS = BR.liste ? (BR.liste.seances || []).filter(x => BR.liste.admin ? x.statut === 'ouverte' : true) : [];
-  if (BR.liste && (BR.liste.admin || brS.length)) {
-    const statut = brS.length ? brS.length + (brS.length > 1 ? ' séances ouvertes' : ' séance ouverte') : 'Réservé';
+  const brP = BR.liste?.prevues || [];
+  if (BR.liste && (BR.liste.admin || brS.length || brP.length)) {
+    const statut = brS.length ? brS.length + (brS.length > 1 ? ' séances ouvertes' : ' séance ouverte') : brP.length ? brP.length + (brP.length > 1 ? ' séances prévues' : ' séance prévue') : 'Réservé';
     h += '<a class="eq-carte di-grp di-salon di-briefing" href="#briefing">'
       + '<span class="di-embleme">' + diIcone('briefing') + '</span><span class="di-info">'
       + '<span class="eq-ligne"><b>Salle de briefing</b>' + eqTag(statut) + '</span>'
@@ -9726,7 +9729,9 @@ const BR = { liste: null, err: '', prom: null, qui: '', id: 0, s: null, sProm: n
   // Plans privés de l'hôte (migration 0103) : liste lue, plan ouvert dans l'éditeur, brouillons non enregistrés, plan choisi par séance.
   plans: null, plansErr: '', plansProm: null, plan: null, planLu: 0, brouillons: new Map(), applis: new Map(),
   // « Cartes et phases » : recherche, carte dépliée, position dans la page.
-  cat: { q: '', ouvert: 0, y: 0 } };
+  cat: { q: '', ouvert: 0, y: 0 },
+  // Page « Séances » : formulaire en cours de saisie, minuterie de la salle d'attente, fenêtre des invités.
+  neuve: { on: false, titre: '', carte: '', quand: '', date: '', heure: '' }, attenteT: null, inv: null };
 // Adresses : liste (séances, plans, cartes) ; la salle elle-même, ou l'éditeur d'un plan (p + numéro).
 const brListe = s => ['', 'plans', 'cartes'].includes(s || ''), brEnSalle = s => /^p?\d+$/.test(s || '');
 // Noms lisibles, à l'écran seulement : les noms enregistrés servent à reconnaître les cartes et les phases fournies.
@@ -9818,28 +9823,26 @@ async function chargerBriefing() {
 function estVisiteur() { return SESSION?.user?.app_metadata?.dfmm_role === 'visiteur'; }
 function rendreBriefing() {
   const z = $('#br-zone'); if (!z) return;
-  if (BR.qui !== diQui()) { BR.liste = null; BR.membres = null; BR.qui = diQui(); BR.preparation = null; BR.avertissement = null; brFond = null; brFiles.clear(); BR.file = null; brQuitterSalle(); brQuitterVoix(); BR.plans = null; BR.plansErr = ''; BR.brouillons.clear(); BR.applis.clear(); BR.cat = { q: '', ouvert: 0, y: 0 }; tqQuitter(); }
-  const tete = estVisiteur() ? '<h1>Salle de briefing</h1><p>Guest access · Listen only</p><button class="btn sm ghost" data-act="deconnexion">Sign out</button>' : '<div class="eq-tete">' + eqTag('Réservé', 'g') + '<h1 class="eq-h1">Salle de briefing</h1><p class="mute">Voix, carte du jeu et dessins en direct, pour les commandants et les briefings de stratégie. Sur invitation de l’administration.</p></div>';
+  if (BR.qui !== diQui()) { BR.liste = null; BR.membres = null; BR.qui = diQui(); BR.preparation = null; BR.avertissement = null; brFond = null; brFiles.clear(); BR.file = null; brQuitterSalle(); brQuitterVoix(); BR.plans = null; BR.plansErr = ''; BR.brouillons.clear(); BR.applis.clear(); BR.cat = { q: '', ouvert: 0, y: 0 }; brNeuveVider(); tqQuitter(); }
+  clearTimeout(BR.attenteT);
+  const tete = '<div class="eq-tete">' + eqTag('Réservé', 'g') + '<h1 class="eq-h1">Salle de briefing</h1><p class="mute">Voix, carte du jeu et dessins en direct, pour les commandants et les briefings de stratégie. Sur invitation de l’administration.</p></div>';
   if (!SESSION) { z.innerHTML = tete + '<div class="eq-carte"><p style="margin:0">La salle de briefing est réservée aux membres connectés et invités par l’administration.</p><div class="eq-2btn"><a class="btn" href="#compte">Se connecter</a></div></div>'; return; }
   if (/^[ti]\d+$/.test(UI.brSous)) return rendreTraceur(z, Number(UI.brSous.slice(1)), UI.brSous[0] === 'i');
   if (/^p\d+$/.test(UI.brSous)) return rendreBrPlan(z, Number(UI.brSous.slice(1)));
   const catalogue = UI.brSous === 'cartes', plans = UI.brSous === 'plans';
   if (UI.brSous && !catalogue && !plans) return rendreBrSalle(z, Number(UI.brSous) || 0);
   if (!PRET || (!BR.liste && !BR.err)) {
-    z.innerHTML = '<p class="mute attente" role="status"><span>Chargement de la salle de briefing…</span></p>';
+    z.innerHTML = '<p class="mute attente" role="status"><span>' + brT('Chargement de la salle de briefing…', 'Loading…') + '</span></p>';
     if (PRET && !BR.prom) BR.prom = chargerBriefing().then(() => { BR.prom = null; if (UI.vue === 'briefing') rendreBriefing(); });
     return;
   }
-  if (BR.err) { z.innerHTML = tete + note(esc(BR.err), 'r'); BR.err = ''; return; }
+  if (estVisiteur()) { brVisiteurAttente(z); return; }
+  if (BR.err) { z.innerHTML = tete + note(esc(BR.err), 'r') + '<button type="button" class="btn" data-act="br-relire">Réessayer</button>'; BR.err = ''; return; }
   const L0 = BR.liste;
   let h = tete;
   if (!L0.admin) {
-    const s = L0.seances || [];
-    h += s.length ? s.map(x => '<a class="eq-carte" href="#briefing-' + x.id + '"><span class="eq-ligne"><b>' + esc(x.titre) + '</b>' + eqTag(x.role === 'parle' ? 'Tu parles' : 'Tu écoutes', x.role === 'parle' ? 'g' : '') + '</span>'
-        + '<span class="mute small">' + (x.carte ? 'Carte : ' + esc(brNomCarte(x.carte)) + ' · ' : '') + 'ouverte le ' + esc(fDT(isoLoc(x.ouvert_le))) + '</span><span class="btn" style="justify-content:center">Entrer dans la salle</span></a>').join('')
-      : estVisiteur() ? '<p>No invitation yet. Refresh when the administration opens the session.</p><button class="btn" data-act="br-refresh-guest">Refresh</button>'
-      : '<div class="eq-carte"><p style="margin:0">Aucune séance ouverte pour toi en ce moment. Quand l’administration t’invite, tu reçois une notification dans « Mon compte » et la séance apparaît ici.</p></div>';
-    z.innerHTML = h; return;
+    if (!$('#br-seances')) z.brHtml = null;   // autre page affichée avant
+    brPoser(z, h + brSeancesMembre(L0)); brVeillerAttente(L0.prevues); return;
   }
   if (!BR.preparation) {
     const qui = BR.qui;
@@ -9867,36 +9870,120 @@ function rendreBriefing() {
     return;
   }
   if (!L0.ouvert) h += note('Salle fermée aux invités (réglage « Salle de briefing ouverte aux invités » à non) : toi seul peux entrer.', 'a');
-  const cartes = L0.cartes || [];
-  h += eqLbl('Ouvrir une séance')
-    + '<div class="eq-carte"><label class="lbl" for="br-titre">Titre</label><input id="br-titre" maxlength="80" placeholder="Ex. : Briefing contre 7G — commandants">'
-    + '<label class="lbl" for="br-carte">Carte</label><select id="br-carte"><option value="">Choisir plus tard</option>' + cartes.map(c => '<option value="' + c.id + '">' + esc(brNomCarte(c.nom)) + '</option>').join('') + '</select>'
-    + '<button type="button" class="btn" data-act="br-creer">Ouvrir la séance</button></div>';
-  const S = L0.seances || [];
-  h += eqLbl('Séances') + (S.length ? S.map(x => {
-    const ouv = x.statut === 'ouverte';
-    return '<div class="eq-carte"><span class="eq-ligne"><b>' + esc(x.titre) + '</b>' + eqTag(ouv ? 'Ouverte' : 'Fermée', ouv ? 'g' : 'r') + '</span>'
-      + '<span class="mute small">' + (x.carte ? 'Carte : ' + esc(brNomCarte(x.carte)) + ' · ' : 'Sans carte · ') + x.parlent + ' parle' + (x.parlent > 1 ? 'nt' : '') + ' · ' + x.ecoutent + ' écoute' + (x.ecoutent > 1 ? 'nt' : '')
-      + ' · ' + (ouv ? 'ouverte le ' + esc(fDT(isoLoc(x.ouvert_le))) : 'fermée le ' + esc(fDT(isoLoc(x.ferme_le)))) + '</span>'
-      + '<div class="br-btns">' + (ouv ? '<a class="btn sm" href="#briefing-' + x.id + '">Entrer</a>' : '')
-      + '<button type="button" class="btn sm ghost" data-act="br-invites" data-id="' + x.id + '">Invités</button>'
-      + (ouv ? '<button type="button" class="btn sm ghost" data-act="br-fermer" data-id="' + x.id + '">Fermer</button>'
-             : '<button type="button" class="btn sm ghost" data-act="br-rouvrir" data-id="' + x.id + '">Rouvrir</button><button type="button" class="btn sm danger" data-act="br-supprimer" data-id="' + x.id + '">Supprimer</button>')
-      + '</div></div>';
-  }).join('') : '<p class="mute">Aucune séance pour le moment.</p>')
-    + '<p class="mute small">Fermer une séance efface ses dessins ; ses invités sont gardés si tu la rouvres. Une séance oubliée se ferme seule après <span data-param="briefing_duree_h">' + esc(String(PARAM.briefing_duree_h == null ? 12 : PARAM.briefing_duree_h)) + '</span> heures ; une séance fermée est supprimée 30 jours après.</p>';
-  z.innerHTML = h + brCreditZones;
+  if (!$('#br-seances')) z.brHtml = null;
+  brPoser(z, h + brSeancesPage(L0)); brNeuveMaj();
 }
+
+// ----- Séances (migration 0106, docs/REFONTE-BRIEFING.md, session 8) -----
+// Une séance prévue a une heure de Madagascar et des invités, pas de salle : l'hôte l'ouvre lui-même.
+const BR_JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const brQuand = iso => { const l = isoLoc(iso); return l ? BR_JOURS[new Date(l.slice(0, 10) + 'T00:00Z').getUTCDay()] + ' ' + fDT(l) : '—'; };
+const brPassee = x => new Date(x.prevu_le).getTime() <= Date.now();
+const brCompte = (n, un, des) => n + ' ' + (n > 1 ? des : un);
+const brCompteRoles = x => brCompte(x.parlent, 'parle', 'parlent') + ' · ' + brCompte(x.ecoutent, 'écoute', 'écoutent');
+function brNeuveVider() { BR.neuve = { on: false, titre: '', carte: '', quand: '', date: '', heure: '' }; }
+function brSeancesMembre(L) {
+  const tag = x => eqTag(x.role === 'parle' ? 'Tu parles' : 'Tu écoutes', x.role === 'parle' ? 'g' : ''), carte = x => x.carte ? 'Carte : ' + esc(brNomCarte(x.carte)) + ' · ' : '';
+  const S = L.seances || [], P = L.prevues || [];
+  return '<div id="br-seances">' + (S.length ? '<section><h2 class="eq-lbl">En cours</h2>' + S.map(x => '<a class="eq-carte" href="#briefing-' + x.id + '"><span class="eq-ligne"><b>' + esc(x.titre) + '</b>' + tag(x) + '</span>'
+      + '<span class="mute small">' + carte(x) + 'ouverte le ' + esc(fDT(isoLoc(x.ouvert_le))) + '</span><span class="btn">Entrer dans la salle</span></a>').join('') + '</section>' : '')
+    + (P.length ? '<section><h2 class="eq-lbl">À venir</h2>' + P.map(x => '<div class="eq-carte"><span class="eq-ligne"><b>' + esc(x.titre) + '</b>' + tag(x) + '</span>'
+      + '<span class="br-heure">' + esc(brQuand(x.prevu_le)) + '</span><span class="mute small">' + carte(x) + 'heure de Madagascar</span>'
+      + '<span>' + (brPassee(x) ? 'En attente de l’hôte' : 'La salle s’ouvrira ici quand l’hôte lancera la séance.') + '</span></div>').join('') + '</section>' : '')
+    + (S.length || P.length ? '' : '<div class="eq-carte"><p style="margin:0">Aucune invitation en cours. Quand l’administration t’invite, tu reçois une notification dans « Mon compte » et la séance apparaît ici.</p></div>') + '</div>';
+}
+// Salle d'attente : relue toutes les 30 s dès 10 minutes avant l'heure prévue, sinon une fois à ce moment-là.
+function brVeillerAttente(P) {
+  if (!P || !P.length) return;
+  const avant = Math.min(...P.map(x => new Date(x.prevu_le).getTime())) - 600000 - Date.now();
+  BR.attenteT = setTimeout(() => { if (document.hidden) brVeillerAttente(P); else brAttenteRelire(); }, Math.max(30000, Math.min(avant, 3600000)));
+}
+function brAttenteRelire() {
+  if (UI.vue === 'briefing' && !UI.brSous && BR.liste && !BR.liste.admin) rafraichirEnFond(BR, 'liste', chargerBriefing, 'briefing', rendreBriefing, '#br-zone');
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') brAttenteRelire(); });
+// Visiteur extérieur, en anglais : une seule carte au milieu de l'écran.
+function brVisiteurAttente(z) {
+  const x = BR.liste?.seances?.[0], panne = !!BR.err; BR.err = '';
+  z.innerHTML = '<div class="br-guest"><p class="br-guest-t">Guest access · Listen only</p><h1>DFMM Community</h1>'
+    + '<p role="status">' + (x ? '<b>' + esc(x.titre) + '</b>' : panne ? 'Connection lost. Check your Internet, then refresh.' : 'No invitation yet.') + '</p>'
+    + (x ? '<a class="btn" href="#briefing-' + x.id + '">Enter</a>' : '') + '<button type="button" class="btn' + (x ? ' ghost' : '') + '" data-act="br-relire">Refresh</button>'
+    + '<button type="button" class="btn ghost" data-act="deconnexion">Sign out</button></div>';
+}
+const brChampsHeure = (id, date, heure) => { const min = now().slice(0, 10);
+  return '<div class="br-duo-h"><div><label class="lbl" for="' + id + '-d">Date</label><input type="date" id="' + id + '-d" min="' + min + '" max="' + (Number(min.slice(0, 4)) + 1) + min.slice(4).replace('-02-29', '-02-28') + '" value="' + esc(date) + '"></div>'
+    + '<div><label class="lbl" for="' + id + '-h">Heure</label><input type="time" id="' + id + '-h" value="' + esc(heure) + '"></div></div><p class="mute small">Madagascar (UTC+3)</p>'; };
+// Heure saisie, ou message si elle ne convient pas. La base refait le contrôle avec sa propre horloge.
+function brHeureLue(id) {
+  const t = v(id + '-d') + 'T' + v(id + '-h');
+  if (!L.validDT(t)) { toast('Choisis une date et une heure.', true); return ''; }
+  if (t <= now()) { toast('Cette heure est déjà passée. Choisis une heure à venir.', true); return ''; }
+  return t;
+}
+function brSeancesPage(L0) {
+  const N = BR.neuve, S = L0.seances || [], P = L0.prevues || [], ouvertes = S.filter(x => x.statut === 'ouverte'), fermees = S.filter(x => x.statut !== 'ouverte');
+  const b = (act, x, t, cls = 'ghost') => '<button type="button" class="btn ' + cls + '" data-act="' + act + '" data-id="' + x.id + '" aria-label="' + esc(t + ' : ' + x.titre) + '">' + t + '</button>';
+  const fiche = (x, tag, quand, boutons) => '<div class="eq-carte"><span class="eq-ligne"><b>' + esc(x.titre) + '</b>' + tag + '</span>' + quand
+    + '<span class="mute small">' + (x.carte ? 'Carte : ' + esc(brNomCarte(x.carte)) : 'Sans carte') + ' · ' + brCompteRoles(x) + '</span><div class="br-actions">' + boutons + '</div></div>';
+  const radio = (val, t) => '<label><input type="radio" name="br-quand" value="' + val + '"' + (N.quand === val ? ' checked' : '') + '><span>' + t + '</span></label>';
+  return '<div id="br-seances" class="br-page' + (N.on ? ' neuve' : '') + '"><div class="br-page-l"><button type="button" class="btn" id="br-nouvelle" data-act="br-nouvelle" aria-expanded="' + N.on + '" aria-controls="br-form">Nouvelle séance</button>'
+    + '<section><h2 class="eq-lbl">En cours</h2>' + (ouvertes.map(x => fiche(x, eqTag('Ouverte', 'g'), '<span class="mute small">Ouverte le ' + esc(fDT(isoLoc(x.ouvert_le))) + '</span>',
+        '<a class="btn" href="#briefing-' + x.id + '" aria-label="' + esc('Entrer : ' + x.titre) + '">Entrer</a>' + b('br-invites', x, 'Invités') + b('br-fermer', x, 'Fermer'))).join('') || '<p class="mute">Aucune séance ouverte.</p>') + '</section>'
+    + (P.length ? '<section><h2 class="eq-lbl">À venir</h2>' + P.map(x => fiche(x, eqTag(brPassee(x) ? 'En attente de l’hôte' : 'Prévue', brPassee(x) ? 'r' : ''), '<span class="br-heure">' + esc(brQuand(x.prevu_le)) + '</span>',
+        b('br-ouvrir', x, 'Ouvrir maintenant', '') + b('br-invites', x, 'Invités') + b('br-heure', x, 'Modifier l’heure') + b('br-annuler-s', x, 'Annuler la séance'))).join('') + '</section>' : '')
+    + (fermees.length ? '<details class="br-fermees"' + (N.fermees ? ' open' : '') + '><summary>Fermées (' + fermees.length + ')</summary>' + fermees.map(x => fiche(x, eqTag('Fermée', 'r'), '<span class="mute small">Fermée le ' + esc(fDT(isoLoc(x.ferme_le))) + '</span>',
+        b('br-rouvrir', x, 'Rouvrir') + b('br-invites', x, 'Invités') + b('br-supprimer', x, 'Supprimer', 'danger'))).join('') + '</details>' : '')
+    + '<p class="mute small">Fermer une séance efface ses dessins ; ses invités sont gardés si tu la rouvres. Une séance oubliée se ferme seule après <span data-param="briefing_duree_h">' + esc(String(PARAM.briefing_duree_h == null ? 12 : PARAM.briefing_duree_h)) + '</span> heures ; une séance fermée est supprimée 30 jours après. Une séance prévue ne s’ouvre jamais seule ; jamais ouverte, elle est supprimée 30 jours après l’heure prévue.</p></div>'
+    + '<div class="eq-carte" id="br-form"><h2>Nouvelle séance</h2><div class="br-duo-h"><div><label class="lbl" for="br-titre">Titre</label><input type="text" id="br-titre" maxlength="80" autocomplete="off" placeholder="Ex. : Briefing des commandants" value="' + esc(N.titre) + '"></div>'
+    + '<div><label class="lbl" for="br-carte">Carte</label><select id="br-carte"><option value="">Choisir plus tard</option>' + bcCartes().map(c => '<option value="' + c.id + '"' + (N.carte === String(c.id) ? ' selected' : '') + '>' + esc(brNomCarte(c.nom)) + '</option>').join('') + '</select></div></div>'
+    + '<fieldset class="br-choix"><legend class="lbl">Quand</legend>' + radio('', 'Maintenant') + radio('prevoir', 'Programmer') + '</fieldset>'
+    + '<div id="br-quand">' + brChampsHeure('br-p', N.date, N.heure) + '</div><button type="button" class="btn" data-act="br-creer" id="br-creer"></button></div></div>' + brCreditZones;
+}
+// Saisie gardée en mémoire : une relecture de la liste ne l'efface pas.
+function brNeuveMaj() {
+  if (!$('#br-form')) return;
+  $('#br-quand').hidden = !BR.neuve.quand; $('#br-creer').textContent = BR.neuve.quand ? 'Programmer la séance' : 'Ouvrir la séance';
+}
+document.addEventListener('input', e => {
+  const champ = { 'br-titre': 'titre', 'br-carte': 'carte', 'br-p-d': 'date', 'br-p-h': 'heure' }[e.target.id] || (e.target.name === 'br-quand' ? 'quand' : '');
+  if (champ) { BR.neuve[champ] = e.target.value; brNeuveMaj(); }
+});
+document.addEventListener('toggle', e => { if (e.target.matches?.('.br-fermees')) BR.neuve.fermees = e.target.open; }, true);
+ACTIONS['br-nouvelle'] = b => { const on = BR.neuve.on = !BR.neuve.on; $('#br-seances').classList.toggle('neuve', on); b.setAttribute('aria-expanded', on); if (on) $('#br-titre').focus(); };
+// Relire la liste sans vider la page.
+function brListeRelire() {
+  if (UI.vue !== 'briefing' || UI.brSous) { BR.liste = null; return; }
+  return chargerBriefing().then(() => { if (UI.vue === 'briefing' && !UI.brSous) rendreBriefing(); });
+}
+ACTIONS['br-relire'] = () => { BR.liste = null; rendreBriefing(); };
 ACTIONS['br-creer'] = async b => {
-  const t = v('br-titre'); if (!t) { toast('Donne un titre à la séance.', true); return; }
+  const N = BR.neuve, t = v('br-titre'); if (!t) { toast('Donne un titre à la séance.', true); $('#br-titre').focus(); return; }
+  const quand = N.quand ? brHeureLue('br-p') : ''; if (N.quand && !quand) return;
+  const p = { p_titre: t, p_carte: v('br-carte') ? Number(v('br-carte')) : null };
   b.disabled = true;
-  const { data, error } = await SB.rpc('briefing_creer', { p_titre: t, p_carte: v('br-carte') ? Number(v('br-carte')) : null });
+  const { data, error } = await avecDelai(quand ? SB.rpc('briefing_programmer', { ...p, p_quand: quand }) : SB.rpc('briefing_creer', p));
   b.disabled = false;
-  if (error) { toast(erreurRpc(error), true); return; }
-  BR.liste = null; toast('Séance ouverte. Invite maintenant tes participants.');
-  brModalInvites(data);
-  rendreBriefing();
+  if (!data) {
+    toast(brRefus(error) ? erreurRpc(error) : 'Pas de réponse. Regarde la liste des séances avant de recommencer.', true);
+    if (!brRefus(error)) brListeRelire();
+    return;
+  }
+  brNeuveVider(); toast(quand ? 'Séance programmée. Invite maintenant tes participants.' : 'Séance ouverte. Invite maintenant tes participants.');
+  brModalInvites(data); brListeRelire();
 };
+ACTIONS['br-ouvrir'] = async b => { b.disabled = true; await brAction('briefing_ouvrir', Number(b.dataset.id), 'Séance ouverte. Les invités peuvent entrer.'); b.disabled = false; };
+ACTIONS['br-heure'] = b => {
+  const x = BR.liste?.prevues.find(p => p.id === Number(b.dataset.id)); if (!x) return;
+  const l = isoLoc(x.prevu_le);
+  modal('Modifier l’heure', '<p><b>' + esc(x.titre) + '</b></p>' + brChampsHeure('br-m', l.slice(0, 10), l.slice(11, 16)) + '<p class="mute small">Les invités voient la nouvelle heure dans la salle de briefing. Aucune notification n’est envoyée.</p>', [
+    { label: 'Retour', cls: 'ghost' }, { label: 'Enregistrer l’heure', onClick: async () => {
+      const quand = brHeureLue('br-m'); if (!quand) return false;
+      const { error } = await avecDelai(SB.rpc('briefing_reprogrammer', { p_seance: x.id, p_quand: quand }));
+      if (error) { toast(brRefus(error) ? erreurRpc(error) : 'Heure non confirmée. Vérifie ta connexion, puis réessaie.', true); return false; }
+      toast('Heure modifiée.'); brListeRelire(); return true; } }]);
+};
+ACTIONS['br-annuler-s'] = b => modal('Annuler la séance', '<p>La séance prévue et la liste de ses invités sont supprimées. Aucune notification n’est envoyée aux invités.</p>', [
+  { label: 'Garder la séance', cls: 'ghost' }, { label: 'Annuler la séance', cls: 'danger', onClick: () => brAction('briefing_annuler', Number(b.dataset.id), 'Séance annulée.') }]);
 // Les séances partagées exigent les identifiants du serveur. Ne compléter que les phases absentes.
 // ----- Cartes et phases : recherche et fiche dépliée, en mémoire seulement -----
 // Toutes les lignes sont posées une fois ; la recherche les cache ou les montre, sans recharger une seule image.
@@ -9989,11 +10076,10 @@ async function brPreparerCartes(liste) {
 async function brAction(fn, id, msg) {
   const { error } = await SB.rpc(fn, { p_seance: id });
   if (error) { toast(erreurRpc(error), true); return false; }
-  BR.liste = null;
   if (fn !== 'briefing_rouvrir') BR.applis.delete(id);
   if (fn === 'briefing_fermer' && (BR.essaiVoix === id || (BR.lk && BR.voixSeance === id))) brQuitterVoix();
   if (fn === 'briefing_fermer') brVerifierCoupure(id);
-  if (fn === 'briefing_fermer' && BR.id === id) location.hash = '#briefing'; else rendreBriefing();
+  if (fn === 'briefing_fermer' && BR.id === id) { BR.liste = null; location.hash = '#briefing'; } else await brListeRelire();
   toast(msg); return true;
 }
 ACTIONS['br-fermer'] = b => brDemanderFermeture(Number(b.dataset.id));
@@ -10001,74 +10087,127 @@ ACTIONS['br-rouvrir'] = b => brAction('briefing_rouvrir', Number(b.dataset.id), 
 ACTIONS['br-supprimer'] = b => modal('Supprimer la séance', '<p>La séance et la liste de ses invités sont supprimées.</p>', [
   { label: 'Annuler', cls: 'ghost' }, { label: 'Supprimer', cls: 'danger', onClick: () => brAction('briefing_supprimer', Number(b.dataset.id), 'Séance supprimée.') }]);
 
-ACTIONS['br-refresh-guest'] = () => { BR.liste = null; rendreBriefing(); };
+// ----- Invités (Katana) -----
+// BR.inv : fenêtre ouverte. sel = membres cochés (gardés pendant la recherche), rates = refus à réessayer, envoi = lot en cours.
+const brInvListe = I => I.membres.filter(m => !I.inv.some(x => x.membre_id === m.id));
+const brInvPlaces = I => Math.max(0, (Number(PARAM.briefing_invites_max) || 20) - I.inv.length);
+async function brInvLire(I) {
+  const [r1, r2] = await Promise.all([avecDelai(SB.rpc('briefing_seance', { p_seance: I.id })), BR.membres ? { data: BR.membres } : avecDelai(SB.rpc('briefing_membres'))]);
+  if (r1.error || r2.error) return r1.error || r2.error;
+  I.statut = r1.data.statut; I.inv = r1.data.invites || []; I.membres = BR.membres = r2.data || [];
+  const libres = new Set(brInvListe(I).map(m => m.id));
+  for (const id of I.sel) if (!libres.has(id)) I.sel.delete(id);
+  return null;
+}
+async function brModalInvites(id) {
+  const I = BR.inv = { id, sel: new Set(), rates: new Map(), role: 'parle', envoi: '', dit: '', inv: [], membres: [], statut: '' };
+  modal('Invités', '<p class="mute attente" role="status"><span>Chargement…</span></p>', [], { mode: 'br-inv' });
+  const err = await brInvLire(I);
+  if (BR.inv !== I) return;
+  if (err) { $('#modal-b').innerHTML = note(esc(brRefus(err) ? erreurRpc(err) : 'Internet est nécessaire pour lire les invités.'), 'r') + '<button type="button" class="btn" data-act="br-invites" data-id="' + id + '">Réessayer</button>'; return; }
+  const large = window.matchMedia('(min-width:600px)').matches;
+  $('#modal-b').innerHTML = '<div id="bi-compte"></div><div class="bi-deux"><details id="bi-deja"' + (large || I.inv.length < 4 ? ' open' : '') + '><summary></summary><div id="bi-inv"></div></details>'
+    + '<section><label class="lbl" for="br-inv-q">Inviter des membres</label><input type="search" id="br-inv-q" placeholder="Pseudo, alias, matricule…" autocomplete="off" enterkeyhint="search"><p class="mute small" id="bi-n" role="status"></p>'
+    + '<div id="bi-choix" role="group" aria-label="Membres à inviter"></div></section></div>'
+    + '<details class="bi-ext"><summary>Visiteur extérieur · écoute seule</summary><label class="lbl" for="br-mail">E-mail du visiteur</label><input type="email" id="br-mail" autocomplete="off">'
+    + '<div class="bi-deux"><div><h4>1. Son compte, une seule fois</h4><label class="lbl" for="br-secret">Mot de passe à lui donner (8 caractères au moins)</label><input type="password" autocomplete="new-password" id="br-secret" minlength="8" maxlength="72">'
+    + '<button type="button" class="btn ghost" data-act="br-guest" data-mode="0">Créer le compte</button><p id="bi-ext-0" role="status"></p></div>'
+    + '<div><h4>2. Son accès à cette séance</h4><p class="mute small" id="bi-ext-n"></p><div class="br-btns"><button type="button" class="btn" data-act="br-guest" data-mode="1">Inviter pour 2 h</button><button type="button" class="btn ghost" data-act="br-guest" data-mode="2">Retirer</button></div><p id="bi-ext-1" role="status"></p></div></div>'
+    + '<p class="mute small">Aucun e-mail n’est envoyé : donne-lui toi-même l’adresse du site et ses identifiants.</p></details>';
+  $('#modal-f').innerHTML = '<p id="bi-etat" role="status"></p><fieldset class="br-choix"><legend>Rôle des membres cochés</legend>' + [['parle', 'Parle'], ['ecoute', 'Écoute']].map(([k, t]) => '<label><input type="radio" name="bi-role" value="' + k + '"' + (k === I.role ? ' checked' : '') + '><span>' + t + '</span></label>').join('')
+    + '</fieldset><button type="button" class="btn" id="bi-envoyer" data-act="br-inv-lot"></button>';
+  brInvMaj(); brInvFiltrer();
+}
+// Seules les parties changées sont remplacées : la recherche, la position et la saisie du visiteur restent.
+function brInvMaj() {
+  const I = BR.inv; if (!I || !$('#bi-inv')) return;
+  const n = I.sel.size, places = brInvPlaces(I), parlent = I.inv.filter(x => x.role === 'parle').length, ouverte = I.statut === 'ouverte';
+  brPoser($('#bi-compte'), '<p><b>' + brCompteRoles({ parlent, ecoutent: I.inv.length - parlent }) + ' · ' + brCompte(places, 'place restante', 'places restantes') + '</b></p><p class="mute small">« Parle » : voix, et dessin si tu l’autorises. « Écoute » : voit la carte et entend. Conseillé : 10 qui parlent au plus.</p>');
+  $('#bi-deja summary').textContent = 'Déjà invités (' + I.inv.length + ')';
+  brPoser($('#bi-inv'), I.inv.map(x => '<div class="br-inv-l"><b>' + esc(x.nom) + '</b><select data-br-role="' + x.membre_id + '" aria-label="Rôle de ' + esc(x.nom) + '"><option value="parle"' + (x.role === 'parle' ? ' selected' : '') + '>Parle</option><option value="ecoute"' + (x.role === 'ecoute' ? ' selected' : '') + '>Écoute</option></select>'
+    + '<button type="button" class="btn ghost" data-act="br-inv-retirer" data-m="' + x.membre_id + '" aria-label="Retirer ' + esc(x.nom) + '">Retirer</button></div>').join('') || '<p class="mute">Aucun invité pour le moment.</p>');
+  brPoser($('#bi-choix'), brInvListe(I).map(m => '<label data-m="' + m.id + '"><input type="checkbox" value="' + m.id + '" data-cle="bi-' + m.id + '"' + (I.sel.has(m.id) ? ' checked' : '') + '><span>' + esc(m.nom) + (m.matricule ? ' <small>DFMM-' + m.matricule + '</small>' : '')
+    + (I.rates.has(m.id) ? '<small class="bi-rate">' + esc(I.rates.get(m.id)) + '</small>' : '') + '</span></label>').join(''));
+  $$('#bi-choix input').forEach(c => { c.checked = I.sel.has(Number(c.value)); });
+  const b = $('#bi-envoyer'); b.textContent = n ? 'Inviter (' + n + ')' : 'Inviter'; b.disabled = !n || n > places || !!I.envoi;
+  $$('#modal-f input, #bi-inv :is(select, button)').forEach(e => { e.disabled = !!I.envoi; });
+  $('#bi-etat').textContent = I.envoi || (n > places ? brCompte(places, 'place restante', 'places restantes') + ', ' + brCompte(n, 'membre coché', 'membres cochés') + '.' : I.dit);
+  $('#bi-ext-n').textContent = ouverte ? 'Compte déjà créé : l’accès dure deux heures au plus.' : 'Ouvre d’abord la séance : l’accès d’un visiteur commence tout de suite.';
+  $$('.bi-ext [data-mode="1"]').forEach(e => { e.disabled = !ouverte; });
+}
+async function brInvFiltrer() {
+  const I = BR.inv, champ = $('#br-inv-q'), q = champ.value.trim();
+  if (q && !EQ.mbr) { eqChargerMembres(); if (EQ.mbrProm) await EQ.mbrProm; }
+  if (BR.inv !== I || !champ.isConnected || champ.value.trim() !== q) return;
+  const trouve = RECH.filtreJoueur(q), pseudos = new Map((EQ.mbr || []).map(m => [m.id, [m.pseudo, m.nom]]));
+  let n = 0;
+  $$('#bi-choix label').forEach(l => { const m = I.membres.find(x => x.id === Number(l.dataset.m)); l.hidden = !!q && !trouve(m.matricule, m.nom, ...(pseudos.get(m.id) || [])); if (!l.hidden) n++; });
+  $('#bi-n').textContent = n ? brCompte(n, 'membre', 'membres') : q ? 'Aucun membre trouvé.' : 'Tous les membres actifs sont déjà invités.';
+}
+document.addEventListener('input', e => { if (e.target.id === 'br-inv-q') brInvFiltrer(); });
+document.addEventListener('change', async e => {
+  const I = BR.inv, t = e.target; if (!I || !t.closest?.('.modal[data-mode="br-inv"]')) return;
+  if (t.name === 'bi-role') { I.role = t.value; return; }
+  if (t.closest('#bi-choix')) { const id = Number(t.value); if (t.checked) I.sel.add(id); else I.sel.delete(id); I.dit = ''; brInvMaj(); return; }
+  if (!t.dataset.brRole) return;
+  const m = Number(t.dataset.brRole), role = t.value; t.disabled = true;
+  const { error } = await avecDelai(SB.rpc('briefing_inviter', { p_seance: I.id, p_membre: m, p_role: role }));
+  t.disabled = false;
+  if (error) t.value = role === 'parle' ? 'ecoute' : 'parle';   // refusé, ou pas de réponse : la relecture dira lequel
+  else if (role === 'ecoute') brVerifierCoupure(I.id);
+  await brInvSuite(I, error ? brInvRaison(error) : 'Rôle changé.');
+});
+const brInvRaison = error => brRefus(error) ? erreurRpc(error) : 'Pas de réponse. Vérifie ta connexion, puis réessaie.';
+// Après chaque action : invités relus dans la fenêtre, puis page ou salle derrière elle.
+async function brInvSuite(I, dit) {
+  I.dit = dit; await brInvLire(I);
+  if (BR.inv === I) { brInvMaj(); brInvFiltrer(); }
+  if (BR.id === I.id) brRecharger(); else brListeRelire();
+}
+// Invitations une par une, chacune avec son résultat. Renvoyer la même ne crée ni doublon ni deuxième notification.
+ACTIONS['br-inv-lot'] = async () => {
+  const I = BR.inv; if (!I || I.envoi || !I.sel.size) return;
+  const L = brInvListe(I).filter(m => I.sel.has(m.id)), role = I.role; let ok = 0;
+  I.rates.clear();
+  for (const [i, m] of L.entries()) {
+    I.envoi = 'Invitation ' + (i + 1) + ' sur ' + L.length + '…'; if (BR.inv === I) brInvMaj();
+    const { error } = await avecDelai(SB.rpc('briefing_inviter', { p_seance: I.id, p_membre: m.id, p_role: role }));
+    if (!error) { ok++; I.sel.delete(m.id); } else {
+      I.rates.set(m.id, brRefus(error) ? erreurRpc(error) : 'Pas de réponse, à réessayer.');
+      if (!brRefus(error)) { L.slice(i + 1).forEach(x => I.rates.set(x.id, 'Pas envoyée, à réessayer.')); break; }   // réseau coupé : inutile d'insister
+    }
+  }
+  I.envoi = '';
+  const dit = [ok ? brCompte(ok, 'membre invité', 'membres invités') : '', I.rates.size ? I.rates.size + ' à réessayer' : ''].filter(Boolean).join(' · ') + '.';
+  if (BR.inv !== I) toast(dit, !!I.rates.size);   // fenêtre fermée pendant l'envoi
+  await brInvSuite(I, dit);
+};
+ACTIONS['br-invites'] = b => brModalInvites(Number(b.dataset.id));
+ACTIONS['br-inv-retirer'] = async b => {
+  const I = BR.inv; b.disabled = true;
+  const { error } = await avecDelai(SB.rpc('briefing_retirer', { p_seance: I.id, p_membre: Number(b.dataset.m) }));
+  b.disabled = false;
+  if (!error) brVerifierCoupure(I.id);
+  await brInvSuite(I, error ? brInvRaison(error) : 'Invité retiré.');
+  if (BR.inv === I && !$('#modal-b').contains(document.activeElement)) $('#bi-deja summary').focus({ preventScroll: true });
+};
+// Visiteur extérieur : le compte et l'accès sont deux actions, chacune avec son résultat.
 ACTIONS['br-guest'] = async b => {
-  const email = v('br-mail'), champ = $('#br-secret'), sortie = $('#br-resultat');
-  if (!email || !$('#br-mail').checkValidity()) { sortie.textContent = 'Vérifie l’adresse.'; return; }
-  const mode = b.dataset.mode;
-  if (mode === '0' && champ.value.length < 8) { sortie.textContent = '8 caractères au minimum.'; return; }
+  const I = BR.inv, mode = b.dataset.mode, champ = $('#br-secret'), sortie = $('#bi-ext-' + (mode === '0' ? 0 : 1)), email = v('br-mail');
+  if (!email || !$('#br-mail').checkValidity()) { sortie.textContent = 'Vérifie l’adresse e-mail.'; $('#br-mail').focus(); return; }
+  if (mode === '0' && (champ.value.length < 8 || champ.value.length > 72)) { sortie.textContent = 'Mot de passe : de 8 à 72 caractères.'; champ.focus(); return; }
   const password = champ.value;
   champ.value = '';
-  b.disabled = true;
+  b.disabled = true; sortie.textContent = 'Envoi…';
   try {
     const r = mode === '0'
       ? await SB.functions.invoke('briefing-visiteur', { body: { email, password } })
-      : await SB.rpc('briefing_visiteur', { p_email: email, p_seance: Number(b.dataset.id), p_inviter: mode === '1' });
+      : await SB.rpc('briefing_visiteur', { p_email: email, p_seance: I.id, p_inviter: mode === '1' });
     if (r.error || (mode === '0' && !r.data?.ok)) throw new Error();
-    if (mode === '2') brVerifierCoupure(Number(b.dataset.id));
-    sortie.textContent = ['Compte créé. Invite-le pour ouvrir l’accès.', 'Invitation active pour deux heures au maximum.', 'Accès retiré pour cette séance.'][mode];
-  } catch { sortie.textContent = 'Action impossible. Vérifie le compte, la séance et la configuration.'; }
-  finally { b.disabled = false; }
-};
-// ----- Invités (Katana) -----
-async function brModalInvites(id) {
-  modal('Invités de la séance', '<p class="mute attente" role="status"><span>Chargement…</span></p>', [{ label: 'Fermer', cls: 'ghost' }]);
-  const [r1, r2] = await Promise.all([SB.rpc('briefing_seance', { p_seance: id }), BR.membres ? Promise.resolve({ data: BR.membres }) : SB.rpc('briefing_membres')]);
-  if (r1.error || r2.error) { $('#modal-b').innerHTML = note(esc(erreurRpc(r1.error || r2.error)), 'r'); return; }
-  BR.membres = r2.data || [];
-  const inv = r1.data.invites || [], deja = new Set(inv.map(x => x.membre_id));
-  const parlent = inv.filter(x => x.role === 'parle').length;
-  const disponibles = BR.membres.filter(m => !deja.has(m.id));
-  const options = disponibles.map(m => '<option value="' + m.id + '">' + esc(m.nom) + (m.matricule ? ' (DFMM-' + m.matricule + ')' : '') + '</option>').join('');
-  $('#modal-b').innerHTML = '<p class="mute small" style="margin-top:0">« Parle » : voix et dessin. « Écoute » : spectateur, voit la carte et entend. ' + parlent + ' parle' + (parlent > 1 ? 'nt' : '') + ' · ' + (inv.length - parlent) + ' écoute' + (inv.length - parlent > 1 ? 'nt' : '') + '. Conseillé : 10 qui parlent au plus.</p>'
-    + (inv.length ? '<div class="br-inv">' + inv.map(x => '<div class="br-inv-l"><b>' + esc(x.nom) + '</b><select data-br-role="' + x.membre_id + '" aria-label="Rôle de ' + esc(x.nom) + '"><option value="parle"' + (x.role === 'parle' ? ' selected' : '') + '>Parle</option><option value="ecoute"' + (x.role === 'ecoute' ? ' selected' : '') + '>Écoute</option></select>'
-        + '<button type="button" class="btn sm ghost" data-act="br-inv-retirer" data-s="' + id + '" data-m="' + x.membre_id + '">Retirer</button></div>').join('') + '</div>' : '<p>Aucun invité pour le moment.</p>')
-    + '<label class="lbl" for="br-inv-q">Inviter un membre</label><input type="search" id="br-inv-q" placeholder="Pseudo, alias, matricule…" autocomplete="off">'
-    + '<select id="br-inv-m" size="6" aria-label="Membres disponibles">' + options + '</select>'
-    + '<div class="br-btns"><select id="br-inv-r" aria-label="Rôle"><option value="parle">Parle</option><option value="ecoute">Écoute</option></select><button type="button" class="btn sm" data-act="br-inv-ajouter" data-s="' + id + '">Inviter</button></div>'
-    + '<p class="mute small">Le membre invité est prévenu dans « Mon compte ».</p>'
-    + '<details><summary>Visiteur extérieur · écoute seule</summary>'
-    + '<label for="br-mail">E-mail du visiteur</label><input type="email" id="br-mail" autocomplete="off">'
-    + '<label for="br-secret">Mot de passe pour un nouveau compte uniquement</label><input type="password" autocomplete="new-password" id="br-secret">'
-    + '<p>Créer le compte une seule fois puis inviter pour cette séance. Aucun e-mail automatique.</p>'
-    + '<div class="br-btns">' + ['Créer le compte','Inviter pour 2 h','Retirer'].map((x,i) =>
-      '<button class="btn sm" data-act="br-guest" data-mode="' + i + '" data-id="' + id + '">' + x + '</button>').join('')
-    + '</div><p id="br-resultat" role="status"></p></details>';
-  const q = $('#br-inv-q'), sel = $('#br-inv-m');
-  filtrerChoixMembre(sel, disponibles, q);
-  $$('#modal-b select[data-br-role]').forEach(s => s.addEventListener('change', async () => {
-    const { error } = await SB.rpc('briefing_inviter', { p_seance: id, p_membre: Number(s.dataset.brRole), p_role: s.value });
-    if (error) toast(erreurRpc(error), true); else { toast('Rôle changé.'); if (s.value === 'ecoute') brVerifierCoupure(id); BR.liste = null; brModalInvites(id); if (UI.vue === 'briefing' && !UI.brSous) rendreBriefing(); else if (BR.id === id) brRecharger(); }
-  }));
-}
-ACTIONS['br-invites'] = b => brModalInvites(Number(b.dataset.id));
-ACTIONS['br-inv-ajouter'] = async b => {
-  const s = Number(b.dataset.s), m = Number(v('br-inv-m')); if (!m) { toast('Choisis un membre dans la liste.', true); return; }
-  b.disabled = true;
-  const { error } = await SB.rpc('briefing_inviter', { p_seance: s, p_membre: m, p_role: v('br-inv-r') || 'parle' });
-  b.disabled = false;
-  if (error) { toast(erreurRpc(error), true); return; }
-  toast('Membre invité.'); BR.liste = null; brModalInvites(s);
-  if (UI.vue === 'briefing' && !UI.brSous) rendreBriefing();
-  if (UI.vue === 'briefing' && Number(UI.brSous) === s) brRecharger();
-};
-ACTIONS['br-inv-retirer'] = async b => {
-  const s = Number(b.dataset.s);
-  const { error } = await SB.rpc('briefing_retirer', { p_seance: s, p_membre: Number(b.dataset.m) });
-  if (error) { toast(erreurRpc(error), true); return; }
-  toast('Invité retiré.'); brVerifierCoupure(s); BR.liste = null; brModalInvites(s);
-  if (UI.vue === 'briefing' && !UI.brSous) rendreBriefing();
-  if (UI.vue === 'briefing' && Number(UI.brSous) === s) brRecharger();
+    if (mode === '2') brVerifierCoupure(I.id);
+    sortie.textContent = ['Compte créé. Donne-lui maintenant l’accès (étape 2).', 'Invitation active pour deux heures au plus.', 'Accès retiré pour cette séance.'][mode];
+  } catch { sortie.textContent = mode === '0' ? 'Compte non créé. Il existe peut-être déjà : passe à l’étape 2.' : 'Action impossible. Vérifie que le compte existe et que la séance est ouverte.'; }
+  finally { b.disabled = false; if (BR.inv === I) brInvMaj(); }
 };
 
 // ----- Plans privés de l'hôte (migration 0103, docs/REFONTE-BRIEFING.md, session 4) -----
@@ -10623,6 +10762,22 @@ function brAnnoncer(msg, err) {
   return true;
 }
 // Message affiché par-dessus une fenêtre : à sa fermeture il rejoint la ligne de la salle, sans couvrir les commandes.
+// Fenêtres du briefing au clavier : titre annoncé à l'ouverture, retour au bouton d'origine à la fermeture (repéré, car la page a pu être redessinée).
+let brOrigine = null;
+function brGarderFocus() { const a = document.activeElement; if ($('#modal').hidden) brOrigine = UI.vue === 'briefing' && a && a !== document.body ? { a, cle: brRepere(a) } : null; }
+function brRendreFocus() {
+  const o = brOrigine; brOrigine = null; if (!o || UI.vue !== 'briefing') return;
+  (o.a.isConnected ? o.a : $$('#br-zone :is(button, a)').find(e => brRepere(e) === o.cle))?.focus({ preventScroll: true });
+}
+// Tabulation gardée dans la fenêtre ouverte : la page derrière n'est pas accessible.
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Tab' || UI.vue !== 'briefing' || $('#modal').hidden) return;
+  const L = $$('#modal :is(button, a[href], input, select, textarea, summary):not(:disabled)').filter(x => x.checkVisibility() && !(x.type === 'radio' && !x.checked && $('#modal input[name="' + x.name + '"]:checked'))), a = document.activeElement;
+  if (!L.length) return;
+  const dedans = $('#modal').contains(a), bout = e.shiftKey ? L[0] : L[L.length - 1];
+  if (dedans && a !== bout && !(e.shiftKey && a.id === 'modal-t')) return;
+  e.preventDefault(); (e.shiftKey ? L[L.length - 1] : L[0]).focus();
+});
 function brReprendreMessage() {
   const t = $('#toast');
   if (!t.hidden && brAnnoncer(t.textContent, t.classList.contains('err'))) t.hidden = true;
@@ -10663,6 +10818,7 @@ async function brRecharger() {
       BR.alerte = null; brMajMsg(); brDessiner();
       return;
     }
+    if (data.statut === 'prevue') { brQuitterSalle(); BR.liste = null; location.hash = '#briefing'; toast('Séance prévue : touche « Ouvrir maintenant » pour y entrer.'); return; }
     BR.coupure = '';
     const avant = BR.s && { cle: brCleCtx(brCtx()), carte: BR.s.carte?.id, moi: BR.s.moi };
     brcNettoyer(data.carte, data.calque);

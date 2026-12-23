@@ -831,6 +831,20 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 - Compte déjà passé dans la rotation en cours : prochain passage sauté seulement s'il est prévu d'ici demain, sinon relu normalement. volsever muet : rien ne change. La vérification avant la publication d'un classement ne compte pas dans la rotation.
 - Tests : SQL 0091 18/18, 0063 19/19, 0034 53/53, node 165/165, écran `lot3a`.
 
+<a id="briefing-refonte-8"></a>
+## 23/12/2026 — Refonte du briefing, session 8 : séances programmées, invitations par lot, contrôle général (PR 415, migration 0106)
+
+Demande de Katana, [plan](REFONTE-BRIEFING.md), travaux 12, 13 et 15. Texte 3 du chapitre 13 en ligne, mot pour mot. Refonte terminée.
+
+- **Base** : statut `prevue`, colonne `prevu_le`, `ouvert_le` vide tant que la salle n'est pas ouverte. Fonctions `briefing_programmer`, `briefing_reprogrammer`, `briefing_ouvrir`, `briefing_annuler`. L'heure est reçue sans fuseau et comprise comme l'heure de Madagascar par la base, quel que soit le réglage du téléphone. `briefing_liste` range les séances prévues dans une clé à part (`prevues`) : une ancienne version du site les ignore. `briefing_inviter` verrouille la séance, donc deux appareils ne prennent pas la même dernière place. Une séance prévue jamais ouverte part 30 jours après son heure (`briefing_menage`).
+- **Hôte** : groupes En cours, À venir, Fermées (repliées) ; formulaire « Nouvelle séance » (Maintenant ou Programmer), à droite sur ordinateur. Une séance ne s'ouvre jamais seule ; heure passée = « En attente de l'hôte ». Une relecture ne perd pas la saisie.
+- **Invité** : la séance prévue est visible, sans entrée possible ; la page se relit seule toutes les 30 s à partir de 10 minutes avant l'heure, et au retour à l'écran. Visiteur extérieur : une seule carte, en anglais.
+- **Invitations par lot** : cases gardées d'une recherche à l'autre, rôle commun, envoi une par une, résultat par membre, refus gardés cochés avec la raison. Sans réponse, le lot s'arrête ; le renvoyer ne crée pas de doublon. Plus de cochés que de places = envoi bloqué.
+- **Visiteur extérieur** : son compte et son accès sont deux étapes ; l'accès (2 h) attend l'ouverture de la séance.
+- **Notifications** : aucune à l'ouverture, au changement d'heure ni à l'annulation (le plan les laisse pour plus tard) ; celle de l'invitation est inchangée.
+- **Contrôle général** : dix rotations, même canevas, aucun élément de plus, mémoire 3,57 puis 3,67 Mo ; 40 contrôles de 45 s = 30 légers et 10 complets, plans jamais lus ; clavier gardé dans la fenêtre ouverte et rendu au bouton d'origine ; ancienne version du site essayée avec les nouvelles réponses imitées.
+- **Essais** : `briefing-seances` (nouveau, six formats), `briefing`, `briefing-salle`, `briefing-plans`, `briefing-traceur`, `icones-carte`, `cartes-officielles`, `recherche`, `discussions`, `administration`, `clans-page`, node 174/174, base imitée 57/57 et les tests du briefing précédents. Restent à Katana : vraie voix, consommation de 30 minutes sur Android, lecteur d'écran.
+
 <a id="briefing-refonte-7"></a>
 ## 23/12/2026 — Refonte du briefing, session 7 : modifier les icônes (PR 413, sans migration)
 

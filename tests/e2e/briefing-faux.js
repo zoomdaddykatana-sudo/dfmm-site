@@ -76,16 +76,26 @@
       const k = T('briefing_calques').find(x => x.id === p.p_id && x.carte_id === p.p_carte); exiger(k, 'Phase introuvable.');
       Object.assign(k, { nom: p.p_nom.trim(), ordre: p.p_ordre, donnees, modifie_le: 'v' + ++seq }); return k.id;
     };
+  // Séances prévues (migration 0106) : heure de Madagascar reçue sans fuseau, gardée en instant.
+  const prevues = () => T('briefing_seances').filter(s => s.statut === 'prevue').sort((a, b) => a.prevu_le < b.prevu_le ? -1 : 1);
+  const nomCarte = s => (T('briefing_cartes').find(c => c.id === s.carte_id) || {}).nom || null, combien = (s, r) => T('briefing_invites').filter(i => i.seance_id === s.id && i.role === r).length;
+  const instant = t => { exiger(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(t), 'Choisis une date et une heure.'); const d = new Date(t + ':00+03:00'); exiger(d > new Date(), 'Cette heure est déjà passée. Choisis une heure à venir.'); return d.toISOString(); };
+  const prevue = id => { exiger(adm(), 'Réservé à l\'administrateur.'); const s = prevues().find(x => x.id === id); exiger(s, 'Cette séance n\'est plus prévue.'); return s; };
   window.FAUX_RPC = Object.assign(window.FAUX_RPC || {}, {
+    briefing_programmer: p => { exiger(adm(), 'Réservé à l\'administrateur.'); const s = { id: Math.max(0, ...T('briefing_seances').map(x => x.id)) + 1, titre: p.p_titre, carte_id: p.p_carte, statut: 'prevue', dessin_invites: true, prevu_le: instant(p.p_quand), ouvert_le: null, ferme_le: null }; T('briefing_seances').push(s); return s.id; },
+    briefing_reprogrammer: p => { prevue(p.p_seance).prevu_le = instant(p.p_quand); return null; },
+    briefing_ouvrir: p => { Object.assign(prevue(p.p_seance), { statut: 'ouverte', ouvert_le: iso(), prevu_le: null }); return null; },
+    briefing_annuler: p => { const s = prevue(p.p_seance); DB.briefing_seances = T('briefing_seances').filter(x => x !== s); DB.briefing_invites = T('briefing_invites').filter(i => i.seance_id !== s.id); return null; },
     briefing_liste: () => {
       exiger(role() !== 'visiteur', 'permission denied for function briefing_liste');
       if (adm()) return { admin: true, ouvert: true,
         cartes: T('briefing_cartes').map(c => Object.assign({ utilisee: T('briefing_seances').some(s => s.carte_id === c.id) }, c)),
-        seances: T('briefing_seances').map(s => ({ id: s.id, titre: s.titre, statut: s.statut, ouvert_le: s.ouvert_le, ferme_le: s.ferme_le,
+        prevues: prevues().map(s => ({ id: s.id, titre: s.titre, prevu_le: s.prevu_le, carte: nomCarte(s), parlent: combien(s, 'parle'), ecoutent: combien(s, 'ecoute') })),
+        seances: T('briefing_seances').filter(s => s.statut !== 'prevue').map(s => ({ id: s.id, titre: s.titre, statut: s.statut, ouvert_le: s.ouvert_le, ferme_le: s.ferme_le,
           carte: (T('briefing_cartes').find(c => c.id === s.carte_id) || {}).nom || null,
           parlent: T('briefing_invites').filter(i => i.seance_id === s.id && i.role === 'parle').length,
           ecoutent: T('briefing_invites').filter(i => i.seance_id === s.id && i.role === 'ecoute').length })) };
-      return { admin: false, seances: T('briefing_seances').filter(s => roleDans(s.id)).map(s => ({ id: s.id, titre: s.titre, role: roleDans(s.id), ouvert_le: s.ouvert_le,
+      return { admin: false, prevues: window.FAUX_VISITEUR_BR ? undefined : prevues().map(s => ({ s, i: T('briefing_invites').find(x => x.seance_id === s.id && x.membre_id === moi()) })).filter(x => x.i).map(({ s, i }) => ({ id: s.id, titre: s.titre, role: i.role, prevu_le: s.prevu_le, carte: nomCarte(s) })), seances: T('briefing_seances').filter(s => roleDans(s.id)).map(s => ({ id: s.id, titre: s.titre, role: roleDans(s.id), ouvert_le: s.ouvert_le,
         carte: (T('briefing_cartes').find(c => c.id === s.carte_id) || {}).nom || null })) };
     },
     briefing_role: p => roleDans(p.p_seance),
@@ -205,6 +215,8 @@
     briefing_creer: p => { exiger(adm(), 'Réservé à l\'administrateur.'); const s = { id: T('briefing_seances').length + 1, titre: p.p_titre, carte_id: p.p_carte, statut: 'ouverte', dessin_invites: true, ouvert_le: iso(), ferme_le: null }; T('briefing_seances').push(s); return s.id; },
     briefing_membres: () => { exiger(adm(), 'Réservé à l\'administrateur.'); return T('membres').filter(m => m.statut === 'actif').map(m => ({ id: m.id, nom: m.nom_gamer, matricule: m.matricule })); },
     briefing_inviter: p => { exiger(adm(), 'Réservé à l\'administrateur.'); const i = T('briefing_invites').find(x => x.seance_id === p.p_seance && x.membre_id === p.p_membre);
+      exiger(i || T('briefing_invites').filter(x => x.seance_id === p.p_seance).length < (window.FAUX_INVITES_MAX || 20), 'Nombre maximal d\'invités atteint pour cette séance.');
+      exiger(!(window.FAUX_REFUS_INVITE || []).includes(p.p_membre), 'Seuls les membres actifs peuvent être invités.');
       if (i) { if (i.role !== p.p_role) mettreParole(p.p_seance, p.p_membre, null); i.role = p.p_role; } else { T('briefing_invites').push({ seance_id: p.p_seance, membre_id: p.p_membre, role: p.p_role }); T('notifications').push({ id: ++seq, membre_id: p.p_membre, texte: 'Katana t’invite à la séance de briefing', cree_le: iso(), lu: false }); }
       return null; },
     briefing_retirer: p => { exiger(adm(), 'Réservé à l\'administrateur.'); DB.briefing_invites = T('briefing_invites').filter(x => !(x.seance_id === p.p_seance && x.membre_id === p.p_membre)); return null; },
