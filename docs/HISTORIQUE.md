@@ -831,6 +831,22 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 - Compte déjà passé dans la rotation en cours : prochain passage sauté seulement s'il est prévu d'ici demain, sinon relu normalement. volsever muet : rien ne change. La vérification avant la publication d'un classement ne compte pas dans la rotation.
 - Tests : SQL 0091 18/18, 0063 19/19, 0034 53/53, node 165/165, écran `lot3a`.
 
+<a id="briefing-refonte-3"></a>
+## 23/12/2026 — Refonte du briefing, session 3 : dessins gardés par phase, réessai sans doublon (PR 409, migration 0102)
+
+Demande de Katana, [plan](REFONTE-BRIEFING.md), travaux 6 et 8.
+
+- **Rangement** : chaque ligne de `briefing_flux` porte `carte_id` et `calque_id` (nul = « Sans phase »). La salle ne reçoit que les dessins de la phase affichée. Les lignes `carte` et `calque` notent la carte et la phase **quittées** : un invité peut finir un dessin dans une phase déjà montrée, jamais dans une autre.
+- **Effacer** : « Effacer cette phase » (`donnees.portee = phase`) ou « Tout effacer » (toutes les phases de la carte affichée). L'avertissement au changement de carte est retiré.
+- **Envoi** : précisions dans `p_donnees.op` = `{ cle, carte, calque, vu, de }`, signature de `briefing_envoyer` inchangée. `cle` : jamais écrit deux fois. `vu` : dernier événement reçu, pour refuser un dessin parti avant un effacement. `de` : dessin gommé à remettre, la base recopie l'original et son auteur. Sans `op` (ancienne version du site), carte et phase affichées.
+- **File** (`brAjouter`, `brPomper`, `js/app.js`) : un envoi à la fois, 10 au plus ou 256 Ko, en mémoire seulement. Sans réponse : « Dessin non confirmé », une relecture seule, puis au retour d'Internet, toutes les 45 s ou par « Réessayer ». L'écho du direct vaut confirmation. Droit de dessiner perdu : file vidée.
+- **Historique** : un par phase, gardé tant que la phase n'est pas effacée.
+- **Geste** : phase changée pendant un tracé = tracé arrêté avec un message ; un texte en cours de saisie reste dans la phase où il a été posé.
+- **Place** : 5 Mo de dessins par séance (réglage `briefing_direct_max_ko`, compteur `briefing_seances.direct_octets`), l'hôte est prévenu à 80 %, seuls les nouveaux dessins sont refusés quand c'est plein, remise à zéro à la fermeture.
+- **Phases fournies** : ni renommées ni supprimées, noms « TFH · … » réservés. Une phase ou une carte affichée ou dessinée dans une séance ouverte ne se supprime pas. Le rang d'une phase vient de `TFH_PHASES`, plus de l'ordre d'affichage.
+- **Défaut corrigé** : un trait au stylo très long dépassait la taille acceptée et était perdu en entier ; il s'arrête maintenant à 2 100 points.
+- **Essais** : SQL 0102 68/68 (0045, 0046, 0048, 0049 et 0101 aussi, 0045 et 0046 adaptés), reprise des séances déjà ouvertes, node 172/172, écrans `briefing`, `briefing-salle` (neuf essais de plus), `cartes-officielles`, `icones-carte` ; ancienne version du site essayée avec la nouvelle base imitée. Vrai réseau mobile : à essayer par Katana.
+
 <a id="briefing-refonte-2"></a>
 ## 22/12/2026 — Refonte du briefing, session 2 : couches, véhicules, crédits, voix, participants, pastille (PR 408, sans migration)
 

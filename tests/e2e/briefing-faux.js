@@ -25,7 +25,19 @@
   };
   const canaux = [];
   const diffuser = r => canaux.forEach(c => { if (!c.filtre || c.filtre === 'seance_id=eq.' + r.seance_id) setTimeout(() => c.cb({ new: JSON.parse(JSON.stringify(r)) }), 30); });
-  window.FAUX_DIRECT = r => { r.id = r.id || ++seq; r.seance_id = r.seance_id || 1; T('briefing_flux').push(r); diffuser(r); return r.id; };
+  // Dessins par carte et par phase (migration 0102). Une ligne sans carte prend celles affichées dans la séance.
+  const ranger = f => {
+    const s = T('briefing_seances').find(x => x.id === f.seance_id);
+    if (s && f.carte_id === undefined && ['trait', 'efface', 'vide', 'vue'].includes(f.type)) { f.carte_id = s.carte_id; f.calque_id = s.calque_id || null; }
+    if (f.type === 'efface' && !f.cible) f.cible = Number(f.donnees.id);
+    return f;
+  };
+  T('briefing_flux').forEach(ranger);
+  const effacement = (f, v) => v.type === 'vide' && v.seance_id === f.seance_id && v.carte_id === f.carte_id && (v.donnees.portee !== 'phase' || v.calque_id === f.calque_id);
+  const dernierVide = f => T('briefing_flux').filter(v => effacement(f, v)).reduce((n, v) => Math.max(n, v.id), 0);
+  const visibles = (seance_id, carte_id, calque_id) => T('briefing_flux').filter(f => f.type === 'trait' && f.seance_id === seance_id && f.carte_id === carte_id && f.calque_id === calque_id
+    && !T('briefing_flux').some(e => e.type === 'efface' && e.cible === f.id) && dernierVide(f) < f.id);
+  window.FAUX_DIRECT = r => { ranger(Object.assign(r, { seance_id: r.seance_id || 1 })); r.id = r.id || ++seq; r.seance_id = r.seance_id || 1; T('briefing_flux').push(r); diffuser(r); return r.id; };
 
   window.FAUX_RPC = Object.assign(window.FAUX_RPC || {}, {
     briefing_liste: () => {
@@ -43,15 +55,15 @@
     briefing_seance: p => {
       const r = roleDans(p.p_seance); exiger(r, 'Séance fermée ou réservée aux invités.');
       const s = T('briefing_seances').find(x => x.id === p.p_seance), F = T('briefing_flux').filter(f => f.seance_id === s.id);
-      const dep = F.filter(f => f.type === 'vide' || f.type === 'carte').reduce((a, f) => Math.max(a, f.id), 0);
-      const effaces = new Set(F.filter(f => f.type === 'efface').map(f => Number(f.donnees.id)));
-      const vues = F.filter(f => f.type === 'vue');
+      const ici = { seance_id: s.id, carte_id: s.carte_id, calque_id: s.calque_id || null }, vide = dernierVide(ici);
+      const dep = F.filter(f => f.type === 'carte' || (f.type === 'calque' && f.acteur != null)).reduce((a, f) => Math.max(a, f.id), vide);
+      const vues = F.filter(f => f.type === 'vue' && f.carte_id === s.carte_id);
       const c = T('briefing_cartes').find(x => x.id === s.carte_id);
-      return window.FAUX_SEANCE_LUE = { id: s.id, titre: s.titre, statut: s.statut, role: r, moi: moi(), dessin_invites: s.dessin_invites !== false, depuis: dep,
+      return window.FAUX_SEANCE_LUE = { id: s.id, titre: s.titre, statut: s.statut, role: r, moi: moi(), dessin_invites: s.dessin_invites !== false, depuis: dep, vide, place: r === 'hote' ? window.FAUX_PLACE || 0 : null,
         carte: c ? { id: c.id, nom: c.nom, fichier: c.fichier, largeur: c.largeur, hauteur: c.hauteur, icones: (T('briefing_icones').find(i => i.carte_id === c.id) || {}).donnees || null } : null,
         cartes: r === 'hote' ? T('briefing_cartes').map(x => ({ id: x.id, nom: x.nom })) : null,
         invites: T('briefing_invites').filter(i => i.seance_id === s.id).map(i => ({ membre_id: i.membre_id, nom: nom(i.membre_id), role: i.role })),
-        traits: F.filter(f => f.type === 'trait' && f.id > dep && !effaces.has(f.id)).map(f => ({ id: f.id, membre_id: f.membre_id, d: f.donnees })),
+        traits: visibles(s.id, ici.carte_id, ici.calque_id).map(f => ({ id: f.id, membre_id: f.membre_id, d: f.donnees })),
         dernier: F.reduce((max, f) => Math.max(max, f.id), 0),
         vue: vues.length ? vues[vues.length - 1].donnees : null,
         calques: T('briefing_calques').filter(k => k.carte_id === s.carte_id).sort((a, b) => a.ordre - b.ordre).map(k => ({ id: k.id, nom: k.nom })),
@@ -62,19 +74,33 @@
       exiger(r !== 'ecoute', 'Les spectateurs regardent seulement : pas de dessin.');
       const s = T('briefing_seances').find(x => x.id === p.p_seance);
       if (['vide', 'vue', 'carte', 'dessin', 'calque'].includes(p.p_type)) exiger(r === 'hote', 'Réservé à l\'hôte de la séance.');
+      const { op = {}, ...d } = p.p_donnees || {}, acteur = r === 'hote' ? 0 : moi(), flux = T('briefing_flux').filter(f => f.seance_id === s.id);
+      const deja = op.cle && flux.find(f => f.cle === op.cle && f.acteur === acteur);
+      if (deja) { exiger(deja.type === p.p_type && (op.de || p.p_type !== 'trait' || JSON.stringify(deja.donnees) === JSON.stringify(d)), 'Envoi refusé : clé déjà utilisée.'); return deja.id; }
       if (r === 'parle') exiger(s.dessin_invites !== false, 'L\'hôte a retiré le droit de dessiner pour le moment.');
-      const d = p.p_donnees || {};
-      if (p.p_type === 'trait') exiger(['stylo', 'route', 'cercle', 'icone', 'texte'].includes(d.o) && /^#[0-9A-Fa-f]{6}$/.test(d.c || '') && Array.isArray(d.p) && d.p.length, 'Dessin refusé : forme inconnue.');
-      if (p.p_type === 'efface') {
-        const t = T('briefing_flux').find(f => f.id === Number(d.id) && f.type === 'trait'); exiger(t, 'Dessin introuvable.');
-        exiger(r === 'hote' || t.membre_id === moi(), 'Tu ne peux gommer que tes propres dessins.');
+      let ctx = 'carte' in op ? { carte_id: op.carte, calque_id: op.calque } : { carte_id: s.carte_id, calque_id: s.calque_id || null }, auteur = moi(), donnees = d, cible = null;
+      if (p.p_type === 'trait' && op.de) {
+        const t = flux.find(f => f.id === op.de && f.type === 'trait'); exiger(t, 'Dessin introuvable.');
+        exiger(r === 'hote' || t.membre_id === moi(), 'Tu ne peux remettre que tes propres dessins.');
+        exiger(dernierVide(t) < t.id, 'Cette phase a été effacée entre-temps, dessin abandonné.');
+        ctx = { carte_id: t.carte_id, calque_id: t.calque_id }; cible = t.cible || t.id; auteur = t.membre_id; donnees = t.donnees;
+        exiger(!visibles(s.id, t.carte_id, t.calque_id).some(f => f.id === cible || f.cible === cible), 'Ce dessin est déjà sur la carte.');
+      } else if (p.p_type === 'trait') {
+        exiger(ctx.carte_id, 'Choisis d\'abord une carte.');
+        exiger(['stylo', 'route', 'cercle', 'icone', 'texte'].includes(d.o) && /^#[0-9A-Fa-f]{6}$/.test(d.c || '') && Array.isArray(d.p) && d.p.length, 'Dessin refusé : forme inconnue.');
+        exiger(op.vu == null || dernierVide({ seance_id: s.id, ...ctx }) <= op.vu, 'Cette phase a été effacée entre-temps, dessin abandonné.');
       }
-      if (p.p_type === 'vue') DB.briefing_flux = T('briefing_flux').filter(f => !(f.seance_id === s.id && f.type === 'vue'));
+      if (p.p_type === 'efface') {
+        const t = flux.find(f => f.id === Number(d.id) && f.type === 'trait'); exiger(t && visibles(s.id, t.carte_id, t.calque_id).includes(t), 'Dessin introuvable.');
+        exiger(r === 'hote' || t.membre_id === moi(), 'Tu ne peux gommer que tes propres dessins.');
+        ctx = { carte_id: t.carte_id, calque_id: t.calque_id }; cible = t.id;
+      }
+      if (p.p_type === 'vue') { if (ctx.carte_id !== s.carte_id) return null; DB.briefing_flux = T('briefing_flux').filter(f => !(f.seance_id === s.id && f.type === 'vue')); }
       if (p.p_type === 'carte') { s.carte_id = d.carte_id; s.calque_id = null; }
       if (p.p_type === 'calque') { exiger(d.calque_id == null || T('briefing_calques').some(k => k.id === d.calque_id && k.carte_id === s.carte_id), 'Phase introuvable pour cette carte.'); s.calque_id = d.calque_id == null ? null : d.calque_id; }
       if (p.p_type === 'dessin') s.dessin_invites = !!d.invites;
-      const l = { id: ++seq, seance_id: s.id, membre_id: moi(), type: p.p_type, donnees: d, cree_le: iso() };
-      T('briefing_flux').push(l); diffuser(l);
+      const l = { id: ++seq, seance_id: s.id, membre_id: auteur, type: p.p_type, donnees, ...ctx, acteur, cle: op.cle || null, cible, cree_le: iso() };
+      T('briefing_flux').push(l); if (!window.FAUX_SANS_ECHO) diffuser(l);
       return l.id;
     },
     briefing_carte_ajouter: p => { exiger(adm(), 'Réservé à l\'administrateur.'); const c = { id: ++seq, nom: p.p_nom, fichier: p.p_fichier, largeur: p.p_largeur, hauteur: p.p_hauteur }; T('briefing_cartes').push(c); return c.id; },
@@ -133,7 +159,12 @@
   };
   const rpc = client.rpc.bind(client);
   client.rpc = async (nom, params) => {
+    // FAUX_PERTE : « avant » (l'envoi n'arrive pas), « apres » (il arrive, sa réponse se perd) ; FAUX_ENVOI retient l'envoi.
+    const envoi = nom === 'briefing_envoyer';
+    if (envoi && window.FAUX_ENVOI) await window.FAUX_ENVOI;
+    if (envoi && window.FAUX_PERTE === 'avant') return { data: null, error: { message: 'TypeError: Failed to fetch' } };
     const r = await rpc(nom, params);
+    if (envoi && window.FAUX_PERTE === 'apres') return { data: null, error: { message: 'TypeError: Failed to fetch' } };
     if (nom === 'briefing_seance' && window.FAUX_RETARD) await window.FAUX_RETARD;
     return r;
   };

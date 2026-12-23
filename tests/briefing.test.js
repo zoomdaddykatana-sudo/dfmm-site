@@ -87,3 +87,16 @@ test('outil TacForce Hub : ordre et doublons gardés, type inconnu refusé, éca
   source.sectors[0].zones[0].kind = 'autre';
   assert.throws(() => convertir('essai', source), /type de zone inconnu/);
 });
+
+test('Phases fournies : même liste et même ordre dans le site, la base (0102) et les fichiers des cartes', () => {
+  const lire = f => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', f), 'utf8');
+  const bloc = lire('js/app.js').match(/const TFH_PHASES = \{([\s\S]*?)\};/)[1], sql = lire('supabase/migrations/0102_briefing_phases.sql');
+  const site = [...bloc.matchAll(/(\w+): '([^']+)'/g)];
+  assert.equal(site.length, 15);
+  for (const [, cle, noms] of site) {
+    const fournies = JSON.parse(lire('cartes/tacforcehub/' + cle + '.json')).map(p => p.nom);
+    assert.deepEqual(noms.split(' | ').map(n => 'TFH · ' + n), fournies, cle);
+    const base = [...sql.match(new RegExp("\\('" + cle + "', '[^']+', array\\[([^\\]]+)\\]"))[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+    assert.deepEqual(base, cle === 'zenithport' ? fournies : [...fournies, 'Occupation'], cle);
+  }
+});
