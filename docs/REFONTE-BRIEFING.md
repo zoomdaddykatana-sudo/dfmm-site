@@ -24,7 +24,7 @@ Huit sessions, dans cet ordre. Chacune va jusqu'au bout : code, essais, PR fusio
 | 1 | Carte dès l'entrée, commandes au pouce, noms de phases lisibles, messages hors de la carte · **faite le 22/12/2026** (PR 407) | 1, 2 | Non | — |
 | 2 | Couches, véhicules, crédits, voix, participants, pastille · **faite le 22/12/2026** (PR 408) | 3, 4 | Non | — |
 | 3 | Dessins gardés par phase et par carte, réessai sans doublon · **faite le 23/12/2026** (PR 409) | 6, 8 | Migration 0102 | — |
-| 4 | Plans préparés à l'avance | 7 | Migration | Texte 1 |
+| 4 | Plans préparés à l'avance · **faite le 23/12/2026** (PR 410) | 7 | Migration 0103 | Texte 1, en ligne |
 | 5 | Droits de la voix en direct, main levée | 5, 14 | Migration, `briefing-voix` | Texte 2 |
 | 6 | Liste des cartes et traceur | 9, 10 | Migration | — |
 | 7 | Modifier les icônes | 11 | Non | — |

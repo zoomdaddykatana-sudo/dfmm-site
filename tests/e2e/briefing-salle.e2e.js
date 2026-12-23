@@ -294,7 +294,7 @@ srv.listen(PORT, async () => {
     vrai(await p.textContent('#br-lieu') !== '' && !await p.locator('#br-vide .br-b').count(), 'carte absente');
   });
   essai('« Fermer la séance » depuis la salle ramène à la liste', TELEPHONE, 6, async p => {
-    await volet(p, 'plus'); await p.click('[data-act="br-fermer"]'); await cap(p, 'fermer-confirmation'); await p.click('#modal-f button:has-text("Fermer la séance")'); await p.waitForTimeout(600);
+    await volet(p, 'plus'); await p.click('[data-act="br-fermer"]'); await cap(p, 'fermer-confirmation'); await p.click('#modal-f button:has-text("Fermer sans enregistrer")'); await p.waitForTimeout(600);
     vrai(await p.evaluate(() => location.hash) === '#briefing' && (await p.textContent('#br-zone')).includes('Rouvrir'), 'liste');
   });
   essai('Visiteur extérieur : en anglais, écoute seule', TELEPHONE, 3, async p => {

@@ -188,6 +188,7 @@ srv.listen(PORT, async () => {
       await verifier(p, attendues(d, 'occ', TOUTES.filter(f => f !== 'munitions')), 'munitions masquées');
       await fermerVolet(p);
       await p.click('#br-bas [data-act="br-outil"][data-o="main"]');
+      await p.waitForTimeout(250);   // la carte reprend sa taille après la fermeture du panneau
       const b = d.mobile.occupation.icones.find(i => i.type === 'objectif_c'), r = await p.locator('#br-cv').boundingBox(), t = Math.min(r.width, r.height);
       await p.mouse.click(r.x + (r.width - t) / 2 + b.x * t, r.y + (r.height - t) / 2 + b.y * t);
       if (!(await p.textContent('#br-msg')).includes('Objectif C')) throw Error(await p.textContent('#br-msg'));

@@ -44,7 +44,7 @@ insert into ids select 'D', id from public.membres where matricule = 99454;
 
 -- ---------- 1. Réglages, espace de stockage, direct ----------
 insert into resultats (test, ok, detail)
-  select '5 réglages « Salle de briefing » (dont la place des dessins, 0102)', count(*) = 5, count(*)::text from public.parametres where section = 'Salle de briefing';
+  select '7 réglages « Salle de briefing » (dont la place des dessins, 0102, et les plans, 0103)', count(*) = 7, count(*)::text from public.parametres where section = 'Salle de briefing';
 insert into resultats (test, ok, detail)
   select 'Espace « briefing-cartes » public, 8 Mo, JPEG', public and file_size_limit = 8388608 and allowed_mime_types = array['image/jpeg'], coalesce(file_size_limit::text, '?')
     from storage.buckets where id = 'briefing-cartes';

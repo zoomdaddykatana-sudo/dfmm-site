@@ -635,6 +635,7 @@ function entreesRecherche() {
   }
   if (ADMIN) {
     aj('Cartes et phases', 'Salle de briefing', 'tfh cyclone cracked craqué trench lines lignes tranchées tracer icônes objets artillerie modifier ajouter', { hash: '#briefing-cartes' });
+    aj('Plans de briefing', 'Salle de briefing', 'plan plans prive prives preparer avance dessins strategie phase', { hash: '#briefing-plans' });
     aj('Tableau de bord', 'Administration', 'admin accueil a faire rappels', { hash: '#admin' }, 2);
     ADM_GRP.forEach(g => aj(g.t, 'Administration › rubrique', g.tabs.map(libTab).join(' '), { hash: '#admin-r-' + g.k }));
     TABS.filter(t => TABS_ACTIFS.indexOf(t[0]) >= 0).forEach(([k, lib]) => aj(lib, 'Administration › ' + grpDe(k).t, ((ADM_TAB_INFO[k] || [])[1] || '') + ' ' + (SYN_TAB[k] || ''), { hash: '#admin-' + k, sous: (ADM_TAB_INFO[k] || [])[1] || '' }, 3));
@@ -754,8 +755,9 @@ function router() {
   // puis se met à jour en arrière-plan (plus d'écran « Chargement… » à chaque changement d'onglet).
   if (chg && vue === 'equipe' && UI.vue !== 'equipe') rafraichirEnFond(EQ, 'pub', chargerEquipe, 'equipe', rendreEquipe, '#eq-zone');
   if (chg && vue === 'discussions' && !UI.diSous) rafraichirEnFond(DI, 'liste', chargerDiscussions, 'discussions', rendreDiscussions, '#di-zone');
-  if (!(vue === 'briefing' && UI.brSous && UI.brSous !== 'cartes') && BR.id) brQuitterSalle();   // salle de briefing quittée : plus de direct (la voix continue)
-  if (chg && vue === 'briefing' && (!UI.brSous || UI.brSous === 'cartes') && !BR.prom && BR.preparation !== 'en cours') {
+  if (!(vue === 'briefing' && brEnSalle(UI.brSous)) && BR.id) brQuitterSalle();   // salle de briefing quittée : plus de direct (la voix continue)
+  if (chg && vue === 'briefing' && UI.brSous === 'plans') { BR.plans = null; BR.plansErr = ''; }
+  if (chg && vue === 'briefing' && brListe(UI.brSous) && !BR.prom && BR.preparation !== 'en cours') {
     // Préparation des cartes à reprendre : liste relue d'abord, comme avant. Sinon : copie affichée tout de suite.
     if (BR.avertissement) { BR.liste = null; BR.preparation = null; BR.avertissement = null; }
     else rafraichirEnFond(BR, 'liste', chargerBriefing, 'briefing', rendreBriefing, '#br-zone');
@@ -4016,7 +4018,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'clan_dispos', 'clan_defis', 'clan_envois', 'clan_officiels', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'alias_anciens', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_icones', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
+const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'clan_dispos', 'clan_defis', 'clan_envois', 'clan_officiels', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'alias_anciens', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_icones', 'briefing_plans', 'briefing_plan_phases', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
 TAB.sauvegarde = {
   shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
     + '<div id="sv-derniere" role="status"></div>'
@@ -9715,7 +9717,11 @@ const BR = { liste: null, err: '', prom: null, qui: '', id: 0, s: null, sProm: n
   // Présentation de la salle : format d'écran, dernier outil de dessin, panneau ouvert, colonne repliée, plein écran, ligne de message.
   f: 'P', dernier: 'stylo', volet: '', replie: false, plein: false, alerte: null, alerteT: null, coupure: '', fin: false, sansFond: false, marque: false, recul: false,
   // Historique par phase, envois en attente (un seul fichier par séance), dernier événement reçu, place déjà signalée.
-  hist: new Map(), historique: null, file: null, vu: 0, placeDite: false };
+  hist: new Map(), historique: null, file: null, vu: 0, placeDite: false,
+  // Plans privés de l'hôte (migration 0103) : liste lue, plan ouvert dans l'éditeur, brouillons non enregistrés, plan choisi par séance.
+  plans: null, plansErr: '', plansProm: null, plan: null, planLu: 0, brouillons: new Map(), applis: new Map() };
+// Adresses : liste (séances, plans, cartes) ; la salle elle-même, ou l'éditeur d'un plan (p + numéro).
+const brListe = s => ['', 'plans', 'cartes'].includes(s || ''), brEnSalle = s => /^p?\d+$/.test(s || '');
 // Noms lisibles, à l'écran seulement : les noms enregistrés servent à reconnaître les cartes et les phases fournies.
 const brNomCarte = nom => String(nom || '').replace(/^TFH - /, '');
 const brNomPhase = nom => !nom ? 'Sans phase' : nom.startsWith('TFH · ') ? 'Phase ' + nom.slice('TFH · '.length) : nom;
@@ -9801,12 +9807,13 @@ async function chargerBriefing() {
 function estVisiteur() { return SESSION?.user?.app_metadata?.dfmm_role === 'visiteur'; }
 function rendreBriefing() {
   const z = $('#br-zone'); if (!z) return;
-  if (BR.qui !== diQui()) { BR.liste = null; BR.membres = null; BR.qui = diQui(); BR.preparation = null; BR.avertissement = null; brFond = null; brFiles.clear(); BR.file = null; brQuitterSalle(); brQuitterVoix(); }
+  if (BR.qui !== diQui()) { BR.liste = null; BR.membres = null; BR.qui = diQui(); BR.preparation = null; BR.avertissement = null; brFond = null; brFiles.clear(); BR.file = null; brQuitterSalle(); brQuitterVoix(); BR.plans = null; BR.plansErr = ''; BR.brouillons.clear(); BR.applis.clear(); }
   const tete = estVisiteur() ? '<h1>Salle de briefing</h1><p>Guest access · Listen only</p><button class="btn sm ghost" data-act="deconnexion">Sign out</button>' : '<div class="eq-tete">' + eqTag('Réservé', 'g') + '<h1 class="eq-h1">Salle de briefing</h1><p class="mute">Voix, carte du jeu et dessins en direct, pour les commandants et les briefings de stratégie. Sur invitation de l’administration.</p></div>';
   if (!SESSION) { z.innerHTML = tete + '<div class="eq-carte"><p style="margin:0">La salle de briefing est réservée aux membres connectés et invités par l’administration.</p><div class="eq-2btn"><a class="btn" href="#compte">Se connecter</a></div></div>'; return; }
   if (/^[ti]\d+$/.test(UI.brSous)) return rendreTraceur(z, Number(UI.brSous.slice(1)), UI.brSous[0] === 'i');
-  const catalogue = UI.brSous === 'cartes';
-  if (UI.brSous && !catalogue) return rendreBrSalle(z, Number(UI.brSous) || 0);
+  if (/^p\d+$/.test(UI.brSous)) return rendreBrPlan(z, Number(UI.brSous.slice(1)));
+  const catalogue = UI.brSous === 'cartes', plans = UI.brSous === 'plans';
+  if (UI.brSous && !catalogue && !plans) return rendreBrSalle(z, Number(UI.brSous) || 0);
   if (!PRET || (!BR.liste && !BR.err)) {
     z.innerHTML = '<p class="mute attente" role="status"><span>Chargement de la salle de briefing…</span></p>';
     if (PRET && !BR.prom) BR.prom = chargerBriefing().then(() => { BR.prom = null; if (UI.vue === 'briefing') rendreBriefing(); });
@@ -9830,7 +9837,7 @@ function rendreBriefing() {
       if (BR.qui !== qui) return;
       BR.avertissement = message;
       BR.preparation = 'terminée';
-      if (UI.vue === 'briefing' && (!UI.brSous || UI.brSous === 'cartes')) rendreBriefing();
+      if (UI.vue === 'briefing' && brListe(UI.brSous)) rendreBriefing();
     });
   }
   if (BR.preparation === 'en cours') {
@@ -9838,9 +9845,11 @@ function rendreBriefing() {
     return;
   }
   h += '<nav class="br-onglets" aria-label="Salle de briefing">'
-    + '<a href="#briefing"' + (!catalogue ? ' aria-current="page"' : '') + '>Séances</a>'
+    + '<a href="#briefing"' + (!UI.brSous ? ' aria-current="page"' : '') + '>Séances</a>'
+    + '<a href="#briefing-plans"' + (plans ? ' aria-current="page"' : '') + '>Plans</a>'
     + '<a href="#briefing-cartes"' + (catalogue ? ' aria-current="page"' : '') + '>Cartes et phases</a></nav>';
   if (BR.avertissement) h += note(esc(BR.avertissement), 'r');
+  if (plans) { z.innerHTML = h + brPlansPage(); return; }
   if (catalogue) {
     const cartes = L0.cartes || [];
     z.innerHTML = h + '<div class="br-cartes">' + cartes.map(c =>
@@ -9933,12 +9942,12 @@ async function brAction(fn, id, msg) {
   const { error } = await SB.rpc(fn, { p_seance: id });
   if (error) { toast(erreurRpc(error), true); return false; }
   BR.liste = null;
+  if (fn !== 'briefing_rouvrir') BR.applis.delete(id);
   if (fn === 'briefing_fermer' && (BR.essaiVoix === id || (BR.lk && BR.voixSeance === id))) brQuitterVoix();
   if (fn === 'briefing_fermer' && BR.id === id) location.hash = '#briefing'; else rendreBriefing();
   toast(msg); return true;
 }
-ACTIONS['br-fermer'] = b => modal('Fermer la séance', '<p>Les dessins de la séance sont effacés et les invités ne peuvent plus entrer. Tu pourras la rouvrir (les invités sont gardés).</p>', [
-  { label: 'Annuler', cls: 'ghost' }, { label: 'Fermer la séance', cls: 'danger', onClick: () => brAction('briefing_fermer', Number(b.dataset.id), 'Séance fermée.') }]);
+ACTIONS['br-fermer'] = b => brDemanderFermeture(Number(b.dataset.id));
 ACTIONS['br-rouvrir'] = b => brAction('briefing_rouvrir', Number(b.dataset.id), 'Séance rouverte.');
 ACTIONS['br-supprimer'] = b => modal('Supprimer la séance', '<p>La séance et la liste de ses invités sont supprimées.</p>', [
   { label: 'Annuler', cls: 'ghost' }, { label: 'Supprimer', cls: 'danger', onClick: () => brAction('briefing_supprimer', Number(b.dataset.id), 'Séance supprimée.') }]);
@@ -10012,6 +10021,382 @@ ACTIONS['br-inv-retirer'] = async b => {
   if (UI.vue === 'briefing' && Number(UI.brSous) === s) brRecharger();
 };
 
+// ----- Plans privés de l'hôte (migration 0103, docs/REFONTE-BRIEFING.md, session 4) -----
+// Un plan = un nom, une carte, des dessins par phase. L'hôte seul le lit ; jamais gardé sur l'appareil (ni LECTURES, ni copie hors ligne).
+// Montrer une phase recopie ses dessins dans le direct ; garder un plan recopie, en base, les seuls dessins de l'hôte.
+const brDessins = n => n + ' dessin' + (n > 1 ? 's' : '');
+// Une phase tracée par l'administration peut porter le même nom à l'écran qu'une phase fournie.
+const brNomPhaseDe = (carte, nom) => brNomPhase(nom) + (nom && brTfh({ nom: carte }) && !brIntegree({ nom: carte }, { nom }) ? ' (tracée par DFMM)' : '');
+const brPlanLigne = p => p.phases.length ? p.phases.map(f => esc(brNomPhaseDe(p.carte, f.nom)) + ' : ' + brDessins(f.n)).join(' · ') : 'Aucun dessin';
+const brPlanDe = id => (BR.plans?.plans || []).find(p => p.id === id);
+function brPlansLire() {
+  if (BR.plansProm) return BR.plansProm;
+  const qui = BR.qui;
+  return BR.plansProm = avecDelai(SB.rpc('briefing_plans')).then(({ data, error }) => {
+    BR.plansProm = null;
+    if (qui !== BR.qui) return;
+    BR.plans = data || null; BR.plansErr = data ? '' : brRefus(error) ? erreurRpc(error) : 'Internet est nécessaire pour lire tes plans.';
+    if (UI.vue !== 'briefing') return;
+    if (UI.brSous === 'plans') rendreBriefing(); else if (brVolet() === 'plans') brMajSalle();
+  });
+}
+ACTIONS['bp-relire'] = () => { BR.plansErr = ''; if (UI.brSous === 'plans') rendreBriefing(); else brMajSalle(); };
+function brPlansPage() {
+  if (BR.plansErr) return note(esc(BR.plansErr), 'r') + '<button type="button" class="btn" data-act="bp-relire">Réessayer</button>';
+  if (!BR.plans) { brPlansLire(); return '<p class="mute attente" role="status"><span>Chargement de tes plans…</span></p>'; }
+  const L = BR.plans, ko = n => Math.ceil(n / 1024), total = L.plans.reduce((n, p) => n + p.octets, 0);
+  const b = (act, t, p, cls) => '<button type="button" class="btn sm ' + (cls || 'ghost') + '" data-act="' + act + '" data-id="' + p.id + '">' + t + '</button>';
+  return '<div class="bp-tete"><p class="mute small">Toi seul vois tes plans.<br>' + L.plans.length + ' plan' + (L.plans.length > 1 ? 's' : '') + ' sur ' + L.max + ' · ' + ko(total) + ' Ko utilisés</p>'
+    + '<button type="button" class="btn" data-act="bp-nouveau">Nouveau plan</button></div>'
+    + (L.plans.length ? '<div class="br-plans">' + L.plans.map(p => '<div class="eq-carte" data-plan="' + p.id + '"><span class="eq-ligne"><b>' + esc(p.nom) + '</b>' + (BR.brouillons.has(p.id) ? eqTag('Non enregistré', 'r') : '') + '</span>'
+        + '<span class="mute small">Carte : ' + esc(brNomCarte(p.carte)) + ' · modifié le ' + esc(fDT(isoLoc(p.modifie_le))) + ' · ' + ko(p.octets) + ' Ko sur ' + L.max_ko + '</span><span class="small">' + brPlanLigne(p) + '</span>'
+        + '<div class="br-btns"><a class="btn sm" href="#briefing-p' + p.id + '">Préparer</a>' + (p.phases.length ? b('bp-apercu', 'Aperçu', p) + b('bp-seance', 'Utiliser en séance', p) : '')
+        + b('bp-dupliquer', 'Dupliquer', p) + b('bp-supprimer', 'Supprimer', p, 'danger') + '</div></div>').join('') + '</div>'
+      : '<p class="mute">Aucun plan pour le moment. Prépare tes dessins avant une séance, puis montre-les phase par phase.</p>');
+}
+// Création, copie : un nom ne sert qu'une fois, donc sans réponse la liste dit si le plan existe. Renvoie son numéro.
+async function brPlanCreer(fn, args, nom) {
+  const { data, error } = await avecDelai(SB.rpc(fn, args));
+  if (data) { BR.plans = null; return data; }
+  if (brRefus(error)) { toast(erreurRpc(error), true); return 0; }
+  const r = await avecDelai(SB.rpc('briefing_plans')), p = (r.data?.plans || []).find(x => x.nom.toLowerCase() === nom.toLowerCase());
+  if (p) { BR.plans = null; return p.id; }
+  toast('Pas de réponse, plan non créé pour le moment. Réessaie.', true); return 0;
+}
+function brPlanNommer(titre, nom, bouton, faire, html = '') {
+  modal(titre, '<label class="lbl" for="bp-nom">Nom du plan</label><input type="text" id="bp-nom" maxlength="80" autocomplete="off" value="' + esc(nom) + '">' + html, [
+    { label: 'Annuler', cls: 'ghost' },
+    { label: bouton, onClick: async () => { const n = v('bp-nom'); if (!n) { toast('Donne un nom au plan.', true); return false; } return faire(n); } }]);
+  $('#bp-nom').focus();
+}
+ACTIONS['bp-nouveau'] = () => brPlanNommer('Nouveau plan', '', 'Créer le plan', async nom => {
+  const carte = Number(v('bp-carte')); if (!carte) { toast('Choisis une carte.', true); return false; }
+  const id = await brPlanCreer('briefing_plan_creer', { p_nom: nom, p_carte: carte, p_phases: [] }, nom);
+  if (id) location.hash = '#briefing-p' + id;
+  return !!id;
+}, '<label class="lbl" for="bp-carte">Carte</label><select id="bp-carte"><option value="">Choisir une carte</option>' + (BR.liste?.cartes || []).map(c => '<option value="' + c.id + '">' + esc(brNomCarte(c.nom)) + '</option>').join('') + '</select>');
+ACTIONS['bp-dupliquer'] = b => {
+  const p = brPlanDe(Number(b.dataset.id)); if (!p) return;
+  brPlanNommer('Dupliquer le plan', ('Copie de ' + p.nom).slice(0, 80), 'Dupliquer', async nom => {
+    const id = await brPlanCreer('briefing_plan_dupliquer', { p_plan: p.id, p_nom: nom }, nom);
+    if (id) { toast('Plan dupliqué.'); rendreBriefing(); }
+    return !!id;
+  }, BR.brouillons.has(p.id) ? '<p class="mute small">La copie reprend la dernière version enregistrée.</p>' : '');
+};
+ACTIONS['bp-supprimer'] = b => {
+  const p = brPlanDe(Number(b.dataset.id)); if (!p) return;
+  modal('Supprimer le plan', '<p>Le plan « ' + esc(p.nom) + ' » et ses dessins sont supprimés pour toujours. Les séances déjà ouvertes ne changent pas.</p>', [
+    { label: 'Annuler', cls: 'ghost' }, { label: 'Supprimer', cls: 'danger', onClick: async () => {
+      const { error } = await avecDelai(SB.rpc('briefing_plan_supprimer', { p_plan: p.id }));
+      if (error && !/introuvable/.test(error.message)) { toast(brRefus(error) ? erreurRpc(error) : 'Suppression non confirmée. Réessaie.', true); return false; }
+      BR.plans = null; BR.brouillons.delete(p.id); for (const [s, a] of BR.applis) if (a.id === p.id) BR.applis.delete(s);
+      toast('Plan supprimé.'); rendreBriefing(); return true; } }]);
+};
+// Aperçu lu seulement à la demande : fond, zones et dessins d'une phase.
+ACTIONS['bp-apercu'] = async b => {
+  const id = Number(b.dataset.id);
+  modal('Aperçu du plan', '<p class="mute attente" role="status"><span>Chargement…</span></p>', [{ label: 'Fermer', cls: 'ghost' }], { large: true, mode: 'br-apercu' });
+  const corps = $('#modal-b'), attente = corps.firstChild, { data, error } = await avecDelai(SB.rpc('briefing_plan', { p_plan: id }));
+  let im = null;
+  if (data) try { im = await brLireFond(data.carte.fichier); } catch { /* signalé dessous */ }
+  if (corps.firstChild !== attente) return;
+  if (!im) { corps.innerHTML = note(esc(brRefus(error) ? erreurRpc(error) : data ? 'Image de la carte introuvable.' : 'Internet est nécessaire pour voir ce plan.'), 'r'); return; }
+  const P = data.phases.map(f => ({ ...f, k: data.calques.find(k => k.id === f.calque) })).sort((a, c) => data.calques.indexOf(a.k) - data.calques.indexOf(c.k));
+  corps.innerHTML = '<div class="bp-apercu"><p><b>' + esc(data.nom) + '</b> · ' + esc(brNomCarte(data.carte.nom)) + '</p><label class="lbl" for="bp-ph">Phase</label><select id="bp-ph">'
+    + P.map((f, i) => '<option value="' + i + '"' + (String(f.calque || '') === b.dataset.calque ? ' selected' : '') + '>' + esc(brNomPhaseDe(data.carte.nom, f.k?.nom)) + '</option>').join('') + '</select><canvas aria-label="Aperçu de la phase"></canvas>' + brCreditCarte(data.carte) + '</div>';
+  const cv = corps.querySelector('canvas'), k = Math.min(1, 1200 / im.naturalWidth);
+  const peindre = () => {
+    const f = P[Number(v('bp-ph'))], x = cv.getContext('2d'); if (!f) return;
+    cv.width = im.naturalWidth * k; cv.height = im.naturalHeight * k; x.scale(k, k); x.drawImage(im, 0, 0);
+    if (f.k) { brcNettoyer(data.carte, f.k); brcPeindre(x, f.k.donnees, im.naturalWidth, im.naturalHeight, k, true, k); }
+    f.traits.forEach(d => brTracer(x, d, im.naturalWidth, im.naturalHeight, k));
+  };
+  $('#bp-ph').addEventListener('change', peindre); peindre();
+};
+// Choisir la séance, ou en ouvrir une. Rien n'est montré avant « Montrer cette phase ».
+ACTIONS['bp-seance'] = async b => {
+  const P = BR.plan, id = P ? P.id : Number(b.dataset.id);
+  if (P && !await brPlanEnregistrer()) return;
+  await chargerBriefing();
+  const plan = P ? { nom: P.nom, carte_id: P.carte.id } : brPlanDe(id);
+  if (!plan || (P && BR.plan !== P)) return;
+  if (!BR.liste) { BR.err = ''; toast('Internet est nécessaire pour le briefing.', true); return; }
+  const S = BR.liste.seances.filter(s => s.statut === 'ouverte');
+  modal('Utiliser en séance', '<label class="lbl" for="bp-s">Séance</label><select id="bp-s">' + S.map(s => '<option value="' + s.id + '">' + esc(s.titre) + (s.carte ? ' (' + esc(brNomCarte(s.carte)) + ')' : '') + '</option>').join('') + '<option value="">Ouvrir une nouvelle séance</option></select>'
+    + '<div id="bp-st"><label class="lbl" for="bp-t">Titre de la séance</label><input type="text" id="bp-t" maxlength="80" autocomplete="off" value="' + esc(plan.nom) + '"></div><p class="mute small">Rien n’est montré tout de suite : dans la salle, choisis la phase à montrer.</p>', [
+    { label: 'Annuler', cls: 'ghost' }, { label: 'Continuer', onClick: async () => {
+      let s = Number(v('bp-s'));
+      if (!s) {
+        const t = v('bp-t'); if (!t) { toast('Donne un titre à la séance.', true); return false; }
+        const { data, error } = await avecDelai(SB.rpc('briefing_creer', { p_titre: t, p_carte: plan.carte_id }));
+        if (!data) { toast(brRefus(error) ? erreurRpc(error) : 'Pas de réponse. Regarde la liste des séances avant de recommencer.', true); return false; }
+        s = data; BR.liste = null;
+      }
+      BR.applis.set(s, { id, vus: new Set(), ouvrir: true });
+      location.hash = '#briefing-' + s; return true; } }]);
+  const maj = () => { $('#bp-st').hidden = !!v('bp-s'); }; $('#bp-s').addEventListener('change', maj); maj();
+};
+
+// ----- Éditeur d'un plan : la salle, sans direct -----
+// phases : phase (null = « Sans phase ») → dessins (même forme que BR.traits). sauve : texte enregistré de chaque phase ; modif : phases changées.
+const brPlanTexte = L => JSON.stringify(L.map(d => [d.o, d.forme, d.c, d.e, d.r, d.i, d.t, d.p].map(x => x ?? null)));
+const brPlanTraits = (P, calque) => [...(P.phases.get(calque) || [])].sort((a, b) => a[0] - b[0]).map(([, t]) => t.d);
+const brPlanSale = P => P.modif.size > 0 || P.nom !== P.nomSauve;
+function brPlanSuivre(P) {
+  for (const calque of P.phases.keys()) if (calque === (BR.s?.calque?.id || null) || P.modif.has(calque) || !P.phases.get(calque).size) {
+    if (brPlanTexte(brPlanTraits(P, calque)) === (P.sauve.get(calque) || '[]')) P.modif.delete(calque); else P.modif.add(calque);
+  }
+}
+function brPlanLu(d) {
+  const P = { id: d.id, nom: d.nom, nomSauve: d.nom, version: d.version, carte: d.carte, calques: d.calques, calque: null, seq: 0, phases: new Map(), sauve: new Map(), modif: new Set(), hist: new Map(), envoi: null, verif: false, tente: null };
+  P.calques.forEach(k => brcNettoyer(P.carte, k));
+  for (const f of d.phases) { P.phases.set(f.calque, new Map(f.traits.map(t => [++P.seq, { membre_id: null, d: t }]))); P.sauve.set(f.calque, brPlanTexte(f.traits)); }
+  // S'ouvrir sur la première phase, déjà dessinée si possible.
+  P.calque = (P.calques.find(k => P.phases.has(k.id)) || (P.phases.has(null) ? null : P.calques[0]))?.id || null;
+  return P;
+}
+async function rendreBrPlan(z, id) {
+  if (BR.id === -id && $('#br-cv')) { brMajVoix(); return; }
+  if (BR.id) brQuitterSalle();
+  const garde = BR.brouillons.get(id), attente = '<p class="mute attente" role="status"><span>Chargement du plan…</span></p>', retour = '<a class="cm-retour" href="#briefing-plans">‹ Plans</a>';
+  if (garde) { brEntrer(z, -id, garde); return; }
+  if (BR.planLu === id) return;
+  z.innerHTML = attente;
+  if (!PRET) return;
+  if (!ADMIN) { z.innerHTML = note('Les plans sont réservés à l’administration.', 'r'); return; }
+  BR.planLu = id;
+  const { data, error } = await avecDelai(SB.rpc('briefing_plan', { p_plan: id }));
+  BR.planLu = 0;
+  if (UI.vue !== 'briefing' || UI.brSous !== 'p' + id) return;
+  if (data) brEntrer($('#br-zone'), -id, brPlanLu(data));
+  else $('#br-zone').innerHTML = retour + note(esc(brRefus(error) ? erreurRpc(error) : 'Internet est nécessaire pour ouvrir ce plan.'), 'r') + (brRefus(error) ? '' : '<button type="button" class="btn" data-act="bp-rouvrir">Réessayer</button>');
+}
+ACTIONS['bp-rouvrir'] = () => rendreBriefing();
+function brPlanOuvrir(P) {
+  BR.plan = P; BR.hist = P.hist;
+  BR.suivi = { direct: true, tours: 0, recus: new Set() };   // aucun abonnement, aucune minuterie
+  BR.s = { titre: P.nom, statut: 'ouverte', role: 'hote', moi: null, dessin_invites: false, carte: P.carte, calques: P.calques, calque: null, invites: [], dernier: 0 };
+  brPlanPhase(P.calque); brcMenu(); brMajVoix(); brChargerImage(P.carte);
+}
+function brPlanPhase(id) {
+  const P = BR.plan;
+  P.calque = id; BR.s.calque = P.calques.find(k => k.id === id) || null;
+  if (!P.phases.has(id)) P.phases.set(id, new Map());
+  BR.traits = P.phases.get(id);
+  const h = BR.hist.get(brCleCtx(brCtx()));
+  if (h) BR.historique = h; else brViderHistorique(0, { moi: null, traits: [...BR.traits].map(([n, t]) => ({ id: n, membre_id: null, d: t.d })) });
+  brcMenu(); brMajSalle(); brDessiner();
+}
+function brBPlan() {
+  const P = BR.plan, sale = brPlanSale(P);
+  return brB('bp-enregistrer', P.verif ? 'Vérification de la sauvegarde…' : P.envoi ? 'Enregistrement…' : sale ? 'Enregistrer le plan' : 'Enregistré ✓', { cls: sale && !P.envoi ? 'vert' : '', d: ' data-cle="plan"' + (sale && !P.envoi ? '' : ' aria-disabled="true"') });
+}
+function brPlanBloc() {
+  return '<p class="br-aide">Toi seul vois ce plan. Dessine phase par phase, puis enregistre.</p>'
+    + (BR.f === 'L' || BR.plein ? brB('bp-seance', 'Utiliser en séance') : '') + brB('bp-renommer', 'Renommer le plan') + brB('br-image', 'Enregistrer l’image')
+    + '<div class="br-danger">' + brB('br-vider', 'Effacer cette phase', { d: ' data-p="phase"' }) + brB('br-vider', 'Tout effacer', { d: ' data-p="carte"' }) + '</div>';
+}
+ACTIONS['bp-renommer'] = () => { const P = BR.plan; if (P) brPlanNommer('Renommer le plan', P.nom, 'Renommer', nom => { if (BR.plan === P) { P.nom = BR.s.titre = nom; brMajSalle(); } return true; }); };
+ACTIONS['bp-enregistrer'] = () => brPlanEnregistrer();
+// Enregistre les phases modifiées, ensemble. Vrai seulement si tout ce qui était à l'écran est en base.
+async function brPlanEnregistrer() {
+  const P = BR.plan; if (!P) return false;
+  if (P.envoi) return P.envoi;
+  if (BR.route) brFinirRoute();
+  if (!brPlanSale(P)) return true;
+  BR.alerte = null;
+  P.envoi = brPlanEnvoyer(P);
+  brMajSalle();
+  try { return await P.envoi; } finally { P.envoi = null; P.verif = false; if (BR.plan === P) brMajSalle(); }
+}
+async function brPlanEnvoyer(P, encore = true) {
+  const L = [...P.modif].map(calque => ({ calque, traits: brPlanTraits(P, calque) }));
+  const envoi = { version: P.version + 1, nom: P.nom, textes: L.map(l => [l.calque, brPlanTexte(l.traits)]) };
+  const adopter = e => {
+    P.version = e.version; P.nomSauve = e.nom; P.tente = null; e.textes.forEach(([c, t]) => { P.sauve.set(c, t); P.modif.add(c); });
+    brPlanSuivre(P); BR.plans = null; if (BR.plan !== P && !brPlanSale(P)) BR.brouillons.delete(P.id);
+  };
+  // Le travail continue pendant l'envoi : ce qui a changé depuis reste « à enregistrer ».
+  const fini = () => { adopter(envoi); if (BR.plan === P) toast('Plan enregistré.'); return true; };
+  const dire = t => { if (BR.plan !== P) toast(t, true); else { clearTimeout(BR.alerteT); BR.alerte = { t, err: true, act: 'bp-enregistrer', nom: 'Réessayer', fermer: true }; brMajMsg(); } return false; };
+  const { data, error } = await avecDelai(SB.rpc('briefing_plan_enregistrer', { p_plan: P.id, p_version: P.version, p_nom: P.nom, p_phases: L }));
+  if (data) return fini();
+  if (brRefus(error) && !/autre appareil|introuvable, il/.test(error.message)) return dire(erreurRpc(error) + ' Rien n’a été remplacé.');
+  // Pas de réponse, ou version changée : relire avant de récrire. C'est peut-être notre propre envoi qui est passé.
+  P.verif = true; if (BR.plan === P) brMajSalle();
+  const lu = await avecDelai(SB.rpc('briefing_plan', { p_plan: P.id })), d = lu.data;
+  P.verif = false;
+  const pareil = e => !!e && d.version === e.version && d.nom === e.nom && e.textes.every(([c, t]) => brPlanTexte(d.phases.find(f => f.calque === c)?.traits || []) === t);
+  if (d && pareil(envoi)) return fini();
+  if (d && pareil(P.tente) && encore) { adopter(P.tente); return brPlanSale(P) ? brPlanEnvoyer(P, false) : true; }
+  if (d ? d.version !== P.version : brRefus(lu.error)) { brPlanConflit(P, !d); return false; }
+  P.tente = envoi;
+  return dire('Enregistrement non confirmé. Tes dessins restent ici.');
+}
+function brPlanConflit(P, supprime) {
+  if (BR.plan !== P) { toast('Plan « ' + P.nom + ' » non enregistré : une autre version existe.', true); return; }
+  modal(supprime ? 'Ce plan n’existe plus' : 'Une autre version existe', '<p>' + (supprime ? 'Il a été supprimé sur un autre appareil.' : 'Ce plan a changé sur un autre appareil. Rien n’a été remplacé.') + '</p><p>« Enregistrer une copie » garde ton travail dans un nouveau plan.' + (supprime ? '' : ' « Recharger » abandonne tes changements et ouvre l’autre version.') + '</p>', [
+    { label: 'Retour', cls: 'ghost' }]
+    .concat(supprime ? [] : [{ label: 'Recharger', cls: 'danger', onClick: () => { brPlanAbandonner(P); brQuitterSalle(); rendreBriefing(); return true; } }])
+    .concat([{ label: 'Enregistrer une copie', onClick: () => { brPlanNommer('Enregistrer une copie', ('Copie de ' + P.nom).slice(0, 80), 'Enregistrer', async nom => {
+      const id = await brPlanCreer('briefing_plan_creer', { p_nom: nom, p_carte: P.carte.id, p_phases: [...P.phases.keys()].map(calque => ({ calque, traits: brPlanTraits(P, calque) })).filter(f => f.traits.length) }, nom);
+      if (id) { brPlanAbandonner(P); toast('Copie enregistrée.'); location.hash = '#briefing-p' + id; }
+      return !!id; }); return false; } }]));
+}
+function brPlanAbandonner(P) { P.modif.clear(); P.nom = P.nomSauve; BR.brouillons.delete(P.id); }
+ACTIONS['bp-retour'] = () => {
+  const P = BR.plan, partir = () => { location.hash = '#briefing-plans'; };
+  if (BR.route) brFinirRoute();
+  if (!P || !brPlanSale(P)) { partir(); return; }
+  modal('Plan non enregistré', '<p>Tes derniers changements dans « ' + esc(P.nom) + ' » ne sont pas enregistrés.</p>', [
+    { label: 'Rester', cls: 'ghost' },
+    { label: 'Abandonner les changements', cls: 'danger', onClick: () => { brPlanAbandonner(P); partir(); return true; } },
+    { label: 'Enregistrer', onClick: async () => { fermerModal(); if (await brPlanEnregistrer() && BR.plan === P) partir(); return false; } }]);
+};
+
+// ----- En séance : montrer une phase d'un plan -----
+const brAppli = () => !BR.plan && brHote() ? BR.applis.get(BR.id) : null;
+function brPlanDisponible() {
+  const a = brAppli(), p = a && brPlanDe(a.id), c = BR.s?.calque?.id || null;
+  return !!p && !a.envoi && brVolet() !== 'plans' && p.carte_id === BR.s.carte?.id && !a.vus.has(c) && p.phases.some(f => f.calque === c);
+}
+ACTIONS['bp-plus-tard'] = () => { brAppli()?.vus.add(BR.s.calque?.id || null); brMajMsg(); };
+function brVoletPlans() {
+  if (BR.plansErr) return '<p class="br-aide">' + esc(BR.plansErr) + '</p>' + brB('bp-relire', 'Réessayer');
+  if (!BR.plans) { brPlansLire(); return '<p class="br-aide" role="status">Chargement de tes plans…</p>'; }
+  const a = brAppli(), p = a && brPlanDe(a.id), carte = BR.s.carte;
+  if (!p) {
+    const L = BR.plans.plans.filter(x => !carte || x.carte_id === carte.id);
+    return (L.length ? '<div class="br-liste">' + L.map(x => '<button type="button" class="br-b" data-act="bp-choisir" data-id="' + x.id + '"><span>' + esc(x.nom) + '</span><small>' + (carte ? brPlanLigne(x) : esc(brNomCarte(x.carte))) + '</small></button>').join('') + '</div>'
+      : '<p class="br-aide">' + (carte ? 'Aucun plan pour ' + esc(brNomCarte(carte.nom)) + '.' : 'Aucun plan pour le moment.') + '</p>');
+  }
+  const ici = carte?.id === p.carte_id, nom = esc(brNomCarte(p.carte));
+  return '<p><b>' + esc(p.nom) + '</b></p>' + (!ici ? '<p class="br-aide">Ce plan est fait pour la carte ' + nom + '.</p>' + brB('bp-carte', 'Afficher ' + brNomCarte(p.carte), { cls: 'vert' })
+    : !p.phases.length ? '<p class="br-aide">Ce plan est vide.</p>'
+    : p.phases.map(f => { const n = brNomPhaseDe(p.carte, f.nom), d = ' data-id="' + p.id + '" data-calque="' + (f.calque || '') + '"';
+      return '<div class="bp-ph"><span><b>' + esc(n) + '</b> <small>' + brDessins(f.n) + ((BR.s.calque?.id || null) === f.calque ? ' · phase affichée' : '') + '</small></span><div class="br-duo">'
+        + brB('bp-apercu', 'Aperçu', { nom: 'Aperçu : ' + n, d }) + brB('bp-montrer', 'Montrer cette phase', { nom: 'Montrer cette phase : ' + n, cls: 'vert', d: d + (a.envoi ? ' aria-disabled="true"' : '') }) + '</div></div>'; }).join(''))
+    + brB('bp-autre', 'Choisir un autre plan');
+}
+ACTIONS['bp-choisir'] = b => { BR.applis.set(BR.id, { id: Number(b.dataset.id), vus: new Set() }); brMajSalle(); };
+ACTIONS['bp-autre'] = () => { BR.applis.delete(BR.id); BR.plans = null; brMajSalle(); };
+ACTIONS['bp-carte'] = () => {
+  const a = brAppli(), p = a && brPlanDe(a.id); if (!p) return;
+  if (!BR.s.carte) { brChangerCarte(p.carte_id); return; }
+  modal('Changer de carte', '<p>Tous les participants passent de ' + esc(brNomCarte(BR.s.carte.nom)) + ' à ' + esc(brNomCarte(p.carte)) + '. Les dessins de ' + esc(brNomCarte(BR.s.carte.nom)) + ' restent disponibles jusqu’à la fermeture de la séance.</p>', [
+    { label: 'Annuler', cls: 'ghost' }, { label: 'Changer de carte', onClick: () => { brChangerCarte(p.carte_id); return true; } }]);
+};
+// Sans attribut « calque » : la phase affichée (« Plan disponible · Montrer »).
+ACTIONS['bp-montrer'] = b => brMontrer(b.dataset.calque == null ? BR.s?.calque?.id || null : Number(b.dataset.calque) || null);
+ACTIONS['bp-remontrer'] = () => { const d = brAppli()?.dernier; BR.alerte = null; if (d) brMontrer(d.calque, d.n); };
+async function brMontrer(calque, n = 0) {
+  const id = BR.id, suivi = BR.suivi, a = brAppli(), carte = BR.s?.carte?.id; if (!a || a.envoi) return;
+  if (BR.route) brFinirRoute();
+  if (BR.file?.ops.length) { toast(BR_ATTENDS, true); return; }
+  const nom = esc(brNomPhase(brPlanDe(a.id)?.phases.find(f => f.calque === calque)?.nom));
+  a.envoi = true; a.dernier = { calque, n }; brMajSalle();
+  const { data, error } = await avecDelai(SB.rpc('briefing_plan_montrer', { p_seance: id, p_plan: a.id, p_calque: calque, p_remplacer: n }));
+  let deja = 0, compte = null;
+  if (brRefus(error) && /confirme de nouveau/.test(error.message)) {
+    compte = await avecDelai(SB.rpc('briefing_dessins', { p_seance: id }));
+    deja = (compte.data || []).find(c => c.carte_id === carte)?.phases.find(f => f.calque === calque)?.n || 0;
+  }
+  a.envoi = false;
+  if (BR.suivi !== suivi) return;
+  brMajSalle();
+  if (deja) {
+    modal('Remplacer mes dessins de cette phase ?', '<p>' + (deja > 1 ? 'Tes ' + deja + ' dessins' : 'Ton dessin') + ' de « ' + nom + ' » ' + (deja > 1 ? 'sont remplacés' : 'est remplacé') + ' par ceux du plan. Les dessins des invités restent.</p>', [
+      { label: 'Annuler', cls: 'ghost' }, { label: 'Remplacer', onClick: () => { fermerModal(); if (BR.suivi === suivi) brMontrer(calque, deja); return false; } }]);
+    return;
+  }
+  if (!data) {
+    if (brRefus(error)) { if (/introuvable|vide/.test(error.message)) BR.plans = null; toast(erreurRpc(error), true); brMajSalle(); return; }
+    // Renvoyer est sans risque : une phase déjà montrée n'est pas renvoyée aux participants.
+    clearTimeout(BR.alerteT); BR.alerte = { t: 'Affichage du plan non confirmé.', err: true, act: 'bp-remontrer', nom: 'Réessayer', fermer: true }; brMajMsg(); return;
+  }
+  a.vus.add(calque);
+  BR.hist.delete(brCleCtx({ carte, calque }));   // l'historique repart des dessins montrés
+  if (BR.f === 'P' && BR.volet === 'plans') brFermerVolet();
+  toast(data.deja ? 'Cette phase est déjà montrée.' : 'Phase du plan montrée aux participants.');
+  brRecharger();
+}
+
+// ----- En séance : garder ses dessins dans un plan -----
+ACTIONS['bp-garder'] = b => brPlanGarder(Number(b.dataset.id));
+// fini(nom) : après l'enregistrement ; retour() : bouton « Retour ». Servent à la fermeture d'une séance.
+async function brPlanGarder(id, fini, retour) {
+  if (BR.id === id && BR.route) brFinirRoute();
+  if (BR.id === id && BR.file?.ops.length) { fermerModal(); toast(BR_ATTENDS, true); return; }
+  const annuler = { label: retour ? 'Retour' : 'Annuler', cls: 'ghost', onClick: () => { if (!retour) return true; retour(); return false; } };
+  modal('Enregistrer le plan', '<p class="mute attente" role="status"><span>Chargement…</span></p>', [annuler], { mode: 'br-garder' });
+  const corps = $('#modal-b'), attente = corps.firstChild;
+  const [d, l] = await Promise.all([avecDelai(SB.rpc('briefing_dessins', { p_seance: id })), avecDelai(SB.rpc('briefing_plans'))]);
+  if ($('#modal').hidden || corps.firstChild !== attente) return;
+  const err = d.error || l.error;
+  if (err) { corps.innerHTML = note(esc(brRefus(err) ? erreurRpc(err) : 'Internet est nécessaire pour enregistrer.'), 'r'); return; }
+  const cartes = d.data.filter(c => c.phases.some(f => f.n)), titre = (BR.liste?.seances || []).find(s => s.id === id)?.titre || (BR.id === id && BR.s?.titre) || '';
+  if (!cartes.length) { corps.innerHTML = '<p>Tu n’as aucun dessin à garder dans cette séance.</p>'; return; }
+  const E = { carte: cartes[0], plan: null, vider: '' }, cle = f => String(f.calque || '');
+  const choisies = () => { const s = new Set($$('#modal-b .bp-cases input:checked').map(i => i.value)); return E.carte.phases.filter(f => s.has(cle(f))); };
+  const dire = t => { $('#bg-msg').textContent = t; };
+  const bouton = () => $('#bg-ok'), ouverte = () => !$('#modal').hidden && !!$('#bg-msg');
+  const peindre = () => {
+    const c = E.carte, plans = l.data.plans.filter(p => p.carte_id === c.carte_id), affichee = BR.id === id && c.affichee ? BR.s?.calque?.id || null : undefined;
+    const ici = c.phases.find(f => f.calque === affichee && f.n);
+    corps.innerHTML = (cartes.length > 1 ? '<label class="lbl" for="bg-c">Carte</label><select id="bg-c">' + cartes.map((x, i) => '<option value="' + i + '"' + (x === c ? ' selected' : '') + '>' + esc(brNomCarte(x.carte)) + '</option>').join('') + '</select><p class="mute small">Un plan ne garde qu’une carte : enregistre un plan par carte.</p>' : '')
+      + (plans.length ? '<label class="lbl" for="bg-p">Où garder</label><select id="bg-p"><option value="">Nouveau plan</option>' + plans.map(p => '<option value="' + p.id + '">Mettre à jour « ' + esc(p.nom) + ' »</option>').join('') + '</select>' : '')
+      + '<div id="bg-nz"><label class="lbl" for="bg-n">Nom du plan</label><input type="text" id="bg-n" maxlength="80" autocomplete="off" value="' + esc(titre) + '"></div>'
+      + '<fieldset class="bp-cases" style="border:0;padding:0;margin:12px 0 0"><legend class="lbl">Phases de ' + esc(brNomCarte(c.carte)) + '</legend>' + c.phases.map(f => '<label><input type="checkbox" value="' + cle(f) + '"' + (ici ? f === ici ? ' checked' : '' : f.n ? ' checked' : '') + '><span>' + esc(brNomPhaseDe(c.carte, f.nom))
+        + '<small>' + (f.n ? brDessins(f.n) + ' de toi' : 'Aucun dessin de toi') + '</small></span></label>').join('') + '</fieldset><p class="mute small" id="bg-aide"></p><p id="bg-msg" role="status"></p>';
+    const maj = () => {
+      E.plan = plans.find(p => p.id === Number(v('bg-p'))) || null; E.vider = ''; bouton().textContent = 'Enregistrer';
+      $('#bg-nz').hidden = !!E.plan; dire('');
+      $('#bg-aide').textContent = (E.plan ? 'Les phases cochées remplacent celles du plan, les autres ne changent pas. ' : '') + 'Les dessins des invités ne sont jamais copiés.';
+    };
+    $('#bg-c')?.addEventListener('change', e => { E.carte = cartes[Number(e.target.value)]; peindre(); });
+    $('#bg-p')?.addEventListener('change', maj);
+    $$('#modal-b .bp-cases input').forEach(i => i.addEventListener('change', maj)); maj();
+  };
+  const enregistrer = async () => {
+    const F = choisies(), p = E.plan, nom = p ? p.nom : v('bg-n');
+    if (!F.length) { dire('Coche au moins une phase.'); return false; }
+    if (!nom) { dire('Donne un nom au plan.'); return false; }
+    const vides = p ? F.filter(f => !f.n && p.phases.some(x => x.calque === f.calque)) : [], nomsVides = vides.map(f => '« ' + brNomPhaseDe(E.carte.carte, f.nom) + ' »').join(', ');
+    if (vides.length && E.vider !== nomsVides) {
+      E.vider = nomsVides; bouton().textContent = 'Vider et enregistrer';
+      dire('Tu n’as aucun dessin dans ' + nomsVides + ' : ' + (vides.length > 1 ? 'ces phases seront vidées' : 'cette phase sera vidée') + ' dans le plan « ' + nom + ' ».'); return false;
+    }
+    dire('Enregistrement…');
+    const { data, error } = await avecDelai(SB.rpc('briefing_plan_garder', { p_seance: id, p_carte: E.carte.carte_id, p_phases: F.map(f => f.calque), p_plan: p ? p.id : null, p_version: p ? p.version : null, p_nom: p ? null : nom, p_vider: vides.length > 0 }));
+    let ok = !!data;
+    if (!ok && brRefus(error)) { if (ouverte()) dire(erreurRpc(error) + ' Rien n’a été remplacé.'); return false; }
+    if (!ok) {
+      if (ouverte()) dire('Vérification de la sauvegarde…');
+      const lu = (await avecDelai(SB.rpc('briefing_plans'))).data?.plans.find(x => p ? x.id === p.id && x.version === p.version + 1 : x.nom.toLowerCase() === nom.toLowerCase());
+      ok = !!lu && F.every(f => (lu.phases.find(x => x.calque === f.calque)?.n || 0) === f.n);
+    }
+    if (!ok) { if (ouverte()) dire('Enregistrement non confirmé. Vérifie ta connexion, puis réessaie.'); return false; }
+    BR.plans = null; BR.brouillons.delete(p?.id);
+    if (ouverte()) { if (fini) { fini(nom); return false; } fermerModal(); }
+    toast('Plan « ' + nom + ' » enregistré.'); return false;
+  };
+  modal('Enregistrer le plan', '', [annuler, { label: 'Enregistrer', id: 'bg-ok', onClick: enregistrer }], { mode: 'br-garder' });
+  peindre();
+}
+// Fermeture : les dessins du direct partent, seuls ceux de l'hôte peuvent être gardés, et seulement s'il le demande.
+async function brDemanderFermeture(id, gardes = []) {
+  const garder = { label: 'Enregistrer le plan', onClick: () => { brPlanGarder(id, nom => brDemanderFermeture(id, gardes.concat(nom)), () => brDemanderFermeture(id, gardes)); return false; } };
+  const montrer = (etat, dessins) => modal('Fermer la séance', '<p>Les dessins du direct seront supprimés. Seuls tes dessins peuvent être gardés dans un plan.</p>' + etat
+    + (gardes.length ? note('Enregistré : ' + gardes.map(n => '« ' + esc(n) + ' »').join(', ') + '.', 'g') : '') + '<p class="mute small">Les invités ne pourront plus entrer. Tu pourras rouvrir la séance, ils sont gardés.</p>', [
+    { label: 'Retour', cls: 'ghost' }].concat(dessins ? [garder] : [], [{ label: dessins && !gardes.length ? 'Fermer sans enregistrer' : 'Fermer la séance', cls: 'danger', onClick: () => brAction('briefing_fermer', id, 'Séance fermée.') }]), { mode: 'br-fermer' });
+  montrer('<p class="attente" role="status" id="bf-attente"><span>Recherche de tes dessins…</span></p>', true);
+  const attente = $('#bf-attente'), { data } = await avecDelai(SB.rpc('briefing_dessins', { p_seance: id }));
+  if (!document.contains(attente) || $('#modal').hidden) return;
+  if (!data) { attente.textContent = 'Tes dessins n’ont pas pu être comptés.'; return; }
+  const L = data.map(c => ({ nom: brNomCarte(c.carte), n: c.phases.reduce((n, f) => n + f.n, 0) })).filter(c => c.n);
+  montrer(L.length ? '<p>Tes dessins : ' + L.map(c => esc(c.nom) + ' (' + c.n + ')').join(', ') + '.</p>' : '<p>Tu n’as aucun dessin dans cette séance.</p>', L.length > 0);
+}
+
 // ----- La salle (refonte du 22/12/2026, docs/REFONTE-BRIEFING.md) -----
 // Carte dès l'entrée, commandes en bas, un seul panneau à la fois, messages sur une ligne réservée au bord de la carte.
 // Trois formats : P (téléphone debout), L (couché ou très bas), D (ordinateur, colonne de droite).
@@ -10030,7 +10415,9 @@ const BR_CASQUE = brPicto('M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5a1 1 0 0 1-1-1ZM2
 const brMicPicto = ouvert => brPicto('M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v4M9 22h6' + (ouvert ? '' : 'M3 3l18 18'));
 // Les visiteurs extérieurs lisent l'anglais.
 const brT = (fr, en) => estVisiteur() ? en : fr;
-function brEntrer(z, id) {
+// plan : éditeur d'un plan privé, la même salle sans direct, sans voix ni participants. Son numéro y est négatif (BR.id).
+function brEntrer(z, id, plan) {
+  $('#toast').hidden = true;   // le message d'une fenêtre précédente couvrirait les commandes
   brQuitterSalle();
   BR.id = id; BR.dim = null; BR.s = null; BR.traits = new Map(); BR.vueHote = null; BR.suivre = true; BR.place = false; BR.route = null; BR.enCours = null;
   BR.coupure = ''; BR.fin = false; BR.sansFond = false; BR.hist = new Map(); BR.vu = 0; BR.placeDite = false;
@@ -10038,7 +10425,7 @@ function brEntrer(z, id) {
   brFiles.set(id, BR.file); BR.file.panne = '';
   const rond = (act, nom, ic, d) => '<button type="button" class="br-b br-rond" data-act="' + act + '"' + d + ' aria-label="' + nom + '" title="' + nom + '">' + ic + '</button>';
   z.innerHTML = '<div class="br-salle br-direct" data-f="P">'
-    + '<header class="br-haut"><a class="br-b br-rond" href="#briefing" aria-label="' + brT('Retour aux séances', 'Back') + '" title="' + brT('Retour aux séances', 'Back') + '">' + BR_RETOUR + '</a>'
+    + '<header class="br-haut">' + (plan ? rond('bp-retour', 'Retour aux plans', BR_RETOUR, '') : '<a class="br-b br-rond" href="#briefing" aria-label="' + brT('Retour aux séances', 'Back') + '" title="' + brT('Retour aux séances', 'Back') + '">' + BR_RETOUR + '</a>')
     + '<div class="br-titres"><h1 id="br-t">' + brT('Séance', 'Briefing') + '</h1><p id="br-lieu"></p></div><span id="br-role"></span>'
     + '<button type="button" class="br-b" id="br-montrer" data-act="br-volet-montrer" hidden>' + brT('Afficher le panneau', 'Show panel') + '</button>'
     + rond('br-plein', brT('Plein écran', 'Full screen'), brPicto('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6'), ' id="br-plein"')
@@ -10067,7 +10454,14 @@ function brEntrer(z, id) {
   brMajFormat(salle);
   BR.obs = new ResizeObserver(() => { brMajFormat(salle); brTaille(); }); BR.obs.observe(salle); BR.obs.observe($('#br-scene'));
   brTaille();
-  // S'abonner avant la lecture initiale, sans bloquer l'entrée si le direct tarde.
+  if (plan) brPlanOuvrir(plan); else brSuivreDirect(id);
+  window.addEventListener('popstate', brRetourArriere);
+  window.addEventListener('beforeunload', brAvantDepart);
+  document.addEventListener('keydown', brClavier, true);   // avant la fermeture des fenêtres : Échap ne ferme qu'une chose à la fois
+}
+// S'abonner avant la lecture initiale, sans bloquer l'entrée si le direct tarde.
+function brSuivreDirect(id) {
+  if (BR.applis.get(id)?.ouvrir) { BR.applis.get(id).ouvrir = false; BR.volet = 'plans'; }
   const suivi = BR.suivi = { direct: false, tours: 0, recus: new Set() };
   suivi.depart = setTimeout(() => brRecharger(), 1000);
   BR.canal = SB.channel('briefing-' + id + '-' + Date.now().toString(36))
@@ -10085,9 +10479,6 @@ function brEntrer(z, id) {
   BR.minuterie = setInterval(brVerifierSeance, 45000);
   document.addEventListener('visibilitychange', brRetourSalle);
   window.addEventListener('online', brRetourSalle);
-  window.addEventListener('popstate', brRetourArriere);
-  window.addEventListener('beforeunload', brAvantDepart);
-  document.addEventListener('keydown', brClavier, true);   // avant la fermeture des fenêtres : Échap ne ferme qu'une chose à la fois
 }
 function brRetourSalle() {
   if (document.visibilityState === 'visible' && BR.suivi) brRecharger();
@@ -10115,9 +10506,11 @@ function brQuitterSalle() {
   if (BR.obs) { BR.obs.disconnect(); BR.obs = null; }
   BR.historique = null; BR.appui = null;
   BR.img = null; BR.imgFichier = '';
-  const F = BR.file; BR.file = null;
+  const F = BR.file, P = BR.plan; BR.file = null;
+  if (P) { BR.plan = null; BR.s = null; if (brPlanSale(P)) BR.brouillons.set(P.id, P); else BR.brouillons.delete(P.id); }
   BR.id = 0; BR.ptrs.clear(); BR.pan = null; BR.pinch = null;
   if (F && (F.panne || F.ops.length > 1)) toast(brNonConfirmes(F) + '. Reviens dans la salle pour l’envoyer.', true);
+  if (P && brPlanSale(P)) toast('Plan « ' + P.nom + ' » non enregistré. Reviens dans « Plans » pour le finir, sans recharger la page.', true);
 }
 function brArreterDirect() {
   if (BR.suivi) clearTimeout(BR.suivi.depart);
@@ -10147,6 +10540,7 @@ function brMessage() {
   if (BR.sansFond) return { t: brT('Image de la carte introuvable.', 'Map image not found.'), err: true, act: 'br-reessayer', nom: brT('Réessayer la carte', 'Retry') };
   if (BR.s && BR.suivi?.interrompu) return { t: brT('Direct interrompu · actualisation en cours', 'Live updates interrupted · refreshing') };
   if (BR.lk && BR.voixSeance === BR.id && !BR.lk.canPlaybackAudio) return { t: brT('Le son est bloqué par l’appareil.', 'Sound is blocked on this device.'), act: 'br-son', nom: brT('Activer le son', 'Enable sound') };
+  if (brPlanDisponible()) return { t: 'Plan disponible', act: 'bp-montrer', nom: 'Montrer', act2: 'bp-plus-tard', nom2: 'Plus tard' };
   return null;
 }
 function brMajMsg() {
@@ -10186,6 +10580,7 @@ ACTIONS['br-reessayer'] = () => brRecharger();
 async function brRecharger() {
   const id = BR.id, suivi = BR.suivi;
   if (!id || !suivi) return;
+  if (BR.plan) { if (!BR.imgFichier) brChargerImage(BR.plan.carte); return; }
   clearTimeout(suivi.depart);
   if (suivi.lecture) { suivi.relire = true; return; }
   const pendant = suivi.lecture = [];
@@ -10279,8 +10674,10 @@ function brIntegrer(r) {
   const memeCarte = r.carte_id == null || r.carte_id === BR.s.carte?.id, ici = memeCarte && (r.carte_id == null || (r.calque_id || null) === brCtx().calque);
   if (r.type === 'trait') { if (ici) BR.traits.set(r.id, { membre_id: r.membre_id, d }); }
   else if (r.type === 'efface') BR.traits.delete(Number(d.id));
-  else if (r.type === 'vide') { if (d.portee === 'phase' ? ici : memeCarte) { BR.traits.clear(); BR.s.vide = r.id; brViderHistorique(r.id); } }
+  else if (r.type === 'vide') { if (d.portee === 'phase' ? ici : memeCarte) { if (BR.plan && d.portee !== 'phase') { BR.plan.phases.forEach(m => m.clear()); BR.hist.clear(); } BR.traits.clear(); BR.s.vide = r.id; brViderHistorique(r.id); } }
   else if (r.type === 'carte' || r.type === 'calque') brRecharger();
+  // Phase d'un plan montrée : ses dessins sont déjà arrivés un par un ; relire seulement s'il en manque.
+  else if (r.type === 'plan') { if (ici && BR.traits.size !== d.total) brRecharger(); }
   else if (r.type === 'dessin') { BR.s.dessin_invites = !!d.invites; brDroits(); brMajOutils(); if (BR.s.role === 'parle') toast(d.invites ? 'L’administration te permet de dessiner.' : 'L’administration a retiré le droit de dessiner. Tu peux regarder et parler.'); }
   else if (r.type === 'vue' && memeCarte) { BR.vueHote = d; if (!brHote() && BR.suivre) brAppliquerVue(d); }
   brDessiner();
@@ -10332,6 +10729,7 @@ function brZoomer(k, sx, sy) {
 // Après un zoom ou un déplacement : l'hôte entraîne les participants qui le suivent ; un invité qui bouge ne suit plus.
 function brVueBougee() {
   brDessiner();
+  if (BR.plan) return;
   if (brHote()) {
     if (!BR.meSuivent) return;
     clearTimeout(BR.vueT);
@@ -10461,6 +10859,7 @@ const brCleCtx = c => c.carte + '/' + c.calque;
 const brIci = c => brCleCtx(c) === brCleCtx(brCtx());
 // Commandes de l'hôte (carte, phase, vue, droit de dessiner) : tout de suite, sans file.
 async function brEnvoyer(type, d) {
+  if (BR.plan) return;   // rien d'un plan ne part dans une séance par ici
   const id = BR.id, suivi = BR.suivi, ctx = brCtx();
   const { data, error } = await SB.rpc('briefing_envoyer', { p_seance: id, p_type: type, p_donnees: type === 'vue' ? { ...d, op: ctx } : d });
   if (BR.suivi !== suivi) return;
@@ -10489,6 +10888,11 @@ function brAjouter(type, d = {}, ctx = brCtx()) {
   brDessiner(); brMajMsg(); brPomper(BR.file);
 }
 async function brPomper(F) {
+  // Plan privé : chaque geste est confirmé sur place, « Enregistrer le plan » envoie le tout.
+  if (BR.plan) {
+    while (F.ops.length) { if (brPreparer(F.ops[0])) brConfirmer(F, F.ops[0], ++BR.plan.seq); else { F.ops.shift(); brMajHistorique(); } }
+    brPlanSuivre(BR.plan); brMajSalle(); return;
+  }
   while (F.ops.length && !F.enVol && !F.panne && BR.file === F && BR.suivi && BR.s) {
     const op = F.ops[0];
     if (!op.envoi && !brPreparer(op)) { F.ops.shift(); brMajHistorique(); continue; }
@@ -10555,7 +10959,7 @@ function brPanne(F, op, error) {
   if (!op.retente) { op.retente = true; setTimeout(() => { if (BR.file === F && F.panne) brRecharger(); }, 1500); }
   brMajMsg(); brDessiner();
 }
-function brAvantDepart(e) { if (BR.file?.ops.length) { e.preventDefault(); e.returnValue = ''; } }
+function brAvantDepart(e) { if (BR.file?.ops.length || (BR.plan && brPlanSale(BR.plan)) || [...BR.brouillons.values()].some(brPlanSale)) { e.preventDefault(); e.returnValue = ''; } }
 ACTIONS['br-abandonner'] = () => {
   const F = BR.file; if (!F?.ops.length) return;
   modal('Abandonner', '<p>' + esc(brNonConfirmes(F)) + '. Ce qui n’est pas encore arrivé dans la salle sera perdu.</p>', [
@@ -10580,7 +10984,7 @@ ACTIONS['br-outil-bascule'] = () => brOutil(BR.outil === 'main' ? BR.dernier : '
 ACTIONS['br-phase'] = b => {
   const id = Number(b.dataset.id) || null;
   if ((BR.s?.calque?.id || null) !== id && BR.route) brFinirRoute();   // l'itinéraire commencé reste dans sa phase
-  if ((BR.s?.calque?.id || null) !== id) brEnvoyer('calque', { calque_id: id });
+  if ((BR.s?.calque?.id || null) !== id) { if (BR.plan) brPlanPhase(id); else brEnvoyer('calque', { calque_id: id }); }
   if (BR.f === 'P') brFermerVolet();
 };
 ACTIONS['br-couleur'] = b => { BR.couleur = b.dataset.c; brMajOutils(); };
@@ -10608,10 +11012,10 @@ function brViderHistorique(vide, seance) {
 ACTIONS['br-annuler'] = () => brAjouter('annuler');
 ACTIONS['br-retablir'] = () => brAjouter('retablir');
 ACTIONS['br-vider'] = b => {
-  const phase = b.dataset.p === 'phase', ctx = brCtx(), carte = esc(brNomCarte(BR.s?.carte?.nom));
+  const phase = b.dataset.p === 'phase', ctx = brCtx(), carte = esc(brNomCarte(BR.s?.carte?.nom)), pour = BR.plan ? ' dans ce plan' : ' pour tout le monde';
   if (!ctx.carte) return;
-  modal(phase ? 'Effacer cette phase' : 'Tout effacer', '<p>' + (phase ? 'Les dessins de « ' + esc(brNomPhase(BR.s.calque?.nom)) + ' » (' + carte + ') sont effacés pour tout le monde. Les autres phases ne changent pas.'
-    : 'Tous les dessins de la carte ' + carte + ' sont effacés pour tout le monde, dans toutes ses phases. Les autres cartes ne changent pas.') + '</p>', [
+  modal(phase ? 'Effacer cette phase' : 'Tout effacer', '<p>' + (phase ? 'Les dessins de « ' + esc(brNomPhase(BR.s.calque?.nom)) + ' » (' + carte + ') sont effacés' + pour + '. Les autres phases ne changent pas.'
+    : 'Tous les dessins de la carte ' + carte + ' sont effacés' + pour + ', dans toutes ses phases.' + (BR.plan ? '' : ' Les autres cartes ne changent pas.')) + '</p>', [
     { label: 'Annuler', cls: 'ghost' }, { label: phase ? 'Effacer cette phase' : 'Tout effacer', cls: 'danger', onClick: async () => { brAjouter('vide', { portee: phase ? 'phase' : 'carte' }, ctx); return true; } }]);
 };
 async function brChangerCarte(id) {
@@ -10688,7 +11092,8 @@ function brBarre() {
     r1.push(brBOutil('main'), brBOutil(BR.dernier), brBV('outils', 'Outils'));
     if (D) r1.push(brBAnnuler(), brBRetablir());
   }
-  if (BR.s.role === 'ecoute') r2.push(brBVoix(), brBV('plus', brT('Plus', 'More')));
+  if (BR.plan) r2.push(brBPlan(), ...(L ? [] : [brB('bp-seance', 'Utiliser en séance')]));
+  else if (BR.s.role === 'ecoute') r2.push(brBVoix(), brBV('plus', brT('Plus', 'More')));
   else {
     if (!D && !(L && dessine)) r2.push(brBV('gens', 'Participants'));
     if (!(L && dessine)) r2.push(brBV('voix', 'Voix'));
@@ -10705,11 +11110,11 @@ function brCoin() {
 function brFlot() {
   if (!BR.s) return '';
   const [, ic, , court] = BR_OUTILS.find(x => x[0] === BR.dernier), actif = BR.outil !== 'main';
-  return (brPeutDessiner() ? brB('br-outil-bascule', court, { ic, on: actif, nom: court + (actif ? ' : toucher pour déplacer la carte' : ''), d: ' aria-pressed="' + actif + '"' }) : '') + brBVoix();
+  return (brPeutDessiner() ? brB('br-outil-bascule', court, { ic, on: actif, nom: court + (actif ? ' : toucher pour déplacer la carte' : ''), d: ' aria-pressed="' + actif + '"' }) : '') + (BR.plan ? brBPlan() : brBVoix());
 }
 
 // ----- Panneau : feuille sous la carte (P), colonne à droite (L et D) -----
-const BR_VOLETS = { plus: ['Plus', 'More'], phase: ['Phase'], outils: ['Outils'], voix: ['Voix', 'Voice'], gens: ['Participants'], sources: ['Sources'], aide: ['Aide', 'Help'], couches: ['Couches', 'Layers'], vehicules: ['Véhicules à déployer', 'Vehicles to deploy'], seance: ['Participants'] };
+const BR_VOLETS = { plus: ['Plus', 'More'], phase: ['Phase'], outils: ['Outils'], voix: ['Voix', 'Voice'], gens: ['Participants'], sources: ['Sources'], aide: ['Aide', 'Help'], couches: ['Couches', 'Layers'], vehicules: ['Véhicules à déployer', 'Vehicles to deploy'], seance: ['Participants'], plans: ['Appliquer un plan'] };
 // Sur ordinateur, sans panneau choisi : participants et conduite de la séance, sauf si la colonne est repliée.
 const brVolet = () => BR.fin ? '' : BR.volet || (BR.f === 'D' && !BR.plein && !BR.replie ? 'seance' : '');
 // Invités et présence dans la voix sont deux choses : la présence n'est connue qu'une fois dans l'appel.
@@ -10739,6 +11144,7 @@ function brMajParle() {
 }
 function brConduite(avecInvites = true) {
   if (!brHote()) return '';
+  if (BR.plan) return brPlanBloc();
   const s = BR.s, invites = s.dessin_invites;
   return '<h3>Conduire la séance</h3><label class="br-champ">Carte<select id="br-carte-s">' + (s.carte ? '' : '<option value="">Choisir une carte</option>')
     + (s.cartes || []).map(c => '<option value="' + c.id + '"' + (s.carte && s.carte.id === c.id ? ' selected' : '') + '>' + esc(brNomCarte(c.nom)) + '</option>').join('') + '</select></label>'
@@ -10746,7 +11152,8 @@ function brConduite(avecInvites = true) {
     + '<p class="br-aide" id="br-d1">' + (BR.meSuivent ? 'Tout le monde suit ta vue.' : 'Chacun regarde librement.') + '</p>'
     + brB('br-dessin-invites', invites ? 'Les invités dessinent' : 'Toi seul dessines', { on: invites, d: ' aria-pressed="' + invites + '" aria-describedby="br-d2"' })
     + '<p class="br-aide" id="br-d2">' + (invites ? 'Touche pour leur retirer le dessin.' : 'Touche pour les laisser dessiner.') + '</p>'
-    + (avecInvites ? brB('br-invites', 'Invités', { d: ' data-id="' + BR.id + '"' }) : '') + (s.carte ? brB('br-image', 'Enregistrer l’image') : '')
+    + (avecInvites ? brB('br-invites', 'Invités', { d: ' data-id="' + BR.id + '"' }) : '')
+    + brBV('plans', 'Appliquer un plan') + (s.carte ? brB('bp-garder', 'Enregistrer le plan', { d: ' data-id="' + BR.id + '"' }) : '') + (s.carte ? brB('br-image', 'Enregistrer l’image') : '')
     + '<div class="br-danger">' + (s.carte ? brB('br-vider', 'Effacer cette phase', { d: ' data-p="phase"' }) + brB('br-vider', 'Tout effacer', { d: ' data-p="carte"' }) : '') + (s.statut === 'ouverte' ? brB('br-fermer', 'Fermer la séance', { d: ' data-id="' + BR.id + '"' }) : '') + '</div>';
 }
 function brVoletOutils() {
@@ -10775,15 +11182,15 @@ function brVoletVoix() {
 }
 function brVoletPlus() {
   const spectateur = BR.s.role === 'ecoute';
-  return '<p class="br-aide">' + brT('Ton rôle : ' + (brHote() ? 'hôte' : spectateur ? 'spectateur' : 'tu parles'), 'Listen only') + '</p><div class="br-duo">'
-    + brBV('gens', 'Participants') + (brDansVoix() || !spectateur ? brBV('voix', brT('Voix', 'Voice')) : '') + (BR.s.carte ? brBV('vehicules', brT('Véhicules à déployer', 'Vehicles to deploy')) : '')
+  return (BR.plan ? '' : '<p class="br-aide">' + brT('Ton rôle : ' + (brHote() ? 'hôte' : spectateur ? 'spectateur' : 'tu parles'), 'Listen only') + '</p>') + '<div class="br-duo">'
+    + (BR.plan ? '' : brBV('gens', 'Participants')) + (BR.plan ? '' : brDansVoix() || !spectateur ? brBV('voix', brT('Voix', 'Voice')) : '') + (BR.s.carte ? brBV('vehicules', brT('Véhicules à déployer', 'Vehicles to deploy')) : '')
     + brB('br-zoom', brT('Zoom avant', 'Zoom in'), { d: ' data-k="1.4"' }) + brB('br-zoom', brT('Zoom arrière', 'Zoom out'), { d: ' data-k="0.7"' })
     + brBRecadrer() + brBV('sources', 'Sources') + brBV('aide', brT('Aide', 'Help'))
     + (estVisiteur() ? brB('deconnexion', 'Sign out') : '') + '</div>'
     + (BR.f === 'D' && !BR.plein && !BR.replie ? '' : brConduite());
 }
 const BR_CONTENU = {
-  plus: brVoletPlus, outils: brVoletOutils, voix: brVoletVoix, gens: brGens, seance: () => brGens() + brConduite(false), couches: brVoletCouches, vehicules: brVoletVehicules,
+  plus: brVoletPlus, outils: brVoletOutils, voix: brVoletVoix, gens: brGens, seance: () => (BR.plan ? '' : brGens()) + brConduite(false), plans: brVoletPlans, couches: brVoletCouches, vehicules: brVoletVehicules,
   phase: () => (BR.s.calques || []).length ? '<div class="br-liste">' + [{ id: '', nom: '' }].concat(BR.s.calques).map(k => {
     const on = (BR.s.calque?.id || '') === k.id;
     return '<button type="button" class="br-b' + (on ? ' on' : '') + '" data-act="br-phase" data-id="' + k.id + '" aria-pressed="' + on + '"><span>' + esc(brNomPhase(k.nom)) + '</span>'
@@ -10792,7 +11199,7 @@ const BR_CONTENU = {
   }).join('') + '</div>' : '<p class="br-aide">Aucune phase pour cette carte.</p>',
   sources: () => brSources().map(([url, t]) => '<p><a href="' + url + '" target="_blank" rel="noopener noreferrer">' + esc(t) + '</a></p>').join('')
     + '<p class="br-aide">' + brT('Cartes : captures du jeu Delta Force, © son éditeur. DFMM est un projet de fans non officiel.', 'Maps: Delta Force game captures, © its publisher. DFMM is an unofficial fan project.') + '</p>',
-  aide: () => brT('<p>Un doigt déplace la carte ou trace, deux doigts zooment. Avec « Déplacer », touche une icône pour lire son nom.</p><p>Les dessins sont vus par tous les participants et effacés à la fermeture de la séance. La voix n’est pas enregistrée.</p>',
+  aide: () => BR.plan ? '<p>Un doigt déplace la carte ou trace, deux doigts zooment. Avec « Déplacer », touche une icône pour lire son nom.</p><p>Toi seul vois ce plan. Dessine phase par phase, puis touche « Enregistrer le plan ».</p>' : brT('<p>Un doigt déplace la carte ou trace, deux doigts zooment. Avec « Déplacer », touche une icône pour lire son nom.</p><p>Les dessins sont vus par tous les participants et effacés à la fermeture de la séance. La voix n’est pas enregistrée.</p>',
     '<p>Drag with one finger to move the map, pinch to zoom. Tap an icon to read its name.</p><p>Drawings are erased when the session closes. The voice is not recorded.</p>')
 };
 function brMajVolet() {
@@ -10801,7 +11208,7 @@ function brMajVolet() {
   z.dataset.v = v; z.hidden = !v;
   if (!v) { brPoser(corps, ''); return; }
   const [fr, en] = BR_VOLETS[v];
-  $('#br-volet-t').textContent = brT(fr, en || fr);
+  $('#br-volet-t').textContent = BR.plan && v === 'seance' ? 'Plan privé' : brT(fr, en || fr);
   fermer.textContent = v === 'seance' ? brT('Masquer le panneau', 'Hide panel') : brT('Fermer', 'Close');
   brPoser(corps, BR.s ? BR_CONTENU[v]() : '');
   brMajParle(); brAfficherStats(BR.compteur);
@@ -10814,7 +11221,7 @@ function brMajSalle() {
   salle.classList.toggle('br-plein', BR.plein); salle.dataset.volet = v;
   if (s) {
     $('#br-t').textContent = s.titre;
-    $('#br-role').innerHTML = eqTag(brHote() ? 'Hôte' : s.role === 'parle' ? 'Tu parles' : brT('Spectateur', 'Listen only'), s.role === 'ecoute' ? '' : 'g');
+    $('#br-role').innerHTML = eqTag(BR.plan ? 'Plan privé' : brHote() ? 'Hôte' : s.role === 'parle' ? 'Tu parles' : brT('Spectateur', 'Listen only'), s.role === 'ecoute' ? '' : 'g');
   }
   $('#br-lieu').textContent = s?.carte ? brNomCarte(s.carte.nom) + (s.calque ? ' / ' + brNomPhase(s.calque.nom) : '') : '';
   $('#br-montrer').hidden = BR.f !== 'D' || !BR.replie || !!v || BR.fin;
@@ -10876,6 +11283,7 @@ function brClavier(e) {
   if (BR.route) ACTIONS['br-route-annuler']();
   else if (BR.volet) brFermerVolet(true);
   else if (BR.plein) ACTIONS['br-plein']();
+  else if (BR.plan) ACTIONS['bp-retour']();
   else location.hash = '#briefing';
 }
 
