@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 23/12/2026, Claude Code, [refonte du briefing](REFONTE-BRIEFING.md), session 4 (PR 410, migration 0103) : plans privés de l'hôte, montrés phase par phase en séance.
+**À savoir pour Codex** — L'éditeur d'un plan est la salle elle-même (`BR.plan` présent, `BR.id` négatif, aucun abonnement) : toute nouvelle commande de la salle doit être cachée ou adaptée dans ce cas. Fenêtre de fermeture : « Retour », « Enregistrer le plan », « Fermer sans enregistrer ». Prochaine migration libre 0104.
+**À faire** — Session 5 (droits de la voix, main levée), lancée par Katana.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 23/12/2026, Claude Code, [refonte du briefing](REFONTE-BRIEFING.md), session 3 (PR 409, migration 0102) : dessins gardés par phase et par carte, envoi perdu renvoyé sans doublon.
 **À savoir pour Codex** — Tout dessin passe par `brAjouter` (file), jamais par `brEnvoyer` (commandes de l'hôte). Ligne de message à deux boutons : « Réessayer » et « Abandonner ». Prochaine migration libre 0103.
 **À faire** — Session 4 (plans préparés à l'avance), lancée par Katana.

@@ -8,7 +8,7 @@
   if (window.ETAT_BR) Object.assign(DB, window.ETAT_BR);   // état gardé par le test d'une fenêtre à l'autre
   const T = k => (DB[k] = DB[k] || []);
   // Une nouvelle fenêtre doit continuer la séquence, même après la suppression des anciennes vues.
-  let seq = ['briefing_flux', 'briefing_cartes', 'briefing_calques'].reduce(
+  let seq = ['briefing_flux', 'briefing_cartes', 'briefing_calques', 'briefing_plans'].reduce(
     (max, table) => T(table).reduce((n, r) => Math.max(n, r.id), max), 500);
   const role = () => localStorage.getItem('faux-visiteur') ? 'visiteur' : localStorage.getItem('faux-membre') ? 'membre' : 'admin';
   const moi = () => role() === 'membre' ? (window.FAUX_MOI || 1) : 6;   // Katana = faux membre 6
@@ -39,6 +39,13 @@
     && !T('briefing_flux').some(e => e.type === 'efface' && e.cible === f.id) && dernierVide(f) < f.id);
   window.FAUX_DIRECT = r => { ranger(Object.assign(r, { seance_id: r.seance_id || 1 })); r.id = r.id || ++seq; r.seance_id = r.seance_id || 1; T('briefing_flux').push(r); diffuser(r); return r.id; };
 
+  const copie = x => JSON.parse(JSON.stringify(x)), admPlan = () => exiger(adm(), 'Réservé à l\'administrateur.');
+  const planDe = id => { const P = T('briefing_plans').find(x => x.id === id); exiger(P, 'Plan introuvable.'); return P; };
+  const carteDe = p => T('briefing_cartes').find(c => c.id === p.carte_id), nomPhase = id => (T('briefing_calques').find(k => k.id === id) || { nom: null }).nom;
+  const nouveauPlan = (nom, carte_id) => { exiger(!T('briefing_plans').some(p => p.nom.toLowerCase() === nom.toLowerCase()), 'Un plan porte déjà ce nom.');
+    const P = { id: ++seq, nom, carte_id, version: 1, modifie_le: iso(), phases: [] }; T('briefing_plans').push(P); return P; };
+  const ecrirePlan = (P, L) => { exiger(JSON.stringify(L).length < 256 * 1024, 'Espace insuffisant pour ce plan. Réduis ses dessins.');
+    L.forEach(f => { P.phases = P.phases.filter(x => x.calque !== f.calque); if (f.traits.length) P.phases.push(copie(f)); }); };
   window.FAUX_RPC = Object.assign(window.FAUX_RPC || {}, {
     briefing_liste: () => {
       exiger(role() !== 'visiteur', 'permission denied for function briefing_liste');
@@ -129,6 +136,34 @@
       i.version++; i.donnees = JSON.parse(JSON.stringify(p.p_donnees));
       T('briefing_seances').filter(s => s.carte_id === p.p_carte && s.statut === 'ouverte').forEach(s => window.FAUX_DIRECT({ seance_id: s.id, type: 'calque', donnees: { calque_id: s.calque_id } }));
       return i.version; },
+    // ----- Plans privés (migration 0103) -----
+    briefing_plans: () => { admPlan(); return { max: 20, max_ko: 256, plans: T('briefing_plans').map(p => ({ id: p.id, nom: p.nom, version: p.version, modifie_le: p.modifie_le, carte_id: p.carte_id, carte: carteDe(p).nom,
+      octets: JSON.stringify(p.phases).length, phases: p.phases.map(f => ({ calque: f.calque, nom: nomPhase(f.calque), n: f.traits.length })) })).reverse() }; },
+    briefing_plan: p => { admPlan(); const P = planDe(p.p_plan); return copie({ id: P.id, nom: P.nom, version: P.version, max_ko: 256, carte: { ...carteDe(P), icones: null }, calques: T('briefing_calques').filter(k => k.carte_id === P.carte_id).sort((a, b) => a.ordre - b.ordre), phases: P.phases }); },
+    briefing_plan_creer: p => { admPlan(); const P = nouveauPlan(p.p_nom, p.p_carte); ecrirePlan(P, p.p_phases); return P.id; },
+    briefing_plan_enregistrer: p => { admPlan(); const P = planDe(p.p_plan); exiger(P.version === p.p_version, 'Ce plan a changé sur un autre appareil.'); ecrirePlan(P, p.p_phases); P.nom = p.p_nom; return ++P.version; },
+    briefing_plan_dupliquer: p => { admPlan(); const S = planDe(p.p_plan), P = nouveauPlan(p.p_nom, S.carte_id); P.phases = copie(S.phases); return P.id; },
+    briefing_plan_supprimer: p => { admPlan(); planDe(p.p_plan); DB.briefing_plans = T('briefing_plans').filter(x => x.id !== p.p_plan); return null; },
+    briefing_dessins: p => { admPlan(); const s = T('briefing_seances').find(x => x.id === p.p_seance);
+      return T('briefing_cartes').map(c => ({ carte_id: c.id, carte: c.nom, affichee: c.id === s.carte_id, phases: [{ id: null, nom: null }].concat(T('briefing_calques').filter(k => k.carte_id === c.id)).map(k => {
+        const L = visibles(s.id, c.id, k.id); return { calque: k.id, nom: k.nom, n: L.filter(f => f.membre_id === 6).length, autres: L.filter(f => f.membre_id !== 6).length }; }) }))
+        .filter(c => c.affichee || c.phases.some(f => f.n)).sort((a, b) => b.affichee - a.affichee); },
+    briefing_plan_garder: p => { admPlan(); const L = p.p_phases.map(calque => ({ calque, traits: visibles(p.p_seance, p.p_carte, calque).filter(f => f.membre_id === 6).map(f => f.donnees) }));
+      if (p.p_plan == null) { exiger(L.some(f => f.traits.length), 'Aucun de tes dessins dans ces phases.'); const P = nouveauPlan(p.p_nom, p.p_carte); ecrirePlan(P, L); return P.id; }
+      const P = planDe(p.p_plan); exiger(P.version === p.p_version, 'Ce plan a changé sur un autre appareil.');
+      exiger(p.p_vider || !L.some(f => !f.traits.length && P.phases.some(x => x.calque === f.calque)), 'Confirme d\'abord les phases du plan qui seront vidées.');
+      ecrirePlan(P, L); P.version++; return P.id; },
+    briefing_plan_montrer: p => { admPlan(); const s = T('briefing_seances').find(x => x.id === p.p_seance), P = planDe(p.p_plan);
+      exiger(s.statut === 'ouverte', 'Séance fermée.'); exiger(P.carte_id === s.carte_id, 'Affiche d\'abord la carte de ce plan.');
+      const f = P.phases.find(x => x.calque === p.p_calque); exiger(f, 'Cette phase du plan est vide.');
+      const avant = visibles(s.id, s.carte_id, p.p_calque).filter(x => x.membre_id === 6), pareil = JSON.stringify(avant.map(x => x.donnees)) === JSON.stringify(f.traits);
+      exiger(pareil || !avant.length || avant.length === p.p_remplacer, 'Tes dessins de cette phase ont changé, confirme de nouveau.');
+      const ligne = (type, donnees, cible) => { const l = { id: ++seq, seance_id: s.id, membre_id: 6, type, donnees: copie(donnees), carte_id: s.carte_id, calque_id: p.p_calque, acteur: 0, cible: cible || null }; T('briefing_flux').push(l); if (!window.FAUX_SANS_ECHO) diffuser(l); };
+      if ((s.calque_id || null) !== p.p_calque) { s.calque_id = p.p_calque; ligne('calque', { calque_id: p.p_calque }); }
+      if (pareil) return { montres: 0, deja: true };
+      avant.forEach(x => ligne('efface', { id: x.id }, x.id)); f.traits.forEach(d => ligne('trait', d));
+      ligne('plan', { total: visibles(s.id, s.carte_id, p.p_calque).length });
+      return { montres: f.traits.length, remplaces: avant.length, deja: false }; },
     briefing_calque_supprimer: p => { exiger(adm(), 'Réservé à l\'administrateur.'); exiger(T('briefing_calques').some(k => k.id === p.p_id), 'Phase introuvable.');
       DB.briefing_calques = T('briefing_calques').filter(k => k.id !== p.p_id); T('briefing_seances').forEach(s => { if (s.calque_id === p.p_id) s.calque_id = null; }); return null; },
     briefing_creer: p => { exiger(adm(), 'Réservé à l\'administrateur.'); const s = { id: T('briefing_seances').length + 1, titre: p.p_titre, carte_id: p.p_carte, statut: 'ouverte', dessin_invites: true, ouvert_le: iso(), ferme_le: null }; T('briefing_seances').push(s); return s.id; },
@@ -160,7 +195,8 @@
   const rpc = client.rpc.bind(client);
   client.rpc = async (nom, params) => {
     // FAUX_PERTE : « avant » (l'envoi n'arrive pas), « apres » (il arrive, sa réponse se perd) ; FAUX_ENVOI retient l'envoi.
-    const envoi = nom === 'briefing_envoyer';
+    // FAUX_PERTE_RPC : même chose pour une autre fonction (plans).
+    const envoi = nom === (window.FAUX_PERTE_RPC || 'briefing_envoyer');
     if (envoi && window.FAUX_ENVOI) await window.FAUX_ENVOI;
     if (envoi && window.FAUX_PERTE === 'avant') return { data: null, error: { message: 'TypeError: Failed to fetch' } };
     const r = await rpc(nom, params);

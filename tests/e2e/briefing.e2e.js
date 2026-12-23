@@ -915,7 +915,7 @@ srv.listen(PORT, async () => {
     ({ c, p } = await fenetre(ORDINATEUR, 'admin', 6));
     await aller(p, '#briefing');
     await etape('Katana : fermer la séance efface ses dessins', async () => {
-      await clic(p, 'button[data-act="br-fermer"]'); await bouton(p, 'Fermer la séance');
+      await clic(p, 'button[data-act="br-fermer"]'); await p.click('#modal-f .btn.danger');
       const f = await flux(p); if (f.length) throw new Error(f.join());
       contient(await zone(p), ['Fermée', 'Rouvrir', 'Supprimer']);
     });

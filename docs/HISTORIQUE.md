@@ -831,6 +831,19 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 - Compte déjà passé dans la rotation en cours : prochain passage sauté seulement s'il est prévu d'ici demain, sinon relu normalement. volsever muet : rien ne change. La vérification avant la publication d'un classement ne compte pas dans la rotation.
 - Tests : SQL 0091 18/18, 0063 19/19, 0034 53/53, node 165/165, écran `lot3a`.
 
+<a id="briefing-refonte-4"></a>
+## 23/12/2026 — Refonte du briefing, session 4 : plans préparés à l'avance (PR 410, migration 0103)
+
+Demande de Katana, [plan](REFONTE-BRIEFING.md), travail 7. Texte 1 du chapitre 13 mis en ligne, mot pour mot.
+
+- **Base** : `briefing_plans` (nom unique, carte, version) et `briefing_plan_phases` (une ligne par phase dessinée, phase nulle = « Sans phase »). Aucun lien avec une séance, un invité ou la voix. Lecture par l'administration seule, écriture par les fonctions `briefing_plan…` seulement, toutes réservées à l'administration. Réglages `briefing_plans_max` (20) et `briefing_plan_max_ko` (256).
+- **Éditeur** (`#briefing-p<n°>`) : la salle, sans direct ni voix. `BR.plan` contient le plan, `BR.id` est négatif, `brPomper` confirme sur place. « Enregistrer le plan » envoie ensemble les phases modifiées. Quitter sans enregistrer garde un brouillon en mémoire, jamais sur l'appareil, jusqu'au rechargement de la page.
+- **Enregistrement** : version attendue. Sans réponse, le plan est relu avant toute nouvelle écriture ; « Rien n'a été remplacé » seulement après un refus certain. Autre version : « Recharger » ou « Enregistrer une copie ».
+- **Montrer une phase** (`briefing_plan_montrer`) : en une fois, la séance passe à la phase et les dessins de l'hôte y sont remplacés, ceux des invités restent. Remplacement confirmé avec le nombre. Phase déjà identique : rien n'est renvoyé. Une ligne `plan` du direct donne le nombre de dessins visibles : un écran ne relit la séance que s'il lui en manque. Les anciennes versions du site l'ignorent.
+- **Garder ses dessins** (`briefing_plan_garder`) : copie faite en base, à partir des seuls dessins de l'hôte encore visibles ; un dessin d'invité gommé puis remis par l'hôte reste celui de l'invité. Vider une phase du plan demande un accord. Aucune copie automatique, ni à la fermeture ni au ménage.
+- **Protections** : une phase ou une carte utilisée par un plan ne se supprime pas.
+- **Essais** : SQL 0103 93/93 (0045, 0046, 0048, 0049, 0101 et 0102 aussi, 0045 adapté aux deux réglages), node 172/172, nouvel écran `briefing-plans` (19 essais, tailles de 320 × 568 à 1280 × 800), `briefing`, `briefing-salle`, `cartes-officielles`, `icones-carte`. Vrai téléphone et vrai réseau mobile : à essayer par Katana.
+
 <a id="briefing-refonte-3"></a>
 ## 23/12/2026 — Refonte du briefing, session 3 : dessins gardés par phase, réessai sans doublon (PR 409, migration 0102)
 
