@@ -67,6 +67,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Priorité Facebook 3 : vérification automatique des codes d'inscription envoyés par Messenger | 1 | 3 | 3 | L | CC | À faire | Autorisations Meta à vérifier d'abord |
 | **Briefing, essais sur téléphone après la refonte** : séance programmée pour demain puis heure modifiée, vue depuis un second appareil ; trois membres invités en deux recherches ; main levée à deux appareils ; traceur et icônes | 3 | 2 | 6 | S | K | À faire | [Détail](HISTORIQUE.md#briefing-refonte-8) |
 | Briefing : ajouter les artilleries et autres icônes manquantes (Cartes et phases > « Modifier les icônes ») | 2 | 2 | 4 | S | K | À faire, à son rythme | [Plan](CARTES-OFFICIELLES-PLAN.md), section 9 |
+| **Statistiques générales des joueurs** (profil du jeu) par un service extérieur : essai réussi, aucun code ; décider d'une exception à la règle du 22/12/2026 | 1 | 3 | 3 | L | K puis CC | Attend Katana | [Étude](STATISTIQUES-JOUEURS-API.md) |
 
 ## P3 — plus tard
 
