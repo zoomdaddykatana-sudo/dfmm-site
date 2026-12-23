@@ -67,7 +67,6 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Priorité Facebook 3 : vérification automatique des codes d'inscription envoyés par Messenger | 1 | 3 | 3 | L | CC | À faire | Autorisations Meta à vérifier d'abord |
 | **Briefing, essais sur téléphone après la refonte** : séance programmée pour demain puis heure modifiée, vue depuis un second appareil ; trois membres invités en deux recherches ; main levée à deux appareils ; traceur et icônes | 3 | 2 | 6 | S | K | À faire | [Détail](HISTORIQUE.md#briefing-refonte-8) |
 | Briefing : ajouter les artilleries et autres icônes manquantes (Cartes et phases > « Modifier les icônes ») | 2 | 2 | 4 | S | K | À faire, à son rythme | [Plan](CARTES-OFFICIELLES-PLAN.md), section 9 |
-| **Joueurs malagasy**, suite : quota et prix du service, relecture automatique, affichage hors administration (texte du chapitre 13) | 1 | 3 | 3 | L | K puis CC | Attend Katana | [Fiche](STATISTIQUES-JOUEURS-API.md) |
 
 ## P3 — plus tard
 
@@ -99,7 +98,6 @@ Dernier classement : 22/12/2026, par Claude Code.
 
 | Date | Tâche | PR |
 |---|---|---|
-| 23/12/2026 | [Joueurs malagasy](STATISTIQUES-JOUEURS-API.md) · Statistiques Guerre du jeu par UID, administration seule. Migration 0107. | 419 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-8), session 8 · Séances programmées, invitations par lot, contrôle général : refonte terminée. Migration 0106. | 415 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-7), session 7 · « Modifier les icônes » en plein écran, recherche, réglages à côté de la carte, travail protégé. Sans migration. | 413 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-5), session 5 · Main levée des spectateurs, droits de la voix appliqués pendant l'appel. Migration 0104. | 411 |
