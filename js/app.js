@@ -439,8 +439,8 @@ function effacerBrouillonUI(b) {
 }
 
 /* ---------------- Administration ---------------- */
-const TABS_ACTIFS = ['parametres', 'inscriptions', 'demandes', 'membres', 'disponibilites', 'calendrier', 'creneaux', 'matchs', 'classements', 'lots', 'cagnotte', 'messages', 'actualites', 'litiges', 'sanctions', 'saison', 'cartes', 'acces', 'sauvegarde', 'journal', 'statistiques', 'telephones', 'clans', 'clans-creations', 'clans-defis', 'clans-reglages'];
-const TABS = [['parametres', 'Paramètres'], ['acces', 'Accès des joueurs'], ['inscriptions', 'Inscriptions'], ['demandes', 'Demandes'], ['membres', 'Membres'], ['clans', 'Liste des clans'], ['clans-creations', 'Créations de clans'], ['clans-defis', 'Défis à trancher'], ['clans-reglages', 'Réglages des clans'], ['disponibilites', 'Disponibilités'], ['calendrier', 'Calendrier'], ['creneaux', 'Créneaux'], ['matchs', 'Matchs'], ['classements', 'Classements'], ['lots', 'Titres et lots'], ['cagnotte', 'Cagnotte'], ['statistiques', 'Statistiques'], ['journal', 'Journal'], ['messages', 'Messages'], ['actualites', 'Actualités'], ['litiges', 'Litiges'], ['sanctions', 'Sanctions'], ['saison', 'Saison'], ['cartes', 'Cartes disponibles'], ['telephones', 'Téléphones'], ['sauvegarde', 'Sauvegarde']];
+const TABS_ACTIFS = ['parametres', 'inscriptions', 'demandes', 'membres', 'disponibilites', 'calendrier', 'creneaux', 'matchs', 'classements', 'lots', 'cagnotte', 'messages', 'actualites', 'litiges', 'sanctions', 'saison', 'cartes', 'acces', 'sauvegarde', 'journal', 'statistiques', 'telephones', 'outil', 'clans', 'clans-creations', 'clans-defis', 'clans-reglages'];
+const TABS = [['parametres', 'Paramètres'], ['acces', 'Accès des joueurs'], ['inscriptions', 'Inscriptions'], ['demandes', 'Demandes'], ['membres', 'Membres'], ['clans', 'Liste des clans'], ['clans-creations', 'Créations de clans'], ['clans-defis', 'Défis à trancher'], ['clans-reglages', 'Réglages des clans'], ['disponibilites', 'Disponibilités'], ['calendrier', 'Calendrier'], ['creneaux', 'Créneaux'], ['matchs', 'Matchs'], ['classements', 'Classements'], ['lots', 'Titres et lots'], ['cagnotte', 'Cagnotte'], ['statistiques', 'Statistiques'], ['journal', 'Journal'], ['messages', 'Messages'], ['actualites', 'Actualités'], ['litiges', 'Litiges'], ['sanctions', 'Sanctions'], ['saison', 'Saison'], ['cartes', 'Cartes disponibles'], ['telephones', 'Téléphones'], ['outil', 'Outil privé'], ['sauvegarde', 'Sauvegarde']];
 function compteurTab(k) {
   if (k === 'inscriptions') return ADM.nbInsc;
   if (k === 'sauvegarde') return ADM.sauvegardeEnRetard ? 1 : 0;
@@ -7417,7 +7417,7 @@ const ADM_GRP = [
   { k: 'matchs', t: 'Matchs', ico: 'cible', tabs: ['calendrier', 'creneaux', 'matchs', 'litiges', 'sanctions'] },
   { k: 'resultats', t: 'Résultats', ico: 'radar', tabs: ['classements', 'statistiques', 'lots', 'cagnotte'] },
   { k: 'communication', t: 'Communication', ico: 'msg', tabs: ['messages', 'actualites'] },
-  { k: 'systeme', t: 'Système', ico: 'engrenage', tabs: ['saison', 'parametres', 'cartes', 'telephones', 'sauvegarde', 'journal'] }
+  { k: 'systeme', t: 'Système', ico: 'engrenage', tabs: ['saison', 'parametres', 'cartes', 'telephones', 'outil', 'sauvegarde', 'journal'] }
 ];
 const ADM_TAB_INFO = {
   inscriptions: ['joueur', 'Dossiers à approuver, demander des précisions ou refuser'],
@@ -7444,6 +7444,7 @@ const ADM_TAB_INFO = {
   parametres: ['engrenage', 'Tous les réglages de la ligue, par section'],
   cartes: ['carte', 'Cartes jouables (rotation et matchs libres)'],
   telephones: ['telephone', 'Puces, exigences du jeu et réglages conseillés (application)'],
+  outil: ['cle', 'Réservé à l’administration'],
   sauvegarde: ['disquette', 'Chaque semaine, rangée dans le Drive DFMM'],
   journal: ['liste', 'Qui a fait quoi, et quand']
 };
@@ -7860,6 +7861,46 @@ ACTIONS['st-effacer'] = () => {
   afficherStats();
 };
 ACTIONS['st-calculer'] = () => chargerStats();
+/* ---------------- Outil privé (administration seule) ----------------
+   La page et ses actions viennent de la base (fonction « outil_prive », qui ne répond qu'à l'administrateur) : rien n'est écrit ici.
+   Réponse : { html, avance, toast, rate, appel: { fonction, corps }, puis }. « appel » lance une fonction Supabase, puis « puis » est envoyé. */
+const OP = { enCours: false, stop: false };
+TAB.outil = {
+  shell: () => '<div id="op"><p class="mute">Chargement…</p></div>',
+  apres: () => $('#op').addEventListener('change', e => { if (e.target.dataset.opChange) opAgir({ a: e.target.dataset.opChange }); }),
+  charger: () => opAgir({ a: 'voir' }),
+  body: () => ''
+};
+async function opAgir(demande) {
+  if (!SB || OP.enCours) return;
+  OP.enCours = true; OP.stop = false;
+  try {
+    while (demande) {
+      const z = $('#op'); if (!z) return;
+      const champs = {}; z.querySelectorAll('[data-op-c]').forEach(x => { champs[x.dataset.opC] = x.value; });
+      const { data: r, error } = await SB.rpc('outil_prive', { p: { ...demande, champs, stop: OP.stop } });
+      if (!z.isConnected) return;
+      if (error) { if (demande.a === 'voir') z.innerHTML = note(esc(error.message), 'r'); else toast(error.message, true); return; }
+      const ouverts = new Set([...z.querySelectorAll('details[open][data-op-id]')].map(x => x.dataset.opId));
+      const actif = document.activeElement && z.contains(document.activeElement) ? document.activeElement.id : '';
+      z.innerHTML = r.html;
+      z.querySelectorAll('details[data-op-id]').forEach(x => { x.open = ouverts.has(x.dataset.opId); });
+      if (actif && document.getElementById(actif)) document.getElementById(actif).focus({ preventScroll: true });
+      if (r.toast) toast(r.toast, r.rate);
+      demande = r.puis || null;
+      if (r.appel) {
+        const x = await SB.functions.invoke(r.appel.fonction, { body: r.appel.corps });
+        if (x.error || !x.data || x.data.erreur) demande = { ...demande, erreur: await erreurFonction(x.data, x.error, 'Pas de réponse.') };
+      }
+    }
+  } finally { OP.enCours = false; }
+}
+ACTIONS['op'] = b => {
+  if (b.dataset.a === 'stop') { OP.stop = true; b.disabled = true; b.textContent = 'Arrêt…'; return; }
+  const d = { a: b.dataset.a, id: b.dataset.id || null };
+  if (!b.dataset.confirme) return opAgir(d);
+  modal('Confirmer', '<p>' + esc(b.dataset.confirme) + '</p>', [{ label: 'Annuler', cls: 'ghost' }, { label: 'Confirmer', cls: 'danger', onClick: () => { opAgir(d); return true; } }]);
+};
 // Tout l'historique est lu (par pages de 1000, limite de Supabase) : la recherche ne se limite plus aux dernières lignes.
 async function chargerJournal() {
   if (!SB) return;
