@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: audit-emulateur-2
+  group: audit-emulateur-3
   cancel-in-progress: true
 jobs:
   construire:
@@ -53,13 +53,13 @@ jobs:
   essai:
     needs: construire
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { api: 26, arch: x86, cible: google_apis }
-          - { api: 29, arch: x86, cible: google_apis }
+          - { api: 34, arch: x86_64, cible: google_apis }
+          - { api: 33, arch: x86_64, cible: google_apis }
     steps:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
@@ -132,7 +132,7 @@ jobs:
             if (!ws) log('journal web', sh('logcat -d | grep -iE "chromium|Capacitor/Console" | tail -8'));
             if (!ws) return;
             log('connexion', await js("localStorage.removeItem('faux-visiteur');setTimeout(()=>location.reload(),100);return 1")); await dodo(6000); await brancher();
-            log('membre connecté', await js("location.hash='#compte';await new Promise(r=>setTimeout(r,2500));return {session:!!SESSION,vue:UI.vue,t:document.querySelector('main,#app').innerText.slice(0,200)}")); photo('03-compte');
+            log('membre connecté', await js("location.hash='#compte';await new Promise(r=>setTimeout(r,2500));return {session:/Se déconnecter/.test(document.body.innerText),hash:location.hash,t:document.querySelector('main,#app').innerText.slice(0,200)}")); photo('03-compte');
             log('mémoire', sh('dumpsys meminfo ' + P + ' | grep -E "TOTAL|TOTAL PSS" | head -2'));
             log('démarrages à froid', [1, 2, 3].map(() => { sh('am force-stop ' + P); return (lancer().match(/TotalTime: (\d+)/) || [])[1]; }).join(' ms, ') + ' ms'); await dodo(7000); await brancher();
             log('temps page', await js("const n=performance.getEntriesByType('navigation')[0],p=performance.getEntriesByType('paint');return {dcl:Math.round(n.domContentLoadedEventEnd),paint:p.map(x=>x.name+':'+Math.round(x.startTime))}"));
@@ -142,13 +142,15 @@ jobs:
             log('après Retour (3 pages ouvertes)', focus()); log('page après Retour', await js('return location.hash')); photo('04-apres-retour');
             lancer(); await dodo(5000); await brancher(); log('page à la réouverture', await js('return location.hash'));
             // Fenêtre ouverte puis Retour
-            log('recherche ouverte', await js("location.hash='#agenda';await new Promise(r=>setTimeout(r,900));document.querySelector('[data-act*=cherche],[data-act*=recherche]')?.click();await new Promise(r=>setTimeout(r,500));return !!document.querySelector('.cherche:not([hidden])')", true)); await dodo(800); photo('05-recherche-clavier');
+            log('recherche ouverte', await js("location.hash='#agenda';await new Promise(r=>setTimeout(r,900));document.querySelector('#top-cherche').click();await new Promise(r=>setTimeout(r,500));return !!document.querySelector('.cherche:not([hidden])')", true)); await dodo(800); photo('05-recherche-clavier');
             sh('input keyevent 4'); await dodo(1200); sh('input keyevent 4'); await dodo(1500); log('Retour deux fois (clavier puis recherche)', focus());
             lancer(); await dodo(4000); await brancher();
             // Téléchargements
             sh('rm -rf /sdcard/Download/*'); sh('logcat -c');
-            log('fichier agenda', await js("const n=[];const t=window.toast||toast;ACTIONS['rap-agenda']();await new Promise(r=>setTimeout(r,2500));return {url:location.href.slice(0,80),toast:document.querySelector('.toast')?.innerText}", true)); await dodo(3000);
-            log('dossier Download', sh('ls -la /sdcard/Download') || 'vide'); photo('06-agenda-ics'); log('focus après téléchargement', focus());
+            log('fichier agenda', await js("location.hash='#compte-notifications';await new Promise(r=>setTimeout(r,2500));const b=document.querySelector('[data-act=rap-agenda]');if(b)b.click();await new Promise(r=>setTimeout(r,800));return {bouton:!!b,url:location.href.slice(0,80),message:[...document.querySelectorAll('.toast,#toast')].map(x=>x.innerText)}", true)); await dodo(2000); photo('06-agenda-ics');
+            log('fichier comme la sauvegarde', await js("const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['{}'],{type:'application/json'}));a.download='sauvegarde-essai.json';document.body.appendChild(a);a.click();await new Promise(r=>setTimeout(r,2500));return location.href.slice(0,90)", true)); await dodo(3000);
+            log('fichier cherché partout', sh('find /sdcard /data/data/' + P + ' -name "*sauvegarde-essai*" -o -name "league-uv-matchs*" 2>/dev/null') || 'aucun'); log('journal téléchargement', sh('logcat -d | grep -iE "download|blob:" | tail -5') || 'rien');
+            log('dossier Download', sh('ls -la /sdcard/Download') || 'vide'); log('focus après téléchargement', focus());
             // Liens externes
             log('lien Facebook', await js("const a=document.createElement('a');a.href='https://www.facebook.com/';a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();return location.href", true)); await dodo(3000); log('focus lien externe', focus()); photo('07-lien-externe');
             sh('input keyevent 3'); lancer(); await dodo(3500); await brancher(); log('page conservée', await js('return location.href'));
@@ -176,7 +178,7 @@ jobs:
             plantage('essai');
             // Lancement avec une vieille notification, processus tué, reprise
             await dodo(500); sh('am force-stop ' + P);
-            sh("am start -n " + P + "/.MainActivity -a android.intent.action.VIEW --es google.message_id x --es url './#agenda'"); await dodo(7000); log('notification touchée, page', (await brancher('index.html#'), await js('return location.hash')));
+            sh("am start -n " + P + "/.MainActivity -a android.intent.action.VIEW --es google.message_id x --es url './#agenda'"); await dodo(7000); log('notification touchée, page', (await brancher(), await js('return location.hash')));
             await js("location.hash='#classements'"); await dodo(800); sh('input keyevent 3'); await dodo(1500); sh('am kill ' + P); await dodo(1500); log('processus tué', sh('pidof ' + P) || 'oui');
             lancer(); await dodo(7000); await brancher(); log('reprise après une notification ancienne', await js('return location.hash')); 
             // Rotation, police, sombre
