@@ -438,8 +438,8 @@ function effacerBrouillonUI(b) {
 }
 
 /* ---------------- Administration ---------------- */
-const TABS_ACTIFS = ['parametres', 'inscriptions', 'demandes', 'membres', 'disponibilites', 'calendrier', 'creneaux', 'matchs', 'classements', 'lots', 'cagnotte', 'messages', 'actualites', 'litiges', 'sanctions', 'saison', 'cartes', 'acces', 'sauvegarde', 'journal', 'statistiques', 'telephones', 'clans', 'clans-creations', 'clans-defis', 'clans-reglages'];
-const TABS = [['parametres', 'Paramètres'], ['acces', 'Accès des joueurs'], ['inscriptions', 'Inscriptions'], ['demandes', 'Demandes'], ['membres', 'Membres'], ['clans', 'Liste des clans'], ['clans-creations', 'Créations de clans'], ['clans-defis', 'Défis à trancher'], ['clans-reglages', 'Réglages des clans'], ['disponibilites', 'Disponibilités'], ['calendrier', 'Calendrier'], ['creneaux', 'Créneaux'], ['matchs', 'Matchs'], ['classements', 'Classements'], ['lots', 'Titres et lots'], ['cagnotte', 'Cagnotte'], ['statistiques', 'Statistiques'], ['journal', 'Journal'], ['messages', 'Messages'], ['actualites', 'Actualités'], ['litiges', 'Litiges'], ['sanctions', 'Sanctions'], ['saison', 'Saison'], ['cartes', 'Cartes disponibles'], ['telephones', 'Téléphones'], ['sauvegarde', 'Sauvegarde']];
+const TABS_ACTIFS = ['parametres', 'inscriptions', 'demandes', 'membres', 'disponibilites', 'calendrier', 'creneaux', 'matchs', 'classements', 'lots', 'cagnotte', 'messages', 'actualites', 'litiges', 'sanctions', 'saison', 'cartes', 'acces', 'sauvegarde', 'journal', 'statistiques', 'suivi', 'telephones', 'clans', 'clans-creations', 'clans-defis', 'clans-reglages'];
+const TABS = [['parametres', 'Paramètres'], ['acces', 'Accès des joueurs'], ['inscriptions', 'Inscriptions'], ['demandes', 'Demandes'], ['membres', 'Membres'], ['clans', 'Liste des clans'], ['clans-creations', 'Créations de clans'], ['clans-defis', 'Défis à trancher'], ['clans-reglages', 'Réglages des clans'], ['disponibilites', 'Disponibilités'], ['calendrier', 'Calendrier'], ['creneaux', 'Créneaux'], ['matchs', 'Matchs'], ['classements', 'Classements'], ['lots', 'Titres et lots'], ['cagnotte', 'Cagnotte'], ['statistiques', 'Statistiques'], ['suivi', 'Joueurs malagasy'], ['journal', 'Journal'], ['messages', 'Messages'], ['actualites', 'Actualités'], ['litiges', 'Litiges'], ['sanctions', 'Sanctions'], ['saison', 'Saison'], ['cartes', 'Cartes disponibles'], ['telephones', 'Téléphones'], ['sauvegarde', 'Sauvegarde']];
 function compteurTab(k) {
   if (k === 'inscriptions') return ADM.nbInsc;
   if (k === 'sauvegarde') return ADM.sauvegardeEnRetard ? 1 : 0;
@@ -557,6 +557,7 @@ const SYN_TAB = {
   sanctions: 'sanction avertissement suspension suspendre exclure contester',
   classements: 'publier classement provisoire final coupure verifier pseudos',
   statistiques: 'stats chiffres moyenne meilleurs joueurs pseudo matricule gamer',
+  suivi: 'uid statistiques stats guerre warfare apercu profil jeu malgaches madagascar amis',
   lots: 'titres lots distinctions laureats recompenses pass deluxe',
   cagnotte: 'dons don mvola confirmer sms argent',
   messages: 'message messagerie ecrire repondre conversation',
@@ -4023,7 +4024,7 @@ function afficherMembres() {
 }
 
 /* ----- Administration : sauvegarde hebdomadaire ----- */
-const TABLES_SAUVEGARDE = ['clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'clan_dispos', 'clan_defis', 'clan_envois', 'clan_officiels', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'alias_anciens', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_icones', 'briefing_plans', 'briefing_plan_phases', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
+const TABLES_SAUVEGARDE = ['suivi_joueurs', 'clans', 'clan_joueurs', 'clan_candidatures', 'clan_preferences', 'clan_anciens', 'clan_parcours', 'clan_motifs', 'clan_bannissements', 'clan_dossiers', 'clan_dossier_joueurs', 'clan_historique', 'clan_fondateurs', 'clan_demandes_direction', 'clan_dispos', 'clan_defis', 'clan_envois', 'clan_officiels', 'briefing_visiteurs', 'alertes', 'discussions_groupes', 'discussions_messages', 'discussions_lus', 'discussions_reactions', 'parametres', 'parametres_historique', 'saisons', 'membres', 'membres_prives', 'alias_anciens', 'periodes', 'comptes_jeu', 'comptes_periodes', 'pseudos_historique', 'matricules_anciens', 'journal', 'publications', 'admins', 'demandes', 'notifications', 'volsever_appels', 'matchs', 'match_lignes', 'captures', 'registre', 'sanctions', 'dossiers', 'convocations', 'messages_litige', 'lots', 'actualites', 'messages', 'creneaux', 'inscription_essais', 'declarations_pseudo', 'jours_match', 'salles', 'participations', 'evenements', 'abonnements_push', 'rappels_envoyes', 'rappels_essais', 'contributions', 'cagnotte_compteur', 'matchs_exceptions', 'disponibilites', 'equipe_joueurs', 'equipe_pseudos_historique', 'equipe_matchs', 'equipe_compositions', 'equipe_propositions', 'equipe_commandants', 'equipe_demandes', 'equipe_resultats', 'equipe_participations', 'agenda_evenements', 'agenda_equipes', 'agenda_inscrits', 'agenda_rencontres', 'briefing_cartes', 'briefing_calques', 'briefing_icones', 'briefing_plans', 'briefing_plan_phases', 'briefing_seances', 'briefing_invites', 'briefing_flux', 'tel_sources', 'tel_puces', 'tel_exigences', 'tel_reglages'];
 TAB.sauvegarde = {
   shell: () => '<div class="adm-sv"><section class="panel"><h3>Sauvegarde hebdomadaire</h3>'
     + '<div id="sv-derniere" role="status"></div>'
@@ -7347,7 +7348,7 @@ const ADM_GRP = [
   { k: 'joueurs', t: 'Joueurs', ico: 'joueur', tabs: ['inscriptions', 'demandes', 'membres', 'disponibilites', 'acces'] },
   { k: 'clans', t: 'Clans', ico: 'bouclier', tabs: ['clans', 'clans-creations', 'clans-defis', 'clans-reglages'] },
   { k: 'matchs', t: 'Matchs', ico: 'cible', tabs: ['calendrier', 'creneaux', 'matchs', 'litiges', 'sanctions'] },
-  { k: 'resultats', t: 'Résultats', ico: 'radar', tabs: ['classements', 'statistiques', 'lots', 'cagnotte'] },
+  { k: 'resultats', t: 'Résultats', ico: 'radar', tabs: ['classements', 'statistiques', 'suivi', 'lots', 'cagnotte'] },
   { k: 'communication', t: 'Communication', ico: 'msg', tabs: ['messages', 'actualites'] },
   { k: 'systeme', t: 'Système', ico: 'engrenage', tabs: ['saison', 'parametres', 'cartes', 'telephones', 'sauvegarde', 'journal'] }
 ];
@@ -7370,6 +7371,7 @@ const ADM_TAB_INFO = {
   lots: ['cadeau', '11 distinctions, lots débloqués par la cagnotte'],
   cagnotte: ['cadeau', 'Dons à vérifier avec tes SMS MVola'],
   statistiques: ['radar', 'Chiffres de tous les joueurs, tris et filtres'],
+  suivi: ['joueur', 'Aperçu Guerre du jeu, par UID enregistré'],
   messages: ['msg', 'Messagerie privée avec chaque membre'],
   actualites: ['msg', 'Annonces réservées aux membres, sur l’accueil'],
   saison: ['calPlus', 'Nom, dates, fin officielle ou estimée'],
@@ -7792,6 +7794,119 @@ ACTIONS['st-effacer'] = () => {
   afficherStats();
 };
 ACTIONS['st-calculer'] = () => chargerStats();
+/* ---------------- Joueurs malagasy (migration 0107, décision de Katana du 23/12/2026) ----------------
+   UID enregistrés par l'administration ; aperçu Guerre du jeu, toutes les saisons, lu par la fonction « stats-joueurs »
+   chez deltaforceapi.com, un joueur à la fois. Administration seule : rien de public, rien gardé hors connexion. */
+const SJ = { liste: null, tri: 'pseudo', rech: '', enCours: false, stop: false, ouvert: new Set() };
+const SJ_ETAT = {
+  ok: '', ancien: 'Pas de nouveaux chiffres cette fois. Voici les derniers connus, avec leur date.', introuvable: 'UID inconnu du service. Vérifie les chiffres.',
+  sans_stats: 'Joueur trouvé, mais aucun chiffre Guerre (jamais joué, ou profil caché).', limite: 'Limite du service atteinte. Réessaie plus tard.',
+  cle: 'Le service a refusé la connexion du site.', erreur: 'Le service n’a pas répondu. Réessaie plus tard.'
+};
+const sjN = x => Number(x) || 0;
+const sjNb = (x, d) => x.toLocaleString('fr-FR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+const sjPct = x => (sjN(x) * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %';
+const sjMin = (g, k) => sjN(g.playTime) ? sjN(g[k]) / (sjN(g.playTime) / 60) : 0;   // score et éliminations par minute, comme le jeu
+const sjNom = j => j.pseudo || 'UID ' + j.uid;
+const SJ_TRIS = {
+  pseudo: ['Pseudo', null], points: ['Points classés', g => sjN(g.rankedPoints)], matchs: ['Matchs', g => sjN(g.matchesPlayed)], victoires: ['% de victoire', g => sjN(g.winRate)],
+  elim: ['Éliminations', g => sjN(g.totalKills)], elimmin: ['Éliminations/min', g => sjMin(g, 'totalKills')], scoremin: ['Score/min', g => sjMin(g, 'score')]
+};
+TAB.suivi = {
+  shell: () => '<p class="mute small">Aperçu <b>Guerre</b> du jeu, <b>toutes les saisons</b>, pour les UID que tu enregistres. Visible par l’administration seule. Les UID sont envoyés à deltaforceapi.com, un service indépendant de l’éditeur du jeu : demande l’accord des joueurs.</p>'
+    + '<section class="panel"><h3>Ajouter des joueurs</h3><label class="lab" for="sj-uids">UID, un par ligne</label><textarea id="sj-uids" rows="4" inputmode="numeric" autocomplete="off" placeholder="Colle un ou plusieurs UID"></textarea>'
+    + '<div id="sj-aj-err" class="err" role="alert"></div><div class="row-btns"><button class="btn" type="button" data-act="sj-ajouter">Ajouter et lire</button></div></section>'
+    + '<div id="sj-avance" role="status" aria-live="polite"></div>'
+    + '<div class="grid-f"><div><label class="lab" for="sj-rech">Rechercher un joueur</label><input type="search" id="sj-rech" placeholder="Pseudo, matricule ou UID"></div>'
+    + '<div><label class="lab" for="sj-tri">Ranger par</label><select id="sj-tri">' + Object.keys(SJ_TRIS).map(k => '<option value="' + k + '">' + SJ_TRIS[k][0] + '</option>').join('') + '</select></div></div>'
+    + '<div id="sj-liste"><p class="mute">Chargement…</p></div>',
+  apres: () => {
+    $('#sj-rech').value = SJ.rech; $('#sj-tri').value = SJ.tri;
+    $('#sj-rech').addEventListener('input', e => { SJ.rech = e.target.value; afficherSuivi(); });
+    $('#sj-tri').addEventListener('change', e => { SJ.tri = e.target.value; afficherSuivi(); });
+    $('#sj-liste').addEventListener('toggle', e => { const id = Number(e.target.dataset.sj); if (!id) return; if (e.target.open) SJ.ouvert.add(id); else SJ.ouvert.delete(id); }, true);
+  },
+  charger: () => chargerSuivi(),
+  body: () => ''
+};
+async function chargerSuivi() {
+  if (!SB) return;
+  const { data, error } = await SB.rpc('suivi_liste');
+  const z = $('#sj-liste');
+  if (error) { if (z) z.innerHTML = note('Lecture impossible : ' + esc(error.message), 'r'); return; }
+  SJ.liste = data || []; afficherSuivi();
+}
+function sjApercu(j) {
+  const g = j.guerre, l = (t, x) => '<div><dt>' + t + '</dt><dd>' + x + '</dd></div>';
+  const bloc = (t, x, lignes) => '<section class="sj-bloc"><h4>' + t + '<b>' + x + '</b></h4><dl>' + lignes + '</dl></section>';
+  return '<div class="sj-haut"><dl>' + l('Record en carrière', sjNb(sjN(g.rankedPointsMax)) + ' pts') + l('Points actuels', sjNb(sjN(g.rankedPoints)) + ' pts') + l('Matchs', sjNb(sjN(g.matchesPlayed))) + l('Temps de jeu', sjNb(Math.floor(sjN(g.playTime) / 3600)) + ' h') + '</dl>'
+    + '<dl>' + l('Tir', sjN(g.scoreShoot)) + l('Survie', sjN(g.scoreSurvive)) + l('Coop', sjN(g.scoreTeam)) + l('Objectif', sjN(g.scoreTarget)) + l('Véhicule', sjN(g.scoreVehicle)) + '</dl></div>'
+    + '<div class="sj-blocs">' + bloc('Score/min', sjNb(Math.round(sjMin(g, 'score'))), l('% de victoire', sjPct(g.winRate)) + l('Captures', sjNb(sjN(g.capturePoints))) + l('Sauvetages', sjNb(sjN(g.assists))))
+    + bloc('Éliminations/min', sjNb(sjMin(g, 'totalKills'), 1), l('Éliminations', sjNb(sjN(g.totalKills))) + l('Précision', sjPct(g.bulletDischargedHitRatio)) + l('Par tir à la tête', sjPct(g.headshotRatio)))
+    + bloc('Conduite', sjNb(sjN(g.vehicleUseTime) / 3600, 1) + ' h', l('Éliminations en véhicule', sjNb(sjN(g.vehicleKills))) + l('Dégâts de véhicule', sjNb(sjN(g.damageToVehicle))) + l('Véhicules détruits', sjNb(sjN(g.vehiclesDestroyed)))) + '</div>';
+}
+function afficherSuivi() {
+  const z = $('#sj-liste'); if (!z || !SJ.liste) return;
+  if (!SJ.liste.length) { z.innerHTML = '<p class="mute">Aucun joueur enregistré. Colle un premier UID ci-dessus.</p>'; return; }
+  const trouve = RECH.filtreJoueur(SJ.rech.trim()), val = SJ_TRIS[SJ.tri][1];
+  const l = SJ.liste.filter(j => !SJ.rech.trim() || trouve(j.matricule ? 'DFMM-' + j.matricule : '', j.pseudo) || j.uid.includes(SJ.rech.replace(/\s/g, '')));
+  l.sort((a, b) => (val ? (b.guerre ? val(b.guerre) : -1) - (a.guerre ? val(a.guerre) : -1) : (a.pseudo ? 0 : 1) - (b.pseudo ? 0 : 1)) || sjNom(a).localeCompare(sjNom(b), 'fr'));
+  const nb = SJ.liste.length, lus = SJ.liste.filter(j => j.guerre).length;
+  z.innerHTML = '<div class="sj-barre"><span class="mute small">' + nb + (nb > 1 ? ' joueurs' : ' joueur') + ' · ' + lus + ' avec des chiffres' + (l.length < nb ? ' · ' + l.length + (l.length > 1 ? ' affichés' : ' affiché') : '') + '</span>'
+    + '<button class="btn sm ghost" type="button" data-act="sj-tout"' + (SJ.enCours ? ' disabled' : '') + '>Actualiser tous les joueurs</button></div>'
+    + (l.length ? l.map(j => {
+      const g = j.guerre, etat = SJ_ETAT[j.resultat] || '';
+      return '<details class="sj-j" data-sj="' + j.id + '"' + (SJ.ouvert.has(j.id) ? ' open' : '') + '><summary><span class="sj-nom"><b>' + esc(sjNom(j)) + '</b><span class="mute small">' + (j.matricule ? 'DFMM-' + j.matricule : 'Non inscrit') + (j.niveau ? ' · niveau ' + j.niveau : '') + '</span></span>'
+        + '<span class="sj-res">' + (g ? '<b>' + (val && SJ.tri !== 'matchs' ? (SJ.tri === 'victoires' ? sjPct(g.winRate) : sjNb(val(g), SJ.tri === 'elimmin' ? 1 : 0)) : sjNb(sjN(g.matchesPlayed))) + '</b><span class="mute small">' + (val ? SJ_TRIS[SJ.tri][0] : 'Matchs') + '</span>' : '<span class="mute small">' + (j.essai_le ? 'Sans chiffres' : 'À lire') + '</span>') + '</span></summary>'
+        + (etat ? note(etat, 'a') : '') + (g ? sjApercu(j) : '')
+        + '<p class="mute small">UID ' + esc(j.uid) + (j.guerre_le ? ' · chiffres du ' + esc(jourTxt(j.guerre_le)) : '') + '</p>'
+        + '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="sj-un" data-id="' + j.id + '"' + (SJ.enCours ? ' disabled' : '') + '>Actualiser</button><button class="btn sm danger" type="button" data-act="sj-retirer" data-id="' + j.id + '"' + (SJ.enCours ? ' disabled' : '') + '>Retirer</button></div></details>';
+    }).join('') : '<p class="mute">Aucun joueur ne correspond.</p>');
+}
+// Lecture un joueur à la fois ; arrêt si le service refuse (limite ou clé) ou sur demande.
+async function lireSuivi(ids) {
+  if (SJ.enCours || !ids.length) return;
+  SJ.enCours = true; SJ.stop = false; afficherSuivi();
+  const dire = h => { const z = $('#sj-avance'); if (z) z.innerHTML = h; };
+  let bons = 0, faits = 0, arret = '';
+  for (const id of ids) {
+    if (SJ.stop) { arret = 'Lecture arrêtée.'; break; }
+    dire(note('Lecture du joueur ' + (faits + 1) + ' sur ' + ids.length + '… Une lecture peut prendre une minute. Garde cette page ouverte.' + (ids.length > 1 ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="sj-stop">Arrêter</button></div>' : '')));
+    const { data, error } = await SB.functions.invoke('stats-joueurs', { body: { joueur: id } });
+    if (error || !data || !data.resultat) { arret = await erreurFonction(data, error, 'La lecture n’a pas répondu.'); break; }
+    faits++; if (data.resultat === 'ok' || data.resultat === 'ancien') bons++;
+    if (data.resultat === 'limite' || data.resultat === 'cle') { arret = SJ_ETAT[data.resultat]; await chargerSuivi(); break; }
+    await chargerSuivi();
+  }
+  SJ.enCours = false; await chargerSuivi();
+  dire(note((arret ? esc(arret) + ' ' : '') + bons + (bons > 1 ? ' joueurs lus' : ' joueur lu') + ' sur ' + ids.length + '.', arret || bons < ids.length ? 'a' : ''));
+}
+ACTIONS['sj-ajouter'] = async b => {
+  const z = $('#sj-aj-err'), uids = v('sj-uids').split(/[\s,;]+/).filter(Boolean); z.textContent = '';
+  if (!uids.length) { z.textContent = 'Colle au moins un UID.'; return; }
+  if (SJ.enCours) { z.textContent = 'Une lecture est en cours. Attends la fin, puis ajoute.'; return; }
+  b.disabled = true;
+  const { data, error } = await SB.rpc('suivi_ajouter', { p_uids: uids });
+  b.disabled = false;
+  if (error) { z.textContent = error.message; return; }
+  const n = data.ajoutes.length;
+  $('#sj-uids').value = data.refuses.join('\n');
+  if (data.refuses.length) z.textContent = 'Refusé, car un UID ne contient que des chiffres (de 5 à 25) : ' + data.refuses.join(', ');
+  toast(n + (n > 1 ? ' joueurs ajoutés' : ' joueur ajouté') + (data.deja ? ', ' + data.deja + ' déjà dans la liste' : '') + '.', !n);
+  await chargerSuivi(); lireSuivi(data.ajoutes);
+};
+// Les moins récemment lus d'abord : après un arrêt, relancer continue avec les autres.
+ACTIONS['sj-tout'] = () => lireSuivi(SJ.liste.slice().sort((a, b) => String(a.essai_le || '').localeCompare(String(b.essai_le || ''))).map(j => j.id));
+ACTIONS['sj-un'] = b => lireSuivi([Number(b.dataset.id)]);
+ACTIONS['sj-stop'] = b => { SJ.stop = true; b.disabled = true; b.textContent = 'Arrêt après ce joueur…'; };
+ACTIONS['sj-retirer'] = b => {
+  const id = Number(b.dataset.id), j = SJ.liste.find(x => x.id === id); if (!j) return;
+  modal('Retirer ce joueur', '<p><b>' + esc(sjNom(j)) + '</b> et ses chiffres seront effacés de cette liste. Son inscription à DFMM, s’il en a une, ne change pas.</p>', [{ label: 'Annuler', cls: 'ghost' }, { label: 'Retirer', cls: 'danger', onClick: async () => {
+    const { error } = await SB.rpc('suivi_retirer', { p_id: id });
+    if (error) { toast(error.message, true); return false; }
+    SJ.ouvert.delete(id); toast('Joueur retiré.'); await chargerSuivi(); return true;
+  } }]);
+};
 // Tout l'historique est lu (par pages de 1000, limite de Supabase) : la recherche ne se limite plus aux dernières lignes.
 async function chargerJournal() {
   if (!SB) return;
