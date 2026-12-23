@@ -852,7 +852,7 @@ srv.listen(PORT, async () => {
         const debut = window.APPELS.length;
         for (let i = 0; i < 40; i++) await window.FAUX_TOUR();
         const suite = window.APPELS.slice(debut);
-        return ['briefing_role', 'briefing_seance'].map(n => suite.filter(([f]) => f === n).length);
+        return ['briefing_paroles', 'briefing_seance'].map(n => suite.filter(([f]) => f === n).length);
       });
       if (stats.join() !== '30,10') throw new Error('contrôles : ' + stats);
     });

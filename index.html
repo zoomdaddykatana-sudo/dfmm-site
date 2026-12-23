@@ -1105,6 +1105,10 @@ body:has([data-view="briefing"]:not([hidden]) .br-direct){overflow:hidden;& .top
 .br-p b{flex:1;min-width:0;overflow-wrap:anywhere}
 .br-p :is(small,span){color:#C2C7D1;font-size:12px;font-weight:500}
 .br-p.parle span{color:#35D66F;font-weight:700}
+.br-dem{display:grid;gap:6px;list-style:none;margin:0;padding:0}
+.br-dem li{display:grid;gap:6px;padding:8px 10px;border-radius:8px;background:var(--panel2);font-size:14px;line-height:18px}
+.br-dem small{color:#C2C7D1;font-size:12px;font-weight:500}
+#br-bas .br-court{flex:0 1 72px}
 .br-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .br-direct .br-trio .br-b{flex-direction:column;gap:0;min-height:56px;padding:4px 2px;font-size:13px;line-height:16px}
 [data-f="L"] #br-volet .br-trio .br-b{padding-inline:0;font-size:12px}
@@ -1145,6 +1149,9 @@ body:has([data-view="briefing"]:not([hidden]) .br-direct){overflow:hidden;& .top
 .br-pastille button.rouge{background:#2A1518;border-color:#E53935}
 .br-pastille :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:1px}
 @media (min-width:900px){.br-pastille{bottom:16px}}
+/* La pastille ne couvre jamais un message du site. */
+body:has(.br-pastille:not([hidden])) .toast{bottom:calc(144px + env(safe-area-inset-bottom,0px))}
+@media (min-width:900px){body:has(.br-pastille:not([hidden])) .toast{bottom:84px}}
 .di-grp{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:inherit}
 .di-grp .eq-ligne{gap:8px}
 .di-ext{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2862,7 +2869,7 @@ h2+.cf-ligne{border-top:0}
             <li><b>Demandes pour rejoindre l’équipe nationale</b> : la demande (date, compte du jeu concerné) et ce qui en a été décidé.</li>
             <li><b>Discussions</b> : vos messages dans les discussions du site (groupes ouverts à tous, groupes réservés, groupes temporaires d’un match), avec leur date, et le pseudo de l’auteur.</li>
             <li><b>Agenda</b> : vos inscriptions aux événements de la communauté (Extraction, Détonation, Rencontres), avec votre squad ou votre équipe et les résultats d’un tournoi.</li>
-            <li><b>Salle de briefing</b> : les séances auxquelles vous êtes invité (rôle : parle ou écoute) et vos dessins sur la carte pendant la séance. Votre voix passe en direct par LiveKit (service d’appels en ligne) et n’est jamais enregistrée.</li>
+            <li><b>Salle de briefing</b> : les séances auxquelles vous êtes invité (rôle : parle ou écoute) et vos dessins sur la carte pendant la séance. Votre voix passe en direct par LiveKit (service d’appels en ligne) et n’est jamais enregistrée. Si vous levez la main pour parler, votre demande et la réponse sont gardées pendant la séance seulement. Vous et l’administration êtes les seuls à les voir.</li>
             <li><b>Clans</b> — Vos clans actuels et anciens, vos rôles et leurs changements, votre titre de fondateur, vos dates d’arrivée et de départ, les motifs de départ, d’exclusion ou de bannissement et votre éventuel commentaire de départ.</li>
             <li>Vos demandes de création de clan, vos candidatures, les invitations reçues, les messages qui les accompagnent, vos réponses et les décisions prises.</li>
             <li>Vos messages dans les discussions de clan, avec leur date et votre pseudo, vos disponibilités pour jouer, les défis proposés ou reçus, les conditions des rencontres et leurs résultats.</li>

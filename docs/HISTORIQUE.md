@@ -831,6 +831,17 @@ Demande de Katana : l'APK n'est pas encore finalisé, donc l'invitation à insta
 - Compte déjà passé dans la rotation en cours : prochain passage sauté seulement s'il est prévu d'ici demain, sinon relu normalement. volsever muet : rien ne change. La vérification avant la publication d'un classement ne compte pas dans la rotation.
 - Tests : SQL 0091 18/18, 0063 19/19, 0034 53/53, node 165/165, écran `lot3a`.
 
+<a id="briefing-refonte-5"></a>
+## 23/12/2026 — Refonte du briefing, session 5 : main levée, droits de la voix (PR 411, migration 0104)
+
+- **Spectateur (membre)** : « Lever la main » / « Baisser la main » dans la barre et en plein écran. L'hôte voit « … demande la parole » (bouton « Voir »), puis accorde ou refuse dans Participants. Accord : « Tu peux ouvrir ton micro », jamais ouvert à sa place, et aucun outil de dessin. « Rendre la parole » (spectateur) ou « Retirer la parole » (hôte). Visiteur extérieur : pas de main, refus aussi en base.
+- **Base** : `briefing_parole` (une ligne par demande en cours, visible par l'hôte et le demandeur, effacée au refus, au retrait, au changement de rôle et à la fermeture ; hors sauvegarde exprès). Clé (seance_id, id) : une suppression en direct n'annonce que ces deux nombres, jamais le membre. 10 secondes entre deux mains levées. `briefing_paroles` = lecture légère, remplace `briefing_role` dans le contrôle de 45 s.
+- **Voix** : salon `dfmm-briefing-<séance>-<ouverture>`, donc un ancien laissez-passer n'ouvre pas la séance rouverte. Laissez-passer de 60 s au plus (reste de la visite pour un visiteur), séance ouverte exigée même pour l'hôte.
+- **Droit perdu pendant l'appel** (retrait, rôle, parole, visite, fermeture) : un déclencheur note la coupure (`prive.briefing_voix_salles`) et réveille `briefing-coupure` par pg_net. La fonction compare les présents de LiveKit aux droits et n'a qu'une action, retirer (ou fermer le salon d'une séance fermée). La tâche « dfmm-briefing-voix », chaque minute, rattrape les ratés et les suspensions ; elle n'appelle rien sans salon en service. Un salon vide depuis 15 minutes n'est plus surveillé.
+- **Site** : retiré par le serveur ou droit changé = nouvelle entrée automatique, micro fermé, trois fois par minute au plus. Hors de la salle, une veille de 40 s vérifie les droits. L'hôte lit « Coupure de la voix à confirmer. Nouvel essai chaque minute. » seulement si le serveur ne confirme pas après 12 s.
+- **Pièges** : `tests/e2e/briefing-faux.js` imite plusieurs tables par canal et les raisons de coupure de LiveKit ; le contrôle de 45 000 ms est `FAUX_TOUR`, la veille de 40 000 ms `FAUX_VEILLE` : garder ces deux durées différentes.
+- **Essais** : SQL 0104 69/69 (0045, 0046, 0048, 0049, 0101 à 0103 aussi, 0045 adapté au nouveau nom de salon), node 174/174, `briefing-coupure` avec un faux LiveKit (retrait, salon fermé, retrait qui échoue, panne), écrans `briefing-salle`, `briefing`, `briefing-plans`, `cartes-officielles`, `icones-carte`. Vraie voix à deux appareils : à essayer par Katana.
+
 <a id="briefing-refonte-4"></a>
 ## 23/12/2026 — Refonte du briefing, session 4 : plans préparés à l'avance (PR 410, migration 0103)
 

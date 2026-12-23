@@ -191,7 +191,7 @@ update public.parametres set valeur = '240' where cle = 'briefing_max_minute';
 -- ---------- 5. Voix : accès donné par la base à la fonction « briefing-voix » ----------
 set local role service_role;
 insert into resultats (test, ok, detail)
-  select 'Voix : A parle (identité m<id>, son nom)', r ->> 'role' = 'parle' and r ->> 'identite' = 'm' || pg_temp.id('A') and r ->> 'nom' = 'Faux 45A' and r ->> 'salle' = 'dfmm-briefing-' || pg_temp.id('s'), coalesce(r::text, 'null')
+  select 'Voix : A parle (identité m<id>, son nom)', r ->> 'role' = 'parle' and r ->> 'identite' = 'm' || pg_temp.id('A') and r ->> 'nom' = 'Faux 45A' and r ->> 'salle' = 'dfmm-briefing-' || pg_temp.id('s') || '-1', coalesce(r::text, 'null')
     from (select public.briefing_voix_acces('00000000-0000-4000-8000-000000004501', pg_temp.id('s')) r) t;
 insert into resultats (test, ok, detail)
   select 'Voix : C refusé', public.briefing_voix_acces('00000000-0000-4000-8000-000000004503', pg_temp.id('s')) is null, '';
