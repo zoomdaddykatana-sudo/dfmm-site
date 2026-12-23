@@ -1,14 +1,23 @@
-# Statistiques générales des joueurs — étude d'une source extérieure
+# Statistiques générales des joueurs — Joueurs malagasy
 
-Étude du 23/12/2026, **sans aucun code dans le site**. Aucune donnée personnelle ici.
+Étude puis outil du 23/12/2026. Aucune donnée personnelle ici.
+
+## L'outil en ligne (migration 0107)
+
+- **Décision de Katana du 23/12/2026** : intégrer deltaforceapi.com pour collecter les statistiques Guerre, toutes les saisons, des joueurs malagasy dont il enregistre l'UID. Exception à la règle du 22/12/2026 pour cet outil seulement.
+- **Écran** : Administration > Résultats > Joueurs malagasy. Plusieurs UID d'un coup (200 au plus), lecture un joueur à la fois page ouverte, tri, recherche, « Actualiser », « Retirer ».
+- **Base** : `suivi_joueurs` (administration seule, dans la sauvegarde). Un joueur inscrit est affiché avec le pseudo de son compte. Lecture ratée = derniers chiffres gardés.
+- **Fonction** `stats-joueurs` : version mondiale puis Garena, `RefreshPlayer` (profil et statistiques, sans les matchs), puis `GetPlayerWarfareStats`. Au premier appel, elle ouvre un compte chez le service et range la clé dans `prive.suivi_cle` : le service demande un code TOTP, impossible à faire à la main. Clé refusée : vider cette table, la fonction en recrée une.
+- **Essai réel** de la fonction avant la mise en ligne : 3,4 s par joueur ; relu aussitôt, le service ne rend pas de nouveaux chiffres (`ancien`).
+- **Reste à décider avec Katana** : relecture automatique (quand le quota du service sera connu), affichage public ou aux membres, texte du chapitre 13.
 
 ## Ce que Katana veut
 
 Afficher les **statistiques générales** d'un joueur (celles de son profil dans le jeu, page « Détails »). Il ne s'agit **pas** de remplacer les captures de fin de match de la LEAGUE UV.
 
-## Règle toujours en vigueur (Katana, 22/12/2026)
+## Règle du 22/12/2026
 
-Rien ne change dans le site tant que DFMM n'a pas sa propre API venant de l'éditeur. `deltaforceapi.com` est un service indépendant de l'éditeur : **l'utiliser demande une décision écrite de Katana**.
+Rien d'autre ne change dans le site tant que DFMM n'a pas sa propre API venant de l'éditeur. `deltaforceapi.com` est indépendant de l'éditeur : seul l'outil ci-dessus l'utilise.
 
 ## Idée écartée : un compte du jeu connecté en permanence
 
@@ -45,11 +54,8 @@ Le service donne aussi, sans qu'on ait pu les comparer : morts, MVP, abandons, e
 - `GetPlayer` (UID et `REGION_GLOBAL`) rend l'identifiant interne, à passer ensuite en `playerId`. `seasonId` = une saison, absent = toutes ; `ranked: true` = classé seulement. `RefreshPlayer` = mise à jour en direct.
 - Les deux hôtes sont autorisés dans l'environnement « dfmm-site ».
 
-## Avant tout code, à décider avec Katana
+## Encore ouvert
 
-1. Exception à la règle du 22/12/2026, ou attente d'une API de l'éditeur.
-2. Demander au service son prix, ses limites et son autorisation d'usage.
-3. Accord des joueurs (leur UID part chez un tiers) et texte du chapitre 13.
-4. Qui voit ces chiffres, en gardant la règle « jamais qui est le meilleur ».
-
-Technique : clé dans les secrets Supabase, appels par une fonction, copie en base, jamais d'appel depuis le navigateur.
+1. Demander au service son prix, ses limites et son autorisation d'usage.
+2. Accord des joueurs (leur UID part chez un tiers) et texte du chapitre 13.
+3. Tout affichage hors de l'administration garde la règle « jamais qui est le meilleur ».
