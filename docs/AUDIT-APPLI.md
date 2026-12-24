@@ -6,7 +6,7 @@ Version contrôlée : APK signé **1.0.666** (dernière Release) et site en lign
 ## État des corrections (24/12/2026)
 
 - **Lot 1 fait** (PR 426) : n° 4, 6, 8, 10, 14, 21, et la partie du n° 3 qui dépend du site.
-- **Lot 2 fait** : n° 1, 2, 3, 5, 7, 9, 12 et 13, avec un essai pour chacun ; dans l'APK signé construit après cette date.
+- **Lot 2 fait** : n° 1, 2, 3, 5, 7, 9, 12 et 13, avec un essai pour chacun (PR 427) ; dans l'APK signé **1.0.704**.
 - Reste : lot 3 (essais de Katana, test pilote), lot 4 (publication), puis n° 11, 15 et remarques.
 - Le reste de ce rapport décrit l'application **avant** les corrections.
 

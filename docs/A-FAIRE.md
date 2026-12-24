@@ -39,7 +39,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 |---|---|---|---|---|---|---|---|
 | **Essai en mode avion** de l'affichage immédiat hors connexion | 3 | 3 | 9 | S | K | Attend Katana | [Fiche](appdroid-dfmm.md), section 10 bis |
 | **Corrections de l'[audit du site](AUDIT-SITE.md)** (rapport fini le 23/12/2026) : lot 1 et décisions de Katana faits ; restent les lots 2 à 6 (points de sécurité et invitations d'abord) | 3 | 3 | 9 | M | CC | Attend Katana (accord pour le lot 2) | [Plan en lots](AUDIT-SITE.md) |
-| Application Android : essais de Katana avec le nouvel APK signé, puis test pilote (corrections de l'audit faites le 24/12/2026) | 3 | 3 | 9 | M | K + CC | Attend Katana | [Rapport](AUDIT-APPLI.md), [fiche](appdroid-dfmm.md), sections 19 et 21 |
+| Application Android : essais de Katana avec l'APK signé **1.0.704**, puis test pilote (corrections de l'audit faites le 24/12/2026) | 3 | 3 | 9 | M | K + CC | Attend Katana | [Rapport](AUDIT-APPLI.md), [fiche](appdroid-dfmm.md), sections 19 et 21 |
 | Première copie des images : Administration > Sauvegarde > « Télécharger les images », puis chaque mois | 3 | 2 | 6 | S | K | Récurrent | Dossier « Sauvegarde app dfmm » du Drive |
 | Clans : chaque chef complète sa fiche (tag, logo, date de fondation), puis annonce Facebook | 3 | 2 | 6 | S | K | À faire | Corrections de la session 1 en ligne, [la fiche](CLAN-CORRECTIONS.md) |
 | Lien du site ouvert dans Facebook Lite : alerte « site non sécurisé » sans bouton pour continuer (le site est bien en HTTPS) | 3 | 2 | 6 | S | K | Attend Katana | Essai dans Chrome, puis capture de l'alerte et modèle du téléphone |
@@ -99,7 +99,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Date | Tâche | PR |
 |---|---|---|
 | 24/12/2026 | Audit du site, lot 1 : messages justes en cas de panne à la connexion, lien de mot de passe gardé, jours de match corrigés, quatre textes du chapitre 13 et ménage des empreintes. Migration 0110. | 424, 425 et suivante |
-| 24/12/2026 | Application Android : audit (PR 423), corrections lot 1 (site, PR 426) et lot 2 (bouton Retour, moteurs web anciens, démarrage contrôlé, partage des fichiers). Sans migration. | 426 et suivante |
+| 24/12/2026 | Application Android : audit (PR 423), corrections lot 1 (site, PR 426) et lot 2 (bouton Retour, moteurs web anciens, démarrage contrôlé, partage des fichiers). Sans migration. | 426, 427 |
 | 23/12/2026 | [Pastilles rouges « nouveau »](PASTILLES-PLAN.md) sur les onglets et leurs éléments (Discussions, Agenda, Équipe, Classements). Sans migration. | 418 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-8), session 8 · Séances programmées, invitations par lot, contrôle général : refonte terminée. Migration 0106. | 415 |
 | 23/12/2026 | [Refonte du briefing](HISTORIQUE.md#briefing-refonte-7), session 7 · « Modifier les icônes » en plein écran, recherche, réglages à côté de la carte, travail protégé. Sans migration. | 413 |
