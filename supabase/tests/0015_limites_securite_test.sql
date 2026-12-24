@@ -122,7 +122,7 @@ begin
   begin perform public.reserver_declaration_pseudo('00000000-0000-4000-8000-0000000015a1', cB, 'Vol');
     insert into resultats (test, ok, detail) values ('Compte d''un autre membre refusé', false, 'permis');
   exception when others then m := sqlerrm;
-    insert into resultats (test, ok, detail) values ('Compte d''un autre membre refusé', m = 'Choisissez l''un de vos comptes.', m); end;
+    insert into resultats (test, ok, detail) values ('Compte d''un autre membre refusé', m = 'Choisis l''un de tes comptes.', m); end;
 end $$;
 reset role;
 update public.declarations_pseudo set cree_le = clock_timestamp() - interval '25 hours' where compte_id = (select id from ids where nom = 'cA');

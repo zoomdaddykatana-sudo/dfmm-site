@@ -112,7 +112,7 @@ L'allègement de `js/app.js` (numéro 16, effort L) mérite une session à part.
 
 ## Réponses de Katana (24/12/2026)
 
-1 : **non** (le problème 1 est classé sans suite). 2 à 8 : **oui**. Corrigés par la migration 0108 : problèmes 6, 14, 20 et la copie des images (17, en partie).
+1 : **non** (le problème 1 est classé sans suite). 2 à 8 : **oui**. Corrigés par la migration 0108 : problèmes 6, 14, 20, 25 (migration 0109) et la copie des images (17, en partie).
 
 ## Questions pour Katana
 

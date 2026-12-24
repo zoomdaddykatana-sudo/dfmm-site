@@ -59,7 +59,7 @@ srv.listen(PORT, async () => {
     const t = Date.now(); let vu = '';
     while (Date.now() - t < max) {
       vu = await p.evaluate(z => { const e = document.querySelector(z); return e && !e.closest('[hidden]') ? e.textContent.replace(/\s+/g, ' ') : ''; }, zone);
-      if (vu && vu.includes(texte) && !/Chargement/.test(vu)) { if (/Lecture impossible|Failed to fetch|Disponible quand vous serez|Tu es hors connexion|(Clan|Annuaire|Fiche|Cagnotte|Matchs libres) (indisponible|momentanément)/.test(vu)) break; return Date.now() - t; }
+      if (vu && vu.includes(texte) && !/Chargement/.test(vu)) { if (/Lecture impossible|Failed to fetch|Disponible quand tu seras|Tu es hors connexion|(Clan|Annuaire|Fiche|Cagnotte|Matchs libres) (indisponible|momentanément)/.test(vu)) break; return Date.now() - t; }
       await p.waitForTimeout(20);
     }
     throw new Error('pas affiché en ' + (Date.now() - t) + ' ms : ' + (vu || '(vide)').slice(0, 110));

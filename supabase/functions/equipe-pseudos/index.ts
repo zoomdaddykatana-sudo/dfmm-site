@@ -139,7 +139,7 @@ Deno.serve(async (req) => {
     // 1 et 2. Katana connecté
     const appelant = createClient(url, clePublique, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } });
     const { data: qui } = await appelant.auth.getUser();
-    if (!qui?.user) return reponse({ erreur: 'Connectez-vous d’abord.' }, 401);
+    if (!qui?.user) return reponse({ erreur: 'Connecte-toi d’abord.' }, 401);
     const { data: adm } = await sb.from('admins').select('user_id').eq('user_id', qui.user.id).maybeSingle();
     if (!adm) return reponse({ erreur: 'Accès réservé à l’administrateur.' }, 403);
     const corps = await req.json().catch(() => ({}));
@@ -158,6 +158,6 @@ Deno.serve(async (req) => {
     }
     return reponse({ erreur: 'Demande inconnue.' }, 400);
   } catch (_e) {
-    return reponse({ erreur: 'Erreur inattendue. Réessayez plus tard.' }, 500);
+    return reponse({ erreur: 'Erreur inattendue. Réessaie plus tard.' }, 500);
   }
 });

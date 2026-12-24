@@ -156,7 +156,7 @@ begin
     (select valeur #>> '{}' from public.parametres where cle = 'cartes_indisponibles_motif') = 'Le jeu bug : certaines cartes ne démarrent pas.', '');
   select count(*), max(texte) into n, t from public.notifications where membre_id = v_a and texte like '%L-' || v_l || ' %';
   insert into resultats (test, ok, detail) values ('Organisateur notifié une fois (carte, motif, quoi faire)',
-    n = 1 and t like '%(Colisée) est indisponible pour le moment (motif : Le jeu bug : certaines cartes ne démarrent pas). Choisissez une autre carte prévue%', coalesce(t, 'aucune'));
+    n = 1 and t like '%(Colisée) est indisponible pour le moment (motif : Le jeu bug : certaines cartes ne démarrent pas). Choisis une autre carte prévue%', coalesce(t, 'aucune'));
   select count(*) into n from public.notifications where membre_id = v_b and texte like '%L-' || v_l || ' %';
   insert into resultats (test, ok, detail) values ('Responsable GTI : pas de notification', n = 0, n || ' notification(s)');
   insert into resultats (test, ok, detail) values ('La carte prévue reste Colisée',

@@ -81,7 +81,7 @@
     discussions_ecrire: p => {
       const g = groupes().find(x => x.cle === p.p_cle); exiger(g, 'Discussion introuvable ou réservée.');
       exiger(!g.ferme, 'Ce groupe est fermé : il n’accepte plus de message.');
-      exiger(ecrire(g), 'Vous ne pouvez pas écrire ici pour le moment (membre actif non suspendu seulement).');
+      exiger(ecrire(g), 'Tu ne peux pas écrire ici pour le moment (membre actif non suspendu seulement).');
       const t = String(p.p_texte || '').trim(); exiger(t, 'Message vide.');
       const x = { id: ++seq, cle: p.p_cle, membre_id: moi(), texte: t, le: new Date().toISOString() };
       T('discussions_messages').push(x); lus()[moi() + ':' + p.p_cle] = x.id;
@@ -90,7 +90,7 @@
     discussions_reagir: p => {
       const x = T('discussions_messages').find(m => m.id === Number(p.p_id)); exiger(x, 'Message introuvable (déjà supprimé ?).');
       const g = groupes().find(y => y.cle === x.cle); exiger(g, 'Discussion introuvable ou réservée.');
-      exiger(ecrire(g), 'Vous ne pouvez pas réagir ici pour le moment (membre actif non suspendu, groupe ouvert).');
+      exiger(ecrire(g), 'Tu ne peux pas réagir ici pour le moment (membre actif non suspendu, groupe ouvert).');
       exiger(p.p_code == null || CODES.includes(p.p_code), 'Réaction inconnue.');
       const avant = T('discussions_reactions').find(y => y.message_id === x.id && y.membre_id === moi());
       DB.discussions_reactions = T('discussions_reactions').filter(y => y !== avant);

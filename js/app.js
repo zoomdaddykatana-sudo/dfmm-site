@@ -28,7 +28,7 @@ const UI = { vue: 'accueil', admVue: 'bord', tab: 'parametres', tabRendu: '', gr
 let toastT = 0;
 // Les anciens libellés du serveur restent inchangés en base.
 // Envoi ou lecture impossible faute d'Internet (application Android, session 4, 20/12/2026) : message simple pour le joueur.
-const SANS_INTERNET = 'Disponible quand vous serez connecté.';
+const SANS_INTERNET = 'Disponible quand tu seras connecté.';
 const RE_SANS_INTERNET = /Failed to fetch|NetworkError|Load failed|Network request failed|Failed to send a request|ERR_INTERNET_DISCONNECTED|fetch failed/i;
 // Alertes de clans envoyées à l'administration : leurs outils sont dans Administration > Clans (22/12/2026).
 const ALERTE_CLAN_ADMIN = /^Création de clan à examiner · |^Défi (à trancher|réglé par les deux camps) · | · (Le clan n’a plus de chef\. Nomme un chef|Le vice-chef a répondu à la demande de bannissement|Succession proposée, à examiner|Demande de bannissement à examiner)/;
@@ -76,7 +76,7 @@ async function copierTexte(t) {
 }
 async function copier(ta) {
   try { await copierTexte(ta.value); toast('Copié dans le presse-papiers.'); }
-  catch (e) { ta.focus(); ta.select(); toast('Copie automatique refusée : le texte est sélectionné, copiez-le à la main.', true); }
+  catch (e) { ta.focus(); ta.select(); toast('Copie automatique refusée : le texte est sélectionné, copie-le à la main.', true); }
 }
 function modalTexte(titre, intro, texte) {
   modal(titre, '<p>' + intro + '</p><textarea id="cp-txt" class="msg-out" rows="10" readonly>' + esc(texte) + '</textarea>',
@@ -298,7 +298,7 @@ const AIDE_ALIAS = 'Le nom sous lequel la communauté te connaît, même si tu c
 const POURQUOI_ALIAS = '<li>Dans le jeu, chacun peut changer de pseudo. L’alias, lui, reste : c’est lui qui permet de te reconnaître.</li><li>Si tout le monde changeait souvent d’alias, on ne saurait plus qui est qui.</li><li>Deux alias qui se ressemblent sont interdits : personne ne peut se faire passer pour toi.</li>';
 const ALIAS_PRIS = 'Cet alias n’est pas disponible : il est déjà pris ou ressemble trop à celui d’un autre membre. Choisis-en un autre.';
 const DEM = {
-  inscription: { lab: 'Inscription', sous: 'Rejoindre DFMM Community', intro: 'Toutes les informations sont obligatoires. Tu pourras rejoindre un clan après validation de ton inscription. Préparez aussi une capture de votre profil de jeu montrant votre pseudo et votre UID. Votre UID et votre adresse e-mail sont vérifiés automatiquement ; après l’envoi, vous recevrez un code à envoyer à la page DFMM sur Messenger depuis le compte Facebook indiqué.', rappel: 'Joignez à votre message une capture de votre profil de jeu montrant clairement votre pseudo et votre UID.', champs: [
+  inscription: { lab: 'Inscription', sous: 'Rejoindre DFMM Community', intro: 'Toutes les informations sont obligatoires. Tu pourras rejoindre un clan après validation de ton inscription. Prépare aussi une capture de ton profil de jeu montrant ton pseudo et ton UID. Ton UID et ton adresse e-mail sont vérifiés automatiquement ; après l’envoi, tu recevras un code à envoyer à la page DFMM sur Messenger depuis le compte Facebook indiqué.', rappel: 'Joins à ton message une capture de ton profil de jeu montrant clairement ton pseudo et ton UID.', champs: [
     { k: 'nom_reel', lab: 'Nom et prénom (réels)', t: 'text', req: 1, court: 'Nom et prénom' },
     { k: 'nom_gamer', lab: 'Alias dans la communauté', t: 'text', req: 1, aide: () => AIDE_ALIAS, court: 'Alias' },
     { k: 'email', lab: 'E-mail', t: 'email', req: 1, court: 'E-mail' },
@@ -408,7 +408,7 @@ function remettreBrouillon(zone) {
   if (!remis) return;
   const det = zone.closest('details') || zone.querySelector('details'); if (det) det.open = true;
   const n = document.createElement('div'); n.className = 'br-note';
-  n.innerHTML = note('Vos réponses précédentes ont été remises (gardées sur cet appareil seulement). Le mot de passe et les captures ne sont jamais gardés : ajoutez-les à nouveau. <button class="btn sm ghost" type="button" data-act="br-effacer">Effacer mes réponses</button>');
+  n.innerHTML = note('Tes réponses précédentes ont été remises (gardées sur cet appareil seulement). Le mot de passe et les captures ne sont jamais gardés : ajoute-les à nouveau. <button class="btn sm ghost" type="button" data-act="br-effacer">Effacer mes réponses</button>');
   zone.insertBefore(n, zone.firstChild);
   if (dernier) dernier.dispatchEvent(new Event('change', { bubbles: true }));
 }
@@ -459,7 +459,7 @@ function compteurTab(k) {
 }
 function rendreAdmin() {
   const att = $('#adm-attente');
-  if (!ADMIN) { att.hidden = false; $('#adm').hidden = true; att.innerHTML = PRET ? 'Accès réservé à l’organisation. <a href="#compte">Connectez-vous</a> avec le compte administrateur.' : 'Vérification de l’accès…'; return; }
+  if (!ADMIN) { att.hidden = false; $('#adm').hidden = true; att.innerHTML = PRET ? 'Accès réservé à l’organisation. <a href="#compte">Connecte-toi</a> avec le compte administrateur.' : 'Vérification de l’accès…'; return; }
   if (TABS_ACTIFS.indexOf(UI.tab) < 0) { UI.tab = TABS_ACTIFS[0]; UI.tabRendu = ''; }
   att.hidden = true; $('#adm').hidden = false;
   dessinerOnglets();
@@ -1294,7 +1294,7 @@ function sessionGardee() {
 }
 function rendreBandeau() {
   const b = $('#banner');
-  if (!SB) { b.hidden = false; b.className = 'banner test'; b.textContent = 'Connexion à la base impossible pour le moment : vérifiez votre connexion Internet.'; return; }
+  if (!SB) { b.hidden = false; b.className = 'banner test'; b.textContent = 'Connexion à la base impossible pour le moment : vérifie ta connexion Internet.'; return; }
   if (PARAM.version_test === false) { b.hidden = true; return; }
   b.hidden = false; b.className = 'banner test';
   b.textContent = 'Version de test : ' + (PARAM.inscriptions_ouvertes === true ? '' : 'les inscriptions sont fermées et ') + 'aucune donnée n’est officielle.';
@@ -1364,7 +1364,7 @@ async function seConnecter(e) {
   e.preventDefault();
   const err = $('#c-err'), email = v('c-email'), mdp = $('#c-mdp').value, btn = e.submitter;
   err.textContent = '';
-  if (!email || !mdp) { err.textContent = 'Indiquez votre e-mail et votre mot de passe.'; return; }
+  if (!email || !mdp) { err.textContent = 'Indique ton e-mail et ton mot de passe.'; return; }
   const garder = !$('#c-souvenir') || $('#c-souvenir').checked;
   ecrireLS(SOUVENIR_CLE, garder ? null : 'non');
   if (btn) btn.disabled = true;
@@ -1487,7 +1487,7 @@ async function changerMdp(e) {
   rendreCompte();
 }
 // Déconnecte cet appareil seulement (les autres appareils restent connectés) ; l'e-mail retenu reste proposé.
-async function seDeconnecter() { SORTIE = true; oublierBrouillonsDe(brQui()); persoEffacer(); await SB.auth.signOut({ scope: 'local' }); persoEffacer(); RECUP = false; toast('Vous êtes déconnecté.'); location.hash = '#accueil'; }
+async function seDeconnecter() { SORTIE = true; oublierBrouillonsDe(brQui()); persoEffacer(); await SB.auth.signOut({ scope: 'local' }); persoEffacer(); RECUP = false; toast('Tu es déconnecté.'); location.hash = '#accueil'; }
 
 /* ----- Administration : paramètres ----- */
 function champParam(p) {
@@ -1532,16 +1532,16 @@ function resumeCartes() { const n = cartesLibres().length, d = n - cartesIndispo
 function ligneCartes(ouvert = false) {
   const ind = cartesIndispo();
   return '<details id="cartes-dispo" class="cartes-dispo"' + (ouvert ? ' open' : '') + '><summary><b>Cartes disponibles</b> <span class="small mute" id="cd-resume">(' + resumeCartes() + ')</span> <span class="btn sm"><span class="ouv">Ouvrir</span><span class="fer">Fermer</span></span></summary>'
-    + '<p class="small mute">Cochez les cartes jouables. Le total en haut change après l’enregistrement.</p>'
+    + '<p class="small mute">Coche les cartes jouables. Le total en haut change après l’enregistrement.</p>'
     + '<div class="cd-liste">'
     + cartesLibres().map((c, i) => '<label for="cd-' + i + '"><input type="checkbox" id="cd-' + i + '" data-carte="' + esc(c) + '"' + (ind.indexOf(c) < 0 ? ' checked' : '') + '><span>' + esc(c) + '<small aria-hidden="true">Indisponible</small></span></label>').join('')
     + '</div>'
-    + '<div class="cd-effets small"><b>Si vous décochez une carte</b>'
+    + '<div class="cd-effets small"><b>Si tu décoches une carte</b>'
     + '<p>À l’enregistrement, la rotation de l’administration saute cette carte et les dates à venir sont recalculées immédiatement.</p>'
     + '<p>Pour les matchs libres, la carte ne peut plus être choisie. Si un match est déjà prévu sur cette carte, son organisateur reçoit une notification pour la changer.</p></div>'
     + '<label class="lab" for="cd-motif">Motif public (facultatif)</label><input type="text" id="cd-motif" maxlength="200" value="' + esc(PARAM.cartes_indisponibles_motif || '') + '" placeholder="Ex. Bug au démarrage">'
     + '<div class="row-btns"><button class="btn sm" type="button" data-act="cartes-enregistrer">Enregistrer les cartes</button></div>'
-    + '<p class="small dim">Si le jeu ajoute ou retire une carte, modifiez « Cartes du jeu » dans Paramètres → Matchs.</p></details>';
+    + '<p class="small dim">Si le jeu ajoute ou retire une carte, modifie « Cartes du jeu » dans Paramètres → Matchs.</p></details>';
 }
 async function enregistrerCartes() {
   const ind = Array.from(document.querySelectorAll('#cartes-dispo input[data-carte]')).filter(x => !x.checked).map(x => x.dataset.carte);
@@ -1582,7 +1582,7 @@ TAB.acces = {
   shell: () => `<div class="adm-acces">
     <section class="panel acces-mdp">
       <h3>Mot de passe oublié</h3>
-      <p class="small mute" id="l-aide">Aucun e-mail n’est envoyé. Transmettez le lien au joueur en privé sur Messenger.</p>
+      <p class="small mute" id="l-aide">Aucun e-mail n’est envoyé. Transmets le lien au joueur en privé sur Messenger.</p>
       <label class="lab" for="l-email">E-mail du compte du joueur</label>
       <input type="email" id="l-email" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="l-aide">
       <button class="btn" type="button" data-act="lien-creer">Créer le lien</button>
@@ -1622,7 +1622,7 @@ ACTIONS['fiche-lien-mdp'] = async b => {
   const r = await lienMdpPour(b.dataset.email || '');
   b.disabled = false;
   const z = $('#fi-lien-mdp'); if (!z) return;
-  z.innerHTML = r.lien ? sortieLienMdp(r.lien) : '<p class="err">' + esc(r.erreur) + ' Si le joueur s’est inscrit avec une autre adresse, utilisez Administration > Accès.</p>';
+  z.innerHTML = r.lien ? sortieLienMdp(r.lien) : '<p class="err">' + esc(r.erreur) + ' Si le joueur s’est inscrit avec une autre adresse, utilise Administration > Accès.</p>';
 };
 
 /* ---------------- Lot 2A : inscription, membres, sauvegarde ---------------- */
@@ -1744,7 +1744,7 @@ function rendreInscription() {
   if (!PRET) { z.innerHTML = '<p class="mute attente" role="status"><span>Chargement…</span></p>'; return; }
   if (!SB) { z.innerHTML = note('Inscription impossible pour le moment : connexion à la base indisponible.', 'r'); return; }
   if (PARAM.inscriptions_ouvertes !== true) { z.innerHTML = note('Les inscriptions à DFMM Community sont fermées pour le moment. Les membres déjà approuvés (DFMM-1 à DFMM-25) se réinscriront à ce moment-là et garderont leur matricule.'); return; }
-  if (SESSION) { z.innerHTML = note('Vous êtes connecté : votre inscription est déjà enregistrée. Suivez-la dans « Mon compte ».') + '<a class="btn" href="#compte">Mon compte</a>'; return; }
+  if (SESSION) { z.innerHTML = note('Tu es connecté : ton inscription est déjà enregistrée. Suis-la dans « Mon compte ».') + '<a class="btn" href="#compte">Mon compte</a>'; return; }
   if ($('#f-inscription')) return;
   const D = DEM.inscription;
   z.innerHTML = '<form id="f-inscription" class="ins-form" novalidate data-brouillon="inscription" data-page="1"><ol class="ins-prog">' + INS_PAGES.map(x => '<li><span></span>' + esc(x.t) + '</li>').join('') + '</ol>'
@@ -1763,7 +1763,7 @@ async function erreurFonction(data, error, defaut) {
 }
 // Code que le joueur envoie à la page DFMM sur Messenger, depuis le compte Facebook indiqué (preuve que le profil est le sien).
 function blocCodeMessenger(code) {
-  return '<div class="panel" style="margin:12px 0"><h3>Dernière étape : votre code Messenger</h3><p>Envoyez ce code en message privé à la ' + lienPageDfmm() + ', <b>depuis le compte Facebook que vous avez indiqué</b> :</p><p style="font-size:1.6em;letter-spacing:.12em"><b>' + esc(code) + '</b></p><p class="small">1. Touchez le bouton ci-dessous : la page DFMM s’ouvre (dans l’application Facebook si elle est installée).<br>2. Touchez « Message » (ou « Envoyer un message »).<br>3. Collez ou tapez le code, puis envoyez.</p><div class="row-btns">' + lienPageDfmm('Ouvrir la page DFMM', 'btn') + '</div><p class="mute small">L’administration vérifie que le code vient bien de ce compte avant d’approuver votre inscription. Vous retrouverez ce code dans « Mon compte ».</p></div>';
+  return '<div class="panel" style="margin:12px 0"><h3>Dernière étape : ton code Messenger</h3><p>Envoie ce code en message privé à la ' + lienPageDfmm() + ', <b>depuis le compte Facebook que tu as indiqué</b> :</p><p style="font-size:1.6em;letter-spacing:.12em"><b>' + esc(code) + '</b></p><p class="small">1. Touche le bouton ci-dessous : la page DFMM s’ouvre (dans l’application Facebook si elle est installée).<br>2. Touche « Message » (ou « Envoyer un message »).<br>3. Colle ou tape le code, puis envoie.</p><div class="row-btns">' + lienPageDfmm('Ouvrir la page DFMM', 'btn') + '</div><p class="mute small">L’administration vérifie que le code vient bien de ce compte avant d’approuver ton inscription. Tu retrouveras ce code dans « Mon compte ».</p></div>';
 }
 // Code de confirmation par e-mail (migration 0044, choix de Katana du 13/12/2026) : bloc de « Mon compte »
 // pour une inscription en attente. Rien n'apparaît tant que le réglage « code_email_actif » est à non.
@@ -1775,10 +1775,10 @@ async function afficherCodeEmail(erreur) {
   if (e.confirme_le) { z.innerHTML = note('✓ Ton adresse e-mail est confirmée (' + dateLoc(e.confirme_le) + ').'); return; }
   const enCours = e.code_envoye && !e.expire && e.essais_restants > 0;
   z.innerHTML = '<div class="panel" style="margin:12px 0"><h3>Confirme ton adresse e-mail</h3>'
-    + '<p>' + (enCours ? 'Un e-mail t’a été envoyé. <b>Pensez à vérifier vos spams dans Gmail.</b> (regarde aussi « Promotions »). Appuie sur le bouton « Confirmer mon adresse » de l’e-mail, ou tape ici le code à 6 chiffres qu’il contient :'
+    + '<p>' + (enCours ? 'Un e-mail t’a été envoyé. <b>Pense à vérifier tes spams dans Gmail.</b> (regarde aussi « Promotions »). Appuie sur le bouton « Confirmer mon adresse » de l’e-mail, ou tape ici le code à 6 chiffres qu’il contient :'
       : e.code_envoye && e.expire ? 'Ton code a expiré : demande un nouveau code.'
       : e.code_envoye ? 'Trop d’essais avec ce code : demande un nouveau code.'
-      : 'Demande ton code : il arrive par e-mail. <b>Pensez à vérifier vos spams dans Gmail.</b>') + '</p>'
+      : 'Demande ton code : il arrive par e-mail. <b>Pense à vérifier tes spams dans Gmail.</b>') + '</p>'
     + (enCours ? '<label class="lab" for="cm-code-email-v">Code reçu par e-mail</label><input id="cm-code-email-v" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" style="max-width:10em;letter-spacing:.12em">' : '')
     + '<p class="err" id="cm-code-email-err">' + esc(erreur || '') + '</p>'
     + '<div class="row-btns">' + (enCours ? '<button class="btn" type="button" data-act="moi-code-email">Confirmer</button>' : '')
@@ -1797,7 +1797,7 @@ async function soumettreInscription(e) {
   let m = verifierChamps(D.champs, o) || (D.verif ? D.verif(o) : '');
   if (!m && mdp.length < 8) m = 'Le mot de passe doit faire 8 caractères au moins.';
   if (!m && mdp !== $('#i-mdp2').value) m = 'Les deux mots de passe ne sont pas identiques.';
-  if (!m && !f) m = 'Ajoutez la capture de votre profil de jeu.';
+  if (!m && !f) m = 'Ajoute la capture de ton profil de jeu.';
   err.textContent = m;
   if (m) return;
   if (btn) btn.disabled = true;
@@ -1807,13 +1807,13 @@ async function soumettreInscription(e) {
     fd.append('donnees', JSON.stringify(Object.assign({}, o, { mot_de_passe: mdp })));
     fd.append('capture', new File([img], 'profil.jpg', { type: 'image/jpeg' }));
     const { data, error } = await SB.functions.invoke('inscription', { body: fd });
-    if (error || !data || !data.ok) throw new Error(await erreurFonction(data, error, 'Inscription impossible pour le moment. Réessayez plus tard.'));
+    if (error || !data || !data.ok) throw new Error(await erreurFonction(data, error, 'Inscription impossible pour le moment. Réessaie plus tard.'));
     oublierBrouillon('inscription');
-    $('#ins-zone').innerHTML = note('Inscription envoyée. L’administration vérifie chaque inscription à la main' + (delaiTraitement() ? ' : comptez ' + delaiTraitement() + ' après l’envoi de votre code Messenger' : '') + '. Vous pouvez déjà vous connecter avec votre e-mail et votre mot de passe pour suivre son état.')
+    $('#ins-zone').innerHTML = note('Inscription envoyée. L’administration vérifie chaque inscription à la main' + (delaiTraitement() ? ' : compte ' + delaiTraitement() + ' après l’envoi de ton code Messenger' : '') + '. Tu peux déjà te connecter avec ton e-mail et ton mot de passe pour suivre son état.')
       + (data.code_messenger ? blocCodeMessenger(data.code_messenger) : '')
-      + (data.code_email === 'envoye' ? note('Un e-mail de confirmation a été envoyé à votre adresse. Appuyez sur son bouton « Confirmer mon adresse ». <b>Pensez à vérifier vos spams dans Gmail.</b>')
-        : data.code_email === 'echec' || data.code_email === 'limite' ? note('Le code de confirmation par e-mail n’a pas pu partir : vous pourrez le redemander dans « Mon compte ».', 'a') : '')
-      + (data.ecart_pseudo ? note('Le pseudo lu sur votre profil de jeu est « ' + esc(data.pseudo_retenu) + ' » : c’est celui-ci qui est enregistré. L’administration va vérifier.', 'a') : '')
+      + (data.code_email === 'envoye' ? note('Un e-mail de confirmation a été envoyé à ton adresse. Appuie sur son bouton « Confirmer mon adresse ». <b>Pense à vérifier tes spams dans Gmail.</b>')
+        : data.code_email === 'echec' || data.code_email === 'limite' ? note('Le code de confirmation par e-mail n’a pas pu partir : tu pourras le redemander dans « Mon compte ».', 'a') : '')
+      + (data.ecart_pseudo ? note('Le pseudo lu sur ton profil de jeu est « ' + esc(data.pseudo_retenu) + ' » : c’est celui-ci qui est enregistré. L’administration va vérifier.', 'a') : '')
       + '<a class="btn" href="#compte">Me connecter</a>';
     window.scrollTo(0, 0);
   } catch (x) { err.textContent = x.message; }
@@ -3617,8 +3617,8 @@ function erreurStockage(error, dossier) {
   if (!/row-level security|violates|policy|unauthorized|403/i.test(m)) return m;
   const R = (typeof PARAM === 'object' && PARAM) || {};
   return dossier === 'profils'
-    ? 'envoi refusé. Cette démarche est réservée aux membres actifs, et le nombre de captures est limité (' + (R.profils_depots_max_jour || 3) + ' par jour, ' + (R.profils_fichiers_max || 10) + ' en tout). Réessayez demain ou écrivez à l’administration.'
-    : 'envoi refusé. La période d’envoi est peut-être fermée, ou vous avez atteint la limite de ' + (R.captures_fichiers_max || 4) + ' fichiers pour ce match : annulez une capture avant d’en envoyer une autre, ou écrivez à l’administration.';
+    ? 'envoi refusé. Cette démarche est réservée aux membres actifs, et le nombre de captures est limité (' + (R.profils_depots_max_jour || 3) + ' par jour, ' + (R.profils_fichiers_max || 10) + ' en tout). Réessaie demain ou écris à l’administration.'
+    : 'envoi refusé. La période d’envoi est peut-être fermée, ou tu as atteint la limite de ' + (R.captures_fichiers_max || 4) + ' fichiers pour ce match : annule une capture avant d’en envoyer une autre, ou écris à l’administration.';
 }
 function moiCompte2() {
   const R = reglesSite();
@@ -3669,13 +3669,13 @@ function moiAlias() {
     } }]);
 }
 function moiRetrait() {
-  modal('Demander mon retrait', note('Si vous confirmez : votre période active se ferme, vos comptes de jeu deviennent inactifs et vos autres demandes sont annulées. Vous n’apparaissez plus dans les classements ni pour les lots. Votre matricule, vos statistiques et votre pseudo sont conservés, et vous pouvez demander votre réintégration à l’administration à tout moment.', 'a') + '<label class="lab" for="d-motif">Motif (facultatif)</label><textarea id="d-motif" rows="2"></textarea><label class="coche"><input type="checkbox" id="d-ok"><span>J’ai compris les conséquences de mon retrait.</span></label><div id="d-err" class="err" role="alert"></div>',
+  modal('Demander mon retrait', note('Si tu confirmes : ton période active se ferme, tes comptes de jeu deviennent inactifs et tes autres demandes sont annulées. Tu n’apparais plus dans les classements ni pour les lots. Ton matricule, tes statistiques et ton pseudo sont conservés, et tu peux demander ta réintégration à l’administration à tout moment.', 'a') + '<label class="lab" for="d-motif">Motif (facultatif)</label><textarea id="d-motif" rows="2"></textarea><label class="coche"><input type="checkbox" id="d-ok"><span>J’ai compris les conséquences de mon retrait.</span></label><div id="d-err" class="err" role="alert"></div>',
     [{ label: 'Annuler', cls: 'ghost' }, { label: 'Confirmer mon retrait', cls: 'danger', onClick: async () => {
       const err = $('#d-err'); err.textContent = '';
-      if (!coche('d-ok')) { err.textContent = 'Cochez la case pour confirmer.'; return false; }
+      if (!coche('d-ok')) { err.textContent = 'Coche la case pour confirmer.'; return false; }
       const { data: rr, error } = await SB.rpc('demander_retrait', { p_motif: v('d-motif') || null });
       if (error) { err.textContent = erreurRpc(error); return false; }
-      toast(rr === 'en_attente' ? 'Votre demande de retrait est transmise à l’administration, qui décidera.' : 'Votre retrait est enregistré.'); chargerMonDossier(); majPastilleCompte(); return true;
+      toast(rr === 'en_attente' ? 'Ta demande de retrait est transmise à l’administration, qui décidera.' : 'Ton retrait est enregistré.'); chargerMonDossier(); majPastilleCompte(); return true;
     } }]);
 }
 async function notifLues() {
@@ -3737,7 +3737,7 @@ function carteDemande(d) {
     + '<section><h3>Ce que demande le membre</h3><dl class="kv">' + det.map(([k, val]) => '<dt>' + k + '</dt><dd>' + val + '</dd>').join('') + '</dl>'
     + (x.capture ? '<div class="thumbs"><a hidden target="_blank" rel="noopener"><img id="dcap-' + id + '" alt="Capture du profil du nouveau compte" style="width:220px;height:auto;max-height:none"></a></div>' : '') + '</section>'
     + '<section class="ins-decision"><h3 id="ddec-' + id + '">Décision pour ' + nom + '</h3>'
-    + (d.type === 'pseudo' ? '<label class="lab" for="dp-' + id + '">Pseudo vérifié (si vous acceptez)</label><input id="dp-' + id + '" type="text" value="' + esc(x.pseudo_volsever || x.pseudo_declare || '') + '">' : '')
+    + (d.type === 'pseudo' ? '<label class="lab" for="dp-' + id + '">Pseudo vérifié (si tu acceptes)</label><input id="dp-' + id + '" type="text" value="' + esc(x.pseudo_volsever || x.pseudo_declare || '') + '">' : '')
     + '<div class="choix" role="radiogroup" aria-labelledby="ddec-' + id + '"><label><input type="radio" name="dd-' + id + '" value="accepter"> Accepter</label><label><input type="radio" name="dd-' + id + '" value="precisions"> Demander des précisions</label><label><input type="radio" name="dd-' + id + '" value="refuser"> Refuser</label></div>'
     + '<label class="lab" for="dm-' + id + '">Motif (obligatoire pour refuser ou demander des précisions)</label><textarea id="dm-' + id + '" rows="2"></textarea><div id="de-' + id + '" class="err" role="alert"></div>'
     + '<div class="row-btns"><button class="btn" type="button" data-act="dem-decider" data-id="' + id + '">Enregistrer la décision</button></div></section></article>';
@@ -3745,7 +3745,7 @@ function carteDemande(d) {
 async function deciderDemandeSB(b) {
   const id = b.dataset.id, dec = radio('dd-' + id), motif = v('dm-' + id), err = $('#de-' + id);
   err.textContent = '';
-  if (!dec) { err.textContent = 'Choisissez une décision.'; return; }
+  if (!dec) { err.textContent = 'Choisis une décision.'; return; }
   if (dec !== 'accepter' && !motif) { err.textContent = 'Le motif est obligatoire pour refuser ou demander des précisions.'; return; }
   b.disabled = true;
   const { error } = await SB.rpc('decider_demande', { p_demande: Number(id), p_decision: dec, p_motif: motif || null, p_pseudo_valide: $('#dp-' + id) ? v('dp-' + id) : null });
@@ -3818,7 +3818,7 @@ ACTIONS['fiche-pseudo'] = async b => {
 ACTIONS['fiche-hc'] = async b => {
   const err = $('#fi-hc-err'), val = coche('fi-hc'), motif = v('fi-hc-motif');
   err.textContent = '';
-  if ((b.dataset.avant === '1') === val) { err.textContent = 'Cochez ou décochez « Hors concours » pour changer le statut.'; return; }
+  if ((b.dataset.avant === '1') === val) { err.textContent = 'Coche ou décoche « Hors concours » pour changer le statut.'; return; }
   if (!motif) { err.textContent = 'Le motif est obligatoire.'; return; }
   b.disabled = true;
   const { error } = await SB.rpc('definir_hors_concours', { p_membre: Number(b.dataset.id), p_valeur: val, p_motif: motif });
@@ -3832,14 +3832,14 @@ ACTIONS['fiche-hc'] = async b => {
 /* ----- Lot 2C : pseudo avec volsever, effacement des données ----- */
 function moiPseudo() {
   const cpts = ((DOS && DOS.m.comptes_jeu) || []).filter(x => x.statut !== 'remplace');
-  modal('Déclarer un nouveau pseudo', '<div data-brouillon="pseudo"><p class="mute small">Le site lit votre pseudo officiel à partir de votre UID. Le pseudo trouvé sur votre profil remplace l’actuel ; s’il diffère de celui que vous tapez, l’administration vérifie.</p><label class="lab" for="d-cpt">Compte</label><select id="d-cpt">' + cpts.map(x => '<option value="' + x.id + '">' + esc(x.pseudo) + ' · UID ' + esc(x.uid) + '</option>').join('') + '</select><label class="lab" for="d-pseudo">Nouveau pseudo exact (avec le tag de clan)</label><input id="d-pseudo" type="text"><div id="d-err" class="err" role="alert"></div><div id="d-ok"></div></div>',
+  modal('Déclarer un nouveau pseudo', '<div data-brouillon="pseudo"><p class="mute small">Le site lit ton pseudo officiel à partir de ton UID. Le pseudo trouvé sur ton profil remplace l’actuel ; s’il diffère de celui que tu tapes, l’administration vérifie.</p><label class="lab" for="d-cpt">Compte</label><select id="d-cpt">' + cpts.map(x => '<option value="' + x.id + '">' + esc(x.pseudo) + ' · UID ' + esc(x.uid) + '</option>').join('') + '</select><label class="lab" for="d-pseudo">Nouveau pseudo exact (avec le tag de clan)</label><input id="d-pseudo" type="text"><div id="d-err" class="err" role="alert"></div><div id="d-ok"></div></div>',
     [{ label: 'Fermer', cls: 'ghost' }, { label: 'Déclarer', onClick: async b => {
       const err = $('#d-err'), ok = $('#d-ok'), pseudo = $('#d-pseudo').value.trim();
       err.textContent = ''; ok.innerHTML = '';
-      if (!pseudo) { err.textContent = 'Tapez votre nouveau pseudo.'; return false; }
+      if (!pseudo) { err.textContent = 'Tape ton nouveau pseudo.'; return false; }
       ok.innerHTML = '<p class="mute small">Vérification auprès de volsever… (quelques secondes)</p>';
       const { data, error } = await SB.functions.invoke('pseudo-volsever', { body: { compte_id: Number(v('d-cpt')), pseudo } });
-      if (error || !data || !data.issue) { ok.innerHTML = ''; err.textContent = await erreurFonction(data, error, 'Déclaration impossible pour le moment. Réessayez plus tard.'); return false; }
+      if (error || !data || !data.issue) { ok.innerHTML = ''; err.textContent = await erreurFonction(data, error, 'Déclaration impossible pour le moment. Réessaie plus tard.'); return false; }
       oublierBrouillon('pseudo');
       ok.innerHTML = note(esc(texteSysteme(data.message)) + (data.pseudo_retenu ? ' Pseudo retenu : <b>' + esc(data.pseudo_retenu) + '</b>.' : ''), data.issue === 'conforme' || data.issue === 'modifie' ? '' : 'a');
       b.hidden = true; chargerMonDossier(); majPastilleCompte();
@@ -3847,10 +3847,10 @@ function moiPseudo() {
     } }]);
 }
 function moiEffacement() {
-  modal('Demander l’effacement de mes données', note('Seront effacés : nom réel, date de naissance, genre, résidence, langues, e-mail, lien Facebook et captures de profil. Votre accès au site sera fermé.', 'r') + '<p class="mute small">Seront gardés : votre matricule, vos pseudos et votre UID, vos statistiques, et une empreinte codée de votre e-mail et de votre lien Facebook (pour éviter une double inscription). Vos apparitions passées dans les classements restent publiques avec votre pseudo.</p><label class="coche"><input type="checkbox" id="d-ok"><span>J’ai compris ce qui est effacé et ce qui est gardé. Je sais que c’est définitif.</span></label><div id="d-err" class="err" role="alert"></div>',
+  modal('Demander l’effacement de mes données', note('Seront effacés : nom réel, date de naissance, genre, résidence, langues, e-mail, lien Facebook et captures de profil. Ton accès au site sera fermé.', 'r') + '<p class="mute small">Seront gardés : ton matricule, tes pseudos et ton UID, tes statistiques, et une empreinte codée de ton e-mail et de ton lien Facebook (pour éviter une double inscription). Tes apparitions passées dans les classements restent publiques avec ton pseudo.</p><label class="coche"><input type="checkbox" id="d-ok"><span>J’ai compris ce qui est effacé et ce qui est gardé. Je sais que c’est définitif.</span></label><div id="d-err" class="err" role="alert"></div>',
     [{ label: 'Annuler', cls: 'ghost' }, { label: 'Envoyer la demande', cls: 'danger', onClick: async () => {
       const err = $('#d-err'); err.textContent = '';
-      if (!coche('d-ok')) { err.textContent = 'Cochez la case pour confirmer.'; return false; }
+      if (!coche('d-ok')) { err.textContent = 'Coche la case pour confirmer.'; return false; }
       const { error } = await SB.rpc('demander_effacement');
       if (error) { err.textContent = erreurRpc(error); return false; }
       toast('Demande envoyée à l’administration.'); chargerMonDossier(); return true;
@@ -3869,7 +3869,7 @@ function carteEffacement(d) {
 async function effacerDemande(b) {
   const id = b.dataset.id, err = $('#de-' + id);
   err.textContent = '';
-  if (!coche('ef-' + id)) { err.textContent = 'Cochez la case de confirmation.'; return; }
+  if (!coche('ef-' + id)) { err.textContent = 'Coche la case de confirmation.'; return; }
   b.disabled = true;
   const { data, error } = await SB.functions.invoke('effacer-donnees', { body: { demande_id: Number(id) } });
   b.disabled = false;
@@ -3929,7 +3929,7 @@ ACTIONS['moi-code-email-renvoi'] = async (el) => {
   if (el) el.disabled = true;
   const { data, error } = await SB.functions.invoke('code-email', { body: {} });
   if (error || !data || !data.ok) { afficherCodeEmail(await erreurFonction(data, error, 'L’e-mail n’a pas pu partir. Réessaie dans quelques minutes.')); return; }
-  toast(data.deja ? 'Ton adresse e-mail est déjà confirmée.' : 'E-mail envoyé : appuie sur « Confirmer mon adresse ». Pensez à vérifier vos spams dans Gmail.');
+  toast(data.deja ? 'Ton adresse e-mail est déjà confirmée.' : 'E-mail envoyé : appuie sur « Confirmer mon adresse ». Pense à vérifier tes spams dans Gmail.');
   afficherCodeEmail();
 };
 ACTIONS['dem-effacer'] = b => effacerDemande(b);
@@ -3952,8 +3952,8 @@ async function chargerInscriptions() {
   // Un dossier replié par candidature : le détail s’ouvre au clic (demande de Katana du 19/12/2026).
   const groupe = (titre, aide, l) => l.length ? '<h2 class="ins-groupe">' + titre + ' <span class="mute small">(' + l.length + ')</span></h2><p class="mute small">' + aide + '</p>' + l.map(carteInscription).join('') : '';
   const aTraiter = INS.cands.filter(c => c.statut !== 'precisions'), enAttente = INS.cands.filter(c => c.statut === 'precisions');
-  z.innerHTML = (INS.anciens.length ? '' : note('Aucun ancien matricule disponible : si vous attendez des réinscriptions (DFMM-1 à DFMM-25), importez d’abord la liste dans Supabase.', 'a'))
-    + (INS.cands.length ? groupe('À traiter', 'Touchez un dossier pour voir le détail et décider.', aTraiter) + groupe('Précisions demandées', 'En attente d’une réponse du joueur.', enAttente) : note('Aucune candidature à traiter.'));
+  z.innerHTML = (INS.anciens.length ? '' : note('Aucun ancien matricule disponible : si tu attends des réinscriptions (DFMM-1 à DFMM-25), importe d’abord la liste dans Supabase.', 'a'))
+    + (INS.cands.length ? groupe('À traiter', 'Touche un dossier pour voir le détail et décider.', aTraiter) + groupe('Précisions demandées', 'En attente d’une réponse du joueur.', enAttente) : note('Aucune candidature à traiter.'));
   if (!z.dataset.ecoute) {
     z.dataset.ecoute = '1';
     z.addEventListener('toggle', e => {
@@ -4028,30 +4028,30 @@ function carteInscription(c) {
     + '</section></div></div>'
     + '<section class="ins-decision"><h3 id="decision-' + id + '">Décision pour ' + esc(c.nom_gamer) + '</h3>'
     + '<div class="choix" role="radiogroup" aria-labelledby="decision-' + id + '"><label><input type="radio" name="dec-' + id + '" value="approuver"> Approuver</label><label><input type="radio" name="dec-' + id + '" value="precisions"> Demander des précisions</label><label><input type="radio" name="dec-' + id + '" value="refuser"> Refuser</label></div>'
-    + '<label class="lab" for="ma-' + id + '">Matricule (si vous approuvez)</label><select id="ma-' + id + '" aria-describedby="aide-ma-' + id + '"><option value="">Nouveau matricule</option>' + (sugg.length ? '<optgroup label="Même alias">' + sugg.map(opt).join('') + '</optgroup>' : '') + (autres.length ? '<optgroup label="Autres anciens matricules">' + autres.map(opt).join('') + '</optgroup>' : '') + '</select>'
+    + '<label class="lab" for="ma-' + id + '">Matricule (si tu approuves)</label><select id="ma-' + id + '" aria-describedby="aide-ma-' + id + '"><option value="">Nouveau matricule</option>' + (sugg.length ? '<optgroup label="Même alias">' + sugg.map(opt).join('') + '</optgroup>' : '') + (autres.length ? '<optgroup label="Autres anciens matricules">' + autres.map(opt).join('') + '</optgroup>' : '') + '</select>'
     + '<div class="small mute" id="aide-ma-' + id + '">Pour un nouveau matricule, le site attribue le numéro suivant à partir de DFMM-26.</div>'
     + '<label class="lab" for="mo-' + id + '">Motif ou commentaire (obligatoire pour refuser ou demander des précisions)</label><textarea id="mo-' + id + '" rows="2"></textarea><div id="er-' + id + '" class="err" role="alert"></div>'
     + '<div class="row-btns"><button class="btn" type="button" data-act="ins-decider" data-id="' + id + '">Enregistrer la décision</button></div></section></details>';
 }
 function messageInscription(c, dec, motif, mat) {
   const nom = c ? c.nom_gamer : '', cpt = c && (c.comptes_jeu || [])[0];
-  if (dec === 'approuver') return 'Bonjour ' + nom + ',\n\nVotre inscription à DFMM Community est approuvée.\nVotre matricule : DFMM-' + mat + '\nCompte enregistré : ' + (cpt ? cpt.pseudo : '') + '\n\nGardez ce matricule : il vous sera demandé pour vos démarches.\n\nBienvenue dans la communauté !\nL’administration, DFMM Community';
-  if (dec === 'refuser') return 'Bonjour ' + nom + ',\n\nVotre demande d’inscription à DFMM Community n’a pas été acceptée.\nMotif : ' + motif + '\n\nVous pouvez nous répondre ici pour toute question.\nL’administration, DFMM Community';
-  return 'Bonjour ' + nom + ',\n\nPour terminer l’examen de votre inscription, il nous manque une information :\n' + motif + '\n\nMerci de nous répondre ici.\nL’administration, DFMM Community';
+  if (dec === 'approuver') return 'Bonjour ' + nom + ',\n\nTon inscription à DFMM Community est approuvée.\nTon matricule : DFMM-' + mat + '\nCompte enregistré : ' + (cpt ? cpt.pseudo : '') + '\n\nGarde ce matricule : il te sera demandé pour tes démarches.\n\nBienvenue dans la communauté !\nL’administration, DFMM Community';
+  if (dec === 'refuser') return 'Bonjour ' + nom + ',\n\nTa demande d’inscription à DFMM Community n’a pas été acceptée.\nMotif : ' + motif + '\n\nTu peux nous répondre ici pour toute question.\nL’administration, DFMM Community';
+  return 'Bonjour ' + nom + ',\n\nPour terminer l’examen de ton inscription, il nous manque une information :\n' + motif + '\n\nMerci de nous répondre ici.\nL’administration, DFMM Community';
 }
 async function deciderInscriptionSB(b) {
   const id = b.dataset.id, dec = radio('dec-' + id), motif = v('mo-' + id), anc = v('ma-' + id), err = $('#er-' + id);
   err.textContent = '';
-  if (!dec) { err.textContent = 'Choisissez une décision.'; return; }
+  if (!dec) { err.textContent = 'Choisis une décision.'; return; }
   if (dec !== 'approuver' && !motif) { err.textContent = 'Le motif est obligatoire pour refuser ou demander des précisions.'; return; }
   const avecCode = !!$('#vm-' + id);
-  if (dec === 'approuver' && (!coche('vc-' + id) || !coche('vo-' + id) || (avecCode && !coche('vm-' + id)))) { err.textContent = avecCode ? 'Cochez les trois vérifications avant d’approuver.' : 'Cochez les deux vérifications avant d’approuver.'; return; }
+  if (dec === 'approuver' && (!coche('vc-' + id) || !coche('vo-' + id) || (avecCode && !coche('vm-' + id)))) { err.textContent = avecCode ? 'Coche les trois vérifications avant d’approuver.' : 'Coche les deux vérifications avant d’approuver.'; return; }
   b.disabled = true;
   const { data, error } = await SB.rpc('decider_inscription', { p_membre: Number(id), p_decision: dec, p_motif: motif || null, p_matricule_ancien: dec === 'approuver' && anc ? Number(anc) : null });
   b.disabled = false;
   if (error) { err.textContent = error.message; return; }
   const c = INS.cands.find(x => String(x.id) === String(id));
-  modalTexte('Message à envoyer au joueur', 'Envoyez ce message en privé sur Messenger.', messageInscription(c, dec, motif, data));
+  modalTexte('Message à envoyer au joueur', 'Envoie ce message en privé sur Messenger.', messageInscription(c, dec, motif, data));
   await chargerCompteursAdmin();
   UI.tabRendu = ''; rendreAdmin();
 }
@@ -4245,13 +4245,13 @@ async function afficherSaisons() {
   const z = $('#sa-liste'); if (!z) return;
   try { await chargerSaisons(); } catch (e) { z.innerHTML = note('Lecture impossible : ' + esc(e.message), 'r'); return; }
   const R = reglesSite();
-  if (!SA.length) { z.innerHTML = note('Aucune saison. Créez la première avec le nom de la saison du jeu (par exemple « Aurora ») et ses dates.'); return; }
+  if (!SA.length) { z.innerHTML = note('Aucune saison. Crée la première avec le nom de la saison du jeu (par exemple « Aurora ») et ses dates.'); return; }
   z.innerHTML = SA.map(s => {
     const S0 = saisonJS(s), pr = R ? L.publicationsPrevues(S0, now().slice(0, 10), 3, R) : [];
     const verif = R ? L.finVerificationFinale(S0, R) : null, pub = R ? L.publicationFinale(S0, R) : null;
     return '<div class="card-l"><div class="t"><div><b>' + esc(s.nom) + '</b> ' + (s.active ? badge('Saison active', 'g') : '') + '<div class="small dim">du ' + fD(s.debut) + ' au ' + fD(s.fin) + ' · ' + esc(STATUTS_SA[s.statut] || s.statut) + '</div></div>'
       + '<div class="row-btns" style="margin:0"><button class="btn sm ghost" type="button" data-act="sa-modifier" data-id="' + esc(s.id) + '">Modifier</button>' + (s.active ? '' : '<button class="btn sm ghost" type="button" data-act="sa-activer" data-id="' + esc(s.id) + '">Rendre active</button>') + '</div></div>'
-      + (s.fin_confirmee ? '' : note('Date de fin <b>estimée</b> : corrigez-la dès que le jeu annonce la fin officielle. Un match terminé après cette date est refusé.', 'a'))
+      + (s.fin_confirmee ? '' : note('Date de fin <b>estimée</b> : corrige-la dès que le jeu annonce la fin officielle. Un match terminé après cette date est refusé.', 'a'))
       + '<dl class="kv"><dt>Les matchs comptent jusqu’au</dt><dd>' + fD(s.fin) + ' inclus</dd><dt>Vérification de fin de saison</dt><dd>jusqu’au ' + (verif ? fDT(verif) : '—') + '</dd><dt>Classement final</dt><dd>' + (pub ? fD(pub) : '—') + '</dd>'
       + '<dt>Prochains provisoires</dt><dd>' + (pr.length ? pr.map(fDc).join(', ') : (s.premier_provisoire ? '—' : 'date du premier provisoire à renseigner')) + '</dd></dl></div>';
   }).join('');
@@ -4363,12 +4363,12 @@ async function afficherMatchs() {
     await chargerSaisons();
     if (!UI.matchSaison || !saisonSB(UI.matchSaison)) UI.matchSaison = (saisonActiveSB() || SA[0] || {}).id || '';
     const sel = $('#ma-s'); if (sel) sel.innerHTML = optSaisonsSB(UI.matchSaison);
-    if (!SA.length) { z.innerHTML = note('Créez d’abord la saison dans l’onglet « Saison ».', 'a'); return; }
+    if (!SA.length) { z.innerHTML = note('Crée d’abord la saison dans l’onglet « Saison ».', 'a'); return; }
     await chargerContexte(UI.matchSaison);
   } catch (e) { z.innerHTML = note('Lecture impossible : ' + esc(e.message), 'r'); return; }
   const R = reglesSite(), s = saisonJS(saisonSB(UI.matchSaison));
   MA = CX.matchsList.slice().sort((a, b) => String(b.fin || '9').localeCompare(String(a.fin || '9')) || b.dbid - a.dbid);
-  if (!MA.length) { z.innerHTML = note('Aucun match pour cette saison. Cliquez sur « Nouveau match de l’administration » pour saisir un match avec sa capture.'); return; }
+  if (!MA.length) { z.innerHTML = note('Aucun match pour cette saison. Clique sur « Nouveau match de l’administration » pour saisir un match avec sa capture.'); return; }
   const liste = MA;
   const carte = m => m.carte || 'Carte à préciser';
   const jour = m => m.fin ? fDc(m.fin) : 'Fin à préciser';
@@ -4422,7 +4422,7 @@ async function afficherMatchs() {
     });
     z.querySelector('.ma-bilan [role="status"]').textContent = visibles
       ? 'Matchs : ' + visibles + ' sur ' + liste.length + ' · Validés : ' + valides
-      : 'Aucun match trouvé. Modifiez les filtres.';
+      : 'Aucun match trouvé. Modifie les filtres.';
   }
   numero.addEventListener('input', filtrer);
   filtres.forEach(([champ]) => champ.addEventListener('change', filtrer));
@@ -4465,7 +4465,7 @@ function tableLignes(lock) {
       + L.STATS.map(s => '<td class="c-st" data-l="' + esc(s.court) + '"><input type="number" inputmode="decimal" min="0" step="any" data-f="' + s.k + '" value="' + esc(l[s.k]) + '"' + d + ' aria-label="' + esc(s.label) + ' ligne ' + (i + 1) + '"></td>').join('')
       + '<td class="c-res" id="res-' + i + '">' + resCell(l, lock) + '</td><td class="c-x">' + (lock ? '' : '<button type="button" class="lien" data-act="ed-suppr-ligne" data-i="' + i + '" aria-label="Supprimer la ligne ' + (i + 1) + '">✕</button>') + '</td></tr>';
   });
-  if (!ED.lignes.length) h += '<tr><td colspan="14" class="dim">Aucune ligne. Collez la réponse de claude.ai ci-dessus, ou ajoutez les lignes à la main.</td></tr>';
+  if (!ED.lignes.length) h += '<tr><td colspan="14" class="dim">Aucune ligne. Colle la réponse de claude.ai ci-dessus, ou ajoute les lignes à la main.</td></tr>';
   return h + '</tbody>';
 }
 function docMatchSB() {
@@ -4491,7 +4491,7 @@ function majControles() {
     + (ED.lecture && ED.lecture.problemes.length ? '<h4 style="margin:10px 0 0">Lecture de la capture à corriger</h4>' + chk({ B: ED.lecture.problemes }) : '')
     + crit
     + (echec ? chk({ B: c.bloquants.concat(c.attente) }) + (ED.lock ? '' : '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="ed-motif-auto">Mettre les critères non remplis dans le motif</button></div>')
-      : '<ul class="chk"><li class="o">Tous les critères automatiques sont remplis. Vérifiez la capture, puis validez.</li></ul>')
+      : '<ul class="chk"><li class="o">Tous les critères automatiques sont remplis. Vérifie la capture, puis valide.</li></ul>')
     + (c.alertes.length ? '<h4 style="margin:10px 0 0">Alertes</h4>' + chk({ W: c.alertes }) : '');
   const b = $('#ed-valider'); if (b) b.disabled = !!echec;
   majProgression(c);
@@ -4503,10 +4503,10 @@ function boutonException(x) {
   if (L.SANS_EXCEPTION.indexOf(x.cle) >= 0 || ED.lock) return '';
   if (x.exception) return '<button class="btn sm ghost" type="button" data-act="ed-exc-retirer" data-cle="' + esc(x.cle) + '">Annuler l’exception</button>';
   if (UI.excOuverte === x.cle) return '';
-  return '<button class="btn sm ghost" type="button" data-act="ed-exc" data-cle="' + esc(x.cle) + '"' + (ED.dbid ? '' : ' disabled title="Enregistrez d’abord le match"') + '>Exception</button>';
+  return '<button class="btn sm ghost" type="button" data-act="ed-exc" data-cle="' + esc(x.cle) + '"' + (ED.dbid ? '' : ' disabled title="Enregistre d’abord le match"') + '>Exception</button>';
 }
 function formException(x) {
-  return '<div class="exc-f"><label class="lab" for="exc-motif">Motif de l’exception (obligatoire, visible par vous seul)</label>'
+  return '<div class="exc-f"><label class="lab" for="exc-motif">Motif de l’exception (obligatoire, visible par toi seul)</label>'
     + '<textarea id="exc-motif" rows="2" maxlength="1000" placeholder="Par exemple : après un problème de réseau, le jeu affiche l’heure de début du match au lieu de l’heure de fin"></textarea>'
     + '<div class="row-btns"><button class="btn sm" type="button" data-act="ed-exc-ok" data-cle="' + esc(x.cle) + '">Enregistrer l’exception</button><button class="btn sm ghost" type="button" data-act="ed-exc-fermer">Fermer</button></div>'
     + '<p class="err small" id="exc-err" role="alert"></p></div>';
@@ -4518,13 +4518,13 @@ async function rechargerExceptions() {
   if (CX) { CX.exceptions = CX.exceptions || {}; CX.exceptions[ED.dbid] = ED.exceptions; }
 }
 ACTIONS['ed-exc'] = b => {
-  if (!ED || !ED.dbid) { toast('Enregistrez d’abord le match.', true); return; }
+  if (!ED || !ED.dbid) { toast('Enregistre d’abord le match.', true); return; }
   UI.excOuverte = b.dataset.cle; majControles(); const z = $('#exc-motif'); if (z) z.focus();
 };
 ACTIONS['ed-exc-fermer'] = () => { UI.excOuverte = null; majControles(); };
 ACTIONS['ed-exc-ok'] = async b => {
   const motif = v('exc-motif'), err = $('#exc-err');
-  if (!motif) { if (err) err.textContent = 'Écrivez le motif de l’exception.'; const z = $('#exc-motif'); if (z) z.focus(); return; }
+  if (!motif) { if (err) err.textContent = 'Écris le motif de l’exception.'; const z = $('#exc-motif'); if (z) z.focus(); return; }
   if (ED.modifie && !(await sauverMatchSB(false))) return;
   const { error } = await SB.rpc('poser_exception_match', { p_match: ED.dbid, p_critere: b.dataset.cle, p_motif: motif });
   if (error) { if (err) err.textContent = erreurRpc(error); return; }
@@ -4542,7 +4542,7 @@ ACTIONS['ed-motif-auto'] = () => {
   const R = reglesSite(), z = $('#e-motif'); if (!R || !z || !ED) return;
   const m = L.motifDepuisControles(L.controlesMatch(matchCourant(), CX, saisonJS(saisonSB(ED.saison_id)), R));
   if (!m) { toast('Tous les critères sont remplis : aucun motif à proposer.'); return; }
-  z.value = m; z.focus(); toast('Motif proposé : relisez-le, puis choisissez Refuser, Mettre en attente ou Annuler.');
+  z.value = m; z.focus(); toast('Motif proposé : relis-le, puis choisis Refuser, Mettre en attente ou Annuler.');
 };
 function redessinerLignes() { const t = $('#ed-table'); if (t) t.innerHTML = tableLignes(ED.lock); majComparaison(); majControles(); }
 function surSaisieEditeur(e) {
@@ -4584,7 +4584,7 @@ async function ouvrirMatch(id, jour) {
   try {
     await chargerSaisons();
     const s = saisonActiveSB();
-    if (!id && !s) { toast('Créez d’abord la saison (onglet « Saison ») et rendez-la active.', true); return; }
+    if (!id && !s) { toast('Crée d’abord la saison (onglet « Saison ») et rendez-la active.', true); return; }
     let m = null, reg = [];
     if (id) {
       const [a, b] = await Promise.all([
@@ -4734,8 +4734,8 @@ ACTIONS['ed-filtre'] = b => {
 };
 function editeurHtmlSB() {
   const d = ED.lock ? ' disabled' : '';
-  let h = (ED.statut !== 'Brouillon' ? note('Match ' + ED.statut.toLowerCase() + (ED.valide_le ? ' le ' + fDT(ED.valide_le) : '') + (ED.statut === 'Validé' && ED.seuil_pct !== null && ED.seuil_pct !== undefined ? ' (seuil de membres confirmés à la validation : ' + ED.seuil_pct + ' %, gardé même si le réglage change)' : '') + (ED.motif ? '. Motif : ' + esc(ED.motif) : '') + (ED.lock ? '. Pour le modifier, repassez-le en brouillon.' : '.'), ED.statut === 'Validé' ? '' : 'a') : '');
-  if (ED.demarrage) h += note('<b>Saisie de démarrage</b> : votre seule capture suffit, sans délai de 10 minutes. Les autres règles s’appliquent.');
+  let h = (ED.statut !== 'Brouillon' ? note('Match ' + ED.statut.toLowerCase() + (ED.valide_le ? ' le ' + fDT(ED.valide_le) : '') + (ED.statut === 'Validé' && ED.seuil_pct !== null && ED.seuil_pct !== undefined ? ' (seuil de membres confirmés à la validation : ' + ED.seuil_pct + ' %, gardé même si le réglage change)' : '') + (ED.motif ? '. Motif : ' + esc(ED.motif) : '') + (ED.lock ? '. Pour le modifier, repasse-le en brouillon.' : '.'), ED.statut === 'Validé' ? '' : 'a') : '');
+  if (ED.demarrage) h += note('<b>Saisie de démarrage</b> : ta seule capture suffit, sans délai de 10 minutes. Les autres règles s’appliquent.');
   if (ED.type !== 'Libre') h += note(ED.jour_id ? '<b>Match du calendrier</b> : carte et début annoncé repris de la date. L’heure de fin doit tomber au plus ' + esc(PARAM.plage_fin_h) + ' h après le début annoncé, sinon le match est mis en attente.'
     : 'Début annoncé obligatoire : l’heure de fin doit tomber au plus ' + esc(PARAM.plage_fin_h) + ' h après, sinon le match est mis en attente.');
   if (ED.cr) { const n = id => { const mat = CX.parId[id]; return mat ? mat + ' ' + esc(CX.membres[mat].nom_gamer) : '—'; };
@@ -4749,8 +4749,8 @@ function editeurHtmlSB() {
     + '<div><label class="lab" for="e-fin">Fin du match (heure lue sur la capture, heure de Madagascar)</label><input type="datetime-local" id="e-fin" value="' + esc(ED.fin) + '"' + d + '></div></div>'
     + '<label class="lab" for="e-notes">Notes</label><textarea id="e-notes" rows="2"' + d + '>' + esc(ED.notes) + '</textarea>' + suivantEtape(2) + '</section>';
   h += '<section class="ed-etape" id="ed-e2"><h3 class="ed-h">' + (ED.lock ? '' : '2. ') + 'Captures</h3><div class="thumbs" id="ed-thumbs"></div>'
-    + (ED.lock ? '' : '<input type="file" id="e-files" accept="image/*" multiple><div class="row-btns"><button class="btn sm" type="button" data-act="ed-envoyer">Envoyer la ou les captures</button></div><p class="dim small" id="ed-info">Au-delà de 8 joueurs par faction, envoyez les deux captures (haut puis bas). L’heure d’envoi est notée par le serveur.</p>') + suivantEtape(3) + '</section>';
-  if (!ED.lock) h += '<section class="ed-etape" id="ed-e3"><h3 class="ed-h">3. Lecture par claude.ai</h3><ol class="small"><li>Copiez le texte de consigne.</li><li>Dans claude.ai, nouvelle conversation : joignez la ou les captures, collez la consigne, envoyez.</li><li>Copiez toute la réponse de claude.ai et collez-la ci-dessous.</li></ol>'
+    + (ED.lock ? '' : '<input type="file" id="e-files" accept="image/*" multiple><div class="row-btns"><button class="btn sm" type="button" data-act="ed-envoyer">Envoyer la ou les captures</button></div><p class="dim small" id="ed-info">Au-delà de 8 joueurs par faction, envoie les deux captures (haut puis bas). L’heure d’envoi est notée par le serveur.</p>') + suivantEtape(3) + '</section>';
+  if (!ED.lock) h += '<section class="ed-etape" id="ed-e3"><h3 class="ed-h">3. Lecture par claude.ai</h3><ol class="small"><li>Copie le texte de consigne.</li><li>Dans claude.ai, nouvelle conversation : joins la ou les captures, colle la consigne, envoie.</li><li>Copie toute la réponse de claude.ai et colle-la ci-dessous.</li></ol>'
     + '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="ed-consigne">Copier la consigne pour claude.ai</button></div><textarea id="e-consigne" rows="5" readonly hidden></textarea>'
     + '<label class="lab" for="e-coller">Réponse de claude.ai (ou lignes : faction, pseudo, puis 8 nombres)</label><textarea id="e-coller" rows="5" placeholder="{&quot;carte&quot;: …, &quot;lignes&quot;: […]}"></textarea><div class="row-btns"><button class="btn sm" type="button" data-act="ed-coller">Lire la réponse</button></div>'
     + htmlLecturesLibre() + suivantEtape(4) + '</section>';
@@ -4764,7 +4764,7 @@ function editeurHtmlSB() {
   // Critères et motif tout en bas de la fenêtre (demande de Katana du 22/11/2026 : le cadre collé cachait le tableau).
   h += '<section class="ed-etape" id="ed-e5"><h3 class="ed-h">' + (ED.lock ? 'Critères du match' : '5. Corriger les erreurs et valider') + '</h3><div class="ctrl-box" id="ed-ctrl" aria-live="polite"></div>';
   h += '<label class="lab" for="e-motif">Motif (obligatoire pour mettre en attente, refuser, annuler ou repasser en brouillon)</label><textarea id="e-motif" rows="2"></textarea><div id="ed-err" class="err" role="alert"></div>'
-    + (ED.lock ? '' : '<p class="dim small ed-fin">Quand tout est vert, touchez « Valider le match » en bas de la fenêtre.</p>') + '</section>';
+    + (ED.lock ? '' : '<p class="dim small ed-fin">Quand tout est vert, touche « Valider le match » en bas de la fenêtre.</p>') + '</section>';
   return (ED.lock ? '' : barreEtapes()) + h;
 }
 async function afficherCaptures() {
@@ -4798,7 +4798,7 @@ async function sauverMatchSB(avecMessage) {
 async function envoyerCaptures() {
   const files = Array.from(($('#e-files') || {}).files || []);
   const info = $('#ed-info');
-  if (!files.length) { toast('Choisissez d’abord la ou les captures.', true); return; }
+  if (!files.length) { toast('Choisis d’abord la ou les captures.', true); return; }
   if (!ED.dbid && !(await sauverMatchSB(false))) return;
   info.textContent = 'Envoi en cours…';
   let n = 0;
@@ -4815,13 +4815,13 @@ async function envoyerCaptures() {
   }
   if (n) {
     Object.assign(ED, envoiDepuis(ED.caps));
-    info.textContent = n + ' capture(s) envoyée(s). Faites-les lire par claude.ai (étape 2).';
+    info.textContent = n + ' capture(s) envoyée(s). Fais-les lire par claude.ai (étape 2).';
     $('#e-files').value = '';
     afficherCaptures(); majControles();
   }
 }
 function lireReponseClaude() {
-  const t = v('e-coller'); if (!t) { toast('Collez d’abord la réponse de claude.ai.', true); return; }
+  const t = v('e-coller'); if (!t) { toast('Colle d’abord la réponse de claude.ai.', true); return; }
   let r = null;
   try { r = JSON.parse(extraireJSON(t)); } catch (e) { r = null; }
   let n = 0, ign = [];
@@ -4833,7 +4833,7 @@ function lireReponseClaude() {
   ED.lignes.forEach(resoudreLigne);
   ED.modifie = true; redessinerLignes(); $('#e-coller').value = '';
   const pb = ED.lecture && ED.lecture.problemes.length ? ED.lecture.problemes : [];
-  toast(n + ' ligne(s) ajoutée(s)' + (ign.length ? ', ' + ign.length + ' ignorée(s) : ' + ign[0] : pb.length ? '. ATTENTION : ' + pb[0] : '. Vérifiez chaque valeur avec la capture.'), !!ign.length || !n || !!pb.length);
+  toast(n + ' ligne(s) ajoutée(s)' + (ign.length ? ', ' + ign.length + ' ignorée(s) : ' + ign[0] : pb.length ? '. ATTENTION : ' + pb[0] : '. Vérifie chaque valeur avec la capture.'), !!ign.length || !n || !!pb.length);
 }
 // Remplir l'éditeur avec une lecture de claude.ai (objet JSON) ; renvoie le nombre de lignes ajoutées.
 function remplirDepuisLecture(r, sansRedessin) {
@@ -4859,7 +4859,7 @@ function remplirDepuisLecture(r, sansRedessin) {
 async function deciderMatchSB(decision) {
   const err = $('#ed-err'); if (err) err.textContent = '';
   const motif = v('e-motif');
-  if (decision !== 'valider' && !motif) { if (err) err.textContent = 'Écrivez le motif dans le champ « Motif ».'; const m = $('#e-motif'); if (m) m.focus(); return false; }
+  if (decision !== 'valider' && !motif) { if (err) err.textContent = 'Écris le motif dans le champ « Motif ».'; const m = $('#e-motif'); if (m) m.focus(); return false; }
   if (decision === 'valider') {
     const R = reglesSite(), c = L.controlesMatch(matchCourant(), CX, saisonJS(saisonSB(ED.saison_id)), R);
     if (c.bloquants.length || c.attente.length) { err.textContent = 'Validation impossible : ' + (c.bloquants[0] || c.attente[0]); return false; }
@@ -4875,7 +4875,7 @@ async function deciderMatchSB(decision) {
 }
 async function identifierLigneSB(i) {
   const l = ED.lignes[i], x = v('idf-' + i);
-  if (!x) { toast('Choisissez le compte, ou « Non inscrit ».', true); return; }
+  if (!x) { toast('Choisis le compte, ou « Non inscrit ».', true); return; }
   const { error } = await SB.rpc('identifier_ligne', { p_ligne: l.id, p_compte: x === '__ni' ? null : Number(x) });
   if (error) { toast(erreurRpc(error), true); return; }
   toast('Ligne identifiée : elle comptera pour les classements suivants.'); await ouvrirMatch(ED.dbid);
@@ -4890,8 +4890,8 @@ ACTIONS['ed-ajout-ligne'] = () => { const l = { faction: '', pseudo: '' }; L.STA
 ACTIONS['ed-vider'] = b => { if (!b.dataset.ok) { b.dataset.ok = '1'; b.textContent = 'Confirmer : tout effacer'; return; } ED.lignes = []; ED.modifie = true; redessinerLignes(); b.dataset.ok = ''; b.textContent = 'Effacer toutes les lignes'; };
 ACTIONS['ed-suppr-ligne'] = b => { ED.lignes.splice(+b.dataset.i, 1); ED.modifie = true; redessinerLignes(); };
 async function modalConsigne() {
-  try { await copierTexte(PROMPT_CLAUDE); toast('Consigne copiée : collez-la dans claude.ai avec la capture.'); }
-  catch (e) { const z = $('#e-consigne'); if (z) { z.value = PROMPT_CLAUDE; z.hidden = false; z.focus(); z.select(); } toast('Copie automatique refusée : le texte est sélectionné sous le bouton, copiez-le à la main.', true); }
+  try { await copierTexte(PROMPT_CLAUDE); toast('Consigne copiée : colle-la dans claude.ai avec la capture.'); }
+  catch (e) { const z = $('#e-consigne'); if (z) { z.value = PROMPT_CLAUDE; z.hidden = false; z.focus(); z.select(); } toast('Copie automatique refusée : le texte est sélectionné sous le bouton, copie-le à la main.', true); }
 }
 document.addEventListener('change', e => { if (e.target && e.target.id === 'ma-s') { UI.matchSaison = e.target.value; afficherMatchs(); } });
 
@@ -4953,7 +4953,7 @@ TAB.classements = {
 async function initClassements() {
   try { await chargerSaisons(); } catch (e) { $('#cl-res').innerHTML = note('Lecture impossible : ' + esc(e.message), 'r'); return; }
   const R = reglesSite();
-  if (!SA.length) { $('#cl-res').innerHTML = note('Créez d’abord la saison (onglet « Saison »).', 'a'); return; }
+  if (!SA.length) { $('#cl-res').innerHTML = note('Crée d’abord la saison (onglet « Saison »).', 'a'); return; }
   if (!UI.clSaison || !saisonSB(UI.clSaison)) UI.clSaison = (saisonActiveSB() || SA[0]).id;
   $('#cl-s').innerHTML = optSaisonsSB(UI.clSaison);
   $('#cl-type').value = UI.clType === 'Final' ? 'Final' : 'Provisoire';
@@ -4973,12 +4973,12 @@ function majCoupureTxt() {
   $('#cl-date-z').hidden = P.type === 'Final';
   z.innerHTML = P.type === 'Final'
     ? 'Classement final : tous les matchs validés terminés jusqu’au ' + fD(P.s.fin) + ' inclus ; vérification jusqu’au ' + fDT(P.finVerif) + ' ; publication prévue le ' + fD(P.datePub) + '. Les décisions comptent jusqu’à la publication.'
-    : (P.coupure ? 'Coupure : <b>' + fDT(P.coupure) + '</b> (heure d’envoi de la capture). Vos matchs comptent s’ils sont validés avant la publication ; une ligne identifiée ou un match en attente tranché après la coupure compte pour le classement suivant.' : 'Choisissez la date de publication.');
+    : (P.coupure ? 'Coupure : <b>' + fDT(P.coupure) + '</b> (heure d’envoi de la capture). Tes matchs comptent s’ils sont validés avant la publication ; une ligne identifiée ou un match en attente tranché après la coupure compte pour le classement suivant.' : 'Choisis la date de publication.');
 }
 function controleClassement(P, agg, cl) {
   const items = [], inclus = CX.matchsList.filter(m => L.matchDansClassement(m, P.s, { coupure: P.coupure, limiteDecisions: P.lim }));
   const pb = inclus.filter(m => L.controlesMatch(m, CX, P.s, P.R).bloquants.length);
-  pb.forEach(m => items.push([false, m.id + ' est validé mais ne passe plus les contrôles : ' + L.controlesMatch(m, CX, P.s, P.R).bloquants.join(' ') + ' Repassez-le en brouillon pour corriger.', [m]]));
+  pb.forEach(m => items.push([false, m.id + ' est validé mais ne passe plus les contrôles : ' + L.controlesMatch(m, CX, P.s, P.R).bloquants.join(' ') + ' Repasse-le en brouillon pour corriger.', [m]]));
   if (!pb.length) items.push([true, 'Les ' + inclus.length + ' match(s) inclus passent les contrôles du cahier.']);
   items.push([agg.nbMatchs > 0, agg.nbMatchs ? agg.nbMatchs + ' match(s) compté(s).' : 'Aucun match validé à compter : rien à publier.']);
   const attente = CX.matchsList.filter(m => (m.statut === 'Brouillon' || m.statut === 'En attente') && L.validDT(m.fin) && m.fin < (P.coupure || '9'));
@@ -4994,13 +4994,13 @@ function controleClassement(P, agg, cl) {
     if (PUBS.some(p => String(p.saison_id) === String(P.s.id) && p.type === 'Final')) items.push([false, 'Le classement final de cette saison est déjà publié.']);
   } else {
     items.push([L.validD(P.datePub) && L.dow(P.datePub) === P.R.publication_jour, 'Publication un ' + JOURS[P.R.publication_jour].toLowerCase() + ' : ' + (L.validD(P.datePub) ? fD(P.datePub) : '—') + '.']);
-    items.push([!!P.coupure && P.coupure <= now(), P.coupure && P.coupure <= now() ? 'Coupure passée (' + fDT(P.coupure) + ').' : 'Coupure pas encore passée : attendez le ' + fDT(P.coupure) + '.']);
+    items.push([!!P.coupure && P.coupure <= now(), P.coupure && P.coupure <= now() ? 'Coupure passée (' + fDT(P.coupure) + ').' : 'Coupure pas encore passée : attends le ' + fDT(P.coupure) + '.']);
     if (PUBS.some(p => String(p.saison_id) === String(P.s.id) && p.type === 'Provisoire' && p.coupure === P.coupure)) items.push([false, 'Un classement provisoire avec cette coupure est déjà publié.']);
   }
   items.push([true, 'Seuil BEST : médiane des matchs joués, arrondie au supérieur = ' + cl.seuil + '. Q1 du score moyen = ' + fN(cl.q1, 2) + '.' + (cl.hc && cl.hc.length ? ' Calculés sans les joueurs hors concours.' : '')]);
   if (cl.hc && cl.hc.length) {
     const titreHC = cl.cats.some(c => c.laureats.some(j => CX.membres[j.mat] && CX.membres[j.mat].hc));
-    items.push([!titreHC, titreHC ? 'Un joueur hors concours est lauréat : anomalie, ne publiez pas.' : 'Hors concours (' + cl.hc.map(j => j.mat).join(', ') + ') : « HC » à la place du rang, lauréat d’aucun titre.']);
+    items.push([!titreHC, titreHC ? 'Un joueur hors concours est lauréat : anomalie, ne publie pas.' : 'Hors concours (' + cl.hc.map(j => j.mat).join(', ') + ') : « HC » à la place du rang, lauréat d’aucun titre.']);
   }
   const co = cl.cats.filter(c => c.statut === 'Co-lauréats').map(c => c.label);
   if (co.length) items.push([true, 'Égalité parfaite en tête (co-lauréats) : ' + co.join(', ') + '.']);
@@ -5024,7 +5024,7 @@ function etatPseudosCl(P, cl) {
   const r = VP.cle === cleVP(P) ? VP.mats : {}, reste = mats.filter(m => !r[m]);
   if (reste.length) return [false, 'Pseudos des joueurs en tête à vérifier chez volsever avant de publier : ' + reste.length + ' joueur(s), ' + reste.length + ' appel(s) (bouton « Vérifier les pseudos »).'];
   const ch = mats.filter(m => r[m].etat === 'change'), muets = mats.filter(m => r[m].etat === 'muet');
-  if (muets.length) return [null, 'Pseudos vérifiés chez volsever, sauf pour ' + muets.map(m => m + (r[m].raison ? ' (' + r[m].raison + ')' : '')).join(', ') + ' : pseudo enregistré gardé, vous pouvez publier ou réessayer.' + (ch.length ? ' Changés : ' + ch.map(m => m + ' ' + r[m].avant + ' → ' + r[m].apres).join(', ') + '.' : '')];
+  if (muets.length) return [null, 'Pseudos vérifiés chez volsever, sauf pour ' + muets.map(m => m + (r[m].raison ? ' (' + r[m].raison + ')' : '')).join(', ') + ' : pseudo enregistré gardé, tu peux publier ou réessayer.' + (ch.length ? ' Changés : ' + ch.map(m => m + ' ' + r[m].avant + ' → ' + r[m].apres).join(', ') + '.' : '')];
   return [true, 'Pseudos des ' + mats.length + ' joueur(s) en tête vérifiés chez volsever' + (ch.length ? ' ; changés : ' + ch.map(m => m + ' ' + r[m].avant + ' → ' + r[m].apres).join(', ') + '.' : ', aucun changement.')];
 }
 const RAISON_VS = { introuvable: 'UID introuvable', quota: 'limite d’appels atteinte', delai: 'pas de réponse à temps', erreur: 'volsever indisponible' };
@@ -5033,7 +5033,7 @@ function editeurFerme() {
   if (CLC && UI.vue === 'admin' && UI.admVue === 'tab' && UI.tab === 'classements') { CLC = null; calculerClassement(); }
 }
 async function verifierPseudosCl(b) {
-  if (!CLC) { toast('Calculez d’abord le classement.', true); return; }
+  if (!CLC) { toast('Calcule d’abord le classement.', true); return; }
   const { P, cl } = CLC, cle = cleVP(P);
   if (VP.cle !== cle) VP = { cle, mats: {} };
   // On ne relit que les joueurs pas encore vérifiés, ou sans réponse la dernière fois (économie des appels).
@@ -5071,7 +5071,7 @@ async function calculerClassement() {
   const z = $('#cl-res'), R = reglesSite();
   if (!R) { z.innerHTML = note('Réglages de la ligue non chargés.', 'r'); return; }
   const P = parametresCalcul();
-  if (!P.coupure) { z.innerHTML = note('Choisissez une date de publication.', 'a'); return; }
+  if (!P.coupure) { z.innerHTML = note('Choisis une date de publication.', 'a'); return; }
   z.innerHTML = '<p class="mute">Calcul en cours…</p>';
   try { await chargerContexte(P.s.id); await chargerPublic(); } catch (e) { z.innerHTML = note('Lecture impossible : ' + esc(e.message), 'r'); return; }
   const agg = L.agreger(CX, P.s, { coupure: P.coupure, limiteDecisions: P.lim });
@@ -5113,10 +5113,10 @@ async function empreinteSite() {
 async function publierClassementSB(b) {
   if (!CLC) return;
   const { P, agg, cl, ctl } = CLC;
-  if (ctl.some(([ok]) => ok === false)) { toast('Contrôle non satisfait : corrigez les points en rouge avant de publier.', true); return; }
-  if (!coche('cl-v1') || !coche('cl-v2') || !coche('cl-v3')) { toast('Cochez les trois vérifications manuelles avant de publier.', true); return; }
+  if (ctl.some(([ok]) => ok === false)) { toast('Contrôle non satisfait : corrige les points en rouge avant de publier.', true); return; }
+  if (!coche('cl-v1') || !coche('cl-v2') || !coche('cl-v3')) { toast('Coche les trois vérifications manuelles avant de publier.', true); return; }
   const v = await empreinteSite();
-  if (VERSION_SITE && v && v !== VERSION_SITE) { toast('Une nouvelle version du site est en ligne depuis l’ouverture de cette page : rechargez la page, puis refaites l’aperçu avant de publier.', true); return; }
+  if (VERSION_SITE && v && v !== VERSION_SITE) { toast('Une nouvelle version du site est en ligne depuis l’ouverture de cette page : recharge la page, puis refais l’aperçu avant de publier.', true); return; }
   const averif = ctl.filter(([ok]) => ok === null).length;
   if (!confirm((averif ? averif + ' point(s) « À vérifier » restent signalés.\n\n' : '') + 'Publier ce classement ? Une fois publié, il ne peut plus être modifié ni supprimé.')) return;
   b.disabled = true;
@@ -5144,7 +5144,7 @@ ACTIONS['cl-pseudos'] = b => verifierPseudosCl(b);
 ACTIONS['cl-facebook'] = () => {
   if (!CLC || !CLC.agg.nbMatchs) { toast('Aucun classement calculé à résumer.', true); return; }
   const num = PUBS.filter(p => String(p.saison_id) === String(CLC.P.s.id) && p.type === 'Provisoire').length + 1;
-  modalTexte('Texte pour Facebook', 'Aperçu (publiez d’abord le classement pour qu’il soit officiel).', texteFacebook(Object.assign(contenuClassement(CLC.P, CLC.agg, CLC.cl), { type: CLC.P.type, numero: num, coupure: CLC.P.coupure })));
+  modalTexte('Texte pour Facebook', 'Aperçu (publie d’abord le classement pour qu’il soit officiel).', texteFacebook(Object.assign(contenuClassement(CLC.P, CLC.agg, CLC.cl), { type: CLC.P.type, numero: num, coupure: CLC.P.coupure })));
 };
 ACTIONS['cl-fb-pub'] = b => { const p = PUBS.find(x => String(x.id) === b.dataset.id); if (p) modalTexte('Texte pour Facebook', 'Texte du classement publié, à copier sur Facebook.', texteFacebook(p)); };
 document.addEventListener('change', e => {
@@ -5224,10 +5224,10 @@ async function nouvelleSanction(opts) {
     + '<div id="a-err" class="err" role="alert"></div>';
   modal('Nouvelle sanction', h, [{ label: 'Annuler', cls: 'ghost' }, { label: 'Appliquer la décision', cls: 'danger', onClick: async () => {
     const type = v('sn-type'), p = { membre_id: Number(v('sn-m')), type, motif: v('sn-motif'), categorie: v('sn-cat') || null };
-    if (!p.membre_id) return erreurA('Choisissez le membre.');
+    if (!p.membre_id) return erreurA('Choisis le membre.');
     if (!p.motif) return erreurA('Le motif est obligatoire : il est communiqué au joueur.');
-    if (type === 'suspension') { p.fin_jour = v('sn-fin'); if (!L.validD(p.fin_jour)) return erreurA('Indiquez le dernier jour de la suspension.'); }
-    if (type === 'retrait_statistiques') { p.match_id = Number(v('sn-mid')); if (!p.match_id) return erreurA('Indiquez le numéro du match.'); }
+    if (type === 'suspension') { p.fin_jour = v('sn-fin'); if (!L.validD(p.fin_jour)) return erreurA('Indique le dernier jour de la suspension.'); }
+    if (type === 'retrait_statistiques') { p.match_id = Number(v('sn-mid')); if (!p.match_id) return erreurA('Indique le numéro du match.'); }
     if (!confirm('Appliquer cette décision maintenant ?')) return false;
     const { data: sid, error: e } = await SB.rpc('sanctionner', { p });
     if (e) return erreurA(erreurRpc(e));
@@ -5263,14 +5263,14 @@ async function afficherMesSanctions() {
   const { data, error } = await lireMesSanctions();
   if (error || !data || !data.length) { z.innerHTML = ''; return; }
   z.innerHTML = '<h3 style="margin-top:12px">Décisions de l’administration</h3>' + data.map(s => '<div class="card-l"><div class="t"><div><b>' + esc(TYPES_SANC[s.type]) + '</b><div class="small dim">' + periodeSanc(s) + (s.match_id ? ' · match M-' + s.match_id : '') + '</div></div>' + etatRecours(s) + '</div>'
-    + '<p class="small">Motif : ' + esc(s.motif) + '</p>' + (s.contestation ? '<p class="small dim">Votre contestation : ' + esc(s.contestation) + '</p>' : '') + (s.motif_recours ? '<p class="small">Réponse : ' + esc(s.motif_recours) + '</p>' : '')
+    + '<p class="small">Motif : ' + esc(s.motif) + '</p>' + (s.contestation ? '<p class="small dim">Ta contestation : ' + esc(s.contestation) + '</p>' : '') + (s.motif_recours ? '<p class="small">Réponse : ' + esc(s.motif_recours) + '</p>' : '')
     + (s.statut === 'active' && !s.conteste_le && new Date(s.recours_jusqu) > new Date() ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="moi-contester" data-id="' + s.id + '">Contester (jusqu’au ' + dateLoc(s.recours_jusqu) + ')</button></div>' : '') + '</div>').join('');
 }
 function contesterUI(id) {
-  modal('Contester la décision', '<div data-brouillon="contester-' + id + '"><p class="mute small">Expliquez à l’administration pourquoi vous contestez. Une seule contestation est possible, avant la fin du délai. La décision reste appliquée en attendant sa réponse.</p><label class="lab" for="ct-txt">Votre explication</label><textarea id="ct-txt" rows="4"></textarea><div id="ct-err" class="err" role="alert"></div></div>',
+  modal('Contester la décision', '<div data-brouillon="contester-' + id + '"><p class="mute small">Explique à l’administration pourquoi tu contestes. Une seule contestation est possible, avant la fin du délai. La décision reste appliquée en attendant sa réponse.</p><label class="lab" for="ct-txt">Ton explication</label><textarea id="ct-txt" rows="4"></textarea><div id="ct-err" class="err" role="alert"></div></div>',
     [{ label: 'Annuler', cls: 'ghost' }, { label: 'Envoyer', onClick: async () => {
       const err = $('#ct-err'); err.textContent = '';
-      if (!v('ct-txt')) { err.textContent = 'Écrivez votre explication.'; return false; }
+      if (!v('ct-txt')) { err.textContent = 'Écris ton explication.'; return false; }
       const { error } = await SB.rpc('contester_sanction', { p_sanction: Number(id), p_texte: v('ct-txt') });
       if (error) { err.textContent = erreurRpc(error); return false; }
       oublierBrouillon('contester-' + id); toast('Contestation envoyée à l’administration.'); afficherMesSanctions(); return true;
@@ -5305,7 +5305,7 @@ function actualiserDelais(grille) {
   if (Number.isFinite(prochain)) setTimeout(() => actualiserDelais(grille), prochain);
 }
 TAB.litiges = {
-  shell: () => note('Un dossier s’ouvre tout seul quand un match passe « en attente ». Tout est confidentiel : seuls vous et les personnes convoquées voyez un dossier.') + '<div id="li-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
+  shell: () => note('Un dossier s’ouvre tout seul quand un match passe « en attente ». Tout est confidentiel : toi et les personnes convoquées êtes les seuls à voir un dossier.') + '<div id="li-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
   body: () => '',
   charger: afficherDossiers
 };
@@ -5314,7 +5314,7 @@ async function afficherDossiers() {
   const { data, error } = await SB.from('dossiers').select('*, matchs(id, fin, carte, statut, motif), convocations(id, confirme_le)').order('ouvert_le', { ascending: false });
   if (error) { z.innerHTML = note('Lecture impossible : ' + esc(error.message), 'r'); return; }
   const R = reglesSite();
-  if (!data?.length) { z.innerHTML = note('Aucun dossier. Un dossier s’ouvre quand vous mettez un match « en attente ».'); return; }
+  if (!data?.length) { z.innerHTML = note('Aucun dossier. Un dossier s’ouvre quand tu mets un match « en attente ».'); return; }
   // Les dossiers ouverts sans échéance suivent ceux à trancher, avant l’historique.
   const fiches = data.map(d => ({ d, ouvert: d.statut === 'ouvert', limite: echeanceDossier(d, R) }));
   fiches.sort((a, b) => {
@@ -5348,7 +5348,7 @@ async function chargerDossier(id) {
 }
 function auteurMsg(x, moi) {
   if (!x.membre_id) return 'L’administration';
-  if (moi && x.membre_id === moi) return 'Vous';
+  if (moi && x.membre_id === moi) return 'Toi';
   return x.membres ? matTxt(x.membres.matricule) + ' ' + (x.membres.nom_gamer || '') : 'Participant convoqué';
 }
 async function ouvrirDossier(id) {
@@ -5382,13 +5382,13 @@ function rendreDossier() {
   // Discussion
   const msgs = (d.messages_litige || []).slice().sort((x, y) => String(x.cree_le).localeCompare(String(y.cree_le)));
   h += '<h3 style="margin-top:14px">Discussion</h3>' + (msgs.length ? '<ul class="taches">' + msgs.map(x => '<li><span><b>' + esc(auteurMsg(x)) + '</b> : ' + esc(x.texte) + '</span><span class="dim small nowrap">' + dateLoc(x.cree_le) + '</span></li>').join('') + '</ul>' : '<p class="mute small">Aucun message.</p>')
-    + (ouvert ? '<label class="lab" for="li-msg">Votre message</label><textarea id="li-msg" rows="2"></textarea><div class="row-btns"><button class="btn sm ghost" type="button" data-act="li-ecrire">Envoyer</button></div>' : '<p class="mute small">Discussion fermée.</p>');
+    + (ouvert ? '<label class="lab" for="li-msg">Ton message</label><textarea id="li-msg" rows="2"></textarea><div class="row-btns"><button class="btn sm ghost" type="button" data-act="li-ecrire">Envoyer</button></div>' : '<p class="mute small">Discussion fermée.</p>');
   // Sanctions liées
   h += '<h3 style="margin-top:14px">Sanctions liées</h3>' + (sanctions.length ? '<ul class="taches">' + sanctions.map(s => '<li><span>' + esc(TYPES_SANC[s.type]) + ' · ' + matTxt(s.membres && s.membres.matricule) + ' · ' + esc(s.motif) + '</span>' + etatRecours(s) + '</li>').join('') + '</ul>' : '<p class="mute small">Aucune.</p>')
     + (d.statut !== 'archive' ? '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="li-sanctionner">Sanctionner un joueur</button></div>' : '');
   // Décision
   if (ouvert) h += '<h3 style="margin-top:14px">Décision</h3><div class="choix">' + Object.keys(DECISIONS_LIT).map(k => '<label><input type="radio" name="li-dec" value="' + k + '"> ' + DECISIONS_LIT[k] + '</label>').join('') + '</div>'
-    + '<label class="lab" for="li-motif">Motif de la décision</label><textarea id="li-motif" rows="2"></textarea>' + note('« Vraie capture retenue » : choisissez la capture ci-dessus et vérifiez d’abord les lignes du match. La discussion se fermera.', 'a')
+    + '<label class="lab" for="li-motif">Motif de la décision</label><textarea id="li-motif" rows="2"></textarea>' + note('« Vraie capture retenue » : choisis la capture ci-dessus et vérifie d’abord les lignes du match. La discussion se fermera.', 'a')
     + '<div class="row-btns"><button class="btn" type="button" data-act="li-trancher">Trancher le dossier</button></div>';
   else h += '<h3 style="margin-top:14px">Décision</h3><p>' + esc(DECISIONS_LIT[d.decision] || '') + ' · ' + dateLoc(d.decide_le) + (d.motif_decision ? '<br>Motif : ' + esc(d.motif_decision) : '') + '</p>';
   // Captures écartées
@@ -5397,7 +5397,7 @@ function rendreDossier() {
     h += '<h3 style="margin-top:14px">Captures écartées</h3>' + (d.captures_supprimees_le ? '<p class="small">Supprimées le ' + dateLoc(d.captures_supprimees_le) + '.</p>' : nbE ? '<p class="small">' + nbE + ' capture(s) écartée(s) : à supprimer (tout de suite sans sanction, après le délai de recours avec sanction).</p><div class="row-btns"><button class="btn sm ghost" type="button" data-act="li-supprimer">Supprimer les captures écartées</button></div>' : '<p class="mute small">Aucune.</p>');
   }
   // Synthèse
-  if (d.statut === 'tranche') h += '<h3 style="margin-top:14px">Synthèse</h3><ol class="small"><li>Copiez le dossier complet.</li><li>Dans claude.ai, nouvelle conversation : collez-le et envoyez.</li><li>Relisez la synthèse, collez-la ci-dessous, puis validez : le dossier est archivé.</li></ol>'
+  if (d.statut === 'tranche') h += '<h3 style="margin-top:14px">Synthèse</h3><ol class="small"><li>Copie le dossier complet.</li><li>Dans claude.ai, nouvelle conversation : colle-le et envoie.</li><li>Relis la synthèse, colle-la ci-dessous, puis valide : le dossier est archivé.</li></ol>'
     + '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="li-export">Copier le dossier pour claude.ai</button></div><textarea id="li-export-txt" rows="5" readonly hidden></textarea>'
     + '<label class="lab" for="li-syn">Synthèse relue</label><textarea id="li-syn" rows="5"></textarea><div class="row-btns"><button class="btn" type="button" data-act="li-synthese">Valider et archiver</button></div>';
   else if (d.statut === 'archive') h += '<h3 style="margin-top:14px">Synthèse validée</h3><p class="small">' + esc(d.synthese || '') + '</p><p class="dim small">Validée le ' + dateLoc(d.synthese_validee_le) + '.</p>';
@@ -5431,21 +5431,21 @@ async function actionDossier(nom, fn) {
 }
 ACTIONS['li-ouvrir'] = b => ouvrirDossier(Number(b.dataset.id));
 ACTIONS['li-match'] = b => { fermerModal(); ouvrirMatch(Number(b.dataset.id)); };
-ACTIONS['li-qualifier'] = () => { const q = (document.querySelector('input[name="li-q"]:checked') || {}).value; if (!q) { toast('Choisissez « litige » ou « pas un litige ».', true); return; } actionDossier('Qualification enregistrée.', () => SB.rpc('qualifier_dossier', { p_dossier: DL.d.id, p_litige: q === 'oui', p_faits: v('li-faits') })); };
-ACTIONS['li-convoquer'] = () => { const mb = Number(v('li-mb')); if (!mb) { toast('Choisissez le membre à convoquer.', true); return; } actionDossier('Membre convoqué et averti.', () => SB.rpc('convoquer', { p_dossier: DL.d.id, p_membre: mb, p_role: v('li-role') })); };
+ACTIONS['li-qualifier'] = () => { const q = (document.querySelector('input[name="li-q"]:checked') || {}).value; if (!q) { toast('Choisis « litige » ou « pas un litige ».', true); return; } actionDossier('Qualification enregistrée.', () => SB.rpc('qualifier_dossier', { p_dossier: DL.d.id, p_litige: q === 'oui', p_faits: v('li-faits') })); };
+ACTIONS['li-convoquer'] = () => { const mb = Number(v('li-mb')); if (!mb) { toast('Choisis le membre à convoquer.', true); return; } actionDossier('Membre convoqué et averti.', () => SB.rpc('convoquer', { p_dossier: DL.d.id, p_membre: mb, p_role: v('li-role') })); };
 ACTIONS['li-ecrire'] = () => { if (!v('li-msg')) return; actionDossier('', () => SB.rpc('ecrire_litige', { p_dossier: DL.d.id, p_texte: v('li-msg') })); };
 ACTIONS['li-trancher'] = async () => {
   const dec = (document.querySelector('input[name="li-dec"]:checked') || {}).value, cap = Number((document.querySelector('input[name="li-cap"]:checked') || {}).value || 0);
   const err = $('#li-err'); err.textContent = '';
-  if (!dec) { err.textContent = 'Choisissez la décision.'; return; }
+  if (!dec) { err.textContent = 'Choisis la décision.'; return; }
   if (!v('li-motif')) { err.textContent = 'Le motif de la décision est obligatoire.'; return; }
   if (dec === 'capture_retenue') {
-    if (!cap) { err.textContent = 'Choisissez la vraie capture.'; return; }
+    if (!cap) { err.textContent = 'Choisis la vraie capture.'; return; }
     try {
       await chargerSaisons(); await chargerContexte(DL.d.matchs.saison_id);
       const mm = CX.matchsList.find(x => x.dbid === DL.d.match_id), R = reglesSite();
       const c = L.controlesMatch(Object.assign({}, mm, { demarrage: true }), CX, saisonJS(saisonSB(mm.saison_id)), R);
-      if (c.bloquants.length) { err.textContent = 'Le match ne passe pas les contrôles : ' + c.bloquants[0] + ' Corrigez ses lignes (« Ouvrir le match »).'; return; }
+      if (c.bloquants.length) { err.textContent = 'Le match ne passe pas les contrôles : ' + c.bloquants[0] + ' Corrige ses lignes (« Ouvrir le match »).'; return; }
     } catch (e) { err.textContent = 'Contrôle impossible : ' + e.message; return; }
   }
   if (!confirm('Trancher ce dossier ? La discussion sera fermée.')) return;
@@ -5454,10 +5454,10 @@ ACTIONS['li-trancher'] = async () => {
 ACTIONS['li-sanctionner'] = () => nouvelleSanction({ dossier: DL.d.id });
 ACTIONS['li-export'] = async () => {
   const t = exportDossier();
-  try { await copierTexte(t); toast('Dossier copié : collez-le dans claude.ai.'); }
-  catch (e) { const z = $('#li-export-txt'); z.value = t; z.hidden = false; z.focus(); z.select(); toast('Copie automatique refusée : le texte est sélectionné, copiez-le à la main.', true); }
+  try { await copierTexte(t); toast('Dossier copié : colle-le dans claude.ai.'); }
+  catch (e) { const z = $('#li-export-txt'); z.value = t; z.hidden = false; z.focus(); z.select(); toast('Copie automatique refusée : le texte est sélectionné, copie-le à la main.', true); }
 };
-ACTIONS['li-synthese'] = () => { if (!v('li-syn')) { toast('Collez d’abord la synthèse relue.', true); return; } if (!confirm('Valider cette synthèse et archiver le dossier ?')) return; actionDossier('Synthèse validée, dossier archivé.', () => SB.rpc('valider_synthese', { p_dossier: DL.d.id, p_synthese: v('li-syn') })); };
+ACTIONS['li-synthese'] = () => { if (!v('li-syn')) { toast('Colle d’abord la synthèse relue.', true); return; } if (!confirm('Valider cette synthèse et archiver le dossier ?')) return; actionDossier('Synthèse validée, dossier archivé.', () => SB.rpc('valider_synthese', { p_dossier: DL.d.id, p_synthese: v('li-syn') })); };
 ACTIONS['li-supprimer'] = async () => {
   const err = $('#li-err'); err.textContent = '';
   const { data, error } = await SB.rpc('captures_a_supprimer', { p_dossier: DL.d.id });
@@ -5474,13 +5474,13 @@ async function afficherMesConvocations() {
   const { data, error } = await lireMesConvocations(DOS.m.id);
   if (error || !data || !data.length) { z.innerHTML = ''; return; }
   const R = reglesSite();
-  z.innerHTML = '<h3 style="margin-top:12px">Mes convocations</h3>' + note('Confidentiel : ne divulguez ni la discussion, ni les témoignages, ni les captures. Vous pouvez dire que vous êtes convoqué et parler de ce qui vous concerne directement.', 'a')
+  z.innerHTML = '<h3 style="margin-top:12px">Mes convocations</h3>' + note('Confidentiel : ne divulgue ni la discussion, ni les témoignages, ni les captures. Tu peux dire que tu es convoqué et parler de ce qui te concerne directement.', 'a')
     + data.map(c => { const d = c.dossiers || {}, ouvert = d.statut === 'ouvert', msgs = (d.messages_litige || []).slice().sort((x, y) => String(x.cree_le).localeCompare(String(y.cree_le)));
       const limC = R ? new Date(new Date(c.convoque_le).getTime() + R.convocation_h * 3600000).toISOString() : null;
       return '<div class="card-l"><div class="t"><div><b>Dossier n° ' + d.id + '</b> · match M-' + d.match_id + '<div class="small dim">' + esc(ROLES_LIT[c.role]) + ' · convoqué le ' + dateLoc(c.convoque_le) + '</div></div>' + badge(ouvert ? 'En cours' : 'Tranché', ouvert ? 'a' : 'o') + '</div>'
         + (c.confirme_le ? '<p class="small dim">Réception confirmée le ' + dateLoc(c.confirme_le) + '.</p>' : '<div class="row-btns"><button class="btn sm" type="button" data-act="moi-confirmer" data-id="' + d.id + '">Je confirme la réception' + (limC ? ' (avant le ' + dateLoc(limC) + ')' : '') + '</button></div>')
         + (msgs.length ? '<ul class="taches">' + msgs.map(x => '<li><span><b>' + esc(auteurMsg(x, DOS.m.id)) + '</b> : ' + esc(x.texte) + '</span><span class="dim small nowrap">' + dateLoc(x.cree_le) + '</span></li>').join('') + '</ul>' : '<p class="mute small">Aucun message.</p>')
-        + (ouvert ? '<div data-brouillon="litige-' + d.id + '"><label class="lab" for="mc-' + d.id + '">Votre message à l’administration</label><textarea id="mc-' + d.id + '" rows="2"></textarea><div class="row-btns"><button class="btn sm ghost" type="button" data-act="moi-ecrire-lit" data-id="' + d.id + '">Envoyer</button></div></div>' : '<p class="mute small">Discussion fermée.</p>') + '</div>';
+        + (ouvert ? '<div data-brouillon="litige-' + d.id + '"><label class="lab" for="mc-' + d.id + '">Ton message à l’administration</label><textarea id="mc-' + d.id + '" rows="2"></textarea><div class="row-btns"><button class="btn sm ghost" type="button" data-act="moi-ecrire-lit" data-id="' + d.id + '">Envoyer</button></div></div>' : '<p class="mute small">Discussion fermée.</p>') + '</div>';
     }).join('');
 }
 ACTIONS['moi-confirmer'] = async b => { const { error } = await SB.rpc('confirmer_convocation', { p_dossier: Number(b.dataset.id) }); if (error) { toast(erreurRpc(error), true); return; } toast('Réception confirmée.'); afficherMesConvocations(); };
@@ -5498,7 +5498,7 @@ TAB.lots = {
 async function afficherLots() {
   const z = $('#lo-liste'), za = $('#lo-attr'); if (!z) return;
   try { await chargerSaisons(); } catch (e) { z.innerHTML = note('Lecture impossible : ' + esc(e.message), 'r'); return; }
-  if (!SA.length) { z.innerHTML = note('Créez d’abord la saison (onglet « Saison »).', 'a'); return; }
+  if (!SA.length) { z.innerHTML = note('Crée d’abord la saison (onglet « Saison »).', 'a'); return; }
   if (!UI.lotSaison || !saisonSB(UI.lotSaison)) UI.lotSaison = (saisonActiveSB() || SA[0]).id;
   $('#lo2-s').innerHTML = optSaisonsSB(UI.lotSaison);
   // Lots débloqués par la cagnotte → lots « confirmés » de la saison (avant la migration 0028 : aucun lot débloqué).
@@ -5512,7 +5512,7 @@ async function afficherLots() {
   LOTS = a.data || [];
   const lot = k => LOTS.find(x => x.categorie === k) || {};
   const nbDeb = LOTS.filter(x => x.confirme).length;
-  z.innerHTML = cagErr + '<div class="panel"><h3>Lots de la saison</h3><p class="mute small">' + nbDeb + ' lot(s) débloqué(s) par la cagnotte (1 lot = 1 Pass Deluxe, ' + fAr(PARAM.cagnotte_valeur_lot || 0) + '). Seuls les lots débloqués sont attribués. Vous pouvez préciser le contenu de chaque lot.</p><div class="scroll"><table><thead><tr><th>Ordre</th><th>Distinction</th><th>Lot</th><th>Cagnotte</th></tr></thead><tbody>'
+  z.innerHTML = cagErr + '<div class="panel"><h3>Lots de la saison</h3><p class="mute small">' + nbDeb + ' lot(s) débloqué(s) par la cagnotte (1 lot = 1 Pass Deluxe, ' + fAr(PARAM.cagnotte_valeur_lot || 0) + '). Seuls les lots débloqués sont attribués. Tu peux préciser le contenu de chaque lot.</p><div class="scroll"><table><thead><tr><th>Ordre</th><th>Distinction</th><th>Lot</th><th>Cagnotte</th></tr></thead><tbody>'
     + L.CATS.map(c => '<tr><td>' + c.prio + '</td><td><b>' + esc(c.label) + '</b></td><td><input type="text" id="lo-d-' + c.key + '" value="' + esc(lot(c.key).description || '') + '" aria-label="Lot ' + esc(c.label) + '"></td><td id="lo-c-' + c.key + '">' + (lot(c.key).confirme ? badge('Débloqué', 'g') : '<span class="dim">non débloqué</span>') + '</td></tr>').join('')
     + '</tbody></table></div><div class="row-btns"><button class="btn sm" type="button" data-act="lo-enregistrer">Enregistrer les lots</button></div></div>';
   // Attribution : sur le classement final publié (figé), sinon prévision sur les matchs validés.
@@ -5612,7 +5612,7 @@ function rendreCagnotte() {
   const z = $('#cg-zone'); if (!z) return;
   if (!PRET) { z.innerHTML = '<p class="mute attente" role="status"><span>Chargement…</span></p>'; return; }
   if (!cagOuverte()) { z.innerHTML = note('La cagnotte ouvrira bientôt. Elle financera les lots de la saison.'); return; }
-  if (!CAG) { z.innerHTML = CAG_ERR ? note('Cagnotte indisponible pour le moment. Réessayez plus tard.', 'r') : '<p class="mute attente" role="status"><span>Chargement…</span></p>'; if (!CAG_ERR) chargerCagnotte().then(() => { if (UI.vue === 'cagnotte' && CAG) rendreCagnotte(); }); return; }
+  if (!CAG) { z.innerHTML = CAG_ERR ? note('Cagnotte indisponible pour le moment. Réessaie plus tard.', 'r') : '<p class="mute attente" role="status"><span>Chargement…</span></p>'; if (!CAG_ERR) chargerCagnotte().then(() => { if (UI.vue === 'cagnotte' && CAG) rendreCagnotte(); }); return; }
   const delai = Number(PARAM.cagnotte_delai_verification_h) || 48;
   const ico = d => '<span>' + icoSvg(d, 18) + '</span>';
   const choix = '<div class="cg-choix">' + Object.keys(DONS_POUR).filter(k => k === 'ligue' ? CAG.saison : donsCommu()).map(k => '<section class="cg-don cg-don-' + k + '"><h2>' + DONS_POUR[k].nom + '</h2><p>' + DONS_POUR[k].texte + '</p><button class="btn btn-xl" type="button" data-act="don-ouvrir" data-pour="' + k + '">' + DONS_POUR[k].titre + '</button></section>').join('') + '</div>'
@@ -5701,9 +5701,9 @@ async function envoyerDon() {
   const d = CAG_DON, et = etatDon(), err = m => { $('#don-err').textContent = m; };
   const montant = d.montant.replace(/[\s.  ]/g, '');
   if (!L.montantDonValide(montant, PARAM.cagnotte_minimum)) { err('Montant : un nombre entier, au moins ' + fAr(PARAM.cagnotte_minimum) + '.'); return; }
-  if (!L.referenceValide(d.reference)) { err('Référence MVola : recopiez les chiffres de la référence du SMS.'); return; }
-  if (!d.anonyme && !d.nom) { err('Indiquez un nom affiché, ou cochez « Anonyme ».'); return; }
-  if (et === 'grace' && !d.paiement) { err('Indiquez l’heure du paiement lue sur le SMS MVola.'); return; }
+  if (!L.referenceValide(d.reference)) { err('Référence MVola : recopie les chiffres de la référence du SMS.'); return; }
+  if (!d.anonyme && !d.nom) { err('Indique un nom affiché, ou coche « Anonyme ».'); return; }
+  if (et === 'grace' && !d.paiement) { err('Indique l’heure du paiement lue sur le SMS MVola.'); return; }
   const { data, error } = await SB.rpc('declarer_don', { p: { pour: d.pour, montant, reference: L.normReference(d.reference), numero: d.numero, nom: d.anonyme ? '' : d.nom, anonyme: d.anonyme, paiement: d.paiement } });
   if (error) { err(erreurRpc(error)); return; }
   donEcran3(data || {});
@@ -5737,7 +5737,7 @@ async function afficherCagnotteAdmin() {
   const dons = sa ? DONS.filter(d => String(d.saison_id) === String(sa.id) || d.pour === 'communaute' || d.statut === 'declaree') : DONS;
   const att = dons.filter(d => d.statut === 'declaree'), traites = dons.filter(d => d.statut !== 'declaree').sort((x, y) => String(y.traite_le || y.confirme_le || '').localeCompare(String(x.traite_le || x.confirme_le || '')));
   const v = Number(PARAM.cagnotte_valeur_lot) || 0, tot = L.totauxCagnotte(dons.filter(d => d.pour !== 'communaute' && (!sa || String(d.saison_id) === String(sa.id)))), c = v > 0 ? L.cagnotte(tot.lots, v) : null;
-  const avert = !cagOuverte() ? note('La cagnotte n’est pas visible du public : saisissez le numéro MVola de DFMM et le titulaire du compte dans Paramètres > Cagnotte, puis mettez « Cagnotte ouverte » à oui.', 'a') : '';
+  const avert = !cagOuverte() ? note('La cagnotte n’est pas visible du public : saisis le numéro MVola de DFMM et le titulaire du compte dans Paramètres > Cagnotte, puis mets « Cagnotte ouverte » à oui.', 'a') : '';
   const commu = dons.filter(d => d.pour === 'communaute' && d.statut === 'confirmee').reduce((n, d) => n + Number(d.montant_confirme || 0), 0);
   const recap = '<div class="panel"><h3>Récapitulatif' + (sa ? ' · ' + esc(sa.nom) : '') + '</h3>'
     + (c ? '<div class="kpis"><div class="kpi"><b>' + fAr(c.total) + '</b><span>LEAGUE UV (lots)</span></div><div class="kpi"><b>' + fAr(commu) + '</b><span>Communauté (depuis le début, privé)</span></div><div class="kpi"><b>' + c.lots + ' / 11</b><span>Lots débloqués</span></div><div class="kpi"><b>' + fAr(c.reste) + '</b><span>Reste</span></div><div class="kpi"><b>' + fAr(tot.horsLots) + '</b><span>LEAGUE UV après la clôture</span></div><div class="kpi"><b>' + att.length + '</b><span>En attente</span></div></div>' : '')
@@ -5746,7 +5746,7 @@ async function afficherCagnotteAdmin() {
   const ligneAtt = d => '<tr><td><b>DON-' + d.numero + '</b><div class="dim small nowrap">' + pourAdm(d) + '</div></td><td>' + fAr(d.montant_declare) + '</td><td class="nowrap">' + esc(d.reference || '—') + '</td><td>' + esc(d.numero_expediteur || '—') + '</td><td>' + (d.anonyme ? '<span class="dim">Anonyme</span>' : esc(d.nom_affiche || '')) + '</td><td class="small">' + dateLoc(d.declare_le) + '</td><td class="small">' + (d.paiement_declare ? dateLoc(d.paiement_declare) : '—') + '</td>'
     + '<td><div class="row-btns" style="margin:0"><button class="btn sm" type="button" data-act="cg-confirmer" data-id="' + d.id + '">Confirmer</button><button class="btn sm ghost" type="button" data-act="cg-refuser" data-id="' + d.id + '">Refuser</button></div></td></tr>';
   const enAtt = '<div class="panel"><h3>Dons à vérifier (' + att.length + ')</h3>'
-    + (att.length ? '<p class="small mute">Du plus ancien au plus récent. Vérifiez chaque référence dans vos SMS MVola : le SMS fait foi.</p><div class="scroll"><table><thead><tr><th>Code</th><th>Montant déclaré</th><th>Référence</th><th>Numéro</th><th>Nom affiché</th><th>Déclaré le</th><th>Paiement (déclaré)</th><th></th></tr></thead><tbody>' + att.map(ligneAtt).join('') + '</tbody></table></div>' : '<p class="mute">Aucun don en attente.</p>') + '</div>';
+    + (att.length ? '<p class="small mute">Du plus ancien au plus récent. Vérifie chaque référence dans tes SMS MVola : le SMS fait foi.</p><div class="scroll"><table><thead><tr><th>Code</th><th>Montant déclaré</th><th>Référence</th><th>Numéro</th><th>Nom affiché</th><th>Déclaré le</th><th>Paiement (déclaré)</th><th></th></tr></thead><tbody>' + att.map(ligneAtt).join('') + '</tbody></table></div>' : '<p class="mute">Aucun don en attente.</p>') + '</div>';
   const ligneT = d => '<tr><td><b>DON-' + d.numero + '</b><div class="dim small nowrap">' + pourAdm(d) + '</div></td><td>' + (d.anonyme ? '<span class="dim">Anonyme</span>' : esc(d.nom_affiche || '')) + '</td><td>' + (d.montant_confirme ? fAr(d.montant_confirme) : fAr(d.montant_declare)) + '</td><td>' + badgeStatut(ST_DON[d.statut]) + (d.hors_lots && d.pour !== 'communaute' && d.statut === 'confirmee' ? ' ' + badge('Hors lots', 'o') : '') + (d.ajout_admin ? ' <span class="dim small">ajouté</span>' : '') + (d.motif ? '<div class="dim small">' + esc(d.motif) + '</div>' : '') + '</td><td class="small">' + (d.paiement_le ? dateLoc(d.paiement_le) : '—') + '</td>'
     + '<td>' + (d.statut === 'confirmee' ? '<button class="btn sm ghost" type="button" data-act="cg-rembourser" data-id="' + d.id + '">Rembourser</button>' : '') + '</td></tr>';
   const histo = '<div class="panel"><h3>Dons traités (' + traites.length + ')</h3>' + (traites.length ? '<div class="scroll"><table><thead><tr><th>Code</th><th>Nom affiché</th><th>Montant</th><th>Statut</th><th>Paiement (SMS)</th><th></th></tr></thead><tbody>' + traites.map(ligneT).join('') + '</tbody></table></div>' : '<p class="mute">Aucun don traité.</p>') + '</div>';
@@ -5759,7 +5759,7 @@ async function apresDonAdm(msg) { toast(msg); await chargerCompteursAdmin(); red
 ACTIONS['cg-confirmer'] = b => {
   const d = donAdm(b.dataset.id); if (!d) return;
   modal('Confirmer DON-' + d.numero + ' · ' + pourAdm(d),
-    note('Cherchez la référence <b>' + esc(d.reference || '') + '</b> dans vos SMS MVola. Le SMS fait foi : corrigez le montant si besoin.', 'a')
+    note('Cherche la référence <b>' + esc(d.reference || '') + '</b> dans tes SMS MVola. Le SMS fait foi : corrige le montant si besoin.', 'a')
     + '<label class="lab" for="cg-m">Montant reçu, lu sur le SMS (Ar) <span class="dim">*</span></label><input type="text" inputmode="numeric" id="cg-m" value="' + esc(d.montant_declare || '') + '">'
     + '<label class="lab" for="cg-h">Heure du paiement, lue sur le SMS <span class="dim">*</span></label><input type="datetime-local" id="cg-h" value="' + esc(d.paiement_declare ? L.versLocal(d.paiement_declare) : '') + '">'
     + '<div id="a-err" class="err" role="alert"></div>',
@@ -5793,7 +5793,7 @@ ACTIONS['cg-rembourser'] = b => {
     } }]);
 };
 ACTIONS['cg-ajouter'] = () => {
-  modal('Ajouter un don non déclaré', '<p class="small mute">Quelqu’un a payé sans déclarer : recopiez le SMS MVola. Le don est confirmé tout de suite.</p>'
+  modal('Ajouter un don non déclaré', '<p class="small mute">Quelqu’un a payé sans déclarer : recopie le SMS MVola. Le don est confirmé tout de suite.</p>'
     + '<label class="lab" for="cg-pour">Don pour <span class="dim">*</span></label><select id="cg-pour"><option value="ligue">LEAGUE UV (lots des gagnants)</option><option value="communaute">Communauté (utilisation libre)</option></select>'
     + '<label class="lab" for="cg-m">Montant reçu (Ar) <span class="dim">*</span></label><input type="text" inputmode="numeric" id="cg-m">'
     + '<label class="lab" for="cg-r">Référence MVola <span class="dim">*</span></label><input type="text" inputmode="numeric" id="cg-r">'
@@ -5814,7 +5814,7 @@ ACTIONS['cg-effacer'] = () => {
   modal('Effacer les données privées · ' + sa.nom, note('Efface les références MVola et les numéros des expéditeurs des dons de la saison. Possible seulement après la publication du classement final. Définitif.', 'a')
     + '<label class="coche"><input type="checkbox" id="cg-ok"><span>Je confirme l’effacement. Il est définitif.</span></label><div id="a-err" class="err" role="alert"></div>',
     [{ label: 'Annuler', cls: 'ghost' }, { label: 'Effacer', cls: 'danger', onClick: async () => {
-      if (!coche('cg-ok')) { $('#a-err').textContent = 'Cochez la case pour confirmer.'; return; }
+      if (!coche('cg-ok')) { $('#a-err').textContent = 'Coche la case pour confirmer.'; return; }
       const { data, error } = await SB.rpc('effacer_donnees_cagnotte', { p_saison: sa.id });
       if (error) { $('#a-err').textContent = erreurRpc(error); return; }
       return apresDonAdm('Données privées effacées : ' + (data || 0) + ' don(s).');
@@ -5883,7 +5883,7 @@ ACTIONS['ac-retirer'] = async b => {
 /* Administration : messages */
 TAB.messages = {
   shell: () => '<div class="row-btns" style="margin:0 0 12px;align-items:flex-end"><div style="min-width:240px"><label class="lab" for="ms-mb">Écrire à un membre</label><select id="ms-mb"><option value="">Choisir…</option></select></div><button class="btn sm ghost" type="button" data-act="ms-nouveau">Ouvrir la conversation</button></div>'
-    + note('Messagerie privée entre vous et chaque membre. Pas de messagerie entre joueurs. Les réclamations sur un classement arrivent ici (48 h après sa publication).') + '<div id="ms-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
+    + note('Messagerie privée entre toi et chaque membre. Pas de messagerie entre joueurs. Les réclamations sur un classement arrivent ici (48 h après sa publication).') + '<div id="ms-liste"><p class="mute attente" role="status"><span>Chargement…</span></p></div>',
   body: () => '',
   charger: afficherConversations
 };
@@ -5900,7 +5900,7 @@ async function afficherConversations() {
   (a.data || []).forEach(x => { const c = parMb[x.membre_id] = parMb[x.membre_id] || { membre_id: x.membre_id, m: x.membres, dernier: x, nonLus: 0, recl: 0 }; if (!x.de_katana && !x.lu_le) c.nonLus++; if (x.publication_id && !x.de_katana && !x.lu_le) c.recl++; });
   CONV = Object.values(parMb);
   if (!CONV.length) { z.innerHTML = note('Aucun message pour l’instant.'); return; }
-  z.innerHTML = '<ul class="taches">' + CONV.map(c => '<li><span><b>' + esc(matTxt(c.m && c.m.matricule) + ' ' + ((c.m && c.m.nom_gamer) || '')) + '</b>' + (c.nonLus ? ' <span class="cpt">' + c.nonLus + '</span>' : '') + (c.recl ? ' ' + badge('Réclamation', 'a') : '') + '<div class="small dim">' + esc((c.dernier.de_katana ? 'Vous : ' : '') + String(c.dernier.texte).slice(0, 80)) + ' · ' + dateLoc(c.dernier.cree_le) + '</div></span>'
+  z.innerHTML = '<ul class="taches">' + CONV.map(c => '<li><span><b>' + esc(matTxt(c.m && c.m.matricule) + ' ' + ((c.m && c.m.nom_gamer) || '')) + '</b>' + (c.nonLus ? ' <span class="cpt">' + c.nonLus + '</span>' : '') + (c.recl ? ' ' + badge('Réclamation', 'a') : '') + '<div class="small dim">' + esc((c.dernier.de_katana ? 'Toi : ' : '') + String(c.dernier.texte).slice(0, 80)) + ' · ' + dateLoc(c.dernier.cree_le) + '</div></span>'
     + '<button class="btn sm ghost" type="button" data-act="ms-ouvrir" data-id="' + c.membre_id + '">Ouvrir</button></li>').join('') + '</ul>';
 }
 async function ouvrirConversation(membreId) {
@@ -5911,18 +5911,18 @@ async function ouvrirConversation(membreId) {
   if (a.error || b.error) { toast('Lecture impossible.', true); return; }
   await SB.rpc('marquer_messages_lus', { p_membre: membreId });
   const pubs = {}; PUBS.forEach(p => { pubs[p.id] = p; });
-  const h = (a.data || []).length ? '<ul class="taches">' + a.data.map(x => '<li><span><b>' + (x.de_katana ? 'Vous' : esc(b.data.nom_gamer)) + '</b>' + (x.publication_id ? ' ' + badge('Réclamation · ' + (pubs[x.publication_id] ? libPub(pubs[x.publication_id]) : 'classement'), 'a') : '') + ' : <span style="white-space:pre-line">' + esc(x.texte) + '</span></span><span class="dim small nowrap">' + dateLoc(x.cree_le) + '</span></li>').join('') + '</ul>' : '<p class="mute small">Aucun message.</p>';
-  modal('Messages · ' + matTxt(b.data.matricule) + ' ' + b.data.nom_gamer, h + '<label class="lab" for="ms-rep">Votre réponse</label><textarea id="ms-rep" rows="3"></textarea><div id="ms-err" class="err" role="alert"></div>',
+  const h = (a.data || []).length ? '<ul class="taches">' + a.data.map(x => '<li><span><b>' + (x.de_katana ? 'Toi' : esc(b.data.nom_gamer)) + '</b>' + (x.publication_id ? ' ' + badge('Réclamation · ' + (pubs[x.publication_id] ? libPub(pubs[x.publication_id]) : 'classement'), 'a') : '') + ' : <span style="white-space:pre-line">' + esc(x.texte) + '</span></span><span class="dim small nowrap">' + dateLoc(x.cree_le) + '</span></li>').join('') + '</ul>' : '<p class="mute small">Aucun message.</p>';
+  modal('Messages · ' + matTxt(b.data.matricule) + ' ' + b.data.nom_gamer, h + '<label class="lab" for="ms-rep">Ta réponse</label><textarea id="ms-rep" rows="3"></textarea><div id="ms-err" class="err" role="alert"></div>',
     [{ label: 'Fermer', cls: 'ghost', onClick: async () => { await afficherConversations(); await chargerCompteursAdmin(); redessinerOnglets(); return true; } },
      { label: 'Envoyer', onClick: async () => {
-       if (!v('ms-rep')) { $('#ms-err').textContent = 'Écrivez votre réponse.'; return false; }
+       if (!v('ms-rep')) { $('#ms-err').textContent = 'Écris ta réponse.'; return false; }
        const { error } = await SB.rpc('repondre_membre', { p_membre: membreId, p_texte: v('ms-rep') });
        if (error) { $('#ms-err').textContent = erreurRpc(error); return false; }
        toast('Message envoyé. Le membre est averti.'); ouvrirConversation(membreId); return false;
      } }]);
 }
 ACTIONS['ms-ouvrir'] = b => ouvrirConversation(Number(b.dataset.id));
-ACTIONS['ms-nouveau'] = () => { const id = Number(v('ms-mb')); if (!id) { toast('Choisissez le membre.', true); return; } ouvrirConversation(id); };
+ACTIONS['ms-nouveau'] = () => { const id = Number(v('ms-mb')); if (!id) { toast('Choisis le membre.', true); return; } ouvrirConversation(id); };
 
 /* Mon compte : messages avec Katana */
 const lireMesMessages = () => lectureGardee('messages', () => SB.from('messages').select('*').order('cree_le'), { membre: true });
@@ -5933,13 +5933,13 @@ async function afficherMesMessages() {
   const R = reglesSite(), lim = R ? R.reclamation_h * 3600000 : 0;
   const recl = PUBS.filter(p => Date.now() - new Date(p.publie_le_iso || 0).getTime() < lim);
   const pubs = {}; PUBS.forEach(p => { pubs[p.id] = p; });
-  z.innerHTML = '<h3 style="margin-top:12px">Messages avec l’administration</h3>' + ((data || []).length ? '<ul class="taches">' + data.map(x => '<li><span><b>' + (x.de_katana ? 'L’administration' : 'Vous') + '</b>' + (x.publication_id ? ' ' + badge('Réclamation · ' + (pubs[x.publication_id] ? libPub(pubs[x.publication_id]) : 'classement'), 'a') : '') + ' : <span style="white-space:pre-line">' + esc(x.texte) + '</span></span><span class="dim small nowrap">' + dateLoc(x.cree_le) + '</span></li>').join('') + '</ul>' : '<p class="mute small">Aucun message. Écrivez à l’administration pour toute question, précision ou contestation.</p>')
+  z.innerHTML = '<h3 style="margin-top:12px">Messages avec l’administration</h3>' + ((data || []).length ? '<ul class="taches">' + data.map(x => '<li><span><b>' + (x.de_katana ? 'L’administration' : 'Toi') + '</b>' + (x.publication_id ? ' ' + badge('Réclamation · ' + (pubs[x.publication_id] ? libPub(pubs[x.publication_id]) : 'classement'), 'a') : '') + ' : <span style="white-space:pre-line">' + esc(x.texte) + '</span></span><span class="dim small nowrap">' + dateLoc(x.cree_le) + '</span></li>').join('') + '</ul>' : '<p class="mute small">Aucun message. Écris à l’administration pour toute question, précision ou contestation.</p>')
     + '<div data-brouillon="message-katana">' + (recl.length ? '<label class="lab" for="mm-pub">Concerne</label><select id="mm-pub"><option value="">Message simple</option>' + recl.map(p => '<option value="' + p.id + '">Réclamation : ' + esc(libPub(p)) + '</option>').join('') + '</select>' : '')
-    + '<label class="lab" for="mm-txt">Votre message à l’administration</label><textarea id="mm-txt" rows="3"></textarea><div class="row-btns"><button class="btn sm" type="button" data-act="mm-envoyer">Envoyer</button></div></div>';
+    + '<label class="lab" for="mm-txt">Ton message à l’administration</label><textarea id="mm-txt" rows="3"></textarea><div class="row-btns"><button class="btn sm" type="button" data-act="mm-envoyer">Envoyer</button></div></div>';
   if ((data || []).some(x => x.de_katana && !x.lu_le)) { await SB.rpc('marquer_messages_lus', {}); majPastilleCompte(); }
 }
 ACTIONS['mm-envoyer'] = async () => {
-  const t = v('mm-txt'); if (!t) { toast('Écrivez votre message.', true); return; }
+  const t = v('mm-txt'); if (!t) { toast('Écris ton message.', true); return; }
   const pub = v('mm-pub');
   const { error } = await SB.rpc('ecrire_a_katana', { p_texte: t, p_publication: pub ? Number(pub) : null });
   if (error) { toast(erreurRpc(error), true); return; }
@@ -5966,15 +5966,15 @@ function groupesEnvois() {
 function htmlLecturesLibre() {
   const gs = groupesEnvois();
   if (gs.length < 2) return '';
-  return '<h3 style="margin-top:16px">2 bis. Plusieurs envois : une lecture par envoyeur</h3><p class="small mute">Faites lire par claude.ai les captures de chaque envoyeur séparément (même consigne), collez chaque réponse ici, puis comparez. Captures identiques : une seule est conservée ; captures différentes : le match passe en attente.</p>'
+  return '<h3 style="margin-top:16px">2 bis. Plusieurs envois : une lecture par envoyeur</h3><p class="small mute">Fais lire par claude.ai les captures de chaque envoyeur séparément (même consigne), colle chaque réponse ici, puis compare. Captures identiques : une seule est conservée ; captures différentes : le match passe en attente.</p>'
     + gs.map(gr => { const l = gr.caps.find(c => c.lecture); return '<label class="lab" for="lec-' + gr.k + '">Lecture de claude.ai · ' + esc(gr.nom) + ' · ' + gr.caps.map(c => PARTIES[c.partie] || '').join(' + ') + '</label><textarea id="lec-' + gr.k + '" rows="3">' + (l ? esc(JSON.stringify(l.lecture)) : '') + '</textarea>'; }).join('')
     + '<div class="row-btns"><button class="btn sm" type="button" data-act="ed-comparer">Comparer les lectures</button></div><div id="ed-conc" aria-live="polite"></div>';
 }
 async function comparerLecturesSB() {
   const z = $('#ed-conc'), gs = groupesEnvois(), lectures = [];
   for (const gr of gs) {
-    const t = v('lec-' + gr.k); if (!t) { z.innerHTML = note('Collez la lecture de ' + esc(gr.nom) + '.', 'r'); return; }
-    let r; try { r = JSON.parse(extraireJSON(t)); } catch (e) { z.innerHTML = note('Lecture de ' + esc(gr.nom) + ' illisible : collez toute la réponse de claude.ai.', 'r'); return; }
+    const t = v('lec-' + gr.k); if (!t) { z.innerHTML = note('Colle la lecture de ' + esc(gr.nom) + '.', 'r'); return; }
+    let r; try { r = JSON.parse(extraireJSON(t)); } catch (e) { z.innerHTML = note('Lecture de ' + esc(gr.nom) + ' illisible : colle toute la réponse de claude.ai.', 'r'); return; }
     lectures.push({ nom: gr.nom, k: gr.k, caps: gr.caps, lecture: r });
     const { error } = await SB.rpc('noter_lecture', { p_captures: gr.caps.map(c => c.id), p_lecture: r });
     if (error) { z.innerHTML = note('Lecture non enregistrée : ' + esc(erreurRpc(error)), 'r'); return; }
@@ -5984,7 +5984,7 @@ async function comparerLecturesSB() {
   const c = L.comparerLectures(lectures);
   let h = c.alertes.length ? chk({ W: c.alertes }) : '';
   if (c.concordant) {
-    h += note('<b>Captures concordantes</b> : mêmes joueurs, mêmes statistiques, même carte, même vainqueur. Gardez la capture la plus lisible ; les autres sont écartées et supprimées.')
+    h += note('<b>Captures concordantes</b> : mêmes joueurs, mêmes statistiques, même carte, même vainqueur. Garde la capture la plus lisible ; les autres sont écartées et supprimées.')
       + '<label class="lab" for="ed-garder">Capture à garder</label><select id="ed-garder">' + lectures.map((x, i) => '<option value="' + i + '">' + esc(x.nom) + '</option>').join('') + '</select>'
       + '<div class="row-btns"><button class="btn sm" type="button" data-act="ed-garder">Garder celle-ci, écarter les autres et remplir le tableau</button></div>';
   } else {
@@ -6002,11 +6002,11 @@ async function garderLectureSB() {
   if ((data || []).length) { const r = await SB.storage.from('captures').remove(data); if (r.error) toast('Captures écartées, mais fichiers non supprimés : ' + r.error.message, true); }
   ED.caps.forEach(c => { if (autres.indexOf(c.id) >= 0) c.statut = 'ecartee'; });
   ED.lignes = []; remplirDepuisLecture(x.lecture);
-  toast('Capture de ' + x.nom + ' conservée, tableau rempli. Vérifiez chaque ligne, puis validez.');
+  toast('Capture de ' + x.nom + ' conservée, tableau rempli. Vérifie chaque ligne, puis valide.');
   const z = $('#ed-conc'); if (z) z.innerHTML = ''; afficherCaptures();
 }
 async function accepterRetardSB(id) {
-  const motif = prompt('Retard accepté pour un échec technique prouvé. Écrivez la preuve reçue (obligatoire) :');
+  const motif = prompt('Retard accepté pour un échec technique prouvé. Écris la preuve reçue (obligatoire) :');
   if (!motif || !motif.trim()) return;
   const { error } = await SB.rpc('accepter_capture_retard', { p_capture: id, p_motif: motif.trim() });
   if (error) { toast(erreurRpc(error), true); return; }
@@ -6044,7 +6044,7 @@ async function afficherCreneaux() {
       + '<div><dt>HAAVK </dt><dd>' + nom(c.resp_haavk_id) + '</dd></div>'
       + '<div><dt>GTI </dt><dd>' + nom(c.resp_gti_id) + '</dd></div></dl>'
       + avertCarte(c, ' : l’organisateur a reçu une notification pour la changer')
-      + (c.statut === 'retenu' ? note('Demande retenue. ' + esc(c.retenu_motif || '') + '. Le joueur a reçu un message neutre. Acceptez-la (le match est enregistré) ou refusez-la.', 'a') : '')
+      + (c.statut === 'retenu' ? note('Demande retenue. ' + esc(c.retenu_motif || '') + '. Le joueur a reçu un message neutre. Accepte-la (le match est enregistré) ou refuse-la.', 'a') : '')
       + (c.motif ? '<p class="small">Motif : ' + esc(c.motif) + '</p>' : '')
       + (m ? '<p class="small">Match M-' + m.id + ' · ' + esc(ST_MATCH[m.statut] || m.statut) + ' · ' + nCap + ' capture(s)' + (c.statut === 'annonce' && passe && new Date() > finEnvoi && !nCap ? ' · <span class="err">aucune capture reçue : à refuser</span>' : '') + '</p>' : '')
       + '<div class="row-btns">' + (m ? '<button class="btn sm ghost" type="button" data-act="m-ouvrir" data-id="' + m.id + '">Ouvrir le match</button>' : '')
@@ -6065,7 +6065,7 @@ ACTIONS['cr-decider'] = async b => {
 };
 ACTIONS['cr-carte'] = async b => {
   const carte = v('cr-c-' + b.dataset.id);
-  if (!carte) { toast('Choisissez la carte prévue.', true); return; }
+  if (!carte) { toast('Choisis la carte prévue.', true); return; }
   const { error } = await SB.rpc('modifier_carte_prevue', { p_creneau: Number(b.dataset.id), p_carte: carte });
   if (error) { toast(erreurRpc(error), true); return; }
   toast('Carte prévue enregistrée : ' + carte + '.'); afficherCreneaux();
@@ -6087,7 +6087,7 @@ ACTIONS['cr-suppr-captures'] = async b => {
   if (!confirm('Supprimer définitivement ' + l.length + ' capture(s) du match annulé M-' + id + ' ? Le registre du match reste.')) return;
   if (l.length) { const r = await SB.storage.from('captures').remove(l); if (r.error) { toast('Suppression impossible : ' + r.error.message, true); return; } }
   const n = await SB.rpc('noter_captures_match_annule', { p_match: id });
-  if (n.error) { toast('Fichiers supprimés, mais captures non notées : ' + erreurRpc(n.error) + '. Recommencez.', true); return; }
+  if (n.error) { toast('Fichiers supprimés, mais captures non notées : ' + erreurRpc(n.error) + '. Recommence.', true); return; }
   toast(n.data + ' capture(s) supprimée(s).'); afficherCreneaux();
 };
 // Lien « Données personnelles » (bas de page, inscription) : ouvre le chapitre 13 du règlement.
@@ -6152,11 +6152,11 @@ async function afficherMesMatchsLibres() {
     const moi = [c.moi_organisateur ? 'organisateur' : '', c.moi_haavk ? 'responsable HAAVK' : '', c.moi_gti ? 'responsable GTI' : ''].filter(Boolean);
     const p = x => matTxt(x.matricule) + ' ' + esc(x.nom_gamer);
     let b = '<div class="card-l"><div class="t"><div><b>' + dateLoc(c.debut) + '</b><div class="small dim">carte prévue : ' + esc(c.carte_prevue || '—') + ' · organisateur ' + p(c.organisateur) + ' · HAAVK ' + p(c.haavk) + ' · GTI ' + p(c.gti) + '</div>'
-      + (moi.length ? '<div class="small">Vous : ' + moi.join(', ') + '</div>' : '') + '</div>' + badgeCr(c.statut) + '</div>'
-      + avertCarte(c, c.moi_organisateur ? ' : choisissez-en une autre avant l’heure de début' : '');
-    if (c.statut === 'retenu') b += '<p class="small">Votre demande est transmise à l’administration, qui vous répondra.</p>';
+      + (moi.length ? '<div class="small">Toi : ' + moi.join(', ') + '</div>' : '') + '</div>' + badgeCr(c.statut) + '</div>'
+      + avertCarte(c, c.moi_organisateur ? ' : choisis-en une autre avant l’heure de début' : '');
+    if (c.statut === 'retenu') b += '<p class="small">Ta demande est transmise à l’administration, qui te répondra.</p>';
     if (c.peut_envoyer) {
-      b += note('Envoi des captures ouvert jusqu’au ' + dateLoc(c.fin_envoi) + '. Envoyez la capture de fin <b>au plus tard ' + PARAM.delai_capture_min + ' min après l’heure de fin affichée</b> : une capture en retard est rejetée. Au-delà de 8 joueurs par faction, envoyez le haut puis le bas du tableau.')
+      b += note('Envoi des captures ouvert jusqu’au ' + dateLoc(c.fin_envoi) + '. Envoie la capture de fin <b>au plus tard ' + PARAM.delai_capture_min + ' min après l’heure de fin affichée</b> : une capture en retard est rejetée. Au-delà de 8 joueurs par faction, envoie le haut puis le bas du tableau.')
         + '<label class="lab" for="ml-f-' + c.id + '">Capture de fin de match</label><input type="file" id="ml-f-' + c.id + '" accept="image/*">'
         + '<label class="lab" for="ml-p-' + c.id + '">Partie</label><select id="ml-p-' + c.id + '"><option value="unique">Tableau complet</option><option value="haut">Haut du tableau</option><option value="bas">Bas du tableau</option></select>'
         + '<div class="row-btns"><button class="btn sm" type="button" data-act="ml-envoyer" data-id="' + c.id + '" data-m="' + c.match_id + '">Envoyer la capture</button></div>';
@@ -6167,9 +6167,9 @@ async function afficherMesMatchsLibres() {
     return b + '</div>';
   }).join('') : '<p class="mute small">Aucun match libre annoncé pour l’instant.</p>';
   if (ouverts && actif) {
-    h += '<details class="card-l" data-brouillon="match-libre"><summary><b>Déclarer un match libre</b></summary><p class="small mute">Au moins ' + PARAM.delai_declaration_h + ' h avant l’heure de début. Les deux responsables doivent être membres ; vous pouvez en être un, et une même personne peut l’être des deux factions. Un créneau = un match.</p>'
+    h += '<details class="card-l" data-brouillon="match-libre"><summary><b>Déclarer un match libre</b></summary><p class="small mute">Au moins ' + PARAM.delai_declaration_h + ' h avant l’heure de début. Les deux responsables doivent être membres ; tu peux en être un, et une même personne peut l’être des deux factions. Un créneau = un match.</p>'
       + '<label class="lab" for="ml-debut">Date et heure de début (heure de Madagascar)</label><input type="datetime-local" id="ml-debut">'
-      + '<label class="lab" for="ml-carte">Carte prévue</label>' + noteCartesIndispo() + selectCartesLibres('ml-carte', '') + '<p class="small dim">La carte peut changer le jour du match selon les cartes disponibles pour les joueurs présents. Vous pourrez changer la carte prévue jusqu’à l’heure de début.</p>'
+      + '<label class="lab" for="ml-carte">Carte prévue</label>' + noteCartesIndispo() + selectCartesLibres('ml-carte', '') + '<p class="small dim">La carte peut changer le jour du match selon les cartes disponibles pour les joueurs présents. Tu pourras changer la carte prévue jusqu’à l’heure de début.</p>'
       + champJoueur('ml-h', 'Responsable HAAVK', DOS.m.matricule || '') + '<div class="err small" id="ml-h-err"></div>'
       + champJoueur('ml-g', 'Responsable GTI') + '<div class="err small" id="ml-g-err"></div><div class="err small" id="ml-o-err"></div>'
       + '<div class="row-btns"><button class="btn sm" type="button" data-act="ml-declarer">Déclarer le match</button></div></details>';
@@ -6187,7 +6187,7 @@ async function afficherMesMatchsLibres() {
     proposerJoueurs('ml-g', joueurs);
   }
 }
-const NEUTRE = 'Ce matricule ne peut pas être retenu pour l’instant. Votre demande est transmise à l’administration, qui vous répondra.';
+const NEUTRE = 'Ce matricule ne peut pas être retenu pour l’instant. Ta demande est transmise à l’administration, qui te répondra.';
 // Cartes du jeu (réglage « cartes_matchs_libres », migrations 0025 et 0030) et cartes indisponibles pour le moment
 // (réglages « cartes_indisponibles » et « cartes_indisponibles_motif », migration 0030).
 const listeCartes = x => String(x || '').split(',').map(y => y.trim()).filter(Boolean);
@@ -6221,8 +6221,8 @@ function selectCartesLibres(id, val) {
 ACTIONS['ml-declarer'] = async () => {
   ['ml-h-err', 'ml-g-err', 'ml-o-err'].forEach(i => { $('#' + i).textContent = ''; });
   const debut = L.normDT(v('ml-debut'));
-  if (!L.validDT(debut)) { toast('Indiquez la date et l’heure de début.', true); return; }
-  if (!v('ml-carte')) { toast('Choisissez la carte prévue.', true); return; }
+  if (!L.validDT(debut)) { toast('Indique la date et l’heure de début.', true); return; }
+  if (!v('ml-carte')) { toast('Choisis la carte prévue.', true); return; }
   for (const id of ['ml-h', 'ml-g']) {
     if (!RECH.matricule(v(id))) {
       $('#' + id + '-err').textContent = 'Choisis un responsable dans la liste ou saisis son matricule.';
@@ -6236,14 +6236,14 @@ ACTIONS['ml-declarer'] = async () => {
     const ch = data.champs || [];
     if (ch.indexOf('resp_haavk') >= 0) $('#ml-h-err').textContent = NEUTRE;
     if (ch.indexOf('resp_gti') >= 0) $('#ml-g-err').textContent = NEUTRE;
-    if (ch.indexOf('organisateur') >= 0) $('#ml-o-err').textContent = 'Votre demande ne peut pas être enregistrée pour l’instant. Elle est transmise à l’administration, qui vous répondra.';
+    if (ch.indexOf('organisateur') >= 0) $('#ml-o-err').textContent = 'Ta demande ne peut pas être enregistrée pour l’instant. Elle est transmise à l’administration, qui te répondra.';
     oublierBrouillon('match-libre'); toast('Demande transmise à l’administration.', true); return;
   }
   oublierBrouillon('match-libre'); toast('Match libre enregistré. Les responsables sont avertis.'); afficherMesMatchsLibres();
 };
 ACTIONS['ml-carte'] = async b => {
   const carte = v('ml-c-' + b.dataset.id);
-  if (!carte) { toast('Choisissez la carte prévue.', true); return; }
+  if (!carte) { toast('Choisis la carte prévue.', true); return; }
   const { error } = await SB.rpc('modifier_carte_prevue', { p_creneau: Number(b.dataset.id), p_carte: carte });
   if (error) { toast(erreurRpc(error), true); return; }
   toast('Carte prévue enregistrée : ' + carte + '.'); afficherMesMatchsLibres();
@@ -6256,7 +6256,7 @@ ACTIONS['ml-annuler'] = async b => {
 };
 ACTIONS['ml-envoyer'] = async b => {
   const id = b.dataset.id, match = b.dataset.m, f = ($('#ml-f-' + id).files || [])[0];
-  if (!f) { toast('Choisissez d’abord la capture.', true); return; }
+  if (!f) { toast('Choisis d’abord la capture.', true); return; }
   b.disabled = true; b.textContent = 'Envoi en cours…';
   try {
     const img = await reduireImage(f, 2000, 0.88);
@@ -6274,7 +6274,7 @@ ACTIONS['ml-annuler-cap'] = async b => {
   const { data, error } = await SB.rpc('annuler_ma_capture', { p_capture: Number(b.dataset.id) });
   if (error) { toast(erreurRpc(error), true); return; }
   if (data) await SB.storage.from('captures').remove([data]);
-  toast('Capture annulée : envoyez la bonne.'); afficherMesMatchsLibres();
+  toast('Capture annulée : envoie la bonne.'); afficherMesMatchsLibres();
 };
 
 /* ----- Sondage permanent des disponibilités (migration 0032, demande de Katana du 03/12/2026) ----- */
@@ -6413,7 +6413,7 @@ function htmlDisposAdmin() {
     + '<p class="small mute">Sondage ouvert en permanence, modifiable à tout moment par chaque membre. Inscrits = membres actifs ; seules leurs réponses sont comptées' + (ignorees ? ' (' + ignorees + ' réponse' + (ignorees > 1 ? 's' : '') + ' de membres qui ne sont plus actifs, non comptée' + (ignorees > 1 ? 's' : '') + ')' : '') + '.</p>'
     + (anciens ? note(anciens + ' réponse' + (anciens > 1 ? 's utilisent' : ' utilise') + ' encore les anciens horaires (17h–19h, 19h–21h, 21h–23h, avant le 03/12/2026) : ces cases ne sont pas comptées. Le membre voit un message pour refaire sa grille.', 'a') : '')
     + '</div>';
-  h += '<div class="panel"><h3>Joueurs disponibles par créneau</h3><p class="small mute">Heure de Madagascar. Sélectionnez une case pour voir les joueurs. Le vert le plus vif indique le plus grand nombre de joueurs.</p>'
+  h += '<div class="panel"><h3>Joueurs disponibles par créneau</h3><p class="small mute">Heure de Madagascar. Sélectionne une case pour voir les joueurs. Le vert le plus vif indique le plus grand nombre de joueurs.</p>'
     + '<div class="dpa-legende"><b>Total</b><span>' + DISPO_SYM.possible + ' Possible</span><span>' + DISPO_SYM.ideal + ' Idéal</span></div>'
     + '<div class="dispo-grille"><span></span>' + DISPO_CRENEAUX.map(c => '<span class="dh">' + c[1].replace('–', '–<br>') + '</span>').join('')
     + DISPO_JOURS.map(j => '<span class="dj">' + j[1] + '</span>' + DISPO_CRENEAUX.map(c => cel(j[0] + ' ' + c[0])).join('')).join('') + '</div>'
@@ -6430,7 +6430,7 @@ function htmlDisposAdmin() {
 }
 function htmlListeDispo() {
   const k = DPA.sel;
-  if (!k) return '<p class="mute small" style="margin-top:12px">' + (DPA.lignes.length ? 'Touchez une case pour voir la liste des joueurs.' : 'Aucune réponse pour le moment.') + '</p>';
+  if (!k) return '<p class="mute small" style="margin-top:12px">' + (DPA.lignes.length ? 'Touche une case pour voir la liste des joueurs.' : 'Aucune réponse pour le moment.') + '</p>';
   const ls = DPA.lignes.map(d => ({ d, n: ((d.cases || []).find(c => c.jour + ' ' + c.creneau === k) || {}).niveau })).filter(x => x.n).sort((x, y) => (x.n === 'ideal' ? 0 : 1) - (y.n === 'ideal' ? 0 : 1) || (x.d.m.mat || 0) - (y.d.m.mat || 0));
   return '<h3 id="dpa-selection">' + esc(dispoCase(k)) + ' · ' + ls.length + ' joueur' + (ls.length > 1 ? 's' : '') + '</h3>'
     + (ls.length ? '<div class="scroll"><table aria-labelledby="dpa-selection"><thead><tr><th>Matricule</th><th>Pseudo</th><th>Alias</th><th>Statut</th></tr></thead><tbody>'
@@ -6478,7 +6478,7 @@ async function rendreEvenements() {
   if (!EVT) z.innerHTML = '<p class="mute attente" role="status"><span>Chargement…</span></p>';
   const { data, error } = await SB.rpc('prochains_evenements');
   if (n !== EVT_SEQ || !z.isConnected) return;
-  if (error) { z.innerHTML = note(esc(erreurRpc(error)) + (/membres/.test(error.message || '') ? ' Votre inscription doit être approuvée.' : ''), 'a'); return; }
+  if (error) { z.innerHTML = note(esc(erreurRpc(error)) + (/membres/.test(error.message || '') ? ' Ton inscription doit être approuvée.' : ''), 'a'); return; }
   EVT = data; z.innerHTML = htmlEvenements(data);
   majRappels();
 }
@@ -6507,9 +6507,9 @@ function htmlEvenements(d) {
     if (j === prochain) {
       corps += '<p class="surtitre">' + (commence ? 'Match en cours' : 'Prochain match de l’administration') + ' · ' + esc(jourTxt(j.debut)) + '</p>';
       if (j.reporte_de) corps += note('Match reporté du ' + esc(fD(j.reporte_de)) + ' (carte manquante) : il garde sa carte.', 'a');
-      if (d.peut_participer && !commence) corps += j.moi ? '<button class="btn btn-xl ev-oui" type="button" data-act="ev-participer" data-id="' + j.id + '" data-oui="0">✓ Je participe</button><p class="small mute ev-centre"><span class="res auto">Vous participez</span> · touche encore pour annuler (« Je ne participe plus »)</p>' : '<button class="btn btn-xl" type="button" data-act="ev-participer" data-id="' + j.id + '" data-oui="1">Je participe</button>';
+      if (d.peut_participer && !commence) corps += j.moi ? '<button class="btn btn-xl ev-oui" type="button" data-act="ev-participer" data-id="' + j.id + '" data-oui="0">✓ Je participe</button><p class="small mute ev-centre"><span class="res auto">Tu participes</span> · touche encore pour annuler (« Je ne participe plus »)</p>' : '<button class="btn btn-xl" type="button" data-act="ev-participer" data-id="' + j.id + '" data-oui="1">Je participe</button>';
       corps += '<p class="small ev-centre"><b><span id="ev-nb">' + Number(j.participants || 0) + '</span> participant' + (Number(j.participants || 0) > 1 ? 's' : '') + '</b> <span class="mute">· noms visibles par l’administration seulement</span></p>';
-      if (j.noms) corps += '<p class="small"><b>Noms</b> (visibles par vous seulement) : ' + (j.noms.length ? j.noms.map(x => esc(matTxt(x.matricule) + ' ' + x.nom_gamer)).join(', ') : 'personne pour l’instant') + '</p>';
+      if (j.noms) corps += '<p class="small"><b>Noms</b> (visibles par toi seulement) : ' + (j.noms.length ? j.noms.map(x => esc(matTxt(x.matricule) + ' ' + x.nom_gamer)).join(', ') : 'personne pour l’instant') + '</p>';
       corps += '<dl class="kv"><dt>Carte</dt><dd><b>' + esc(j.carte || 'à confirmer') + '</b> (rotation)</dd><dt>Salle ouverte</dt><dd>vers ' + esc(ouvertureTxt(j.debut, d.salle_ouverture_min)) + '</dd><dt>Organisateur</dt><dd>L’administration</dd></dl>';
       corps += blocSalle(j.code, j.mot_de_passe, d.voit_code, j.salle_saisie, ouvertureTxt(j.debut, d.salle_ouverture_min));
       corps += '<p class="small mute">Télécharge la carte avant d’entrer dans la salle. Carte manquante dans le jeu : match reporté au jour de match suivant, avec la même carte.</p>';
@@ -6556,7 +6556,7 @@ ACTIONS['ev-participer'] = async b => {
   b.disabled = true;
   const { error } = await SB.rpc('participer', { p_jour: Number(b.dataset.id), p_oui: b.dataset.oui === '1' });
   if (error) { toast(erreurRpc(error), true); b.disabled = false; return; }
-  toast(b.dataset.oui === '1' ? 'C’est noté : vous participez.' : 'C’est noté : vous ne participez plus.'); if (UI.vue === 'evenements') rendreEvenements();
+  toast(b.dataset.oui === '1' ? 'C’est noté : tu participes.' : 'C’est noté : tu ne participes plus.'); if (UI.vue === 'evenements') rendreEvenements();
 };
 ACTIONS['ev-salle-libre'] = async b => {
   const id = b.dataset.id;
@@ -6595,7 +6595,7 @@ async function permApk() {
 function jetonFirebase() {
   return new Promise((ok, ko) => {
     FCM_ATTENTES.push({ ok, ko });
-    setTimeout(() => ko(new Error('Firebase ne répond pas. Réessayez.')), 20000);
+    setTimeout(() => ko(new Error('Firebase ne répond pas. Réessaie.')), 20000);
     pnAppel('register').catch(ko);
   });
 }
@@ -6658,13 +6658,13 @@ function choixTel(sujets, actif) {
 async function sauverSujets(b, sub) {
   const sujets = Array.from(b.closest('.panel').querySelectorAll('.rap-choix input:checked'), el => el.value);
   const { data, error } = await SB.rpc('sujets_telephone', { p_endpoint: sub.endpoint, p_sujets: sujets });
-  if (error || !data) throw new Error('Choix non enregistrés. Réessayez.');
+  if (error || !data) throw new Error('Choix non enregistrés. Réessaie.');
 }
 ACTIONS['rap-choix'] = async b => {
   b.disabled = true;
   try {
     const sub = await abonnementTel();
-    if (!sub) throw new Error('Réactivez les notifications sur ce téléphone.');
+    if (!sub) throw new Error('Réactive les notifications sur ce téléphone.');
     await sauverSujets(b, sub);
     toast('Choix enregistrés sur ce téléphone.');
   } catch (e) { toast(e.message, true); }
@@ -6675,7 +6675,7 @@ async function majRappels() {
   const z = $(compte ? '#cm-rappels' : '#ev-rappels'); if (!z || !SB || !SESSION) return;
   const { data: r, error } = await avecDelai(SB.rpc('rappels_moi'), RESEAU.etat !== 'ok');
   if (!z.isConnected) return;
-  if (error || !r) { z.innerHTML = note('Notifications indisponibles. Réessayez plus tard.'); return; }
+  if (error || !r) { z.innerHTML = note('Notifications indisponibles. Réessaie plus tard.'); return; }
   RAP.etat = r;
   let sub = null, sujets = null, perm = 'default';
   try {
@@ -6686,7 +6686,7 @@ async function majRappels() {
       if (res.error) throw res.error;
       sujets = res.data;
     }
-  } catch (e) { z.innerHTML = note('Impossible de lire vos choix. Réessayez plus tard.'); return; }
+  } catch (e) { z.innerHTML = note('Impossible de lire tes choix. Réessaie plus tard.'); return; }
   if (!z.isConnected) return;
   z.hidden = false; z.innerHTML = htmlRappels(r, sujets, compte, perm);
   if (!compte) RAP.html = z.innerHTML;
@@ -6698,21 +6698,21 @@ function htmlRappels(r, sujets, compte, perm) {
   const actifIci = Array.isArray(sujets);
   if (!r.peut) h += note('Les rappels sont réservés aux membres actifs.');
   else if (!r.actifs) h += note('Les rappels sont arrêtés pour le moment par l’administration.');
-  else if (DANS_APK && !PUSH_APK) h += note('Pour recevoir les notifications, installez la nouvelle version de l’application.', 'a')
+  else if (DANS_APK && !PUSH_APK) h += note('Pour recevoir les notifications, installe la nouvelle version de l’application.', 'a')
     + '<div class="row-btns"><a class="btn sm" href="' + APK_LIEN + '" target="_blank" rel="noopener">Télécharger l’application</a></div>';
-  else if (!notifPossible()) h += note(estIOS() && !estInstalle() ? 'Sur iPhone : installez d’abord le site sur l’écran d’accueil (bouton <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>), ouvrez-le depuis la nouvelle icône, puis revenez ici.' : 'Ce navigateur ne permet pas les notifications. Sur Android, ouvrez le site avec <b>Chrome</b>.', 'a');
-  else if (perm === 'denied' && PUSH_APK) h += note('Les notifications sont bloquées pour l’application. Pour les autoriser : ouvrez les <b>Paramètres</b> du téléphone, <b>Applications</b>, <b>DFMM Community</b>, <b>Notifications</b>, puis activez-les. Revenez ensuite ici.', 'a');
-  else if (perm === 'denied') h += note('Les notifications sont bloquées pour ce site. Pour les autoriser : touchez le cadenas à gauche de l’adresse du site (ou ouvrez les réglages de l’application), puis <b>Notifications</b> &gt; <b>Autoriser</b>. Revenez ensuite ici.', 'a');
-  else if (!PUSH_APK && !r.cle_publique) h += note('Les rappels seront prêts dans quelques minutes : revenez plus tard.');
-  else if (actifIci) h += '<p><span class="res auto">✓ Rappels activés sur ce téléphone</span></p><p class="small">Vous recevez une notification ' + horaires + '. Le code lui-même n’est jamais dans la notification : il reste sur le site.</p>'
+  else if (!notifPossible()) h += note(estIOS() && !estInstalle() ? 'Sur iPhone : installe d’abord le site sur l’écran d’accueil (bouton <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>), ouvre-le depuis la nouvelle icône, puis reviens ici.' : 'Ce navigateur ne permet pas les notifications. Sur Android, ouvre le site avec <b>Chrome</b>.', 'a');
+  else if (perm === 'denied' && PUSH_APK) h += note('Les notifications sont bloquées pour l’application. Pour les autoriser : ouvre les <b>Paramètres</b> du téléphone, <b>Applications</b>, <b>DFMM Community</b>, <b>Notifications</b>, puis active-les. Reviens ensuite ici.', 'a');
+  else if (perm === 'denied') h += note('Les notifications sont bloquées pour ce site. Pour les autoriser : touche le cadenas à gauche de l’adresse du site (ou ouvre les réglages de l’application), puis <b>Notifications</b> &gt; <b>Autoriser</b>. Reviens ensuite ici.', 'a');
+  else if (!PUSH_APK && !r.cle_publique) h += note('Les rappels seront prêts dans quelques minutes : reviens plus tard.');
+  else if (actifIci) h += '<p><span class="res auto">✓ Rappels activés sur ce téléphone</span></p><p class="small">Tu reçois une notification ' + horaires + '. Le code lui-même n’est jamais dans la notification : il reste sur le site.</p>'
     + choixTel(sujets, true) + '<div class="row-btns"><button class="btn sm ghost" type="button" data-act="rap-essai">Envoyer un essai</button><button class="btn sm ghost" type="button" data-act="rap-arreter">Arrêter les rappels</button></div>';
-  else h += '<p class="small">Recevez une notification ' + horaires + ', même quand le site est fermé.</p>' + choixTel(['compte', 'resultats', 'annonces', 'agenda'], false) + '<div class="row-btns"><button class="btn" type="button" data-act="rap-activer">Recevoir les rappels</button></div><p class="dim small">Le téléphone vous demande l’autorisation : touchez <b>Autoriser</b>.</p>';
-  h += '<p class="dim small">Une notification a besoin d’Internet pour arriver : sans connexion, elle arrive au retour de la connexion. Pour un rappel qui sonne même sans Internet, ajoutez les matchs à l’agenda du téléphone.</p>';
+  else h += '<p class="small">Reçois une notification ' + horaires + ', même quand le site est fermé.</p>' + choixTel(['compte', 'resultats', 'annonces', 'agenda'], false) + '<div class="row-btns"><button class="btn" type="button" data-act="rap-activer">Recevoir les rappels</button></div><p class="dim small">Le téléphone te demande l’autorisation : touche <b>Autoriser</b>.</p>';
+  h += '<p class="dim small">Une notification a besoin d’Internet pour arriver : sans connexion, elle arrive au retour de la connexion. Pour un rappel qui sonne même sans Internet, ajoute les matchs à l’agenda du téléphone.</p>';
   if (compte) return h;
   const jours = ((EVT && EVT.jours) || []).filter(j => j.statut === 'prevu' && new Date(j.debut) > new Date());
   if (jours.length) h += '<h3>Agenda du téléphone (rappel même sans Internet)</h3><div class="row-btns"><button class="btn sm" type="button" data-act="rap-agenda">Ajouter ' + (jours.length > 1 ? 'les ' + jours.length + ' prochains matchs' : 'le prochain match') + ' à mon agenda</button></div>'
     + '<p class="small">Ou un match à la fois dans Google Agenda : ' + jours.map(j => '<a href="' + esc(L.lienGoogleAgenda(j, optsAgenda())) + '" target="_blank" rel="noopener">' + esc(jourCourt(j.debut)) + ' (' + esc(j.carte || '—') + ')</a>').join(' · ') + '</p>'
-    + '<p class="dim small">L’agenda garde l’heure et la carte prévues au moment de l’ajout : en cas de report ou d’annulation, il ne change pas tout seul (le site et les notifications, oui). Revenez ajouter les dates suivantes de temps en temps.</p>';
+    + '<p class="dim small">L’agenda garde l’heure et la carte prévues au moment de l’ajout : en cas de report ou d’annulation, il ne change pas tout seul (le site et les notifications, oui). Reviens ajouter les dates suivantes de temps en temps.</p>';
   return h;
 }
 ACTIONS['rap-activer'] = async b => {
@@ -6738,7 +6738,7 @@ ACTIONS['rap-activer'] = async b => {
     const { error } = await envoyerAbonnement(sub);
     if (error) { toast(erreurRpc(error), true); return; }
     await sauverSujets(b, sub);
-    reg.showNotification('DFMM Community — rappels activés', { body: 'Vous recevrez les rappels des matchs sur ce téléphone.', icon: 'icons/icone-192.png', badge: 'icons/badge-96.png', tag: 'league-uv-active', lang: 'fr' }).catch(() => {});
+    reg.showNotification('DFMM Community — rappels activés', { body: 'Tu recevras les rappels des matchs sur ce téléphone.', icon: 'icons/icone-192.png', badge: 'icons/badge-96.png', tag: 'league-uv-active', lang: 'fr' }).catch(() => {});
     toast('Rappels activés sur ce téléphone.');
   } catch (e) { toast('Activation impossible : ' + ((e && e.message) || e), true); }
   finally { majRappels(); }
@@ -6769,7 +6769,7 @@ ACTIONS['rap-agenda'] = () => {
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
   const a = document.createElement('a'); a.href = url; a.download = 'league-uv-matchs.ics'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-  toast('Fichier agenda téléchargé : ouvrez-le et choisissez votre agenda pour ajouter les matchs.');
+  toast('Fichier agenda téléchargé : ouvre-le et choisis ton agenda pour ajouter les matchs.');
 };
 // Katana : état des rappels (Administration > Calendrier).
 async function afficherRappelsAdmin() {
@@ -6788,7 +6788,7 @@ async function afficherRappelsAdmin() {
     + '<dt>Dernier envoi</dt><dd>' + esc(quand(r.dernier_envoi)) + (r.dernier_envoi ? ' — ' + Number(b.envoyes || 0) + ' reçu(s), ' + Number(b.echecs || 0) + ' échec(s)' : '') + '</dd>'
     + '<dt>Rappels envoyés (7 jours)</dt><dd>' + Number(r.envoyes_7j || 0) + '</dd></dl>'
     + '<p class="dim small">Envoyés tout seuls : le jour du match à ' + esc(heureLoc('0000-00-00T' + (PARAM.rappel_matin_heure || '10:00'))) + ', ' + Number(PARAM.rappel_avant_katana_min || 35) + ' min avant (' + esc(calendrierTxt(true)) + '), ' + Number(PARAM.rappel_avant_libre_min || 30)
-    + ' min avant un match libre, « code disponible » 1 min après l’enregistrement du code, et un avis si la date est reportée ou annulée. Pour essayer sur votre téléphone : Prochains événements > Rappels > Envoyer un essai.</p></div>';
+    + ' min avant un match libre, « code disponible » 1 min après l’enregistrement du code, et un avis si la date est reportée ou annulée. Pour essayer sur ton téléphone : Prochains événements > Rappels > Envoyer un essai.</p></div>';
 }
 
 /* Administration : calendrier des matchs de Katana et événements communautaires */
@@ -6928,14 +6928,14 @@ function lienChrome() {
   return 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(ici) + ';end';
 }
 function htmlInstallation(mode) {
-  const tete = '<img src="icons/icone-192.png" alt=""><b>Installez DFMM Community sur votre téléphone</b>';
+  const tete = '<img src="icons/icone-192.png" alt=""><b>Installe DFMM Community sur ton téléphone</b>';
   const tard = '<button class="btn sm ghost" type="button" data-act="inst-plus-tard">Plus tard</button>';
   const fait = '<button class="btn sm ghost" type="button" data-act="inst-fait">C’est déjà fait</button>';
   if (mode === 'bouton') return tete + '<p>Une icône sur l’écran d’accueil, comme une application : le site s’ouvre en un geste.</p><div class="row-btns"><button class="btn" type="button" data-act="inst-installer">Installer</button>' + tard + '</div>';
-  if (mode === 'chrome') return tete + '<p>Vous êtes dans Facebook ou Messenger, qui ne peut pas installer le site. Ouvrez-le dans Chrome, puis touchez <b>Installer</b>.</p><div class="row-btns"><a class="btn" href="' + esc(lienChrome()) + '">Ouvrir dans Chrome</a>' + fait + tard + '</div>';
-  if (mode === 'safari') return tete + '<p>Vous êtes dans Facebook ou Messenger : touchez <b>⋯</b> (en haut ou en bas), puis <b>Ouvrir dans le navigateur</b>. Ensuite : bouton <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>.</p><div class="row-btns">' + fait + tard + '</div>';
-  if (mode === 'menu') return tete + '<p>Touchez <b>⋮</b> en haut à droite du navigateur, puis <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>, puis <b>Installer</b>.</p><div class="row-btns">' + fait + tard + '</div>';
-  if (mode === 'ios') return tete + '<p>Touchez le bouton <b>Partager</b> (carré avec une flèche vers le haut), puis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</p><div class="row-btns">' + fait + tard + '</div>';
+  if (mode === 'chrome') return tete + '<p>Tu es dans Facebook ou Messenger, qui ne peut pas installer le site. Ouvre-le dans Chrome, puis touche <b>Installer</b>.</p><div class="row-btns"><a class="btn" href="' + esc(lienChrome()) + '">Ouvrir dans Chrome</a>' + fait + tard + '</div>';
+  if (mode === 'safari') return tete + '<p>Tu es dans Facebook ou Messenger : touche <b>⋯</b> (en haut ou en bas), puis <b>Ouvrir dans le navigateur</b>. Ensuite : bouton <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>.</p><div class="row-btns">' + fait + tard + '</div>';
+  if (mode === 'menu') return tete + '<p>Touche <b>⋮</b> en haut à droite du navigateur, puis <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>, puis <b>Installer</b>.</p><div class="row-btns">' + fait + tard + '</div>';
+  if (mode === 'ios') return tete + '<p>Touche le bouton <b>Partager</b> (carré avec une flèche vers le haut), puis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</p><div class="row-btns">' + fait + tard + '</div>';
   return '';
 }
 function montrerInstallation(mode) {
@@ -7124,7 +7124,7 @@ async function chargerTelOutil() {
     } catch (e) {
       const c = copieLire('telephones');
       if (c && telBaseDepuis(c.v)) { TELO.base = telBaseDepuis(c.v); TELO.t = c.t; TELO.hors = true; }
-      else TELO.err = 'Données de l’outil indisponibles : reconnectez-vous à Internet, puis touchez « Relire ».';
+      else TELO.err = 'Données de l’outil indisponibles : reconnecte-toi à Internet, puis touche « Relire ».';
     }
   })().finally(() => { TELO.prom = null; if (UI.vue === 'telephone') rendreTelephone(); });
   return TELO.prom;
@@ -7164,21 +7164,21 @@ function telResultat(R) {
   if (R.reglages.length) h += '<div class="panel tel-grp"><h3>Réglages conseillés</h3><p class="mute small">Dans le jeu : Réglages › Graphismes et son › Graphismes. Propositions d’après les exigences officielles, pas encore vérifiées par des essais DFMM. Une option grisée n’est pas disponible sur ce téléphone.</p>'
     + R.reglages.map(g => '<div class="tel-rg"><b>' + esc(TEL_PROFILS[g.profil] || g.profil) + '</b><dl class="tel-liste"><dt>Qualité</dt><dd>' + esc(g.qualite) + '</dd><dt>FPS</dt><dd>' + esc(g.frequence) + '</dd>'
       + (g.autres ? '<dt>Autres options</dt><dd>' + esc(g.autres) + '</dd>' : '') + '</dl></div>').join('')
-    + '<p class="mute small">Aucun nombre d’images par seconde n’est promis : utilisez le compteur de performances du jeu.</p></div>';
+    + '<p class="mute small">Aucun nombre d’images par seconde n’est promis : utilise le compteur de performances du jeu.</p></div>';
   return h;
 }
 const TEL_EXPL = {
   'Incompatible': 'Le jeu ne peut pas être installé ou lancé sur ce téléphone, pour la raison indiquée plus bas.',
   'Très limité': 'Le téléphone est sous les exigences minimales officielles ou très proche : le jeu risque d’être lent, de chauffer ou de se fermer.',
-  'Jouable': 'Le téléphone dépasse le minimum officiel. Jouez avec des réglages bas pour rester fluide.',
+  'Jouable': 'Le téléphone dépasse le minimum officiel. Joue avec des réglages bas pour rester fluide.',
   'Confortable': 'Le téléphone est proche du niveau recommandé officiel. Réglages moyens possibles.',
   'Excellent': 'Le téléphone dépasse nettement le niveau recommandé officiel. Réglages élevés possibles, selon la chauffe.',
-  'Données insuffisantes': 'Le processeur n’a pas pu être reconnu : aucune note fiable n’est possible. Touchez « Copier les valeurs » et envoyez-les à DFMM pour qu’il soit ajouté.'
+  'Données insuffisantes': 'Le processeur n’a pas pu être reconnu : aucune note fiable n’est possible. Touche « Copier les valeurs » et envoie-les à DFMM pour qu’il soit ajouté.'
 };
 function rendreTelephone() {
   const z = $('#tel-zone'); if (!z) return;
   if (!telDispo()) {
-    z.innerHTML = note('Cette version de l’application ne sait pas encore lire le téléphone. Installez la nouvelle version, puis rouvrez cet écran.') + '<div class="row-btns"><a class="btn" href="' + APK_LIEN + '" target="_blank" rel="noopener">Télécharger l’application</a></div>';
+    z.innerHTML = note('Cette version de l’application ne sait pas encore lire le téléphone. Installe la nouvelle version, puis rouvre cet écran.') + '<div class="row-btns"><a class="btn" href="' + APK_LIEN + '" target="_blank" rel="noopener">Télécharger l’application</a></div>';
     return;
   }
   if (!TEL.d && !TEL.err && !TEL.prom) lireTelephone();
@@ -7375,14 +7375,14 @@ async function mettreAJourApk() {
   try {
     const [d, l] = await Promise.all([manifesteEnLigne(), manifesteLocal()]);
     if (l && (d.version === l.version || listePlusAncienne(d, l))) { toast('L’application est déjà à jour.'); return; }
-    if (apkTropAncien(d)) { montrerBandeauApk(); toast('Cette mise à jour demande d’installer la nouvelle application : touchez « Télécharger ».', true); return; }
+    if (apkTropAncien(d)) { montrerBandeauApk(); toast('Cette mise à jour demande d’installer la nouvelle application : touche « Télécharger ».', true); return; }
     let p = majPrete();
     if (!p || p.version !== d.version) p = await preparerMajApk(d, (n, t) => toast('Mise à jour : ' + n + ' fichiers sur ' + t + '…'));
     toast('Mise à jour installée, redémarrage…');
     await appliquerMajApk(p);
   } catch (e) {
     console.warn('Mise à jour de l’application :', e);
-    toast(navigator.onLine === false ? SANS_INTERNET : 'Mise à jour impossible pour le moment. Réessayez plus tard.', true);
+    toast(navigator.onLine === false ? SANS_INTERNET : 'Mise à jour impossible pour le moment. Réessaie plus tard.', true);
   }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verifierMiseAJour(); });
@@ -7572,7 +7572,7 @@ function tableauDeBord() {
 // Alertes contre les robots (migration 0039) : limites de l'heure atteintes, vérifications volsever du jour épuisées.
 const TEXTES_ALERTES = {
   inscriptions_limite: ['Limite d’inscriptions de l’heure atteinte', 'Des inscriptions ont été refusées. Si cela se répète, c’est peut-être un robot : regarde les inscriptions à vérifier.', '#admin-inscriptions'],
-  volsever_quota: ['Vérifications d’UID du jour épuisées', 'Les inscriptions sont refusées (« réessayez demain ») jusqu’à ce que le quota volsever se libère.', '#admin-acces'],
+  volsever_quota: ['Vérifications d’UID du jour épuisées', 'Les inscriptions sont refusées (« réessaie demain ») jusqu’à ce que le quota volsever se libère.', '#admin-acces'],
   cagnotte_limite: ['Limite de déclarations de dons de l’heure atteinte', 'Les déclarations suivantes sont refusées pendant l’heure. Vérifie les dons déclarés.', '#admin-cagnotte']
 };
 function htmlAlertesAdmin() {
@@ -7696,7 +7696,7 @@ const telNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u
 function afficherPuces() {
   const z = $('#tel-pu'); if (!z) return;
   const q = telNorm(TELA.rech);
-  if (!q) { z.innerHTML = '<p class="mute small">' + TELA.puces.length + ' puces enregistrées. Écrivez quelques lettres pour en afficher.</p>'; return; }
+  if (!q) { z.innerHTML = '<p class="mute small">' + TELA.puces.length + ' puces enregistrées. Écris quelques lettres pour en afficher.</p>'; return; }
   const l = TELA.puces.filter(p => [p.nom, p.id, p.fabricant, p.famille].concat(p.codes || []).some(x => telNorm(x).indexOf(q) >= 0));
   z.innerHTML = (l.length ? '<p class="mute small">' + l.length + ' puce' + (l.length > 1 ? 's' : '') + (l.length > 30 ? ', les 30 premières affichées' : '') + '.</p>' : note('Aucune puce trouvée. Le code d’un téléphone ancien peut manquer : l’ajouter à la bonne puce.'))
     + l.slice(0, 30).map(p => '<div class="card-l"><div class="t"><div><b>' + esc(p.nom) + '</b> <span class="small dim">' + esc(p.fabricant) + (p.annee ? ' · ' + p.annee : '') + '</span>'
@@ -7722,17 +7722,17 @@ function modifierExigence(id) {
     + '<label class="coche"><input type="checkbox" id="te-bloquant"' + (e && e.bloquant ? ' checked' : '') + '><span>Bloquant : sans cela, le jeu ne s’installe pas.</span></label><div id="a-err" class="err" role="alert"></div>';
   const boutons = [{ label: 'Annuler', cls: 'ghost' }];
   if (e) boutons.push({ label: 'Supprimer', cls: 'ghost', onClick: async () => {
-    if (!confirm('Supprimer cette exigence ? Préférez « Historique » pour garder la trace d’une ancienne valeur.')) return false;
+    if (!confirm('Supprimer cette exigence ? Préfère « Historique » pour garder la trace d’une ancienne valeur.')) return false;
     const { error } = await SB.from('tel_exigences').delete().eq('id', e.id);
     if (error) return erreurA('Impossible : ' + error.message);
     await telJournal(TEL_TYPES[e.type] + ' · ' + TEL_NIVEAUX[e.niveau], 'Exigence supprimée (' + e.version_jeu + ')'); toast('Exigence supprimée.'); chargerTelephones(); return true;
   } });
   boutons.push({ label: 'Enregistrer', onClick: async () => {
     const o = { version_jeu: v('te-version'), type: v('te-type'), niveau: v('te-niveau'), valeur: v('te-valeur') || null, unite: v('te-unite'), classe: v('te-classe'), statut: v('te-statut'), source: v('te-source') || null, notes: v('te-notes') || null, bloquant: coche('te-bloquant') };
-    if (!o.version_jeu) return erreurA('Indiquez la version du jeu.');
+    if (!o.version_jeu) return erreurA('Indique la version du jeu.');
     if (o.statut === 'retenu' && !o.valeur) return erreurA('Une exigence retenue doit avoir une valeur.');
-    if (o.statut === 'retenu' && !o.source) return erreurA('Indiquez la source de la valeur retenue.');
-    if (o.type === 'soc_reference' && o.valeur && !TELA.puces.some(p => p.id === o.valeur)) return erreurA('Puce inconnue : utilisez l’identifiant affiché dans « Puces » (ex. QC-SD450).');
+    if (o.statut === 'retenu' && !o.source) return erreurA('Indique la source de la valeur retenue.');
+    if (o.type === 'soc_reference' && o.valeur && !TELA.puces.some(p => p.id === o.valeur)) return erreurA('Puce inconnue : utilise l’identifiant affiché dans « Puces » (ex. QC-SD450).');
     const autre = o.statut === 'retenu' && TELA.exigences.find(x => x.statut === 'retenu' && x.type === o.type && x.niveau === o.niveau && (!e || x.id !== e.id));
     if (autre) {
       if (!confirm('Une valeur est déjà retenue pour cet élément (' + autre.valeur + ', ' + autre.version_jeu + '). Elle passera en « Historique ». Continuer ?')) return false;
@@ -7767,7 +7767,7 @@ function modifierPuce(id) {
     + '<label class="lab" for="tp-note">Note de puissance sur 100 (estimation : ' + (p.note_soc != null ? p.note_soc : '—') + ')</label><input type="number" id="tp-note" min="0" max="100" step="1" value="' + (p.note_soc != null ? p.note_soc : '') + '">'
     + '<label class="lab" for="tp-sources">Sources (identifiants ou liens, séparés par des virgules)</label><input type="text" id="tp-sources" value="' + esc((p.sources || []).join(', ')) + '">'
     + '<label class="lab" for="tp-rem">Remarque</label><textarea id="tp-rem" rows="2" maxlength="500">' + esc(p.remarques || '') + '</textarea>'
-    + '<p class="small dim">Changer la note la marque « corrigée » : indiquez alors la source qui la justifie.</p><div id="a-err" class="err" role="alert"></div>';
+    + '<p class="small dim">Changer la note la marque « corrigée » : indique alors la source qui la justifie.</p><div id="a-err" class="err" role="alert"></div>';
   modal(p.nom, h, [{ label: 'Annuler', cls: 'ghost' }, { label: 'Enregistrer', onClick: async () => {
     const liste = id2 => v(id2).split(',').map(x => x.trim()).filter(Boolean);
     const n = v('tp-note'), note2 = n === '' ? null : Number(n);
@@ -7775,7 +7775,7 @@ function modifierPuce(id) {
     const o = { codes: liste('tp-codes'), sources: liste('tp-sources'), remarques: v('tp-rem') || null };
     const change = note2 !== p.note_soc;
     if (change) {
-      if (JSON.stringify(o.sources) === JSON.stringify(p.sources || [])) return erreurA('Note changée : ajoutez la source qui la justifie.');
+      if (JSON.stringify(o.sources) === JSON.stringify(p.sources || [])) return erreurA('Note changée : ajoute la source qui la justifie.');
       o.note_soc = note2; o.nature_note = 'correction';
     }
     const { error } = await SB.from('tel_puces').update(o).eq('id', p.id);
@@ -7810,21 +7810,21 @@ TAB.journal = {
 // Rien ici ne touche aux classements officiels. « Exceller » = faire partie des meilleurs X % (moins de morts = meilleur).
 const ST = { tout: [], calcule: false, le: '', nbMatchs: 0, saison: null, mode: 'moyenne', tri: 'score', dir: -1, qui: 'tous', min: 1, pct: 25, ex: [], rech: '' };
 TAB.statistiques = {
-  shell: () => '<p class="mute small">Chiffres de <b>tous les joueurs</b> des matchs <b>validés</b> : un membre inscrit est regroupé sous son matricule (tous ses pseudos), un joueur non inscrit sous son pseudo exact (un pseudo changé compte comme un autre joueur). Un joueur inscrit après avoir joué retrouve ses anciens matchs si le pseudo du match est exactement l’un de ses pseudos. Lignes laissées de côté : statistiques retirées par décision, et un même membre avec deux comptes dans un match. Ce tableau n’est pas un classement officiel. Touchez « Calculer », puis le titre d’une colonne pour trier.</p>'
+  shell: () => '<p class="mute small">Chiffres de <b>tous les joueurs</b> des matchs <b>validés</b> : un membre inscrit est regroupé sous son matricule (tous ses pseudos), un joueur non inscrit sous son pseudo exact (un pseudo changé compte comme un autre joueur). Un joueur inscrit après avoir joué retrouve ses anciens matchs si le pseudo du match est exactement l’un de ses pseudos. Lignes laissées de côté : statistiques retirées par décision, et un même membre avec deux comptes dans un match. Ce tableau n’est pas un classement officiel. Touche « Calculer », puis le titre d’une colonne pour trier.</p>'
     + '<div class="grid-f"><div><label class="lab" for="st-s">Saison</label><select id="st-s"></select></div>'
     + '<div><label class="lab" for="st-mode">Chiffres</label><select id="st-mode"><option value="moyenne">Moyenne par match</option><option value="total">Total</option></select></div>'
     + '<div><label class="lab" for="st-qui">Joueurs</label><select id="st-qui"><option value="tous">Tous</option><option value="inscrits">Inscrits seulement</option><option value="non">Non inscrits seulement</option></select></div>'
     + '<div><label class="lab" for="st-min">Au moins … match(s) joué(s)</label><input type="number" id="st-min" min="1" step="1" inputmode="numeric"></div>'
     + '<div><label class="lab" for="st-rech">Rechercher un joueur</label><input type="search" id="st-rech" placeholder="Pseudo, alias, matricule…"></div></div>'
-    + '<section class="cm-carte" style="margin:12px 0"><div class="cm-corps"><h3 style="margin:0 0 4px">Filtre avancé : excelle à la fois en…</h3><p class="mute small" style="margin:0">Cochez une ou plusieurs statistiques : seuls restent les joueurs qui sont dans les meilleurs X % de <b>chacune</b>. Pour « Morts », le meilleur est celui qui meurt le moins. Les cases en vert montrent les meilleurs X % de chaque colonne.</p>'
+    + '<section class="cm-carte" style="margin:12px 0"><div class="cm-corps"><h3 style="margin:0 0 4px">Filtre avancé : excelle à la fois en…</h3><p class="mute small" style="margin:0">Coche une ou plusieurs statistiques : seuls restent les joueurs qui sont dans les meilleurs X % de <b>chacune</b>. Pour « Morts », le meilleur est celui qui meurt le moins. Les cases en vert montrent les meilleurs X % de chaque colonne.</p>'
     + '<div class="st-ex">' + L.STATS.map(x => '<label class="coche"><input type="checkbox" data-st-ex="' + x.k + '"><span>' + esc(x.k === 'morts' ? 'Moins de morts' : x.label) + '</span></label>').join('') + '</div>'
     + '<div class="row-btns" style="align-items:flex-end"><div style="max-width:200px"><label class="lab" for="st-pct">Meilleurs X % (X =)</label><input type="number" id="st-pct" min="1" max="100" step="1" inputmode="numeric"></div><button class="btn sm ghost" type="button" data-act="st-effacer">Effacer les filtres</button></div></div></section>'
     + '<div class="row-btns"><button class="btn" type="button" data-act="st-calculer">Calculer</button></div>'
-    + '<div id="st-liste">' + (ST.calcule ? '' : '<p class="mute">Choisissez la saison, puis touchez « Calculer ».</p>') + '</div>',
+    + '<div id="st-liste">' + (ST.calcule ? '' : '<p class="mute">Choisis la saison, puis touche « Calculer ».</p>') + '</div>',
   apres: () => {
     $('#st-mode').value = ST.mode; $('#st-qui').value = ST.qui; $('#st-min').value = ST.min; $('#st-pct').value = ST.pct; $('#st-rech').value = ST.rech;
     document.querySelectorAll('[data-st-ex]').forEach(c => { c.checked = ST.ex.indexOf(c.dataset.stEx) >= 0; });
-    $('#st-s').addEventListener('change', e => { ST.saison = e.target.value; ST.calcule = false; ST.tout = []; $('#st-liste').innerHTML = '<p class="mute">Saison changée : touchez « Calculer ».</p>'; });
+    $('#st-s').addEventListener('change', e => { ST.saison = e.target.value; ST.calcule = false; ST.tout = []; $('#st-liste').innerHTML = '<p class="mute">Saison changée : touche « Calculer ».</p>'; });
     $('#st-mode').addEventListener('change', e => { ST.mode = e.target.value; afficherStats(); });
     $('#st-qui').addEventListener('change', e => { ST.qui = e.target.value; afficherStats(); });
     $('#st-min').addEventListener('input', e => { ST.min = Math.max(1, parseInt(e.target.value, 10) || 1); afficherStats(); });
@@ -7847,7 +7847,7 @@ async function chargerStats() {
   z.innerHTML = '<p class="mute">Calcul en cours…</p>';
   try {
     await listeSaisonsStats();
-    if (!SA.length) { z.innerHTML = note('Créez d’abord la saison dans l’onglet « Saison ».', 'a'); return; }
+    if (!SA.length) { z.innerHTML = note('Crée d’abord la saison dans l’onglet « Saison ».', 'a'); return; }
     const ids = ST.saison === 'toutes' ? SA.map(x => x.id) : [ST.saison];
     let matchs = [], cx = null;
     for (const id of ids) { cx = await chargerContexte(id); matchs = matchs.concat(cx.matchsList); }
@@ -7885,7 +7885,7 @@ function afficherStats() {
   const th = (k, lib, cls) => '<th class="' + (cls || '') + (ST.tri === k ? ' tri' : '') + '"><button type="button" data-act="st-tri" data-k="' + k + '" aria-label="Trier par ' + esc(lib) + '">' + esc(lib) + (ST.tri === k ? (ST.dir < 0 ? ' ▼' : ' ▲') : '') + '</button></th>';
   const resume = 'Calculé à ' + String(ST.le).slice(11, 16).replace(':', ' h ') + ' pour ' + nomS + ' · ' + ST.nbMatchs + ' match(s) validé(s) · ' + ST.tout.length + ' joueur(s) au total (' + ST.tout.filter(j => j.inscrit).length + ' inscrit(s), ' + ST.tout.filter(j => !j.inscrit).length + ' non inscrit(s)) · ' + l.length + ' affiché(s)'
     + (ST.ex.length ? ' · dans les meilleurs ' + ST.pct + ' % en ' + ST.ex.map(k => k === 'morts' ? 'Moins de morts' : (L.STATS.find(x => x.k === k) || {}).court).join(' + ') : '');
-  if (!l.length) { z.innerHTML = '<p class="mute small">' + esc(resume) + '</p>' + note(ST.ex.length ? 'Aucun joueur n’est dans les meilleurs ' + ST.pct + ' % de toutes les statistiques cochées. Essayez un X plus grand ou moins de cases.' : 'Aucun joueur ne correspond.'); return; }
+  if (!l.length) { z.innerHTML = '<p class="mute small">' + esc(resume) + '</p>' + note(ST.ex.length ? 'Aucun joueur n’est dans les meilleurs ' + ST.pct + ' % de toutes les statistiques cochées. Essaie un X plus grand ou moins de cases.' : 'Aucun joueur ne correspond.'); return; }
   z.innerHTML = '<p class="mute small">' + esc(resume) + '</p><div class="scroll"><table class="st-tab"><thead><tr><th class="r">#</th>' + th('joueur', 'Joueur') + th('matchs', 'Matchs', 'r')
     + L.STATS.map(x => th(x.k, x.court, 'r')).join('') + '</tr></thead><tbody>'
     + l.map((j, i) => '<tr><td class="num dim">' + (i + 1) + '</td><td><div class="st-j">' + esc(nomJ(j)) + (j.hc ? ' <span class="badge o">HC</span>' : '') + '</div><div class="dim small">' + (j.inscrit ? esc(j.mat) + ' · inscrit' + (j.avant ? ' · ' + j.avant + ' match(s) joué(s) avant l’inscription' : '') : 'non inscrit') + '</div>'
@@ -9004,7 +9004,7 @@ function agParJour(l) {
 }
 // Présentation de l’activité sélectionnée, avant ses dates.
 const AG_PRESENTATIONS = {
-  extraction: ['extraction', 'Extraction RDV', 'Le but est de lancer la recherche de partie en même temps que les autres escouades de DFMM. Forme ton groupe avant le rendez-vous. Choisissez la carte et les paramètres indiqués. À l’heure pile, lancez la recherche ensemble, sans garantie de tomber dans la même partie.'],
+  extraction: ['extraction', 'Extraction RDV', 'Le but est de lancer la recherche de partie en même temps que les autres escouades de DFMM. Forme ton groupe avant le rendez-vous. Choisis la carte et les paramètres indiqués. À l’heure pile, lance la recherche ensemble, sans garantie de tomber dans la même partie.'],
   detonation: ['detonation', 'Détonation', 'Deux équipes s’affrontent autour d’une bombe. En attaque, pose-la et protège-la jusqu’à l’explosion. En défense, empêche la pose ou désamorce la bombe à temps. Choisis une soirée ou un mini-tournoi et vérifie combien de joueurs réunir pour ton équipe.'],
   rencontre: ['rencontres', 'Rencontres', 'Les rencontres réunissent les membres de DFMM en dehors du jeu. C’est l’occasion de mettre un visage sur les voix de ton escouade. Ouvre la fiche pour voir le lieu, les places et la participation éventuelle. Si les inscriptions sont ouvertes, sélectionne « Je viens » pour confirmer ta présence.']
 };

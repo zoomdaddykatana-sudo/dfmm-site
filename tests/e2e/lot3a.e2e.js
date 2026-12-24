@@ -230,7 +230,7 @@ srv.listen(8765, async () => {
     });
     await etape('classement : publication (cases obligatoires)', async () => {
       await p.click('[data-act="cl-publier"]'); await p.waitForTimeout(300);
-      if (!/Cochez/.test(await p.textContent('#toast'))) throw new Error('pas de rappel des cases');
+      if (!/Coche/.test(await p.textContent('#toast'))) throw new Error('pas de rappel des cases');
       for (const c of ['#cl-v1', '#cl-v2', '#cl-v3']) await p.check(c);
       await p.click('[data-act="cl-publier"]'); await p.waitForTimeout(800);
       const l = await p.textContent('#cl-liste'); if (!/Classement provisoire n°1/.test(l)) throw new Error(l);
@@ -704,7 +704,7 @@ srv.listen(8765, async () => {
       let t = await p.textContent('#ev-zone');
       if (/Noms/.test(t) || !/4242/.test(t)) throw new Error(t.slice(0, 300));
       await p.click('[data-act="ev-participer"][data-oui="1"]'); await p.waitForTimeout(600);
-      if (await p.textContent('#ev-nb') !== '2' || !/Vous participez/.test(await p.textContent('#ev-prochain'))) throw new Error(await p.textContent('#ev-prochain'));
+      if (await p.textContent('#ev-nb') !== '2' || !/Tu participes/.test(await p.textContent('#ev-prochain'))) throw new Error(await p.textContent('#ev-prochain'));
       // Match libre L-701 (organisateur DFMM-4, accepté plus haut) : l'organisateur saisit le code.
       await p.fill('#evl-code-701', 'L701'); await p.fill('#evl-mdp-701', 'libre'); await p.click('[data-act="ev-salle-libre"][data-id="701"]'); await p.waitForTimeout(600);
       t = await p.textContent('#ev-zone'); if (!/L701/.test(t) || !/DFMM-4 Faux 4/.test(t) || !/carte prévue : Seuil/.test(t)) throw new Error(t.slice(0, 300));
@@ -776,7 +776,7 @@ srv.listen(8765, async () => {
       await p.click('#f-inscription button[type="submit"]'); await p.waitForTimeout(800);
       const fin = await p.evaluate(() => ({ t: document.getElementById('ins-zone').textContent, liens: Array.from(document.querySelectorAll('#ins-zone a[href*="facebook.com"]')).map(a => a.href + '|' + a.target),
         reste: Object.keys(localStorage).filter(k => k.indexOf('dfmm-brouillon|') === 0) }));
-      if (!/UV-ABC123/.test(fin.t) || !/Ouvrir la page DFMM/.test(fin.t) || !/comptez jusqu’à 48 h après l’envoi de votre code Messenger/.test(fin.t) || fin.liens.length < 2 || fin.liens.some(l => l !== 'https://www.facebook.com/share/1HwLd6ddVX/|_blank')) throw new Error(JSON.stringify(fin).slice(0, 300));
+      if (!/UV-ABC123/.test(fin.t) || !/Ouvrir la page DFMM/.test(fin.t) || !/compte jusqu’à 48 h après l’envoi de ton code Messenger/.test(fin.t) || fin.liens.length < 2 || fin.liens.some(l => l !== 'https://www.facebook.com/share/1HwLd6ddVX/|_blank')) throw new Error(JSON.stringify(fin).slice(0, 300));
       if (fin.reste.length) throw new Error('brouillon gardé après l’envoi : ' + fin.reste);
       await p.screenshot({ path: path.join(ICI, 'inscription-code-messenger.png'), fullPage: false });
       await p.evaluate(() => { localStorage.clear(); });
