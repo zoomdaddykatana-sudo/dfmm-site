@@ -1,0 +1,199 @@
+# TEMPORAIRE (corrections de l'application, lot 2) : essai sur émulateur. Retiré avant la PR. Ne publie rien, aucun secret.
+name: Essai émulateur (temporaire)
+on:
+  push:
+    branches: [claude/zen-cori-f3e3wo]
+    paths: ['.github/workflows/essai-emulateur-temporaire.yml']
+permissions:
+  contents: read
+concurrency:
+  group: essai-emulateur
+  cancel-in-progress: true
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Projet Android avec la fausse base (sans Firebase)
+        env: { TERSER_VERSION: '5.44.1' }
+        run: |
+          cd app-android && npm ci --no-audit --no-fund && bash preparer.sh > /dev/null
+          A=android/app/src/main/assets
+          cat > /tmp/faux.js <<'JS'
+          const fs = require('fs'), path = require('path'), S = process.cwd() + '/..', W = process.argv[2] + '/public/dfmm-site';
+          // Reprend la fausse base de l'essai bulle-apk (faux membres, aucune donnée réelle).
+          const src = fs.readFileSync(S + '/tests/e2e/bulle-apk.e2e.js', 'utf8');
+          const bloc = src.slice(src.indexOf('const PARAMS = {};'), src.indexOf("fs.writeFileSync(path.join(WWW, 'base.js')"));
+          const base = new Function('fs', 'path', 'SITE', bloc + '; return base;')(fs, path, S);
+          fs.writeFileSync(W + '/base.js', "if(!localStorage.getItem('audit-ok')){localStorage.setItem('audit-ok','1');localStorage.setItem('faux-membre','1');localStorage.setItem('faux-visiteur','1');}window.FAUX_ROLE='membre';window.FAUX_MOI=2;window.FAUX_SUSPENDU=5;window.FAUSSE_BASE=" + JSON.stringify(base) + ";window.FAUSSE_BASE.membres.find(m=>m.id===2).user_id='admin-faux';");
+          const js = ['faux-supabase.js', 'equipe-faux.js', 'agenda-faux.js', 'discussions-faux.js'];
+          js.forEach(f => fs.copyFileSync(S + '/tests/e2e/' + f, W + '/' + f));
+          ['base.js', ...js].forEach(f => require('child_process').execFileSync('npx', ['--yes', 'esbuild@0.28.2', W + '/' + f, '--target=chrome69', '--charset=utf8', '--log-level=error', '--outfile=' + W + '/' + f, '--allow-overwrite']));
+          let h = fs.readFileSync(W + '/index.html', 'utf8');
+          const n = h.replace(/<script src="js\/vendor\/supabase-[^>]*><\/script>/, ['base.js', ...js].map(f => '<script src="' + f + '"></script>').join(''));
+          if (n === h) throw Error('bibliothèque introuvable');
+          fs.writeFileSync(W + '/index.html', n);
+          const c = JSON.parse(fs.readFileSync(process.argv[2] + '/capacitor.config.json')); c.android.webContentsDebuggingEnabled = true;
+          fs.writeFileSync(process.argv[2] + '/capacitor.config.json', JSON.stringify(c));
+          JS
+          node /tmp/faux.js "$A"
+          echo '--- MANIFESTE'; cat android/app/src/main/AndroidManifest.xml
+          cd android && chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug
+          mkdir -p /tmp/s && cp app/build/outputs/apk/debug/app-debug.apk /tmp/s/essai.apk
+          B="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$B/aapt2" dump xmltree --file AndroidManifest.xml /tmp/s/essai.apk | grep -iE 'allowBackup|fullBackup|dataExtraction'
+          mkdir -p /tmp/x && cp -r $PWD/app/src/main/assets/public /tmp/x/ && tar -C /tmp/x/public -czf /tmp/s/public.tgz .
+      - uses: actions/upload-artifact@v4
+        with: { name: audit-apk, path: /tmp/s, retention-days: 1 }
+  essai:
+    needs: construire
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 33, arch: x86_64, cible: google_apis }
+          - { api: 30, arch: x86_64, cible: google_apis }
+          - { api: 29, arch: x86_64, cible: google_apis }
+          - { api: 26, arch: x86, cible: google_apis }
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        with: { name: audit-apk, path: apk }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          sudo apt-get install -y -qq imagemagick > /dev/null
+      - name: Script
+        run: |
+          cat > essai.mjs <<'JS'
+          import { execFileSync } from 'node:child_process';
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const P = 'mg.dfmm.community', API = +process.env.API;
+          const adb = (...a) => { try { return execFileSync('adb', a, { timeout: 60000, maxBuffer: 5e7, stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim(); } catch (e) { return 'ERR ' + String(e.stdout || '') + String(e.stderr || e.message).slice(0, 400); } };
+          const sh = c => adb('shell', c), dodo = ms => new Promise(r => setTimeout(r, ms));
+          const log = (n, v) => console.log('@@ ' + n + ' :: ' + (typeof v === 'string' ? v : JSON.stringify(v)).replace(/\s*\n\s*/g, ' | ').slice(0, 1500));
+          function photo(n) {
+            try {
+              writeFileSync('/tmp/p.png', execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7, timeout: 30000 }));
+              execFileSync('convert', ['/tmp/p.png', '-resize', '400x', '-quality', '55', '/tmp/p.jpg']);
+              const b = readFileSync('/tmp/p.jpg').toString('base64');
+              for (let i = 0; i * 4000 < b.length; i++) console.log('##IMG ' + n + ' ' + i + ' ' + b.slice(i * 4000, i * 4000 + 4000));
+            } catch (e) { log('photo ' + n, 'ratée ' + e.message.slice(0, 200)); }
+          }
+          const focus = () => (sh('dumpsys window | grep -E "mCurrentFocus|mFocusedApp" | head -3'));
+          const plantage = n => log(n + ' plantages', sh('logcat -d -b crash | tail -25') || 'aucun');
+          let ws = null, num = 0; const att = new Map(); let consoleJs = [];
+          async function brancher(filtre) {
+            if (ws) try { ws.close(); } catch {}
+            ws = null;
+            for (let i = 0; i < 20; i++) {
+              const s = sh('cat /proc/net/unix | grep -o "webview_devtools_remote_[0-9]*" | sort -u').split(/\s+/).filter(x => /^webview/.test(x)).pop();
+              if (s) {
+                adb('forward', '--remove-all'); adb('forward', 'tcp:9333', 'localabstract:' + s);
+                try {
+                  const l = await (await fetch('http://127.0.0.1:9333/json')).json(), c = l.filter(x => x.type === 'page' && (!filtre || x.url.includes(filtre)))[0];
+                  if (c) {
+                    ws = new WebSocket(c.webSocketDebuggerUrl.replace(/ws:\/\/[^/]*/, 'ws://127.0.0.1:9333'));
+                    await new Promise((o, k) => { ws.onopen = o; ws.onerror = () => k(Error('ws')); });
+                    ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && att.has(d.id)) { att.get(d.id)(d); att.delete(d.id); }
+                      if (d.method === 'Runtime.exceptionThrown') consoleJs.push('EXC ' + JSON.stringify(d.params.exceptionDetails).slice(0, 300));
+                      if (d.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(d.params.type)) consoleJs.push(d.params.type + ' ' + JSON.stringify(d.params.args.map(a => a.value || a.description)).slice(0, 200)); };
+                    await cdp('Runtime.enable'); return c.url;
+                  }
+                } catch (e) { /* encore */ }
+              }
+              await dodo(1500);
+            }
+            return 'non branché';
+          }
+          const cdp = (m, p = {}) => new Promise((o, k) => { const id = ++num; att.set(id, o); ws.send(JSON.stringify({ id, method: m, params: p })); setTimeout(() => k(Error('délai ' + m)), 25000); });
+          async function js(e, geste = false) {
+            try { const r = await cdp('Runtime.evaluate', { expression: '(async()=>{' + e + '})()', awaitPromise: true, returnByValue: true, userGesture: geste });
+              return r.result.exceptionDetails ? 'EXC ' + JSON.stringify(r.result.exceptionDetails.exception?.description || r.result.exceptionDetails).slice(0, 400) : r.result.result.value; }
+            catch (x) { return 'ERR ' + x.message; }
+          }
+          const lancer = () => sh('am start -W -n ' + P + '/.MainActivity -a android.intent.action.MAIN -c android.intent.category.LAUNCHER');
+          const bloc = async (n, f) => { try { await f(); } catch (e) { log(n, 'ÉCHEC ' + e.message); } };
+          adb('root'); await dodo(4000); adb('wait-for-device');
+          log('appareil', sh('getprop ro.build.version.release; getprop ro.build.version.sdk; dumpsys webviewupdate | grep -i "current webview"; dumpsys package com.google.android.webview com.android.webview | grep versionName | head -2; wm size; wm density'));
+          sh('settings put global window_animation_scale 0'); sh('logcat -c'); sh('logcat -b crash -c');
+
+          const D = '/data/data/' + P, PREF = D + '/shared_prefs/CapWebViewSettings.xml';
+          const visible = () => { const f = sh('dumpsys window windows | grep -E "mCurrentFocus"') || focus(); return /mg\.dfmm/.test(f) ? 'application' : 'dehors ' + f.slice(0, 120); };
+          await bloc('base', async () => {
+            log('installation', adb('install', '-r', '-g', 'apk/essai.apk'));
+            sh('cmd uimode night no');
+            log('démarrage', lancer()); await dodo(1500); photo('01-demarrage'); await dodo(9000); photo('02-accueil-clair');
+            log('branché', await brancher()); if (!ws) { log('journal', sh('logcat -d | grep -iE "chromium|Capacitor" | tail -12')); return; }
+            log('démarré', await js("return {pret:window.dfmmPret,ancien:!!document.querySelector('#ancien'),retour:typeof window.dfmmRetour,ua:navigator.userAgent.match(/Chrome\\/[0-9.]+/)[0],modules:Capacitor.PluginHeaders.map(x=>x.name).join()}"));
+            log('journal erreurs', sh('logcat -d | grep -E "Capacitor/Console|chromium" | grep -iE "error|uncaught" | tail -5') || 'aucune');
+            await js("localStorage.removeItem('faux-visiteur');setTimeout(()=>location.reload(),100)"); await dodo(7000); await brancher();
+            for (const p of ['agenda', 'equipe', 'classements', 'discussions-general', 'compte']) { log('page ' + p, await js("location.hash='#" + p + "';await new Promise(r=>setTimeout(r,2500));return {h:location.hash,t:document.querySelector('main,#app').innerText.length}")); photo('03-' + p); }
+            log('état du module', await js("return await Capacitor.nativePromise('DfmmAppli','etat',{})"));
+            log('partage écrit', await js("const w=await Capacitor.nativePromise('Filesystem','writeFile',{path:'partage/essai.json',data:'e30=',directory:'CACHE',recursive:true});window.PART=Capacitor.nativePromise('Share','share',{title:'essai.json',files:[w.uri]}).catch(e=>e.message);return w.uri.slice(-20)", true)); await dodo(3500); log('fenêtre de partage', focus()); photo('04-partage'); sh('input keyevent 4'); await dodo(1500);
+          });
+          await bloc('retour', async () => {
+            sh('am force-stop ' + P); lancer(); await dodo(7000); await brancher();
+            await js("location.hash='#agenda';await new Promise(r=>setTimeout(r,1200));location.hash='#classements';await new Promise(r=>setTimeout(r,1200))");
+            sh('input keyevent 4'); await dodo(1500); log('Retour 1 (attendu agenda)', [await js('return location.hash'), visible()]);
+            sh('input keyevent 4'); await dodo(1500); log('Retour 2 (attendu accueil)', [await js('return location.hash'), visible()]);
+            sh('input keyevent 4'); await dodo(700); photo('05-retour-message'); log('Accueil, 1er appui (attendu application)', visible());
+            await dodo(5500); sh('input keyevent 4'); await dodo(1000); log('Accueil, appui 6 s après (attendu application)', visible());
+            sh('input keyevent 4'); await dodo(2000); log('Accueil, 2e appui rapide (attendu dehors)', visible()); log('processus gardé', sh('pidof ' + P));
+            lancer(); await dodo(2500); await brancher(); log('réouverture', [await js('return location.hash'), visible()]);
+            await js("location.hash='#agenda';await new Promise(r=>setTimeout(r,900));document.querySelector('#top-cherche').click();await new Promise(r=>setTimeout(r,500))", true); sh('input keyevent 4'); await dodo(1000); if (await js("return !document.querySelector('#cherche').hidden")) { sh('input keyevent 4'); await dodo(1000); }
+            log('recherche fermée, page gardée', [await js("return [document.querySelector('#cherche').hidden,location.hash]"), visible()]);
+          });
+          await bloc('notification', async () => {
+            sh('am force-stop ' + P); sh("am start -n " + P + "/.MainActivity -a android.intent.action.VIEW --es google.message_id x --es url './#agenda'"); await dodo(7000); await brancher(); log('notification touchée (attendu agenda)', await js('return location.hash'));
+            await js("location.hash='#classements'"); await dodo(800); sh('input keyevent 3'); await dodo(1500); sh('am kill ' + P); await dodo(2000); log('processus tué', sh('pidof ' + P) || 'oui');
+            sh('input keyevent 187'); await dodo(2500); sh('input tap 540 1000'); await dodo(7000); log('reprise depuis les récentes', visible()); await brancher(); log('page (pas agenda)', await js('return location.hash'));
+          });
+          await bloc('secours', async () => {
+            adb('push', 'apk/public.tgz', '/data/local/tmp/p.tgz');
+            const poser = casse => { sh('am force-stop ' + P); sh('rm -rf ' + D + '/files/maj-a; mkdir -p ' + D + '/files/maj-a; cd ' + D + '/files/maj-a && tar xzf /data/local/tmp/p.tgz');
+              sh(casse); const prop = sh('stat -c %U ' + D); sh('chown -R ' + prop + ':' + prop + ' ' + D + '/files; restorecon -R ' + D + '/files');
+              sh("sed -i '/serverBasePath/d; s#</map>#<string name=\"serverBasePath\">" + D + "/files/maj-a</string></map>#' " + PREF); };
+            const etat = () => sh('grep serverBasePath ' + PREF + '; cat ' + D + '/shared_prefs/DfmmSecours.xml | grep refusee; ls ' + D + '/files');
+            log('réglages', sh('cat ' + PREF)); log('version', sh('head -c 60 ' + D + '/files/maj-a/dfmm-site/version-appli.json'));
+            poser('true'); lancer(); await dodo(20000); log('mise à jour saine : gardée', etat()); await brancher(); log('mise à jour saine : démarrée', await js('return window.dfmmPret'));
+            poser('echo "throw 1;" > ' + D + '/files/maj-a/dfmm-site/js/app.js'); lancer(); await dodo(6000); photo('06-mise-a-jour-cassee'); await dodo(18000); log('mise à jour cassée : abandonnée', etat()); await brancher(); log('copie de l’APK démarrée', await js('return [window.dfmmPret,(await Capacitor.nativePromise("DfmmAppli","etat",{})).refusee]')); photo('07-apres-secours');
+            poser('rm ' + D + '/files/maj-a/dfmm-site/js/app.js'); lancer(); await dodo(9000); log('app.js absent : copie de l’APK', etat()); await brancher(); log('app.js absent : démarrée', await js('return window.dfmmPret'));
+            plantage('secours');
+          });
+          await bloc('affichage', async () => {
+            await js("location.hash='#compte'"); sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); await dodo(3000); photo('08-paysage'); sh('settings put system user_rotation 0'); await dodo(1500);
+            sh('settings put system font_scale 1.3'); await dodo(3000); lancer(); await dodo(4500); photo('09-police-130'); sh('settings put system font_scale 1.0'); await dodo(2500);
+          });
+          if (API >= 30) await bloc('bulle', async () => {
+            if (API >= 33) sh('pm grant ' + P + ' android.permission.POST_NOTIFICATIONS');
+            sh('cmd notification set_bubbles ' + P + ' 1'); sh('settings put global notification_bubbles 1'); sh('settings put secure notification_bubbles 1'); sh('am force-stop ' + P); lancer(); await dodo(8000); await brancher();
+            await js("location.hash='#discussions-general';await new Promise(r=>setTimeout(r,2500))");
+            log('bulle', await js("return await Capacitor.nativePromise('DfmmBulle','ouvrir',{cle:'general',titre:'Général DFMM'})", true)); await dodo(8000); photo('10-bulle'); log('focus', focus()); log('page', await brancher('bulle=1'));
+            sh('input keyevent 4'); await dodo(2000); photo('11-bulle-retour'); log('après Retour', focus());
+          });
+          plantage('fin');
+          process.exit(0);
+          JS
+      - uses: reactivecircus/android-emulator-runner@v2
+        env: { API: '${{ matrix.api }}' }
+        with:
+          api-level: ${{ matrix.api }}
+          arch: ${{ matrix.arch }}
+          target: ${{ matrix.cible }}
+          profile: pixel_4
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6000M
+          force-avd-creation: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: node essai.mjs
