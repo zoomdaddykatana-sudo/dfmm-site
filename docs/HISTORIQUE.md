@@ -1027,7 +1027,7 @@ Réponses de Katana aux six questions du [rapport](AUDIT-APPLI.md) :
 3. Bouton Retour : sur l'accueil, l'application se ferme au deuxième appui seulement, dans les 5 secondes ; ouvrir une autre page remet le compte à zéro.
 4. Test pilote avec l'APK signé.
 5. APK d'essai retiré du téléchargement.
-6. Corrections lancées : lot 1 (site, PR 426) puis lot 2 (application). Détail technique : [fiche](appdroid-dfmm.md), section 21.
+6. Corrections lancées : lot 1 (site, PR 426) puis lot 2 (application, PR 427, APK signé 1.0.704). Détail technique : [fiche](appdroid-dfmm.md), section 21.
 
 <a id="audit-site-decisions"></a>
 ## 24/12/2026 — Décisions de Katana après l'audit du site (migration 0108)
