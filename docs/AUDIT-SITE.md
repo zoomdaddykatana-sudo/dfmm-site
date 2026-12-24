@@ -118,6 +118,8 @@ L'allègement de `js/app.js` (numéro 16, effort L) mérite une session à part.
 
 **Lot 3 corrigé** le 24/12/2026 avec l'accord de Katana (migration 0112) : problème 17 ([marche à suivre](../outils/restaurer-sauvegarde.md), outil et essai sur les 90 tables ; comptes de connexion recréés sans mot de passe), problème 22 (ordre fixe, nombre de lignes comparé et noté dans le fichier) et problème 23 (logos des clans et cartes du briefing comptés). L'outil n'a jamais été lancé sur un vrai projet Supabase.
 
+**Lots 4 et 5 corrigés** le 24/12/2026 avec l'accord de Katana (migration 0113) : problème 4 (effacement non fini annoncé et relançable), problème 5 (72 octets au plus, refus clair), problème 16, première partie (« Chargement… » affiché dès l'arrivée de la page ; l'allègement de `js/app.js` reste à faire), problème 21 (zones d'appui d'au moins 44 px), problème 24 (l'appui traverse le message bref) et problème 28 (titre caché sur les pages en cours de lecture ou introuvables). Les problèmes 18 à 20 du lot 4 étaient déjà faits (migrations 0108 et 0110).
+
 ## Questions pour Katana
 
 1. Un joueur retiré ou exclu de DFMM doit-il sortir automatiquement de son clan ? **Recommandé : oui.**

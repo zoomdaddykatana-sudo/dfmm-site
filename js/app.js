@@ -41,6 +41,8 @@ function texteSysteme(texte) {
     .replace(/\bKatana\b/g, 'l’administration');
 }
 function toast(msg, err) { if (brAnnoncer(msg, err)) return; const t = $('#toast'); t.textContent = err ? texteSysteme(String(msg)) : msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, err ? 7000 : 4000); }
+// Titre de page lu par les lecteurs d'écran, invisible : pages en cours de lecture ou sans titre affiché (audit, problème 28).
+const titreCache = t => '<h1 class="cla-sr">' + esc(t) + '</h1>';
 function modal(titre, html, boutons, opts) {
   opts = opts || {}; MODE = opts.mode || ''; brGarderFocus();
   const m = $('#modal'); m.dataset.mode = MODE; m.classList.toggle('large', !!opts.large); m.classList.toggle('don', opts.cls === 'don');
@@ -1350,7 +1352,7 @@ function rendreCompte() {
     if (tete) tete.hidden = true;
     $('#compte-wrap').className = 'wrap ' + (sous && sous !== 'clans' ? 'cm-moyen' : 'cm-large');
     z.innerHTML = sous ? (sous === 'clans' ? teteEspace() : '<a class="cm-retour" href="#compte">‹ Mon compte</a><h1 class="cm-sous-t">' + esc(sous === 'notifs-reglages' ? SOUS_COMPTE.notifs : SOUS_COMPTE[sous]) + '</h1>') + '<div id="mon-dossier" data-sous="' + sous + '"><p class="mute attente" role="status"><span>Chargement…</span></p></div>' + (sous === 'dispos' ? '<div id="mes-dispos" class="panel" hidden></div>' : '')
-      : '<div id="mon-dossier"><p class="mute attente" role="status"><span>Chargement de ton dossier…</span></p></div>';
+      : '<div id="mon-dossier">' + titreCache('Mon compte') + '<p class="mute attente" role="status"><span>Chargement de ton dossier…</span></p></div>';
     const md = $('#mon-dossier');
     if (!DOS) { const c = persoLire('dossier'); if (c) DOS = c.v; }
     if (DOS && (['', 'infos', 'notifs', 'comptes', 'demandes', 'matchs-libres'].includes(sous))) peindreDossier(md);   // copie affichée tout de suite
@@ -1445,6 +1447,9 @@ ACTIONS['mdp-oublie'] = (b, adresse) => {
 };
 // Changer son mot de passe quand on est connecté (« Mon compte » > « Mes informations », 18/12/2026) :
 // le mot de passe actuel est demandé d'abord.
+// Limite du service de connexion : 72 octets (une lettre accentuée en vaut 2, un emoji 4).
+const MDP_TROP_LONG = 'Le mot de passe est trop long : 72 caractères au plus (une lettre accentuée compte double).';
+const mdpTropLong = t => new TextEncoder().encode(t).length > 72;
 ACTIONS['moi-mdp'] = () => {
   const champ = (id, lab, ac) => '<label class="lab" for="' + id + '">' + lab + '</label><input type="password" id="' + id + '" autocomplete="' + ac + '">';
   modal('Changer mon mot de passe', champ('mm-actuel', 'Mot de passe actuel', 'current-password') + champ('mm-n1', 'Nouveau mot de passe (8 caractères au moins)', 'new-password') + champ('mm-n2', 'Le même, une seconde fois', 'new-password') + '<div id="mm-err" class="err" role="alert"></div>', [
@@ -1454,6 +1459,7 @@ ACTIONS['moi-mdp'] = () => {
       err.textContent = '';
       if (!actuel) { err.textContent = 'Tape ton mot de passe actuel.'; return false; }
       if (a.length < 8) { err.textContent = 'Le nouveau mot de passe doit faire 8 caractères au moins.'; return false; }
+      if (mdpTropLong(a)) { err.textContent = MDP_TROP_LONG; return false; }
       if (a !== b) { err.textContent = 'Les deux nouveaux mots de passe ne sont pas identiques.'; return false; }
       if (a === actuel) { err.textContent = 'Le nouveau mot de passe doit être différent de l’actuel.'; return false; }
       el.disabled = true;
@@ -1476,6 +1482,7 @@ async function changerMdp(e) {
   const a = $('#n-mdp').value, err = $('#n-err');
   err.textContent = '';
   if (a.length < 8) { err.textContent = 'Le mot de passe doit faire 8 caractères au moins (tu en as tapé ' + a.length + ').'; return; }
+  if (mdpTropLong(a)) { err.textContent = MDP_TROP_LONG; return; }
   const btn = e.submitter || $('#f-mdp button[type=submit]'); if (btn) btn.disabled = true;
   if (JETON_MDP) {
     // Le lien n'est utilisé qu'ici : il ouvre la connexion juste avant l'enregistrement du nouveau mot de passe.
@@ -1727,7 +1734,7 @@ function insVerifierPage(n) {
   const D = DEM.inscription, o = lireChamps(D.champs, 'i-'); if (o.uid) o.uid = L.normUid(o.uid);
   const champs = D.champs.filter(f => INS_PAGES[n - 1].k.indexOf(f.k) >= 0);
   let m = verifierChamps(champs, o) || (D.verif ? D.verif(o) : '');
-  if (!m && n === 1) { const mdp = $('#i-mdp').value; if (mdp.length < 8) m = 'Le mot de passe doit faire 8 caractères au moins.'; else if (mdp !== $('#i-mdp2').value) m = 'Les deux mots de passe ne sont pas identiques.'; }
+  if (!m && n === 1) { const mdp = $('#i-mdp').value; if (mdp.length < 8) m = 'Le mot de passe doit faire 8 caractères au moins.'; else if (mdpTropLong(mdp)) m = MDP_TROP_LONG; else if (mdp !== $('#i-mdp2').value) m = 'Les deux mots de passe ne sont pas identiques.'; }
   if (!m && n === 2 && !$('#i-capture').files[0]) m = 'Ajoute la capture de ton profil de jeu.';
   return m;
 }
@@ -1809,6 +1816,7 @@ async function soumettreInscription(e) {
   const mdp = $('#i-mdp').value, f = $('#i-capture').files[0];
   let m = verifierChamps(D.champs, o) || (D.verif ? D.verif(o) : '');
   if (!m && mdp.length < 8) m = 'Le mot de passe doit faire 8 caractères au moins.';
+  if (!m && mdpTropLong(mdp)) m = MDP_TROP_LONG;
   if (!m && mdp !== $('#i-mdp2').value) m = 'Les deux mots de passe ne sont pas identiques.';
   if (!m && !f) m = 'Ajoute la capture de ton profil de jeu.';
   err.textContent = m;
@@ -3573,13 +3581,13 @@ async function chargerMonDossier(fond) {
   if (!z.isConnected) return;
   if (a.error) {
     const c = persoLire('dossier');
-    if (!c) { z.innerHTML = note('Lecture impossible : ' + esc(texteSysteme(a.error.message)), 'r'); return; }
+    if (!c) { z.innerHTML = (z.dataset.sous ? '' : titreCache('Mon compte')) + note('Lecture impossible : ' + esc(texteSysteme(a.error.message)), 'r'); return; }
     horsConnexion('dossier', c.t);
     if (!(z.dataset.peint && JSON.stringify(c.v) === JSON.stringify(DOS))) { DOS = c.v; peindreDossier(z); }
     return;
   }
   const m = a.data;
-  if (!m) { DOS = null; z.innerHTML = '<div class="panel"><h3>Tu es connecté</h3><p>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</p>' + (ADMIN ? '' : '<p class="mute">Aucune inscription n’est liée à ce compte.</p>') + '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + '</div></div>' + (z.dataset.sous ? '' : BLOC_MAJ_APPLI()) + BOUTON_SORTIE; return; }
+  if (!m) { DOS = null; z.innerHTML = (z.dataset.sous ? '' : titreCache('Mon compte')) + '<div class="panel"><h3>Tu es connecté</h3><p>' + esc(SESSION.user.email) + (ADMIN ? ' · administrateur' : '') + '</p>' + (ADMIN ? '' : '<p class="mute">Aucune inscription n’est liée à ce compte.</p>') + '<div class="row-btns">' + (ADMIN ? '<a class="btn" href="#admin">Administration</a>' : '') + '</div></div>' + (z.dataset.sous ? '' : BLOC_MAJ_APPLI()) + BOUTON_SORTIE; return; }
   if (!partiel) { persoGarder('dossier', nouveau); connexionRetrouvee('dossier'); }
   // Copie déjà affichée et identique : rien à redessiner ; saisie en cours : on ne l'efface pas.
   if (fond && z.dataset.peint && (JSON.stringify(nouveau) === JSON.stringify(DOS) || saisieDans(z))) { DOS = nouveau; return; }
@@ -3704,15 +3712,16 @@ TAB.demandes = { shell: () => '<div id="dem-liste"><p class="mute attente" role=
 let DEMS = [];
 async function chargerDemandes() {
   const z = $('#dem-liste'); if (!z) return;
-  const [a, b] = await Promise.all([
+  const [a, b, r] = await Promise.all([
     SB.from('demandes').select('*, membres(matricule, nom_gamer, alias, dernier_changement_compte, comptes_jeu(id, uid, pseudo, statut), alias_anciens(alias, fin), membres_prives(nom_reel))').in('statut', ['en_attente', 'precisions']).order('cree_le'),
-    SB.from('demandes').select('id, type, statut, motif_decision, decide_le, membres(matricule, nom_gamer)').in('statut', ['acceptee', 'refusee', 'annulee']).order('decide_le', { ascending: false }).limit(20)
+    SB.from('demandes').select('id, type, statut, motif_decision, decide_le, membres(matricule, nom_gamer)').in('statut', ['acceptee', 'refusee', 'annulee']).order('decide_le', { ascending: false }).limit(20),
+    SB.from('demandes').select('id, details, decide_le, membres(matricule)').eq('type', 'effacement').eq('statut', 'acceptee').order('decide_le', { ascending: false })
   ]);
   if (!$('#dem-liste')) return;
   if (a.error || b.error) { z.innerHTML = note('Lecture impossible : ' + esc((a.error || b.error).message), 'r'); return; }
   DEMS = a.data || [];
-  const faites = b.data || [];
-  z.innerHTML = (DEMS.length ? '<p class="dem-compte" role="status"><b>' + DEMS.length + '</b> demande' + (DEMS.length > 1 ? 's' : '') + ' en cours' + (DEMS.some(d => d.statut === 'precisions') ? ', dont ' + DEMS.filter(d => d.statut === 'precisions').length + ' en attente de précisions' : '') + ', de la plus ancienne à la plus récente.</p>' : note('Aucune demande en attente.'))
+  const faites = b.data || [], restes = (r.data || []).filter(d => d.details && d.details.a_finir);
+  z.innerHTML = (r.error ? note('Effacements à terminer : lecture impossible. Recharge la page.', 'r') : '') + restes.map(carteEffacementReste).join('') + (DEMS.length ? '<p class="dem-compte" role="status"><b>' + DEMS.length + '</b> demande' + (DEMS.length > 1 ? 's' : '') + ' en cours' + (DEMS.some(d => d.statut === 'precisions') ? ', dont ' + DEMS.filter(d => d.statut === 'precisions').length + ' en attente de précisions' : '') + ', de la plus ancienne à la plus récente.</p>' : note('Aucune demande en attente.'))
     + DEMS.map(carteDemande).join('')
     + (faites.length ? '<div class="panel dem-faites"><h3>Demandes traitées récemment</h3><div class="scroll"><table><thead><tr><th>Demande</th><th>Membre</th><th>État</th><th>Décidée le</th><th>Motif</th></tr></thead><tbody>' + faites.map(d => '<tr><td><b>' + esc(TYPES_DEM[d.type] || d.type) + '</b></td><td class="nowrap" data-l="Membre">' + matTxt(d.membres && d.membres.matricule) + '</td><td>' + badgeStatut(STATUTS_DEM[d.statut]) + '</td><td class="nowrap small" data-l="Décidée le">' + dateLoc(d.decide_le) + '</td><td class="small"' + (d.motif_decision ? ' data-l="Motif"' : '') + '>' + esc(d.motif_decision || '') + '</td></tr>').join('') + '</tbody></table></div></div>' : '');
   for (const d of DEMS) {
@@ -3879,15 +3888,23 @@ function carteEffacement(d) {
     + '<label class="lab" for="dm-' + id + '">Motif</label><textarea id="dm-' + id + '" rows="2"></textarea><div id="de-' + id + '" class="err" role="alert"></div>'
     + '<div class="row-btns"><button class="btn ghost" type="button" data-act="dem-decider" data-id="' + id + '">Enregistrer la décision</button></div></section></article>';
 }
+// Effacement commencé, mais captures ou compte pas encore supprimés (migration 0113) : gardé en tête des demandes jusqu'à la fin.
+function carteEffacementReste(d) {
+  const m = d.membres || {}, id = d.id;
+  return '<article class="card-l ins-dossier dem-dossier dem-reste"><header class="t"><div><h2>Effacement à terminer</h2><div class="small dim">' + matTxt(m.matricule) + ' · commencé le ' + dateLoc(d.decide_le) + '</div></div></header>'
+    + note('Les informations de la fiche sont effacées, mais la suppression des captures ou du compte de connexion n’a pas abouti.', 'r')
+    + '<div id="de-' + id + '" class="err" role="alert"></div><div class="row-btns"><button class="btn danger" type="button" data-act="dem-effacer" data-relance="1" data-id="' + id + '">Relancer l’effacement</button></div></article>';
+}
 async function effacerDemande(b) {
   const id = b.dataset.id, err = $('#de-' + id);
   err.textContent = '';
-  if (!coche('ef-' + id)) { err.textContent = 'Coche la case de confirmation.'; return; }
+  if (!b.dataset.relance && !coche('ef-' + id)) { err.textContent = 'Coche la case de confirmation.'; return; }
   b.disabled = true;
   const { data, error } = await SB.functions.invoke('effacer-donnees', { body: { demande_id: Number(id) } });
   b.disabled = false;
   if (error || !data || !data.ok) { err.textContent = await erreurFonction(data, error, 'Effacement impossible. La fonction « effacer-donnees » est-elle installée ?'); return; }
-  toast('Données effacées. Captures supprimées : ' + data.fichiers_supprimes + '. Accès fermé : ' + (data.compte_supprime ? 'oui' : 'non, à vérifier') + '.', !data.compte_supprime);
+  const fini = data.termine === undefined ? data.compte_supprime : data.termine;
+  toast(fini ? 'Données effacées. Captures supprimées : ' + data.fichiers_supprimes + '. Accès fermé.' : 'Effacement à terminer : ' + (data.compte_supprime ? 'des captures restent' : 'l’accès n’est pas encore fermé') + '. Relance-le depuis cette page.', !fini);
   await chargerCompteursAdmin(); UI.tabRendu = ''; rendreAdmin();
 }
 async function chargerVolsever() {
@@ -8147,7 +8164,7 @@ function eqRecharger() { EQ.pub = null; EQ.prom = null; rendreEquipe(); }
 function rendreEquipe() {
   const z = $('#eq-zone'); if (!z) return;
   if (!PRET || (!EQ.pub && !EQ.err)) {
-    z.innerHTML = '<p class="mute attente" role="status"><span>Chargement de l’équipe nationale…</span></p>';
+    z.innerHTML = titreCache('Équipe nationale') + '<p class="mute attente" role="status"><span>Chargement de l’équipe nationale…</span></p>';
     if (PRET && !EQ.prom) EQ.prom = chargerEquipe().then(() => { EQ.prom = null; if (UI.vue === 'equipe') rendreEquipe(); });
     return;
   }
@@ -8266,7 +8283,7 @@ function eqPlace(m, jid) {
   const q = eqSq(c.squad); return { t: 'Retenu' + (q ? ' · Squad ' + q.code + ' (' + q.nom + ')' : ''), cls: 'vert', c: q ? q.c : '' };
 }
 function eqVueFiche(id) {
-  const j = eqJoueur(id); if (!j) { const i = eqInvite(id); return i ? eqVueFicheInvite(i) : note('Joueur introuvable.', 'a'); }
+  const j = eqJoueur(id); if (!j) { const i = eqInvite(id); return i ? eqVueFicheInvite(i) : titreCache('Équipe nationale') + note('Joueur introuvable.', 'a'); }
   const adm = eqAdmin(), a = adm && EQ.adm ? EQ.adm.joueurs.find(x => String(x.id) === String(id)) : null;
   const av = eqAVenir()[0], joues = EQ.pub.matchs.filter(m => (m.composition || []).some(c => String(c.joueur_id) === String(id)) && eqCommence(m));
   let h = '<div class="eq-fiche-t"><div class="eq-av">' + esc((j.pseudo.trim()[0] || '#').toUpperCase()) + '</div><div><h1 class="eq-h1" style="margin:0">' + esc(j.pseudo) + '</h1>'
@@ -8306,7 +8323,7 @@ function eqGroupes(liste, nomDe) {
     + (remp.length ? '<div class="eq-grp" style="border-left-color:' + EQ_REMP.c + '">' + eqLbl('Remplaçants') + '<p style="margin:2px 0 0">' + remp.map(nomDe).map(esc).join(', ') + '</p></div>' : '');
 }
 function eqVueMatch(id) {
-  const m = eqMatch(id); if (!m) return note('Match introuvable.', 'a');
+  const m = eqMatch(id); if (!m) return titreCache('Équipe nationale') + note('Match introuvable.', 'a');
   const adm = eqAdmin(), cmd = eqCmd(), commence = eqCommence(m), np = EQ.cmd ? EQ.cmd.propositions.filter(p => String(p.match_id) === String(m.id)).length : 0;
   let h = '<div class="eq-tete">' + eqTag(m.type === 'scrim' ? 'Scrim' : 'Match', 'r') + (m.statut === 'annule' ? ' ' + eqTag('Annulé', 'r') : '') + '<h1 class="eq-h1">' + esc(eqTitre(m)) + '</h1><p class="mute">' + esc(eqQuand(m.debut)) + ' (heure de Madagascar)</p></div>'
     + '<div class="eq-carte eq-2col"><div>' + eqLbl('Adversaire') + '<p style="margin:2px 0 0"><b>' + esc(m.adversaire) + '</b></p></div><div>' + eqLbl('Format') + '<p style="margin:2px 0 0"><b>' + esc(m.format) + '</b></p></div></div>';
@@ -8343,7 +8360,7 @@ function eqInitSel(m, finale, depuis) {
   return EQ.sel;
 }
 function eqVueSelection(id, finale) {
-  const m = eqMatch(id); if (!m) return note('Match introuvable.', 'a');
+  const m = eqMatch(id); if (!m) return titreCache('Équipe nationale') + note('Match introuvable.', 'a');
   if (finale ? !eqAdmin() : !eqCmd()) return note(finale ? 'Réservé à l’administration.' : 'Réservé aux commandants.', 'a');
   if (eqCommence(m) || m.statut !== 'prevu') return note('Le match a commencé ou il est annulé : la sélection est fermée.', 'a');
   const S = eqInitSel(m, finale), act = EQ.pub.joueurs.filter(j => !j.ancien), nb = Object.keys(S.ch).length;
@@ -8368,7 +8385,7 @@ function eqVueSelection(id, finale) {
     + (finale ? '<p class="mute small">La composition devient visible par tout le monde. Les retenus et les remplaçants inscrits sur le site sont prévenus ; ensuite, seuls ceux dont la place change sont prévenus.</p>' : '<p class="mute small">Ta proposition est vue par l’administration et les autres commandants. Une nouvelle proposition remplace la tienne.</p>');
 }
 function eqVuePropositions(id) {
-  const m = eqMatch(id); if (!m) return note('Match introuvable.', 'a');
+  const m = eqMatch(id); if (!m) return titreCache('Équipe nationale') + note('Match introuvable.', 'a');
   if (!eqCmd()) return note('Réservé aux commandants.', 'a');
   const l = EQ.cmd ? EQ.cmd.propositions.filter(p => String(p.match_id) === String(id)) : [], adm = eqAdmin();
   const nom = x => { const j = eqJoueur(x.joueur_id); return j ? j.pseudo : 'joueur retiré'; };
@@ -8519,7 +8536,7 @@ function eqLigneManche(x, i) {
 }
 function eqVueSaisieMatch(id) {
   if (!eqAdmin()) return note('Réservé à l’administration.', 'a');
-  const m = id ? eqMatch(id) : null; if (id && !m) return note('Match introuvable.', 'a');
+  const m = id ? eqMatch(id) : null; if (id && !m) return titreCache('Équipe nationale') + note('Match introuvable.', 'a');
   const loc = m ? eqLoc(m.debut) : '', man = m && m.manches.length ? m.manches : [{}, {}, {}];
   return '<div class="eq-tete">' + eqTag('L’administration seule', 'r') + '<h1 class="eq-h1">' + (m ? 'Modifier le match' : 'Ajouter un match ou un scrim') + '</h1><p class="mute">Visible par tout le monde dans l’onglet Équipe nationale. Heure de Madagascar.</p></div>'
     + '<div class="eq-carte"><label class="lab" for="eq-type">Type</label><select id="eq-type"><option value="match">Match</option><option value="scrim"' + (m && m.type === 'scrim' ? ' selected' : '') + '>Scrim</option></select>'
@@ -8571,7 +8588,7 @@ function eqResLireChamps() {
 }
 function eqVueResultats(id) {
   if (!eqAdmin()) return note('Réservé à l’administration.', 'a');
-  const m = eqMatch(id); if (!m) return note('Match introuvable.', 'a');
+  const m = eqMatch(id); if (!m) return titreCache('Équipe nationale') + note('Match introuvable.', 'a');
   const r = eqRencAdm(id), R = eqResInit(m), cartes = eqCartesConnues();
   let h = '<div class="eq-tete">' + eqTag('L’administration seule', 'r') + '<h1 class="eq-h1">Résultats · ' + esc(eqTitre(m)) + '</h1>'
     + '<p class="mute">Une manche à la fois : la consigne de la LEAGUE UV, les captures lues par claude.ai, puis seulement les lignes de Madagascar. Rien ne compte dans la LEAGUE UV. Les lignes restent par ordre alphabétique : aucun classement.</p></div>';
@@ -9075,7 +9092,7 @@ function agRecharger() { AG.pub = null; AG.prom = null; rendreAgenda(); }
 function rendreAgenda() {
   const z = $('#ag-zone'); if (!z) return;
   if (!PRET || (!AG.pub && !AG.err)) {
-    z.innerHTML = '<p class="mute attente" role="status"><span>Chargement de l’agenda…</span></p>';
+    z.innerHTML = titreCache('Agenda') + '<p class="mute attente" role="status"><span>Chargement de l’agenda…</span></p>';
     if (PRET && !AG.prom) AG.prom = chargerAgenda().then(() => { AG.prom = null; if (UI.vue === 'agenda') rendreAgenda(); });
     return;
   }
@@ -9155,7 +9172,7 @@ function agVueListe(f) {
 // ---- Page d'un événement Extraction, Détonation ou Rencontre ----
 function agCase(t, x) { return '<div><p class="eq-lbl">' + esc(t) + '</p><p style="margin:2px 0 0"><b>' + x + '</b></p></div>'; }
 function agVueEvt(id) {
-  const e = agEvt(id); if (!e) return note('Événement introuvable : il est peut-être passé depuis plus de 7 jours, ou il a été annulé.', 'a');
+  const e = agEvt(id); if (!e) return titreCache('Agenda') + note('Événement introuvable : il est peut-être passé depuis plus de 7 jours, ou il a été annulé.', 'a');
   const P = AG.pub, ext = e.type === 'rendez_vous', tou = e.type === 'tournoi', ren = e.type === 'rencontre', peut = P.peut_participer && e.ouvert && !e.retire_le;
   const complet = ren && e.places && Number(e.nb_inscrits || 0) >= e.places;
   const quand = eqQuand(e.debut), rdv = e.rdv_min ? ouvertureTxt(e.debut, e.rdv_min) : '';
@@ -9329,7 +9346,7 @@ function agGestion(e) {
 // ---- Formulaire de Katana : nouvel événement ou modification ----
 function agVueForm(id) {
   if (!AG.pub.admin) return note('Réservé à l’administration.', 'a');
-  const e = id ? agEvt(id) : null; if (id && !e) return note('Événement introuvable.', 'a');
+  const e = id ? agEvt(id) : null; if (id && !e) return titreCache('Agenda') + note('Événement introuvable.', 'a');
   const k = e ? Object.keys(AG_TYPES).find(x => AG_TYPES[x][0] === e.activite && AG_TYPES[x][1] === e.type) : 'ext';
   const loc = e ? isoLoc(e.debut) : '', fin = e && e.inscription_fin ? isoLoc(e.inscription_fin) : '';
   const champ = (cls, lab, html) => '<div class="' + cls + '"><label class="lab" for="' + html.match(/id="([^"]+)"/)[1] + '">' + lab + '</label>' + html + '</div>';
@@ -9544,9 +9561,9 @@ function chargerListeJoueurs() {
 }
 function rendreListeJoueurs(z) {
   const retour = '<a class="cm-retour" href="#discussions">‹ Discussions</a>';
-  if (!PRET || !SB) { z.innerHTML = retour + '<p class="mute attente" role="status"><span>Chargement de la liste des joueurs…</span></p>'; return; }
+  if (!PRET || !SB) { z.innerHTML = retour + titreCache('Liste des joueurs') + '<p class="mute attente" role="status"><span>Chargement de la liste des joueurs…</span></p>'; return; }
   if (!LJ.liste && !LJ.err) {
-    z.innerHTML = retour + '<p class="mute attente" role="status"><span>Chargement de la liste des joueurs…</span></p>';
+    z.innerHTML = retour + titreCache('Liste des joueurs') + '<p class="mute attente" role="status"><span>Chargement de la liste des joueurs…</span></p>';
     chargerListeJoueurs();
     return;
   }
@@ -9599,7 +9616,7 @@ function rendreDiscussions() {
     if (c && c.v.liste) { DI.liste = c.v.liste; DI.qui = diQui(); diCopieFils(); rafraichirEnFond(DI, 'liste', chargerDiscussions, 'discussions', rendreDiscussions, '#di-zone'); }
   }
   if (!PRET || (!DI.liste && !DI.err)) {
-    z.innerHTML = '<p class="mute attente" role="status"><span>Chargement des discussions…</span></p>';
+    z.innerHTML = titreCache('Discussions') + '<p class="mute attente" role="status"><span>Chargement des discussions…</span></p>';
     if (PRET && !DI.prom) DI.prom = chargerDiscussions().then(() => { DI.prom = null; if (UI.vue === 'discussions' && !UI.diSous) rendreDiscussions(); });
     return;
   }
@@ -9797,11 +9814,11 @@ function rendreDiscFil(z, cle) {
     DI.recharge = DI.fil ? cle : '';
   }
   if (!DI.fil) {
-    z.innerHTML = retourDisc() + '<p class="mute attente" role="status"><span>Chargement des messages…</span></p>';
+    z.innerHTML = retourDisc() + titreCache('Discussion') + '<p class="mute attente" role="status"><span>Chargement des messages…</span></p>';
     if (!DI.prom) DI.prom = avecDelai(SB.rpc('discussions_lire', { p_cle: cle }), SESSION_HORS).then(({ data, error }) => {
       DI.prom = null;
       if (DI.cle !== cle) return;
-      if (error || !data) { z.innerHTML = retourDisc() + note(esc(error ? erreurRpc(error) : 'Discussion introuvable.'), 'r'); return; }
+      if (error || !data) { z.innerHTML = retourDisc() + titreCache('Discussion') + note(esc(error ? erreurRpc(error) : 'Discussion introuvable.'), 'r'); return; }
       DI.fil = data; DI.dernier = diDernier(data); diGarder(cle, data); bulleLue(cle);
       if (UI.vue === 'discussions' && UI.diSous === cle) rendreDiscFil(z, cle);
     });

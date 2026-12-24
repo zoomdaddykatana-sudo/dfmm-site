@@ -147,6 +147,8 @@ begin
     r->>'user_id' = '00000000-0000-4000-8000-0000000005a1' and r->'captures' ? '00000000-0000-4000-8000-0000000005a1/profil.jpg', r::text);
   select statut into s from public.demandes where type = 'effacement' and membre_id = ida;
   insert into resultats (test, ok, detail) values ('La demande d''effacement est close', s = 'acceptee', s);
+  -- Depuis la 0113, un effacement se relance tant que la fonction n'a pas annoncé la fin.
+  if to_regprocedure('public.effacement_termine(bigint)') is not null then perform public.effacement_termine((select id from public.demandes where type = 'effacement' and membre_id = ida)); end if;
   begin perform public.effacer_donnees_membre((select id from public.demandes where type = 'effacement' and membre_id = ida));
     insert into resultats (test, ok, detail) values ('Un effacement ne se rejoue pas', false, 'rejoué');
   exception when raise_exception then insert into resultats (test, ok, detail) values ('Un effacement ne se rejoue pas', true, sqlerrm); end;

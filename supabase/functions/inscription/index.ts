@@ -71,6 +71,8 @@ function verifierDonnees(d, lim) {
   if (txt('parle_mg') && ['Oui', 'Non'].indexOf(txt('parle_mg')) < 0) err.push('Réponse invalide pour « parle le malgache ».');
   ['origine_mg', 'acc_dfmm', 'acc_uv', 'acc_donnees', 'acc_approbation'].forEach(k => { if (d[k] !== true) err.push('Case obligatoire non cochée : ' + k + '.'); });
   if (String(d.mot_de_passe || '').length < 8) err.push('Le mot de passe doit faire 8 caractères au moins.');
+  // Limite du service de connexion, comptée en octets (une lettre accentuée en vaut 2).
+  if (new TextEncoder().encode(String(d.mot_de_passe || '')).length > 72) err.push('Le mot de passe est trop long : 72 caractères au plus (une lettre accentuée compte double).');
   return err;
 }
 
