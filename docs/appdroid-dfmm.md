@@ -475,7 +475,7 @@ Le modèle « classement provisoire » (`docs/prompts/affiche-classement-proviso
 
 ## 21. Corrections après l'audit (24/12/2026)
 
-[Rapport](AUDIT-APPLI.md), décisions de Katana du 24/12/2026. Lot 1 (site) : PR 426. Lot 2 (application) :
+[Rapport](AUDIT-APPLI.md), décisions de Katana du 24/12/2026. Lot 1 (site) : PR 426. Lot 2 (application) : PR 427, APK signé **1.0.704** (même certificat que les précédents). Contenu :
 
 - **Bouton Retour** : `app-android/natif/Retour.java` demande à la page (`window.dfmmRetour`, `retourAppli` dans `js/app.js`). Une fenêtre ouverte se ferme ; sinon la page précédente revient ; ouverte sur une page par une notification, retour à l'accueil. **Sur l'accueil, deux appuis en moins de 5 secondes pour quitter** ; ouvrir une autre page remet le compte à zéro. Quitter = application en arrière-plan, rien de perdu. Dans une bulle, Retour la replie. Nouvelle fenêtre du site avec sa propre étape d'historique : la prévoir dans `retourAppli`.
 - **Moteurs web anciens** : à la publication, `outils/compacter.sh` convertit les scripts pour le moteur 69 (esbuild) et contrôle le résultat (acorn, écriture de 2019). `js/ancien.js`, chargé en premier et écrit à l'ancienne, ajoute les fonctions absentes ; il affiche un message (mettre à jour Android System WebView et Chrome) si le moteur est trop vieux, et un message avec « Réessayer » si le site ne démarre pas. Une fonction du navigateur plus récente que 2018 utilisée dans `js/app.js` = l'ajouter à `js/ancien.js`. La bibliothèque Supabase garde son empreinte officielle dans le dépôt ; la copie publiée est convertie et son empreinte recalculée.
