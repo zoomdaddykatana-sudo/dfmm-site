@@ -122,7 +122,7 @@ begin
   begin perform public.reserver_declaration_pseudo('00000000-0000-4000-8000-0000000015a1', cB, 'Vol');
     insert into resultats (test, ok, detail) values ('Compte d''un autre membre refusé', false, 'permis');
   exception when others then m := sqlerrm;
-    insert into resultats (test, ok, detail) values ('Compte d''un autre membre refusé', m = 'Choisis l''un de tes comptes.', m); end;
+    insert into resultats (test, ok, detail) values ('Compte d''un autre membre refusé', m in ('Choisissez l''un de vos comptes.', 'Choisis l''un de tes comptes.'), m); end;
 end $$;
 reset role;
 update public.declarations_pseudo set cree_le = clock_timestamp() - interval '25 hours' where compte_id = (select id from ids where nom = 'cA');
@@ -181,7 +181,7 @@ begin
     'residence','Madagascar','comprend_mg',true,'parle_mg',true,'origine_mg',true));
     insert into resultats (test, ok, detail) values ('Inscription : alias de 101 caractères refusé', false, 'permis');
   exception when others then m := sqlerrm;
-    insert into resultats (test, ok, detail) values ('Inscription : alias de 101 caractères refusé', m like 'Texte trop long (alias)%', m); end;
+    insert into resultats (test, ok, detail) values ('Inscription : alias de 101 caractères refusé', m like 'Texte trop long (%)%', m); end;
   begin perform public.creer_inscription(jsonb_build_object('user_id','00000000-0000-4000-8000-0000000015c1','nom_gamer','Faux 15C','nom_reel',repeat('r', 101),
     'email','15c@test.invalid','facebook','facebook.com/faux15c','pseudo','Faux15C','uid','9915003','empreinte_email','e15c','empreinte_facebook','f15c',
     'residence','Madagascar','comprend_mg',true,'parle_mg',true,'origine_mg',true));

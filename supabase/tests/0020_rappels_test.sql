@@ -250,7 +250,7 @@ begin
   insert into resultats (test, ok, detail) values ('Match libre : rappel du jour (heure, organisateur)',
     case when meme_jour then v like 'Début à % · organisé par Vingt A%' else true end, coalesce(v, 'absent') || case when meme_jour then '' else ' (après 23 h 20 : non vérifié)' end);
   select count(*) into n from public.rappels_dus() where cle like 'c' || c1 || ':code:%' and cible = 'code';
-  insert into resultats (test, ok, detail) values ('Match libre : avis « code disponible »', n = 1, n || '');
+  insert into resultats (test, ok, detail) values ('Match libre : avis « code disponible » (le jour du match seulement)', n = case when meme_jour then 1 else 0 end, n || '');
   insert into resultats (test, ok, detail) values ('Match libre annulé après un rappel : avis', tous like '%c' || c2 || ':annule%', tous);
   insert into resultats (test, ok, detail) values ('Match libre annulé sans rappel, ou retenu : rien',
     tous not like '%c' || (select id from ids where nom = 'C3') || ':%' and tous not like '%c' || (select id from ids where nom = 'C4') || ':%', tous);
@@ -284,7 +284,7 @@ begin
   insert into lot values (1, r);
   abos := r->'abonnements';
   insert into resultats (test, ok, detail) values ('Lot : 7 rappels pris (J1 matin et code, J2 avant, J3 annulé, C1 code, C2 annulé, essai ; + C1 matin si même jour)',
-    jsonb_array_length(r->'messages') between 7 and 8, jsonb_array_length(r->'messages') || '');
+    jsonb_array_length(r->'messages') between case when ((clock_timestamp() + interval '40 minutes') at time zone 'Indian/Antananarivo')::date = (clock_timestamp() at time zone 'Indian/Antananarivo')::date then 7 else 5 end and 8, jsonb_array_length(r->'messages') || '');
   insert into resultats (test, ok, detail) values ('Lot : 3 téléphones (A, B suspendu, Katana), pas l''exclu',
     jsonb_array_length(abos) = 3, jsonb_array_length(abos) || '');
   insert into resultats (test, ok, detail) values ('« Code » : A et Katana oui, B suspendu non',

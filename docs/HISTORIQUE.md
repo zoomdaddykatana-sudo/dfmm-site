@@ -1058,6 +1058,8 @@ Réponses de Katana aux huit questions du rapport `docs/AUDIT-SITE.md` : 1 non, 
 
 **Lots 4 et 5 du rapport** (accord de Katana du 24/12/2026, migration 0113) : `effacer_donnees_membre` note dans la demande ce qui reste à supprimer (`details.a_finir`), la fonction `effacer-donnees` appelle `effacement_termine` quand captures et compte sont vraiment supprimés ; sinon la carte « Effacement à terminer » reste en tête d'Administration > Demandes, avec « Relancer l'effacement ». Mot de passe : 72 octets au plus (`mdpTropLong`, `js/app.js`, et la fonction `inscription`). Écran « Chargement… » (`.demarrage-t`, sans image ni police) dans le navigateur ; le maki reste seul dans l'application installée. Zone d'appui agrandie par `::after` : ajouter la classe `zone` à un nouveau petit lien. `titreCache` : titre lu par les lecteurs d'écran sur une page en attente ou introuvable.
 
+**Lot 6 du rapport, entretien** (accord de Katana du 24/12/2026, migration 0114) : 13 index et une clé `id` sur `clan_anciens` et `clan_historique` ; le test 0114 signale toute nouvelle clé étrangère sans index. `outils/tests-base.sh` lance les 113 tests de la base : un test « historique » passe juste après sa propre migration, les autres sur la base complète. `mise-en-ligne.yml` remplace les trois lancements séparés à chaque arrivée sur `main` ; les trois workflows restent lançables à la main. Service worker : la partie après « ? » d'une page n'est plus gardée (`cleCopie`). Ouverture : `lireAuDepart` partage une même lecture pendant 10 secondes au plus, jusqu'au premier geste. `CLAUDE.md` réécrit par sujet, ancienne version dans `docs/ARCHIVE-CLAUDE-20261224.md`.
+
 <a id="publications-inscrits"></a>
 ## 24/12/2026 — Publications : seuls les joueurs inscrits sont mis en avant
 

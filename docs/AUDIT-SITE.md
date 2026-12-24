@@ -120,6 +120,8 @@ L'allègement de `js/app.js` (numéro 16, effort L) mérite une session à part.
 
 **Lots 4 et 5 corrigés** le 24/12/2026 avec l'accord de Katana (migration 0113) : problème 4 (effacement non fini annoncé et relançable), problème 5 (72 octets au plus, refus clair), problème 16, première partie (« Chargement… » affiché dès l'arrivée de la page ; l'allègement de `js/app.js` reste à faire), problème 21 (zones d'appui d'au moins 44 px), problème 24 (l'appui traverse le message bref) et problème 28 (titre caché sur les pages en cours de lecture ou introuvables). Les problèmes 18 à 20 du lot 4 étaient déjà faits (migrations 0108 et 0110).
 
+**Lot 6 corrigé** le 24/12/2026 avec l'accord de Katana (migration 0114) : problème 8 (13 index, deux clés primaires), 9 (113 tests de la base réussis, `outils/tests-base.sh`), 10 (base, puis fonctions, puis site), 11 (une seule copie par page), 12 (CSP sur les pages secondaires et celles des événements), 26 (lectures répétées de l'ouverture partagées), 29 (`CLAUDE.md` raccourci, liste des fonctions complète, essai « disponibilites » à jour). Le problème 27 était déjà fait.
+
 ## Questions pour Katana
 
 1. Un joueur retiré ou exclu de DFMM doit-il sortir automatiquement de son clan ? **Recommandé : oui.**

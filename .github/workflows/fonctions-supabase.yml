@@ -1,5 +1,5 @@
 # Déploiement automatique des fonctions Supabase (décision de Katana du 13/12/2026).
-# Se lance quand une fonction de supabase/functions/ change sur main,
+# Lancé par « Mise en ligne » (mise-en-ligne.yml) quand une fonction de supabase/functions/ change sur main,
 # ou à la main : GitHub > Actions > « Fonctions Supabase » > Run workflow.
 # Besoin d'un seul secret GitHub, placé par Katana : SUPABASE_ACCESS_TOKEN.
 # Le réglage « Verify JWT » de chaque fonction est fixé ci-dessous (ne pas le changer
@@ -8,9 +8,10 @@
 name: Fonctions Supabase
 
 on:
-  push:
-    branches: [main]
-    paths: ['supabase/functions/**']
+  workflow_call:   # appelé par « Mise en ligne », dans l'ordre base, fonctions, site
+    secrets:
+      SUPABASE_ACCESS_TOKEN:
+        required: true
   workflow_dispatch:
     inputs:
       fonctions:

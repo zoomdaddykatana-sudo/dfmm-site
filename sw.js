@@ -4,7 +4,7 @@
    jamais les échanges avec Supabase ni les données.
    « no-cache » (13/12/2026) : le navigateur redemande toujours au site si le fichier a changé
    (sinon GitHub Pages laisse resservir l'ancienne copie pendant 10 minutes, même après réactualisation). */
-const VERSION = 'dfmm-audit-6';
+const VERSION = 'dfmm-audit-7';
 const IMAGES = 'dfmm-images';   // affiches et logos gardés par js/app.js pour la lecture hors connexion
 const FICHIERS = ['./', './index.html', './league-uv.html', './rejoindre-dfmm.html', './matchs-tournois.html', './mentions-legales.html', './guides.css', './config.js', './js/vendor/supabase-2.117.3.js', './fonts/dm-sans-latin.woff2', './js/ancien.js', './js/regles.js', './js/recherche.js', './js/app.js', './manifest.webmanifest',
   './icons/icone-192.png', './icons/raccourci-192.png', './icons/badge-96.png',
@@ -19,13 +19,20 @@ self.addEventListener('activate', e => {
     .then(cles => Promise.all(cles.filter(k => k !== VERSION && k !== IMAGES).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
+// Une page est gardée une seule fois, quelle que soit la partie après « ? » (audit du site, problème 11) ; les images gardent leur « ?v= ».
+const cleCopie = req => {
+  const u = new URL(req.url);
+  if (req.mode !== 'navigate' && !/(\/|\.html)$/.test(u.pathname)) return req;
+  u.search = ''; u.hash = '';
+  return u.href;
+};
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   e.respondWith(fetch(req, { cache: 'no-cache' }).then(rep => {
-    if (rep.ok) { const copie = rep.clone(); caches.open(VERSION).then(c => c.put(req, copie)); }
+    if (rep.ok) { const copie = rep.clone(); caches.open(VERSION).then(c => c.put(cleCopie(req), copie)); }
     return rep;
-  }).catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
+  }).catch(() => caches.match(cleCopie(req)).then(r => r || caches.match('./index.html'))));
 });
 
 /* Rappels (migration 0020) : notification envoyée par la fonction « rappels », même site fermé.
