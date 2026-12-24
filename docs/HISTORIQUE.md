@@ -1042,3 +1042,13 @@ Réponses de Katana aux huit questions du rapport `docs/AUDIT-SITE.md` : 1 non, 
 6. **Effacement** : l'alias redevient le pseudo et les notifications du joueur sont supprimées.
 7. **Tutoiement** partout, sauf dans le règlement (migration 0109 pour les messages de la base ; site, fonctions `inscription`, `pseudo-volsever`, `equipe-pseudos`, application au prochain APK). Le « vous » reste quand le texte parle à deux camps (litige entre clans, amical). Les notifications déjà envoyées ne changent pas.
 8. **Cahier**, section 12, à mettre à jour.
+
+<a id="publications-inscrits"></a>
+## 24/12/2026 — Publications : seuls les joueurs inscrits sont mis en avant
+
+Décision de Katana, pour donner une vraie raison de rejoindre le site sans obliger personne à s'inscrire pour jouer.
+
+- **Règle** : à partir du 24/12/2026, les publications DFMM (performances d'un match, affiches, présentations de joueurs) ne mettent en avant que les joueurs inscrits sur le site.
+- **Exception** : l'équipe nationale. Tous les participants sont montrés, avec ou sans compte (décision du 21/12/2026 inchangée).
+- **Façon de l'appliquer**, proposée par Claude Code dans la même discussion : les anciennes publications restent ; les scores et les noms d'équipe restent entiers, avec « + X joueurs non inscrits » si besoin ; ne jamais écrire « le meilleur du match » pour un inscrit si un non-inscrit a fait mieux, écrire « parmi les inscrits ».
+- La compétence « dfmm-apres-match » (copie du dépôt) est adaptée : calcul sur tous les joueurs, distinction pour les inscrits seulement. La version installée dans claude.ai est à mettre à jour par Katana.

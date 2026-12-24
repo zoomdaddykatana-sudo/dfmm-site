@@ -71,7 +71,7 @@ Toujours faire cette étape, sauf si la lecture n'est pas lisible.
 
 **Calcul (toujours avec du code, jamais de tête)** :
 1. Pour chacune des 8 statistiques, calculer la moyenne et l'écart-type sur tous les joueurs du match, joueurs grisés compris (comme le tableur « Stats match »).
-2. Pour chaque statistique, prendre le meilleur joueur et son écart : (valeur − moyenne) / écart-type.
+2. Pour chaque statistique, prendre le meilleur joueur **inscrit sur le site** et son écart : (valeur − moyenne) / écart-type. Règle de Katana du 24/12/2026 : seuls les inscrits sont mis en avant (l'équipe nationale est la seule exception). Si on ne sait pas qui est inscrit, demander à Katana, ne pas deviner. Si un joueur non inscrit a fait mieux, ne jamais écrire « le meilleur du match » : écrire « parmi les inscrits », sans citer le non-inscrit.
 3. Il est retenu si son écart est d'au moins **2** écarts-types.
 4. `morts` : un grand nombre de morts n'est jamais une distinction (écart négatif exclu). Exception au cas par cas : un nombre de morts exceptionnellement bas peut donner « le plus discipliné ». Le proposer à Katana, ne pas le décider.
 5. Montrer à Katana le résultat du calcul (joueur, statistique, écart) dans un petit tableau. Ces chiffres restent dans le chat, jamais dans le texte publié.
