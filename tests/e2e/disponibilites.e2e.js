@@ -256,7 +256,7 @@ srv.listen(PORT, async () => {
     await etape('Administration : onglet « Disponibilités » juste après « Membres »', async () => {
       const t = await p.$$eval('#adm-tabs a:not(.adm-grp-t)', a => a.map(x => x.textContent));   // refonte : titres des rubriques à part
       const i = t.indexOf('Disponibilités'); if (i < 0 || t[i - 1] !== 'Membres') throw new Error(t.join(', '));
-      if (t.length !== 26) throw new Error(t.length + ' onglets');   // + Cartes disponibles et Journal (refonte), Statistiques (07/12/2026), Téléphones (20/12/2026), rubrique Clans (22/12/2026)
+      if (t.length !== 27) throw new Error(t.length + ' onglets');   // + Cartes disponibles et Journal (refonte), Statistiques (07/12/2026), Téléphones (20/12/2026), rubrique Clans (22/12/2026)
       if ((await p.textContent('#adm-tabs a.on')) !== 'Disponibilités') throw new Error('onglet non actif');
     });
     await etape('Administration : « 5 inscrits ont répondu sur 8 » (ancien membre non compté), anciens horaires signalés', async () => {

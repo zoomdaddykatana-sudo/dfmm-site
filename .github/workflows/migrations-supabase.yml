@@ -1,6 +1,6 @@
 # Exécution automatique des migrations Supabase (décision de Katana du 21/12/2026, pour que Codex
 # travaille seul : il n'a pas le connecteur Supabase).
-# Se lance quand une NOUVELLE migration arrive sur main (fichier ajouté dans supabase/migrations/).
+# Lancé par « Mise en ligne » (mise-en-ligne.yml) quand une NOUVELLE migration arrive sur main (fichier ajouté dans supabase/migrations/).
 # Pour chaque nouvelle migration, dans l'ordre :
 #   1. son test (supabase/tests/<même nom>_test.sql, obligatoire) doit réussir sur une base imitée
 #      (outils/base-locale.sh : PostgreSQL 16, toutes les migrations du dépôt) ;
@@ -14,9 +14,10 @@
 name: Migrations Supabase
 
 on:
-  push:
-    branches: [main]
-    paths: ['supabase/migrations/**']
+  workflow_call:   # appelé par « Mise en ligne », dans l'ordre base, fonctions, site
+    secrets:
+      SUPABASE_ACCESS_TOKEN:
+        required: true
   workflow_dispatch:
     inputs:
       essai:

@@ -1123,13 +1123,32 @@ const delaiReponse = () => RESEAU.etat === 'attente' && !/^#(admin|briefing)/.te
 const suivre = p => Promise.resolve(p).catch(e => ({ data: null, error: { message: String((e && e.message) || e) } }))
   .then(r => { reseau(r && r.error && RE_SANS_INTERNET.test(r.error.message || '') ? 'panne' : 'ok'); return r; });
 const avecDelai = async (promesse, copie) => (await reponseOuRien(suivre(promesse), !!copie, copie ? delaiReponse() : 30000)) || SANS_REPONSE;
+// À l'ouverture, plusieurs blocs demandent la même chose : une seule lecture est faite et partagée (audit du site, problème 26).
+// Seulement pendant les 10 premières secondes et avant le premier geste ou changement de page : ensuite, chaque lecture est neuve.
+const DEPART = { actif: true, lus: new Map() };
+const finDepart = () => { DEPART.actif = false; DEPART.lus.clear(); };
+['pointerdown', 'keydown', 'hashchange'].forEach(t => addEventListener(t, finDepart, { capture: true, once: true }));
+setTimeout(finDepart, 10000);
+function lireAuDepart(cle, lire, pub) {
+  if (!DEPART.actif) return lire();
+  const k = (pub ? '' : persoQui() || '') + '|' + cle;
+  let p = DEPART.lus.get(k);
+  if (!p) {
+    p = Promise.resolve(lire());
+    DEPART.lus.set(k, p);
+    const oublier = () => { if (DEPART.lus.get(k) === p) DEPART.lus.delete(k); };
+    p.then(r => { if (!r || r.error) oublier(); }, oublier);   // une lecture ratée se refait
+    return p;
+  }
+  return p.then(r => r && r.data ? Object.assign({}, r, { data: JSON.parse(JSON.stringify(r.data)) }) : r);
+}
 async function lectureGardee(cle, lire, o = {}) {
   const nom = 'l|' + cle, qui = persoQui();
   const copie = () => o.public ? copieLire(nom) : persoLire(nom);
   const secours = c => { horsConnexion(nom, c.t); return { data: o.relire ? o.relire(c.v) : c.v, error: null, copie: true }; };
   let c = copie();
   if (SESSION_HORS) return c ? secours(c) : SANS_REPONSE;   // connexion du membre expirée : la base ne répondrait qu'au bout de 30 secondes
-  const vraie = suivre(lire()).then(r => {
+  const vraie = suivre(lireAuDepart(cle, lire, o.public)).then(r => {
     if (r.error || qui !== persoQui()) return r;
     nouvLecture(cle, r.data);
     const v = r.data == null ? null : o.garder ? o.garder(r.data) : r.data;
@@ -4166,8 +4185,8 @@ async function remettreFichier(blob, nom) {
 const lireBlob = b => new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => ko(f.error); f.readAsArrayBuffer(b); });
 // Lecture complète d'une table (audit, problème 22) : par paquets de 1 000 dans un ordre fixe, puis nombre de lignes comparé à celui
 // de la base. Une ligne ajoutée ou retirée pendant la lecture : la table est relue. Tables dont la clé n'est pas « id » :
-const CLES_SAUVEGARDE = { clan_joueurs: ['clan_id', 'membre_id'], clan_preferences: ['joueur'], clan_anciens: ['clan_id', 'joueur', 'depuis', 'fin', 'role'], clan_motifs: ['periode'],
-  clan_dossier_joueurs: ['dossier', 'joueur'], clan_historique: ['clan_id', 'modifie_le', 'champ', 'membre_id', 'avant', 'apres'], clan_fondateurs: ['clan_id', 'membre_id'], clan_dispos: ['membre_id'],
+const CLES_SAUVEGARDE = { clan_joueurs: ['clan_id', 'membre_id'], clan_preferences: ['joueur'], clan_motifs: ['periode'],
+  clan_dossier_joueurs: ['dossier', 'joueur'], clan_fondateurs: ['clan_id', 'membre_id'], clan_dispos: ['membre_id'],
   briefing_visiteurs: ['user_id'], discussions_lus: ['membre_id', 'groupe_id'], discussions_reactions: ['message_id', 'membre_id'], parametres: ['cle'], membres_prives: ['membre_id'],
   matricules_anciens: ['matricule'], admins: ['user_id'], participations: ['jour_id', 'membre_id'], rappels_envoyes: ['cle'], rappels_essais: ['user_id'], disponibilites: ['membre_id'],
   equipe_commandants: ['membre_id'], equipe_resultats: ['match_id', 'manche'], agenda_inscrits: ['evenement_id', 'membre_id'], briefing_icones: ['carte_id'], briefing_invites: ['seance_id', 'membre_id'] };

@@ -1,0 +1,51 @@
+# Mise en ligne dans l'ordre (audit du site, problème 10) : la base, puis les fonctions, puis le site.
+# À chaque arrivée sur main. Une étape sans changement est sautée ; une étape ratée arrête les suivantes :
+# le site n'est jamais publié avant la base dont il a besoin. Les trois workflows se lancent toujours à la main aussi.
+name: Mise en ligne
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  tri:
+    runs-on: ubuntu-latest
+    outputs:
+      base: ${{ steps.tri.outputs.base }}
+      fonctions: ${{ steps.tri.outputs.fonctions }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Ce qui a changé
+        id: tri
+        env:
+          AVANT: ${{ github.event.before }}
+        run: |
+          # Point de départ inconnu : tout est vérifié (chaque workflow retrouve lui-même ses fichiers).
+          if git cat-file -e "$AVANT^{commit}" 2>/dev/null; then liste=$(git diff --name-only "$AVANT" HEAD); else liste="supabase/migrations/ supabase/functions/"; fi
+          for x in "base supabase/migrations/" "fonctions supabase/functions/"; do
+            set -- $x
+            if grep -q "$2" <<< "$liste"; then echo "$1=oui" >> "$GITHUB_OUTPUT"; echo "$1 : à mettre à jour"; else echo "$1 : rien à faire"; fi
+          done
+  base:
+    needs: tri
+    if: needs.tri.outputs.base == 'oui'
+    uses: ./.github/workflows/migrations-supabase.yml
+    secrets:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+  fonctions:
+    needs: [tri, base]
+    if: ${{ !cancelled() && needs.tri.outputs.fonctions == 'oui' && contains(fromJSON('["success", "skipped"]'), needs.base.result) }}
+    uses: ./.github/workflows/fonctions-supabase.yml
+    secrets:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+  site:
+    needs: [tri, base, fonctions]
+    if: ${{ !cancelled() && needs.tri.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.base.result) && contains(fromJSON('["success", "skipped"]'), needs.fonctions.result) }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publier-site.yml

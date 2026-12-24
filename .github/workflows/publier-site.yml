@@ -1,9 +1,7 @@
 name: Publier le site
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
-  workflow_call:
+  workflow_call:   # appelé par « Mise en ligne » (après la base et les fonctions) et par « Pages des événements »
 
 permissions:
   contents: read
