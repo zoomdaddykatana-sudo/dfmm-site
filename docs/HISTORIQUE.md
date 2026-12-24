@@ -1018,6 +1018,17 @@ Décision de Katana : « On va afficher le pseudo partout alors. Et remplacer No
 - **Chapitre 13** : « nom de gamer » remplacé par « alias » (ce qui est demandé) ou « pseudo » (ce qui est affiché) ; rien d'autre changé.
 - **Inchangés** : journal, notifications déjà envoyées, nom tapé par un donateur, visiteurs du briefing.
 
+<a id="audit-appli-corrections"></a>
+## 24/12/2026 — Application Android : décisions et corrections après l'audit
+
+Réponses de Katana aux six questions du [rapport](AUDIT-APPLI.md) :
+1. Aucune sauvegarde n'a jamais été faite dans l'application.
+2. Moteur web ancien : adapter le code **et** afficher un message pour les plus vieux.
+3. Bouton Retour : sur l'accueil, l'application se ferme au deuxième appui seulement, dans les 5 secondes ; ouvrir une autre page remet le compte à zéro.
+4. Test pilote avec l'APK signé.
+5. APK d'essai retiré du téléchargement.
+6. Corrections lancées : lot 1 (site, PR 426) puis lot 2 (application). Détail technique : [fiche](appdroid-dfmm.md), section 21.
+
 <a id="audit-site-decisions"></a>
 ## 24/12/2026 — Décisions de Katana après l'audit du site (migration 0108)
 

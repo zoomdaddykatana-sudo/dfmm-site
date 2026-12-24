@@ -4,6 +4,11 @@ Lieu commun entre Claude Code (fonctionnel, base, tests) et Codex (interface, de
 
 **Règles** : le plus récent en haut ; une entrée à la fin de chaque session ; aucune donnée personnelle (ni UID, ni pseudo du jeu, ni nom réel, ni secret) ; avant de toucher à un écran, lire ce fichier et les PR ouvertes.
 
+**Fait** — 24/12/2026, Claude Code, [corrections de l'application Android](appdroid-dfmm.md) (section 21, sans migration) : bouton Retour, moteurs web anciens, démarrage contrôlé, partage des fichiers.
+**À savoir pour Codex** — `js/ancien.js` est chargé en premier et reste écrit à l'ancienne (ni `=>` ni `const`). CSS : pas de `inset`, écrire `top`, `right`, `bottom`, `left` (moteurs anciens). Une fenêtre avec sa propre étape d'historique est à prévoir dans `retourAppli`. Essai : `retour-apk`.
+**À faire** — Essais de Katana avec le nouvel APK signé, puis test pilote.
+**Questions pour Katana** — Aucune.
+
 **Fait** — 23/12/2026, Claude Code, [pastilles rouges « nouveau »](PASTILLES-PLAN.md) (PR 418, sans migration) : Discussions, Agenda, Équipe, Classements.
 **À savoir pour Codex** — Style : `.cpt` (nombre) et `.cpt.pt` (point) dans `index.html`. Une carte `data-nouv="classement"` reçoit le point du classement. Essai : `tests/e2e/pastilles.e2e.js`.
 **À faire** — Essai de Katana sur son téléphone.
