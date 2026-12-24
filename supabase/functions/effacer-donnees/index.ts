@@ -35,24 +35,34 @@ Deno.serve(async (req) => {
     const captures: string[] = Array.isArray(r?.captures) ? r.captures : [];
 
     // 2. Captures du membre (celles notées dans la base, et tout son dossier)
-    let fichiers = 0;
+    let fichiers = 0, capturesSupprimees = true;
     if (userId) {
-      const { data: liste } = await sb.storage.from('profils').list(userId, { limit: 1000 });
+      const { data: liste, error: el } = await sb.storage.from('profils').list(userId, { limit: 1000 });
+      if (el) capturesSupprimees = false;
       (liste ?? []).forEach((f: { name: string }) => { const ch = userId + '/' + f.name; if (captures.indexOf(ch) < 0) captures.push(ch); });
     }
     if (captures.length) {
-      const { data: supp } = await sb.storage.from('profils').remove(captures);
+      const { data: supp, error: es } = await sb.storage.from('profils').remove(captures);
+      if (es) capturesSupprimees = false;
       fichiers = (supp ?? []).length;
     }
 
-    // 3. Compte de connexion supprimé : l'accès est fermé
-    let compteSupprime = false;
+    // 3. Compte de connexion supprimé : l'accès est fermé (déjà supprimé lors d'un premier passage = réussi)
+    let compteSupprime = true;
     if (userId) {
       const { error: eu } = await sb.auth.admin.deleteUser(userId);
-      compteSupprime = !eu;
+      compteSupprime = !eu || eu.status === 404;
     }
-    return reponse({ ok: true, fichiers_supprimes: fichiers, compte_supprime: compteSupprime });
+
+    // 4. Tout est supprimé : la demande n'est plus à relancer (migration 0113)
+    let termine = capturesSupprimees && compteSupprime;
+    if (termine) {
+      const { error: et } = await sb.rpc('effacement_termine', { p_demande: Number(demande_id) });
+      if (et) termine = false;
+    }
+    if (!termine) console.error('effacer-donnees : à relancer', { captures: capturesSupprimees, compte: compteSupprime });
+    return reponse({ ok: true, termine, fichiers_supprimes: fichiers, captures_supprimees: capturesSupprimees, compte_supprime: compteSupprime });
   } catch (_e) {
-    return reponse({ erreur: 'Erreur inattendue. Rien n’a été effacé si la première étape a échoué.' }, 500);
+    return reponse({ erreur: 'Erreur inattendue. Recharge la page : si l’effacement a commencé, il est affiché « à terminer » et se relance.' }, 500);
   }
 });

@@ -92,10 +92,16 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.55 var(--text);overflow-x:clip;-webkit-text-size-adjust:100%}
-/* L’application installée remplace ce visuel dès le premier rendu. */
-.demarrage{display:none}
+/* Avant l’arrivée du code : « Chargement… » dessiné sans image ni police à télécharger (audit, problème 16) ; dans l’application installée, le maki seul. */
+.demarrage{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:#000}
+.demarrage picture{display:none}
+.demarrage-t{margin:0;text-align:center;font:700 24px/1.3 system-ui,sans-serif}
+.demarrage-t small{display:block;margin-top:14px;font-size:16px;font-weight:400;color:var(--mute)}
+.demarrage-t i{display:block;width:28px;height:28px;margin:22px auto 0;border:3px solid var(--line2);border-top-color:var(--red);border-radius:50%;animation:demarrage 1s linear infinite}
+@keyframes demarrage{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.demarrage-t i{animation:none}}
 @media (display-mode:standalone){
-  .demarrage{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:#000}
+  .demarrage picture{display:block}.demarrage-t{display:none}
   .demarrage img{width:min(86vw,72vh,420px);height:auto}
 }
 body.modal-open{overflow:hidden}
@@ -562,7 +568,7 @@ input[type=radio]{accent-color:var(--green);width:18px;height:18px}
   .adm-bord-lien{display:block;padding:10px 12px;font-weight:700;text-decoration:none;color:var(--ink);border-left:3px solid transparent}
   .adm-bord-lien.on{background:var(--greenbg);color:var(--green);border-left-color:var(--green)}
   .adm-cote .adm-tabs{display:block;overflow:visible;padding:0;margin:0}
-  .adm-cote .adm-tabs a.adm-grp-t{display:block;border:0;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--mute);text-decoration:none;margin:16px 0 2px;padding:0 12px}
+  .adm-cote .adm-tabs a.adm-grp-t{display:block;border:0;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--mute);text-decoration:none;margin:12px 0 0;padding:4px 12px 2px}
   .adm-cote .adm-tabs a.adm-grp-t:hover{color:var(--green)}
   .adm-cote .adm-tabs a:not(.adm-grp-t){display:flex;align-items:center;justify-content:space-between;border:0;border-left:3px solid transparent;padding:6px 12px;color:var(--ink);font-weight:500;font-size:15px}
   .adm-cote .adm-tabs a:not(.adm-grp-t):hover{background:var(--panel2)}
@@ -696,7 +702,7 @@ input[type=radio]{accent-color:var(--green);width:18px;height:18px}
 .modal-b{padding:4px 16px 16px;overflow:auto}
 .modal-f{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line2)}
 @media(min-width:700px){.modal{align-items:center;padding:20px 20px max(20px,env(safe-area-inset-bottom,0px))}}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:var(--panel2);border:1px solid var(--green);padding:10px 16px;max-width:min(92vw,560px);font-size:15px}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:var(--panel2);border:1px solid var(--green);padding:10px 16px;max-width:min(92vw,560px);font-size:15px}
 .toast.err{border-color:var(--red)}
 /* Installer le site sur l'écran d'accueil (demande de Katana du 25/11/2026) */
 .inst{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:45;width:min(calc(100vw - 24px),520px);background:var(--panel2);border:1px solid var(--green);padding:12px 14px;display:grid;grid-template-columns:48px 1fr;gap:4px 12px;align-items:start;box-shadow:0 8px 28px rgba(0,0,0,.55)}
@@ -1733,6 +1739,9 @@ a.act-carte:hover{border-color:var(--green2)}
 .cm-sortie{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:center}
 .btn.cm-deco{width:100%;max-width:420px;background:transparent;color:#FF6B66;box-shadow:inset 0 0 0 2px var(--red);clip-path:none;min-height:50px;font-size:16px}
 .btn.cm-deco:hover{background:var(--redbg);color:#fff}
+/* Zone d’appui agrandie au doigt, sans changer le dessin (audit, problème 21) : au moins 44 px de haut. */
+.cm-retour,.cm-lien,.hm-titre a,.regl-liens .lien,.zone{position:relative}
+.cm-retour::after,.cm-lien::after,.hm-titre a::after,.regl-liens .lien::after,.zone::after{content:"";position:absolute;top:-12px;right:-8px;bottom:-12px;left:-8px}
 .cm-retour{display:inline-block;margin-bottom:8px;font-weight:600;text-decoration:none}
 .cm-sous-t{font-size:30px;margin-bottom:14px}
 .tel-wrap{max-width:820px}.tel-grp{margin-bottom:12px}.tel-grp h3{margin:0 0 8px}
@@ -2443,7 +2452,7 @@ h2+.cf-ligne{border-top:0}
       <p>Pour consulter l’agenda ou rejoindre DFMM, active JavaScript puis recharge cette page.</p>
     </main>
   </noscript>
-  <div class="demarrage"><picture><source srcset="icons/logo-complet.webp" media="(display-mode: standalone)"><img width="600" height="674" alt="Chargement de DFMM Community"></picture></div>
+  <div class="demarrage"><picture><source srcset="icons/logo-complet.webp" media="(display-mode: standalone)"><img width="600" height="674" alt="Chargement de DFMM Community"></picture><p class="demarrage-t" role="status">DFMM Community<small>Chargement…</small><i aria-hidden="true"></i></p></div>
 </div>
 <template id="tpl"><header class="top">
   <div class="top-in">
@@ -3394,7 +3403,7 @@ h2+.cf-ligne{border-top:0}
   <div><b>DFMM Community</b> — Delta Force Mobile Madagascar</div>
   <div>Une Île. Une Passion. Une communauté</div>
   <div>Communauté indépendante, non affiliée à l’éditeur de Delta Force.</div>
-  <div>Visuels officiels de Delta Force adaptés en fan art par DFMM Community. <a style="display:inline-block" href="https://www.playdeltaforce.com/">Site officiel de Delta Force</a></div>
+  <div>Visuels officiels de Delta Force adaptés en fan art par DFMM Community. <a class="zone" style="display:inline-block" href="https://www.playdeltaforce.com/">Site officiel de Delta Force</a></div>
   <div class="foot-liens"><a href="#reglement">Règlement</a> · <a href="#processus">Processus</a> · <a href="#reglement" data-act="voir-donnees">Données personnelles</a> · <a href="mentions-legales.html">Mentions légales</a></div>
   <div>© 2026 DFMM Community — Tous droits réservés.</div>
   <button class="btn sm ghost" type="button" id="inst-pied" data-act="inst-montrer" hidden>📲 Installer l’application sur ce téléphone</button>
