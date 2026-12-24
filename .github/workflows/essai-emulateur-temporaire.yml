@@ -127,7 +127,7 @@ jobs:
           sh('settings put global window_animation_scale 0'); sh('logcat -c'); sh('logcat -b crash -c');
 
           const D = '/data/data/' + P, PREF = D + '/shared_prefs/CapWebViewSettings.xml';
-          const visible = () => { const f = sh('dumpsys window windows | grep -E "mCurrentFocus"') || focus(); return /mg\.dfmm/.test(f) ? 'application' : 'dehors ' + f.slice(0, 120); };
+          const visible = () => { const f = focus(); return /mg\.dfmm/.test(f) ? 'application' : 'dehors ' + f.slice(0, 120); };
           await bloc('base', async () => {
             log('installation', adb('install', '-r', '-g', 'apk/essai.apk'));
             sh('cmd uimode night no');
@@ -153,19 +153,20 @@ jobs:
             log('recherche fermée, page gardée', [await js("return [document.querySelector('#cherche').hidden,location.hash]"), visible()]);
           });
           await bloc('notification', async () => {
-            sh('am force-stop ' + P); sh("am start -n " + P + "/.MainActivity -a android.intent.action.VIEW --es google.message_id x --es url './#agenda'"); await dodo(7000); await brancher(); log('notification touchée (attendu agenda)', await js('return location.hash'));
-            await js("location.hash='#classements'"); await dodo(800); sh('input keyevent 3'); await dodo(1500); sh('am kill ' + P); await dodo(2000); log('processus tué', sh('pidof ' + P) || 'oui');
-            sh('input keyevent 187'); await dodo(2500); sh('input tap 540 1000'); await dodo(7000); log('reprise depuis les récentes', visible()); await brancher(); log('page (pas agenda)', await js('return location.hash'));
+            const ecoute = "return await new Promise(o=>{Capacitor.addListener('PushNotifications','pushNotificationActionPerformed',a=>o(JSON.stringify(a.notification.data)));setTimeout(()=>o('rien'),4000)})";
+            sh('am force-stop ' + P); sh("am start -n " + P + "/.MainActivity -a android.intent.action.VIEW --es google.message_id x --es url './#agenda'"); await dodo(7000); await brancher(); log('notification touchée (attendu : url)', await js(ecoute));
+            sh('input keyevent 3'); await dodo(2500); const pid = sh('pidof ' + P); sh('am kill ' + P); await dodo(2000); if (/^\d/.test(sh('pidof ' + P))) sh('kill -9 ' + pid); await dodo(1500); log('processus tué', /^\d/.test(sh('pidof ' + P)) ? 'non' : 'oui');
+            sh('input keyevent 187'); await dodo(3000); sh('input tap 540 1000'); await dodo(7000); log('reprise depuis les récentes', visible()); await brancher(); log('notification rejouée (attendu : rien)', await js(ecoute));
           });
           await bloc('secours', async () => {
             adb('push', 'apk/public.tgz', '/data/local/tmp/p.tgz');
             const poser = casse => { sh('am force-stop ' + P); sh('rm -rf ' + D + '/files/maj-a; mkdir -p ' + D + '/files/maj-a; cd ' + D + '/files/maj-a && tar xzf /data/local/tmp/p.tgz');
               sh(casse); const prop = sh('stat -c %U ' + D); sh('chown -R ' + prop + ':' + prop + ' ' + D + '/files; restorecon -R ' + D + '/files');
-              sh("sed -i '/serverBasePath/d; s#</map>#<string name=\"serverBasePath\">" + D + "/files/maj-a</string></map>#' " + PREF); };
+              sh("echo '<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"serverBasePath\">" + D + "/files/maj-a</string><string name=\"lastBinaryVersionName\">1.0</string><string name=\"lastBinaryVersionCode\">1</string></map>' > " + PREF); };
             const etat = () => sh('grep serverBasePath ' + PREF + '; cat ' + D + '/shared_prefs/DfmmSecours.xml | grep refusee; ls ' + D + '/files');
             log('réglages', sh('cat ' + PREF)); log('version', sh('head -c 60 ' + D + '/files/maj-a/dfmm-site/version-appli.json'));
             poser('true'); lancer(); await dodo(20000); log('mise à jour saine : gardée', etat()); await brancher(); log('mise à jour saine : démarrée', await js('return window.dfmmPret'));
-            poser('echo "throw 1;" > ' + D + '/files/maj-a/dfmm-site/js/app.js'); lancer(); await dodo(6000); photo('06-mise-a-jour-cassee'); await dodo(18000); log('mise à jour cassée : abandonnée', etat()); await brancher(); log('copie de l’APK démarrée', await js('return [window.dfmmPret,(await Capacitor.nativePromise("DfmmAppli","etat",{})).refusee]')); photo('07-apres-secours');
+            poser('echo "throw 1;" > ' + D + '/files/maj-a/dfmm-site/js/app.js'); lancer(); await dodo(6000); photo('06-mise-a-jour-cassee'); await dodo(18000); log('journal secours', sh('logcat -d | grep "DFMM" | tail -3')); log('mise à jour cassée : abandonnée', etat()); await brancher(); log('copie de l’APK démarrée', await js('return [window.dfmmPret,(await Capacitor.nativePromise("DfmmAppli","etat",{})).refusee]')); photo('07-apres-secours');
             poser('rm ' + D + '/files/maj-a/dfmm-site/js/app.js'); lancer(); await dodo(9000); log('app.js absent : copie de l’APK', etat()); await brancher(); log('app.js absent : démarrée', await js('return window.dfmmPret'));
             plantage('secours');
           });
