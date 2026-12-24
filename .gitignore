@@ -1,0 +1,3 @@
+# Sauvegardes du site : données personnelles, jamais dans le dépôt (public).
+DFMM_Community_sauvegarde_*.json
+DFMM_Community_images_*.zip
