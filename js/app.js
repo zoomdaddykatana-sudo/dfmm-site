@@ -585,6 +585,7 @@ const TACHES_ADM = [
   ['Publier le classement', 'classements', 'publier provisoire final'],
   ['Confirmer un don', 'cagnotte', 'don mvola sms'],
   ['Faire la sauvegarde de la semaine', 'sauvegarde', 'sauvegarde drive'],
+  ['Télécharger les images', 'sauvegarde', 'images photos captures drive mois'],
   ['Écrire à un joueur', 'messages', 'message ecrire'],
   ['Sanctionner un joueur', 'sanctions', 'avertissement suspension'],
   ['Ajouter un clan', 'clans', 'creer nouveau clan chef'],
@@ -4096,10 +4097,13 @@ TAB.sauvegarde = {
     + '<div class="adm-sv-prive"><b>Fichier confidentiel</b><br>Il contient des données personnelles. Garde-le dans le dossier privé « Sauvegarde app dfmm » de Google Drive. Ne partage ni le fichier ni le dossier.</div>'
     + '<button class="btn" type="button" data-act="sv2-json">Télécharger la sauvegarde</button>'
     + '<div id="sv-etat" class="mute small" role="status"></div>'
-    + '<p class="mute small"><b>Hors sauvegarde</b> · Les images et les comptes de connexion (adresses et mots de passe) restent dans Supabase.</p></section>'
+    + '<p class="mute small"><b>Hors sauvegarde</b> · Les comptes de connexion (adresses et mots de passe) restent dans Supabase. Les images ont leur propre copie.</p></section>'
+    + '<section class="panel"><h3>Copie des images</h3><div id="si-derniere" class="adm-sv-date" role="status"></div>'
+    + '<p>Une fois par mois, télécharge toutes les images dans un seul fichier, puis range-le dans le dossier privé « Sauvegarde app dfmm » de Google Drive.</p>'
+    + '<button class="btn" type="button" data-act="sv2-images">Télécharger les images</button><div id="si-etat" class="mute small" role="status"></div></section>'
     + '<section class="panel"><h3>Stockage des images</h3><div id="st-etat" class="small">Chargement…</div></section></div>',
   body: () => '',
-  charger: () => { chargerStockage(); const z = $('#sv-derniere'); if (z) z.innerHTML = '<span class="mute small">Dernière sauvegarde</span><b>' + (ADM.derniereSauvegarde ? fDT(L.versLocal(ADM.derniereSauvegarde)) : 'jamais') + '</b>' + (ADM.sauvegardeEnRetard ? '<strong class="adm-sv-retard">À faire</strong>' : ''); }
+  charger: () => { chargerStockage(); dateImages(); const z = $('#sv-derniere'); if (z) z.innerHTML = '<span class="mute small">Dernière sauvegarde</span><b>' + (ADM.derniereSauvegarde ? fDT(L.versLocal(ADM.derniereSauvegarde)) : 'jamais') + '</b>' + (ADM.sauvegardeEnRetard ? '<strong class="adm-sv-retard">À faire</strong>' : ''); }
 };
 async function telechargerSauvegarde(b) {
   const etat = $('#sv-etat'); b.disabled = true;
@@ -4134,6 +4138,42 @@ async function telechargerSauvegarde(b) {
 ACTIONS['ins-decider'] = b => deciderInscriptionSB(b);
 ACTIONS['ins-reverifier'] = b => reverifierInscription(b);
 ACTIONS['sv2-json'] = b => telechargerSauvegarde(b);
+// Copie mensuelle des images (Katana, 24/12/2026, migration 0108) : tous les dossiers dans un seul fichier .zip.
+async function dateImages() {
+  const z = $('#si-derniere'); if (!z) return;
+  const { data, error } = await SB.from('journal').select('date').eq('type', 'Images').order('date', { ascending: false }).limit(1);
+  if (error) { z.textContent = 'Date de la dernière copie illisible.'; return; }
+  const d = data && data[0] ? data[0].date : null, retard = !d || Date.now() - new Date(d).getTime() > 30 * 86400000;
+  z.innerHTML = '<span class="mute small">Dernière copie</span><b>' + (d ? fDT(L.versLocal(d)) : 'jamais') + '</b>' + (retard ? '<strong class="adm-sv-retard">À faire</strong>' : '');
+}
+ACTIONS['sv2-images'] = async b => {
+  const etat = $('#si-etat'); b.disabled = true; etat.textContent = 'Lecture de la liste…';
+  try {
+    const { data, error } = await SB.rpc('stockage_fichiers');
+    if (error) throw new Error(erreurRpc(error));
+    const liste = data || [], fichiers = [], rates = [];
+    if (!liste.length) { etat.textContent = 'Aucune image à copier.'; return; }
+    for (let i = 0; i < liste.length; i += 4) {
+      etat.textContent = 'Images : ' + i + ' sur ' + liste.length + '…';
+      await Promise.all(liste.slice(i, i + 4).map(async f => {
+        const r = await SB.storage.from(f.dossier).download(f.nom).catch(e => ({ error: e }));
+        if (r.error || !r.data) rates.push(f.dossier + '/' + f.nom);
+        else fichiers.push({ nom: f.dossier + '/' + f.nom, octets: new Uint8Array(await r.data.arrayBuffer()) });
+      }));
+    }
+    // Une copie incomplète n'est jamais donnée pour bonne.
+    if (rates.length) throw new Error(rates.length + (rates.length > 1 ? ' images n’ont pas pu être lues' : ' image n’a pas pu être lue') + '. Vérifie la connexion, puis réessaie.');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(L.zip(fichiers), { type: 'application/zip' }));
+    a.download = 'DFMM_Community_images_' + now().slice(0, 10) + '.zip';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 10000);
+    const j = await SB.from('journal').insert({ type: 'Images', decision: 'Copie des images téléchargée (' + fichiers.length + ')' });
+    etat.textContent = fichiers.length + (fichiers.length > 1 ? ' images téléchargées.' : ' image téléchargée.') + (j.error ? ' La date n’a pas pu être notée.' : ' Range le fichier dans le Drive.');
+    dateImages();
+  } catch (x) { etat.textContent = 'Échec : ' + x.message; }
+  finally { b.disabled = false; }
+};
 // Stockage des images (migration 0038) : place utilisée et fichiers orphelins (plus d'une heure, cités par aucune ligne).
 let STOCKAGE = null;
 function tailleTxt(o) { o = Number(o) || 0; return o >= 1048576 ? (o / 1048576).toFixed(1).replace('.', ',') + ' Mo' : Math.max(1, Math.round(o / 1024)) + ' Ko'; }

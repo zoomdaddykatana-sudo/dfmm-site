@@ -1032,4 +1032,24 @@ var L = (function () {
     TEL_CATS: TEL_CATS, telBase: telBase, telEvaluer: telEvaluer, telIdentifier: telIdentifier, telClasseRam: telClasseRam, telNoteTel: telNoteTel, telSeuils: telSeuils
   };
 })();
+// Fichier .zip sans compression (les images sont déjà compressées) : [{ nom, octets }] → morceaux pour un Blob.
+let CRC_TABLE = null;
+L.crc32 = o => {
+  if (!CRC_TABLE) CRC_TABLE = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  let c = 0xFFFFFFFF; for (let i = 0; i < o.length; i++) c = CRC_TABLE[(c ^ o[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+};
+L.zip = fichiers => {
+  const morceaux = [], index = []; let pos = 0;
+  const entete = l => { const b = new Uint8Array(l.reduce((n, x) => n + x[0], 0)), d = new DataView(b.buffer); let p = 0; l.forEach(([t, val]) => { if (t === 2) d.setUint16(p, val, true); else d.setUint32(p, val, true); p += t; }); return b; };
+  const ajoute = (l, b) => { l.push(b); return b.length; };
+  fichiers.forEach(f => {
+    const nom = new TextEncoder().encode(f.nom), n = f.octets.length, debut = pos;
+    const commun = [[2, 20], [2, 0x800], [2, 0], [2, 0], [2, 33], [4, L.crc32(f.octets)], [4, n], [4, n], [2, nom.length], [2, 0]];
+    pos += ajoute(morceaux, entete([[4, 0x04034b50], ...commun])) + ajoute(morceaux, nom) + ajoute(morceaux, f.octets);
+    index.push(entete([[4, 0x02014b50], [2, 20], ...commun, [2, 0], [2, 0], [2, 0], [4, 0], [4, debut]]), nom);
+  });
+  const taille = index.reduce((n, b) => n + b.length, 0);
+  return morceaux.concat(index, [entete([[4, 0x06054b50], [2, 0], [2, 0], [2, fichiers.length], [2, fichiers.length], [4, taille], [4, pos], [2, 0]])]);
+};
 if (typeof module !== 'undefined') module.exports = L;

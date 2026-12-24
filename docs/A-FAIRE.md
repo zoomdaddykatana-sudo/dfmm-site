@@ -38,8 +38,9 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
 | **Essai en mode avion** de l'affichage immédiat hors connexion | 3 | 3 | 9 | S | K | Attend Katana | [Fiche](appdroid-dfmm.md), section 10 bis |
-| **Audit complet du site**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | Refonte du briefing terminée : à lancer par Katana (message à copier dans le plan) | Date à refixer selon l'avancement. [Plan](AUDIT-PLAN.md), section 4 |
+| **Corrections de l'[audit du site](AUDIT-SITE.md)** (rapport fini le 23/12/2026) : décisions 2, 3, 4 et 6 faites ; texte du chapitre 13 et lots restants | 3 | 3 | 9 | M | CC | Attend Katana (texte et lots) | [Plan en lots](AUDIT-SITE.md) |
 | **Audit complet de l'application Android**, d'une seule traite, corrections comprises (demande de Katana du 22/12/2026) | 3 | 3 | 9 | L | CC | À lancer par Katana après l'audit du site | Date à refixer selon l'avancement. [Plan](AUDIT-PLAN.md), section 5 |
+| Première copie des images : Administration > Sauvegarde > « Télécharger les images », puis chaque mois | 3 | 2 | 6 | S | K | Récurrent | Dossier « Sauvegarde app dfmm » du Drive |
 | Clans : chaque chef complète sa fiche (tag, logo, date de fondation), puis annonce Facebook | 3 | 2 | 6 | S | K | À faire | Corrections de la session 1 en ligne, [la fiche](CLAN-CORRECTIONS.md) |
 | Lien du site ouvert dans Facebook Lite : alerte « site non sécurisé » sans bouton pour continuer (le site est bien en HTTPS) | 3 | 2 | 6 | S | K | Attend Katana | Essai dans Chrome, puis capture de l'alerte et modèle du téléphone |
 | Publier les résultats de la rencontre contre 7G (décocher d'abord « Publier cette manche » pour la manche jouée avec un étranger, puis « Publier les résultats »), puis, si voulu, brouillon Facebook avec l'affiche | 3 | 2 | 6 | S | K | À faire | Chemin de clics : PR 308 |
