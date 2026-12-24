@@ -349,7 +349,7 @@ var L = (function () {
     if (eff && typeof eff === 'object') {
       ['HAAVK', 'GTI'].forEach(function (f) {
         var e = Number(eff[f]);
-        if (eff[f] !== null && eff[f] !== undefined && isFinite(e) && e !== nb[f]) P.push('La capture compte ' + e + ' joueur(s) ' + f + ', mais ' + nb[f] + ' ligne(s) ' + f + ' ont été lues : ' + (e > nb[f] ? 'ajoutez la ou les lignes oubliées' : 'retirez la ou les lignes en trop') + ' (« Ajouter une ligne »), en recopiant la capture.');
+        if (eff[f] !== null && eff[f] !== undefined && isFinite(e) && e !== nb[f]) P.push('La capture compte ' + e + ' joueur(s) ' + f + ', mais ' + nb[f] + ' ligne(s) ' + f + ' ont été lues : ' + (e > nb[f] ? 'ajoute la ou les lignes oubliées' : 'retire la ou les lignes en trop') + ' (« Ajouter une ligne »), en recopiant la capture.');
       });
     }
     if (sansP.length) P.push('Pseudo à recopier depuis la capture, ligne(s) ' + sansP.join(', ') + '.');
@@ -985,7 +985,7 @@ var L = (function () {
       if (d.jeuInstalle) aj('info', 'JEU_INSTALLE', 'Delta Force Mobile est déjà installé : la place qu’il occupe n’est pas demandée en plus. Il reste ' + (d.stockageLibre / 1e9).toFixed(1).replace('.', ',') + ' Go libres pour ses mises à jour.');
       else if (stoMin && d.stockageLibre / 1e9 < stoMin) {
         stockage = true;
-        aj('corrigeable', 'STOCKAGE', 'Il reste ' + (d.stockageLibre / 1e9).toFixed(1).replace('.', ',') + ' Go libres. Le jeu demande au moins ' + stoMin + ' Go libres (sans doute plus aujourd’hui) : libérez de la place, puis touchez « Relire ».');
+        aj('corrigeable', 'STOCKAGE', 'Il reste ' + (d.stockageLibre / 1e9).toFixed(1).replace('.', ',') + ' Go libres. Le jeu demande au moins ' + stoMin + ' Go libres (sans doute plus aujourd’hui) : libère de la place, puis touche « Relire ».');
       }
     } else aj('info', 'STOCKAGE_INCONNU', 'Espace libre non lu.');
     var id = telIdentifier(d, base);

@@ -191,7 +191,7 @@ test('Firebase : message de l’application (page au toucher, canal dfmm, durée
 
 test('Firebase : message de discussion en données seules (bulle fabriquée par l’application)', () => {
   const msg = { cle: 'k', cible: 'tel:7', user_id: 'u', tag: 'disc_general', titre: 'DFMM Community',
-    texte: 'De nouveaux messages vous attendent dans la discussion Général DFMM.' };
+    texte: 'De nouveaux messages t’attendent dans la discussion Général DFMM.' };
   const m = A.messageFcm('jeton', msg, 120).message;
   assert.equal(m.notification, undefined);
   assert.equal(m.android.notification, undefined);

@@ -81,7 +81,7 @@ public class BullePlugin extends Plugin {
             if (enBulle) { repondre(call, "ouverte"); return; }
             // Pas encore de bulle pour cette conversation : notification normale, avec l'icône de bulle à toucher.
             DfmmMessagingService.notifier(ctx, raccourci, t, page, "discussions",
-                "Touchez l'icône de bulle de cette notification pour ouvrir la discussion en bulle.", false, 0, false);
+                "Touche l'icône de bulle de cette notification pour ouvrir la discussion en bulle.", false, 0, false);
             repondre(call, "icone");
         }, 900);
     }

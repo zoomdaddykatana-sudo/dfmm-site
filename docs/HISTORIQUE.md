@@ -1029,5 +1029,5 @@ Réponses de Katana aux huit questions du rapport `docs/AUDIT-SITE.md` : 1 non, 
 4. **Images** : Administration > Sauvegarde > « Télécharger les images » (`stockage_fichiers`, `L.zip`), un fichier .zip à ranger dans le Drive chaque mois ; date notée au journal (type « Images ») ; une copie incomplète est refusée.
 5. **Chapitre 13** à compléter : texte à valider mot pour mot par Katana avant la mise en ligne.
 6. **Effacement** : l'alias redevient le pseudo et les notifications du joueur sont supprimées.
-7. **Tutoiement** partout, sauf dans le règlement.
+7. **Tutoiement** partout, sauf dans le règlement (migration 0109 pour les messages de la base ; site, fonctions `inscription`, `pseudo-volsever`, `equipe-pseudos`, application au prochain APK). Le « vous » reste quand le texte parle à deux camps (litige entre clans, amical). Les notifications déjà envoyées ne changent pas.
 8. **Cahier**, section 12, à mettre à jour.

@@ -28,10 +28,10 @@ function limiteAtteinte(nbJour, nbMinute, maxJour, maxMinute) {
   return !(Number.isFinite(maxJour) && Number.isFinite(maxMinute)) || nbJour >= maxJour || nbMinute >= maxMinute;
 }
 const MESSAGES = {
-  conforme: 'Votre pseudo est confirmé : il correspond à votre profil.',
-  modifie: 'Votre pseudo est mis à jour.',
-  ecart: 'Le pseudo lu sur votre profil est différent de celui que vous avez déclaré. Le pseudo du profil est retenu ; Katana va vérifier.',
-  attente: 'La vérification automatique n’a pas pu se faire. Votre déclaration est en attente : Katana va la valider à la main.',
+  conforme: 'Ton pseudo est confirmé : il correspond à ton profil.',
+  modifie: 'Ton pseudo est mis à jour.',
+  ecart: 'Le pseudo lu sur ton profil est différent de celui que tu as déclaré. Le pseudo du profil est retenu ; Katana va vérifier.',
+  attente: 'La vérification automatique n’a pas pu se faire. Ta déclaration est en attente : Katana va la valider à la main.',
 };
 // FIN-AIDES
 
@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
     // 1. Le membre connecté
     const appelant = createClient(url, clePublique, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } });
     const { data: qui } = await appelant.auth.getUser();
-    if (!qui?.user) return reponse({ erreur: 'Connectez-vous d’abord.' }, 401);
+    if (!qui?.user) return reponse({ erreur: 'Connecte-toi d’abord.' }, 401);
     const corpsDemande = await req.json().catch(() => ({}));
     const { compte_id, pseudo, reverifier_inscription, verifier_pseudo_classement, verifier_pseudo_manuel } = corpsDemande;
     const sb = createClient(url, cleServeur, { auth: { persistSession: false } });
@@ -136,7 +136,7 @@ Deno.serve(async (req) => {
     const { data: m } = await sb.from('membres').select('id, statut').eq('user_id', qui.user.id).maybeSingle();
     if (!m || m.statut !== 'actif') return reponse({ erreur: 'Cette démarche est réservée aux membres actifs.' }, 403);
     const { data: c } = await sb.from('comptes_jeu').select('id, uid, statut').eq('id', Number(compte_id)).eq('membre_id', m.id).maybeSingle();
-    if (!c || c.statut === 'remplace') return reponse({ erreur: 'Choisissez l’un de vos comptes.' }, 400);
+    if (!c || c.statut === 'remplace') return reponse({ erreur: 'Choisis l’un de tes comptes.' }, 400);
     // 1 ter. Contrôles avant tout appel à volsever (migration 0015) : pas de suspension, pseudo pas trop long,
     // aucune déclaration en attente, 1 déclaration par compte et par « pseudo_delai_h » heures. La déclaration est notée.
     const { error: er } = await sb.rpc('reserver_declaration_pseudo', { p_user: qui.user.id, p_compte: c.id, p_tape: tape });
@@ -151,6 +151,6 @@ Deno.serve(async (req) => {
     if (error) return reponse({ erreur: error.message }, 400);
     return reponse({ issue, message: MESSAGES[issue as keyof typeof MESSAGES] ?? '', pseudo_retenu: r.pseudo });
   } catch (_e) {
-    return reponse({ erreur: 'Erreur inattendue. Réessayez plus tard.' }, 500);
+    return reponse({ erreur: 'Erreur inattendue. Réessaie plus tard.' }, 500);
   }
 });

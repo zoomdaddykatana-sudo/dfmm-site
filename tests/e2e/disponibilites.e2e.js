@@ -223,7 +223,7 @@ srv.listen(PORT, async () => {
     await p.goto(URL0 + '#compte-dispos'); await p.waitForTimeout(900);
     await etape('Suspendu : message bloqué, ni grille ni bouton ; écriture refusée', async () => {
       const t = await p.textContent('#mes-dispos');
-      if (!/Démarche impossible pendant une suspension\. Vous pouvez contester la sanction dans « Mon compte » pendant le délai prévu\./.test(t)) throw new Error(t);
+      if (!/Démarche impossible pendant une suspension\. Tu peux contester la sanction dans « Mon compte » pendant le délai prévu\./.test(t)) throw new Error(t);
       if (await p.$('#mes-dispos .dp-c, [data-act="dispo-enregistrer"]')) throw new Error('formulaire visible');
       const r = await p.evaluate(async () => (await window.supabase.createClient().rpc('enregistrer_disponibilites', { p_cases: [{ jour: 'lun', creneau: '12-14', niveau: 'possible' }] })).error);
       if (!r || !/suspension/.test(r.message)) throw new Error('écriture acceptée');

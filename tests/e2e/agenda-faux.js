@@ -15,7 +15,7 @@
   const evtOuvert = id => {
     const e = evt(id); exiger(e, 'Événement introuvable.'); exiger(!e.retire_le, 'Cet événement est annulé.');
     exiger(e.inscriptions !== false, 'Cet événement n’a pas d’inscription.'); exiger(ouvert(e), 'Les inscriptions sont fermées.');
-    exiger(!(e.type === 'tournoi' && T('agenda_rencontres').some(r => r.evenement_id === e.id)), 'Le tableau du tournoi est déjà fait : demandez à Katana.');
+    exiger(!(e.type === 'tournoi' && T('agenda_rencontres').some(r => r.evenement_id === e.id)), 'Le tableau du tournoi est déjà fait : demande à Katana.');
     return e;
   };
   const depart = (eid, m) => {
@@ -59,7 +59,7 @@
     },
     agenda_participer: p => {
       const m = membre(), e = evtOuvert(p.p_evt);
-      if (p.p_oui) { exiger(e.type !== 'tournoi', 'Tournoi : inscrivez une équipe ou rejoignez-en une.');
+      if (p.p_oui) { exiger(e.type !== 'tournoi', 'Tournoi : inscris une équipe ou rejoins-en une.');
         const deja = T('agenda_inscrits').some(i => i.evenement_id === e.id && i.membre_id === m);
         exiger(deja || !e.places || T('agenda_inscrits').filter(i => i.evenement_id === e.id).length < e.places, 'C’est complet (' + e.places + ' places).');
         if (!T('agenda_inscrits').some(i => i.evenement_id === e.id && i.membre_id === m)) DB.agenda_inscrits.push({ evenement_id: e.id, membre_id: m, equipe_id: null }); }
@@ -95,7 +95,7 @@
       exiger(role() === 'admin', 'Réservé à Katana.');
       depart(Number(p.p_evt), Number(p.p_membre));
       DB.agenda_inscrits = T('agenda_inscrits').filter(i => !(i.evenement_id === Number(p.p_evt) && i.membre_id === Number(p.p_membre)));
-      DB.notifications.push({ id: ++seq, membre_id: Number(p.p_membre), texte: 'Katana vous a retiré' + (p.p_motif ? ' : ' + p.p_motif : '') + '.', cree_le: new Date().toISOString() });
+      DB.notifications.push({ id: ++seq, membre_id: Number(p.p_membre), texte: 'Katana t’a retiré' + (p.p_motif ? ' : ' + p.p_motif : '') + '.', cree_le: new Date().toISOString() });
       return null;
     },
     // Tirage imité dans l'ordre d'inscription (le vrai est au hasard) : le résultat du test est ainsi toujours le même.

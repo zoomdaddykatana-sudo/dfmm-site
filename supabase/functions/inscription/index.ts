@@ -111,18 +111,18 @@ function interpreterMx(corps) {
   return mx.some(a => { const h = a.data.trim().split(/\s+/)[1]; return h && h !== '.'; }) ? 'ok' : 'sans_mx';
 }
 const MESSAGES_EMAIL = {
-  inexistant: 'Le domaine de votre adresse e-mail n’existe pas. Vérifiez l’orthographe (par exemple gmail.com).',
-  sans_mx: 'Votre adresse e-mail ne peut pas recevoir de messages (domaine sans serveur de messagerie). Utilisez une autre adresse.',
-  jetable: 'Les adresses e-mail temporaires (jetables) ne sont pas acceptées. Utilisez votre adresse habituelle.',
+  inexistant: 'Le domaine de ton adresse e-mail n’existe pas. Vérifie l’orthographe (par exemple gmail.com).',
+  sans_mx: 'Ton adresse e-mail ne peut pas recevoir de messages (domaine sans serveur de messagerie). Utilise une autre adresse.',
+  jetable: 'Les adresses e-mail temporaires (jetables) ne sont pas acceptées. Utilise ton adresse habituelle.',
 };
-const MESSAGE_UID_INCONNU = 'Cet UID n’existe pas dans Delta Force. Vérifiez-le sur votre profil de jeu (chiffres seulement), puis réessayez.';
-const MESSAGE_TROP_D_INSCRIPTIONS = 'Trop d’inscriptions en ce moment. Réessayez dans une heure. Si le problème continue, écrivez à Katana sur Messenger.';
-const MESSAGE_TROP_MEME_CONNEXION = 'Trop d’inscriptions depuis cette connexion internet en une heure. Réessayez dans une heure, ou depuis une autre connexion (Wi-Fi ou données mobiles). Si le problème continue, écrivez à Katana sur Messenger.';
+const MESSAGE_UID_INCONNU = 'Cet UID n’existe pas dans Delta Force. Vérifie-le sur ton profil de jeu (chiffres seulement), puis réessaie.';
+const MESSAGE_TROP_D_INSCRIPTIONS = 'Trop d’inscriptions en ce moment. Réessaie dans une heure. Si le problème continue, écris à Katana sur Messenger.';
+const MESSAGE_TROP_MEME_CONNEXION = 'Trop d’inscriptions depuis cette connexion internet en une heure. Réessaie dans une heure, ou depuis une autre connexion (Wi-Fi ou données mobiles). Si le problème continue, écris à Katana sur Messenger.';
 // Un seul message pour tous les doublons (e-mail, lien Facebook, UID) : on ne peut pas savoir lequel est déjà inscrit.
-const MESSAGE_ALIAS = 'Cet alias n’est pas disponible : il est déjà pris ou ressemble trop à celui d’un autre membre. Revenez à la première étape pour en choisir un autre.';
-const MESSAGE_DOUBLON = 'Une inscription existe déjà avec cet e-mail, ce lien Facebook ou cet UID. Si c’est une erreur, écrivez à Katana sur Messenger.';
-const MESSAGE_QUOTA_VOLSEVER = 'Les vérifications d’UID du jour sont épuisées. Réessayez demain. Si c’est urgent, écrivez à Katana sur Messenger.';
-const MESSAGE_PLUS_TARD = 'Inscription impossible pour le moment. Réessayez plus tard. Si le problème continue, écrivez à Katana sur Messenger.';
+const MESSAGE_ALIAS = 'Cet alias n’est pas disponible : il est déjà pris ou ressemble trop à celui d’un autre membre. Reviens à la première étape pour en choisir un autre.';
+const MESSAGE_DOUBLON = 'Une inscription existe déjà avec cet e-mail, ce lien Facebook ou cet UID. Si c’est une erreur, écris à Katana sur Messenger.';
+const MESSAGE_QUOTA_VOLSEVER = 'Les vérifications d’UID du jour sont épuisées. Réessaie demain. Si c’est urgent, écris à Katana sur Messenger.';
+const MESSAGE_PLUS_TARD = 'Inscription impossible pour le moment. Réessaie plus tard. Si le problème continue, écris à Katana sur Messenger.';
 
 // ----- Adresse IP du joueur, lue dans les en-têtes posés par l'hébergeur -----
 // lire(nom) renvoie la valeur d'un en-tête. Ordre : cf-connecting-ip, x-real-ip, puis la 1re adresse de x-forwarded-for.

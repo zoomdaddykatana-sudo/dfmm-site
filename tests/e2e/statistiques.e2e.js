@@ -73,7 +73,7 @@ srv.listen(PORT, async () => {
     await p.goto(URL0 + '#admin-statistiques'); await p.waitForTimeout(1500);
     await etape('À l’ouverture : rien n’est calculé, un bouton « Calculer », aucun téléchargement', async () => {
       if ((await p.$$('#st-liste tbody tr')).length) throw new Error('tableau déjà affiché');
-      if ((await p.textContent('#st-liste')).indexOf('touchez « Calculer »') < 0) throw new Error('invitation absente');
+      if ((await p.textContent('#st-liste')).indexOf('touche « Calculer »') < 0) throw new Error('invitation absente');
       if (await p.$('[data-act="st-csv"]')) throw new Error('bouton CSV encore là');
       if ((await p.textContent('#adm-page')).indexOf('CSV') >= 0) throw new Error('mot CSV affiché');
       await p.click('[data-act="st-calculer"]'); await p.waitForTimeout(600);

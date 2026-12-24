@@ -131,12 +131,12 @@ srv.listen(PORT, async () => {
     });
     await etape('Stockage plein : « Incompatible » ; case « déjà installé » cochée : place du jeu non demandée, gardée sur l’appareil', async () => {
       let t = await tv.p.textContent('#tel-zone');
-      if (!t.includes('Incompatible') || !t.includes('libérez de la place')) throw new Error('avant : ' + t.slice(0, 200));
+      if (!t.includes('Incompatible') || !t.includes('libère de la place')) throw new Error('avant : ' + t.slice(0, 200));
       if (await tv.p.isChecked('#tel-jeu')) throw new Error('cochée par défaut');
       await tv.p.check('#tel-jeu');
       await tv.p.waitForFunction(() => /Confortable/.test(document.querySelector('#tel-zone .tel-res').textContent));
       t = await tv.p.textContent('#tel-zone');
-      if (!t.includes('déjà installé : la place qu’il occupe n’est pas demandée') || t.includes('libérez de la place')) throw new Error('après : ' + t.slice(0, 300));
+      if (!t.includes('déjà installé : la place qu’il occupe n’est pas demandée') || t.includes('libère de la place')) throw new Error('après : ' + t.slice(0, 300));
       await cap(tv.p, 'telephone-4-jeu-installe');
       await tv.p.reload(); await tv.p.waitForSelector('#tel-zone .tel-res');
       if (!(await tv.p.isChecked('#tel-jeu'))) throw new Error('réponse non gardée');
@@ -152,7 +152,7 @@ srv.listen(PORT, async () => {
       if (!(await tj.p.isVisible('#tel-jeu-detecte')) || await tj.p.locator('#tel-jeu').count()) throw new Error('affichage');
       for (const x of ['Confortable', 'Delta Force Mobile est installé sur ce téléphone (version 1.202.37108.5301)', 'n’est pas demandée en plus', 'installé, version 1.202.37108.5301'])
         if (!t.includes(x)) throw new Error('absent : ' + x);
-      if (t.includes('libérez de la place')) throw new Error('stockage encore exigé');
+      if (t.includes('libère de la place')) throw new Error('stockage encore exigé');
       await cap(tj.p, 'telephone-5-jeu-detecte');
       await tj.p.click('[data-act="tel-copier"]');
       await tj.p.waitForFunction(async () => /Jeu déjà installé : oui \(détecté\)\n[\s\S]*Jeu · Delta Force Mobile : installé, version/.test(await navigator.clipboard.readText()));

@@ -127,7 +127,7 @@ declare n int; x bigint; t text; j jsonb;
 begin
   select count(*) into n from public.matchs where id = (select id from ids where nom = 'M1') and type = 'libre' and statut = 'brouillon' and creneau_id = (select id from ids where nom = 'L1');
   insert into resultats (test, ok, detail) values ('Un créneau = un match libre en brouillon', n = 1, n || '');
-  select count(*) into n from public.notifications where membre_id = (select id from ids where nom = 'B') and texte like 'Vous êtes responsable GTI du match libre%';
+  select count(*) into n from public.notifications where membre_id = (select id from ids where nom = 'B') and texte like 'Tu es responsable GTI du match libre%';
   insert into resultats (test, ok, detail) values ('Responsable GTI averti', n = 1, n || ' notification(s)');
   select count(*) into n from public.notifications where membre_id = (select id from ids where nom = 'D');
   insert into resultats (test, ok, detail) values ('Responsable suspendu non averti (demande retenue)', n = 1, n || ' notification(s) (la sanction seulement)');

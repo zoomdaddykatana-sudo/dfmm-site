@@ -82,7 +82,7 @@ public class DfmmMessagingService extends MessagingService {
         if (!tag.matches("[a-z_]+")) tag = "discussions";
         String url = val(d, "url", "./#discussions");
         String page = url.matches("\\./#[a-z0-9-]+") ? url.substring(3) : "discussions";
-        String texte = val(d, "texte", "De nouveaux messages vous attendent.");
+        String texte = val(d, "texte", "De nouveaux messages t'attendent.");
         int nombre = 1;   // au moins le message annoncé
         try { nombre = Math.max(1, Integer.parseInt(val(d, "nombre", "1"))); } catch (NumberFormatException e) { /* 1 */ }
         notifier(ctx, "disc-" + tag, titre(tag), page, tag, texte, false, nombre, false);
@@ -236,7 +236,7 @@ public class DfmmMessagingService extends MessagingService {
         creerCanal(ctx);
         IconCompat icone = icone(ctx, nombre);
         Person dfmm = dfmm(icone);
-        Person moi = new Person.Builder().setName("Vous").setKey("moi").build();
+        Person moi = new Person.Builder().setName("Toi").setKey("moi").build();
         PendingIntent piOuvrir = PendingIntent.getActivity(ctx, (raccourci + ":ouvrir").hashCode(), intentOuvrir(ctx, raccourci, page, tag),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         publierRaccourci(ctx, raccourci, titre, page, tag, icone);

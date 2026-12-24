@@ -124,13 +124,13 @@ srv.listen(PORT, async () => {
       vrai(ag.t === Date.parse('2026-12-13T08:30:00Z') && r.t === ag.t, 'copies non relues');
       vrai((await texte(p, '#ag-zone')).includes('Fête de fin d’année DFMM'), 'agenda non affiché');
     });
-    await etape('Envoi sans Internet : « Disponible quand vous serez connecté. »', async () => {
+    await etape('Envoi sans Internet : « Disponible quand tu seras connecté. »', async () => {
       await aller(p, '#agenda-e-3');
       await p.evaluate(() => localStorage.setItem('faux-hors-ligne', '1'));   // Internet perdu, page déjà ouverte
       await p.click('[data-act="ag-participer"][data-oui="1"]');
       await p.waitForTimeout(300);
       const t = await texte(p, '#toast');
-      vrai(t === 'Disponible quand vous serez connecté.', 'message : ' + t);
+      vrai(t === 'Disponible quand tu seras connecté.', 'message : ' + t);
       await cap(p, 'hors-ligne-envoi');
     });
     await etape('Retour sur l’application (bandeau affiché) : relecture automatique', async () => {
@@ -290,7 +290,7 @@ srv.listen(PORT, async () => {
       vrai(await p5.evaluate(() => [...document.querySelectorAll('#clans-zone .clan-logo img')].some(i => i.src.startsWith('blob:') && i.naturalWidth > 0)), 'logo non affiché');
       await aller(p5, '#evenements');
       const ev5 = await texte(p5, '#ev-zone');
-      vrai(!/quand vous serez connecté|impossible|Chargement/.test(ev5), 'événements : ' + ev5.slice(0, 120));
+      vrai(!/quand tu seras connecté|impossible|Chargement/.test(ev5), 'événements : ' + ev5.slice(0, 120));
       await aller(p5, '#discussions-joueurs');
       vrai((await texte(p5, '#di-zone')).includes('Faux 3'), 'liste des joueurs absente');
       await aller(p5, '#discussions-general');

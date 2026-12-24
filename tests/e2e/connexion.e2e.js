@@ -154,7 +154,7 @@ srv.listen(PORT, async () => {
       await p.goto(URL0 + '#compte-demandes'); await p.waitForSelector('#mon-dossier .cm-carte, #mon-dossier .note');
       await p.goto(URL0 + '#compte-infos'); await p.waitForSelector('[data-act="moi-retrait"]');
       // Alias : proposé par le joueur, jamais changé directement (migration 0099).
-      await p.evaluate(() => { window.FAUX_RPC = Object.assign(window.FAUX_RPC || {}, { demander_alias: () => 'en_attente', utiliser_ticket_alias: x => { if (x.p_alias === 'Pris') throw new Error('Cet alias n\'est pas disponible (déjà pris, ou trop ressemblant à celui d\'un autre membre). Choisissez-en un autre.'); return x.p_alias; } }); });
+      await p.evaluate(() => { window.FAUX_RPC = Object.assign(window.FAUX_RPC || {}, { demander_alias: () => 'en_attente', utiliser_ticket_alias: x => { if (x.p_alias === 'Pris') throw new Error('Cet alias n\'est pas disponible (déjà pris, ou trop ressemblant à celui d\'un autre membre). Choisis-en un autre.'); return x.p_alias; } }); });
       await p.click('[data-act="moi-alias"]'); await p.fill('#d-alias', 'Pris'); await p.click('button:has-text("Utiliser mon ticket")');
       if (!/Coche la case/.test(await p.textContent('#d-err'))) throw new Error('confirmation non demandée');
       await p.check('#d-ok'); await p.click('button:has-text("Utiliser mon ticket")');

@@ -158,5 +158,5 @@ test('lot 3 de l’audit : doublons après la limite, message unique, quota vols
   assert.doesNotMatch(src, /erreur: [^}]*\b(ep|el|ed|eu|ei|ea|es)\.message/);
   assert.match(src, /erreur: e instanceof ErreurVisible \? e\.message : MESSAGE_PLUS_TARD/);
   assert.match(V.MESSAGE_DOUBLON, /e-mail, ce lien Facebook ou cet UID/);
-  assert.match(V.MESSAGE_QUOTA_VOLSEVER, /Réessayez demain/);
+  assert.match(V.MESSAGE_QUOTA_VOLSEVER, /Réessaie demain/);
 });

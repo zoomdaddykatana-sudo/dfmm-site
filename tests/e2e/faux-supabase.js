@@ -92,7 +92,7 @@
     poser_exception_match: p => {
       const m = DB.matchs.find(x => x.id === p.p_match); if (!m) throw new Error('Match introuvable.');
       if (!['brouillon', 'attente'].includes(m.statut)) throw new Error('Exception possible seulement sur un brouillon ou un match en attente.');
-      if (p.p_critere === 'fin') throw new Error('L’heure de fin ne peut pas recevoir d’exception : corrigez-la.');
+      if (p.p_critere === 'fin') throw new Error('L’heure de fin ne peut pas recevoir d’exception : corrige-la.');
       if (p.p_critere === 'ecart') throw new Error('L’écart entre les factions ne peut pas recevoir d’exception (jamais plus d’un joueur d’écart).');
       if (!String(p.p_motif || '').trim()) throw new Error('Le motif est obligatoire.');
       DB.matchs_exceptions = (DB.matchs_exceptions || []).filter(x => !(x.match_id === m.id && x.critere === p.p_critere));
@@ -111,7 +111,7 @@
     decider_match: p => {
       const m = DB.matchs.find(x => x.id === p.p_match);
       const caps = DB.captures.filter(c => c.match_id === m.id);
-      if (p.p_decision === 'valider') { if (!caps.length) throw new Error('Ajoutez au moins une capture avant de valider.'); m.statut = 'valide'; m.valide_le = iso(); const sp = DB.parametres.find(x => x.cle === 'seuil_membres_pct'); m.seuil_membres_pct = sp ? Number(sp.valeur) : 50; caps.forEach(c => { c.statut = 'retenue'; }); }
+      if (p.p_decision === 'valider') { if (!caps.length) throw new Error('Ajoute au moins une capture avant de valider.'); m.statut = 'valide'; m.valide_le = iso(); const sp = DB.parametres.find(x => x.cle === 'seuil_membres_pct'); m.seuil_membres_pct = sp ? Number(sp.valeur) : 50; caps.forEach(c => { c.statut = 'retenue'; }); }
       else m.statut = { attente: 'attente', refuser: 'refuse', annuler: 'annule', brouillon: 'brouillon' }[p.p_decision];
       if (p.p_decision === 'brouillon') { m.valide_le = null; m.seuil_membres_pct = null; }
       if (m.statut === 'attente' && !(DB.dossiers || []).some(d => d.match_id === m.id)) (DB.dossiers = DB.dossiers || []).push({ id: ++seq, match_id: m.id, ouvert_le: iso(), statut: 'ouvert', est_litige: null });
@@ -146,9 +146,9 @@
     // Carte prévue des matchs libres (migration 0025).
     captures_match_annule: p => { const m = DB.matchs.find(x => x.id === p.p_match); if (!m || m.statut !== 'annule') throw new Error('Seules les captures d’un match annulé se suppriment.'); return DB.captures.filter(c => c.match_id === m.id && ['recue', 'retenue', 'refusee'].indexOf(c.statut) >= 0).map(c => c.chemin); },
     noter_captures_match_annule: p => { const l = DB.captures.filter(c => c.match_id === p.p_match && ['recue', 'retenue', 'refusee'].indexOf(c.statut) >= 0); l.forEach(c => { c.statut = 'ecartee'; c.motif = 'Match annulé : capture supprimée'; }); return l.length; },
-    modifier_carte_prevue: p => { const c = DB.creneaux.find(x => x.id === p.p_creneau); if (!c) throw new Error('Match libre introuvable.'); if (!p.p_carte) throw new Error('Choisissez la carte prévue.'); c.carte_prevue = p.p_carte; return null; },
+    modifier_carte_prevue: p => { const c = DB.creneaux.find(x => x.id === p.p_creneau); if (!c) throw new Error('Match libre introuvable.'); if (!p.p_carte) throw new Error('Choisis la carte prévue.'); c.carte_prevue = p.p_carte; return null; },
     declarer_match_libre: p => {
-      p = p.p; if (!p.carte) throw new Error('Choisissez la carte prévue.');
+      p = p.p; if (!p.carte) throw new Error('Choisis la carte prévue.');
       const id = m => (DB.membres.find(x => x.matricule === m) || {}).id, moi = window.FAUX_MOI || 1;
       const c = { id: ++seq, saison_id: DB.saisons[0].id, organisateur_id: moi, resp_haavk_id: id(p.resp_haavk), resp_gti_id: id(p.resp_gti), debut: p.debut, carte_prevue: p.carte, statut: 'annonce', vu_le: null };
       DB.creneaux.push(c); const m = { id: ++seq, saison_id: c.saison_id, type: 'libre', demarrage: false, statut: 'brouillon', creneau_id: c.id, cree_le: iso() }; DB.matchs.push(m);
@@ -271,7 +271,7 @@
       const m = DB.membres.find(x => x.user_id === 'admin-faux');
       if (!m) return { etat: 'non_membre' };
       if (m.statut !== 'actif') return { etat: 'non_actif' };
-      if (fauxSuspendu(m.id)) return { etat: 'suspendu', message: 'Démarche impossible pendant une suspension. Vous pouvez contester la sanction dans « Mon compte » pendant le délai prévu.' };
+      if (fauxSuspendu(m.id)) return { etat: 'suspendu', message: 'Démarche impossible pendant une suspension. Tu peux contester la sanction dans « Mon compte » pendant le délai prévu.' };
       const d = (DB.disponibilites || []).find(x => x.membre_id === m.id);
       return d ? { etat: 'rempli', ligne: { cases: d.cases, obstacles: d.obstacles, obstacles_autre: d.obstacles_autre, preavis: d.preavis, preavis_choix: d.preavis_choix, preavis_autre: d.preavis_autre, commentaire: d.commentaire, maj_le: d.maj_le } } : { etat: 'vide' };
     },
@@ -279,7 +279,7 @@
       const m = DB.membres.find(x => x.user_id === 'admin-faux');
       if (!m) throw new Error('Aucune fiche membre liée à ce compte.');
       if (m.statut !== 'actif') throw new Error('Cette démarche est réservée aux membres actifs.');
-      if (fauxSuspendu(m.id)) throw new Error('Démarche impossible pendant une suspension. Vous pouvez contester la sanction dans « Mon compte » pendant le délai prévu.');
+      if (fauxSuspendu(m.id)) throw new Error('Démarche impossible pendant une suspension. Tu peux contester la sanction dans « Mon compte » pendant le délai prévu.');
       if (!Array.isArray(p.p_cases) || !p.p_cases.length) throw new Error('Coche au moins une case dans la grille.');
       const T = DB.disponibilites = DB.disponibilites || [], maj = iso();
       const v = { membre_id: m.id, cases: p.p_cases, obstacles: (p.p_obstacles || []).slice().sort(), obstacles_autre: (p.p_obstacles_autre || '').trim() || null, preavis: (p.p_preavis_choix || [])[0] || p.p_preavis || null, preavis_choix: p.p_preavis_choix || (p.p_preavis ? [p.p_preavis] : []), preavis_autre: (p.p_preavis_autre || '').trim() || null, commentaire: (p.p_commentaire || '').trim() || null, maj_le: maj };

@@ -93,7 +93,7 @@ srv.listen(PORT, async () => {
       await p.reload(); await p.waitForSelector('#avis-zone .br-note');
       if (await p.inputValue('#avis-bulle') !== 'non' || !/bulle/.test(await p.inputValue('#avis-txt'))) throw new Error('réponses perdues');
     });
-    await etape('Hors connexion : « Disponible quand vous serez connecté. », rien envoyé', async () => {
+    await etape('Hors connexion : « Disponible quand tu seras connecté. », rien envoyé', async () => {
       await p.context().setOffline(true);
       await p.click('[data-act="avis-envoyer"]'); await p.waitForTimeout(200);
       await p.context().setOffline(false);
