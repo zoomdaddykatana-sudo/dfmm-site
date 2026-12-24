@@ -754,6 +754,7 @@ function router() {
   if (VUES.indexOf(vue) < 0) vue = 'accueil';
   const chg = UI.vue !== vue || UI.sousPrec !== UI.compteSous || (vue === 'equipe' && eqAvant !== UI.eqSous) || (vue === 'agenda' && agAvant !== UI.agSous) || (vue === 'clans' && clAvant !== UI.clanId) || (vue === 'discussions' && diAvant !== UI.diSous) || (vue === 'briefing' && brAvant !== UI.brSous);
   UI.sousPrec = UI.compteSous;
+  if (chg) RETOUR_APPLI.le = 0;   // autre page ouverte : le compte des appuis sur Retour repart à zéro
   if (chg && vue === 'evenements') UI.evOuvert = null;
   if (chg && vue === 'reglement') UI.chap = '';
   // Fluidité (demande de Katana du 20/12/2026) : un onglet déjà ouvert s'affiche tout de suite avec sa dernière copie,
@@ -7393,11 +7394,16 @@ async function appliquerMajApk(p) {
   await natif('WebView', 'persistServerBasePath').catch(() => {});  // refait au démarrage suivant, au cas où
 }
 // Au démarrage : installe une version préparée, garde le dossier utilisé pour les ouvertures suivantes, efface les autres.
+// Version installée qui n'a pas démarré : l'application est revenue à la copie de l'APK et ne la reprend plus (Secours.java).
+async function versionRefusee() {
+  if (!moduleApk('DfmmAppli')) return null;
+  try { return (await natif('DfmmAppli', 'etat')).refusee || null; } catch (e) { return null; }
+}
 async function apkDemarrage() {
   try {
     const [{ path: actuel }, loc] = await Promise.all([natif('WebView', 'getServerBasePath'), manifesteLocal()]);
     const p = majPrete();
-    if (p && loc && p.version !== loc.version && p.depuis === loc.version) {
+    if (p && loc && p.version !== loc.version && p.depuis === loc.version && p.version !== await versionRefusee()) {
       const ok = (await Promise.all(['index.html', 'dfmm-site/index.html', 'dfmm-site/version-appli.json'].map(f =>
         natif('Filesystem', 'stat', { path: p.cible + '/' + f, directory: 'DATA' }).then(() => true, () => false)))).every(Boolean);   // dossier complet (21/12/2026)
       if (ok) { await appliquerMajApk(p); return true; }
@@ -7415,8 +7421,9 @@ function montrerBandeauApk() {
   z.hidden = false;
 }
 const apkTropAncien = d => !!(d.apk_min && APK_CODE && d.apk_min > APK_CODE);
-function apkNouvelleVersion(d) {
+async function apkNouvelleVersion(d) {
   if (apkTropAncien(d)) { montrerBandeauApk(); return; }
+  if (d.version === await versionRefusee()) return;
   const p = majPrete();
   if (p && p.version === d.version) { if (d.version !== MAJ.refuse) montrerBandeauMaj(); return; }
   // Téléchargement discret des seuls fichiers changés ; installée à la prochaine ouverture.
@@ -7447,11 +7454,37 @@ function policeMenu() {
   document.body.appendChild(s); const z = s.offsetHeight / 100; s.remove();
   if (z > 1.15) document.documentElement.style.setProperty('--menu', String(1.15 / z));
 }
+/* Bouton Retour d'Android dans l'application (24/12/2026, décision de Katana) : appelé par app-android/natif/Retour.java.
+   Une fenêtre ouverte se ferme, sinon la page précédente revient. Sur l'accueil, il faut deux appuis en moins de 5 secondes
+   pour quitter ; ouvrir une autre page ou une fenêtre remet le compte à zéro. Rend « quitter » ou « fait ». */
+const RETOUR_APPLI = { le: 0 };
+function retourAppli() {
+  const avant = RETOUR_APPLI.le; RETOUR_APPLI.le = 0;
+  if (!$('#cherche').hidden) { fermerRecherche(); return 'fait'; }
+  if (history.state && (history.state.couche || history.state.br)) { history.back(); return 'fait'; }   // clans, briefing, traceur : leur étape d'historique
+  if (!$('#modal').hidden) { croixModal(); return 'fait'; }
+  if (MODE_BULLE) return 'quitter';   // la bulle se replie
+  if (UI.vue === 'accueil') {
+    if (avant && Date.now() - avant < 5000) { $('#toast').hidden = true; return 'quitter'; }
+    RETOUR_APPLI.le = Date.now();
+    toast('Appuie encore une fois sur Retour pour quitter.');
+    clearTimeout(toastT); toastT = setTimeout(() => { $('#toast').hidden = true; }, 5000);
+    return 'fait';
+  }
+  // Application ouverte directement sur cette page (notification) : pas de page précédente, retour à l'accueil.
+  const ici = location.href, bouge = () => clearTimeout(secours);
+  const secours = setTimeout(() => { removeEventListener('popstate', bouge); if (location.href === ici) location.hash = '#accueil'; }, 500);
+  addEventListener('popstate', bouge, { once: true });
+  history.back();
+  return 'fait';
+}
+if (DANS_APK) window.dfmmRetour = retourAppli;
 async function demarrer() {
   $('#app').replaceChildren($('#tpl').content.cloneNode(true));
   try { PUB = JSON.parse($('#pub-data').textContent || 'null'); } catch (e) { PUB = null; }
   lierEvenements();
   router();
+  window.dfmmPret = true;   // démarrage réussi : pas de message de js/ancien.js, et l'application garde cette version (Secours.java)
   proposerInstallation();
   document.body.classList.toggle('apk', DANS_APK);   // application Android : pas d'animation à l'ouverture des onglets
   document.body.classList.toggle('bulle', MODE_BULLE);

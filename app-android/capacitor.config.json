@@ -13,6 +13,9 @@
     "webContentsDebuggingEnabled": false
   },
   "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    },
     "PushNotifications": {
       "presentationOptions": [
         "badge",

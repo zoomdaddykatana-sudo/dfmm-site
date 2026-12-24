@@ -19,9 +19,11 @@ public class BulleActivity extends BridgeActivity {
         // Le module des notifications reste attaché à la fenêtre principale si elle est ouverte.
         Bridge principal = PushNotificationsPlugin.staticBridge;
         registerPlugin(BullePlugin.class);   // 22/12/2026 : pastille rouge retirée quand la discussion est lue dans la bulle
+        registerPlugin(AppliPlugin.class);
         Secours.verifierAuDemarrage(this);
         super.onCreate(savedInstanceState);
         Secours.installer(getBridge());
+        Retour.installer(this);
         if (principal != null) PushNotificationsPlugin.staticBridge = principal;
         String page = getIntent().getStringExtra(PAGE);
         if (page == null || !page.matches("[a-z0-9-]+")) page = "discussions";

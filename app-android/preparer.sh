@@ -87,6 +87,25 @@ XML
 sed -i 's#<item name="android:background">@drawable/splash</item>#&\n        <item name="windowSplashScreenBackground">\#000000</item>#' "$RES/values/styles.xml"
 grep -q windowSplashScreenBackground "$RES/values/styles.xml"
 
+# Barres d'Android noires et icônes claires, même si le téléphone est en mode clair (24/12/2026 ; « SystemBars » dans capacitor.config.json).
+STYLES="$RES/values/styles.xml"
+sed -i 's#parent="Theme.AppCompat.DayNight.NoActionBar"#parent="Theme.AppCompat.NoActionBar"#; s#<item name="android:background">@null</item>#&\n        <item name="android:windowBackground">@android:color/black</item>\n        <item name="android:statusBarColor">@android:color/black</item>\n        <item name="android:navigationBarColor">@android:color/black</item>\n        <item name="android:windowLightStatusBar">false</item>#' "$STYLES"
+grep -q 'parent="Theme.AppCompat.NoActionBar"' "$STYLES" && grep -q windowLightStatusBar "$STYLES"
+# Données de l'application gardées sur ce téléphone seulement (24/12/2026).
+mkdir -p "$RES/xml"
+{
+  echo '<?xml version="1.0" encoding="utf-8"?>'
+  echo '<data-extraction-rules>'
+  for bloc in cloud-backup device-transfer; do
+    echo "    <$bloc>"
+    for d in root file database sharedpref external device_root device_file device_database device_sharedpref; do echo "        <exclude domain=\"$d\" path=\".\" />"; done
+    echo "    </$bloc>"
+  done
+  echo '</data-extraction-rules>'
+} > "$RES/xml/dfmm_donnees.xml"
+sed -i 's#android:allowBackup="true"#android:allowBackup="false"\n        android:fullBackupContent="false"\n        android:dataExtractionRules="@xml/dfmm_donnees"#' "$MANIFESTE"
+grep -q 'android:allowBackup="false"' "$MANIFESTE" && grep -q dataExtractionRules "$MANIFESTE"
+
 # 5. Notifications (session 8) : Firebase Cloud Messaging. Le fichier google-services.json du projet Firebase vient du
 #    secret GitHub FIREBASE_GOOGLE_SERVICES (jamais dans le dépôt) ; le modèle de Capacitor active alors Firebase.
 #    Petite icône des notifications : le maki blanc (badge-96), couleur rouge DFMM, canal « dfmm » par défaut.
