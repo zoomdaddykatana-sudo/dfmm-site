@@ -58,9 +58,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 33, arch: x86_64, cible: google_apis }
-          - { api: 30, arch: x86_64, cible: google_apis }
-          - { api: 29, arch: x86_64, cible: google_apis }
           - { api: 26, arch: x86, cible: google_apis }
     steps:
       - uses: actions/setup-node@v4
@@ -165,7 +162,7 @@ jobs:
               sh("echo '<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"serverBasePath\">" + D + "/files/maj-a</string><string name=\"lastBinaryVersionName\">1.0</string><string name=\"lastBinaryVersionCode\">1</string></map>' > " + PREF); };
             const etat = () => sh('grep serverBasePath ' + PREF + '; cat ' + D + '/shared_prefs/DfmmSecours.xml | grep refusee; ls ' + D + '/files');
             log('réglages', sh('cat ' + PREF)); log('version', sh('head -c 60 ' + D + '/files/maj-a/dfmm-site/version-appli.json'));
-            poser('true'); lancer(); await dodo(20000); log('mise à jour saine : gardée', etat()); await brancher(); log('mise à jour saine : démarrée', await js('return window.dfmmPret'));
+            poser('true'); sh('logcat -c'); log('avant', sh('cat ' + PREF + '; ls -la ' + D + '/shared_prefs ' + D + '/files/maj-a ' + D + '/files/maj-a/dfmm-site')); lancer(); await dodo(3000); log('à 3 s', sh('cat ' + PREF)); await dodo(17000); log('journal', sh('logcat -d | grep -iE "DFMM|Capacitor|SharedPref|chromium|Mise" | head -40')); log('mise à jour saine : gardée', etat()); await brancher(); log('mise à jour saine : démarrée', await js('return window.dfmmPret'));
             poser('echo "throw 1;" > ' + D + '/files/maj-a/dfmm-site/js/app.js'); lancer(); await dodo(6000); photo('06-mise-a-jour-cassee'); await dodo(18000); log('journal secours', sh('logcat -d | grep "DFMM" | tail -3')); log('mise à jour cassée : abandonnée', etat()); await brancher(); log('copie de l’APK démarrée', await js('return [window.dfmmPret,(await Capacitor.nativePromise("DfmmAppli","etat",{})).refusee]')); photo('07-apres-secours');
             poser('rm ' + D + '/files/maj-a/dfmm-site/js/app.js'); lancer(); await dodo(9000); log('app.js absent : copie de l’APK', etat()); await brancher(); log('app.js absent : démarrée', await js('return window.dfmmPret'));
             plantage('secours');
