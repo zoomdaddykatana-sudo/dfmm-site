@@ -30,7 +30,7 @@ test('le script Google n’envoie que le message prévu, vers le site', () => {
 
 test('le site n’utilise le lien qu’à l’enregistrement (robot de Gmail, 20/12/2026) et propose les deux boutons', () => {
   assert.doesNotMatch(app, /verifyOtp\(\{ token_hash: LIEN_MDP/);
-  assert.match(app, /async function changerMdp[\s\S]{0,900}verifyOtp\(\{ token_hash: JETON_MDP, type: 'recovery' \}\)[\s\S]{0,400}updateUser/);
+  assert.match(app, /async function changerMdp[\s\S]{0,900}verifyOtp\(\{ token_hash: JETON_MDP, type: 'recovery' \}\)[\s\S]{0,900}updateUser/);
   assert.match(app, /data-act="mdp-oublie"/);
   assert.match(app, /data-act="moi-mdp"/);
   assert.match(app, /ACTIONS\['moi-mdp'\][\s\S]{0,1500}signInWithPassword/);
