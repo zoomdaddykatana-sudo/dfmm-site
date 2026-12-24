@@ -36,8 +36,16 @@ function fauxCapacitor(o) {
   const ecoutes = {}, appels = [];
   window.FAUX_PN = { appels, emettre: (ev, d) => (ecoutes[ev] || []).forEach(f => f(d)), perm: o.perm, refus: o.refus };
   window.Capacitor = {
+    PluginHeaders: o.fichiers ? [{ name: 'Filesystem' }, { name: 'Share' }] : [],
     nativePromise: async (plugin, m, opt) => {
       appels.push(plugin + '.' + m);
+      if (o.fichiers && plugin === 'Filesystem') {
+        const F = window.FAUX_FICHIERS = window.FAUX_FICHIERS || {};
+        if (m === 'writeFile') F[opt.path] = atob(opt.data); else if (m === 'appendFile') F[opt.path] += atob(opt.data);
+        else if (m === 'stat') return { size: F[opt.path].length }; else if (m === 'getUri') return { uri: 'file:///cache/' + opt.path };
+        return {};
+      }
+      if (o.fichiers && plugin === 'Share') { window.FAUX_PARTAGE = opt; if (o.ferme) throw new Error('Share canceled'); return {}; }
       if (plugin !== 'PushNotifications') throw new Error('module absent');
       if (m === 'checkPermissions') return { receive: window.FAUX_PN.perm };
       if (m === 'requestPermissions') { window.FAUX_PN.perm = window.FAUX_PN.refus ? 'denied' : 'granted'; return { receive: window.FAUX_PN.perm }; }
@@ -56,7 +64,7 @@ srv.listen(PORT, async () => {
   const cap = async (p, nom) => p.screenshot({ path: path.join(CAPTURES, nom + '.png'), fullPage: true });
   async function telephone(ua, opts) {
     const c = await b.newContext({ viewport: { width: 380, height: 800 }, isMobile: true, hasTouch: true, userAgent: ua });
-    await c.addInitScript(() => localStorage.setItem('faux-membre', '1'));
+    if (!(opts && opts.admin)) await c.addInitScript(() => localStorage.setItem('faux-membre', '1'));
     if (opts) await c.addInitScript(fauxCapacitor, opts);
     const p = await c.newPage();
     await p.clock.setFixedTime(new Date('2026-12-20T07:00:00Z'));
@@ -106,7 +114,45 @@ srv.listen(PORT, async () => {
       if (!(await p.evaluate(() => window.FAUX_PN.appels)).includes('PushNotifications.unregister')) throw new Error('unregister absent');
       if (await p.evaluate(() => localStorage.getItem('dfmm-fcm-jeton'))) throw new Error('jeton gardé');
     });
+    await etape('Se déconnecter : appareil désinscrit, jeton supprimé, notifications affichées retirées', async () => {
+      await p.click('[data-act="rap-activer"]'); await p.waitForSelector('#cm-rappels [data-act="rap-arreter"]');
+      await p.evaluate(() => { window.APPELS.length = 0; window.FAUX_PN.appels.length = 0; location.hash = '#compte'; });
+      await p.click('[data-view="compte"] [data-act="deconnexion"]');
+      await p.waitForFunction(() => /notifications sont arrêtées/.test(document.querySelector('#toast').textContent));
+      const e = await p.evaluate(() => ({ d: window.APPELS.filter(x => x[0] === 'desabonner_rappels').map(x => x[1].p_endpoint), n: window.FAUX_PN.appels, j: localStorage.getItem('dfmm-fcm-jeton'), c: localStorage.getItem('dfmm-notifs-a-couper') }));
+      if (e.d.length !== 1 || e.j || e.c || !e.n.includes('PushNotifications.unregister') || !e.n.includes('PushNotifications.removeAllDeliveredNotifications')) throw new Error(JSON.stringify(e));
+    });
+    await etape('Se déconnecter sans Internet : jeton supprimé de nouveau au retour du réseau', async () => {
+      await p.goto(URL0 + '#compte'); await p.reload();
+      await p.waitForSelector('[data-view="compte"] [data-act="deconnexion"]');
+      await p.evaluate(() => localStorage.setItem('dfmm-fcm-jeton', 'x'));
+      await c.setOffline(true);
+      await p.click('[data-view="compte"] [data-act="deconnexion"]');
+      await p.waitForFunction(() => /notifications sont arrêtées/.test(document.querySelector('#toast').textContent));
+      if (await p.evaluate(() => localStorage.getItem('dfmm-notifs-a-couper')) !== '1') throw new Error('reprise oubliée');
+      await p.evaluate(() => { window.FAUX_PN.appels.length = 0; });
+      await c.setOffline(false);
+      await p.waitForFunction(() => !localStorage.getItem('dfmm-notifs-a-couper'));
+      if (!(await p.evaluate(() => window.FAUX_PN.appels)).includes('PushNotifications.unregister')) throw new Error('unregister absent');
+    });
     await c.close();
+
+    // Fichiers dans l'application (24/12/2026) : jamais notés au journal sans fichier réellement remis.
+    for (const [nom, opts, texte, journal] of [
+      ['APK sans partage : sauvegarde refusée, renvoyée au site, rien au journal', {}, /Fais-le sur le site/, 0],
+      ['Partage fermé sans choix : sauvegarde non notée au journal', { fichiers: true, ferme: true }, /rien n’est sauvegardé/, 0],
+      ['Partage réussi : fichier complet écrit, puis noté au journal', { fichiers: true }, /Sauvegarde téléchargée/, 1]
+    ]) {
+      const t = await telephone(UA, Object.assign({ admin: true, perm: 'prompt', jeton: JETON }, opts));
+      await etape(nom, async () => {
+        await t.p.goto(URL0 + '#admin-sauvegarde'); await t.p.click('[data-act="sv2-json"]');
+        await t.p.waitForFunction(r => new RegExp(r).test(document.querySelector('#sv-etat').textContent), texte.source);
+        const e = await t.p.evaluate(() => ({ j: window.FAUSSE_BASE.journal.filter(x => x.type === 'Sauvegarde').length, f: window.FAUX_FICHIERS || {}, u: window.FAUX_PARTAGE && window.FAUX_PARTAGE.files }));
+        if (e.j !== journal) throw new Error('journal : ' + e.j);
+        if (journal) { const n = Object.keys(e.f); if (n.length !== 1 || e.u[0] !== 'file:///cache/' + n[0] || !JSON.parse(e.f[n[0]]).tables.membres) throw new Error('fichier : ' + n); }
+      });
+      await t.c.close();
+    }
 
     const t2 = await telephone(UA + ' DFMMFCM', { perm: 'prompt', jeton: JETON, refus: true });
     await etape('Autorisation refusée : rien d’inscrit, explication des réglages d’Android', async () => {
