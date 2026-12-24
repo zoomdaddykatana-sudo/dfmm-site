@@ -4147,24 +4147,38 @@ async function remettreFichier(blob, nom) {
   return true;
 }
 const lireBlob = b => new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => ko(f.error); f.readAsArrayBuffer(b); });
+// Lecture complète d'une table (audit, problème 22) : par paquets de 1 000 dans un ordre fixe, puis nombre de lignes comparé à celui
+// de la base. Une ligne ajoutée ou retirée pendant la lecture : la table est relue. Tables dont la clé n'est pas « id » :
+const CLES_SAUVEGARDE = { clan_joueurs: ['clan_id', 'membre_id'], clan_preferences: ['joueur'], clan_anciens: ['clan_id', 'joueur', 'depuis', 'fin', 'role'], clan_motifs: ['periode'],
+  clan_dossier_joueurs: ['dossier', 'joueur'], clan_historique: ['clan_id', 'modifie_le', 'champ', 'membre_id', 'avant', 'apres'], clan_fondateurs: ['clan_id', 'membre_id'], clan_dispos: ['membre_id'],
+  briefing_visiteurs: ['user_id'], discussions_lus: ['membre_id', 'groupe_id'], discussions_reactions: ['message_id', 'membre_id'], parametres: ['cle'], membres_prives: ['membre_id'],
+  matricules_anciens: ['matricule'], admins: ['user_id'], participations: ['jour_id', 'membre_id'], rappels_envoyes: ['cle'], rappels_essais: ['user_id'], disponibilites: ['membre_id'],
+  equipe_commandants: ['membre_id'], equipe_resultats: ['match_id', 'manche'], agenda_inscrits: ['evenement_id', 'membre_id'], briefing_icones: ['carte_id'], briefing_invites: ['seance_id', 'membre_id'] };
+async function lireTableEntiere(t) {
+  for (let essai = 0; essai < 3; essai++) {
+    let rows = [], debut = null, total = 0;
+    for (;;) {
+      let q = SB.from(t).select('*', { count: 'exact' });
+      for (const c of CLES_SAUVEGARDE[t] || ['id']) q = q.order(c);
+      const { data, error, count } = await q.range(rows.length, rows.length + 999);
+      if (error) throw new Error(t + ' : ' + error.message);
+      if (debut === null) debut = count;
+      total = count; rows = rows.concat(data || []);
+      if (!data || !data.length || rows.length >= total) break;
+    }
+    if (typeof total === 'number' && debut === total && rows.length === total) return rows;
+  }
+  throw new Error(t + ' : lecture incomplète. Réessaie dans une minute.');
+}
 async function telechargerSauvegarde(b) {
   if (!fichierPossible()) { $('#sv-etat').textContent = 'Échec : ' + SANS_FICHIER; return; }
   const etat = $('#sv-etat'); b.disabled = true;
-  const out = { format: 'DFMM-LEAGUE-UV', version: 2, exporte_le: new Date().toISOString(), tables: {} };
+  const out = { format: 'DFMM-LEAGUE-UV', version: 3, exporte_le: new Date().toISOString(), lignes: {}, tables: {} };
   try {
     for (const t of TABLES_SAUVEGARDE) {
       etat.textContent = 'Lecture : ' + t + '…';
-      let rows = [], de = 0;
-      for (;;) {
-        const { data, error } = await SB.from(t).select('*').range(de, de + 999);
-        // Tables de la cagnotte (migration 0028) et des disponibilités (migration 0032) absentes tant que la migration n'est pas exécutée : sauvegarde sans elles.
-        if (error && ['contributions', 'cagnotte_compteur', 'disponibilites'].indexOf(t) >= 0 && /exist|schema cache|introuvable/i.test(error.message)) break;
-        if (error) throw new Error(t + ' : ' + error.message);
-        rows = rows.concat(data || []);
-        if (!data || data.length < 1000) break;
-        de += 1000;
-      }
-      out.tables[t] = rows;
+      const rows = await lireTableEntiere(t);
+      out.lignes[t] = rows.length; out.tables[t] = rows;
     }
     const blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
     if (!await remettreFichier(blob, 'DFMM_Community_sauvegarde_' + now().slice(0, 10) + '.json')) { etat.textContent = 'Partage fermé : rien n’est sauvegardé.'; return; }
@@ -4219,14 +4233,14 @@ async function chargerStockage() {
   const { data, error } = await SB.rpc('stockage_etat');
   if (error || !data) { z.textContent = 'Lecture impossible : ' + (error ? erreurRpc(error) : 'réponse vide') + '.'; return; }
   STOCKAGE = data;
-  const d = data.dossiers || {}, p = d.profils || { fichiers: 0, octets: 0 }, c = d.captures || { fichiers: 0, octets: 0 };
-  const a = d.affiches || { fichiers: 0, octets: 0 };
-  const total = Number(p.octets) + Number(c.octets) + Number(a.octets), pct = total / 1073741824 * 100, orph = data.orphelins || [];
+  const d = data.dossiers || {}, dos = nom => d[nom] || { fichiers: 0, octets: 0 };
+  const total = Object.values(d).reduce((n, x) => n + Number(x.octets || 0), 0), pct = total / 1073741824 * 100, orph = data.orphelins || [];
   const ligne = (titre, dossier) => '<li><span>' + titre + ' : ' + dossier.fichiers + (dossier.fichiers > 1 ? ' fichiers' : ' fichier')
     + '</span><b>' + (Number(dossier.octets) ? tailleTxt(dossier.octets) : '0 Ko') + '</b></li>';
   z.innerHTML = '<p>Place utilisée : <b>' + (total ? tailleTxt(total) : '0 Ko') + '</b> sur 1 Go (' + (pct > 0 && pct < 1 ? 'moins de 1' : Math.round(pct)) + ' %)' + (pct >= 80 ? ' · <span class="err">bientôt plein</span>' : '') + '</p>'
     + '<progress aria-label="Place utilisée sur 1 Go" max="100" value="' + Math.min(100, pct) + '"></progress>'
-    + '<ul>' + ligne('Captures de match', c) + ligne('Captures de profil', p) + ligne('Affiches des rencontres', a) + '</ul>'
+    + '<ul>' + ligne('Captures de match', dos('captures')) + ligne('Captures de profil', dos('profils')) + ligne('Affiches des rencontres', dos('affiches'))
+    + ligne('Logos des clans', dos('clans')) + ligne('Cartes du briefing', dos('briefing-cartes')) + '</ul>'
     + (orph.length ? '<div class="adm-sv-net"><b>Fichiers orphelins : ' + orph.length + '</b> (' + tailleTxt(orph.reduce((n, x) => n + Number(x.octets || 0), 0)) + ')'
       + '<p class="mute">Ces fichiers ont été envoyés il y a plus d’une heure. Aucun match, aucune demande ni aucun événement ne les utilise.</p>'
       + '<button class="btn ghost" type="button" data-act="st-orphelins">Supprimer les fichiers orphelins</button></div>'
@@ -4244,7 +4258,7 @@ ACTIONS['st-orphelins'] = async b => {
   const orph = (STOCKAGE && STOCKAGE.orphelins) || []; if (!orph.length) return;
   if (!confirm('Supprimer définitivement ' + orph.length + ' fichier(s) orphelin(s) ? Ils ne sont utilisés par aucun match, aucune demande ni aucun événement.')) return;
   b.disabled = true; let n = 0, err = '';
-  for (const dossier of ['captures', 'profils', 'affiches']) {
+  for (const dossier of [...new Set(orph.map(x => x.dossier))]) {
     const noms = orph.filter(x => x.dossier === dossier).map(x => x.nom); if (!noms.length) continue;
     const r = await SB.storage.from(dossier).remove(noms);
     if (r.error) err = r.error.message; else n += (r.data || []).length;

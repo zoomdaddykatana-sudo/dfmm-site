@@ -1054,6 +1054,8 @@ Réponses de Katana aux huit questions du rapport `docs/AUDIT-SITE.md` : 1 non, 
 - Outil Supabase de GitHub à version fixée (3.8.0), à relever à la main.
 - Détail des points de sécurité : document privé du Drive de Katana, jamais dans le dépôt.
 
+**Lot 3 du rapport, sauvegarde** (accord de Katana du 24/12/2026, migration 0112) : `lireTableEntiere` lit chaque table dans l'ordre de sa clé (`CLES_SAUVEGARDE`, à compléter pour toute nouvelle table dont la clé n'est pas `id`), compare le nombre de lignes à celui de la base et relit si une ligne a bougé ; fichier en version 3 avec `lignes`. `outils/restaurer-sauvegarde.mjs` range tout dans le schéma provisoire `restauration`, puis charge en une seule opération, sans déclencheur ; il recrée les comptes de connexion absents avec le même identifiant, sans mot de passe, retire les lignes sans parent, recale les compteurs et refuse une base remplie sans `--remplacer`. Essai : `node outils/essai-restauration.mjs`. « Stockage des images » compte les cinq espaces ; le nettoyage des fichiers orphelins traite aussi les cartes du briefing.
+
 <a id="publications-inscrits"></a>
 ## 24/12/2026 — Publications : seuls les joueurs inscrits sont mis en avant
 

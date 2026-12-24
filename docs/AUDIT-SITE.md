@@ -116,6 +116,8 @@ L'allègement de `js/app.js` (numéro 16, effort L) mérite une session à part.
 
 **Lot 2 corrigé** le 24/12/2026 avec l'accord de Katana (migration 0111) : problème 7 (20 invitations par responsable en 24 h, réglable) et problème 13 (points de sécurité, voir Drive ; un réglage reste à faire par Katana).
 
+**Lot 3 corrigé** le 24/12/2026 avec l'accord de Katana (migration 0112) : problème 17 ([marche à suivre](../outils/restaurer-sauvegarde.md), outil et essai sur les 90 tables ; comptes de connexion recréés sans mot de passe), problème 22 (ordre fixe, nombre de lignes comparé et noté dans le fichier) et problème 23 (logos des clans et cartes du briefing comptés). L'outil n'a jamais été lancé sur un vrai projet Supabase.
+
 ## Questions pour Katana
 
 1. Un joueur retiré ou exclu de DFMM doit-il sortir automatiquement de son clan ? **Recommandé : oui.**

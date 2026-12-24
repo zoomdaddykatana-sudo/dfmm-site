@@ -67,7 +67,7 @@
     // Migration 0038 : état du stockage (Administration > Sauvegarde)
     marquer_alertes_vues: () => { const l = (DB.alertes || []).filter(x => !x.vue_le); l.forEach(x => { x.vue_le = new Date().toISOString(); }); return l.length; },
     stockage_fichiers: () => window.FAUX_LISTE_IMAGES || [{ dossier: 'captures', nom: 'x/é1.jpg' }, { dossier: 'clans', nom: '1.webp' }],
-    stockage_etat: () => ({ dossiers: { captures: { fichiers: 9, octets: 5200000 }, profils: { fichiers: 39, octets: 1450000 } }, orphelins: [{ dossier: 'captures', nom: '12/orphelin.jpg', octets: 300000 }] }),
+    stockage_etat: () => ({ dossiers: { captures: { fichiers: 9, octets: 5200000 }, profils: { fichiers: 39, octets: 1450000 }, clans: { fichiers: 2, octets: 500000 }, 'briefing-cartes': { fichiers: 2, octets: 600000 } }, orphelins: [{ dossier: 'captures', nom: '12/orphelin.jpg', octets: 300000 }] }),
     est_admin: () => !localStorage.getItem('faux-membre'),   // faux-membre : un membre (non administrateur) est connecté
     definir_hors_concours: p => {
       if (!String(p.p_motif || '').trim()) throw new Error('Le motif est obligatoire.');

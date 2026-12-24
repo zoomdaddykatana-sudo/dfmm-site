@@ -290,8 +290,14 @@ srv.listen(PORT, async () => {
     await p.goto(URL0 + '#admin-sauvegarde'); await p.waitForTimeout(900);
     await etape('Téléphone : Sauvegarde, stockage des images (place utilisée, orphelins)', async () => {
       const t = await p.textContent('#st-etat');
-      if (!/Place utilisée : 6,3 Mo sur 1 Go/.test(t) || !/Captures de match : 9 fichier/.test(t) || !/orphelins.*: 1 /.test(t)) throw new Error(t);
+      if (!/Place utilisée : 7,4 Mo sur 1 Go/.test(t) || !/Captures de match : 9 fichier/.test(t) || !/Logos des clans : 2 fichiers/.test(t) || !/Cartes du briefing : 2 fichiers/.test(t) || !/orphelins.*: 1 /.test(t)) throw new Error(t);
       if (!(await p.$('[data-act="st-orphelins"]'))) throw new Error('bouton absent');
+    });
+    await etape('Téléphone : sauvegarde complète, nombre de lignes noté pour chaque table', async () => {
+      const [f] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="sv2-json"]')]);
+      const s = JSON.parse(require('fs').readFileSync(await f.path(), 'utf8')), t = Object.keys(s.tables);
+      if (s.version !== 3 || t.length < 90 || !s.tables.membres.length || t.some(x => s.lignes[x] !== s.tables[x].length)) throw new Error('contenu');
+      await p.waitForFunction(() => /Sauvegarde téléchargée/.test(document.querySelector('#sv-etat').textContent));
     });
     await etape('Téléphone : copie des images en un fichier .zip, jamais une copie incomplète', async () => {
       if (!/jamais/.test(await p.textContent('#si-derniere')) || !/À faire/.test(await p.textContent('#si-derniere'))) throw new Error('date');
