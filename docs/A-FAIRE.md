@@ -90,6 +90,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Lecture complète des captures | 1 | 2 | 2 | M | CC | À faire | |
 | Alertes sur le téléphone de Katana | 1 | 2 | 2 | M | CC | À faire | |
 | Stockage Supabase : déplacer les captures avant que le quota de 1 Go soit plein (environ 9 Mo utilisés le 19/12/2026) | 1 | 2 | 2 | M | CC | À faire | Revérifier chaque mois |
+| Idée de Katana (24/12/2026) : une plateforme comme celle de DFMM pour les joueurs internationaux de Delta Force Mobile (version Global) | 1 | 2 | 2 | L | K + CC | Attend Katana (but, langue, activité de départ, équipe) | Rien n'est décidé ni commencé |
 | Dépôt de preuve à l'OMDA (règlement, textes, logo) | 1 | 1 | 1 | S | K | À faire | [Fiche](PROPRIETE-DFMM.md) |
 | Retrouver les originaux des cinq visuels de l'accueil et les ranger dans le Drive | 1 | 1 | 1 | S | K | À faire | [Fiche](ACCUEIL-DFMM.md) |
 | Administration en cartes à l'intérieur des onglets | 1 | 1 | 1 | M | CX | Attend Katana | Seulement si Katana le veut |
