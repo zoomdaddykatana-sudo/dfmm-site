@@ -293,6 +293,16 @@ srv.listen(PORT, async () => {
       if (!/Place utilisée : 6,3 Mo sur 1 Go/.test(t) || !/Captures de match : 9 fichier/.test(t) || !/orphelins.*: 1 /.test(t)) throw new Error(t);
       if (!(await p.$('[data-act="st-orphelins"]'))) throw new Error('bouton absent');
     });
+    await etape('Téléphone : copie des images en un fichier .zip, jamais une copie incomplète', async () => {
+      if (!/jamais/.test(await p.textContent('#si-derniere')) || !/À faire/.test(await p.textContent('#si-derniere'))) throw new Error('date');
+      await p.evaluate(() => { window.FAUX_IMAGE_KO = true; });
+      await p.click('[data-act="sv2-images"]'); await p.waitForFunction(() => /Échec : 2 images/.test(document.querySelector('#si-etat').textContent));
+      await p.evaluate(() => { window.FAUX_IMAGE_KO = false; });
+      const [f] = await Promise.all([p.waitForEvent('download'), p.click('[data-act="sv2-images"]')]);
+      const o = require('fs').readFileSync(await f.path());
+      if (!/^DFMM_Community_images_.*\.zip$/.test(f.suggestedFilename()) || o.readUInt32LE(0) !== 0x04034b50 || !o.includes('captures/x/é1.jpg')) throw new Error('fichier');
+      await p.waitForFunction(() => /2 images téléchargées/.test(document.querySelector('#si-etat').textContent));
+    });
     await cap(p, '07-stockage-telephone');
     await c.close();
 

@@ -1017,3 +1017,17 @@ Décision de Katana : « On va afficher le pseudo partout alors. Et remplacer No
 - **Recherches** : pseudo, alias ou matricule. Ancien matricule proposé à l'inscription : comparé à l'alias.
 - **Chapitre 13** : « nom de gamer » remplacé par « alias » (ce qui est demandé) ou « pseudo » (ce qui est affiché) ; rien d'autre changé.
 - **Inchangés** : journal, notifications déjà envoyées, nom tapé par un donateur, visiteurs du briefing.
+
+<a id="audit-site-decisions"></a>
+## 24/12/2026 — Décisions de Katana après l'audit du site (migration 0108)
+
+Réponses de Katana aux huit questions du rapport `docs/AUDIT-SITE.md` : 1 non, 2 à 8 oui.
+
+1. **Non** : un joueur retiré ou exclu de DFMM ne sort pas automatiquement de son clan. Problème n° 1 du rapport classé sans suite.
+2. **Litige entre clans** : l'auteur ne peut plus supprimer ses messages (`discussions_supprimer`, bouton absent dans `discussions_lire`) ; l'administration le peut toujours.
+3. **Fin de saison** : `calendrier_preparer` ne crée de dates que pendant une saison enregistrée. Les dates hors saison sans salle ni match sont retirées ; elles reviennent seules si la fin est repoussée ou si la saison suivante est créée.
+4. **Images** : Administration > Sauvegarde > « Télécharger les images » (`stockage_fichiers`, `L.zip`), un fichier .zip à ranger dans le Drive chaque mois ; date notée au journal (type « Images ») ; une copie incomplète est refusée.
+5. **Chapitre 13** à compléter : texte à valider mot pour mot par Katana avant la mise en ligne.
+6. **Effacement** : l'alias redevient le pseudo et les notifications du joueur sont supprimées.
+7. **Tutoiement** partout, sauf dans le règlement.
+8. **Cahier**, section 12, à mettre à jour.

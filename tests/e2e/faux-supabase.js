@@ -66,6 +66,7 @@
   const RPC = {
     // Migration 0038 : état du stockage (Administration > Sauvegarde)
     marquer_alertes_vues: () => { const l = (DB.alertes || []).filter(x => !x.vue_le); l.forEach(x => { x.vue_le = new Date().toISOString(); }); return l.length; },
+    stockage_fichiers: () => window.FAUX_LISTE_IMAGES || [{ dossier: 'captures', nom: 'x/é1.jpg' }, { dossier: 'clans', nom: '1.webp' }],
     stockage_etat: () => ({ dossiers: { captures: { fichiers: 9, octets: 5200000 }, profils: { fichiers: 39, octets: 1450000 } }, orphelins: [{ dossier: 'captures', nom: '12/orphelin.jpg', octets: 300000 }] }),
     est_admin: () => !localStorage.getItem('faux-membre'),   // faux-membre : un membre (non administrateur) est connecté
     definir_hors_concours: p => {
@@ -297,6 +298,7 @@
     rpc: async (n, p) => { if (horsLigne()) return PANNE; window.APPELS = (window.APPELS || []).concat([[n, p]]); const f = (window.FAUX_RPC && window.FAUX_RPC[n]) || RPC[n]; try { return { data: f ? await f(p || {}) : null, error: null }; } catch (e) { return { data: null, error: { code: 'P0001', message: e.message } }; } },
     // Fichiers envoyés ou supprimés notés dans window.FAUX_FICHIERS (dossier, nom, action) ; aucune image gardée.
     storage: { from: d => ({
+      download: async nom => window.FAUX_IMAGE_KO ? { data: null, error: { message: 'panne' } } : { data: new Blob([d + '/' + nom]), error: null },
       remove: async noms => { (window.FAUX_FICHIERS = window.FAUX_FICHIERS || []).push(...noms.map(n => ({ dossier: d, nom: n, action: 'supprime' }))); return { data: noms.map(n => ({ name: n })), error: null }; },
       upload: async (nom, f) => { (window.FAUX_FICHIERS = window.FAUX_FICHIERS || []).push({ dossier: d, nom, action: 'envoye', octets: f && f.size }); return { data: {}, error: null }; },
       getPublicUrl: f => ({ data: { publicUrl: window.FAUX_IMAGES ? window.DFMM_CONFIG.supabaseUrl + '/storage/v1/object/public/' + d + '/' + f : 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=' } }),
