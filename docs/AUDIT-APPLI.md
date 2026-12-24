@@ -3,6 +3,13 @@
 Audit seulement, demandé par Katana : **rien n'a été corrigé**. Plan suivi : [`AUDIT-PLAN.md`](AUDIT-PLAN.md), sections 2, 3, 5 et 6.
 Version contrôlée : APK signé **1.0.666** (dernière Release) et site en ligne du 23/12/2026.
 
+## État des corrections (24/12/2026)
+
+- **Lot 1 fait** (PR 426) : n° 4, 6, 8, 10, 14, 21, et la partie du n° 3 qui dépend du site.
+- **Lot 2 fait** : n° 1, 2, 3, 5, 7, 9, 12 et 13, avec un essai pour chacun ; dans l'APK signé construit après cette date.
+- Reste : lot 3 (essais de Katana, test pilote), lot 4 (publication), puis n° 11, 15 et remarques.
+- Le reste de ce rapport décrit l'application **avant** les corrections.
+
 ## Résumé
 
 - **Application pas encore prête à publier.** Aucun problème critique, 4 élevés, 4 moyens, 7 faibles, 7 remarques.
@@ -147,6 +154,8 @@ Gravité : Critique, Élevée, Moyenne, Faible, Info. Effort : S (moins d'une he
 3. Retour depuis l'accueil : quitter tout de suite ou demander « Appuie encore pour quitter » ? **Conseillé : quitter tout de suite**, comme la plupart des applications.
 4. Test pilote avec l'APK signé au lieu de l'APK d'essai ? **Conseillé : oui**, après les lots 1 et 2.
 5. Retirer l'APK d'essai des Releases ? **Conseillé : oui.**
+
+**Réponses de Katana (24/12/2026)** : 1. jamais fait dans l'application ; 2. les deux ; 3. deux appuis en moins de 5 secondes sur l'accueil pour quitter, ouvrir une autre page remet le compte à zéro ; 4, 5 et 6. oui.
 
 ## Plan de correction
 

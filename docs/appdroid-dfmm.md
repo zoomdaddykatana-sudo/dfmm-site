@@ -150,7 +150,7 @@ Réponses de Katana (session 1, 20/12/2026) :
 - **Taille** : environ 19 Mo, surtout à cause des fonds de cartes du briefing (`cartes/`, 10 Mo). À réduire en session 6 (objectif 5 à 10 Mo, contrainte 13).
 - Le bouton « Mettre à jour l'application » ne servait à rien dans l'APK avant la session 7 : depuis, voir section 12.
 
-**Téléchargement** (après la fusion sur main) : https://github.com/zoomdaddykatana-sudo/dfmm-site/releases/download/apk-essai/DFMM-Community-essai.apk . Reconstruire : GitHub > Actions > « APK d'essai » > Run workflow (branche main).
+**Depuis le 24/12/2026, l'APK d'essai n'est plus proposé** (décision de Katana) : GitHub contrôle seulement que la construction marche ; tous les essais se font avec la version signée. Ancien lien, pour mémoire : https://github.com/zoomdaddykatana-sudo/dfmm-site/releases/download/apk-essai/DFMM-Community-essai.apk . Reconstruire : GitHub > Actions > « APK d'essai » > Run workflow (branche main).
 
 **Essai de Katana (environ 15 min), sur son téléphone Android** — noter pour chaque point : OK, ou ce qui se passe.
 
@@ -425,7 +425,9 @@ Salut ! Tu fais partie des premiers à tester l'application Android DFMM Communi
 Merci ! Ton avis aide toute la communauté.
 ```
 
-`[LIEN DE L'APK]` : celui de la question 1 (la page `#appli` n'affiche pas de bouton tant que « apk_annonce » est à non).
+**24/12/2026 (décision de Katana)** : le test se fait avec l'**APK signé**. `[LIEN DE L'APK]` = `https://github.com/zoomdaddykatana-sudo/dfmm-site/releases/latest/download/DFMM-Community.apk` (« apk_lien » y pointe déjà). Un testeur qui a l'APK d'essai le désinstalle d'abord.
+
+`[LIEN DE L'APK]` : avant cette date, celui de la question 1 (la page `#appli` n'affiche pas de bouton tant que « apk_annonce » est à non).
 
 **Réponses de Katana (20/12/2026)** : 1. **APK d'essai** pour le test ; 2. **textes validés** (écran « Test de l'application » et message de recrutement) ; 3. **Firebase après le test** (notifications et bulles : « Pas essayé » pendant le test). Fait par Claude Code le 20/12/2026 : « apk_lien » pointe vers l'APK d'essai (« apk_annonce » reste à non). Le lien à mettre dans le message à la place de `[LIEN DE L'APK]` : `https://github.com/zoomdaddykatana-sudo/dfmm-site/releases/download/apk-essai/DFMM-Community-essai.apk`. À la sortie de l'APK signé : remettre « apk_lien » sur `releases/latest/download/DFMM-Community.apk`.
 
@@ -470,3 +472,15 @@ Le modèle « classement provisoire » (`docs/prompts/affiche-classement-proviso
 **21/12/2026 — page « 404 » de GitHub après une mise à jour** (retour de Katana, APK 1.0.608, mise à jour sans réinstaller puis redémarrage) : le dossier de mise à jour utilisé n'avait plus sa page de départ ; le serveur local de Capacitor laisse alors partir la demande vers le vrai site GitHub, vide à la racine. Cause exacte non reproduite. Filet de sécurité natif `app-android/natif/Secours.java` (fenêtre principale et bulles) : au démarrage, un dossier retenu incomplet est oublié ; pendant l'usage, une page principale introuvable dans le dossier ramène à la copie de l'APK. `apkDemarrage` vérifie aussi `index.html` et `dfmm-site/index.html` avant de basculer. `version-minimale.txt` relevé à 610 : un APK plus ancien affiche « Nouvelle application à installer ». Remède pour un APK bloqué : installer le nouvel APK (Capacitor reprend alors toujours sa propre copie).
 
 **22/12/2026 — cause trouvée : « l'application n'est pas à jour même après le bouton »** (retour de Katana) : le module Filesystem rend l'adresse d'un dossier avec une barre à la fin (`…/maj-a/`, ionfilesystem 2.0.0) ; `apkDemarrage` cherchait `/maj-a` sans barre, ne reconnaissait pas le dossier utilisé et l'effaçait juste après l'installation. Avant le filet de sécurité `Secours.java` : page « 404 » ; depuis : retour silencieux à la copie de l'APK. Corrigé dans `js/app.js` (`dossierMaj`), aucun nouvel APK à installer : l'ancien code télécharge la nouvelle version, qui reconnaît elle-même son dossier. Corrigé aussi : liste en ligne plus ancienne (cache de 10 min de GitHub Pages) ignorée, ménage fini avant une nouvelle préparation. Le faux Capacitor de l'essai rend maintenant la barre comme le vrai module (la panne y est reproduite sans la correction). À savoir : juste après une publication, l'application peut répondre « déjà à jour » pendant 10 minutes au plus.
+
+## 21. Corrections après l'audit (24/12/2026)
+
+[Rapport](AUDIT-APPLI.md), décisions de Katana du 24/12/2026. Lot 1 (site) : PR 426. Lot 2 (application) :
+
+- **Bouton Retour** : `app-android/natif/Retour.java` demande à la page (`window.dfmmRetour`, `retourAppli` dans `js/app.js`). Une fenêtre ouverte se ferme ; sinon la page précédente revient ; ouverte sur une page par une notification, retour à l'accueil. **Sur l'accueil, deux appuis en moins de 5 secondes pour quitter** ; ouvrir une autre page remet le compte à zéro. Quitter = application en arrière-plan, rien de perdu. Dans une bulle, Retour la replie. Nouvelle fenêtre du site avec sa propre étape d'historique : la prévoir dans `retourAppli`.
+- **Moteurs web anciens** : à la publication, `outils/compacter.sh` convertit les scripts pour le moteur 69 (esbuild) et contrôle le résultat (acorn, écriture de 2019). `js/ancien.js`, chargé en premier et écrit à l'ancienne, ajoute les fonctions absentes ; il affiche un message (mettre à jour Android System WebView et Chrome) si le moteur est trop vieux, et un message avec « Réessayer » si le site ne démarre pas. Une fonction du navigateur plus récente que 2018 utilisée dans `js/app.js` = l'ajouter à `js/ancien.js`. La bibliothèque Supabase garde son empreinte officielle dans le dépôt ; la copie publiée est convertie et son empreinte recalculée.
+- **Mise à jour qui ne démarre pas** : `Secours.java` attend 10 s après le chargement ; si `window.dfmmPret` n'est pas posé, retour à la copie de l'APK, et cette version n'est plus installée (module `DfmmAppli`, méthode `etat`). Le secours ne réagit plus qu'à la page de départ, plus à une page facultative absente.
+- **Partage des fichiers** : module `@capacitor/share` ; sauvegarde, images et exports passent par la fenêtre de partage d'Android.
+- **Barres d'Android** noires avec icônes claires, même en mode clair. Notification déjà ouverte : plus rejouée quand l'application est rouverte. Capacitor 9.2.1.
+- `version-minimale.txt` reste à 610 : le site marche encore avec un APK plus ancien (sans ces améliorations).
+- Essai : `node tests/e2e/retour-apk.e2e.js` (11 étapes).
