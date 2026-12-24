@@ -7678,7 +7678,9 @@ function tableauDeBord() {
 const TEXTES_ALERTES = {
   inscriptions_limite: ['Limite d’inscriptions de l’heure atteinte', 'Des inscriptions ont été refusées. Si cela se répète, c’est peut-être un robot : regarde les inscriptions à vérifier.', '#admin-inscriptions'],
   volsever_quota: ['Vérifications d’UID du jour épuisées', 'Les inscriptions sont refusées (« réessaie demain ») jusqu’à ce que le quota volsever se libère.', '#admin-acces'],
-  cagnotte_limite: ['Limite de déclarations de dons de l’heure atteinte', 'Les déclarations suivantes sont refusées pendant l’heure. Vérifie les dons déclarés.', '#admin-cagnotte']
+  cagnotte_limite: ['Limite de déclarations de dons de l’heure atteinte', 'Les déclarations suivantes sont refusées pendant l’heure. Vérifie les dons déclarés.', '#admin-cagnotte'],
+  mdp_limite: ['Limite d’e-mails « mot de passe oublié » du jour atteinte', 'Les joueurs suivants ne reçoivent plus de lien avant demain. Envoie-leur un lien par Messenger depuis leur fiche.', '#admin-membres'],
+  mdp_envoi: ['Un e-mail « mot de passe oublié » n’est pas parti', 'Le script Gmail n’a pas répondu. Si cela se répète, vérifie-le ; en attendant, envoie le lien par Messenger depuis la fiche du joueur.', '#admin-membres']
 };
 function htmlAlertesAdmin() {
   const l = (ADM.alertes || []).filter(x => TEXTES_ALERTES[x.type]);
@@ -10037,7 +10039,8 @@ const BR_GOMME = brPicto('M7 20l-5-5L14 3l7 7-10 10ZM7 10l7 7M10 20h12');
 const BR_OUTILS = [['main', BR_MAIN, 'Déplacer et zoomer', 'Déplacer'], ['stylo', BR_STYLO, 'Stylo', 'Stylo'], ['route', brPicto('M7 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM7 18h10a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h14m-3-3 3 3-3 3'), 'Itinéraire : touche les points, puis « Terminer »', 'Itinéraire'],
   ['cercle', brPicto('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM11 12h2'), 'Cercle : appuie au centre puis tire', 'Cercle'],
   ['rectangle', brPicto('M2 5h20v14H2Z'), 'Rectangle : glisse d’un coin au coin opposé', 'Rectangle'], ['icone', BR_POINT, 'Icône', 'Icône'], ['texte', brPicto('M4 8V4h16v4M12 4v16M8 20h8'), 'Texte', 'Texte'], ['gomme', BR_GOMME, 'Gomme : touche un dessin', 'Gomme']];
-const LK_SRC = 'https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.js';
+// Copie exacte du paquet officiel livekit-client 2.26.3 (licence Apache 2.0 à côté), chargée seulement pour la voix.
+const LK_SRC = 'js/vendor/livekit-client-2.26.3.js';
 const LK_SRI = 'sha384-g+JnYDMRw2v8aUuqGfwPsYxX6Zm+G0OyBebeLZJV60vNdvpbiNvrywpMOVpM5j0b';
 const TFH_CARTES = { cyclone: 'Cyclone', trenchlines: 'Trench Lines', cracked: 'Cracked', ascension: 'Ascension',
   trainwreck: 'Trainwreck', fault: 'Fault', threshold: 'Threshold', shafted: 'Shafted', knifeedge: 'Knife Edge',
@@ -11895,7 +11898,7 @@ function brPeindre() {
 // Un dessin. k = pixels d'écran par pixel de la carte : épaisseurs, icônes et textes gardent la même taille à l'écran.
 // voile : transparence d'un dessin pas encore confirmé ; tirets : connexion coupée.
 function brTracer(x, d, W, H, k, voile = 1, tirets = false) {
-  const P = (d.p || []).map(q => [q[0] * W, q[1] * H]); if (!P.length) return;
+  const P = (Array.isArray(d.p) ? d.p : []).filter(q => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1])).map(q => [q[0] * W, q[1] * H]); if (!P.length) return;
   const c = /^#[0-9A-Fa-f]{6}$/.test(d.c || '') ? d.c : '#E53935', e = Math.min(12, Math.max(1, Number(d.e) || 4)) / k;
   x.save(); x.strokeStyle = c; x.fillStyle = c; x.lineWidth = e; x.lineCap = 'round'; x.lineJoin = 'round'; x.globalAlpha = voile;
   if (tirets) x.setLineDash([e * 1.2, e * 2]);
@@ -11903,7 +11906,7 @@ function brTracer(x, d, W, H, k, voile = 1, tirets = false) {
   if (d.o === 'cercle' || coin) {
     x.beginPath();
     if (coin) x.rect(P[0][0], P[0][1], coin[0] - P[0][0], coin[1] - P[0][1]);
-    else x.arc(P[0][0], P[0][1], (Number(d.r) || 0) * W, 0, Math.PI * 2);
+    else x.arc(P[0][0], P[0][1], Math.max(0, Number(d.r) || 0) * W, 0, Math.PI * 2);
     x.globalAlpha = 0.16 * voile; x.fill(); x.globalAlpha = voile;
     x.setLineDash([Math.max(6 / k, e * 2.5), Math.max(5 / k, e * 1.8)]); x.stroke();
   } else if (d.o === 'stylo' || d.o === 'route') {
@@ -13337,7 +13340,7 @@ ACTIONS['ic-recharger'] = () => modal('Recharger la version publiée', '<p>Tes c
 function brChargerLK() {
   if (window.LivekitClient) return Promise.resolve();
   return new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = LK_SRC; s.integrity = LK_SRI; s.crossOrigin = 'anonymous';
+    const s = document.createElement('script'); s.src = LK_SRC; s.integrity = LK_SRI;
     s.onload = () => res(); s.onerror = () => { s.remove(); rej(new Error('chargement')); };
     document.head.appendChild(s);
   });

@@ -1,7 +1,7 @@
 // DFMM Community · Fonction « mdp-oublie » (visiteur non connecté, « Verify JWT » désactivé)
 // Mot de passe oublié en libre-service (migration 0056, demande de Katana du 18/12/2026) :
 // le joueur tape son adresse sur la page de connexion ; s'il a un compte, il reçoit un lien par e-mail
-// depuis le Gmail de Katana (script outils/envoi-code-email.gs, type « mdp »). 1 demande par adresse et par jour.
+// depuis le Gmail de Katana (script outils/envoi-code-email.gs, type « mdp »). Limites réglables (mdp_oubli_*).
 // La réponse est la même qu'un compte existe ou non (personne ne peut savoir quelles adresses sont inscrites).
 // L'adresse n'est jamais gardée : seule son empreinte (SHA-256) part dans la base, pour compter les demandes.
 // Secrets déjà placés par Katana : GMAIL_SCRIPT_URL, GMAIL_SCRIPT_SECRET.
@@ -48,6 +48,8 @@ const MESSAGES: Record<string, [string, number]> = {
   echec: ['L’e-mail n’a pas pu partir. Réessaie plus tard, ou écris à l’administration sur Messenger.', 502],
 };
 
+declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: entetes });
   if (req.method !== 'POST') return reponse({ erreur: 'Méthode non autorisée.' }, 405);
@@ -76,35 +78,47 @@ Deno.serve(async (req) => {
     if (place === 'limite') return reponse({ ok: true, limite: true });
     if (place !== 'ok') { const [m, s] = MESSAGES[String(place)] || MESSAGES.echec; return reponse({ erreur: m }, s); }
 
-    // Lien à usage unique (aucun e-mail n'est envoyé par Supabase). Adresse inconnue : rien ne part, même réponse.
-    const { data, error } = await sb.auth.admin.generateLink({ type: 'recovery', email: adr });
-    const jeton = data?.properties?.hashed_token ?? '';
-    if (error || !/^[0-9a-f]{40,128}$/.test(jeton)) return reponse({ ok: true });
-
     const adresse = Deno.env.get('GMAIL_SCRIPT_URL') ?? '', secret = Deno.env.get('GMAIL_SCRIPT_SECRET') ?? '';
     if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(adresse) || !secret) {
       console.error('mdp-oublie : secrets GMAIL_SCRIPT_URL ou GMAIL_SCRIPT_SECRET absents ou invalides');
       await rendre();
       return reponse({ erreur: MESSAGES.echec[0] }, 502);
     }
-    const ctrl = new AbortController();
-    const minuteur = setTimeout(() => ctrl.abort(), 20000);
-    let envoye = false;
-    try {
-      const rep = await fetch(adresse, {
-        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctrl.signal, redirect: 'follow',
-        body: JSON.stringify({ secret, type: 'mdp', a: adr, lien: jeton }),
-      });
-      const j = await rep.json().catch(() => null);
-      envoye = !!(j && j.ok === true);
-      if (!envoye) console.error('mdp-oublie : refus du script', j && j.erreur ? j.erreur : 'HTTP ' + rep.status);
-    } catch (e) {
-      console.error('mdp-oublie : envoi', e instanceof Error ? e.message : String(e));
-    } finally { clearTimeout(minuteur); }
-    if (!envoye) { await rendre(); return reponse({ erreur: MESSAGES.echec[0] }, 502); }
 
-    // Trace dans le journal (sans l'adresse e-mail).
-    await sb.from('journal').insert({ type: 'Compte', decision: 'Mot de passe oublié : lien envoyé par e-mail', objet: data?.user?.id ?? null, auteur: data?.user?.id ?? null });
+    // La suite se fait après la réponse, la même pour toutes les adresses (migration 0111).
+    const envoyer = async () => {
+      // Lien à usage unique (aucun e-mail n'est envoyé par Supabase). Adresse inconnue : rien ne part.
+      const { data, error } = await sb.auth.admin.generateLink({ type: 'recovery', email: adr });
+      const jeton = data?.properties?.hashed_token ?? '';
+      if (error || !/^[0-9a-f]{40,128}$/.test(jeton)) return;
+      // Limite d'e-mails du site : comptée ici, et l'administration est prévenue quand elle est atteinte.
+      const { data: permis, error: ec } = await sb.rpc('compter_envoi_mdp', { p_empreinte: empAdr });
+      if (ec) console.error('mdp-oublie : limite du site', ec.message);
+      if (permis !== true) return;
+      const ctrl = new AbortController();
+      const minuteur = setTimeout(() => ctrl.abort(), 20000);
+      let envoye = false;
+      try {
+        const rep = await fetch(adresse, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctrl.signal, redirect: 'follow',
+          body: JSON.stringify({ secret, type: 'mdp', a: adr, lien: jeton }),
+        });
+        const j = await rep.json().catch(() => null);
+        envoye = !!(j && j.ok === true);
+        if (!envoye) console.error('mdp-oublie : refus du script', j && j.erreur ? j.erreur : 'HTTP ' + rep.status);
+      } catch (e) {
+        console.error('mdp-oublie : envoi', e instanceof Error ? e.message : String(e));
+      } finally { clearTimeout(minuteur); }
+      if (!envoye) {   // le joueur a déjà sa réponse : la demande est rendue et l'administration prévenue
+        await rendre();
+        const { error: ea } = await sb.rpc('noter_alerte', { p_type: 'mdp_envoi' });
+        if (ea) console.error('mdp-oublie : alerte', ea.message);
+        return;
+      }
+      // Trace dans le journal (sans l'adresse e-mail).
+      await sb.from('journal').insert({ type: 'Compte', decision: 'Mot de passe oublié : lien envoyé par e-mail', objet: data?.user?.id ?? null, auteur: data?.user?.id ?? null });
+    };
+    EdgeRuntime.waitUntil(envoyer().catch(e => console.error('mdp-oublie : suite', e instanceof Error ? e.message : String(e))));
     return reponse({ ok: true });
   } catch (e) {
     console.error('mdp-oublie :', e instanceof Error ? e.message : String(e));

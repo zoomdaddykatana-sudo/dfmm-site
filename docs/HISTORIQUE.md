@@ -1045,6 +1045,15 @@ Réponses de Katana aux huit questions du rapport `docs/AUDIT-SITE.md` : 1 non, 
 
 **Lot 1 du rapport** (accord de Katana du 24/12/2026) : page LEAGUE UV corrigée (mercredi et dimanche) ; une panne pendant la connexion n'est plus annoncée comme un mauvais mot de passe (`panneConnexion`, `js/app.js`) ; le lien de nouveau mot de passe est gardé si Internet coupe. Essai : `tests/e2e/connexion-panne.e2e.js`.
 
+**Lot 2 du rapport** (accord de Katana du 24/12/2026, migration 0111) :
+- Clans : 20 invitations par responsable en 24 h, tous joueurs confondus (`clan_invitations_total_jour`, Administration > Clans > Réglages des clans) ; une invitation annulée compte, une invitation refusée par le site ne compte pas.
+- Briefing : un seul contrôle pour les dessins envoyés et ceux des plans (`briefing_trait_propre`, seuls les champs connus sont gardés : tout nouveau champ d'un dessin doit y être ajouté) ; réglages `briefing_invites_max_pct` (80) et `briefing_invite_ko_minute` (300).
+- Mot de passe oublié : l'e-mail part après la réponse au joueur (`EdgeRuntime.waitUntil`) ; `mdp_oubli_total_jour` compte les e-mails envoyés (`compter_envoi_mdp`) ; un envoi raté ou la limite atteinte s'affiche dans les alertes du tableau de bord (`mdp_envoi`, `mdp_limite`), plus chez le joueur.
+- Alias : 30 vérifications par connexion et par heure pendant la saisie (`alias_essais_max_heure_ip`) ; au-delà, vérifié à l'envoi seulement.
+- Voix : bibliothèque LiveKit 2.26.3 rangée dans `js/vendor/` (copie exacte du paquet npm, même empreinte, licence Apache 2.0) ; la CSP n'autorise plus que les scripts du site.
+- Outil Supabase de GitHub à version fixée (3.8.0), à relever à la main.
+- Détail des points de sécurité : document privé du Drive de Katana, jamais dans le dépôt.
+
 <a id="publications-inscrits"></a>
 ## 24/12/2026 — Publications : seuls les joueurs inscrits sont mis en avant
 

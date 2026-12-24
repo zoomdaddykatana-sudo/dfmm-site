@@ -50,9 +50,12 @@ do $$ declare i int; r text; begin
 end $$;
 reset role;
 update public.parametres set valeur = '5'::jsonb where cle = 'mdp_oubli_total_jour';
+-- Depuis la migration 0111, la limite du site compte les e-mails vraiment envoyés.
+update prive.mdp_oublis set envoi = true where id > 0;
 set local role service_role;
 do $$ declare r text; begin
   perform public.reserver_mdp_oubli(pg_temp.emp('t5@test.invalid'), null);
+  while public.compter_envoi_mdp(pg_temp.emp('t5@test.invalid')) loop perform public.reserver_mdp_oubli(pg_temp.emp('t5@test.invalid'), null); end loop;
   r := public.reserver_mdp_oubli(pg_temp.emp('t6@test.invalid'), null);
   insert into resultats (test, ok, detail) values ('Plafond du site : limite_site', r = 'limite_site', r);
 end $$;

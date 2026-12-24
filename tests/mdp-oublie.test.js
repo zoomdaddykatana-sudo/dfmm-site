@@ -20,7 +20,9 @@ test('la fonction ne garde ni n’écrit l’adresse, et ne dit pas si un compte
   assert.doesNotMatch(fn, /console\.\w+\([^)]*adr\b/);
   assert.match(fn, /empreinte\('mdp:' \+ adr\)/);
   assert.match(fn, /if \(place === 'limite'\) return reponse\(\{ ok: true, limite: true \}\)/);
-  assert.match(fn, /if \(error \|\| !\/\^\[0-9a-f\]\{40,128\}\$\/\.test\(jeton\)\) return reponse\(\{ ok: true \}\)/);
+  assert.match(fn, /if \(error \|\| !\/\^\[0-9a-f\]\{40,128\}\$\/\.test\(jeton\)\) return;/);
+  // Tout ce qui dépend de l'adresse se fait après la réponse (migration 0111).
+  assert.match(fn, /const envoyer = async[\s\S]*generateLink[\s\S]*EdgeRuntime\.waitUntil\(envoyer\(\)[^\n]*\n\s*return reponse\(\{ ok: true \}\);/);
 });
 
 test('le script Google n’envoie que le message prévu, vers le site', () => {
@@ -42,9 +44,9 @@ test('envoi raté : la demande est rendue, le joueur peut réessayer (migration 
   assert.match(m58, /interval '15 minutes'/);
   assert.match(m58, /grant execute on function public\.liberer_mdp_oubli\(text\) to service_role/);
   assert.match(fn, /rpc\('liberer_mdp_oubli'/);
-  assert.match(fn, /if \(!envoye\) \{ await rendre\(\);/);
+  assert.match(fn, /if \(!envoye\) \{[^\n]*\n\s*await rendre\(\);[\s\S]{0,120}mdp_envoi/);
   // Adresse inconnue (generateLink refusé) : la demande reste comptée, pour ne pas dire si un compte existe.
-  assert.match(fn, /if \(error \|\| !\/\^\[0-9a-f\]\{40,128\}\$\/\.test\(jeton\)\) return reponse\(\{ ok: true \}\);/);
+  assert.doesNotMatch(fn, /test\(jeton\)\) \{ await rendre/);
 });
 
 test('le lien de l’administration (Messenger) mène au site avec le jeton, sans lien Supabase direct', () => {
