@@ -1,10 +1,7 @@
-# Application Android DFMM, session 2 (20/12/2026) : APK d'essai (site emballé avec Capacitor).
+# Application Android DFMM : contrôle de la construction (site emballé avec Capacitor).
 # Se lance quand app-android/ ou ce fichier change, ou à la main : GitHub > Actions > « APK d'essai » > Run workflow.
-# Clé d'essai seulement (clé « debug » d'Android, gardée d'une construction à l'autre par le cache de GitHub) :
-# la clé définitive sert au workflow « APK DFMM (version signée) » (apk.yml, session 6). Si le cache est vidé,
-# il faudra désinstaller l'essai avant de réinstaller. Essai et version signée ne s'installent pas l'un sur l'autre.
-# Sur main, l'APK est aussi mis en téléchargement direct (pré-version « apk-essai ») :
-# https://github.com/zoomdaddykatana-sudo/dfmm-site/releases/download/apk-essai/DFMM-Community-essai.apk
+# Depuis le 24/12/2026 (décision de Katana), cet APK n'est plus gardé ni proposé au téléchargement : seule la version signée
+# (« APK DFMM (version signée) », apk.yml) est donnée aux joueurs.
 name: APK d'essai
 on:
   push:
@@ -18,24 +15,17 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4
         with:
           node-version: 24
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961   # v5
         with:
           distribution: temurin
           java-version: 21
-      - name: Clé d'essai (gardée entre deux constructions)
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: dfmm-cle-essai-apk-v1
       - name: Préparer le projet Android
         working-directory: app-android
         env:
@@ -50,22 +40,4 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
-          mkdir -p ../sortie
-          cp app/build/outputs/apk/debug/app-debug.apk ../sortie/DFMM-Community-essai.apk
-          ls -lh ../sortie
-      - uses: actions/upload-artifact@v4
-        with:
-          name: DFMM-Community-essai
-          path: app-android/sortie/DFMM-Community-essai.apk
-          retention-days: 30
-      - name: Mettre l'APK en téléchargement direct (main seulement)
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          if ! gh release view apk-essai >/dev/null 2>&1; then
-            gh release create apk-essai --prerelease --target "$GITHUB_SHA" --title "Application Android DFMM : essai" \
-              --notes "APK d'essai (session 2) pour Katana seulement. Clé d'essai : ne pas diffuser aux joueurs."
-          fi
-          gh release upload apk-essai app-android/sortie/DFMM-Community-essai.apk --clobber
+          ls -lh app/build/outputs/apk/debug

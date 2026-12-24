@@ -1487,7 +1487,7 @@ async function changerMdp(e) {
   rendreCompte();
 }
 // Déconnecte cet appareil seulement (les autres appareils restent connectés) ; l'e-mail retenu reste proposé.
-async function seDeconnecter() { SORTIE = true; oublierBrouillonsDe(brQui()); persoEffacer(); await SB.auth.signOut({ scope: 'local' }); persoEffacer(); RECUP = false; toast('Tu es déconnecté.'); location.hash = '#accueil'; }
+async function seDeconnecter() { SORTIE = true; oublierBrouillonsDe(brQui()); persoEffacer(); const coupees = await couperNotifs(); await SB.auth.signOut({ scope: 'local' }); persoEffacer(); RECUP = false; toast('Tu es déconnecté.' + (coupees ? ' Les notifications sont arrêtées sur cet appareil.' : '')); location.hash = '#accueil'; }
 
 /* ----- Administration : paramètres ----- */
 function champParam(p) {
@@ -4105,7 +4105,37 @@ TAB.sauvegarde = {
   body: () => '',
   charger: () => { chargerStockage(); dateImages(); const z = $('#sv-derniere'); if (z) z.innerHTML = '<span class="mute small">Dernière sauvegarde</span><b>' + (ADM.derniereSauvegarde ? fDT(L.versLocal(ADM.derniereSauvegarde)) : 'jamais') + '</b>' + (ADM.sauvegardeEnRetard ? '<strong class="adm-sv-retard">À faire</strong>' : ''); }
 };
+/* Fichier remis au joueur (24/12/2026). Site : téléchargement du navigateur. Application Android : rien n'y gère les
+   téléchargements ; le fichier est écrit dans le cache de l'application, puis proposé par le partage d'Android (Drive, Messenger…).
+   Rend true si le fichier est remis, false si le partage est fermé sans choix ; erreur si l'APK est trop ancien (module « Share » absent). */
+const moduleApk = nom => DANS_APK && !!(window.Capacitor && window.Capacitor.nativePromise) && (window.Capacitor.PluginHeaders || []).some(h => h && h.name === nom);
+const SANS_FICHIER = 'cette version de l’application ne peut pas enregistrer de fichier. Fais-le sur le site, dans Chrome.';
+const fichierPossible = () => !DANS_APK || (moduleApk('Share') && moduleApk('Filesystem'));
+async function remettreFichier(blob, nom) {
+  if (!DANS_APK) {
+    const a = document.createElement('a'), url = URL.createObjectURL(blob);
+    a.href = url; a.download = nom; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return true;
+  }
+  if (!fichierPossible()) throw new Error(SANS_FICHIER);
+  const path = 'partage/' + nom, directory = 'CACHE';
+  await natif('Filesystem', 'rmdir', { path: 'partage', directory, recursive: true }).catch(() => {});
+  const PAS = 3 * 262144;   // multiple de 3 : chaque morceau est un base64 complet
+  for (let i = 0; i === 0 || i < blob.size; i += PAS) {
+    const data = octetsB64(new Uint8Array(await lireBlob(blob.slice(i, i + PAS))));
+    await natif('Filesystem', i ? 'appendFile' : 'writeFile', { path, data, directory, recursive: true });
+  }
+  const { size } = await natif('Filesystem', 'stat', { path, directory });
+  if (Number(size) !== blob.size) throw new Error('fichier incomplet sur le téléphone. Vérifie l’espace libre, puis réessaie.');
+  const { uri } = await natif('Filesystem', 'getUri', { path, directory });
+  try { await natif('Share', 'share', { title: nom, files: [uri], dialogTitle: 'Enregistrer ou envoyer le fichier' }); }
+  catch (e) { if (/cancel/i.test((e && e.message) || '')) return false; throw e; }
+  return true;
+}
+const lireBlob = b => new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => ko(f.error); f.readAsArrayBuffer(b); });
 async function telechargerSauvegarde(b) {
+  if (!fichierPossible()) { $('#sv-etat').textContent = 'Échec : ' + SANS_FICHIER; return; }
   const etat = $('#sv-etat'); b.disabled = true;
   const out = { format: 'DFMM-LEAGUE-UV', version: 2, exporte_le: new Date().toISOString(), tables: {} };
   try {
@@ -4124,10 +4154,7 @@ async function telechargerSauvegarde(b) {
       out.tables[t] = rows;
     }
     const blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'DFMM_Community_sauvegarde_' + now().slice(0, 10) + '.json';
-    document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    if (!await remettreFichier(blob, 'DFMM_Community_sauvegarde_' + now().slice(0, 10) + '.json')) { etat.textContent = 'Partage fermé : rien n’est sauvegardé.'; return; }
     const { error } = await SB.from('journal').insert({ type: 'Sauvegarde', decision: 'Sauvegarde complète téléchargée' });
     etat.textContent = error ? 'Fichier téléchargé, mais la date n’a pas pu être notée : ' + error.message : 'Sauvegarde téléchargée.';
     await chargerCompteursAdmin(); TAB.sauvegarde.charger();
@@ -4147,7 +4174,8 @@ async function dateImages() {
   z.innerHTML = '<span class="mute small">Dernière copie</span><b>' + (d ? fDT(L.versLocal(d)) : 'jamais') + '</b>' + (retard ? '<strong class="adm-sv-retard">À faire</strong>' : '');
 }
 ACTIONS['sv2-images'] = async b => {
-  const etat = $('#si-etat'); b.disabled = true; etat.textContent = 'Lecture de la liste…';
+  const etat = $('#si-etat'); if (!fichierPossible()) { etat.textContent = 'Échec : ' + SANS_FICHIER; return; }
+  b.disabled = true; etat.textContent = 'Lecture de la liste…';
   try {
     const { data, error } = await SB.rpc('stockage_fichiers');
     if (error) throw new Error(erreurRpc(error));
@@ -4163,11 +4191,7 @@ ACTIONS['sv2-images'] = async b => {
     }
     // Une copie incomplète n'est jamais donnée pour bonne.
     if (rates.length) throw new Error(rates.length + (rates.length > 1 ? ' images n’ont pas pu être lues' : ' image n’a pas pu être lue') + '. Vérifie la connexion, puis réessaie.');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(L.zip(fichiers), { type: 'application/zip' }));
-    a.download = 'DFMM_Community_images_' + now().slice(0, 10) + '.zip';
-    document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 10000);
+    if (!await remettreFichier(new Blob(L.zip(fichiers), { type: 'application/zip' }), 'DFMM_Community_images_' + now().slice(0, 10) + '.zip')) { etat.textContent = 'Partage fermé : aucune image n’est copiée.'; return; }
     const j = await SB.from('journal').insert({ type: 'Images', decision: 'Copie des images téléchargée (' + fichiers.length + ')' });
     etat.textContent = fichiers.length + (fichiers.length > 1 ? ' images téléchargées.' : ' image téléchargée.') + (j.error ? ' La date n’a pas pu être notée.' : ' Range le fichier dans le Drive.');
     dateImages();
@@ -6454,11 +6478,8 @@ ACTIONS['dispo-csv'] = () => {
     return r;
   });
   const t = csv(rows, cols).replace(/^(﻿)[^\r\n]*/, (x, bom) => bom + tete.join(';'));
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' })); a.download = 'DFMM_disponibilites_' + now().slice(0, 10) + '.csv';
-  document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-  toast('Fichier CSV téléchargé (' + rows.length + ' réponse' + (rows.length > 1 ? 's' : '') + ').');
+  remettreFichier(new Blob([t], { type: 'text/csv;charset=utf-8' }), 'DFMM_disponibilites_' + now().slice(0, 10) + '.csv')
+    .then(ok => { if (ok) toast('Fichier CSV téléchargé (' + rows.length + ' réponse' + (rows.length > 1 ? 's' : '') + ').'); }, e => toast('Impossible : ' + e.message, true));
 };
 
 /* ----- Prochains événements (migration 0016, décisions de Katana du 22/11/2026) ----- */
@@ -6624,6 +6645,7 @@ function apkNotifs() {
     const page = /^\.\/#([a-z0-9-]+)$/.exec((a && a.notification && a.notification.data && a.notification.data.url) || '');
     if (page) location.hash = '#' + page[1];
   });
+  finirCoupure();
   if (lireLS(JETON_FCM)) permApk().then(p => { if (p === 'granted') pnAppel('register').catch(() => {}); });
 }
 function b64uVersOctets(t) { const s = String(t).replace(/-/g, '+').replace(/_/g, '/'); return Uint8Array.from(atob(s + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0)); }
@@ -6634,6 +6656,38 @@ function memeCle(sub, cle) {
 async function abonnementTel() {
   if (PUSH_APK) { const j = lireLS(JETON_FCM); return j && await permApk() === 'granted' ? { endpoint: j } : null; }
   if (!pushPossible()) return null; const reg = await navigator.serviceWorker.getRegistration(); return reg ? reg.pushManager.getSubscription() : null; }
+/* Déconnexion : les notifications de cet appareil s'arrêtent avec la connexion (24/12/2026). Jamais plus de 4 secondes d'attente ;
+   sans Internet, le jeton est supprimé au retour du réseau (NOTIFS_A_COUPER). Vrai si l'appareil recevait des notifications. */
+const NOTIFS_A_COUPER = 'dfmm-notifs-a-couper';
+async function couperNotifs() {
+  const attendre = p => Promise.race([Promise.resolve(p).then(x => !(x && x.error), () => false), new Promise(ok => setTimeout(() => ok(false), 4000))]);
+  try {
+    if (PUSH_APK) {
+      const j = lireLS(JETON_FCM);
+      pnAppel('removeAllDeliveredNotifications').catch(() => {});
+      if (!j) return false;
+      ecrireLS(JETON_FCM, null);
+      ecrireLS(NOTIFS_A_COUPER, '1');
+      await attendre(SB.rpc('desabonner_rappels', { p_endpoint: j }));
+      await finirCoupure();
+      return true;
+    }
+    if (!pushPossible()) return false;
+    const reg = await navigator.serviceWorker.getRegistration(); if (!reg) return false;
+    if (reg.getNotifications) reg.getNotifications().then(l => l.forEach(n => n.close())).catch(() => {});
+    const sub = await reg.pushManager.getSubscription(); if (!sub) return false;
+    await Promise.all([attendre(SB.rpc('desabonner_rappels', { p_endpoint: sub.endpoint })), attendre(sub.unsubscribe())]);
+    return true;
+  } catch (e) { return false; }
+}
+// Jeton Firebase supprimé sur l'appareil ; refait à l'ouverture et au retour d'Internet tant que cela n'a pas pu être fait en ligne.
+async function finirCoupure() {
+  if (!PUSH_APK || !lireLS(NOTIFS_A_COUPER) || lireLS(JETON_FCM)) return;
+  const enLigne = navigator.onLine !== false;
+  const ok = await pnAppel('unregister').then(() => true, () => false);
+  if (ok && enLigne) ecrireLS(NOTIFS_A_COUPER, null);
+}
+window.addEventListener('online', () => { finirCoupure(); });
 function envoyerAbonnement(sub) { const j = sub.toJSON(); return SB.rpc('abonner_rappels', { p: { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth } }); }
 const JOURS_COURTS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
 const jourCourt = iso => { const l = isoLoc(iso); return l ? JOURS_COURTS[L.dow(l.slice(0, 10))] + ' ' + l.slice(8, 10) + '/' + l.slice(5, 7) : '—'; };
@@ -6694,7 +6748,7 @@ async function majRappels() {
 function htmlRappels(r, sujets, compte, perm) {
   let h = '<h2 style="margin-top:0">Rappels sur ce téléphone</h2>';
   const horaires = 'le jour du match à ' + esc(heureLoc('0000-00-00T' + (PARAM.rappel_matin_heure || '10:00'))) + ', ' + Number(PARAM.rappel_avant_katana_min || 35)
-    + ' min avant un match du mercredi ou du samedi, ' + Number(PARAM.rappel_avant_libre_min || 30) + ' min avant un match libre, et quand le code de la salle est disponible';
+    + ' min avant un match prévu ' + esc(calendrierTxt(true).replace(' et le ', ' ou le ')) + ', ' + Number(PARAM.rappel_avant_libre_min || 30) + ' min avant un match libre, et quand le code de la salle est disponible';
   const actifIci = Array.isArray(sujets);
   if (!r.peut) h += note('Les rappels sont réservés aux membres actifs.');
   else if (!r.actifs) h += note('Les rappels sont arrêtés pour le moment par l’administration.');
@@ -6710,8 +6764,8 @@ function htmlRappels(r, sujets, compte, perm) {
   h += '<p class="dim small">Une notification a besoin d’Internet pour arriver : sans connexion, elle arrive au retour de la connexion. Pour un rappel qui sonne même sans Internet, ajoute les matchs à l’agenda du téléphone.</p>';
   if (compte) return h;
   const jours = ((EVT && EVT.jours) || []).filter(j => j.statut === 'prevu' && new Date(j.debut) > new Date());
-  if (jours.length) h += '<h3>Agenda du téléphone (rappel même sans Internet)</h3><div class="row-btns"><button class="btn sm" type="button" data-act="rap-agenda">Ajouter ' + (jours.length > 1 ? 'les ' + jours.length + ' prochains matchs' : 'le prochain match') + ' à mon agenda</button></div>'
-    + '<p class="small">Ou un match à la fois dans Google Agenda : ' + jours.map(j => '<a href="' + esc(L.lienGoogleAgenda(j, optsAgenda())) + '" target="_blank" rel="noopener">' + esc(jourCourt(j.debut)) + ' (' + esc(j.carte || '—') + ')</a>').join(' · ') + '</p>'
+  if (jours.length) h += '<h3>Agenda du téléphone (rappel même sans Internet)</h3>' + (DANS_APK ? '' : '<div class="row-btns"><button class="btn sm" type="button" data-act="rap-agenda">Ajouter ' + (jours.length > 1 ? 'les ' + jours.length + ' prochains matchs' : 'le prochain match') + ' à mon agenda</button></div>')
+    + '<p class="small">' + (DANS_APK ? 'Un' : 'Ou un') + ' match à la fois dans Google Agenda : ' + jours.map(j => '<a href="' + esc(L.lienGoogleAgenda(j, optsAgenda())) + '" target="_blank" rel="noopener">' + esc(jourCourt(j.debut)) + ' (' + esc(j.carte || '—') + ')</a>').join(' · ') + '</p>'
     + '<p class="dim small">L’agenda garde l’heure et la carte prévues au moment de l’ajout : en cas de report ou d’annulation, il ne change pas tout seul (le site et les notifications, oui). Reviens ajouter les dates suivantes de temps en temps.</p>';
   return h;
 }
@@ -6724,7 +6778,7 @@ ACTIONS['rap-activer'] = async b => {
       const jeton = await jetonFirebase();
       const { error } = await SB.rpc('abonner_rappels', { p: { type: 'fcm', endpoint: jeton } });
       if (error) { toast(erreurRpc(error), true); return; }
-      ecrireLS(JETON_FCM, jeton);
+      ecrireLS(JETON_FCM, jeton); ecrireLS(NOTIFS_A_COUPER, null);
       await sauverSujets(b, { endpoint: jeton });
       toast('Rappels activés sur ce téléphone.');
       return;
@@ -6766,9 +6820,7 @@ ACTIONS['rap-essai'] = async b => {
 };
 ACTIONS['rap-agenda'] = () => {
   const ics = L.agendaIcs((EVT && EVT.jours) || [], Object.assign({ maintenant: new Date().toISOString() }, optsAgenda()));
-  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
-  const a = document.createElement('a'); a.href = url; a.download = 'league-uv-matchs.ics'; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  remettreFichier(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), 'league-uv-matchs.ics');
   toast('Fichier agenda téléchargé : ouvre-le et choisis ton agenda pour ajouter les matchs.');
 };
 // Katana : état des rappels (Administration > Calendrier).
@@ -7388,6 +7440,13 @@ async function mettreAJourApk() {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verifierMiseAJour(); });
 setInterval(() => { if (document.visibilityState === 'visible') verifierMiseAJour(true); }, 30 * 60 * 1000);
 
+// Application : Android agrandit le texte selon le réglage du téléphone, même en pixels. Les cinq noms du menu du bas
+// s'arrêtent à 115 % pour rester lisibles sur une ligne ; le reste de la page suit le réglage du joueur.
+function policeMenu() {
+  const s = document.createElement('span'); s.textContent = 'M'; s.style.cssText = 'position:absolute;visibility:hidden;font-size:100px;line-height:1';
+  document.body.appendChild(s); const z = s.offsetHeight / 100; s.remove();
+  if (z > 1.15) document.documentElement.style.setProperty('--menu', String(1.15 / z));
+}
 async function demarrer() {
   $('#app').replaceChildren($('#tpl').content.cloneNode(true));
   try { PUB = JSON.parse($('#pub-data').textContent || 'null'); } catch (e) { PUB = null; }
@@ -7396,6 +7455,7 @@ async function demarrer() {
   proposerInstallation();
   document.body.classList.toggle('apk', DANS_APK);   // application Android : pas d'animation à l'ouverture des onglets
   document.body.classList.toggle('bulle', MODE_BULLE);
+  if (DANS_APK) policeMenu();
   if (APK_MAJ && !MODE_BULLE && await apkDemarrage()) return;   // nouvelle version préparée : l'application redémarre dessus
   if (!DANS_APK && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   empreinteSite().then(v => { VERSION_SITE = v; });
@@ -9687,6 +9747,7 @@ function rendreDiscFil(z, cle) {
     return;
   }
   const F = DI.fil, brouillon = $('#di-texte') ? $('#di-texte').value : '';
+  const infoBulle = $('#di-bulle-info[data-cle="' + cle + '"]:not([hidden])')?.innerHTML || '';   // explication en cours de lecture : gardée si le fil est relu
   const recherche = $('#di-recherche')?.value || '', reponse = $('#di-reponse')?.dataset.id;
   const type = F.categorie === 'temporaire' ? 'agenda' : cle;
   let h = retourDisc()
@@ -9694,7 +9755,7 @@ function rendreDiscFil(z, cle) {
     + (F.categorie === 'temporaire' ? eqTag(F.ferme ? 'Fermé' : 'Temporaire', 'r') : F.categorie === 'reserve' ? eqTag('Réservé', 'g') : '') + '</div>'
     + '<p class="mute" style="margin:2px 0 0">' + esc(texteSysteme(F.sous_titre || '')) + '</p></div>'
     + (bulleDispo() ? '<button type="button" class="di-bulle-btn" data-act="di-bulle" aria-label="Ouvrir en bulle" title="Ouvrir en bulle">' + icoSvg('<circle cx="12" cy="12" r="8"/><path d="M15 3h6v6M21 3l-6 6"/>', 20) + '<span>Bulle</span></button>' : '')
-    + '</div><div id="di-bulle-info" hidden></div>'
+    + '</div><div id="di-bulle-info" data-cle="' + esc(cle) + '"' + (infoBulle ? '' : ' hidden') + '>' + infoBulle + '</div>'
     + '<div class="di-cherche">' + icoSvg('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>', 18)
     + '<input type="search" id="di-recherche" placeholder="Message chargé ou auteur…" aria-label="Rechercher un texte ou un auteur dans les messages chargés"><span id="di-total" role="status"></span></div>';
   if (F.ferme) h += note('Groupe fermé ' + (F.ferme_le ? 'le ' + esc(fDT(isoLoc(F.ferme_le))) : '') + ' : lecture seule. Ses messages sont supprimés ' + esc(String(PARAM.discussions_conservation_jours == null ? 30 : PARAM.discussions_conservation_jours)) + ' jours après la fermeture.', 'a');
@@ -9758,12 +9819,13 @@ const BULLE_TEXTES = {
   ancien: 'Les bulles demandent Android 11 ou plus. Sur ce téléphone, la discussion reste dans l’application.'
 };
 ACTIONS['di-bulle'] = async b => {
-  const F = DI.fil, cle = DI.cle, info = $('#di-bulle-info');
-  if (!F || !cle || !info) return;
+  const F = DI.fil, cle = DI.cle;
+  if (!F || !cle) return;
   b.disabled = true;
   try {
     const r = await window.Capacitor.nativePromise('DfmmBulle', 'ouvrir', { cle, titre: String(F.titre || '') });
-    const etat = r && r.etat;
+    const etat = r && r.etat, info = $('#di-bulle-info');   // relu après l'attente : le fil a pu être redessiné
+    if (!info || DI.cle !== cle) return;
     if (etat === 'ouverte') { info.hidden = true; return; }
     const txt = BULLE_TEXTES[etat] || 'Bulle impossible pour le moment.';
     info.innerHTML = note(esc(txt.replace('{t}', F.titre || 'Discussion')), etat === 'ancien' ? '' : 'a')
@@ -11884,9 +11946,8 @@ async function brExporter() {
   x.fillStyle = '#fff'; x.fillText(credit, 10 * k, cv.height - 10 * k);
   cv.toBlob(b => {
     if (!b) { toast('Image impossible à créer.', true); return; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(b);
-    a.download = 'briefing-' + String((BR.s && BR.s.titre) || 'carte').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.jpg';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    remettreFichier(b, 'briefing-' + String((BR.s && BR.s.titre) || 'carte').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '.jpg')
+      .catch(e => toast('Impossible : ' + e.message, true));
   }, 'image/jpeg', 0.9);
 }
 

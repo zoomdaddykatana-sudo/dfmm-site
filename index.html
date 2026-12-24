@@ -1450,7 +1450,7 @@ button.di-citation{display:block;width:100%;max-width:100%;text-align:left;font-
 .saison-chip{display:none}
 .nav a{text-decoration:none;color:var(--mute);font-weight:600;position:relative}
 .nav a:hover{color:var(--ink)}
-.nav a .cpt{position:absolute;top:4px;left:calc(50% + 6px);margin:0}
+.nav a .cpt{position:absolute;top:4px;left:calc(50% + 6px);margin:0;font-size:calc(12px*var(--menu,1))}
 /* Pastilles rouges « nouveau » (23/12/2026) : nombre pour les discussions, simple point ailleurs. */
 .cpt.pt,.nav a .cpt.pt{display:inline-block;flex:none;width:10px;height:10px;min-width:0;padding:0;border-radius:50%;background:var(--red);vertical-align:middle}
 .nav a .cpt.pt{top:8px;left:calc(50% + 9px)}
@@ -1484,13 +1484,13 @@ body:not(.admin) .top-admin{display:none!important}
   .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}   /* sinon la barre du bas resterait accrochée à l'en-tête */
   .brand small{display:none}
   .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:calc(68px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#0B100E;border-top:1px solid var(--line2)}
-  .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;border-top:2px solid transparent;margin-top:-1px}
+  .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:calc(11px*var(--menu,1));border-top:2px solid transparent;margin-top:-1px}
   .nav a.on{color:var(--green);border-top-color:var(--green)}
   .nav a[data-nav="accueil"]{order:1}.nav a[data-nav="equipe"]{order:2}.nav a[data-nav="agenda"]{order:3}.nav a[data-nav="discussions"]{order:4}.nav a[data-nav="compte"]{order:5}
   /* Barre du bas de la maquette (étape 4) : Classements et Cagnotte s’ouvrent depuis l’Accueil et la page LEAGUE UV. */
   .nav a[data-nav="reglement"],.nav a[data-nav="admin"],.nav a[data-nav="activites"],.nav a[data-nav="classements"],.nav a[data-nav="cagnotte"]{display:none}
   .nav .lb-pc{display:none}   /* « Équipe » sur téléphone : 5 rubriques dans la barre du bas */
-  @media(max-width:379px){.nav a{font-size:10px;gap:3px}.nav a .lb{white-space:nowrap}}
+  @media(max-width:379px){.nav a{font-size:calc(10px*var(--menu,1));gap:3px}.nav a .lb{white-space:nowrap}}
   .top-rejoindre,.top-moi{display:none!important}
   /* Un seul bouton à droite : « Se connecter » ou la cloche sur l'Accueil et Mon compte, « Faire un don » ailleurs. */
   body.vue-accueil .don-btn,body.vue-compte .don-btn,body.vue-cagnotte .don-btn,body.vue-admin .don-btn{display:none!important}
