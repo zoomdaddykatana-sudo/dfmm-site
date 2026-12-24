@@ -1361,6 +1361,15 @@ function rendreCompte() {
     + '<form id="f-connexion" class="cx-form" novalidate><label class="lab" for="c-email">E-mail</label><input type="email" id="c-email" name="email" autocomplete="username" placeholder="ton@email.com" value="' + esc(lireLS(EMAIL_CLE) || '') + '"><label class="lab" for="c-mdp">Mot de passe</label><div class="cx-mdp"><input type="password" id="c-mdp" name="password" autocomplete="current-password" placeholder="8 caractères au moins"><button type="button" class="cx-oeil" data-act="voir-mdp" aria-label="Afficher le mot de passe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>' + '<label class="cx-souvenir"><input type="checkbox" id="c-souvenir"' + (garderIdentifiants() ? ' checked' : '') + '><span><b>Se souvenir de moi sur cet appareil</b><span class="small mute">' + (DANS_APK ? 'Si tu te déconnectes, ton e-mail reste écrit et ton téléphone peut proposer ton mot de passe.' : 'Tu restes connecté, même dans l’application installée, et ton téléphone propose d’enregistrer ton mot de passe.') + ' Décoche sur un appareil partagé.</span></span></label>' + '<div id="c-err" class="err" role="alert"></div><button class="btn btn-xl" type="submit">Se connecter</button>' + (PARAM.mdp_oubli_actif === true ? '<p class="cx-oubli"><button type="button" class="lien" data-act="mdp-oublie">Mot de passe oublié ?</button></p>' : '<p class="mute small cx-oubli">Mot de passe oublié ? ' + lienPageDfmm('Écris à l’administration sur Messenger') + ' : elle t’enverra un lien pour en choisir un nouveau.</p>') + '</form>'
     + '<div class="cx-pied"><p class="mute">Pas encore membre ?</p><a class="btn-contour" href="#inscription">Rejoindre DFMM Community</a></div>' + (PARAM.inscriptions_ouvertes === true ? '' : note('Les inscriptions à DFMM Community sont fermées pour le moment.'));
 }
+// Audit du site, problèmes 2 et 3 : une panne n'est jamais présentée comme un mauvais mot de passe ni comme un lien déjà utilisé.
+// Rend le message de la panne (réseau, service, trop d'essais), ou '' si la réponse vient bien du contrôle demandé.
+function panneConnexion(e) {
+  const st = Number(e.status) || 0;
+  if (st === 429) return 'Trop d’essais en peu de temps. Attends quelques minutes, puis réessaie.';
+  if (st >= 500) return 'Le service de connexion ne répond pas pour le moment. Réessaie dans quelques minutes.';
+  if (/^Auth(RetryableFetch|Unknown)Error$/.test(e.name || '') || RE_SANS_INTERNET.test(e.message || '')) return 'Pas de connexion Internet. Vérifie ton réseau, puis réessaie.';
+  return '';
+}
 async function seConnecter(e) {
   e.preventDefault();
   const err = $('#c-err'), email = v('c-email'), mdp = $('#c-mdp').value, btn = e.submitter;
@@ -1371,7 +1380,7 @@ async function seConnecter(e) {
   if (btn) btn.disabled = true;
   const { error } = await SB.auth.signInWithPassword({ email, password: mdp });
   if (btn) btn.disabled = false;
-  if (error) { err.textContent = 'Connexion impossible : e-mail ou mot de passe incorrect.'; return; }
+  if (error) { err.textContent = panneConnexion(error) || 'Connexion impossible : e-mail ou mot de passe incorrect.'; return; }
   ecrireLS(EMAIL_CLE, garder ? email : null);
   // Propose d'enregistrer le mot de passe dans le gestionnaire du téléphone ou du navigateur
   // (Chrome, Android, Edge) ; ailleurs (iPhone, Firefox), le navigateur le propose de lui-même.
@@ -1450,10 +1459,10 @@ ACTIONS['moi-mdp'] = () => {
       el.disabled = true;
       const email = SESSION && SESSION.user && SESSION.user.email;
       const { error: e1 } = await SB.auth.signInWithPassword({ email, password: actuel });
-      if (e1) { el.disabled = false; err.textContent = 'Mot de passe actuel incorrect.'; return false; }
+      if (e1) { el.disabled = false; err.textContent = panneConnexion(e1) || 'Mot de passe actuel incorrect.'; return false; }
       const { error } = await SB.auth.updateUser({ password: a });
       el.disabled = false;
-      if (error) { err.textContent = 'Enregistrement impossible : ' + texteSysteme(error.message); return false; }
+      if (error) { err.textContent = panneConnexion(error) || 'Enregistrement impossible : ' + texteSysteme(error.message); return false; }
       toast('Nouveau mot de passe enregistré.');
       if (garderIdentifiants() && window.PasswordCredential && navigator.credentials) {
         try { await navigator.credentials.store(new window.PasswordCredential({ id: email, password: a, name: email })); } catch (x) { /* sans conséquence */ }
@@ -1471,13 +1480,16 @@ async function changerMdp(e) {
   if (JETON_MDP) {
     // Le lien n'est utilisé qu'ici : il ouvre la connexion juste avant l'enregistrement du nouveau mot de passe.
     const { error: eLien } = await SB.auth.verifyOtp({ token_hash: JETON_MDP, type: 'recovery' });
+    // Panne : le lien n'a pas été utilisé, il est gardé et le joueur peut réessayer avec le même mot de passe.
+    const panne = eLien && panneConnexion(eLien);
+    if (panne) { if (btn) btn.disabled = false; err.textContent = panne + ' Ton lien reste valable.'; return; }
     oublierJetonMdp();
     if (eLien) { if (btn) btn.disabled = false; RETOUR_LIEN.erreur = 'lien'; RECUP = false; rendreCompte(); return; }
     RECUP = true;
   }
   const { error } = await SB.auth.updateUser({ password: a });
   if (btn) btn.disabled = false;
-  if (error) { err.textContent = 'Enregistrement impossible : ' + texteSysteme(error.message); return; }
+  if (error) { err.textContent = panneConnexion(error) || 'Enregistrement impossible : ' + texteSysteme(error.message); return; }
   RECUP = false; RETOUR_LIEN.erreur = ''; toast('Nouveau mot de passe enregistré. Tu es connecté.');
   // Le téléphone propose d'enregistrer le nouveau mot de passe (Chrome, Android, Edge).
   const adr = SESSION && SESSION.user && SESSION.user.email;

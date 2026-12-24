@@ -1038,10 +1038,12 @@ Réponses de Katana aux huit questions du rapport `docs/AUDIT-SITE.md` : 1 non, 
 2. **Litige entre clans** : l'auteur ne peut plus supprimer ses messages (`discussions_supprimer`, bouton absent dans `discussions_lire`) ; l'administration le peut toujours.
 3. **Fin de saison** : `calendrier_preparer` ne crée de dates que pendant une saison enregistrée. Les dates hors saison sans salle ni match sont retirées ; elles reviennent seules si la fin est repoussée ou si la saison suivante est créée.
 4. **Images** : Administration > Sauvegarde > « Télécharger les images » (`stockage_fichiers`, `L.zip`), un fichier .zip à ranger dans le Drive chaque mois ; date notée au journal (type « Images ») ; une copie incomplète est refusée.
-5. **Chapitre 13** à compléter : texte à valider mot pour mot par Katana avant la mise en ligne.
+5. **Chapitre 13** : quatre textes validés par Katana le 24/12/2026 et mis en ligne (deux e-mails possibles, empreinte de connexion pour l'inscription, les dons et le mot de passe oublié, effacée au plus tard après 3 jours, alias et notifications effacés). La migration 0110 tient la promesse : `empreintes_menage()`, chaque nuit à 3 h 41 (Madagascar), tâche « dfmm-empreintes-menage ».
 6. **Effacement** : l'alias redevient le pseudo et les notifications du joueur sont supprimées.
 7. **Tutoiement** partout, sauf dans le règlement (migration 0109 pour les messages de la base ; site, fonctions `inscription`, `pseudo-volsever`, `equipe-pseudos`, application au prochain APK). Le « vous » reste quand le texte parle à deux camps (litige entre clans, amical). Les notifications déjà envoyées ne changent pas.
-8. **Cahier**, section 12, à mettre à jour.
+8. **Cahier**, section 12 : mise à jour le 24/12/2026.
+
+**Lot 1 du rapport** (accord de Katana du 24/12/2026) : page LEAGUE UV corrigée (mercredi et dimanche) ; une panne pendant la connexion n'est plus annoncée comme un mauvais mot de passe (`panneConnexion`, `js/app.js`) ; le lien de nouveau mot de passe est gardé si Internet coupe. Essai : `tests/e2e/connexion-panne.e2e.js`.
 
 <a id="publications-inscrits"></a>
 ## 24/12/2026 — Publications : seuls les joueurs inscrits sont mis en avant
