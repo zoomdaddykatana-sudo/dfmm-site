@@ -20,7 +20,7 @@ if (m) m[1].split(';').map(x => x.trim()).filter(Boolean).forEach(d => { const [
 test('la page a une règle CSP, placée avant tout script', () => {
   assert.ok(m, 'balise CSP absente');
   assert.ok(html.indexOf(m[0]) < html.indexOf('<script'), 'la CSP doit être avant le premier script');
-  assert.deepEqual(csp['script-src'], ["'self'", 'https://cdn.jsdelivr.net']);
+  assert.deepEqual(csp['script-src'], ["'self'"]);
   assert.deepEqual(csp['object-src'], ["'none'"]);
   assert.deepEqual(csp['base-uri'], ["'self'"]);
   assert.ok(!csp['script-src'].includes("'unsafe-inline'") && !csp['script-src'].includes("'unsafe-eval'"));

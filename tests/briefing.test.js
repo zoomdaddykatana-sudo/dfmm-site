@@ -20,12 +20,13 @@ test('la CSP autorise LiveKit Cloud pour les échanges seulement (pas pour les s
   assert.ok(!csp['script-src'].some(h => /livekit/.test(h)));
 });
 
-test('la bibliothèque LiveKit vient de jsDelivr, version fixée, avec son empreinte d’intégrité', () => {
+test('la bibliothèque LiveKit est rangée dans le site, version fixée, avec son empreinte d’intégrité', () => {
   const src = (app.match(/const LK_SRC = '([^']+)'/) || [])[1];
   const sri = (app.match(/const LK_SRI = '([^']+)'/) || [])[1];
-  assert.match(src, /^https:\/\/cdn\.jsdelivr\.net\/npm\/livekit-client@\d+\.\d+\.\d+\/dist\/livekit-client\.umd\.js$/);
+  assert.match(src, /^js\/vendor\/livekit-client-\d+\.\d+\.\d+\.js$/);
   assert.match(sri, /^sha384-[A-Za-z0-9+/=]{64}$/);
-  assert.match(app, /s\.integrity = LK_SRI; s\.crossOrigin = 'anonymous'/);
+  assert.match(app, /s\.integrity = LK_SRI/);
+  assert.equal(sri, 'sha384-' + require('node:crypto').createHash('sha384').update(fs.readFileSync(path.join(__dirname, '..', src))).digest('base64'));
 });
 
 test('« briefing-voix » : micro seulement, spectateurs sans micro, adresse LiveKit contrôlée', () => {
@@ -123,4 +124,13 @@ test('Phases fournies : même liste et même ordre dans le site, la base (0102) 
     const base = [...sql.match(new RegExp("\\('" + cle + "', '[^']+', array\\[([^\\]]+)\\]"))[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
     assert.deepEqual(base, cle === 'zenithport' ? fournies : [...fournies, 'Occupation'], cle);
   }
+});
+
+test('un dessin illisible est ignoré à l’écran, les autres restent affichés (migration 0111)', () => {
+  const code = app.slice(app.indexOf('function brTracer('), app.indexOf('// Icônes originales DFMM'));
+  const brTracer = new Function('brIcone', code + '; return brTracer;')(() => {});
+  const arcs = [], x = new Proxy({}, { get: (o, k) => k === 'arc' ? (a, b, r) => { if (r < 0) throw new RangeError('rayon'); arcs.push(r); } : () => {}, set: () => true });
+  for (const d of [{ o: 'cercle', p: [[0.5, 0.5]], r: -1 }, { o: 'stylo', p: [null] }, { o: 'icone', p: null }, { o: 'texte', p: 'x' }]) assert.doesNotThrow(() => brTracer(x, d, 100, 100, 1));
+  brTracer(x, { o: 'cercle', p: [null, [0.5, 0.5]], r: 0.2 }, 100, 100, 1);
+  assert.deepEqual(arcs, [0, 20]);
 });

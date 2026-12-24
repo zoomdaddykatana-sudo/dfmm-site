@@ -114,6 +114,8 @@ L'allègement de `js/app.js` (numéro 16, effort L) mérite une session à part.
 
 1 : **non** (le problème 1 est classé sans suite). 2 à 8 : **oui**. Corrigés par la migration 0108 : problèmes 6, 14, 20, 25 (migration 0109) et la copie des images (17, en partie). Puis, avec l'accord de Katana du même jour : problèmes 2, 3, 15 (lot 1 terminé), 18 et 19 (textes validés, migration 0110).
 
+**Lot 2 corrigé** le 24/12/2026 avec l'accord de Katana (migration 0111) : problème 7 (20 invitations par responsable en 24 h, réglable) et problème 13 (points de sécurité, voir Drive ; un réglage reste à faire par Katana).
+
 ## Questions pour Katana
 
 1. Un joueur retiré ou exclu de DFMM doit-il sortir automatiquement de son clan ? **Recommandé : oui.**

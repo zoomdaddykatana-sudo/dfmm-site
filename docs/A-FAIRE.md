@@ -38,7 +38,7 @@ Dernier classement : 22/12/2026, par Claude Code.
 | Tâche | U | I | Score | Effort | Qui | Statut | Échéance / lien |
 |---|---|---|---|---|---|---|---|
 | **Essai en mode avion** de l'affichage immédiat hors connexion | 3 | 3 | 9 | S | K | Attend Katana | [Fiche](appdroid-dfmm.md), section 10 bis |
-| **Corrections de l'[audit du site](AUDIT-SITE.md)** (rapport fini le 23/12/2026) : lot 1 et décisions de Katana faits ; restent les lots 2 à 6 (points de sécurité et invitations d'abord) | 3 | 3 | 9 | M | CC | Attend Katana (accord pour le lot 2) | [Plan en lots](AUDIT-SITE.md) |
+| **Corrections de l'[audit du site](AUDIT-SITE.md)** (rapport fini le 23/12/2026) : lots 1 et 2 et décisions de Katana faits ; restent les lots 3 à 6 (sauvegarde d'abord) et un réglage à faire par Katana (point de sécurité, voir Drive) | 3 | 3 | 9 | M | CC | Attend Katana (accord pour le lot 3) | [Plan en lots](AUDIT-SITE.md) |
 | Application Android : essais de Katana avec l'APK signé **1.0.704**, puis test pilote (corrections de l'audit faites le 24/12/2026) | 3 | 3 | 9 | M | K + CC | Attend Katana | [Rapport](AUDIT-APPLI.md), [fiche](appdroid-dfmm.md), sections 19 et 21 |
 | Première copie des images : Administration > Sauvegarde > « Télécharger les images », puis chaque mois | 3 | 2 | 6 | S | K | Récurrent | Dossier « Sauvegarde app dfmm » du Drive |
 | Clans : chaque chef complète sa fiche (tag, logo, date de fondation), puis annonce Facebook | 3 | 2 | 6 | S | K | À faire | Corrections de la session 1 en ligne, [la fiche](CLAN-CORRECTIONS.md) |
